@@ -1288,8 +1288,10 @@
           "css:--ki-button-border-width",
           "css:--ki-button-font-family",
           "css:--ki-button-font-weight",
+          "css:--ki-button-label-padding-inline",
           "css:--ki-button-padding-block",
           "css:--ki-button-quaternary-neutral-active-bg",
+          "css:--ki-button-quaternary-neutral-active-fg",
           "css:--ki-button-quaternary-neutral-hover-bg",
           "css:--ki-button-quaternary-neutral-hover-fg",
           "css:--ki-button-quaternary-neutral-rest-bg",
@@ -1324,6 +1326,7 @@
           "css:--ki-chart-swatch-radius",
           "css:--ki-chart-swatch-size",
           "css:--ki-chart-tooltip-width",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
           "css:--ki-elevation-e3",
           "css:--ki-focus-primary",
@@ -1332,6 +1335,9 @@
           "css:--ki-focus-ring-width",
           "css:--ki-link-fg",
           "css:--ki-link-underline-thickness-hover",
+          "css:--ki-motion-duration-fast",
+          "css:--ki-motion-easing-standard",
+          "css:--ki-motion-scale-pressed",
           "css:--ki-surface-tooltip-inverse",
           "css:--ki-table-bg",
           "css:--ki-table-border",
@@ -1356,7 +1362,8 @@
           "css:--ki-typography-size-caption-2",
           "css:--ki-typography-size-heading-1",
           "css:--ki-typography-size-title-1",
-          "css:--ki-typography-weight-body-medium"
+          "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
       },

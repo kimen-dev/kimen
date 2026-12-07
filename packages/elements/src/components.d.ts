@@ -1473,7 +1473,7 @@ export namespace Components {
         "shareLabel": string;
         /**
           * Scatter field for dot area. Omit for fixed-size dots.
-          * @catalogStructured chart-field
+          * @catalogStructured chart-size
          */
         "size"?: ChartField;
         /**
@@ -14201,7 +14201,7 @@ declare namespace LocalJSX {
         "shareLabel"?: string;
         /**
           * Scatter field for dot area. Omit for fixed-size dots.
-          * @catalogStructured chart-field
+          * @catalogStructured chart-size
          */
         "size"?: ChartField;
         /**

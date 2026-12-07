@@ -151,7 +151,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "export type ChartPropKind = 'chart-data' | 'chart-channel' | 'chart-measure' | 'chart-category' | 'chart-position' | 'chart-scale-measure' | 'chart-field' | 'chart-color' | 'chart-period' | 'chart-statuses' | 'meter-thresholds' | 'chart-quantity' | 'chart-line' | 'chart-domain' | 'chart-axes' | 'chart-markers' | 'chart-nodes' | 'chart-links' | 'sparkline-values';"
+          "signature": "export type ChartPropKind = 'chart-data' | 'chart-channel' | 'chart-measure' | 'chart-category' | 'chart-position' | 'chart-scale-measure' | 'chart-field' | 'chart-size' | 'chart-color' | 'chart-period' | 'chart-statuses' | 'meter-thresholds' | 'chart-quantity' | 'chart-line' | 'chart-domain' | 'chart-axes' | 'chart-markers' | 'chart-nodes' | 'chart-links' | 'sparkline-values';"
         },
         "GenUiConsumerMapping": {
           "kinds": [

@@ -42,7 +42,7 @@ export type {
 /** Draws a native chart and exposes its readings as individually traversable text and actions. */
 export function KiChart(props: KiChartProps): ReactElement {
   const options = resolveKiChartProps(props);
-  const { tokens, typography, direction } = useComponentTheme('ki-chart');
+  const { tokens, typography, direction, theme } = useComponentTheme('ki-chart');
   const { route } = useThemeContext();
   const window = useWindowDimensions();
   const [measured, setMeasured] = useState<number>();
@@ -151,7 +151,7 @@ export function KiChart(props: KiChartProps): ReactElement {
       : undefined;
   const minimum = tokens['ki-control-size-touch'];
   const width = Math.max(minimum, measured ?? window.width - 2 * tokens['ki-chart-padding']);
-  const height = plotHeight(type, options.orientation, model?.bands.length ?? 0, model, minimum);
+  const height = plotHeight(type, model, minimum);
   const ranked = type === 'bar-list' && model ? rankedRows(model) : undefined;
   const grid = model?.grid;
   const hasData = Boolean(grid?.cells.length ?? model?.sankey ?? model?.bands.length);
@@ -210,6 +210,7 @@ export function KiChart(props: KiChartProps): ReactElement {
   const text = { ...typography['body-1'], color: tokens['ki-chart-fg'] };
   const actionText = { ...text, flexShrink: 1 };
   const plotWidth = plot?.width ?? width;
+  const plotBlockSize = plot?.height ?? height;
   // Scale the shared layout as a unit so gutters, tick spacing and marks
   // retain their proportions as labels grow. The native frame can scroll it.
   const fontScale = Math.max(1, window.fontScale);
@@ -357,7 +358,13 @@ export function KiChart(props: KiChartProps): ReactElement {
                           chartColor(String(category) === options.highlight ? 1 : 0),
                           tokens,
                         ) as string,
-                        opacity: tokens['ki-chart-area-opacity'],
+                        opacity:
+                          tokens['ki-chart-area-opacity'] *
+                          (theme !== 'material3' &&
+                          options.highlight !== undefined &&
+                          String(category) !== options.highlight
+                            ? tokens['ki-chart-area-opacity']
+                            : 1),
                       }}
                     />
                   </View>
@@ -371,8 +378,8 @@ export function KiChart(props: KiChartProps): ReactElement {
             <ScrollView horizontal scrollEnabled={displayWidth > width} directionalLockEnabled>
               <Svg
                 width={displayWidth}
-                height={height * fontScale}
-                viewBox={`0 0 ${String(plotWidth)} ${String(height)}`}
+                height={plotBlockSize * fontScale}
+                viewBox={`0 0 ${String(plotWidth)} ${String(plotBlockSize)}`}
                 onPointerMove={(event) => {
                   if (!isHoverPointer(event)) return;
                   const { nativeEvent } = event;
@@ -385,7 +392,7 @@ export function KiChart(props: KiChartProps): ReactElement {
               >
                 <Rect
                   width={plotWidth}
-                  height={height}
+                  height={plotBlockSize}
                   fill={tokens['ki-surface-transparent']}
                   onPress={(event) => {
                     const { locationX, locationY } = event.nativeEvent;
@@ -395,7 +402,14 @@ export function KiChart(props: KiChartProps): ReactElement {
                 {[plot.grid, plot.marks, plot.crosshair].map((layer, index) =>
                   paintChartSvg(
                     layer,
-                    { tokens, typography, activate: inspect, direction, fontScale },
+                    {
+                      tokens,
+                      typography,
+                      activate: inspect,
+                      direction,
+                      fontScale,
+                      showHorizontalGrid: theme === 'material3',
+                    },
                     index,
                   ),
                 )}

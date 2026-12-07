@@ -1,5 +1,10 @@
 {
   "ki": {
+    "chart": {
+      "neutral": {
+        "$value": "{ki.color.chart.neutral}"
+      }
+    },
     "color": {
       "brand": {
         "50": {

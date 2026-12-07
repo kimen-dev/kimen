@@ -2957,8 +2957,8 @@
         }
       },
       "neutral": {
-        "$value": "{ki.color.chart.neutral}",
-        "$description": "Neutral series.",
+        "$value": "{ki.chart.1}",
+        "$description": "Neutral series and default ranking fill.",
         "$extensions": {
           "dev.kimen.sheet-group": "chart-palette"
         }

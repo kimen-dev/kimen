@@ -30,7 +30,7 @@ All six retain their card stage geometry and choreography where compatible with 
 
 At the authored reference count, panel corner ratios follow the card and the theme's radius scale. Bar corners use the shared mark token. The reference checks compare effective painted bounds, text, anchors and token roles. The legacy Token stream capture has a synthetic gap and held accents on the departed candidate bars and last pick. The comparison checks the new fragments against their measured neighbours and checks the neutral mark and text roles for those parts. Trace's reference profile adds the explicit snapshots needed to reproduce the values embedded in the card while the capture input keeps the card's field set. Trace's final frame has the cursor at the last code line and fades it as the output takes emphasis. Call stack checks its additional held return labels against the authored returns.
 
-Call stack uses the optional `data.returnsLabel` above delivered return values in individual scenes, explainers and exports. The standalone `returns-label` attribute or `returnsLabel` property overrides the scene label. The English fallback is "Returns". The heading uses the scene’s muted ink and label type role.
+Call stack uses the optional `data.returnsLabel` above delivered return values in individual scenes, explainers and exports. The standalone `returns-label` attribute or `returnsLabel` property overrides the scene label. With neither label supplied, the register shows only the returned values. The heading uses the scene’s muted ink and label type role.
 
 ## Scenario Family Coverage
 
@@ -287,7 +287,8 @@ Feature: Code and AI scenes narrate authored examples
   Scenario: Delivered return values have a localizable heading
     Given a call stack explaining nested calls
     When the first returned value reaches the register
-    Then the register shows the standalone label, the authored scene label, or "Returns" in that order
+    Then the register uses the standalone label or the authored scene label
+    And the register presents the values without a heading when neither label is supplied
 
   # S38
   Scenario: An explainer and storyboard use the authored return heading

@@ -14556,7 +14556,7 @@
           "docsTags": [
             {
               "name": "catalogStructured",
-              "text": "chart-field"
+              "text": "chart-size"
             }
           ],
           "values": [
@@ -15098,6 +15098,11 @@
           "default": "var(--ki-typography-weight-body-medium)"
         },
         {
+          "name": "--ki-button-label-padding-inline",
+          "description": "4px inline padding within the label. The layout compensates for it to preserve the configured icon gap.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
           "name": "--ki-button-padding-block",
           "description": "Block inset from the outer edge to the content (4px), including the border.",
           "default": "var(--ki-space-xs)"
@@ -15107,6 +15112,12 @@
           "description": "Fill of a pressed quaternary neutral button.",
           "default": "var(--ki-surface-pressed-overlay-inverse)",
           "material3Default": "var(--ki-surface-primary-low-em)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-active-fg",
+          "description": "Ink of a pressed quaternary neutral button.",
+          "default": "var(--ki-text-supporting)",
+          "material3Default": "var(--ki-text-primary-high-em)"
         },
         {
           "name": "--ki-button-quaternary-neutral-hover-bg",
@@ -15240,8 +15251,9 @@
         },
         {
           "name": "--ki-chart-neutral",
-          "description": "Neutral series.",
-          "default": "var(--ki-color-chart-neutral)"
+          "description": "Neutral series and default ranking fill.",
+          "default": "var(--ki-chart-1)",
+          "material3Default": "var(--ki-color-chart-neutral)"
         },
         {
           "name": "--ki-chart-padding",
@@ -15284,6 +15296,11 @@
           "default": "var(--ki-tooltip-max-inline-size)"
         },
         {
+          "name": "--ki-density-space-scale",
+          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+          "default": "var(--ki-scale-unit)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
@@ -15324,6 +15341,23 @@
           "name": "--ki-link-underline-thickness-hover",
           "description": "Underline thickness under a hover-capable pointer.",
           "default": "var(--ki-typography-underline-thickness-hover)"
+        },
+        {
+          "name": "--ki-motion-duration-fast",
+          "description": "Fast interaction transition duration.",
+          "default": "var(--ki-duration-fast)",
+          "material3Default": "100ms"
+        },
+        {
+          "name": "--ki-motion-easing-standard",
+          "description": "Standard interaction transition easing curve.",
+          "default": "var(--ki-easing-standard)",
+          "material3Default": "cubic-bezier(0.2,0,0,1)"
+        },
+        {
+          "name": "--ki-motion-scale-pressed",
+          "description": "Scale of a held action.",
+          "default": "var(--ki-scale-pressed)"
         },
         {
           "name": "--ki-surface-tooltip-inverse",
@@ -15457,6 +15491,11 @@
           "name": "--ki-typography-weight-body-medium",
           "description": "semantic font weight for typography weight body medium.",
           "default": "var(--ki-font-weight-body-medium)"
+        },
+        {
+          "name": "--ki-typography-weight-body-normal",
+          "description": "semantic font weight for typography weight body normal.",
+          "default": "var(--ki-font-weight-body-normal)"
         }
       ]
     },

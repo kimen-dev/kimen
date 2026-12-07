@@ -20,7 +20,7 @@ export const chartContracts = {
   },
   scatter: {
     required: { data: 'chart-data', x: 'chart-scale-measure', y: 'chart-scale-measure' },
-    optional: { color: 'chart-field', size: 'chart-field', label: 'chart-field' },
+    optional: { color: 'chart-field', size: 'chart-size', label: 'chart-field' },
   },
   donut: {
     required: { data: 'chart-data', x: 'chart-category', y: 'chart-measure' },

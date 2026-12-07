@@ -515,6 +515,26 @@ it('S24 S30 lists reference measurements and repaints histogram bins', async () 
   expect(screen.getByText('Range Reference, Count —, Reference value 15')).toBeOnTheScreen();
 });
 
+it('S32 restores the configured count when the histogram width is cleared', async () => {
+  const data = { rows: [0, 10, 20, 30].map((revenue) => ({ revenue })) };
+  const histogram = (
+    <KiChart
+      {...props}
+      type="histogram"
+      domain={[0, 30]}
+      bins={2}
+      x={{ field: 'revenue', type: 'quantitative' }}
+      data={data}
+    />
+  );
+  const view = await renderData(<KiChart {...histogram.props} binWidth={10} />, [nativeTokenGroup]);
+  await fireEvent.press(screen.getByRole('button', { name: 'View data' }));
+  const counts = () => screen.getAllByRole('button', { name: /^\d+–\d+, value \d+$/u });
+  expect(counts()).toHaveLength(3);
+  await view.rerender(dataView(histogram, [nativeTokenGroup]));
+  expect(counts()).toHaveLength(2);
+});
+
 it('S25 gives the bar and overlay value for one category', async () => {
   await renderData(
     <KiChart

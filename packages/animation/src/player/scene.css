@@ -45,6 +45,7 @@
   --_scene-stroke-emphasis: var(--ki-scene-stroke-emphasis, var(--ki-graphic-stroke-emphasis));
 
   display: block;
+  box-sizing: border-box;
   inline-size: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
@@ -62,11 +63,20 @@
   min-block-size: calc(2 * var(--ki-typography-line-height-body-1));
   margin-block: var(--ki-layout-spacing-xl) var(--ki-layout-spacing-md);
   overflow-wrap: anywhere;
+  font-size: var(--ki-typography-size-body-2);
+  font-weight: var(--ki-typography-weight-body-normal);
 }
 
 .controls {
   --_target: var(--ki-density-target-min);
-  --_icon-target: max(var(--_target), var(--ki-icon-button-sm-size, var(--ki-control-size-sm)));
+  --_hover: var(--_ki-onmars, var(--ki-button-quaternary-neutral-hover-bg)) var(--_ki-material3, var(--ki-icon-button-outline-hover-bg));
+  --_icon-target: max(
+    var(--_target),
+    calc(
+      var(--ki-icon-button-sm-size, var(--ki-control-size-sm)) +
+      var(--_ki-onmars, var(--ki-density-control-offset)) var(--_ki-material3, 0px)
+    )
+  );
   --_minimum-row: calc(3 * var(--_icon-target) + (var(--_step-count) + 1) * var(--_target));
   --_dot: var(--ki-outline-control);
   --_current-dot: var(--ki-text-high-em);
@@ -152,12 +162,12 @@
 
 @media (hover: hover) {
   .steps button:hover {
-    background-color: var(--ki-icon-button-outline-hover-bg, var(--ki-surface-s1));
+    background-color: var(--_hover);
   }
 
   .controls > button:enabled:hover:not(:active, [data-ki-pressed]) {
     border-color: var(--ki-icon-button-outline-hover-border, var(--ki-outline-control-hover));
-    background-color: var(--ki-icon-button-outline-hover-bg, var(--ki-surface-s1));
+    background-color: var(--_hover);
     color: var(--ki-icon-button-outline-hover-fg, var(--ki-text-high-em));
   }
 }
@@ -168,12 +178,19 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .controls button {
-    transition: background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-out);
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      border-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
+  .controls button:enabled:is(:active, [data-ki-pressed]) {
+    transform: var(--_ki-onmars, scale(0.98)) var(--_ki-material3, none);
   }
 
   .controls button:enabled:is(:active, [data-ki-pressed]) svg,
   .steps button:enabled:is(:active, [data-ki-pressed])::before {
-    transform: var(--ki-motion-transform-control-icon-press);
+    transform: var(--_ki-onmars, none) var(--_ki-material3, scale(0.92));
   }
 }
 

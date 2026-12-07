@@ -19,6 +19,7 @@ export const chartPropKinds = [
   'chart-position',
   'chart-scale-measure',
   'chart-field',
+  'chart-size',
   'chart-color',
   'chart-period',
   'chart-statuses',
@@ -41,6 +42,7 @@ export type ChartPropKind =
   | 'chart-position'
   | 'chart-scale-measure'
   | 'chart-field'
+  | 'chart-size'
   | 'chart-color'
   | 'chart-period'
   | 'chart-statuses'
@@ -171,6 +173,7 @@ const shapes: Record<ChartPropKind, ChartPropShape> = {
   'chart-measure': measure,
   'chart-scale-measure': scaleMeasure,
   'chart-field': field,
+  'chart-size': object({ field: nonBlank, type: enumeration('quantitative') }, ['field']),
   'chart-color': { anyOf: [field, measure] },
   'chart-period': { anyOf: [category, date] },
   'chart-statuses': {
@@ -555,8 +558,8 @@ export function chartProperty(tag: unknown, name: string): ChartPropKind | undef
   if (name === 'x' || name === 'y') return 'chart-channel';
   if (name === 'color') return 'chart-color';
   if (name === 'statuses') return 'chart-statuses';
-  if (name === 'size' || name === 'label' || name === 'href-field' || name === 'summary')
-    return 'chart-field';
+  if (name === 'size') return 'chart-size';
+  if (name === 'label' || name === 'href-field' || name === 'summary') return 'chart-field';
   if (name === 'line') return 'chart-line';
   if (name === 'domain') return 'chart-domain';
   if (name === 'axes') return 'chart-axes';

@@ -38,6 +38,7 @@ interface ChartPaint {
   readonly activate: (index: number) => void;
   readonly direction: 'ltr' | 'rtl';
   readonly fontScale: number;
+  readonly showHorizontalGrid: boolean;
 }
 
 /** The shared SVG model uses logical anchors. Native SVG uses physical anchors. */
@@ -53,7 +54,7 @@ export function paintChartSvg(
   dim = false,
   cellInk?: string,
 ): ReactNode {
-  const { tokens, typography, activate, direction, fontScale } = paint;
+  const { tokens, typography, activate, direction, fontScale, showHorizontalGrid } = paint;
   if (!isSvgNode(child)) {
     if (Array.isArray(child))
       return (child as readonly SvgChild[]).map((node, index) =>
@@ -118,6 +119,7 @@ export function paintChartSvg(
               }),
           fontSize: face.fontSize * fontScale,
           fontFamily: face.fontFamily,
+          ...(has('tick') ? { fontWeight: typography['body-1'].fontWeight } : {}),
           textAnchor: nativeAnchor(textAnchor, labelDirection === 'rtl'),
           alignmentBaseline,
           fill: cellInk ?? tokens[total ? 'ki-chart-fg' : 'ki-chart-label'],
@@ -130,6 +132,7 @@ export function paintChartSvg(
     ...(line ? { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } : {}),
     ...(has('radar-ring') || has('cell-pattern') ? { fill: 'none' } : {}),
     ...(has('area') ? { opacity: tokens['ki-chart-area-opacity'] } : {}),
+    ...(has('horizontal-value-grid') && !showHorizontalGrid ? { opacity: 0 } : {}),
     ...(has('flow')
       ? {
           fillOpacity: has('flow-active')
@@ -144,7 +147,7 @@ export function paintChartSvg(
         ? outline
         : grid
           ? tokens['ki-chart-grid']
-          : axis
+          : axis || guide
             ? tokens['ki-chart-axis']
             : has('reference')
               ? tokens['ki-chart-fg']
@@ -153,7 +156,7 @@ export function paintChartSvg(
       ? tokens['ki-control-size-touch']
       : line || has('point-active') || has('flow-active')
         ? weight
-        : filled || grid || axis || has('reference') || has('cell-pattern') || has('flow')
+        : filled || grid || axis || guide || has('reference') || has('cell-pattern') || has('flow')
           ? hairline
           : strokeWidth,
     strokeDasharray: has('reference') || guide ? tokens['ki-chart-swatch-radius'] : strokeDasharray,

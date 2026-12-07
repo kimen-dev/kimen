@@ -76,6 +76,7 @@ export function drawHistogram(
   markers: readonly ChartMarker[],
   active: number,
   rangeText: PlotContext['xTick'],
+  minTargetSize = 24,
 ): ChartPlot | undefined {
   const first = bins[0];
   const last = bins.at(-1);
@@ -87,8 +88,13 @@ export function drawHistogram(
   );
   const markerRows = markers.filter(({ value }) => value >= first.start && value <= last.end);
   const top = 14 + 14 * markerRows.length;
-  const width = Math.max(context.width, 72 + bins.length * 24);
-  const frame = plotFrame({ ...context, width }, domain, 34, top);
+  const endSpace = Math.max(34, minTargetSize);
+  const labelSpace = plotFrame(context, domain, endSpace, top).labelSpace;
+  const width = Math.max(
+    context.width,
+    Math.max(72, labelSpace + endSpace) + bins.length * minTargetSize,
+  );
+  const frame = plotFrame({ ...context, width }, domain, endSpace, top);
   const x = linear([first.start, last.end], [frame.start, frame.end]);
   const targets: PlotTarget[] = [];
   const extensions: SvgNode[] = [];
@@ -104,13 +110,13 @@ export function drawHistogram(
     const markWidth = Math.max(1, size - 2 * inset);
     const markStart = Math.max(plotStart, Math.min(center - markWidth / 2, plotEnd - markWidth));
     const y = frame.y.at(bin.count);
-    if (size < 24) {
+    if (index === bins.length - 1 && size < minTargetSize) {
       extensions.push(
         svg('rect', {
           key: `hit-${String(index)}`,
-          x: Math.max(plotStart, Math.min(center - 12, plotEnd - 24)),
+          x: rtl ? left + size - minTargetSize : left,
           y: frame.top,
-          width: 24,
+          width: minTargetSize,
           height: frame.lower - frame.top,
           fill: 'transparent',
           'data-target': index,
