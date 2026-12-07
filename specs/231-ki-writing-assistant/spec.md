@@ -18,7 +18,7 @@ Each writing action carries a request ID. A JavaScript host passes that ID to `c
 | --- | --- | --- |
 | Core behavior | S1, S4, S5, S6 | |
 | Keyboard path | S2 | |
-| Assistive-tech outcome | S3, S9 | |
+| Assistive-tech outcome | S3, S9, S10 | |
 | Form participation | N/A | The existing editor retains ownership of form values and submission. |
 | Theming | S7 | |
 
@@ -81,4 +81,10 @@ Feature: Review suggestions and keep writing history
     When the user opens the writing assistant
     Then assistive technology announces the suggestions as the "Writing assistant" menu
     And the editor has no prohibited naming attributes
+
+  # S10
+  Scenario: An accepted rewrite discloses its provenance
+    Given the assistant has applied an accepted rewrite
+    When the writer opens Generated
+    Then the named provenance popover explains the source of the text
 ```

@@ -610,6 +610,7 @@ export class KiWritingAssistant {
                     label={this.aiLabel}
                     triggerLabel={this.aiTriggerLabel}
                     popoverLabel={this.aiPopoverLabel}
+                    explanation={this.aiTriggerLabel}
                   />
                 ),
                 <div class="versions">
