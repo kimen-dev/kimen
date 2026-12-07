@@ -655,10 +655,7 @@ export class KiChart {
             {ranked?.length ? (
               // Safari drops list semantics when list-style is none.
               // eslint-disable-next-line jsx-a11y/no-redundant-roles -- Preserve VoiceOver list navigation.
-              <ol
-                class={{ ranking: true, 'has-highlight': this.highlight !== undefined }}
-                role="list"
-              >
+              <ol class={{ ranking: true, 'has-highlight': this.highlight != null }} role="list">
                 {ranked.map(({ category, values, start, size, href }, index) => {
                   const value = values[0]?.value;
                   return (

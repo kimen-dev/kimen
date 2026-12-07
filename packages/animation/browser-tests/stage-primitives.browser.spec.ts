@@ -283,7 +283,7 @@ it.each(['ltr', 'rtl'] as const)(
         {
           schedule: () => ({ duration: 4, steps: [[0, 'Reveal']] }),
           build(writer) {
-            writer.text({ id: 'phrase', x: 320, y: 120, text: 'مرحبا بكم', size: 20 });
+            writer.text({ id: 'phrase', x: 320, y: 120, text: 'مرحبا بكم', width: 240, size: 20 });
             writer.reveal(0, 'phrase', { duration: 2 });
             writer.unreveal(2, 'phrase', { duration: 2 });
           },

@@ -10,5 +10,5 @@ it('keeps the static ranking SVG renderer out of the shipped native chart chunks
     .map((name) => readFileSync(new URL(name, chunks), 'utf8'));
   expect(output.some((source) => source.includes('function drawPlot('))).toBe(true);
   expect(plotEntry).not.toContain('drawBarList');
-  expect(output.some((source) => source.includes('function wrapLabel('))).toBe(false);
+  expect(output.some((source) => source.includes('function drawBarList('))).toBe(false);
 });

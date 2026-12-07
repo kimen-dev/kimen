@@ -1297,8 +1297,11 @@ it.each(['bar', 'combo', 'histogram'] as const)(
 );
 
 it('S17 gives every ranking fill the series color when there is no highlight', async () => {
-  const chart = mount('bar-list', { highlight: undefined });
+  const chart = mount('bar-list');
+  chart.setAttribute('highlight', chartExamples['bar-list'].highlight);
+  chart.removeAttribute('highlight');
   await count(chart, '.ranked-fill').toBe(3);
+  await count(chart, '.has-highlight').toBe(0);
   const fills = () =>
     [...part(chart, 'plot').querySelectorAll('.ranked-fill')].map(
       (fill) => getComputedStyle(fill).backgroundColor,
