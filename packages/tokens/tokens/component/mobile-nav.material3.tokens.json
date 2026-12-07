@@ -33,15 +33,6 @@
       },
       "indicator-outline-width": {
         "$value": "{ki.mobile-nav.border-width}"
-      },
-      "floating-border-inset": {
-        "$value": "{ki.space.zero}",
-        "$description": "Space reserved for each border inside the floating bar height."
-      },
-      "bar-align-items": {
-        "$value": "{ki.layout-keyword.stretch}",
-        "$description": "Block-axis destination alignment within the bar.",
-        "$type": "other"
       }
     }
   }

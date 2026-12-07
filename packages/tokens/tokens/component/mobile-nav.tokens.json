@@ -72,15 +72,6 @@
       "indicator-outline-width": {
         "$value": "{ki.space.zero}",
         "$description": "Outline width of the current icon indicator."
-      },
-      "floating-border-inset": {
-        "$value": "{ki.mobile-nav.border-width}",
-        "$description": "Space reserved for each border inside the floating bar height."
-      },
-      "bar-align-items": {
-        "$value": "{ki.layout-keyword.center}",
-        "$description": "Block-axis destination alignment within the bar.",
-        "$type": "other"
       }
     }
   }

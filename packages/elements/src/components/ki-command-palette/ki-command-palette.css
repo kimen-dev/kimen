@@ -40,7 +40,7 @@ ki-dialog::part(body) {
   align-items: center;
   gap: var(--ki-layout-spacing-md);
   min-block-size: var(--ki-command-palette-search-height);
-  margin: var(--ki-command-palette-search-inset);
+  margin: var(--_ki-onmars, var(--ki-layout-spacing-md)) var(--_ki-material3, 0);
   padding-inline: var(--ki-layout-spacing-3xl);
   background: var(--ki-input-rest-bg);
   border-block-end: var(--ki-menu-border-width) solid var(--ki-menu-border);
@@ -54,7 +54,7 @@ ki-dialog::part(body) {
 
 [part="search"]:focus-within {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: calc(var(--ki-focus-ring-offset) - var(--ki-focus-action-inset));
+  outline-offset: var(--_ki-onmars, var(--ki-focus-ring-offset)) var(--_ki-material3, calc(-1 * var(--ki-focus-ring-width)));
   box-shadow: var(--ki-focus-primary);
 }
 

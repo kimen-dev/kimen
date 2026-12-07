@@ -295,11 +295,6 @@
           "$value": "{ki.space.xl}",
           "$description": "12px gap between slotted actions."
         }
-      },
-      "dismiss-press": {
-        "$value": "{ki.transform.action-press}",
-        "$description": "Pressed transform of the alert dismiss action.",
-        "$type": "other"
       }
     },
     "contrast-more": {

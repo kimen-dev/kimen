@@ -28,30 +28,6 @@
       "summary-padding-block": {
         "$value": "{ki.spacing.compact-inset}",
         "$description": "Block inset of the summary."
-      },
-      "summary-bg": {
-        "$value": "{ki.surface.transparent}",
-        "$description": "Resting fill of the disclosure control."
-      },
-      "summary-border-color": {
-        "$value": "{ki.surface.transparent}",
-        "$description": "Resting stroke of the disclosure control."
-      },
-      "summary-border-width": {
-        "$value": "{ki.space.zero}",
-        "$description": "Stroke width of the disclosure control."
-      },
-      "summary-radius": {
-        "$value": "{ki.space.zero}",
-        "$description": "Corner of the disclosure control."
-      },
-      "summary-height": {
-        "$value": "{ki.space.zero}",
-        "$description": "Base height of the disclosure control."
-      },
-      "summary-inset": {
-        "$value": "{ki.space.zero}",
-        "$description": "Space around the disclosure control and its focus ring."
       }
     }
   }

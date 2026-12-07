@@ -108,6 +108,19 @@ const BACKDROP_DEFAULTS = new Set([
   '--_ki-backdrop-filter-default',
   '--_ki-listbox-backdrop-filter-default',
 ]);
+const THEME_SWITCH_NAMES = ['--_ki-onmars', '--_ki-material3'];
+
+function assertThemeSwitches(entries, theme, label) {
+  const expected = theme === 'material3' ? ['', 'initial'] : ['initial', ''];
+  if (
+    entries.length !== THEME_SWITCH_NAMES.length ||
+    entries.some(
+      ([name, value], index) => name !== THEME_SWITCH_NAMES[index] || value !== expected[index],
+    )
+  ) {
+    throw new Error(`${label} contains an invalid private theme switch`);
+  }
+}
 const ZERO_DIMENSION =
   /(^|[^a-zA-Z0-9_.-])[-+]?0(?:\.0+)?(?:ch|cm|dvh|dvw|em|ex|in|lh|mm|pc|pt|px|q|rem|rlh|svh|svw|vh|vmax|vmin|vw)(?=$|[^a-zA-Z0-9_-])/giu;
 const LENGTH =
@@ -270,7 +283,7 @@ function declarations(body, label, privateNames = new Set(), { important = false
       throw new Error(`${label} declares ${name}${important ? ' without' : ' with'} !important`);
     }
     const value = declared.replace(IMPORTANT, '');
-    if ((!CUSTOM_PROPERTY.test(name) && !privateNames.has(name)) || value === '') {
+    if (!privateNames.has(name) && (!CUSTOM_PROPERTY.test(name) || value === '')) {
       throw new Error(`${label} contains unsupported declaration ${name || '<empty>'}`);
     }
     if (result.has(name)) throw new Error(`${label} declares ${name} more than once`);
@@ -665,7 +678,15 @@ function defaultThemeDeclarations(css, label) {
     densities.delete('default');
   }
   const base = mergeDeclarations(contextual, inherited);
-  const modes = modeDeclarations(rules.slice(index), { label, known: base });
+  const modeRules = rules.slice(index);
+  // The built-in theme switches carry private CSS values for shadow roots.
+  // They may follow the modes and do not enter the published token graph.
+  const privateRule = modeRules.at(-1);
+  if (privateRule?.selector === ':where(:root,[data-ki-theme])') {
+    assertThemeSwitches(plainDeclarations(privateRule.body, label), 'onmars', label);
+    modeRules.pop();
+  }
+  const modes = modeDeclarations(modeRules, { label, known: base });
   return { base, modes, densities };
 }
 
@@ -760,7 +781,12 @@ function themeDeclarations({ css, theme, label, base }) {
   if (rules.length !== 1 || rules[0].selector !== selector || rules[0].media !== undefined) {
     throw new Error(`${label} must contain exactly the rule ${selector}`);
   }
-  const overrides = declarations(rules[0].body, `${label} rule ${rules[0].prelude}`);
+  const privateNames = new Set(theme === 'material3' ? THEME_SWITCH_NAMES : []);
+  const switches = plainDeclarations(rules[0].body, label).filter(([name]) =>
+    privateNames.has(name),
+  );
+  if (switches.length !== 0) assertThemeSwitches(switches, theme, label);
+  const overrides = declarations(rules[0].body, `${label} rule ${rules[0].prelude}`, privateNames);
   for (const name of overrides.keys()) {
     if (!base.base.has(name)) {
       throw new Error(

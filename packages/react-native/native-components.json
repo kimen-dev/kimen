@@ -8,8 +8,8 @@
       },
       {
         "members": [
-          "css:--ki-accordion-bg",
           "css:--ki-accordion-divider-width",
+          "css:--ki-details-bg",
           "css:--ki-details-border",
           "css:--ki-details-border-width",
           "css:--ki-details-radius",
@@ -129,7 +129,7 @@
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       },
       {
-        "members": ["css:--ki-alert-dismiss-press", "css:--ki-typography-weight-body-normal"],
+        "members": ["css:--ki-typography-weight-body-normal"],
         "reason": "Native views resolve tokens through the theme provider."
       }
     ],
@@ -415,15 +415,16 @@
       },
       {
         "members": [
-          "css:--ki-breadcrumb-menu-border-width",
-          "css:--ki-breadcrumb-menu-item-radius",
-          "css:--ki-breadcrumb-trigger-radius",
-          "css:--ki-focus-action-shadow",
+          "css:--ki-button-xs-radius",
+          "css:--ki-corner-inline",
+          "css:--ki-elevation-none",
+          "css:--ki-focus-primary",
           "css:--ki-layout-touch-target",
           "css:--ki-menu-border",
+          "css:--ki-menu-border-width",
+          "css:--ki-menu-item-radius",
           "css:--ki-motion-duration-fast",
-          "css:--ki-motion-easing-standard",
-          "css:--ki-motion-transform-action-feedback"
+          "css:--ki-motion-easing-standard"
         ],
         "reason": "Native views resolve tokens through the theme provider."
       }
@@ -1112,12 +1113,7 @@
         "reason": "Native views consume generated theme values through the provider."
       },
       {
-        "members": [
-          "css:--ki-card-elevated-hover-shadow",
-          "css:--ki-card-passive-hover-shadow",
-          "css:--ki-focus-action-shadow",
-          "css:--ki-motion-transform-action-feedback"
-        ],
+        "members": ["css:--ki-focus-primary"],
         "reason": "Native views resolve tokens through the theme provider."
       }
     ],
@@ -2565,6 +2561,11 @@
     "exclusions": [
       {
         "members": [
+          "css:--ki-button-border-width",
+          "css:--ki-button-secondary-neutral-rest-bg",
+          "css:--ki-button-secondary-neutral-rest-border",
+          "css:--ki-button-sm-height",
+          "css:--ki-button-sm-radius",
           "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
@@ -2582,24 +2583,18 @@
           "css:--ki-details-motion-easing",
           "css:--ki-details-padding",
           "css:--ki-details-radius",
-          "css:--ki-details-summary-bg",
-          "css:--ki-details-summary-border-color",
-          "css:--ki-details-summary-border-width",
-          "css:--ki-details-summary-height",
           "css:--ki-details-summary-hover-bg",
           "css:--ki-details-summary-hover-fg",
-          "css:--ki-details-summary-inset",
           "css:--ki-details-summary-padding-block",
-          "css:--ki-details-summary-radius",
-          "css:--ki-focus-action-inset",
-          "css:--ki-focus-action-shadow",
+          "css:--ki-elevation-none",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
+          "css:--ki-layout-spacing-md",
           "css:--ki-layout-touch-target",
           "css:--ki-motion-duration-fast",
           "css:--ki-motion-easing-standard",
-          "css:--ki-motion-transform-action-feedback",
           "css:--ki-typography-family-body",
           "css:--ki-typography-line-height-body-1",
           "css:--ki-typography-line-height-para",
@@ -4294,7 +4289,7 @@
         "reason": "Native views consume generated theme values through the provider."
       },
       {
-        "members": ["css:--ki-card-border-color", "css:--ki-list-border-width"],
+        "members": ["css:--ki-card-border-color", "css:--ki-card-border-width"],
         "reason": "Native views resolve tokens through the theme provider."
       }
     ],
@@ -4396,10 +4391,6 @@
           "css:--ki-typography-family-body"
         ],
         "reason": "Native views consume generated theme values through the provider."
-      },
-      {
-        "members": ["css:--ki-motion-transform-row-press"],
-        "reason": "Native views resolve tokens through the theme provider."
       }
     ],
     "traceability": [
@@ -4784,10 +4775,7 @@
         "members": [
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
-          "css:--ki-mobile-nav-bar-align-items",
-          "css:--ki-mobile-nav-floating-border-inset",
-          "css:--ki-mobile-nav-item-density-adjustment",
-          "css:--ki-mobile-nav-item-touch-target"
+          "css:--ki-layout-touch-target"
         ],
         "reason": "Native views resolve tokens through the theme provider."
       }
@@ -4856,13 +4844,11 @@
           "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
-          "css:--ki-focus-action-inset",
-          "css:--ki-focus-action-shadow",
+          "css:--ki-elevation-none",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-offset",
-          "css:--ki-mobile-nav-item-density-adjustment",
-          "css:--ki-mobile-nav-item-padding-block",
-          "css:--ki-mobile-nav-item-touch-target",
-          "css:--ki-motion-transform-action-feedback"
+          "css:--ki-layout-touch-target",
+          "css:--ki-navigation-bar-destination-gap"
         ],
         "reason": "Native views resolve tokens through the theme provider."
       }
@@ -5042,10 +5028,7 @@
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       },
       {
-        "members": [
-          "css:--ki-notification-center-row-press",
-          "css:--ki-notification-center-row-radius"
-        ],
+        "members": ["css:--ki-corner-action-frame", "css:--ki-menu-layout-row-radius"],
         "reason": "Native views resolve tokens through the theme provider."
       }
     ],
@@ -5297,21 +5280,21 @@
       },
       {
         "members": [
+          "css:--ki-button-ghost-neutral-active-bg",
+          "css:--ki-button-ghost-neutral-active-fg",
+          "css:--ki-button-ghost-neutral-rest-bg",
+          "css:--ki-button-secondary-neutral-active-bg",
+          "css:--ki-button-secondary-neutral-active-fg",
+          "css:--ki-button-secondary-neutral-hover-bg",
+          "css:--ki-button-secondary-neutral-hover-fg",
+          "css:--ki-button-secondary-neutral-rest-bg",
+          "css:--ki-button-secondary-neutral-rest-fg",
           "css:--ki-density-control-offset",
-          "css:--ki-focus-action-shadow",
+          "css:--ki-elevation-none",
+          "css:--ki-focus-primary",
           "css:--ki-layout-touch-target",
           "css:--ki-motion-duration-fast",
-          "css:--ki-motion-easing-standard",
-          "css:--ki-motion-transform-action-feedback",
-          "css:--ki-pagination-arrow-active-bg",
-          "css:--ki-pagination-arrow-active-fg",
-          "css:--ki-pagination-arrow-bg",
-          "css:--ki-pagination-arrow-compact-active-bg",
-          "css:--ki-pagination-arrow-compact-active-fg",
-          "css:--ki-pagination-arrow-compact-hover-bg",
-          "css:--ki-pagination-arrow-compact-hover-fg",
-          "css:--ki-pagination-arrow-compact-rest-bg",
-          "css:--ki-pagination-arrow-compact-rest-fg"
+          "css:--ki-motion-easing-standard"
         ],
         "reason": "Native views resolve tokens through the theme provider."
       }
@@ -7008,11 +6991,17 @@
       },
       {
         "members": [
+          "css:--ki-button-secondary-neutral-hover-bg",
+          "css:--ki-button-xs-font-size",
+          "css:--ki-button-xs-height",
+          "css:--ki-button-xs-padding-inline",
+          "css:--ki-button-xs-radius",
           "css:--ki-corner-activity-mark",
           "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
-          "css:--ki-focus-action-shadow",
+          "css:--ki-elevation-none",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
@@ -7025,7 +7014,6 @@
           "css:--ki-layout-touch-target",
           "css:--ki-motion-duration-fast",
           "css:--ki-motion-easing-standard",
-          "css:--ki-motion-transform-action-feedback",
           "css:--ki-step-description-bg",
           "css:--ki-step-description-fg",
           "css:--ki-stepper-connector",
@@ -7045,12 +7033,6 @@
           "css:--ki-stepper-stroke",
           "css:--ki-stepper-summary-bg",
           "css:--ki-stepper-summary-fg",
-          "css:--ki-stepper-summary-font-size",
-          "css:--ki-stepper-summary-font-weight",
-          "css:--ki-stepper-summary-height",
-          "css:--ki-stepper-summary-hover-bg",
-          "css:--ki-stepper-summary-padding-inline",
-          "css:--ki-stepper-summary-radius",
           "css:--ki-stepper-upcoming-bg",
           "css:--ki-stepper-upcoming-border",
           "css:--ki-stepper-upcoming-fg",
@@ -7059,6 +7041,7 @@
           "css:--ki-typography-line-height-caption-2",
           "css:--ki-typography-size-body-1",
           "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-weight-body-medium",
           "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "Native views resolve tokens through the theme provider."
@@ -8321,11 +8304,7 @@
         "reason": "The native theme resolves these tokens."
       },
       {
-        "members": [
-          "css:--ki-motion-duration-fast",
-          "css:--ki-motion-easing-standard",
-          "css:--ki-tree-item-press"
-        ],
+        "members": ["css:--ki-motion-duration-fast", "css:--ki-motion-easing-standard"],
         "reason": "Native views resolve tokens through the theme provider."
       }
     ],

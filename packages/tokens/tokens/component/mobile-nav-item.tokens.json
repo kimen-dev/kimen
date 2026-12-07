@@ -73,19 +73,6 @@
       "line-height": {
         "$value": "{ki.typography.line-height.caption-1}",
         "$description": "Destination label line height."
-      },
-      "density-adjustment": {
-        "$value": "{ki.scale.unit}",
-        "$description": "Whether destinations respond to regional control density.",
-        "$type": "number"
-      },
-      "touch-target": {
-        "$value": "{ki.size.target-touch}",
-        "$description": "Minimum link size on touch or coarse pointers."
-      },
-      "padding-block": {
-        "$value": "{ki.space.zero}",
-        "$description": "Vertical padding inside the destination."
       }
     }
   }

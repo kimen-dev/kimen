@@ -114,10 +114,6 @@
           "$value": "{ki.corner.inline}",
           "$description": "Rounding of the visual checkbox indicator."
         }
-      },
-      "item-press": {
-        "$value": "{ki.motion.transform.row-press}",
-        "$description": "Dip of an actionable tree row."
       }
     }
   }

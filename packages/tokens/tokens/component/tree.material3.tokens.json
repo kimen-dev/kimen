@@ -8,10 +8,6 @@
       "bg": {
         "$value": "{ki.surface.s0}",
         "$description": "Base surface of the hierarchy."
-      },
-      "item-press": {
-        "$value": "{ki.transform.none}",
-        "$description": "Dip of an actionable tree row."
       }
     }
   }

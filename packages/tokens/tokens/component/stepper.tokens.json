@@ -100,31 +100,6 @@
         "$type": "color",
         "$value": "{ki.surface.primary-med-em}",
         "$description": "Decorative connector from a completed step."
-      },
-      "summary-height": {
-        "$value": "{ki.button.xs.height}",
-        "$description": "Base height of the narrow stepper disclosure."
-      },
-      "summary-radius": {
-        "$value": "{ki.button.xs.radius}",
-        "$description": "Corner of the narrow stepper disclosure."
-      },
-      "summary-padding-inline": {
-        "$value": "{ki.button.xs.padding-inline}",
-        "$description": "Inline padding of the narrow stepper disclosure."
-      },
-      "summary-hover-bg": {
-        "$value": "{ki.button.secondary.neutral.hover.bg}",
-        "$description": "Hover fill of the narrow stepper disclosure."
-      },
-      "summary-font-size": {
-        "$value": "{ki.button.xs.font-size}",
-        "$description": "Text size of the narrow stepper disclosure.",
-        "$type": "other"
-      },
-      "summary-font-weight": {
-        "$value": "{ki.typography.weight.body.medium}",
-        "$description": "Text weight of the narrow stepper disclosure."
       }
     },
     "step": {

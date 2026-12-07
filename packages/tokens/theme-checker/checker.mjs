@@ -325,7 +325,17 @@ export function checkTheme(css, { file = '<css>', theme } = {}) {
       }
       const add = (code, fix, severity) => report(token, offset, code, fix, severity);
       if (token.startsWith('--_ki-')) {
-        if (important || privateDefaults.get(token) !== tokenText(value)) {
+        const material3 =
+          /^:root\[data-ki-theme=['"]material3['"]\],\[data-ki-theme=['"]material3['"]\]$/u.test(
+            context.selectorText ?? '',
+          );
+        const expected =
+          material3 && token === '--_ki-onmars'
+            ? ''
+            : material3 && token === '--_ki-material3'
+              ? 'initial'
+              : privateDefaults.get(token);
+        if (important || expected !== tokenText(value)) {
           add('private-token', 'Private, not part of the contract. Use a public Kimen token.');
         }
         return;

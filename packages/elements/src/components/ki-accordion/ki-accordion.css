@@ -9,7 +9,7 @@
 }
 
 [part="group"] {
-  background-color: var(--ki-accordion-bg);
+  background-color: var(--_ki-onmars, var(--ki-details-bg)) var(--_ki-material3, transparent);
   border: var(--ki-details-border-width) solid var(--ki-details-border);
   border-radius: var(--ki-details-radius);
   overflow: clip;

@@ -43,17 +43,13 @@
           "$description": "dimension used by the scroller component for the viewport focus ring width (ki-dialog precedent)."
         },
         "offset": {
-          "$value": "{ki.focus.ring-offset}",
-          "$description": "dimension used by the scroller component for the viewport focus ring offset (ki-dialog precedent)."
+          "$value": "{ki.foundation.onmars-v2.scroller-focus-offset}",
+          "$description": "Outline offset for a focusable scroll viewport. The default places the ring inside the clipping edge."
         },
         "shadow": {
           "$value": "{ki.elevation.none}",
           "$type": "shadow",
           "$description": "3px focus glow. Pair it with the opaque focus indicator."
-        },
-        "inset": {
-          "$value": "{ki.space.xs}",
-          "$description": "Distance to move the viewport focus ring inside the clipping edge."
         }
       }
     }

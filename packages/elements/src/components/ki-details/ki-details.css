@@ -27,21 +27,24 @@
 }
 
 .summary {
+  --_ki-summary-height: var(--_ki-onmars, var(--ki-button-sm-height)) var(--_ki-material3, 0px);
+  --_ki-summary-inset: var(--_ki-onmars, var(--ki-layout-spacing-md)) var(--_ki-material3, 0px);
+
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--ki-details-padding);
   min-block-size: max(
     var(--ki-density-target-min),
-    calc(var(--ki-details-summary-height) + var(--ki-density-control-offset))
+    calc(var(--_ki-summary-height) + var(--ki-density-control-offset))
   );
   box-sizing: border-box;
   padding-block: calc(var(--ki-details-summary-padding-block) * var(--ki-density-space-scale));
   padding-inline: calc(var(--ki-details-padding) * var(--ki-density-space-scale));
-  margin: calc(var(--ki-details-summary-inset) * var(--ki-density-space-scale));
-  border: var(--ki-details-summary-border-width) solid var(--ki-details-summary-border-color);
-  border-radius: var(--ki-details-summary-radius);
-  background-color: var(--ki-details-summary-bg);
+  margin: calc(var(--_ki-summary-inset) * var(--ki-density-space-scale));
+  border: var(--_ki-onmars, var(--ki-button-border-width)) var(--_ki-material3, 0) solid var(--_ki-onmars, var(--ki-button-secondary-neutral-rest-border)) var(--_ki-material3, transparent);
+  border-radius: var(--_ki-onmars, var(--ki-button-sm-radius)) var(--_ki-material3, 0);
+  background-color: var(--_ki-onmars, var(--ki-button-secondary-neutral-rest-bg)) var(--_ki-material3, transparent);
   cursor: pointer;
   list-style: none;
   font-weight: var(--ki-typography-weight-body-medium);
@@ -61,8 +64,8 @@
 
 .summary:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: calc(var(--ki-focus-ring-offset) - var(--ki-focus-action-inset));
-  box-shadow: var(--ki-focus-action-shadow);
+  outline-offset: var(--_ki-onmars, var(--ki-focus-ring-offset)) var(--_ki-material3, calc(-1 * var(--ki-focus-ring-width)));
+  box-shadow: var(--_ki-onmars, var(--ki-focus-primary)) var(--_ki-material3, var(--ki-elevation-none));
 }
 
 .summary:is(:active, [data-ki-pressed]):not([aria-disabled="true"]) {
@@ -141,6 +144,6 @@
   }
 
   .summary:is(:active, [data-ki-pressed]):not([aria-disabled="true"]) {
-    transform: var(--ki-motion-transform-action-feedback);
+    transform: var(--_ki-onmars, scale(0.98)) var(--_ki-material3, none);
   }
 }

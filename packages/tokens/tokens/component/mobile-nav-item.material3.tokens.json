@@ -47,19 +47,6 @@
       "icon-size": {
         "$value": "{ki.glyph.size.md}",
         "$description": "Destination glyph size."
-      },
-      "density-adjustment": {
-        "$value": "{ki.scale.zero}",
-        "$description": "Whether destinations respond to regional control density.",
-        "$type": "number"
-      },
-      "touch-target": {
-        "$value": "{ki.mobile-nav-item.target-min}",
-        "$description": "Minimum link size on touch or coarse pointers."
-      },
-      "padding-block": {
-        "$value": "{ki.mobile-nav-item.gap}",
-        "$description": "Vertical padding inside the destination."
       }
     }
   }

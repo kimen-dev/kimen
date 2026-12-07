@@ -130,11 +130,6 @@
           "$type": "shadow",
           "$description": "Material 3 alert card is flat (container elevation level0), so the shadow is transparent and the alert reads as one box."
         }
-      },
-      "dismiss-press": {
-        "$value": "{ki.transform.control-press}",
-        "$description": "Pressed transform of the alert dismiss action.",
-        "$type": "other"
       }
     }
   }

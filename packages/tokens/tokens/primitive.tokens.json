@@ -646,47 +646,8 @@
         "$description": "Smallest scale for a typing dot during a pulse."
       }
     },
-    "layout-keyword": {
-      "$type": "other",
-      "inherit": {
-        "$value": "inherit",
-        "$description": "Use the inherited CSS value."
-      },
-      "center": {
-        "$value": "center",
-        "$description": "Center items inside a layout box."
-      },
-      "stretch": {
-        "$value": "stretch",
-        "$description": "Stretch items across a layout box."
-      },
-      "auto": {
-        "$value": "auto",
-        "$description": "Browser-sized layout box."
-      },
-      "initial": {
-        "$value": "initial",
-        "$description": "Initial CSS value, including an unset custom property."
-      },
-      "wrap-text": {
-        "$value": "normal",
-        "$description": "Allow text to wrap across lines."
-      },
-      "single-line": {
-        "$value": "nowrap",
-        "$description": "Keep text on one line."
-      }
-    },
     "transform": {
       "$type": "other",
-      "action-press": {
-        "$value": "scale(0.98)",
-        "$description": "Dip of a standalone action on press."
-      },
-      "row-press": {
-        "$value": "scale(0.997)",
-        "$description": "Dip of a full-width row on press."
-      },
       "none": {
         "$value": "none",
         "$description": "No visual transform."
@@ -2672,6 +2633,11 @@
         }
       },
       "onmars-v2": {
+        "scroller-focus-offset": {
+          "$type": "dimension",
+          "$value": "-2px",
+          "$description": "Places the viewport focus outline inside the scroll surface."
+        },
         "$description": "Onmars v2 (Calma) values selected by the onmars-only theme overlay.",
         "tooltip-arrow-fallback": {
           "$type": "other",

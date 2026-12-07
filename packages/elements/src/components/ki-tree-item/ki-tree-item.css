@@ -220,6 +220,6 @@
       :active,
       [data-ki-pressed]
     ) {
-    transform: var(--ki-tree-item-press);
+    transform: var(--_ki-onmars, scale(0.997)) var(--_ki-material3, none);
   }
 }

@@ -445,6 +445,11 @@ test('the base stylesheet declares the colour scheme as a zero-specificity defau
       '  --ki-surface-s0: light-dark(var(--ki-color-white), #0a0a0a);',
       '}',
       '',
+      ':where(:root, [data-ki-theme]) {',
+      '  --_ki-onmars: initial;',
+      '  --_ki-material3: ;',
+      '}',
+      '',
     ].join('\n'),
   );
 });
@@ -458,6 +463,8 @@ test('a theme stylesheet scopes its overrides to the themed root and to any them
       ":root[data-ki-theme='material3'],",
       "[data-ki-theme='material3'] {",
       '  --ki-color-brand: #6750a4;',
+      '  --_ki-onmars: ;',
+      '  --_ki-material3: initial;',
       '}',
       '',
     ].join('\n'),
@@ -905,7 +912,7 @@ test('a mode with nothing to say renders nothing, and the base stylesheet append
       ],
     },
   );
-  assert.ok(base.endsWith(renderModeRules(transparency, reassigned)));
+  assert.ok(base.includes(renderModeRules(transparency, reassigned)));
   assert.doesNotMatch(base, /@media \(prefers-contrast: more\) \{/u);
 });
 
@@ -919,6 +926,8 @@ test('a theme carries its mode values among its overrides: its stylesheet is one
       ":root[data-ki-theme='material3'],",
       "[data-ki-theme='material3'] {",
       '  --ki-contrast-more-select-placeholder-fg: #1d1b20;',
+      '  --_ki-onmars: ;',
+      '  --_ki-material3: initial;',
       '}',
       '',
     ].join('\n'),
@@ -1063,7 +1072,7 @@ test('document-inherited tokens are declared once on :root, never on a theme roo
   );
 
   assert.ok(
-    css.endsWith(
+    css.includes(
       [
         ':root,',
         ':where([data-ki-theme]) {',

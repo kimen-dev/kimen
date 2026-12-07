@@ -91,18 +91,6 @@
       "menu-max-block-size": {
         "$value": "{ki.layout.spacing.25xl}",
         "$description": "Maximum block size of the scrollable overflow menu."
-      },
-      "trigger-radius": {
-        "$value": "{ki.button.xs.radius}",
-        "$description": "Corner of the overflow trigger."
-      },
-      "menu-item-radius": {
-        "$value": "{ki.menu.item.radius}",
-        "$description": "Corner of a destination inside the overflow menu."
-      },
-      "menu-border-width": {
-        "$value": "{ki.menu.border-width}",
-        "$description": "Hairline around the overflow menu."
       }
     }
   }

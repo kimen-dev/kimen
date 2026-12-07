@@ -63,7 +63,7 @@
 /* Keep the focus indicator inside the scrollable region. */
 [part="viewport"]:focus-visible {
   outline: var(--ki-scroller-focus-ring-width) solid var(--ki-scroller-focus-ring-color);
-  outline-offset: calc(var(--ki-scroller-focus-ring-offset) - var(--ki-scroller-focus-ring-inset));
+  outline-offset: var(--ki-scroller-focus-ring-offset);
   box-shadow: var(--ki-scroller-focus-ring-shadow);
 }
 

@@ -502,27 +502,6 @@
           "$value": "#726e75"
         }
       }
-    },
-    "motion": {
-      "transform": {
-        "action-feedback": {
-          "$value": "{ki.transform.none}",
-          "$description": "Pressed transform for an onmars standalone action.",
-          "$type": "other"
-        }
-      }
-    },
-    "focus": {
-      "action-shadow": {
-        "$value": "{ki.elevation.none}",
-        "$description": "Glow added to the focus ring of an onmars action.",
-        "$type": "shadow"
-      },
-      "action-inset": {
-        "$value": "{ki.space.xs}",
-        "$description": "Distance to subtract from the outward focus offset to keep the theme’s inset ring.",
-        "$type": "dimension"
-      }
     }
   }
 }

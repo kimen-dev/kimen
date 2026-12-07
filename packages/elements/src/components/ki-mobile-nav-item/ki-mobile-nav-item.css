@@ -1,19 +1,20 @@
 :host {
+  --_mobile-nav-density-adjustment: var(--_ki-onmars, 1) var(--_ki-material3, 0);
   --_mobile-nav-delta: calc(
     var(--ki-density-control-offset) *
-    var(--ki-mobile-nav-item-density-adjustment)
+    var(--_mobile-nav-density-adjustment)
   );
   --_mobile-nav-item-target: max(
     var(
       --_mobile-nav-target-floor,
       var(--ki-density-target-min) *
-      var(--ki-mobile-nav-item-density-adjustment)
+      var(--_mobile-nav-density-adjustment)
     ),
     calc(var(--ki-mobile-nav-item-target-min) + var(--_mobile-nav-delta))
   );
   --_mobile-nav-gap: calc(
     var(--ki-mobile-nav-item-gap) *
-    (1 - (1 - var(--ki-density-space-scale)) * var(--ki-mobile-nav-item-density-adjustment))
+    (1 - (1 - var(--ki-density-space-scale)) * var(--_mobile-nav-density-adjustment))
   );
 
   display: grid;
@@ -52,7 +53,13 @@
     2,
     var(--_mobile-nav-margin-inline, var(--ki-mobile-nav-item-margin-inline))
   );
-  padding-block: var(--ki-mobile-nav-item-padding-block);
+  padding-block: max(
+    0px,
+    calc(
+      var(--ki-mobile-nav-item-gap) -
+      var(--_ki-onmars, var(--ki-navigation-bar-destination-gap)) var(--_ki-material3, 0px)
+    )
+  );
   box-sizing: border-box;
   border-radius: var(--ki-mobile-nav-item-radius);
   color: inherit;
@@ -68,8 +75,8 @@
 .native-link.native-focus-visible {
   border-radius: var(--ki-mobile-nav-item-focus-radius);
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: calc(var(--ki-focus-ring-offset) - var(--ki-focus-action-inset));
-  box-shadow: var(--ki-focus-action-shadow);
+  outline-offset: var(--_ki-onmars, var(--ki-focus-ring-offset)) var(--_ki-material3, calc(-1 * var(--ki-focus-ring-width)));
+  box-shadow: var(--_ki-onmars, var(--ki-focus-primary)) var(--_ki-material3, var(--ki-elevation-none));
 }
 
 [part="link"][aria-current="page"],
@@ -102,7 +109,7 @@ a:not([aria-current]):is(:active, [data-ki-pressed]),
   }
 
   [part="link"]:is(:active, [data-ki-pressed]) {
-    transform: var(--ki-motion-transform-action-feedback);
+    transform: var(--_ki-onmars, scale(0.98)) var(--_ki-material3, none);
   }
 }
 
@@ -157,7 +164,7 @@ ki-counter {
 @media (pointer: coarse) {
   :host {
     --_mobile-nav-item-target: max(
-      var(--ki-mobile-nav-item-touch-target),
+      var(--ki-layout-touch-target),
       var(--ki-density-target-min),
       calc(var(--ki-mobile-nav-item-target-min) + var(--_mobile-nav-delta))
     );

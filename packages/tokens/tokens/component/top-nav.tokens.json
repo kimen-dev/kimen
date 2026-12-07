@@ -96,14 +96,6 @@
         "$type": "dimension",
         "$value": "{ki.layout.border-width}",
         "$description": "Start inset that balances the sticky bar border."
-      },
-      "frame-radius": {
-        "$value": "{ki.card.radius}",
-        "$description": "Corner of an in-flow navigation bar."
-      },
-      "frame-border-width": {
-        "$value": "{ki.card.border-width}",
-        "$description": "Stroke width of an in-flow navigation bar."
       }
     },
     "app-bar": {
@@ -195,16 +187,6 @@
       "xl-title-line-height": {
         "$value": "{ki.typography.line-height.heading-3}",
         "$description": "Expanded extra-large app-bar title line height."
-      },
-      "title-white-space": {
-        "$value": "{ki.layout-keyword.wrap-text}",
-        "$description": "Wrapping of a single-row app-bar title.",
-        "$type": "other"
-      },
-      "single-row-size": {
-        "$value": "{ki.layout-keyword.auto}",
-        "$description": "Allows an in-flow bar to grow when its heading wraps.",
-        "$type": "other"
       }
     }
   }

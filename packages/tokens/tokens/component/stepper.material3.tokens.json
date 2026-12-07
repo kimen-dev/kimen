@@ -60,31 +60,6 @@
       },
       "connector-done": {
         "$value": "{ki.surface.primary-med-em}"
-      },
-      "summary-height": {
-        "$value": "{ki.space.zero}",
-        "$description": "Base height of the narrow stepper disclosure."
-      },
-      "summary-radius": {
-        "$value": "{ki.space.zero}",
-        "$description": "Corner of the narrow stepper disclosure."
-      },
-      "summary-padding-inline": {
-        "$value": "{ki.space.zero}",
-        "$description": "Inline padding of the narrow stepper disclosure."
-      },
-      "summary-hover-bg": {
-        "$value": "{ki.stepper.summary-bg}",
-        "$description": "Hover fill of the narrow stepper disclosure."
-      },
-      "summary-font-size": {
-        "$value": "{ki.layout-keyword.inherit}",
-        "$description": "Text size of the narrow stepper disclosure.",
-        "$type": "other"
-      },
-      "summary-font-weight": {
-        "$value": "{ki.typography.weight.body.semibold}",
-        "$description": "Text weight of the narrow stepper disclosure."
       }
     },
     "step": {

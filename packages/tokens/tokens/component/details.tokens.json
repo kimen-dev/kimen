@@ -76,30 +76,6 @@
       "motion-easing": {
         "$value": "{ki.motion.easing.standard}",
         "$description": "Easing of the chevron rotation."
-      },
-      "summary-bg": {
-        "$value": "{ki.button.secondary.neutral.rest.bg}",
-        "$description": "Resting fill of the disclosure control."
-      },
-      "summary-border-color": {
-        "$value": "{ki.button.secondary.neutral.rest.border}",
-        "$description": "Resting stroke of the disclosure control."
-      },
-      "summary-border-width": {
-        "$value": "{ki.button.border-width}",
-        "$description": "Stroke width of the disclosure control."
-      },
-      "summary-radius": {
-        "$value": "{ki.button.sm.radius}",
-        "$description": "Corner of the disclosure control."
-      },
-      "summary-height": {
-        "$value": "{ki.button.sm.height}",
-        "$description": "Base height of the disclosure control."
-      },
-      "summary-inset": {
-        "$value": "{ki.space.md}",
-        "$description": "Space around the disclosure control and its focus ring."
       }
     },
     "contrast-more": {

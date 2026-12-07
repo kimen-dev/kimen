@@ -128,7 +128,7 @@
 }
 
 :host(:active) [part="item"] {
-  transform: var(--ki-motion-transform-row-press);
+  transform: scale(0.997);
 }
 
 :host(:active) [part="item"]::after {

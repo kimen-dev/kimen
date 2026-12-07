@@ -187,7 +187,7 @@ function useListRowKeys(elements: readonly ReactElement<KiListItemProps>[], mode
 export function KiList(props: KiListProps): ReactElement {
   const { children, label, name, onKiChange, provided, required, selection, value } =
     resolveKiListProps(props);
-  const { tokens, direction } = useComponentTheme('ki-list');
+  const { tokens, direction, theme } = useComponentTheme('ki-list');
   const mode = normalizeListSelection(selection);
   const disabled = useFormDisabled();
   const layoutTarget = useRef<ComponentRef<typeof View>>(null);
@@ -360,7 +360,7 @@ export function KiList(props: KiListProps): ReactElement {
         direction,
         backgroundColor: tokens['ki-list-bg'],
         borderColor: tokens['ki-outline-low-em'],
-        borderWidth: tokens['ki-list-border-width'],
+        borderWidth: theme === 'material3' ? zero : tokens['ki-layout-border-width'],
         borderRadius: tokens['ki-list-radius'],
         paddingInline: padding,
         paddingBlock: padding,

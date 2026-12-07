@@ -267,10 +267,6 @@
           "$value": "{ki.corner.activity-mark}",
           "$description": "Corner radius of a single-selection indicator."
         }
-      },
-      "border-width": {
-        "$value": "{ki.card.border-width}",
-        "$description": "Hairline width of the list frame."
       }
     },
     "contrast-more": {
