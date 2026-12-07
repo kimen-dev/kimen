@@ -359,6 +359,8 @@ export function KiList(props: KiListProps): ReactElement {
       style={{
         direction,
         backgroundColor: tokens['ki-list-bg'],
+        borderColor: tokens['ki-outline-low-em'],
+        borderWidth: tokens['ki-list-border-width'],
         borderRadius: tokens['ki-list-radius'],
         paddingInline: padding,
         paddingBlock: padding,

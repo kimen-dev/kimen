@@ -41,6 +41,7 @@ export function KiAccordion(props: KiAccordionProps): ReactElement {
         borderWidth: tokens['ki-details-border-width'],
         minWidth: tokens['ki-layout-touch-target'] + tokens['ki-details-border-width'] * 2,
         borderRadius: tokens['ki-details-radius'],
+        backgroundColor: tokens['ki-accordion-bg'],
       }}
     >
       {Children.map(items, (child) => {

@@ -231,3 +231,9 @@ Feature: Tree exposes an expandable hierarchy
     Given a disabled tree row with a link to Archive
     When the user activates the Archive link
     Then the link is exposed as disabled and the destination does not open
+
+  # S29
+  Scenario: The in-flow surface follows the card
+    Given an onmars tree showing Files
+    When the component appears
+    Then its frame draws the flat card surface and hairline

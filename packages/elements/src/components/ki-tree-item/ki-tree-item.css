@@ -206,3 +206,20 @@
   cursor: default;
   text-decoration: none;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [part="row"] {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
+  :host(:not([disabled]))
+    [part="row"]:is([aria-expanded], [aria-selected], [aria-checked], .native-link):is(
+      :active,
+      [data-ki-pressed]
+    ) {
+    transform: var(--ki-tree-item-press);
+  }
+}

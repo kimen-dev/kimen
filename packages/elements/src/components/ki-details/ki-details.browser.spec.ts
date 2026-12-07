@@ -1,3 +1,6 @@
+import { required } from '../../../browser-tests/display-structure';
+import { settleAnimations } from '../../../browser-tests/modes';
+import { expectCardSurface, expectFocusRing } from '../../../browser-tests/design-rules';
 // @spec:085-ki-details
 import tokensCss from '@kimen/tokens/css?raw';
 import type { CDPSession } from '@vitest/browser-playwright';
@@ -406,4 +409,23 @@ it('S20 sizes an unstyled slotted heading like plain summary text', async () => 
 
   const plain = await mount('<ki-details summary="Workspace"></ki-details>');
   expect(defaultHeight).toBeCloseTo(plain.summary.getBoundingClientRect().height);
+});
+
+it('S22 uses the onmars card surface', async () => {
+  const { host } = await mount(
+    '<ki-details summary="Workspace settings" open>Invitations</ki-details>',
+  );
+  await expect.poll(() => host.shadowRoot?.querySelector('details')).toBeTruthy();
+  expectCardSurface(required(host.shadowRoot?.querySelector('details')));
+});
+
+it('S23 styles and rings the standalone disclosure summary', async () => {
+  const { summary } = await mount(
+    '<ki-details summary="Workspace settings">Invitations</ki-details>',
+  );
+  await userEvent.tab();
+  expect(summary.getBoundingClientRect().height).toBe(32);
+  expect(getComputedStyle(summary).borderTopLeftRadius).toBe('8px');
+  await settleAnimations();
+  expectFocusRing(summary);
 });

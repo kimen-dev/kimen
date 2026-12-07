@@ -1,3 +1,5 @@
+import { required } from '../../../browser-tests/display-structure';
+import { expectCardSurface } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:122-ki-tree
 import tokensCss from '@kimen/tokens/css?raw';
@@ -636,4 +638,11 @@ it.each(['ltr', 'rtl'])('S23 matches the checkbox-to-label gap in %s', async (di
     tree.style.removeProperty('--ki-tree-item-checkbox-gap');
     await browser.emulateReducedMotion(null);
   }
+});
+
+it('S29 uses the onmars card surface', async () => {
+  fixture.innerHTML = '<ki-tree label="Files"><ki-tree-item>Source</ki-tree-item></ki-tree>';
+  const host = fixture.querySelector('ki-tree');
+  await expect.poll(() => host?.shadowRoot?.querySelector('[part="base"]')).toBeTruthy();
+  expectCardSurface(required(host?.shadowRoot?.querySelector('[part="base"]')));
 });

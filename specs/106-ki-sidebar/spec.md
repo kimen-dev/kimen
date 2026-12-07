@@ -155,6 +155,12 @@ Feature: Sidebar navigation for grouped application sections
     Given a sidebar with native and attribute destinations
     When the theme styles the rows
     Then both modes use the same token-backed resting and interaction styles
+
+  # S21
+  Scenario: The in-flow surface follows the card
+    Given an onmars sidebar showing Workspace navigation
+    When the component appears
+    Then its frame draws the flat card surface and hairline
 ```
 
 ## Scenario family coverage
@@ -219,3 +225,7 @@ Feature: Sidebar navigation for grouped application sections
 ## Founder amendment (2026-11-29, X9)
 
 The onmars sidebar uses the medium button height and corner for destination rows in both expanded and rail modes. The Material 3 row dimensions stay as originally specified.
+
+## Design derivation
+
+The in-flow onmars panel takes Card fill and corner. Its collapse button uses Button press and focus feedback and retains the Sidebar destination palette.

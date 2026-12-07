@@ -2,7 +2,7 @@
   "ki": {
     "tree": {
       "bg": {
-        "$value": "{ki.surface.s0}",
+        "$value": "{ki.card.bg}",
         "$description": "Base surface of the hierarchy."
       },
       "fg": {
@@ -58,7 +58,7 @@
         "$description": "Interior padding of the hierarchy surface."
       },
       "radius": {
-        "$value": "{ki.tree-layout.surface-radius}",
+        "$value": "{ki.card.radius}",
         "$description": "Rounding of the hierarchy surface."
       },
       "edge-width": {
@@ -114,6 +114,10 @@
           "$value": "{ki.corner.inline}",
           "$description": "Rounding of the visual checkbox indicator."
         }
+      },
+      "item-press": {
+        "$value": "{ki.motion.transform.row-press}",
+        "$description": "Dip of an actionable tree row."
       }
     }
   }

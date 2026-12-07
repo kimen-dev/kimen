@@ -9,6 +9,7 @@
 }
 
 [part="group"] {
+  background-color: var(--ki-accordion-bg);
   border: var(--ki-details-border-width) solid var(--ki-details-border);
   border-radius: var(--ki-details-radius);
   overflow: clip;

@@ -104,6 +104,14 @@
       "title-family": {
         "$value": "{ki.typography.family.heading}",
         "$description": "Family used for a clickable card title."
+      },
+      "passive-hover-shadow": {
+        "$value": "{ki.elevation.e2}",
+        "$description": "Shadow of a passive card when hovered."
+      },
+      "elevated-hover-shadow": {
+        "$value": "{ki.card.hover-shadow}",
+        "$description": "Hover shadow of a raised primary-action card."
       }
     }
   }

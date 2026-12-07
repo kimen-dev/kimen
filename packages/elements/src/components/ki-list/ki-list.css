@@ -22,6 +22,7 @@
   gap: var(--_ki-list-gap);
   padding: var(--_ki-list-padding);
   background: var(--_ki-list-bg);
+  border: var(--ki-list-border-width) solid var(--ki-card-border-color);
   border-radius: var(--ki-list-radius);
 }
 

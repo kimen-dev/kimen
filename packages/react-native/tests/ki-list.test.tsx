@@ -52,7 +52,7 @@ it('S1 S2 S3 S4 S5 S6 S10 S13 places the authored regions in order without takin
   expect(hosts('Text')).toHaveLength(1);
 });
 
-it('S7 S8 S9 S12 updates native paint, text and direction with the active theme', async () => {
+it('S7 S8 S9 S12 S14 updates native paint, text and direction with the active theme', async () => {
   const row = (
     <KiList>
       <KiListItem>First result</KiListItem>
@@ -61,6 +61,7 @@ it('S7 S8 S9 S12 updates native paint, text and direction with the active theme'
   const view = await renderThemed(row, theme);
   const surface = () => styles(first(hosts('View')));
   const before = surface().backgroundColor;
+  expect(surface().borderWidth).toBe(1);
   jest.replaceProperty(I18nManager, 'isRTL', true);
   await view.rerender(
     themed(row, {

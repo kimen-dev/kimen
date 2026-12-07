@@ -2,7 +2,7 @@
   "ki": {
     "list": {
       "bg": {
-        "$value": "{ki.surface.s0}",
+        "$value": "{ki.card.bg}",
         "$description": "color used by the list component for background."
       },
       "padding": {
@@ -267,6 +267,10 @@
           "$value": "{ki.corner.activity-mark}",
           "$description": "Corner radius of a single-selection indicator."
         }
+      },
+      "border-width": {
+        "$value": "{ki.card.border-width}",
+        "$description": "Hairline width of the list frame."
       }
     },
     "contrast-more": {

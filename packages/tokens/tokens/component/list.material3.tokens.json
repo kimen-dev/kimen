@@ -3,7 +3,7 @@
     "list": {
       "bg": {
         "$value": "{ki.surface.s0}",
-        "$description": "Material 3 color used by the list component for background."
+        "$description": "color used by the list component for background."
       },
       "padding": {
         "$value": "{ki.space.zero}",
@@ -154,6 +154,10 @@
           "$value": "{ki.corner.activity-mark}",
           "$description": "Corner radius of a single-selection indicator."
         }
+      },
+      "border-width": {
+        "$value": "{ki.space.zero}",
+        "$description": "Hairline width of the list frame."
       }
     }
   }

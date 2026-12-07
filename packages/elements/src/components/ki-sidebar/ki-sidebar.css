@@ -83,6 +83,7 @@
 [part="toggle"]:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-action-shadow);
 }
 
 [part="footer"] {
@@ -105,5 +106,24 @@
   [part="toggle"]:hover {
     background-color: var(--ki-sidebar-item-hover-bg);
     color: var(--ki-sidebar-item-hover-fg);
+  }
+}
+
+[part="toggle"]:is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-sidebar-item-hover-bg);
+  color: var(--ki-sidebar-item-hover-fg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [part="toggle"] {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
+  [part="toggle"]:is(:active, [data-ki-pressed]) {
+    transform: var(--ki-motion-transform-action-feedback);
   }
 }

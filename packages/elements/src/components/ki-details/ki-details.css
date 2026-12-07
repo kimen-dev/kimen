@@ -31,10 +31,17 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--ki-details-padding);
-  min-block-size: var(--ki-density-target-min);
+  min-block-size: max(
+    var(--ki-density-target-min),
+    calc(var(--ki-details-summary-height) + var(--ki-density-control-offset))
+  );
   box-sizing: border-box;
   padding-block: calc(var(--ki-details-summary-padding-block) * var(--ki-density-space-scale));
   padding-inline: calc(var(--ki-details-padding) * var(--ki-density-space-scale));
+  margin: calc(var(--ki-details-summary-inset) * var(--ki-density-space-scale));
+  border: var(--ki-details-summary-border-width) solid var(--ki-details-summary-border-color);
+  border-radius: var(--ki-details-summary-radius);
+  background-color: var(--ki-details-summary-bg);
   cursor: pointer;
   list-style: none;
   font-weight: var(--ki-typography-weight-body-medium);
@@ -54,7 +61,18 @@
 
 .summary:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: calc(var(--ki-focus-ring-offset) - var(--ki-focus-action-inset));
+  box-shadow: var(--ki-focus-action-shadow);
+}
+
+.summary:is(:active, [data-ki-pressed]):not([aria-disabled="true"]) {
+  background-color: var(--ki-details-summary-hover-bg);
+  color: var(--ki-details-summary-hover-fg);
+}
+
+:host([data-ki-accordion-member]) .summary:focus-visible {
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
+  box-shadow: none;
 }
 
 .summary[aria-disabled="true"] {
@@ -84,6 +102,7 @@
 }
 
 .body {
+  font-weight: var(--ki-typography-weight-body-normal);
   padding-block: calc(var(--ki-details-body-padding-block-start) * var(--ki-density-space-scale))
     calc(var(--ki-details-padding) * var(--ki-density-space-scale));
   padding-inline: calc(var(--ki-details-padding) * var(--ki-density-space-scale));
@@ -103,5 +122,25 @@
 
   .summary[aria-disabled="true"] {
     color: GrayText;
+  }
+}
+
+@media (pointer: coarse) {
+  .summary {
+    min-block-size: max(var(--ki-layout-touch-target), var(--ki-density-target-min));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .summary {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
+  .summary:is(:active, [data-ki-pressed]):not([aria-disabled="true"]) {
+    transform: var(--ki-motion-transform-action-feedback);
   }
 }

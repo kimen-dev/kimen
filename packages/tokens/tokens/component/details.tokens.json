@@ -2,7 +2,7 @@
   "ki": {
     "details": {
       "bg": {
-        "$value": "{ki.surface.s0}",
+        "$value": "{ki.card.bg}",
         "$description": "Color of the disclosure surface.",
         "$type": "color"
       },
@@ -29,7 +29,7 @@
         "$description": "Width of the disclosure or accordion frame."
       },
       "radius": {
-        "$value": "{ki.corner.panel}",
+        "$value": "{ki.card.radius}",
         "$description": "Corners of a standalone disclosure or the accordion frame."
       },
       "padding": {
@@ -37,7 +37,7 @@
         "$description": "Inline inset of the summary and inset of the panel body."
       },
       "summary-padding-block": {
-        "$value": "{ki.spacing.compact-inset}",
+        "$value": "{ki.space.zero}",
         "$description": "Block inset of the summary."
       },
       "body-padding-block-start": {
@@ -45,7 +45,7 @@
         "$description": "Space between the summary and body content."
       },
       "summary-hover-bg": {
-        "$value": "{ki.surface.s1}",
+        "$value": "{ki.button.secondary.neutral.hover.bg}",
         "$description": "Surface color of a hovered summary.",
         "$type": "color"
       },
@@ -55,7 +55,7 @@
         "$type": "color"
       },
       "body-bg": {
-        "$value": "{ki.surface.s0}",
+        "$value": "{ki.card.bg}",
         "$description": "Surface color of the disclosure body.",
         "$type": "color"
       },
@@ -76,6 +76,30 @@
       "motion-easing": {
         "$value": "{ki.motion.easing.standard}",
         "$description": "Easing of the chevron rotation."
+      },
+      "summary-bg": {
+        "$value": "{ki.button.secondary.neutral.rest.bg}",
+        "$description": "Resting fill of the disclosure control."
+      },
+      "summary-border-color": {
+        "$value": "{ki.button.secondary.neutral.rest.border}",
+        "$description": "Resting stroke of the disclosure control."
+      },
+      "summary-border-width": {
+        "$value": "{ki.button.border-width}",
+        "$description": "Stroke width of the disclosure control."
+      },
+      "summary-radius": {
+        "$value": "{ki.button.sm.radius}",
+        "$description": "Corner of the disclosure control."
+      },
+      "summary-height": {
+        "$value": "{ki.button.sm.height}",
+        "$description": "Base height of the disclosure control."
+      },
+      "summary-inset": {
+        "$value": "{ki.space.md}",
+        "$description": "Space around the disclosure control and its focus ring."
       }
     },
     "contrast-more": {

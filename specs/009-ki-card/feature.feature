@@ -65,7 +65,7 @@ Feature: Card
     Given a user whose system prefers reduced motion
     When a card with media enters the page
     Then the card renders fully opaque in place without an entrance animation
-    And its hover elevation and media emphasis apply without transitions
+    And in onmars its passive surface stays flat when hovered
 
   # S10
   Scenario: The authored link owns navigation
