@@ -29,10 +29,9 @@ jobs:
   validate-core:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    # The browser suite runs in the browser shards. What this job still runs
-    # (core gates, packaging, the candidate) took about 10 min of dry run
-    # 44750568442: core 6, packaging 2.4. Keep about three times that.
-    timeout-minutes: 30
+    # Rehearsal 47825841466 went green on core and hit 30 min during packaging.
+    # Budget about twice the estimated 35 min through candidate verification.
+    timeout-minutes: 70
     permissions:
       contents: read
     outputs:

@@ -265,6 +265,10 @@ test('@spec:018-project-integrity-hardening S6 browser shards budget for Animati
   assert.match(readJob(releaseWorkflow, 'browser'), /^ {4}timeout-minutes: 60$/mu);
 });
 
+test('@spec:018-project-integrity-hardening S6 validate-core budgets for gates and candidate packaging', () => {
+  assert.match(readJob(releaseWorkflow, 'validate-core'), /^ {4}timeout-minutes: 70$/mu);
+});
+
 // The shards of one engine together are its complete gate: every shard runs
 // its own share of the elements files (Vitest --shard=<index>/<n> runs each
 // file in exactly one). The last shard runs the additional suites for that
