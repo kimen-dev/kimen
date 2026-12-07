@@ -1312,6 +1312,16 @@
         "$type": "dimension",
         "$value": "{ki.space.xxs}",
         "$description": "Gap between a focusable component and its keyboard focus ring."
+      },
+      "action-shadow": {
+        "$value": "{ki.focus.primary}",
+        "$description": "Glow added to the focus ring of an onmars action.",
+        "$type": "shadow"
+      },
+      "action-inset": {
+        "$value": "{ki.space.zero}",
+        "$description": "Distance to subtract from the outward focus offset to keep the theme’s inset ring.",
+        "$type": "dimension"
       }
     },
     "transparent-inverse": {
@@ -2113,6 +2123,16 @@
         "control-icon-press": {
           "$value": "{ki.transform.control-icon-press}",
           "$description": "Transform of the glyph inside a small control that dips on press."
+        },
+        "action-feedback": {
+          "$value": "{ki.transform.action-press}",
+          "$description": "Pressed transform for an onmars standalone action.",
+          "$type": "other"
+        },
+        "row-press": {
+          "$value": "{ki.transform.row-press}",
+          "$description": "Pressed transform shared by full-width rows.",
+          "$type": "other"
         }
       },
       "narrative": {

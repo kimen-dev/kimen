@@ -128,7 +128,7 @@
 }
 
 :host(:active) [part="item"] {
-  transform: scale(0.997);
+  transform: var(--ki-motion-transform-row-press);
 }
 
 :host(:active) [part="item"]::after {
@@ -229,6 +229,10 @@ slot[name="end"]::slotted(ki-switch) {
 :host([aria-disabled="true"]) .option {
   cursor: default;
   transform: none;
+}
+
+:host([role="option"]:focus-visible) {
+  outline: none;
 }
 
 .row-link:focus-visible,
