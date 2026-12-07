@@ -10,31 +10,6 @@
         "$type": "color",
         "$value": "{ki.text.med-em}",
         "$description": "Secondary scene ink on Material 3 scene surfaces."
-      },
-      "control-hover-bg": {
-        "$type": "color",
-        "$value": "{ki.icon-button.outline.hover.bg}",
-        "$description": "Playback control hover fill."
-      },
-      "control-press-scale": {
-        "$type": "number",
-        "$value": "{ki.scale.unit}",
-        "$description": "Playback control press scale."
-      },
-      "control-glyph-press": {
-        "$type": "other",
-        "$value": "{ki.motion.transform.control-icon-press}",
-        "$description": "Playback control glyph press transform."
-      },
-      "control-density-scale": {
-        "$type": "number",
-        "$value": "{ki.scale.zero}",
-        "$description": "Scale applied to the density offset for playback controls."
-      },
-      "control-press-bg": {
-        "$type": "color",
-        "$value": "{ki.surface.s3}",
-        "$description": "Playback control press fill."
       }
     }
   }

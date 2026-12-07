@@ -315,14 +315,6 @@
         "required": false,
         "type": null
       },
-      "--ki-button-quaternary-neutral-active-border": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Edge of a pressed quaternary neutral button.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-button-quaternary-neutral-active-fg": {
         "default": null,
         "deprecatedSince": null,
@@ -335,14 +327,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-button-quaternary-neutral-hover-border": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Border color of the quaternary neutral button on hover. Transparent by default.",
         "replacement": null,
         "required": false,
         "type": null
@@ -483,14 +467,6 @@
         "required": false,
         "type": null
       },
-      "--ki-chart-disclosure-style-scale": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Scale for the disclosure geometry and motion adjustments.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-chart-dot-size": {
         "default": null,
         "deprecatedSince": null,
@@ -519,14 +495,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Grid ink.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-chart-horizontal-grid": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Vertical value guides for horizontal bars.",
         "replacement": null,
         "required": false,
         "type": null
@@ -579,14 +547,6 @@
         "required": false,
         "type": null
       },
-      "--ki-chart-ranked-default": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Undifferentiated ranking fill.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-chart-ranked-radius": {
         "default": null,
         "deprecatedSince": null,
@@ -631,14 +591,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Tooltip width.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-density-control-offset": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
         "replacement": null,
         "required": false,
         "type": null
@@ -823,6 +775,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Content ink on the inverse tooltip surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-theme-onmars-style": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Use 1 for onmars chart and playback treatments and 0 for alternate theme styling.",
         "replacement": null,
         "required": false,
         "type": null

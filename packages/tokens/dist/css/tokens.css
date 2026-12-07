@@ -853,9 +853,6 @@
   --ki-chart-description-gap:var(--ki-space-xxs);
   --ki-chart-ranked-radius:var(--ki-button-sm-radius);
   --ki-chart-ranked-row-size:var(--ki-button-sm-height);
-  --ki-chart-ranked-default:var(--ki-chart-1);
-  --ki-chart-horizontal-grid:var(--ki-surface-transparent);
-  --ki-chart-disclosure-style-scale:var(--ki-scale-unit);
   --ki-data-graphic-stroke:var(--ki-chart-metric-stroke);
   --ki-data-graphic-sparkline-stroke:var(--ki-chart-metric-sparkline-stroke);
   --ki-data-graphic-dot:var(--ki-chart-metric-dot);
@@ -1469,6 +1466,7 @@
   --ki-carousel-control-press-transform:var(--ki-motion-transform-control-press);
   --ki-carousel-control-icon-press-transform:var(--ki-motion-transform-control-icon-press);
   --ki-carousel-control-gap:var(--ki-space-xs);
+  --ki-theme-onmars-style:var(--ki-scale-unit);
   --ki-checkbox-group-gap:var(--ki-space-md);
   --ki-checkbox-control-size:var(--ki-space-5xl);
   --ki-checkbox-min-target:var(--ki-space-7xl);
@@ -2773,11 +2771,7 @@
   --ki-scene-dim:var(--ki-motion-narrative-dim);
   --ki-scene-hold:var(--ki-motion-narrative-hold);
   --ki-scene-transition:var(--ki-motion-narrative-transition);
-  --ki-scene-control-hover-bg:var(--ki-button-quaternary-neutral-hover-bg);
-  --ki-scene-control-press-scale:var(--ki-scale-pressed);
-  --ki-scene-control-glyph-press:none;
-  --ki-scene-control-density-scale:var(--ki-scale-unit);
-  --ki-scene-control-press-bg:var(--ki-button-quaternary-neutral-active-bg);
+  --ki-scene-glyph-scale:0.92;
   --ki-scroller-thumb-color:var(--ki-inverse-white-alpha-48);
   --ki-scroller-thumb-thickness:var(--ki-space-xs);
   --ki-scroller-thumb-radius:var(--ki-radius-round);

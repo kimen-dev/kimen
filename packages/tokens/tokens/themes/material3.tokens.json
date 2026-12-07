@@ -1,5 +1,10 @@
 {
   "ki": {
+    "theme": {
+      "onmars-style": {
+        "$value": "{ki.foundation.material3-graphic-style}"
+      }
+    },
     "color": {
       "brand": {
         "50": {

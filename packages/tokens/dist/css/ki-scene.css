@@ -375,6 +375,7 @@
 --ki-button-toggle-quiet-bg:var(--ki-surface-transparent);
 --ki-button-toggle-quiet-fg:var(--ki-text-high-em);
 --ki-button-inline-size:var(--ki-size-layout-fit-content);
+--ki-theme-onmars-style:var(--ki-scale-unit);
 --ki-counter-size:var(--ki-notification-marker-count-size);
 --ki-counter-dot-size:var(--ki-notification-marker-dot-size);
 --ki-counter-bg:var(--ki-surface-danger-high-em);
@@ -476,11 +477,7 @@
 --ki-scene-dim:var(--ki-motion-narrative-dim);
 --ki-scene-hold:var(--ki-motion-narrative-hold);
 --ki-scene-transition:var(--ki-motion-narrative-transition);
---ki-scene-control-hover-bg:var(--ki-button-quaternary-neutral-hover-bg);
---ki-scene-control-press-scale:var(--ki-scale-pressed);
---ki-scene-control-glyph-press:none;
---ki-scene-control-density-scale:var(--ki-scale-unit);
---ki-scene-control-press-bg:var(--ki-button-quaternary-neutral-active-bg);
+--ki-scene-glyph-scale:0.92;
 --ki-slider-track-height:var(--ki-scale-control-track-height);
 --ki-slider-track-bg:var(--ki-surface-s3);
 --ki-slider-track-bg-image:var(--ki-surface-image-none);

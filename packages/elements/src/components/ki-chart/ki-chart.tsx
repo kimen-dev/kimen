@@ -323,7 +323,6 @@ export class KiChart {
   private tooltipX: number | undefined;
 
   componentWillLoad() {
-    this.rtl = !isServer && this.host.matches(':dir(rtl)');
     this.updateData();
   }
 

@@ -69,12 +69,18 @@
 
 .controls {
   --_target: var(--ki-density-target-min);
+  --_style-scale: var(--ki-theme-onmars-style, 1);
+  --_hover: color-mix(
+    in srgb,
+    var(--ki-button-quaternary-neutral-hover-bg) calc(100% * var(--_style-scale)),
+    var(--ki-icon-button-outline-hover-bg)
+  );
   --_icon-target: max(
     var(--_target),
     calc(
       var(--ki-icon-button-sm-size, var(--ki-control-size-sm)) +
       var(--ki-density-control-offset) *
-      var(--ki-scene-control-density-scale, 1)
+      var(--_style-scale)
     )
   );
   --_minimum-row: calc(3 * var(--_icon-target) + (var(--_step-count) + 1) * var(--_target));
@@ -162,18 +168,18 @@
 
 @media (hover: hover) {
   .steps button:hover {
-    background-color: var(--ki-scene-control-hover-bg, var(--ki-surface-hover-overlay-inverse));
+    background-color: var(--_hover);
   }
 
   .controls > button:enabled:hover:not(:active, [data-ki-pressed]) {
     border-color: var(--ki-icon-button-outline-hover-border, var(--ki-outline-control-hover));
-    background-color: var(--ki-scene-control-hover-bg, var(--ki-surface-hover-overlay-inverse));
+    background-color: var(--_hover);
     color: var(--ki-icon-button-outline-hover-fg, var(--ki-text-high-em));
   }
 }
 
 .controls button:enabled:is(:active, [data-ki-pressed]) {
-  background-color: var(--ki-scene-control-press-bg, var(--ki-surface-s3));
+  background-color: var(--ki-surface-s3);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -185,12 +191,12 @@
   }
 
   .controls button:enabled:is(:active, [data-ki-pressed]) {
-    transform: scale(var(--ki-scene-control-press-scale));
+    transform: scale(calc(1 - (1 - var(--ki-motion-scale-pressed)) * var(--_style-scale)));
   }
 
   .controls button:enabled:is(:active, [data-ki-pressed]) svg,
   .steps button:enabled:is(:active, [data-ki-pressed])::before {
-    transform: var(--ki-scene-control-glyph-press, none);
+    transform: scale(calc(1 - (1 - var(--ki-scene-glyph-scale)) * (1 - var(--_style-scale))));
   }
 }
 

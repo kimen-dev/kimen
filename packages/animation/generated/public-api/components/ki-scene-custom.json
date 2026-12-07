@@ -195,46 +195,6 @@
         "required": false,
         "type": null
       },
-      "--ki-scene-control-density-scale": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Scale applied to the density offset for playback controls.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-scene-control-glyph-press": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Playback control glyph press transform.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-scene-control-hover-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Playback control hover fill.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-scene-control-press-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Playback control press fill.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-scene-control-press-scale": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Playback control press scale.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-scene-detail-size": {
         "default": null,
         "deprecatedSince": null,
@@ -287,6 +247,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Scene font scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-scene-glyph-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a pressed playback glyph.",
         "replacement": null,
         "required": false,
         "type": null

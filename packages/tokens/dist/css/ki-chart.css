@@ -64,9 +64,6 @@
 --ki-chart-description-gap:var(--ki-space-xxs);
 --ki-chart-ranked-radius:var(--ki-button-sm-radius);
 --ki-chart-ranked-row-size:var(--ki-button-sm-height);
---ki-chart-ranked-default:var(--ki-chart-1);
---ki-chart-horizontal-grid:var(--ki-surface-transparent);
---ki-chart-disclosure-style-scale:var(--ki-scale-unit);
 --ki-data-graphic-stroke:var(--ki-chart-metric-stroke);
 --ki-data-graphic-sparkline-stroke:var(--ki-chart-metric-sparkline-stroke);
 --ki-data-graphic-dot:var(--ki-chart-metric-dot);
@@ -394,6 +391,7 @@
 --ki-card-hover-shadow:var(--ki-elevation-e2);
 --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
 --ki-card-title-family:var(--ki-typography-family-heading);
+--ki-theme-onmars-style:var(--ki-scale-unit);
 --ki-icon-size-sm:var(--ki-glyph-size-sm);
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);

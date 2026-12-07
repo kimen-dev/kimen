@@ -302,7 +302,7 @@ it.each(['ltr', 'rtl'] as const)(
       const clip = svg.querySelector<SVGRectElement>('clipPath rect');
       if (!clip) throw new Error('Missing reveal clip');
       const start = () =>
-        clip.x.baseVal.value + (direction === 'rtl' ? clip.width.baseVal.value : 0);
+        clip.x.baseVal.value * (clip.transform.baseVal.consolidate()?.matrix.a ?? 1);
       stage.render(2);
       const edge = start();
       const width = clip.width.baseVal.value;

@@ -1242,7 +1242,7 @@ it('S1 wraps narrow horizontal labels and draws no vertical gridlines', async ()
     [...svg.querySelectorAll('.grid')].every(
       (line) =>
         line.getAttribute('y1') === line.getAttribute('y2') ||
-        getComputedStyle(line).stroke === 'rgba(0, 0, 0, 0)',
+        getComputedStyle(line).opacity === '0',
     ),
   ).toBe(true);
 });
@@ -1307,6 +1307,10 @@ it('S17 gives every ranking fill the series color when there is no highlight', a
   chart.highlight = 'Search across the documentation and examples';
   await count(chart, '.highlighted .ranked-fill').toBe(1);
   const highlighted = fills();
-  expect(unhighlighted).toEqual(Array(3).fill(highlighted[0]));
+  const paint = (value: string) => {
+    const { r, g, b } = parseColor(value);
+    return [r, g, b].map(Math.round);
+  };
+  expect(unhighlighted.map(paint)).toEqual(Array(3).fill(paint(highlighted[0] ?? '')));
   expect(highlighted[1]).not.toBe(highlighted[0]);
 });

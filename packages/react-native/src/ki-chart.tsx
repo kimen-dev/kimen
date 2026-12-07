@@ -355,9 +355,15 @@ export function KiChart(props: KiChartProps): ReactElement {
                       style={{
                         flex: 1,
                         backgroundColor: chartInk(
-                          options.highlight === undefined
-                            ? 'var(--ki-chart-ranked-default)'
-                            : chartColor(String(category) === options.highlight ? 1 : 0),
+                          chartColor(
+                            (
+                              options.highlight === undefined
+                                ? tokens['ki-theme-onmars-style'] === 1
+                                : String(category) === options.highlight
+                            )
+                              ? 1
+                              : 0,
+                          ),
                           tokens,
                         ) as string,
                         opacity: tokens['ki-chart-area-opacity'],

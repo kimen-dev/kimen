@@ -34,11 +34,9 @@ export function drawBarList(
         height: rowHeight,
         rx: 8,
         fill:
-          highlight === undefined
-            ? 'var(--ki-chart-ranked-default)'
-            : String(category) === highlight
-              ? 'var(--ki-chart-1)'
-              : 'var(--ki-chart-neutral)',
+          highlight === undefined || String(category) === highlight
+            ? 'var(--ki-chart-1)'
+            : 'var(--ki-chart-neutral)',
         opacity: 0.24,
       }),
       lines.map((line, index) => {

@@ -1132,6 +1132,16 @@
       }
     },
     "foundation": {
+      "material3-graphic-style": {
+        "$type": "number",
+        "$value": 0,
+        "$description": "Use Material 3 chart and playback styling."
+      },
+      "scene-glyph-pressed": {
+        "$type": "number",
+        "$value": 0.92,
+        "$description": "Original pressed scale of the glyph inside a small player control."
+      },
       "placeholder": {
         "line-size": {
           "$type": "dimension",

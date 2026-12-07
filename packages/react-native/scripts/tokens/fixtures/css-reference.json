@@ -394,5 +394,11 @@
     "ki-writing-assistant.css": "aa7605d4c1f257ee951841bb553b565f83d68be4ca6548f7b25ce0c210690e3d",
     "tokens.css": "8f080d7c65ab34e101d1ea623a2377337588344fb2bda5ba81c2c569f26f2a8d",
     "tokens.material3.css": "d06e111dd19f0c3f23b75b8883f92e3af69d039f000fe07579bc6219a035cc8a"
+  },
+  "designCharts": {
+    "ki-chart.css": "090f8460f58a4043d4b81bad1e74341c90710cfcf2f0597f58ae81b2a4c860f8",
+    "ki-scene.css": "49e78d63841d87e691712865c6a698927b6cf652621e775ad2352ad1d3b562cb",
+    "tokens.css": "75a6f480ebbea77859e4e09f712657ccb433c59cc1bf955a63c4605ef60575fc",
+    "tokens.material3.css": "446b2ff1c7715c9d76b878cf29b567e2d104fedc867ee1a887c86d3af49c147d"
   }
 }

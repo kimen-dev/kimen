@@ -739,26 +739,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -785,6 +765,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -1634,26 +1618,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -1680,6 +1644,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -2585,26 +2553,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -2631,6 +2579,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -3524,26 +3476,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -3570,6 +3502,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -4491,26 +4427,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -4537,6 +4453,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -5470,26 +5390,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -5516,6 +5416,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -6461,26 +6365,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -6507,6 +6391,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -7400,26 +7288,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -7446,6 +7314,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -8373,26 +8245,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -8419,6 +8271,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -9388,26 +9244,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -9434,6 +9270,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -10387,26 +10227,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -10433,6 +10253,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -11354,26 +11178,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -11400,6 +11204,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -12360,26 +12168,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -12406,6 +12194,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -13251,26 +13043,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -13297,6 +13069,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -14206,26 +13982,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -14252,6 +14008,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -15145,26 +14905,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -15191,6 +14931,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -16196,26 +15940,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -16242,6 +15966,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -17163,26 +16891,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -17209,6 +16917,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -18358,26 +18070,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -18404,6 +18096,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -19345,26 +19041,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -19391,6 +19067,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -20528,26 +20208,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -20574,6 +20234,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -21519,26 +21183,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -21565,6 +21209,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -22422,26 +22070,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -22468,6 +22096,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -23485,26 +23117,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -23531,6 +23143,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -24396,26 +24012,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -24442,6 +24038,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -25319,26 +24919,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -25365,6 +24945,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -26282,26 +25866,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -26328,6 +25892,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -27205,26 +26773,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -27251,6 +26799,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -28164,26 +27716,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -28210,6 +27742,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -29151,26 +28687,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -29197,6 +28713,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -30138,26 +29658,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -30184,6 +29684,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -31113,26 +30617,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -31159,6 +30643,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -32036,26 +31524,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -32082,6 +31550,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -32991,26 +32463,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -33037,6 +32489,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -33954,26 +33410,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -34000,6 +33436,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -34857,26 +34297,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -34903,6 +34323,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -35820,26 +35244,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -35866,6 +35270,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -36899,26 +36307,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -36945,6 +36333,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -37878,26 +37270,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -37924,6 +37296,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -38821,26 +38197,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -38867,6 +38223,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -39796,26 +39156,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -39842,6 +39182,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -40727,26 +40071,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -40773,6 +40097,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -41718,26 +41046,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -41764,6 +41072,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -42773,26 +42085,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -42819,6 +42111,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -43684,26 +42980,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -43730,6 +43006,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -44739,26 +44019,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -44785,6 +44045,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -45826,26 +45090,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -45872,6 +45116,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -46785,26 +46033,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -46831,6 +46059,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -47764,26 +46996,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -47810,6 +47022,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -48703,26 +47919,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -48749,6 +47945,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -49602,26 +48802,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -49648,6 +48828,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -50593,26 +49777,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -50639,6 +49803,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -51564,26 +50732,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -51610,6 +50758,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",
@@ -52555,26 +51707,6 @@
           "docs": "Scene connector."
         },
         {
-          "name": "--ki-scene-control-density-scale",
-          "docs": "Scale applied to the density offset for playback controls."
-        },
-        {
-          "name": "--ki-scene-control-glyph-press",
-          "docs": "Playback control glyph press transform."
-        },
-        {
-          "name": "--ki-scene-control-hover-bg",
-          "docs": "Playback control hover fill."
-        },
-        {
-          "name": "--ki-scene-control-press-bg",
-          "docs": "Playback control press fill."
-        },
-        {
-          "name": "--ki-scene-control-press-scale",
-          "docs": "Playback control press scale."
-        },
-        {
           "name": "--ki-scene-detail-size",
           "docs": "Scene detail size."
         },
@@ -52601,6 +51733,10 @@
         {
           "name": "--ki-scene-font-scale",
           "docs": "Scene font scale."
+        },
+        {
+          "name": "--ki-scene-glyph-scale",
+          "docs": "Scale of a pressed playback glyph."
         },
         {
           "name": "--ki-scene-hold",

@@ -109,7 +109,7 @@
 
 /* ResizeObserver tracks the logical direction even when a parent owns dir. */
 :host(:dir(rtl)) .target-probe {
-  block-size: var(--ki-chart-border-width);
+  block-size: 1px;
 }
 
 .scroller.overflowing {
@@ -154,7 +154,7 @@ svg {
 }
 
 .horizontal-value-grid {
-  stroke: var(--ki-chart-horizontal-grid);
+  opacity: calc(1 - var(--ki-theme-onmars-style));
 }
 
 .axis,
@@ -291,13 +291,10 @@ svg {
 }
 
 .disclosure button {
-  --_style-scale: var(--ki-chart-disclosure-style-scale);
+  --_style-scale: var(--ki-theme-onmars-style);
   --_motion: calc(var(--ki-motion-duration-fast) * var(--_style-scale));
 
-  min-block-size: max(
-    var(--ki-density-target-min),
-    calc(var(--ki-button-xs-height) + var(--ki-density-control-offset) * var(--_style-scale))
-  );
+  min-block-size: max(var(--ki-density-target-min), var(--ki-button-xs-height));
   min-inline-size: max(var(--ki-button-xs-min-target), var(--ki-density-target-min));
   padding-block: calc(
     var(--ki-button-padding-block) -
@@ -329,19 +326,17 @@ svg {
   .disclosure button:where(:enabled):hover {
     background: var(--ki-button-quaternary-neutral-hover-bg);
     color: var(--ki-button-quaternary-neutral-hover-fg);
-    border-color: var(--ki-button-quaternary-neutral-hover-border);
   }
 }
 
 .disclosure button:where(:enabled):is(:active, [data-ki-pressed]) {
   background: var(--ki-button-quaternary-neutral-active-bg);
   color: var(--ki-button-quaternary-neutral-active-fg);
-  border-color: var(--ki-button-quaternary-neutral-active-border);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .disclosure button {
-    transition-property: background-color, color, border-color, box-shadow, transform;
+    transition-property: background-color, color, box-shadow, transform;
     transition-duration: var(--_motion);
     transition-timing-function: var(--ki-motion-easing-standard);
   }
@@ -605,7 +600,11 @@ th {
   border-radius: var(--ki-chart-ranked-radius);
   position: absolute;
   inset-block: 0;
-  background: var(--ki-chart-ranked-default);
+  background: color-mix(
+    in srgb,
+    var(--ki-chart-1) calc(100% * var(--ki-theme-onmars-style)),
+    var(--ki-chart-neutral)
+  );
 }
 
 .has-highlight .ranked-fill {

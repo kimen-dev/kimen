@@ -131,6 +131,7 @@ export function paintChartSvg(
     ...(line ? { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } : {}),
     ...(has('radar-ring') || has('cell-pattern') ? { fill: 'none' } : {}),
     ...(has('area') ? { opacity: tokens['ki-chart-area-opacity'] } : {}),
+    ...(has('horizontal-value-grid') ? { opacity: 1 - tokens['ki-theme-onmars-style'] } : {}),
     ...(has('flow')
       ? {
           fillOpacity: has('flow-active')
@@ -144,7 +145,7 @@ export function paintChartSvg(
       : has('point-active') || has('flow-active') || filled || has('cell-pattern')
         ? outline
         : grid
-          ? tokens[has('horizontal-value-grid') ? 'ki-chart-horizontal-grid' : 'ki-chart-grid']
+          ? tokens['ki-chart-grid']
           : axis || guide
             ? tokens['ki-chart-axis']
             : has('reference')
