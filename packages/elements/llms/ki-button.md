@@ -253,7 +253,7 @@ None.
 - `--ki-button-text-align`: Alignment of the label lines. Default: `center`.
 - `--ki-button-toggle-quiet-bg`: Background of unselected ghost and quaternary toggle buttons. Default: `var(--ki-surface-transparent)`.
 - `--ki-button-toggle-quiet-fg`: Foreground of unselected ghost toggle buttons. Default: `var(--ki-text-high-em)`.
-- `--ki-button-toggle-radius`: Corner override for an unselected text toggle button. Default: `initial`.
+- `--ki-button-toggle-radius`: Rounded rectangle shape for an unselected text toggle button. Default: `var(--ki-radius-component-md)`.
 - `--ki-button-toggle-selected-radius`: Pill shape for a selected text toggle button. Default: `var(--ki-radius-round)`.
 - `--ki-button-toggle-unselected-bg`: Background of unselected filled toggle buttons. Default: `var(--ki-surface-s2)`.
 - `--ki-button-toggle-unselected-fg`: Foreground of unselected filled toggle buttons. Default: `var(--ki-text-high-em)`.
@@ -276,7 +276,6 @@ None.
 - `--ki-button-xs-padding-inline`: Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-sm)`.
 - `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-xs-spinner-size`: 14px loading spinner for xs buttons. It takes the place of the button content. Default: `var(--ki-space-2xl)`.
-- `--ki-control-radius-track`: Corner radius of a track containing adjacent controls. Default: `var(--ki-radius-component-md)`.
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.

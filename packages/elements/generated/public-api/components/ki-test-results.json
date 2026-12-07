@@ -163,14 +163,6 @@
         "required": false,
         "type": null
       },
-      "--ki-button-toggle-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner override for an unselected text toggle button.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-card-body-padding": {
         "default": null,
         "deprecatedSince": null,
@@ -183,14 +175,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "12px gap between card regions. Material 3 uses zero.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-control-radius-track": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner radius of a track containing adjacent controls.",
         "replacement": null,
         "required": false,
         "type": null

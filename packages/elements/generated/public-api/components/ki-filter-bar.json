@@ -99,18 +99,10 @@
         "required": false,
         "type": null
       },
-      "--ki-button-xs-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner radius for xs buttons, linked to the component radius scale.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-chip-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Corner override for a chip and its actions. Onmars uses each control's size when unset.",
+        "description": "Corners of an unselected, input or assist chip.",
         "replacement": null,
         "required": false,
         "type": null

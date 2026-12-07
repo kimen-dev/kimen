@@ -9519,8 +9519,8 @@
         },
         {
           "name": "--ki-button-toggle-radius",
-          "description": "Corner override for an unselected text toggle button.",
-          "default": "initial"
+          "description": "Rounded rectangle shape for an unselected text toggle button.",
+          "default": "var(--ki-radius-component-md)"
         },
         {
           "name": "--ki-button-toggle-selected-radius",
@@ -9633,11 +9633,6 @@
           "name": "--ki-button-xs-spinner-size",
           "description": "14px loading spinner for xs buttons. It takes the place of the button content.",
           "default": "var(--ki-space-2xl)"
-        },
-        {
-          "name": "--ki-control-radius-track",
-          "description": "Corner radius of a track containing adjacent controls.",
-          "default": "var(--ki-radius-component-md)"
         },
         {
           "name": "--ki-density-control-offset",
@@ -18008,8 +18003,8 @@
         },
         {
           "name": "--ki-chip-radius",
-          "description": "Corner override for a chip and its actions. Onmars uses each control's size when unset.",
-          "default": "initial",
+          "description": "Corners of an unselected, input or assist chip.",
+          "default": "var(--ki-radius-component-sm)",
           "material3Default": "var(--ki-control-compact-pill-radius)"
         },
         {
@@ -18055,11 +18050,6 @@
           "description": "Corners of a selected filter chip.",
           "default": "var(--ki-radius-round)",
           "material3Default": "var(--ki-chip-radius)"
-        },
-        {
-          "name": "--ki-control-radius-item",
-          "description": "Corner radius of an individual control inside a track.",
-          "default": "var(--ki-radius-component-sm)"
         },
         {
           "name": "--ki-density-control-offset",
@@ -22738,13 +22728,13 @@
         },
         {
           "name": "--ki-command-palette-key-bg",
-          "description": "Optional fill override for shortcuts. Defaults to the keycap fill.",
-          "default": "initial"
+          "description": "Fill of the keyboard legend and Escape keycap.",
+          "default": "var(--ki-kbd-cap-bg)"
         },
         {
           "name": "--ki-command-palette-key-fg",
-          "description": "Optional ink override for shortcuts. Defaults to the keycap ink.",
-          "default": "initial"
+          "description": "Ink of the keyboard legend and Escape keycap.",
+          "default": "var(--ki-kbd-cap-fg)"
         },
         {
           "name": "--ki-command-palette-option-selected-bg",
@@ -22831,20 +22821,9 @@
           "material3Default": "var(--ki-surface-s1)"
         },
         {
-          "name": "--ki-kbd-cap-bg",
-          "description": "Keycap surface.",
-          "default": "var(--ki-surface-raised)",
-          "material3Default": "var(--ki-surface-s0)"
-        },
-        {
           "name": "--ki-kbd-cap-border",
           "description": "Keycap outline.",
           "default": "var(--ki-outline-control)"
-        },
-        {
-          "name": "--ki-kbd-cap-fg",
-          "description": "Keycap ink.",
-          "default": "var(--ki-text-supporting)"
         },
         {
           "name": "--ki-kbd-cap-radius",
@@ -27270,8 +27249,8 @@
         },
         {
           "name": "--ki-button-toggle-radius",
-          "description": "Corner override for an unselected text toggle button.",
-          "default": "initial"
+          "description": "Rounded rectangle shape for an unselected text toggle button.",
+          "default": "var(--ki-radius-component-md)"
         },
         {
           "name": "--ki-button-toggle-selected-radius",
@@ -27374,11 +27353,6 @@
           "name": "--ki-button-xs-spinner-size",
           "description": "14px loading spinner for xs buttons. It takes the place of the button content.",
           "default": "var(--ki-space-2xl)"
-        },
-        {
-          "name": "--ki-control-radius-track",
-          "description": "Corner radius of a track containing adjacent controls.",
-          "default": "var(--ki-radius-component-md)"
         },
         {
           "name": "--ki-copy-button-error-bg",
@@ -39752,8 +39726,8 @@
         },
         {
           "name": "--ki-file-upload-row-bg",
-          "description": "Optional fill override for file rows and the field label. By default file rows use the base surface and the label is transparent.",
-          "default": "initial"
+          "description": "Background of a file row.",
+          "default": "var(--ki-surface-s0)"
         },
         {
           "name": "--ki-file-upload-row-bg-image",
@@ -39810,12 +39784,6 @@
           "name": "--ki-layout-spacing-xs",
           "description": "The xs spacing step for a stack or grid gap.",
           "default": "var(--ki-space-xs)"
-        },
-        {
-          "name": "--ki-surface-s0",
-          "description": "semantic color for surface s0.",
-          "default": "light-dark(var(--ki-color-white-100),var(--ki-color-dark-950))",
-          "material3Default": "light-dark(#fef7ff,#141218)"
         },
         {
           "name": "--ki-text-primary-high-em",
@@ -40413,15 +40381,9 @@
           "default": "var(--ki-space-12xl)"
         },
         {
-          "name": "--ki-button-xs-radius",
-          "description": "Corner radius for xs buttons, linked to the component radius scale.",
-          "default": "var(--ki-radius-component-xs)",
-          "material3Default": "var(--ki-radius-round)"
-        },
-        {
           "name": "--ki-chip-radius",
-          "description": "Corner override for a chip and its actions. Onmars uses each control's size when unset.",
-          "default": "initial",
+          "description": "Corners of an unselected, input or assist chip.",
+          "default": "var(--ki-radius-component-sm)",
           "material3Default": "var(--ki-control-compact-pill-radius)"
         },
         {
@@ -47569,8 +47531,8 @@
         },
         {
           "name": "--ki-input-sm-font-size",
-          "description": "Text size override for a small input. Defaults to caption-2 in Input and the input text role in Transcript.",
-          "default": "initial"
+          "description": "dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm).",
+          "default": "var(--ki-typography-size-caption-2)"
         },
         {
           "name": "--ki-input-sm-height",
@@ -81071,11 +81033,6 @@
           "material3Default": "var(--ki-radius-round)"
         },
         {
-          "name": "--ki-button-toggle-radius",
-          "description": "Corner override for an unselected text toggle button.",
-          "default": "initial"
-        },
-        {
           "name": "--ki-card-body-padding",
           "description": "dimension used by the card component for body padding.",
           "default": "var(--ki-space-3xl)"
@@ -81085,11 +81042,6 @@
           "description": "12px gap between card regions. Material 3 uses zero.",
           "default": "var(--ki-space-xl)",
           "material3Default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-control-radius-track",
-          "description": "Corner radius of a track containing adjacent controls.",
-          "default": "var(--ki-radius-component-md)"
         },
         {
           "name": "--ki-focus-ring-width",
@@ -90315,16 +90267,6 @@
           "name": "--ki-focus-ring-width",
           "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
           "default": "var(--ki-space-xxs)"
-        },
-        {
-          "name": "--ki-input-font-size",
-          "description": "dimension used by the input component for font size.",
-          "default": "var(--ki-typography-size-body-1)"
-        },
-        {
-          "name": "--ki-input-sm-font-size",
-          "description": "Text size override for a small input. Defaults to caption-2 in Input and the input text role in Transcript.",
-          "default": "initial"
         },
         {
           "name": "--ki-layout-rule-width",

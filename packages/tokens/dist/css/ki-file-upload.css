@@ -12,7 +12,7 @@
 --ki-file-upload-active-bg:var(--ki-surface-primary-tint);
 --ki-file-upload-active-fg:var(--ki-text-high-em);
 --ki-file-upload-active-border:var(--ki-focus-ring-color);
---ki-file-upload-row-bg:initial;
+--ki-file-upload-row-bg:var(--ki-surface-s0);
 --ki-file-upload-row-fg:var(--ki-text-high-em);
 --ki-file-upload-row-bg-image:var(--ki-surface-image-none);
 --ki-file-upload-row-backdrop-filter:var(--ki-effect-no-backdrop-filter);

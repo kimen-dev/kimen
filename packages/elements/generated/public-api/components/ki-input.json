@@ -926,7 +926,7 @@
       "--ki-input-sm-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Text size override for a small input. Defaults to caption-2 in Input and the input text role in Transcript.",
+        "description": "dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm).",
         "replacement": null,
         "required": false,
         "type": null

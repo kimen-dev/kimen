@@ -262,7 +262,7 @@ None.
 - `--ki-button-tertiary-success-rest-border`: Top and inline border color of the success tertiary button at rest. Default: onmars `var(--ki-outline-secondary-button-top)`, material3 `var(--ki-outline-none)`.
 - `--ki-button-tertiary-success-rest-fg`: color used by the button component for tertiary success rest foreground. Default: `var(--ki-text-success-high-em)`.
 - `--ki-button-text-align`: Alignment of the label lines. Default: `center`.
-- `--ki-button-toggle-radius`: Corner override for an unselected text toggle button. Default: `initial`.
+- `--ki-button-toggle-radius`: Rounded rectangle shape for an unselected text toggle button. Default: `var(--ki-radius-component-md)`.
 - `--ki-button-toggle-selected-radius`: Pill shape for a selected text toggle button. Default: `var(--ki-radius-round)`.
 - `--ki-button-toggle-unselected-hover-overlay`: Hover wash for unselected filled and quiet toggles. Default: `var(--ki-surface-hover-overlay-inverse)`.
 - `--ki-button-xl-font-size`: dimension used by the button component for xl font size. Default: `var(--ki-typography-size-title-2)`.
@@ -283,7 +283,6 @@ None.
 - `--ki-button-xs-padding-inline`: Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px). Default: `var(--ki-space-sm)`.
 - `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-xs-spinner-size`: 14px loading spinner for xs buttons. It takes the place of the button content. Default: `var(--ki-space-2xl)`.
-- `--ki-control-radius-track`: Corner radius of a track containing adjacent controls. Default: `var(--ki-radius-component-md)`.
 - `--ki-copy-button-success-bg`: Contrast ground for the success glyph on filled primary copy buttons. Default: `var(--ki-surface-success-low-em)`.
 - `--ki-copy-button-success-fg`: Confirmation check ink. Default: `var(--ki-text-success-high-em)`.
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.

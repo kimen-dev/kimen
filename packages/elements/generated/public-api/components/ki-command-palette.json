@@ -150,7 +150,7 @@
       "--ki-command-palette-key-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Optional fill override for shortcuts. Defaults to the keycap fill.",
+        "description": "Fill of the keyboard legend and Escape keycap.",
         "replacement": null,
         "required": false,
         "type": null
@@ -158,7 +158,7 @@
       "--ki-command-palette-key-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Optional ink override for shortcuts. Defaults to the keycap ink.",
+        "description": "Ink of the keyboard legend and Escape keycap.",
         "replacement": null,
         "required": false,
         "type": null
@@ -291,26 +291,10 @@
         "required": false,
         "type": null
       },
-      "--ki-kbd-cap-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Keycap surface.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-kbd-cap-border": {
         "default": null,
         "deprecatedSince": null,
         "description": "Keycap outline.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-kbd-cap-fg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Keycap ink.",
         "replacement": null,
         "required": false,
         "type": null

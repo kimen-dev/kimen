@@ -81,8 +81,8 @@ The search matches characters in order, even when letters are omitted. Up and Do
 - `--ki-button-quaternary-neutral-hover-bg`: Neutral quaternary hover overlay. It paints over the transparent resting surface. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
 - `--ki-button-xs-height`: dimension used by the button component for xs height. Default: `var(--ki-space-7xl)`.
 - `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
-- `--ki-command-palette-key-bg`: Optional fill override for shortcuts. Defaults to the keycap fill. Default: `initial`.
-- `--ki-command-palette-key-fg`: Optional ink override for shortcuts. Defaults to the keycap ink. Default: `initial`.
+- `--ki-command-palette-key-bg`: Fill of the keyboard legend and Escape keycap. Default: `var(--ki-kbd-cap-bg)`.
+- `--ki-command-palette-key-fg`: Ink of the keyboard legend and Escape keycap. Default: `var(--ki-kbd-cap-fg)`.
 - `--ki-command-palette-option-selected-bg`: Active result fill. Default: `var(--ki-list-item-selected-bg)`.
 - `--ki-command-palette-option-selected-fg`: Active result text. Default: `var(--ki-list-item-selected-fg)`.
 - `--ki-command-palette-panel-bg`: Modal surface. Default: `var(--ki-surface-raised)`.
@@ -99,9 +99,7 @@ The search matches characters in order, even when letters are omitted. Up and Do
 - `--ki-input-font-size`: dimension used by the input component for font size. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-input-font-size-touch`: dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-typography-size-body-2)`.
 - `--ki-input-rest-bg`: Resting field fill. It separates the input area from the page. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s1)`.
-- `--ki-kbd-cap-bg`: Keycap surface. Default: onmars `var(--ki-surface-raised)`, material3 `var(--ki-surface-s0)`.
 - `--ki-kbd-cap-border`: Keycap outline. Default: `var(--ki-outline-control)`.
-- `--ki-kbd-cap-fg`: Keycap ink. Default: `var(--ki-text-supporting)`.
 - `--ki-kbd-cap-radius`: Keycap corner. Default: `var(--ki-badge-xs-radius)`.
 - `--ki-kbd-cap-sm-min-size`: Small keycap minimum size. Default: `var(--ki-layout-spacing-4xl)`.
 - `--ki-layout-spacing-3xl`: The 3xl spacing step for a stack or grid gap. Default: `var(--ki-space-3xl)`.

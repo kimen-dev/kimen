@@ -1518,7 +1518,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-text-align` | `center` | Alignment of the label lines. |
 | `--ki-button-toggle-quiet-bg` | `rgba(0, 0, 0, 0)` | Background of unselected ghost and quaternary toggle buttons. |
 | `--ki-button-toggle-quiet-fg` | `#181613` | Foreground of unselected ghost toggle buttons. |
-| `--ki-button-toggle-radius` | `initial` | Corner override for an unselected text toggle button. |
+| `--ki-button-toggle-radius` | `10px` | Rounded rectangle shape for an unselected text toggle button. |
 | `--ki-button-toggle-selected-radius` | `1000px` | Pill shape for a selected text toggle button. |
 | `--ki-button-toggle-unselected-bg` | `#f3f0eb` | Background of unselected filled toggle buttons. |
 | `--ki-button-toggle-unselected-fg` | `#181613` | Foreground of unselected filled toggle buttons. |
@@ -1793,7 +1793,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-chip-line-height-sm` | `1rem` | Small line height of the chip label. |
 | `--ki-chip-pressed-bg` | `#ebe7e1` | Surface while the activation is held. |
 | `--ki-chip-pressed-fg` | `#181613` | Label while the activation is held. |
-| `--ki-chip-radius` | `initial` | Corner override for a chip and its actions. Onmars uses each control's size when unset. |
+| `--ki-chip-radius` | `8px` | Corners of an unselected, input or assist chip. |
 | `--ki-chip-remove-bg` | `#f3f0eb` | Remove button surface inside an input chip. |
 | `--ki-chip-remove-fg` | `#5e5953` | Resting remove glyph. |
 | `--ki-chip-remove-hover-bg` | `#e0dcd4` | Remove button hover surface. |
@@ -1907,8 +1907,8 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-command-palette-key-bg` | `initial` | Optional fill override for shortcuts. Defaults to the keycap fill. |
-| `--ki-command-palette-key-fg` | `initial` | Optional ink override for shortcuts. Defaults to the keycap ink. |
+| `--ki-command-palette-key-bg` | `#f9f7f4` | Fill of the keyboard legend and Escape keycap. |
+| `--ki-command-palette-key-fg` | `#5e5953` | Ink of the keyboard legend and Escape keycap. |
 | `--ki-command-palette-option-selected-bg` | `#ffebe5` | Active result fill. |
 | `--ki-command-palette-option-selected-fg` | `#9a3715` | Active result text. |
 | `--ki-command-palette-panel-bg` | `#f9f7f4` | Modal surface. |
@@ -2453,7 +2453,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-file-upload-fg` | `#181613` | Main drop zone text at rest. |
 | `--ki-file-upload-radius` | `14px` | Drop zone corner radius. |
 | `--ki-file-upload-row-backdrop-filter` | `none` | Complete backdrop filter applied behind a file row. |
-| `--ki-file-upload-row-bg` | `initial` | Optional fill override for file rows and the field label. By default file rows use the base surface and the label is transparent. |
+| `--ki-file-upload-row-bg` | `#ffffff` | Background of a file row. |
 | `--ki-file-upload-row-bg-image` | `none` | Optional image over the file row background. |
 | `--ki-file-upload-row-border` | `rgba(24, 22, 19, 0.1)` | Boundary of a file row without an error. |
 | `--ki-file-upload-row-fg` | `#181613` | File names, row action icons and the field label. |
@@ -2671,7 +2671,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-input-rest-label-fg` | `#5e5953` | Field label color at rest. |
 | `--ki-input-rest-placeholder-fg` | `#5e5953` | Placeholder color while the field is at rest. Keep at least 4.5:1 contrast with the field fill. |
 | `--ki-input-sm-filled-radius` | `8px` | Block-start radius of a sm filled field. |
-| `--ki-input-sm-font-size` | `initial` | Text size override for a small input. Defaults to caption-2 in Input and the input text role in Transcript. |
+| `--ki-input-sm-font-size` | `0.75rem` | dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm). |
 | `--ki-input-sm-height` | `2rem` | dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size, spec 050). |
 | `--ki-input-sm-icon-size` | `1rem` | dimension used by the input component for the sm icon box (Input-cell 8016:286 sm icon 16px). |
 | `--ki-input-sm-label-font-size` | `0.75rem` | dimension used by the input component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). |
