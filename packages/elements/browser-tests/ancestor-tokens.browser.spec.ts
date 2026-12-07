@@ -846,10 +846,11 @@ it.each(THEMES)('%s keeps published neutral paint on an unhighlighted ranking', 
   const gallery = fixtureFor('ki-chart').gallery;
   const scope = await mount(gallery.html);
   await gallery.prepare?.(scope);
-  const ranking = scope.querySelector('ki-chart[data-example="bar-list"]');
+  const ranking = scope.querySelector<HTMLKiChartElement>('ki-chart[data-example="bar-list"]');
   if (!ranking) throw new Error('Missing ranking fixture');
   ranking.highlight = '';
   await expect.poll(() => ranking.shadowRoot?.querySelectorAll('.ranked-fill').length).toBe(3);
+  await expect.poll(() => ranking.shadowRoot?.querySelector('.has-highlight')).toBeNull();
   const fills = ranking.shadowRoot?.querySelectorAll('.ranked-fill') ?? [];
   scope.style.setProperty('--ki-chart-neutral', COLOR);
   for (const fill of fills) expect(getComputedStyle(fill).backgroundColor).toBe(COLOR);
