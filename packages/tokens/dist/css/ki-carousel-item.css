@@ -28,6 +28,7 @@
 --ki-carousel-control-press-transform:var(--ki-motion-transform-control-press);
 --ki-carousel-control-icon-press-transform:var(--ki-motion-transform-control-icon-press);
 --ki-carousel-control-gap:var(--ki-space-xs);
+--ki-carousel-navigation-icon-size:var(--ki-icon-button-sm-icon-size);
 --ki-icon-button-xs-size:var(--ki-space-7xl);
 --ki-icon-button-xs-icon-size:var(--ki-space-3xl);
 --ki-icon-button-xs-spinner-size:var(--ki-space-3xl);

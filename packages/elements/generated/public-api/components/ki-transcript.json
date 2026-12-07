@@ -347,6 +347,14 @@
         "required": false,
         "type": null
       },
+      "--ki-transcript-search-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Typed text size in transcript search.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-transcript-time-link-color": {
         "default": null,
         "deprecatedSince": null,

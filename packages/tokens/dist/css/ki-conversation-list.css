@@ -395,6 +395,9 @@
 --ki-confirmation-supporting-fg:var(--ki-text-supporting);
 --ki-confirmation-details-row-gap:var(--ki-layout-spacing-xs);
 --ki-confirmation-details-column-gap:var(--ki-layout-spacing-xl);
+--ki-confirmation-group-bg:var(--ki-card-bg);
+--ki-confirmation-group-radius:var(--ki-card-radius);
+--ki-confirmation-group-border:var(--ki-outline-low-em);
 --ki-conversation-list-bg:var(--ki-card-bg);
 --ki-conversation-list-fg:var(--ki-text-high-em);
 --ki-conversation-list-border:var(--ki-card-border-color);
@@ -402,6 +405,7 @@
 --ki-conversation-list-row-hover-bg:var(--ki-list-item-hover-bg);
 --ki-conversation-list-row-current-bg:var(--ki-sidebar-item-current-bg);
 --ki-conversation-list-row-current-fg:var(--ki-sidebar-item-current-fg);
+--ki-conversation-list-row-font-weight:var(--ki-typography-weight-body-medium);
 --ki-counter-size:var(--ki-notification-marker-count-size);
 --ki-counter-dot-size:var(--ki-notification-marker-dot-size);
 --ki-counter-bg:var(--ki-surface-danger-high-em);

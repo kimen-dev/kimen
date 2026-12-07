@@ -379,6 +379,30 @@
         "required": false,
         "type": null
       },
+      "--ki-confirmation-group-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Default bg for the rendered confirmation.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-confirmation-group-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Default border for the rendered confirmation.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-confirmation-group-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Default radius for the rendered confirmation.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-confirmation-heading-font-family": {
         "default": null,
         "deprecatedSince": null,
@@ -455,6 +479,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Resting primary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
         "replacement": null,
         "required": false,
         "type": null
@@ -607,6 +639,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Nonzero edge for clipped text available to assistive technology.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-normal": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body normal.",
         "replacement": null,
         "required": false,
         "type": null

@@ -844,6 +844,7 @@
 --ki-table-focus-ring-width:var(--ki-focus-ring-width);
 --ki-table-focus-ring-offset:var(--ki-focus-ring-offset);
 --ki-table-caption-font-family:var(--ki-typography-family-heading);
+--ki-table-sort-radius:var(--ki-button-xs-radius);
 --ki-tooltip-radius:var(--ki-radius-component-sm);
 --ki-tooltip-padding-inline:var(--ki-space-lg);
 --ki-tooltip-padding-block:var(--ki-space-sm);

@@ -147,10 +147,130 @@
         "required": false,
         "type": null
       },
+      "--ki-density-control-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-density-space-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,
         "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-button-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Surface of a secondary disclosure summary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-button-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hairline colour of a secondary disclosure summary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-button-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hairline width of a secondary disclosure summary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-button-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Label size of a secondary disclosure summary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-button-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Label weight of a secondary disclosure summary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-button-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Default minimum height of a secondary disclosure summary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-button-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hover fill of a secondary disclosure summary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-button-padding-block": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Block padding of a secondary disclosure summary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-button-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline padding of a secondary disclosure summary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-button-pressed-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed fill of a secondary disclosure summary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-button-pressed-scale": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed scale of a secondary disclosure summary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-button-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of a secondary disclosure summary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
         "replacement": null,
         "required": false,
         "type": null
@@ -163,10 +283,50 @@
         "required": false,
         "type": null
       },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-focus-ring-width": {
         "default": null,
         "deprecatedSince": null,
         "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-zero": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The zero spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-touch-target": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Minimum target dimension for navigation controls on a coarse pointer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-duration-fast": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fast interaction transition duration.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-easing-standard": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Standard interaction transition easing curve.",
         "replacement": null,
         "required": false,
         "type": null
@@ -239,6 +399,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Corners of the plain payload surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-tool-call-disclosure-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Default bg for the rendered tool-call.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-tool-call-disclosure-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Default radius for the rendered tool-call.",
         "replacement": null,
         "required": false,
         "type": null
@@ -323,6 +499,14 @@
         "required": false,
         "type": null
       },
+      "--ki-tool-call-summary-identity-layout": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Layout of the title and tool name in a summary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-tool-call-transition-duration": {
         "default": null,
         "deprecatedSince": null,
@@ -343,6 +527,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height caption 2.",
         "replacement": null,
         "required": false,
         "type": null

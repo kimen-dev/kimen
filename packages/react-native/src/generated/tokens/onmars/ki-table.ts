@@ -29,6 +29,7 @@ const data = { base: [{
   "ki-table-skeleton-radius": 1000,
   "ki-table-sort-gap": 4,
   "ki-table-sort-glyph-size": 14,
+  "ki-table-sort-radius": 6,
   "ki-table-touch-target-min": 44,
 }, {}], dark: [{"ki-table-bg":"#1b1916","ki-table-border":"rgba(255, 250, 240, 0.10)","ki-table-fg":"#edebe7","ki-table-focus-ring-color":"#c5735a","ki-table-header-bg":"#22201d","ki-table-header-fg":"#bfbcb6","ki-table-meta-bg":"#1b1916","ki-table-meta-fg":"#bfbcb6","ki-table-row-selected-bg":"#452319","ki-table-row-selected-fg":"#edebe7","ki-table-skeleton":"#312f2b"},{}], profiles: {
   "light/default/contrast-more": [{"ki-table-focus-ring-width":3,"ki-table-header-fg":"#000000b8","ki-table-meta-fg":"#000000b8"},{}],

@@ -9,6 +9,8 @@ const data = { base: [{
   "ki-tool-call-code-bg": "#f3f0eb",
   "ki-tool-call-code-fg": "#181613",
   "ki-tool-call-code-radius": 8,
+  "ki-tool-call-disclosure-bg": "#ffffff",
+  "ki-tool-call-disclosure-radius": 14,
   "ki-tool-call-fg": "#181613",
   "ki-tool-call-font-size": 13,
   "ki-tool-call-gap": 8,
@@ -21,7 +23,7 @@ const data = { base: [{
   "ki-tool-call-radius": 12,
   "ki-tool-call-transition-duration": 150,
   "ki-tool-call-transition-easing": [0.25,0.1,0.25,1],
-}, {}], dark: [{"ki-tool-call-bg":"#22201d","ki-tool-call-border":"rgba(255, 250, 240, 0.10)","ki-tool-call-code-bg":"#282623","ki-tool-call-code-fg":"#edebe7","ki-tool-call-fg":"#edebe7","ki-tool-call-icon":"#bfbcb6"},{}], profiles: {
+}, {}], dark: [{"ki-tool-call-bg":"#22201d","ki-tool-call-border":"rgba(255, 250, 240, 0.10)","ki-tool-call-code-bg":"#282623","ki-tool-call-code-fg":"#edebe7","ki-tool-call-disclosure-bg":"#22201d","ki-tool-call-fg":"#edebe7","ki-tool-call-icon":"#bfbcb6"},{}], profiles: {
 
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-tool-call", data);

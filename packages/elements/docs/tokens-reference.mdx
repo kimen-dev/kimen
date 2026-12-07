@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 615 semantic and 3026
+The value tables list 615 semantic and 3072
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1640,6 +1640,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-carousel-full-screen-radius` | `14px` | Corner radius of the vertical viewport and its slides. |
 | `--ki-carousel-gap` | `0.75rem` | Gap between carousel slides and between the viewport and the controls. |
 | `--ki-carousel-intrinsic-inline-size` | `24rem` | Inline size contributed by the carousel viewport in shrink-to-fit layouts. |
+| `--ki-carousel-navigation-icon-size` | `1.125rem` | Default glyph size for the small outline navigation action. |
 | `--ki-carousel-preview-min-inline-size` | `2rem` | Minimum inline size of a decorative carousel preview when space permits. |
 | `--ki-carousel-radius` | `14px` | Corner radius shared by the carousel viewport and slide surfaces. |
 
@@ -1823,6 +1824,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-code-border-width` | `1px` | Width of the frame and header divider. |
 | `--ki-code-comment` | `#5e5953` | Supporting syntax ink for comments. |
 | `--ki-code-fg` | `#181613` | Default source ink. |
+| `--ki-code-figure-bg` | `#ffffff` | Default bg for the rendered code-block. |
+| `--ki-code-figure-radius` | `14px` | Default radius for the rendered code-block. |
 | `--ki-code-focus-color` | `#bb4e2a` | Keyboard focus ring of the scroll area. |
 | `--ki-code-focus-width` | `0.125rem` | Width of the scroll area's focus ring. |
 | `--ki-code-font-family` | `'JetBrains Mono', ui-monospace, monospace` | Typeface for source and line numbers. |
@@ -1928,6 +1931,9 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-confirmation-details-row-gap` | `0.25rem` | Gap between rows of request details. |
 | `--ki-confirmation-fg` | `#181613` | Text on the confirmation surface. |
 | `--ki-confirmation-gap` | `0.75rem` | Block separation between confirmation rows. |
+| `--ki-confirmation-group-bg` | `#ffffff` | Default bg for the rendered confirmation. |
+| `--ki-confirmation-group-border` | `rgba(24, 22, 19, 0.1)` | Default border for the rendered confirmation. |
+| `--ki-confirmation-group-radius` | `14px` | Default radius for the rendered confirmation. |
 | `--ki-confirmation-heading-font-family` | `'Instrument Sans', system-ui, sans-serif` | Typeface of the pending question. |
 | `--ki-confirmation-heading-gap` | `0.25rem` | Gap between the question and tool identifier. |
 | `--ki-confirmation-inline-gap` | `0.5rem` | Space between text and controls in a row. |
@@ -1945,6 +1951,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-context-meter-series-3` | `#6b665f` | Third breakdown color. |
 | `--ki-context-meter-track-color` | `#ebe7e1` | Empty capacity track. |
 | `--ki-context-meter-trigger-fg` | `#5e5953` | Context trigger ink. |
+| `--ki-context-meter-trigger-font-weight` | `600` | Weight of the percentage label. |
 | `--ki-context-meter-warning-fg` | `#945b05` | Threshold warning ink. |
 | `--ki-context-meter-warning-mark` | `#f29408` | Threshold ring color. |
 
@@ -1979,6 +1986,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-conversation-list-radius` | `14px` | History corner. |
 | `--ki-conversation-list-row-current-bg` | `#ffebe5` | Current row fill. |
 | `--ki-conversation-list-row-current-fg` | `#9a3715` | Current row ink. |
+| `--ki-conversation-list-row-font-weight` | `600` | Weight of a conversation control label. |
 | `--ki-conversation-list-row-hover-bg` | `#f3f0eb` | Hovered row fill. |
 
 ### `ki-copy-button`
@@ -2089,6 +2097,18 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-details-body-padding-block-start` | `0.25rem` | Space between the summary and body content. |
 | `--ki-details-border` | `rgba(24, 22, 19, 0.1)` | Color of the disclosure frame and accordion separators. |
 | `--ki-details-border-width` | `1px` | Width of the disclosure or accordion frame. |
+| `--ki-details-button-bg` | `#ffffff` | Surface of a secondary disclosure summary. |
+| `--ki-details-button-border` | `rgba(24, 22, 19, 0.14)` | Hairline colour of a secondary disclosure summary. |
+| `--ki-details-button-border-width` | `1px` | Hairline width of a secondary disclosure summary. |
+| `--ki-details-button-font-size` | `0.8125rem` | Label size of a secondary disclosure summary. |
+| `--ki-details-button-font-weight` | `600` | Label weight of a secondary disclosure summary. |
+| `--ki-details-button-height` | `2rem` | Default minimum height of a secondary disclosure summary. |
+| `--ki-details-button-hover-bg` | `#f3f0eb` | Hover fill of a secondary disclosure summary. |
+| `--ki-details-button-padding-block` | `0rem` | Block padding of a secondary disclosure summary. |
+| `--ki-details-button-padding-inline` | `0.5rem` | Inline padding of a secondary disclosure summary. |
+| `--ki-details-button-pressed-bg` | `#ffffff` | Pressed fill of a secondary disclosure summary. |
+| `--ki-details-button-pressed-scale` | `0.98` | Pressed scale of a secondary disclosure summary. |
+| `--ki-details-button-radius` | `8px` | Corner radius of a secondary disclosure summary. |
 | `--ki-details-disabled-fg` | `#5e5953` | Text and icon color of a disabled summary. |
 | `--ki-details-fg` | `#181613` | Text color on the disclosure surface. |
 | `--ki-details-motion-duration` | `150ms` | Duration of the chevron rotation. |
@@ -2196,6 +2216,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-diff-bg` | `#f9f7f4` | Diff surface. |
 | `--ki-diff-divider-color` | `rgba(24, 22, 19, 0.1)` | Split column separator. |
 | `--ki-diff-fg` | `#181613` | Diff text. |
+| `--ki-diff-frame-bg` | `#ffffff` | Default bg for the rendered diff. |
+| `--ki-diff-radius` | `14px` | Card corner radius. |
 | `--ki-diff-removed-danger-bg` | `#ffebeb` | Removed line surface. |
 | `--ki-diff-removed-danger-fg` | `#181613` | Removed line text. |
 
@@ -2469,6 +2491,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-filter-bar-padding-block` | `1rem` | Block inset. |
 | `--ki-filter-bar-padding-inline` | `1rem` | Inline inset. |
 | `--ki-filter-bar-radius` | `14px` | Surface corner. |
+| `--ki-filter-bar-remove-radius` | `6px` | Corner radius of the remove filter action. |
 
 ### `ki-form`
 
@@ -2708,6 +2731,8 @@ aliases is recomputed only on the root and on theme roots.
 | --- | --- | --- |
 | `--ki-json-viewer-bg` | `#f9f7f4` | Viewer surface. |
 | `--ki-json-viewer-fg` | `#181613` | Viewer text. |
+| `--ki-json-viewer-frame-bg` | `#ffffff` | Default bg for the rendered json-viewer. |
+| `--ki-json-viewer-radius` | `14px` | Card corner radius. |
 
 ### `ki-kbd`
 
@@ -3116,6 +3141,7 @@ aliases is recomputed only on the root and on theme roots.
 | --- | --- | --- |
 | `--ki-plan-step-danger-fg` | `#c21a45` | Failed mark ink. |
 | `--ki-plan-step-detail-fg` | `#5e5953` | Step detail ink. |
+| `--ki-plan-step-detail-font-size` | `0.8125rem` | Size of the step detail. |
 | `--ki-plan-step-pending-border` | `#86827b` | Pending mark outline. |
 | `--ki-plan-step-success-fg` | `#2c6a2b` | Completed mark ink. |
 
@@ -3153,11 +3179,17 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-prompt-input-action-gap` | `0.375rem` | Default spacing between attachments and toolbar controls. |
+| `--ki-prompt-input-attach-active-bg` | `rgba(0, 0, 0, 0.05)` | Pressed fill of the attachment tool. |
+| `--ki-prompt-input-attach-fg` | `#5e5953` | Ink of the attachment tool. |
+| `--ki-prompt-input-attach-hover-bg` | `rgba(0, 0, 0, 0.03)` | Hover fill of the attachment tool. |
+| `--ki-prompt-input-attach-hover-fg` | `#5e5953` | Hover ink of the attachment tool. |
 | `--ki-prompt-input-backdrop-filter` | `none` | Optional whole backdrop filter behind the composer. |
 | `--ki-prompt-input-bg` | `#f9f7f4` | Raised surface behind the prompt composer. |
 | `--ki-prompt-input-bg-image` | `none` | Optional background image painted above the composer surface. |
 | `--ki-prompt-input-border` | `#86827b` | Outline around the composer. |
 | `--ki-prompt-input-border-width` | `1px` | Outline thickness around the composer. |
+| `--ki-prompt-input-editor-font-size` | `0.8125rem` | Typed text size with a fine pointer. |
+| `--ki-prompt-input-editor-font-size-touch` | `1rem` | Typed text size on a touch device. |
 | `--ki-prompt-input-editor-padding-block` | `0.25rem` | Block inset for the native text field and its sizer. |
 | `--ki-prompt-input-editor-padding-inline` | `0.5rem` | Inline inset for the native text field and its sizer. |
 | `--ki-prompt-input-feedback-bg` | `#f9f7f4` | Surface immediately behind attachment rejection text. |
@@ -3169,6 +3201,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-prompt-input-focus-ring-width` | `0.125rem` | Outline width of the focused composer. |
 | `--ki-prompt-input-max-height` | `12rem` | Maximum height of the draft before the textarea scrolls. |
 | `--ki-prompt-input-min-height` | `3rem` | Minimum height of the editable draft. |
+| `--ki-prompt-input-option-selected-bg` | `#ffebe5` | Fill of the highlighted mention option. |
+| `--ki-prompt-input-option-selected-fg` | `#181613` | Ink of the highlighted mention option. |
 | `--ki-prompt-input-padding` | `0.5rem` | Inset and spacing between rows in the composer. |
 | `--ki-prompt-input-placeholder-fg` | `#5e5953` | Placeholder and writing status on the composer surface. |
 | `--ki-prompt-input-radius` | `12px` | Corner radius of the composer surface. |
@@ -3701,6 +3735,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-citation-preview-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Elevation of the citation preview. |
 | `--ki-citation-radius` | `6px` | Corner radius of a citation marker. |
 | `--ki-citation-size` | `1.125rem` | Minimum painted edge of a citation marker. |
+| `--ki-citation-tooltip-preview-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Default preview shadow for the rendered citation. |
+| `--ki-citation-tooltip-radius` | `8px` | Default preview radius for the rendered citation. |
 | `--ki-source-card-backdrop-filter` | `none` | Complete backdrop filter for a source card. |
 | `--ki-source-card-bg` | `#ffffff` | Resting background of a source card. |
 | `--ki-source-card-bg-image` | `none` | Optional decorative image over a source card. |
@@ -3802,6 +3838,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-stat-bg-image` | `none` | Optional image layered over the metric surface. |
 | `--ki-stat-border` | `rgba(24, 22, 19, 0.1)` | Subtle metric card outline. |
 | `--ki-stat-border-width` | `1px` | Width of the metric card outline. |
+| `--ki-stat-card-bg` | `#ffffff` | Default bg for the rendered stat. |
+| `--ki-stat-card-radius` | `14px` | Default radius for the rendered stat. |
 | `--ki-stat-delta-danger-fg` | `#c21a45` | Ink of an unfavorable comparison. |
 | `--ki-stat-delta-line-height` | `1rem` | Line height of the comparison. |
 | `--ki-stat-delta-neutral-fg` | `#5e5953` | Ink of an unchanged or ungraded comparison. |
@@ -4112,6 +4150,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-table-skeleton-radius` | `1000px` | Loading bar corner radius. |
 | `--ki-table-sort-gap` | `0.25rem` | Space between a column label and sort indicator. |
 | `--ki-table-sort-glyph-size` | `0.875rem` | Decorative sort indicator edge. |
+| `--ki-table-sort-radius` | `6px` | Corner radius of the sort control. |
 | `--ki-table-touch-target-min` | `2.75rem` | Minimum width and height of controls with a coarse pointer. |
 
 ### `ki-tabs`
@@ -4137,6 +4176,8 @@ aliases is recomputed only on the root and on theme roots.
 | --- | --- | --- |
 | `--ki-terminal-bg` | `#f9f7f4` | Transcript surface. |
 | `--ki-terminal-fg` | `#181613` | Transcript text. |
+| `--ki-terminal-frame-bg` | `#ffffff` | Default bg for the rendered terminal. |
+| `--ki-terminal-radius` | `14px` | Card corner radius. |
 
 ### `ki-test-results`
 
@@ -4145,6 +4186,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-test-results-danger-mark-color` | `#cc1b48` | Danger mark color. |
 | `--ki-test-results-failure-danger-bg` | `#ffebeb` | Failure danger bg. |
 | `--ki-test-results-failure-danger-fg` | `#c21a45` | Failure danger fg. |
+| `--ki-test-results-filter-radius` | `8px` | Corner radius of an unselected report filter. |
 | `--ki-test-results-panel-bg` | `#ffffff` | Panel bg. |
 | `--ki-test-results-panel-fg` | `#181613` | Panel fg. |
 | `--ki-test-results-panel-radius` | `14px` | Panel radius. |
@@ -4357,6 +4399,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tool-call-code-bg` | `#f3f0eb` | Background for input and output payloads. |
 | `--ki-tool-call-code-fg` | `#181613` | Plain text ink on the payload surface. |
 | `--ki-tool-call-code-radius` | `8px` | Corners of the plain payload surface. |
+| `--ki-tool-call-disclosure-bg` | `#ffffff` | Default bg for the rendered tool-call. |
+| `--ki-tool-call-disclosure-radius` | `14px` | Default radius for the rendered tool-call. |
 | `--ki-tool-call-fg` | `#181613` | Text ink on the call surface. |
 | `--ki-tool-call-font-size` | `0.8125rem` | Body text size. |
 | `--ki-tool-call-gap` | `0.5rem` | Gap between summary items and body sections. |
@@ -4367,6 +4411,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tool-call-mono-family` | `'JetBrains Mono', ui-monospace, monospace` | Typeface of the tool identifier. |
 | `--ki-tool-call-padding` | `0.75rem` | Horizontal inset and space after the body. |
 | `--ki-tool-call-radius` | `12px` | Corners of the disclosure surface. |
+| `--ki-tool-call-summary-identity-layout` | `flex` | Layout of the title and tool name in a summary. |
 | `--ki-tool-call-transition-duration` | `150ms` | Duration of the disclosure chevron rotation. |
 | `--ki-tool-call-transition-easing` | `cubic-bezier(0.25, 0.1, 0.25, 1)` | Easing of the disclosure chevron rotation. |
 
@@ -4506,6 +4551,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-transcript-panel-bg` | `#ffffff` | Panel bg. |
 | `--ki-transcript-panel-fg` | `#181613` | Panel fg. |
 | `--ki-transcript-panel-radius` | `14px` | Panel radius. |
+| `--ki-transcript-search-font-size` | `0.8125rem` | Typed text size in transcript search. |
 | `--ki-transcript-time-link-color` | `#ad411c` | Time link color. |
 
 ### `ki-tree`

@@ -9,13 +9,16 @@ const data = { base: [{
   "ki-confirmation-details-row-gap": 4,
   "ki-confirmation-fg": "#1d1b20",
   "ki-confirmation-gap": 12,
+  "ki-confirmation-group-bg": "#f7f2fa",
+  "ki-confirmation-group-border": "#cac4d0",
+  "ki-confirmation-group-radius": 16,
   "ki-confirmation-heading-font-family": "Roboto",
   "ki-confirmation-heading-gap": 4,
   "ki-confirmation-inline-gap": 8,
   "ki-confirmation-padding": 16,
   "ki-confirmation-radius": 16,
   "ki-confirmation-supporting-fg": "#49454f",
-}, {}], dark: [{"ki-confirmation-bg":"#1d1b20","ki-confirmation-border":"#49454f","ki-confirmation-fg":"#e6e0e9","ki-confirmation-supporting-fg":"#cac4d0"},{}], profiles: {
+}, {}], dark: [{"ki-confirmation-bg":"#1d1b20","ki-confirmation-border":"#49454f","ki-confirmation-fg":"#e6e0e9","ki-confirmation-group-bg":"#1d1b20","ki-confirmation-group-border":"#49454f","ki-confirmation-supporting-fg":"#cac4d0"},{}], profiles: {
   "light/default/contrast-more": [{"ki-confirmation-supporting-fg":"#000000b8"},{}],
   "dark/default/contrast-more": [{"ki-confirmation-supporting-fg":"#ffffffb8"},{}],
 } } as const;

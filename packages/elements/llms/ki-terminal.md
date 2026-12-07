@@ -98,5 +98,7 @@ None.
 - `--ki-menu-max-block-size`: Maximum popup height, bounded by the viewport. Default: `var(--ki-menu-layout-block-max)`.
 - `--ki-terminal-bg`: Transcript surface. Default: `var(--ki-code-bg)`.
 - `--ki-terminal-fg`: Transcript text. Default: `var(--ki-code-fg)`.
+- `--ki-terminal-frame-bg`: Default bg for the rendered terminal. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-terminal-bg)`.
+- `--ki-terminal-radius`: Card corner radius. Default: onmars `var(--ki-card-radius)`, material3 `initial`.
 - `--ki-text-danger-high-em`: semantic color for text danger high em. Default: onmars `light-dark(#c21a45,var(--ki-color-danger-300))`, material3 `light-dark(#8c1d18,#f2b8b5)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

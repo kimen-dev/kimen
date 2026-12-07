@@ -611,6 +611,38 @@
         "required": false,
         "type": null
       },
+      "--ki-prompt-input-attach-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Pressed fill of the attachment tool.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-attach-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of the attachment tool.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-attach-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hover fill of the attachment tool.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-attach-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Hover ink of the attachment tool.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-prompt-input-backdrop-filter": {
         "default": null,
         "deprecatedSince": null,
@@ -647,6 +679,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Outline thickness around the composer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-editor-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Typed text size with a fine pointer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-editor-font-size-touch": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Typed text size on a touch device.",
         "replacement": null,
         "required": false,
         "type": null
@@ -735,6 +783,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Minimum height of the editable draft.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-option-selected-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of the highlighted mention option.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-option-selected-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of the highlighted mention option.",
         "replacement": null,
         "required": false,
         "type": null

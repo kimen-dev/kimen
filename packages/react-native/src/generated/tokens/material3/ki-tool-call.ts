@@ -9,6 +9,8 @@ const data = { base: [{
   "ki-tool-call-code-bg": "#f3edf7",
   "ki-tool-call-code-fg": "#1d1b20",
   "ki-tool-call-code-radius": 8,
+  "ki-tool-call-disclosure-bg": "#f7f2fa",
+  "ki-tool-call-disclosure-radius": 12,
   "ki-tool-call-fg": "#1d1b20",
   "ki-tool-call-font-size": 14,
   "ki-tool-call-gap": 8,
@@ -21,7 +23,7 @@ const data = { base: [{
   "ki-tool-call-radius": 12,
   "ki-tool-call-transition-duration": 100,
   "ki-tool-call-transition-easing": [0.2,0,0,1],
-}, {}], dark: [{"ki-tool-call-bg":"#1d1b20","ki-tool-call-border":"#36343b","ki-tool-call-code-bg":"#211f26","ki-tool-call-code-fg":"#e6e0e9","ki-tool-call-fg":"#e6e0e9","ki-tool-call-icon":"#cac4d0"},{}], profiles: {
+}, {}], dark: [{"ki-tool-call-bg":"#1d1b20","ki-tool-call-border":"#36343b","ki-tool-call-code-bg":"#211f26","ki-tool-call-code-fg":"#e6e0e9","ki-tool-call-disclosure-bg":"#1d1b20","ki-tool-call-fg":"#e6e0e9","ki-tool-call-icon":"#cac4d0"},{}], profiles: {
 
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-tool-call", data);

@@ -275,6 +275,14 @@
         "required": false,
         "type": null
       },
+      "--ki-test-results-filter-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of an unselected report filter.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-test-results-panel-bg": {
         "default": null,
         "deprecatedSince": null,

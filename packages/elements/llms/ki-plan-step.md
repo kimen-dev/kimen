@@ -65,6 +65,7 @@ None.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
 - `--ki-plan-step-danger-fg`: Failed mark ink. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-plan-step-detail-fg`: Step detail ink. Default: `var(--ki-text-med-em)`.
+- `--ki-plan-step-detail-font-size`: Size of the step detail. Default: onmars `var(--ki-typography-size-body-1)`, material3 `initial`.
 - `--ki-plan-step-pending-border`: Pending mark outline. Default: `var(--ki-outline-control)`.
 - `--ki-plan-step-success-fg`: Completed mark ink. Default: `var(--ki-text-success-high-em)`.
 - `--ki-progress-linear-radius`: dimension used by the progress component for linear radius. Default: `var(--ki-radius-round)`.
@@ -75,4 +76,5 @@ None.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
 - `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
 - `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
+- `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.
 - `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.

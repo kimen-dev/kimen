@@ -195,6 +195,14 @@
         "required": false,
         "type": null
       },
+      "--ki-context-meter-trigger-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Weight of the percentage label.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-context-meter-warning-fg": {
         "default": null,
         "deprecatedSince": null,

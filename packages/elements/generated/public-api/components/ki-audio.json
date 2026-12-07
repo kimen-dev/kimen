@@ -259,6 +259,14 @@
         "required": false,
         "type": null
       },
+      "--ki-button-primary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed primary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-primary-neutral-disabled-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -327,6 +335,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "color used by the button component for primary neutral rest foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-quaternary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed quaternary neutral button.",
         "replacement": null,
         "required": false,
         "type": null
@@ -427,10 +443,26 @@
         "required": false,
         "type": null
       },
+      "--ki-density-control-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,
         "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
         "replacement": null,
         "required": false,
         "type": null
@@ -479,6 +511,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Maximum inline size of a self-contained media control panel.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
         "replacement": null,
         "required": false,
         "type": null

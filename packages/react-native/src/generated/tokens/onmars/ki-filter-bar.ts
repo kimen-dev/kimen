@@ -10,6 +10,7 @@ const data = { base: [{
   "ki-filter-bar-padding-block": 16,
   "ki-filter-bar-padding-inline": 16,
   "ki-filter-bar-radius": 14,
+  "ki-filter-bar-remove-radius": 6,
 }, {}], dark: [{"ki-contrast-more-filter-bar-fg":"#edebe7","ki-filter-bar-bg":"#22201d","ki-filter-bar-divider-color":"rgba(255, 250, 240, 0.10)","ki-filter-bar-fg":"#bfbcb6"},{}], profiles: {
   "light/default/contrast-more": [{"ki-filter-bar-divider-color":"#0000007a","ki-filter-bar-fg":"#181613"},{}],
   "dark/default/contrast-more": [{"ki-filter-bar-divider-color":"#ffffff7a","ki-filter-bar-fg":"#edebe7"},{}],

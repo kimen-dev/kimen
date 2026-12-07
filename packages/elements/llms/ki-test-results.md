@@ -92,6 +92,7 @@ None.
 - `--ki-test-results-danger-mark-color`: Danger mark color. Default: `var(--ki-surface-danger-high-em)`.
 - `--ki-test-results-failure-danger-bg`: Failure danger bg. Default: `var(--ki-surface-danger-tint)`.
 - `--ki-test-results-failure-danger-fg`: Failure danger fg. Default: `var(--ki-text-danger-high-em)`.
+- `--ki-test-results-filter-radius`: Corner radius of an unselected report filter. Default: onmars `var(--ki-button-sm-radius)`, material3 `var(--ki-button-toggle-radius)`.
 - `--ki-test-results-panel-bg`: Panel bg. Default: `var(--ki-card-bg)`.
 - `--ki-test-results-panel-fg`: Panel fg. Default: `var(--ki-card-fg)`.
 - `--ki-test-results-panel-radius`: Panel radius. Default: `var(--ki-card-radius)`.

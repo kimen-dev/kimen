@@ -102,6 +102,8 @@ None.
 - `--ki-stat-bg-image`: Optional image layered over the metric surface. Default: `var(--ki-surface-image-none)`.
 - `--ki-stat-border`: Subtle metric card outline. Default: `var(--ki-outline-low-em)`.
 - `--ki-stat-border-width`: Width of the metric card outline. Default: `var(--ki-size-border-hairline)`.
+- `--ki-stat-card-bg`: Default bg for the rendered stat. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-stat-bg)`.
+- `--ki-stat-card-radius`: Default radius for the rendered stat. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-stat-radius)`.
 - `--ki-stat-delta-danger-fg`: Ink of an unfavorable comparison. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-stat-delta-line-height`: Line height of the comparison. Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-stat-delta-neutral-fg`: Ink of an unchanged or ungraded comparison. Default: `var(--ki-text-supporting)`.

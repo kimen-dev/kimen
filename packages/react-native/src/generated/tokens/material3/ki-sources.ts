@@ -17,6 +17,8 @@ const data = { base: [{
   "ki-citation-preview-shadow": [{"offsetX":0,"offsetY":1,"blurRadius":2,"spreadDistance":0,"color":"#0000004d","inset":false},{"offsetX":0,"offsetY":1,"blurRadius":3,"spreadDistance":1,"color":"#00000026","inset":false}],
   "ki-citation-radius": 4,
   "ki-citation-size": 18,
+  "ki-citation-tooltip-preview-shadow": [{"offsetX":0,"offsetY":1,"blurRadius":2,"spreadDistance":0,"color":"#0000004d","inset":false},{"offsetX":0,"offsetY":1,"blurRadius":3,"spreadDistance":1,"color":"#00000026","inset":false}],
+  "ki-citation-tooltip-radius": 8,
   "ki-source-card-bg": "#fef7ff",
   "ki-source-card-border": "#e7e0ec",
   "ki-source-card-border-width": 1,

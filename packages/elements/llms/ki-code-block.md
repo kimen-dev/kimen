@@ -116,6 +116,8 @@ None.
 - `--ki-code-border-width`: Width of the frame and header divider. Default: `var(--ki-spacing-action-hairline)`.
 - `--ki-code-comment`: Supporting syntax ink for comments. Default: `var(--ki-text-supporting)`.
 - `--ki-code-fg`: Default source ink. Default: `var(--ki-text-high-em)`.
+- `--ki-code-figure-bg`: Default bg for the rendered code-block. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-code-bg)`.
+- `--ki-code-figure-radius`: Default radius for the rendered code-block. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-code-radius)`.
 - `--ki-code-focus-color`: Keyboard focus ring of the scroll area. Default: `var(--ki-focus-ring-color)`.
 - `--ki-code-focus-width`: Width of the scroll area's focus ring. Default: `var(--ki-focus-ring-width)`.
 - `--ki-code-font-family`: Typeface for source and line numbers. Default: `var(--ki-typography-family-mono)`.
@@ -135,4 +137,5 @@ None.
 - `--ki-code-radius`: Corner radius of the figure. Default: `var(--ki-radius-component-lg)`.
 - `--ki-code-string`: Syntax ink for strings. Default: `var(--ki-text-success-high-em)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

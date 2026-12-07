@@ -299,6 +299,22 @@
         "required": false,
         "type": null
       },
+      "--ki-diff-frame-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Default bg for the rendered diff.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-diff-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Card corner radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-diff-removed-danger-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -315,10 +331,26 @@
         "required": false,
         "type": null
       },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-focus-ring-color": {
         "default": null,
         "deprecatedSince": null,
         "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-ring-offset": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Gap between a focusable component and its keyboard focus ring.",
         "replacement": null,
         "required": false,
         "type": null
@@ -359,6 +391,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Maximum popup height, bounded by the viewport.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
         "replacement": null,
         "required": false,
         "type": null

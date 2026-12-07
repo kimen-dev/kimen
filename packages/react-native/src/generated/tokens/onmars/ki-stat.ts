@@ -5,6 +5,8 @@ const data = { base: [{
   "ki-stat-bg": "#f9f7f4",
   "ki-stat-border": "rgba(24, 22, 19, 0.1)",
   "ki-stat-border-width": 1,
+  "ki-stat-card-bg": "#ffffff",
+  "ki-stat-card-radius": 14,
   "ki-stat-delta-danger-fg": "#c21a45",
   "ki-stat-delta-line-height": 16,
   "ki-stat-delta-neutral-fg": "#5e5953",
@@ -24,7 +26,7 @@ const data = { base: [{
   "ki-stat-value-letter-spacing": -0.32999999999999996,
   "ki-stat-value-line-height": 28,
   "ki-stat-value-size": 22,
-}, {}], dark: [{"ki-stat-bg":"#22201d","ki-stat-border":"rgba(255, 250, 240, 0.10)","ki-stat-delta-danger-fg":"#f1989f","ki-stat-delta-neutral-fg":"#bfbcb6","ki-stat-delta-success-fg":"#9cda9b","ki-stat-label-fg":"#bfbcb6","ki-stat-value-fg":"#edebe7"},{}], profiles: {
+}, {}], dark: [{"ki-stat-bg":"#22201d","ki-stat-border":"rgba(255, 250, 240, 0.10)","ki-stat-card-bg":"#22201d","ki-stat-delta-danger-fg":"#f1989f","ki-stat-delta-neutral-fg":"#bfbcb6","ki-stat-delta-success-fg":"#9cda9b","ki-stat-label-fg":"#bfbcb6","ki-stat-value-fg":"#edebe7"},{}], profiles: {
   "light/default/contrast-more": [{"ki-stat-delta-neutral-fg":"#000000b8","ki-stat-label-fg":"#000000b8"},{}],
   "dark/default/contrast-more": [{"ki-stat-delta-neutral-fg":"#ffffffb8","ki-stat-label-fg":"#ffffffb8"},{}],
 } } as const;

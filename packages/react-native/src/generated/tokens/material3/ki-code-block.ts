@@ -7,6 +7,8 @@ const data = { base: [{
   "ki-code-border-width": 1,
   "ki-code-comment": "#49454f",
   "ki-code-fg": "#1d1b20",
+  "ki-code-figure-bg": "#f7f2fa",
+  "ki-code-figure-radius": 12,
   "ki-code-focus-color": "#6750a4",
   "ki-code-focus-width": 2,
   "ki-code-font-family": "Roboto Mono",
@@ -25,7 +27,7 @@ const data = { base: [{
   "ki-code-padding": 12,
   "ki-code-radius": 12,
   "ki-code-string": "#2c6a2b",
-}, {}], dark: [{"ki-code-bg":"#1d1b20","ki-code-border":"#36343b","ki-code-comment":"#cac4d0","ki-code-fg":"#e6e0e9","ki-code-focus-color":"#d0bcff","ki-code-function":"#71d5f4","ki-code-header-fg":"#cac4d0","ki-code-highlight-bg":"#2b2930","ki-code-highlight-marker":"#d0bcff","ki-code-keyword":"#eaddff","ki-code-line-number":"#cac4d0","ki-code-number":"#fbcb84","ki-code-string":"#9cda9b"},{}], profiles: {
+}, {}], dark: [{"ki-code-bg":"#1d1b20","ki-code-border":"#36343b","ki-code-comment":"#cac4d0","ki-code-fg":"#e6e0e9","ki-code-figure-bg":"#1d1b20","ki-code-focus-color":"#d0bcff","ki-code-function":"#71d5f4","ki-code-header-fg":"#cac4d0","ki-code-highlight-bg":"#2b2930","ki-code-highlight-marker":"#d0bcff","ki-code-keyword":"#eaddff","ki-code-line-number":"#cac4d0","ki-code-number":"#fbcb84","ki-code-string":"#9cda9b"},{}], profiles: {
   "light/default/contrast-more": [{"ki-code-comment":"#000000b8","ki-code-focus-width":3,"ki-code-header-fg":"#000000b8","ki-code-highlight-marker-width":3,"ki-code-line-number":"#000000b8"},{}],
   "dark/default/contrast-more": [{"ki-code-comment":"#ffffffb8","ki-code-focus-width":3,"ki-code-header-fg":"#ffffffb8","ki-code-highlight-marker-width":3,"ki-code-line-number":"#ffffffb8"},{}],
 } } as const;

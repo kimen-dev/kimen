@@ -104,6 +104,7 @@ None.
 - `--ki-transcript-panel-bg`: Panel bg. Default: `var(--ki-card-bg)`.
 - `--ki-transcript-panel-fg`: Panel fg. Default: `var(--ki-card-fg)`.
 - `--ki-transcript-panel-radius`: Panel radius. Default: `var(--ki-card-radius)`.
+- `--ki-transcript-search-font-size`: Typed text size in transcript search. Default: onmars `var(--ki-input-font-size)`, material3 `var(--ki-input-sm-font-size)`.
 - `--ki-transcript-time-link-color`: Time link color. Default: `var(--ki-link-fg)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-family-mono`: semantic font family for typography family mono. Default: `var(--ki-font-family-mono)`.

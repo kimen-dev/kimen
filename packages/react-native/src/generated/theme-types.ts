@@ -1107,6 +1107,7 @@ export interface NativeComponentTokens {
   readonly "ki-carousel-item-fg": string;
   readonly "ki-carousel-item-min-block-size": number;
   readonly "ki-carousel-item-padding": number;
+  readonly "ki-carousel-navigation-icon-size": number;
   readonly "ki-carousel-preview-min-inline-size": number;
   readonly "ki-carousel-radius": number;
   readonly "ki-chart-1": string;
@@ -1260,11 +1261,15 @@ export interface NativeComponentTokens {
   readonly "ki-citation-preview-shadow": readonly NativeBoxShadow[];
   readonly "ki-citation-radius": number;
   readonly "ki-citation-size": number;
+  readonly "ki-citation-tooltip-preview-shadow": readonly NativeBoxShadow[];
+  readonly "ki-citation-tooltip-radius": number;
   readonly "ki-code-bg": string;
   readonly "ki-code-border": string;
   readonly "ki-code-border-width": number;
   readonly "ki-code-comment": string;
   readonly "ki-code-fg": string;
+  readonly "ki-code-figure-bg": string;
+  readonly "ki-code-figure-radius": number;
   readonly "ki-code-focus-color": string;
   readonly "ki-code-focus-width": number;
   readonly "ki-code-font-family": string;
@@ -1307,6 +1312,9 @@ export interface NativeComponentTokens {
   readonly "ki-confirmation-details-row-gap": number;
   readonly "ki-confirmation-fg": string;
   readonly "ki-confirmation-gap": number;
+  readonly "ki-confirmation-group-bg": string;
+  readonly "ki-confirmation-group-border": string;
+  readonly "ki-confirmation-group-radius": number;
   readonly "ki-confirmation-heading-font-family": string;
   readonly "ki-confirmation-heading-gap": number;
   readonly "ki-confirmation-inline-gap": number;
@@ -1319,6 +1327,7 @@ export interface NativeComponentTokens {
   readonly "ki-context-meter-series-3": string;
   readonly "ki-context-meter-track-color": string;
   readonly "ki-context-meter-trigger-fg": string;
+  readonly "ki-context-meter-trigger-font-weight": NativeFontWeight | null;
   readonly "ki-context-meter-warning-fg": string;
   readonly "ki-context-meter-warning-mark": string;
   readonly "ki-contrast-more-alert-border-width": number;
@@ -1356,6 +1365,7 @@ export interface NativeComponentTokens {
   readonly "ki-conversation-list-radius": number;
   readonly "ki-conversation-list-row-current-bg": string;
   readonly "ki-conversation-list-row-current-fg": string;
+  readonly "ki-conversation-list-row-font-weight": NativeFontWeight;
   readonly "ki-conversation-max-width": number;
   readonly "ki-copy-button-error-bg": string;
   readonly "ki-copy-button-error-fg": string;
@@ -1413,6 +1423,17 @@ export interface NativeComponentTokens {
   readonly "ki-details-body-padding-block-start": number;
   readonly "ki-details-border": string;
   readonly "ki-details-border-width": number;
+  readonly "ki-details-button-bg": string;
+  readonly "ki-details-button-border": string;
+  readonly "ki-details-button-border-width": number | null;
+  readonly "ki-details-button-font-size": number | null;
+  readonly "ki-details-button-font-weight": NativeFontWeight | null;
+  readonly "ki-details-button-height": number | null;
+  readonly "ki-details-button-padding-block": number | null;
+  readonly "ki-details-button-padding-inline": number | null;
+  readonly "ki-details-button-pressed-bg": string;
+  readonly "ki-details-button-pressed-scale": number | null;
+  readonly "ki-details-button-radius": number | null;
   readonly "ki-details-disabled-fg": string;
   readonly "ki-details-fg": string;
   readonly "ki-details-motion-duration": number;
@@ -1640,6 +1661,7 @@ export interface NativeComponentTokens {
   readonly "ki-filter-bar-padding-block": number;
   readonly "ki-filter-bar-padding-inline": number;
   readonly "ki-filter-bar-radius": number;
+  readonly "ki-filter-bar-remove-radius": number;
   readonly "ki-form-field-min": number;
   readonly "ki-form-gap": number;
   readonly "ki-icon-button-ghost-selected-bg": string;
@@ -2102,6 +2124,7 @@ export interface NativeComponentTokens {
   readonly "ki-plan-radius": number;
   readonly "ki-plan-step-danger-fg": string;
   readonly "ki-plan-step-detail-fg": string;
+  readonly "ki-plan-step-detail-font-size": number | null;
   readonly "ki-plan-step-pending-border": string;
   readonly "ki-plan-step-success-fg": string;
   readonly "ki-popover-arrow-size": number;
@@ -2122,9 +2145,13 @@ export interface NativeComponentTokens {
   readonly "ki-progress-linear-thickness": number;
   readonly "ki-progress-track-color": string;
   readonly "ki-prompt-input-action-gap": number;
+  readonly "ki-prompt-input-attach-active-bg": string;
+  readonly "ki-prompt-input-attach-fg": string;
   readonly "ki-prompt-input-bg": string;
   readonly "ki-prompt-input-border": string;
   readonly "ki-prompt-input-border-width": number;
+  readonly "ki-prompt-input-editor-font-size": number | null;
+  readonly "ki-prompt-input-editor-font-size-touch": number;
   readonly "ki-prompt-input-editor-padding-block": number;
   readonly "ki-prompt-input-editor-padding-inline": number;
   readonly "ki-prompt-input-feedback-bg": string;
@@ -2136,6 +2163,8 @@ export interface NativeComponentTokens {
   readonly "ki-prompt-input-focus-ring-width": number;
   readonly "ki-prompt-input-max-height": number;
   readonly "ki-prompt-input-min-height": number;
+  readonly "ki-prompt-input-option-selected-bg": string;
+  readonly "ki-prompt-input-option-selected-fg": string;
   readonly "ki-prompt-input-padding": number;
   readonly "ki-prompt-input-placeholder-fg": string;
   readonly "ki-prompt-input-radius": number;
@@ -2479,6 +2508,8 @@ export interface NativeComponentTokens {
   readonly "ki-stat-bg": string;
   readonly "ki-stat-border": string;
   readonly "ki-stat-border-width": number;
+  readonly "ki-stat-card-bg": string;
+  readonly "ki-stat-card-radius": number;
   readonly "ki-stat-delta-danger-fg": string;
   readonly "ki-stat-delta-line-height": number;
   readonly "ki-stat-delta-neutral-fg": string;
@@ -2736,6 +2767,7 @@ export interface NativeComponentTokens {
   readonly "ki-table-skeleton-radius": number;
   readonly "ki-table-sort-gap": number;
   readonly "ki-table-sort-glyph-size": number;
+  readonly "ki-table-sort-radius": number | null;
   readonly "ki-table-touch-target-min": number;
   readonly "ki-tabs-divider-color": string;
   readonly "ki-tabs-divider-width": number;
@@ -2888,6 +2920,8 @@ export interface NativeComponentTokens {
   readonly "ki-tool-call-code-bg": string;
   readonly "ki-tool-call-code-fg": string;
   readonly "ki-tool-call-code-radius": number;
+  readonly "ki-tool-call-disclosure-bg": string;
+  readonly "ki-tool-call-disclosure-radius": number;
   readonly "ki-tool-call-fg": string;
   readonly "ki-tool-call-font-size": number;
   readonly "ki-tool-call-gap": number;
@@ -2958,6 +2992,7 @@ export interface NativeComponentTokens {
   readonly "ki-transcript-panel-bg": string;
   readonly "ki-transcript-panel-fg": string;
   readonly "ki-transcript-panel-radius": number;
+  readonly "ki-transcript-search-font-size": number;
   readonly "ki-transcript-time-link-color": string;
   readonly "ki-tree-bg": string;
   readonly "ki-tree-disclosure-duration": number;

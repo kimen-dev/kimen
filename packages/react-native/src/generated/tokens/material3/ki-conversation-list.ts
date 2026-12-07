@@ -8,6 +8,7 @@ const data = { base: [{
   "ki-conversation-list-radius": 12,
   "ki-conversation-list-row-current-bg": "#eaddff",
   "ki-conversation-list-row-current-fg": "#4f378b",
+  "ki-conversation-list-row-font-weight": 400,
 }, {}], dark: [{"ki-conversation-list-bg":"#1d1b20","ki-conversation-list-border":"#00000000","ki-conversation-list-fg":"#e6e0e9","ki-conversation-list-row-current-bg":"#4f378b","ki-conversation-list-row-current-fg":"#eaddff"},{}], profiles: {
   "light/default/contrast-more": [{"ki-conversation-list-border":"#79747e"},{}],
   "dark/default/contrast-more": [{"ki-conversation-list-border":"#938f99"},{}],
