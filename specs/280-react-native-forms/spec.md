@@ -147,6 +147,7 @@ Feature: Native form controls participate in mobile accessibility
 | S32 | Applies | Activating an option label twice leaves that option selected and its label nonselectable. |
 | S33 | Applies | An authored Copy action copies the visible label separately from activation. |
 | S35 | Adapted | The option row can grow with scaled label text. |
+| S36 | Not applicable | The group owns the accessible name assembled from its label and hint. |
 
 ### ki-radio-group
 
