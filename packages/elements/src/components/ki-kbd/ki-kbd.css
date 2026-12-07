@@ -1,4 +1,11 @@
+@import url("./keycap.css");
+
 :host {
+  --_ki-keycap-min-size: var(--ki-kbd-cap-min-size);
+  --_ki-keycap-padding: var(--ki-layout-spacing-sm);
+  --_ki-keycap-border: var(--ki-kbd-cap-border);
+  --_ki-keycap-radius: var(--ki-kbd-cap-radius);
+
   display: inline-block;
   max-inline-size: 100%;
   vertical-align: middle;
@@ -9,34 +16,26 @@
   display: none;
 }
 
-[part="shortcut"] {
+.shortcut {
   display: inline-flex;
   flex-wrap: wrap;
   gap: var(--ki-layout-spacing-xxs);
 }
 
-[part="key"] {
-  display: inline-grid;
-  place-items: center;
-  box-sizing: border-box;
-  min-block-size: var(--ki-kbd-cap-min-size);
-  min-inline-size: var(--ki-kbd-cap-min-size);
-  padding-inline: var(--ki-layout-spacing-sm);
-  border: var(--ki-outline-hairline-width) solid var(--ki-kbd-cap-border);
-  border-block-end-width: var(--ki-focus-ring-width);
-  border-radius: var(--ki-kbd-cap-radius);
+.keycap {
   background: var(--ki-kbd-cap-bg);
   color: var(--ki-kbd-cap-fg);
   font-family: var(--ki-badge-font-family);
   font-size: var(--ki-typography-size-caption-2);
   font-weight: var(--ki-typography-weight-body-semibold);
-  line-height: 1;
 }
 
-:host([size="sm"]) [part="key"] {
-  min-block-size: var(--ki-kbd-cap-sm-min-size);
-  min-inline-size: var(--ki-kbd-cap-sm-min-size);
-  padding-inline: var(--ki-layout-spacing-xs);
+:host([size="sm"]) {
+  --_ki-keycap-min-size: var(--ki-kbd-cap-sm-min-size);
+  --_ki-keycap-padding: var(--ki-layout-spacing-xs);
+}
+
+:host([size="sm"]) .keycap {
   font-size: var(--ki-typography-size-caption-1);
 }
 

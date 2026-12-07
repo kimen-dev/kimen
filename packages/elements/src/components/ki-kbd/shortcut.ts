@@ -1,6 +1,9 @@
 export function parseShortcut(shortcut: string | null | undefined): string[] {
   if (shortcut == null) return [];
-  const keys = shortcut.trim();
+  const keys = shortcut
+    .trim()
+    .replaceAll(/([⌘⌃⌥⇧])(?=\s*[^+\s])/gu, '$1+')
+    .replaceAll(/([⌘⌃⌥⇧])\s*\+$/gu, '$1++');
   if (keys === '+') return ['+'];
 
   const parts = keys

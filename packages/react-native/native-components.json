@@ -4494,8 +4494,11 @@
       },
       {
         "members": [
+          "css:--ki-corner-popup-tight",
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
+          "css:--ki-layout-spacing-4xl",
+          "css:--ki-layout-spacing-xs",
           "css:--ki-menu-focus-color",
           "css:--ki-menu-focus-width",
           "css:--ki-menu-font-family",
@@ -4519,7 +4522,8 @@
           "css:--ki-menu-meta-font-size",
           "css:--ki-menu-meta-hover-bg",
           "css:--ki-menu-meta-hover-fg",
-          "css:--ki-menu-touch-target"
+          "css:--ki-menu-touch-target",
+          "css:--ki-outline-control"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       }

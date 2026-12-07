@@ -294,6 +294,41 @@ it.each([
   }
 });
 
+it('S12: draws every keyboard hint with the same keycap and keeps the localized Escape label', async () => {
+  const palette = mount();
+  palette.escapeLabel = 'Échap';
+  palette.style.setProperty('--key-test-radius', '3px');
+  const style = document.createElement('style');
+  style.textContent = 'ki-command-palette::part(key) { border-radius: var(--key-test-radius); }';
+  fixture.prepend(style);
+  palette.open = true;
+  await expect.element(page.getByRole('button', { name: 'Close, Échap' })).toBeVisible();
+  const root = palette.shadowRoot;
+  if (!root) throw new Error('Missing palette shadow root');
+  const caps = (selector: string) =>
+    [...root.querySelectorAll(`${selector} ki-kbd`)].flatMap((shortcut) => [
+      ...(shortcut.shadowRoot?.querySelectorAll('kbd[part="key"]') ?? []),
+    ]);
+  await expect.poll(() => caps('[part="search"]').map((key) => key.textContent)).toEqual(['Échap']);
+  await expect
+    .poll(() =>
+      caps('[part="footer"]').map(
+        (key) => key.querySelector('[aria-hidden="true"]')?.textContent ?? key.textContent,
+      ),
+    )
+    .toEqual(['↑', '↓', '↵', 'Échap']);
+  for (const key of [
+    ...caps('[part="search"]'),
+    ...caps('[part="footer"]'),
+    ...caps('[part="option"]'),
+  ]) {
+    const computed = getComputedStyle(key);
+    expect(computed.minBlockSize).toBe('18px');
+    expect(computed.borderBlockEndWidth).toBe('2px');
+    expect(computed.borderStartStartRadius).toBe('3px');
+  }
+});
+
 it('S13: aligns labels across commands with and without icons', async () => {
   const palette = mount();
   palette.commands = [
