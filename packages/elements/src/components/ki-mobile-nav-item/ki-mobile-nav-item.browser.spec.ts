@@ -220,7 +220,8 @@ it.each(['light', 'dark'])(
   async (scheme) => {
     const root = mount();
     const nav = root.querySelector('ki-mobile-nav');
-    if (!nav) throw new Error('Missing mobile navigation');
+    const item = nav?.querySelector('ki-mobile-nav-item[current]');
+    if (!nav || !item) throw new Error('Missing current mobile destination');
     mountSidebar(root);
     const bar = page.getByRole('navigation', { name: 'Main' });
     const home = page.getByRole('link', { name: 'Home', exact: true });
@@ -253,7 +254,12 @@ it.each(['light', 'dark'])(
       expect(paintedLink.borderRadius).toBe('12px');
       expect(Number.parseFloat(paintedLink.borderRadius)).toBeGreaterThan(0);
       expect(paintedLink.marginBlock).toBe(treatment.marginBlock);
-      expect(paintedLink.marginInline).toBe(treatment.marginInline);
+      // Firefox retains percentages in the computed clamp(). Measure its used inset.
+      const itemBox = item.getBoundingClientRect();
+      const linkBox = home.element().getBoundingClientRect();
+      const inset = Number.parseFloat(treatment.marginInline);
+      expect(linkBox.left - itemBox.left).toBeCloseTo(inset);
+      expect(itemBox.right - linkBox.right).toBeCloseTo(inset);
 
       const indicator = home.element().querySelector('[part="indicator"]');
       if (!indicator) throw new Error('Missing current icon');
