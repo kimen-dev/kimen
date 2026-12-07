@@ -1,4 +1,7 @@
 :host {
+  --ki-code-radius: var(--ki-code-figure-radius);
+  --ki-code-bg: var(--ki-code-figure-bg);
+
   display: block;
   min-inline-size: 0;
   font-family: var(--ki-typography-family-body);
@@ -129,5 +132,17 @@ code[data-wrap] .line-text {
 @media (forced-colors: active) {
   .line[data-highlighted] {
     border-inline-start-color: CanvasText;
+  }
+}
+
+ki-copy-button::part(button) {
+  min-inline-size: var(--ki-density-target-min);
+  min-block-size: var(--ki-density-target-min);
+}
+
+@media (pointer: coarse) {
+  ki-copy-button::part(button) {
+    min-inline-size: var(--ki-layout-touch-target);
+    min-block-size: var(--ki-layout-touch-target);
   }
 }

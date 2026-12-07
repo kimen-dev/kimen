@@ -1,4 +1,8 @@
 :host {
+  --ki-confirmation-border: var(--ki-confirmation-group-border);
+  --ki-confirmation-radius: var(--ki-confirmation-group-radius);
+  --ki-confirmation-bg: var(--ki-confirmation-group-bg);
+
   display: block;
   min-inline-size: 0;
   font-family: var(--ki-typography-family-body);
@@ -22,6 +26,7 @@
   backdrop-filter: var(--ki-confirmation-backdrop-filter);
   color: var(--ki-confirmation-fg);
   font-size: var(--ki-typography-size-body-1);
+  font-weight: var(--ki-typography-weight-body-normal);
   line-height: var(--ki-typography-line-height-para);
   overflow-wrap: anywhere;
 }
@@ -185,6 +190,7 @@ input:disabled:checked + .remember-box {
 [part="group"]:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 @media (forced-colors: active) {

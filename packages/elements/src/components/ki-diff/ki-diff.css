@@ -1,4 +1,6 @@
 :host {
+  --ki-diff-bg: var(--ki-diff-frame-bg);
+
   display: block;
   min-inline-size: 0;
   font-family: var(--ki-typography-family-body);
@@ -12,7 +14,7 @@
   background: var(--ki-diff-bg);
   color: var(--ki-diff-fg);
   border: var(--ki-code-border-width) solid var(--ki-code-border);
-  border-radius: var(--ki-code-radius);
+  border-radius: var(--ki-diff-radius, var(--ki-code-radius));
   font: var(--ki-code-font-size) / var(--ki-code-line-height) var(--ki-code-font-family);
 }
 

@@ -97,7 +97,12 @@ export function KiMessage(props: KiMessageProps) {
     ? tokens['ki-typography-size-caption-2']
     : tokens['ki-typography-size-body'];
   const text = { color: ink, fontSize, fontFamily: tokens['ki-typography-family-body'] };
-  const body = { ...text, textAlign: event ? 'center' : 'auto' } as const;
+  const body = {
+    ...text,
+    fontSize: event ? fontSize : tokens['ki-typography-size-body-2'],
+    fontWeight: tokens['ki-typography-weight-body-normal'],
+    textAlign: event ? 'center' : 'auto',
+  } as const;
   const pressedInk = formInk(tokens, ink, surface);
 
   function glyph(glyphName: string, glyphInk: string) {

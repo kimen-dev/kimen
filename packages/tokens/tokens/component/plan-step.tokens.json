@@ -20,6 +20,11 @@
         "$type": "color",
         "$value": "{ki.text.danger-high-em}",
         "$description": "Failed mark ink."
+      },
+      "detail-font-size": {
+        "$value": "{ki.typography.size.body-1}",
+        "$type": "dimension",
+        "$description": "Size of the step detail."
       }
     }
   }

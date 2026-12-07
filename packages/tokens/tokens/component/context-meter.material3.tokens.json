@@ -1,0 +1,9 @@
+{
+  "ki": {
+    "context-meter": {
+      "trigger-font-weight": {
+        "$value": "{ki.foundation.keyword.initial}"
+      }
+    }
+  }
+}

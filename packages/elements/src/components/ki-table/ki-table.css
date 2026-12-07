@@ -135,7 +135,7 @@ ki-table
   min-block-size: var(--_ki-table-target-min);
   padding: 0;
   border: 0;
-  border-radius: var(--ki-table-focus-radius);
+  border-radius: var(--ki-table-sort-radius, var(--ki-table-focus-radius));
   color: inherit;
   background: transparent;
   font: inherit;
@@ -216,5 +216,35 @@ ki-table .ki-table-selection-label {
 
   :is(ki-table, :where(.ki-table-frame)) > table > tbody > .ki-table-placeholder > td > span {
     border: var(--ki-table-border-width) solid GrayText;
+  }
+}
+
+:is(ki-table, :where(.ki-table-frame)) > table > thead > tr > th[data-sort] > button:focus-visible {
+  box-shadow: var(--ki-focus-primary);
+}
+
+@media (hover: hover) {
+  :is(ki-table, :where(.ki-table-frame)) > table > thead > tr > th[data-sort] > button:hover {
+    background-color: var(--ki-button-quaternary-neutral-hover-bg);
+  }
+}
+
+:is(ki-table, :where(.ki-table-frame))
+  > table
+  > thead
+  > tr
+  > th[data-sort]
+  > button:is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-button-quaternary-neutral-active-bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(ki-table, :where(.ki-table-frame))
+    > table
+    > thead
+    > tr
+    > th[data-sort]
+    > button:is(:active, [data-ki-pressed]) {
+    transform: scale(var(--ki-motion-scale-pressed));
   }
 }

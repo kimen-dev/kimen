@@ -1,0 +1,9 @@
+{
+  "ki": {
+    "test-results": {
+      "filter-radius": {
+        "$value": "{ki.button.toggle.radius}"
+      }
+    }
+  }
+}

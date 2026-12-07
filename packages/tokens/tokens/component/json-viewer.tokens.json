@@ -10,6 +10,16 @@
         "$type": "color",
         "$value": "{ki.code.fg}",
         "$description": "Viewer text."
+      },
+      "radius": {
+        "$value": "{ki.card.radius}",
+        "$type": "dimension",
+        "$description": "Card corner radius."
+      },
+      "frame-bg": {
+        "$value": "{ki.card.bg}",
+        "$type": "color",
+        "$description": "Default bg for the rendered json-viewer."
       }
     }
   }

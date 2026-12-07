@@ -1,3 +1,4 @@
+import { expectCardSurface } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:098-ki-confirmation
 import tokensCss from '@kimen/tokens/css?raw';
@@ -574,4 +575,14 @@ it('S23: the conversation preference paints the box, mark and label gap of ki-ch
   } finally {
     await browser.emulateReducedMotion(null);
   }
+});
+
+it('paints a flat onmars card surface', async () => {
+  mount();
+  const surface = () =>
+    fixture.querySelector('ki-confirmation')?.shadowRoot?.querySelector('[part="group"]');
+  await expect.poll(surface).toBeTruthy();
+  const part = surface();
+  if (!part) throw new Error('Missing card surface');
+  expectCardSurface(part);
 });

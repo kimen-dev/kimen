@@ -125,6 +125,16 @@
         "$value": "{ki.typography.line-height.caption-2}",
         "$type": "dimension",
         "$description": "Line box height for caption and source."
+      },
+      "figure-bg": {
+        "$value": "{ki.card.bg}",
+        "$type": "color",
+        "$description": "Default bg for the rendered code-block."
+      },
+      "figure-radius": {
+        "$value": "{ki.card.radius}",
+        "$type": "dimension",
+        "$description": "Default radius for the rendered code-block."
       }
     }
   }

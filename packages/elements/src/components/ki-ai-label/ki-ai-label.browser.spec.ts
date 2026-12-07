@@ -1,3 +1,4 @@
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:089-ki-ai-label
 import baseCss from '@kimen/tokens/css/base?raw';
@@ -419,3 +420,12 @@ it.each(['no-preference', 'reduce'] as const)(
     }
   },
 );
+
+it('paints the keyboard focus glow around the provenance trigger', async () => {
+  const host = mountLabel('Generated from the original draft.');
+  await expect.element(page.getByRole('button', { name: triggerName })).toBeVisible();
+  await userEvent.keyboard('{Tab}');
+  const trigger = part(host, 'trigger');
+  trigger.focus();
+  expectFocusRing(trigger);
+});

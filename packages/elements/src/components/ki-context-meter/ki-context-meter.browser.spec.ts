@@ -1,3 +1,4 @@
+import { expectTextWeight } from '../../../browser-tests/design-rules';
 // @spec:211-ki-context-meter
 import material3Css from '@kimen/tokens/css/material3?raw';
 import tokensCss from '@kimen/tokens/css?raw';
@@ -136,3 +137,12 @@ for (const theme of ['onmars', 'material3']) {
     );
   }
 }
+
+it('uses the medium weight for the percentage label', async () => {
+  const host = mount();
+  const trigger = () => host.shadowRoot?.querySelector('[part="trigger"]');
+  await expect.poll(trigger).toBeTruthy();
+  const button = trigger();
+  if (!button) throw new Error('Missing context meter trigger');
+  expectTextWeight(button, 'control');
+});

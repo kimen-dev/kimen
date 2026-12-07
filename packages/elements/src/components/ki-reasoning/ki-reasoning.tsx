@@ -24,7 +24,7 @@ export interface KiReasoningToggleDetail {
  */
 @Component({
   tag: 'ki-reasoning',
-  styleUrl: 'ki-reasoning.css',
+  styleUrls: ['../../utils/disclosure-button.css', 'ki-reasoning.css'],
   // Keep the summary and status region together. Host focus goes to the native summary.
   shadow: { delegatesFocus: true },
 })

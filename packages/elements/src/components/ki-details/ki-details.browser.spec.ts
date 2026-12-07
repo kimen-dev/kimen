@@ -319,7 +319,7 @@ it('S11 reads the surface, backdrop and hover color from theme tokens', async ()
   expect(getComputedStyle(panel).backdropFilter).toBe('blur(2px)');
   if (matchMedia('(hover: hover)').matches) {
     await userEvent.hover(summary);
-    expect(getComputedStyle(summary).backgroundColor).toBe('rgb(200, 210, 220)');
+    await expect.poll(() => getComputedStyle(summary).backgroundColor).toBe('rgb(200, 210, 220)');
   }
 });
 

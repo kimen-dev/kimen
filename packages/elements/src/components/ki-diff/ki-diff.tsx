@@ -78,7 +78,11 @@ function sections(lines: DiffLine[]): Section[] {
  * @part scroll - The named table scroll region.
  * @part footer - Accept and Reject controls.
  */
-@Component({ tag: 'ki-diff', styleUrl: 'ki-diff.css', shadow: true })
+@Component({
+  tag: 'ki-diff',
+  styleUrls: ['../../utils/preview-toggle.css', 'ki-diff.css'],
+  shadow: true,
+})
 export class KiDiff {
   /** Original source text. Ignored when a patch is provided. */
   @Prop() old = '';

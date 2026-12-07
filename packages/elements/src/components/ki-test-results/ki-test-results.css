@@ -134,3 +134,11 @@ ins {
     outline: var(--ki-focus-ring-width) solid CanvasText;
   }
 }
+
+.filters ki-button::part(button) {
+  padding-block: 0;
+}
+
+.filters ki-button:not([selected])::part(button) {
+  border-radius: var(--ki-test-results-filter-radius);
+}

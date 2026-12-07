@@ -68,3 +68,26 @@ ki-chip {
   font-size: var(--ki-typography-size-body-1);
   font-variant-numeric: tabular-nums;
 }
+
+ki-chip::part(remove) {
+  border-radius: var(--ki-filter-bar-remove-radius);
+  min-inline-size: var(--ki-density-target-min);
+  min-block-size: var(--ki-density-target-min);
+}
+
+@media (pointer: coarse) {
+  ki-chip::part(remove) {
+    min-inline-size: var(--ki-layout-touch-target);
+    min-block-size: var(--ki-layout-touch-target);
+  }
+}
+
+ki-chip::part(remove):focus-visible {
+  box-shadow: var(--ki-focus-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ki-chip::part(remove):not(:disabled):active {
+    transform: scale(var(--ki-motion-scale-pressed));
+  }
+}

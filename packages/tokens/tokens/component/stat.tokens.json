@@ -96,6 +96,16 @@
       "trend-size": {
         "$value": "{ki.glyph.size.sm}",
         "$description": "Size of the rising or falling trend glyph."
+      },
+      "card-bg": {
+        "$value": "{ki.card.bg}",
+        "$type": "color",
+        "$description": "Default bg for the rendered stat."
+      },
+      "card-radius": {
+        "$value": "{ki.card.radius}",
+        "$type": "dimension",
+        "$description": "Default radius for the rendered stat."
       }
     }
   }

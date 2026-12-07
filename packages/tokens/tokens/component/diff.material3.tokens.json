@@ -1,0 +1,12 @@
+{
+  "ki": {
+    "diff": {
+      "radius": {
+        "$value": "{ki.foundation.keyword.initial}"
+      },
+      "frame-bg": {
+        "$value": "{ki.diff.bg}"
+      }
+    }
+  }
+}

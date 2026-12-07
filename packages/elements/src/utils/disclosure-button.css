@@ -1,0 +1,74 @@
+/* Native details retain their activation and expanded semantics. */
+summary:is([part="summary"], .summary) {
+  list-style: none;
+  min-block-size: max(
+    var(--_ki-summary-target, var(--ki-density-target-min)),
+    var(--_ki-summary-rest-height, var(--ki-layout-spacing-zero)),
+    calc(
+      var(--ki-details-button-height, var(--ki-layout-spacing-zero)) +
+      var(--ki-density-control-offset)
+    )
+  );
+  border: var(--ki-details-button-border-width, 0) solid
+    var(--ki-details-button-border, transparent);
+  border-radius: var(--ki-details-button-radius, var(--_ki-summary-radius, 0));
+  padding-block: var(--ki-details-button-padding-block, var(--_ki-summary-padding-block, 0));
+  padding-inline: calc(
+    var(--ki-details-button-padding-inline, var(--_ki-summary-padding-inline, 0)) *
+    var(--ki-density-space-scale)
+  );
+  background-color: var(--ki-details-button-bg, transparent);
+  font-size: var(--ki-details-button-font-size, inherit);
+  font-weight: var(--ki-details-button-font-weight, var(--_ki-summary-weight, inherit));
+}
+
+summary:is([part="summary"], .summary)::-webkit-details-marker {
+  display: none;
+}
+
+summary:is([part="summary"], .summary):focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--_ki-summary-focus-offset, var(--ki-focus-ring-offset));
+  box-shadow: var(--_ki-summary-focus-shadow, var(--ki-focus-primary));
+}
+
+@media (pointer: coarse) {
+  summary:is([part="summary"], .summary) {
+    --_ki-summary-target: var(--ki-layout-touch-target);
+  }
+}
+
+@media (hover: hover) {
+  summary:is([part="summary"], .summary):not([aria-disabled="true"]):hover {
+    background-color: var(--_ki-summary-hover-bg, var(--ki-details-button-hover-bg, transparent));
+  }
+}
+
+summary:is([part="summary"], .summary):not([aria-disabled="true"]):is(:active, [data-ki-pressed]) {
+  background-color: var(--_ki-summary-hover-bg, var(--ki-details-button-pressed-bg, transparent));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  summary:is([part="summary"], .summary) {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      scale var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
+  summary:is([part="summary"], .summary):not([aria-disabled="true"]):is(
+    :active,
+    [data-ki-pressed]
+  ) {
+    scale: var(--ki-details-button-pressed-scale, none);
+  }
+}
+
+@media (forced-colors: active) {
+  summary:is([part="summary"], .summary) {
+    border-color: ButtonText;
+  }
+
+  summary:is([part="summary"], .summary):focus-visible {
+    outline-color: Highlight;
+  }
+}

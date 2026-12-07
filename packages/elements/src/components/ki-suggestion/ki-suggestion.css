@@ -42,9 +42,12 @@ button {
 button {
   display: grid;
   position: var(--_ki-suggestion-button-position, relative);
-  min-block-size: var(--ki-suggestion-height);
+  min-block-size: max(
+    var(--ki-button-xs-height),
+    calc(var(--ki-suggestion-height) + min(0px, var(--ki-density-control-offset)))
+  );
   padding-block: var(--_ki-suggestion-block-inset, 0) 0;
-  padding-inline: var(--ki-suggestion-inset);
+  padding-inline: calc(var(--ki-suggestion-inset) * var(--ki-density-space-scale));
   margin: 0;
   border-width: var(--_ki-suggestion-button-line-width, var(--ki-suggestion-border-width));
   appearance: none;
@@ -129,6 +132,7 @@ button::after {
 button:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 button:focus-visible {

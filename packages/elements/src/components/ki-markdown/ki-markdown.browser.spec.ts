@@ -1,3 +1,4 @@
+import { expectTextWeight } from '../../../browser-tests/design-rules';
 import { requireForcedColorsQuery } from '../../../browser-tests/suite-applicability';
 // @spec:130-ki-markdown
 import tokensCss from '@kimen/tokens/css?raw';
@@ -649,3 +650,12 @@ it.each(['ltr', 'rtl'])(
     }
   },
 );
+
+it('uses onmars reading typography in the rendered paragraph', async () => {
+  const { host } = mount('Every field needs a label.');
+  await expect.element(page.getByText('Every field needs a label.')).toBeVisible();
+  const paragraph = host.shadowRoot?.querySelector('p');
+  if (!paragraph) throw new Error('Missing Markdown paragraph');
+  expectTextWeight(paragraph, 'body');
+  expect(getComputedStyle(paragraph).fontSize).toBe('15px');
+});

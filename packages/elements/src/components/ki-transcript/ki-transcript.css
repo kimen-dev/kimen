@@ -32,6 +32,8 @@
 }
 
 [part="toolbar"] > ki-input {
+  --ki-input-sm-font-size: var(--ki-transcript-search-font-size);
+
   flex: 0 1 auto;
   min-inline-size: 0;
 }

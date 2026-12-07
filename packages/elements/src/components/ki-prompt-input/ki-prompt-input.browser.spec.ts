@@ -889,3 +889,18 @@ describe('prompt mentions', () => {
     expect(new FormData(requiredElement('form')).get('message')).toBe('@q3-runs.csv');
   });
 });
+
+it('uses 13px for typed drafts and matches the neutral toolbar tool ink', async () => {
+  document.body.innerHTML = `<ki-prompt-input label="Message" accept=".csv">
+    <ki-icon-button slot="tools" label="Add context" variant="quaternary" size="sm">
+      <ki-icon name="plus"></ki-icon>
+    </ki-icon-button>
+  </ki-prompt-input>`;
+  const draft = page.getByRole('textbox', { name: 'Message' });
+  await draft.fill('Ready');
+  expect(getComputedStyle(draft.element()).fontSize).toBe('13px');
+  const attach = page.getByRole('button', { name: 'Attach files' });
+  const tool = page.getByRole('button', { name: 'Add context' });
+  await expect.element(tool).toBeVisible();
+  expect(getComputedStyle(attach.element()).color).toBe(getComputedStyle(tool.element()).color);
+});

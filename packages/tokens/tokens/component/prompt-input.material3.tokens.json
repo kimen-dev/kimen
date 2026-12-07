@@ -4,6 +4,30 @@
       "radius": {
         "$value": "{ki.radius.big-component.xs}",
         "$description": "Use the Material 3 theme's extra-small large-surface corner for the composer."
+      },
+      "editor-font-size": {
+        "$value": "{ki.foundation.keyword.initial}"
+      },
+      "editor-font-size-touch": {
+        "$value": "{ki.typography.size.body-2}"
+      },
+      "attach-fg": {
+        "$value": "{ki.button.ghost.neutral.rest.fg}"
+      },
+      "attach-hover-fg": {
+        "$value": "{ki.button.ghost.neutral.hover.fg}"
+      },
+      "attach-hover-bg": {
+        "$value": "{ki.button.ghost.neutral.hover.bg}"
+      },
+      "attach-active-bg": {
+        "$value": "{ki.button.ghost.neutral.active.bg}"
+      },
+      "option-selected-bg": {
+        "$value": "{ki.combobox.option-active.bg}"
+      },
+      "option-selected-fg": {
+        "$value": "{ki.combobox.option-active.fg}"
       }
     }
   }

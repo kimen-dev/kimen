@@ -134,8 +134,14 @@
 [part="speed"],
 [part="mute"] {
   box-sizing: border-box;
-  min-inline-size: max(var(--_audio-target), var(--ki-control-size-sm));
-  min-block-size: max(var(--_audio-target), var(--ki-control-size-sm));
+  min-inline-size: max(
+    var(--_audio-target),
+    calc(var(--ki-control-size-sm) + var(--ki-density-control-offset))
+  );
+  min-block-size: max(
+    var(--_audio-target),
+    calc(var(--ki-control-size-sm) + var(--ki-density-control-offset))
+  );
   padding-inline: var(--ki-spacing-action-inset);
   border: var(--ki-control-border-width) solid var(--ki-button-ghost-neutral-rest-border);
   border-radius: var(--ki-audio-speed-radius);
@@ -163,8 +169,14 @@
 }
 
 [part="play"] {
-  min-inline-size: max(var(--_audio-target), var(--ki-control-size-md));
-  min-block-size: max(var(--_audio-target), var(--ki-control-size-md));
+  min-inline-size: max(
+    var(--_audio-target),
+    calc(var(--ki-control-size-md) + var(--ki-density-control-offset))
+  );
+  min-block-size: max(
+    var(--_audio-target),
+    calc(var(--ki-control-size-md) + var(--ki-density-control-offset))
+  );
   border-radius: var(--ki-control-radius-track);
   border-color: var(--ki-button-primary-neutral-rest-border);
   background-color: var(--ki-button-primary-neutral-rest-bg);
@@ -301,5 +313,27 @@
   ):focus-visible,
   ::slotted(a[href]:focus-visible) {
     outline-color: Highlight;
+  }
+}
+
+:is([part="play"], [part="speed"], [part="mute"]):focus-visible {
+  box-shadow: var(--ki-focus-primary);
+}
+
+[part="play"]:enabled:is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-button-primary-neutral-active-bg);
+}
+
+[part="mute"]:enabled:is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-button-quaternary-neutral-active-bg);
+}
+
+[part="speed"]:enabled:is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-audio-speed-hover-bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is([part="play"], [part="speed"], [part="mute"]):enabled:is(:active, [data-ki-pressed]) {
+    transform: scale(var(--ki-motion-scale-pressed));
   }
 }

@@ -1,8 +1,16 @@
 {
   "ki": {
     "filter-bar": {
-      "bg": { "$type": "color", "$value": "{ki.card.bg}", "$description": "Filter surface." },
-      "fg": { "$type": "color", "$value": "{ki.text.med-em}", "$description": "Supporting text." },
+      "bg": {
+        "$type": "color",
+        "$value": "{ki.card.bg}",
+        "$description": "Filter surface."
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{ki.text.med-em}",
+        "$description": "Supporting text."
+      },
       "divider-color": {
         "$type": "color",
         "$value": "{ki.card.border-color}",
@@ -27,6 +35,11 @@
         "$type": "dimension",
         "$value": "{ki.space.3xl}",
         "$description": "Inline inset."
+      },
+      "remove-radius": {
+        "$value": "{ki.button.xs.radius}",
+        "$type": "dimension",
+        "$description": "Corner radius of the remove filter action."
       }
     },
     "contrast-more": {

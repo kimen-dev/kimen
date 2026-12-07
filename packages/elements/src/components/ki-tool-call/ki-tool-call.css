@@ -1,4 +1,7 @@
 :host {
+  --ki-tool-call-radius: var(--ki-tool-call-disclosure-radius);
+  --ki-tool-call-bg: var(--ki-tool-call-disclosure-bg);
+
   display: block;
   min-inline-size: 0;
   font-family: var(--ki-typography-family-body);
@@ -33,6 +36,10 @@
 }
 
 summary[part="summary"] {
+  --_ki-summary-radius: inherit;
+  --_ki-summary-padding-block: var(--ki-tool-call-gap);
+  --_ki-summary-padding-inline: var(--ki-tool-call-padding);
+
   /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-user-select: none;
   user-select: none;
@@ -41,12 +48,10 @@ summary[part="summary"] {
   cursor: pointer;
 }
 
-summary::-webkit-details-marker {
-  display: none;
-}
-
 .identity {
-  display: grid;
+  display: var(--ki-tool-call-summary-identity-layout, grid);
+  flex-wrap: wrap;
+  column-gap: var(--ki-tool-call-inline-gap);
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
@@ -65,13 +70,17 @@ ki-spinner {
 
 ki-badge::part(badge) {
   block-size: auto;
-  min-block-size: var(--ki-badge-sm-height);
+  min-block-size: calc(var(--ki-badge-sm-height) + min(0px, var(--ki-density-control-offset)));
   white-space: normal;
 }
 
 .glyph {
   color: var(--ki-tool-call-icon);
   font-size: var(--ki-tool-call-icon-size);
+}
+
+summary .identity {
+  line-height: var(--ki-typography-line-height-caption-2);
 }
 
 details[open] .chevron {
@@ -125,7 +134,6 @@ details:not([open]) > [part="body"] {
   cursor: pointer;
 }
 
-[part="summary"]:focus-visible,
 [part="retry"]:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-focus-ring-width));

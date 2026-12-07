@@ -41,7 +41,7 @@ textarea,
   padding-block: var(--ki-prompt-input-editor-padding-block);
   padding-inline: var(--ki-prompt-input-editor-padding-inline);
   font: inherit;
-  font-size: var(--ki-typography-size-body-2);
+  font-size: var(--ki-prompt-input-editor-font-size, var(--ki-typography-size-body-2));
   line-height: var(--ki-typography-line-height-body-2);
   white-space: break-spaces;
   overflow-wrap: anywhere;
@@ -141,7 +141,7 @@ button ki-icon {
 [part="attach"] {
   border-color: transparent;
   background-color: var(--ki-button-ghost-neutral-rest-bg);
-  color: var(--ki-button-ghost-neutral-rest-fg);
+  color: var(--ki-prompt-input-attach-fg, var(--ki-button-ghost-neutral-rest-fg));
 }
 
 [part="send"] {
@@ -164,8 +164,11 @@ button:disabled {
   }
 
   [part="attach"]:not(:disabled):hover {
-    background-color: var(--ki-button-ghost-neutral-hover-bg);
-    color: var(--ki-button-ghost-neutral-hover-fg);
+    background-color: var(
+      --ki-prompt-input-attach-hover-bg,
+      var(--ki-button-ghost-neutral-hover-bg)
+    );
+    color: var(--ki-prompt-input-attach-hover-fg, var(--ki-button-ghost-neutral-hover-fg));
   }
 
   [part="send"]:not(:disabled):hover {
@@ -179,7 +182,10 @@ button:not(:disabled):is(:active, [data-ki-pressed]) {
 }
 
 [part="attach"]:not(:disabled):is(:active, [data-ki-pressed]) {
-  background-color: var(--ki-button-ghost-neutral-active-bg);
+  background-color: var(
+    --ki-prompt-input-attach-active-bg,
+    var(--ki-button-ghost-neutral-active-bg)
+  );
 }
 
 [part="send"]:not(:disabled):is(:active, [data-ki-pressed]) {
@@ -301,8 +307,8 @@ button:not(:disabled):is(:active, [data-ki-pressed]) {
 }
 
 [part="suggestion"][aria-selected="true"] {
-  background-color: var(--ki-combobox-option-active-bg);
-  color: var(--ki-combobox-option-active-fg);
+  background-color: var(--ki-prompt-input-option-selected-bg, var(--ki-combobox-option-active-bg));
+  color: var(--ki-prompt-input-option-selected-fg, var(--ki-combobox-option-active-fg));
 }
 
 [part="suggestion"] > span {
@@ -336,5 +342,13 @@ button:not(:disabled):is(:active, [data-ki-pressed]) {
 
   [part="suggestion"][aria-selected="true"] {
     outline: var(--ki-outline-hairline-width) solid Highlight;
+  }
+}
+
+@media (pointer: coarse) {
+  .sizer::before,
+  textarea,
+  .token-mirror {
+    font-size: var(--ki-prompt-input-editor-font-size-touch);
   }
 }

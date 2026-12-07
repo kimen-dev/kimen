@@ -149,3 +149,17 @@ it.each([
     await expect.element(page.getByText(updated, { exact: true })).toBeVisible();
   },
 );
+
+it('reserves the full touch area for the lane add control', async () => {
+  fixture.innerHTML =
+    '<ki-board-column label="Backlog" addable data-ki-density="touch"></ki-board-column>';
+  const column = fixture.querySelector('ki-board-column');
+  if (!column) throw new Error('Missing board column');
+  const control = () =>
+    column.shadowRoot?.querySelector('ki-icon-button')?.shadowRoot?.querySelector('button');
+  await expect.poll(control).toBeTruthy();
+  const button = control();
+  if (!button) throw new Error('Missing add button');
+  const { width, height } = button.getBoundingClientRect();
+  expect([width, height]).toEqual([44, 44]);
+});

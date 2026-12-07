@@ -1,0 +1,9 @@
+{
+  "ki": {
+    "transcript": {
+      "search-font-size": {
+        "$value": "{ki.input.sm.font-size}"
+      }
+    }
+  }
+}

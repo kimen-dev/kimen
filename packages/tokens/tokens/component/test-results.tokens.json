@@ -32,6 +32,11 @@
       "skipped-color": {
         "$value": "{ki.text.med-em}",
         "$description": "Skipped color."
+      },
+      "filter-radius": {
+        "$value": "{ki.button.sm.radius}",
+        "$type": "dimension",
+        "$description": "Corner radius of an unselected report filter."
       }
     }
   }

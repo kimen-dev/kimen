@@ -155,6 +155,11 @@
         "$type": "fontFamily",
         "$value": "{ki.typography.family.heading}",
         "$description": "Typeface of the native table caption."
+      },
+      "sort-radius": {
+        "$value": "{ki.button.xs.radius}",
+        "$type": "dimension",
+        "$description": "Corner radius of the sort control."
       }
     }
   }

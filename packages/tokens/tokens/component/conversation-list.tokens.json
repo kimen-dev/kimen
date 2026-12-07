@@ -35,6 +35,11 @@
         "$type": "color",
         "$value": "{ki.sidebar.item.current.fg}",
         "$description": "Current row ink."
+      },
+      "row-font-weight": {
+        "$value": "{ki.typography.weight.body.medium}",
+        "$type": "fontWeight",
+        "$description": "Weight of a conversation control label."
       }
     }
   }

@@ -1,3 +1,4 @@
+import { expectTextWeight } from '../../../browser-tests/design-rules';
 // @spec:209-ki-conversation-list
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -362,4 +363,18 @@ it('S8: keeps the URL engine normalization for an international hostname', async
   await expect
     .element(page.getByRole('link', { name: 'Release notes', exact: true }))
     .toHaveAttribute('href', new URL(href).href);
+});
+
+it('wraps a conversation title within a narrow history row', async () => {
+  const host = mount();
+  host.style.inlineSize = '320px';
+  const title = 'Follow-up on launch readiness and unresolved accessibility findings';
+  host.items = [{ id: 'release', title, updated: Date.now() }];
+  const open = page.getByRole('button', { name: title, exact: true });
+  await expect.element(open).toBeVisible();
+  const label = open.element().querySelector('.title');
+  if (!label) throw new Error('Missing conversation title');
+  expectTextWeight(open.element(), 'control');
+  expect(label.getBoundingClientRect().height).toBeGreaterThan(20);
+  expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
 });

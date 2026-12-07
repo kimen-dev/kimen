@@ -1,3 +1,4 @@
+import '../../../icons/chevron-down.js';
 import { Component, Element, Prop, State, Watch, forceUpdate, h } from '@stencil/core';
 import {
   formatTimelineDate,
@@ -38,7 +39,7 @@ const TONED: ReadonlySet<string> = new Set(['primary', 'success', 'warning', 'da
 // Native disclosure and date semantics stay with the slotted item.
 @Component({
   tag: 'ki-timeline-item',
-  styleUrl: 'ki-timeline-item.css',
+  styleUrls: ['../../utils/disclosure-button.css', 'ki-timeline-item.css'],
   shadow: true,
 })
 export class KiTimelineItem {
@@ -144,6 +145,7 @@ export class KiTimelineItem {
           <details key="details" part="details">
             <summary part="summary" tabIndex={0}>
               {detailsLabel || DEFAULT_DETAILS_LABEL}
+              <ki-icon class="details-chevron" name="chevron-down" aria-hidden="true" />
             </summary>
             <div class="details-content">
               <slot name="details" />

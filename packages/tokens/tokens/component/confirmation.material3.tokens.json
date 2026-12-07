@@ -5,6 +5,15 @@
         "$type": "dimension",
         "$value": "{ki.radius.big-component.xs}",
         "$description": "Confirmation shape on the Material 3 radius scale."
+      },
+      "group-bg": {
+        "$value": "{ki.confirmation.bg}"
+      },
+      "group-radius": {
+        "$value": "{ki.confirmation.radius}"
+      },
+      "group-border": {
+        "$value": "{ki.confirmation.border}"
       }
     }
   }

@@ -36,15 +36,6 @@ summary {
   list-style: none;
 }
 
-summary::-webkit-details-marker {
-  display: none;
-}
-
-summary:focus-visible {
-  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: var(--ki-focus-ring-offset);
-}
-
 ki-icon {
   flex: none;
 }

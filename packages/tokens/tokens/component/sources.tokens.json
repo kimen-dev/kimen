@@ -154,6 +154,16 @@
       "preview-shadow": {
         "$value": "{ki.elevation.e2}",
         "$description": "Elevation of the citation preview."
+      },
+      "tooltip-radius": {
+        "$value": "{ki.tooltip.radius}",
+        "$type": "dimension",
+        "$description": "Default preview radius for the rendered citation."
+      },
+      "preview-tooltip-shadow": {
+        "$value": "{ki.elevation.e3}",
+        "$type": "shadow",
+        "$description": "Default preview shadow for the rendered citation."
       }
     },
     "source": {

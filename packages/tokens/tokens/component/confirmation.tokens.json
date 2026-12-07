@@ -77,6 +77,21 @@
         "$type": "dimension",
         "$value": "{ki.layout.spacing.xl}",
         "$description": "Gap between detail labels and values."
+      },
+      "group-bg": {
+        "$value": "{ki.card.bg}",
+        "$type": "color",
+        "$description": "Default bg for the rendered confirmation."
+      },
+      "group-radius": {
+        "$value": "{ki.card.radius}",
+        "$type": "dimension",
+        "$description": "Default radius for the rendered confirmation."
+      },
+      "group-border": {
+        "$value": "{ki.outline.low-em}",
+        "$type": "color",
+        "$description": "Default border for the rendered confirmation."
       }
     }
   }

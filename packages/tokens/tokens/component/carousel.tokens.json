@@ -88,6 +88,11 @@
       "control-gap": {
         "$value": "{ki.space.xs}",
         "$description": "Spacing between carousel controls."
+      },
+      "navigation-icon-size": {
+        "$value": "{ki.icon-button.sm.icon-size}",
+        "$type": "dimension",
+        "$description": "Default glyph size for the small outline navigation action."
       }
     }
   }
