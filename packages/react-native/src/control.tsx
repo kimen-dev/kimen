@@ -151,7 +151,9 @@ export function Control({
   let borderColor = outlineRest
     ? selectedPaint
       ? tokens[`${prefix}-outline-selected-border`]
-      : tokens[`${outlinePaint}-border`]
+      : interacting
+        ? tokens[`${prefix}-outline-hover-border`]
+        : tokens[`${outlinePaint}-border`]
     : (tokens[`${palette}-${paint}-border`] ?? tokens[`${basePalette}-border`]);
   const shape = tokens[`ki-button-${size}-radius`];
   const radius = toggle
