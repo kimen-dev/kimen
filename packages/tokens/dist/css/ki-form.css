@@ -409,7 +409,7 @@
 --ki-date-picker-field-fg:var(--ki-text-high-em);
 --ki-date-picker-field-height:var(--ki-input-height);
 --ki-date-picker-field-radius:var(--ki-input-radius);
---ki-date-picker-field-min-height:var(--ki-space-zero);
+--ki-date-picker-field-min-height:var(--ki-size-target-min);
 --ki-date-picker-field-rest-bg:var(--ki-input-rest-bg);
 --ki-date-picker-popup-radius:var(--ki-popover-radius);
 --ki-form-gap:var(--ki-layout-spacing-3xl);

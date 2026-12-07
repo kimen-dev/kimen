@@ -10,7 +10,7 @@ const data = { base: [{
   "ki-date-picker-field-bg": "#f3f0eb",
   "ki-date-picker-field-fg": "#181613",
   "ki-date-picker-field-height": 40,
-  "ki-date-picker-field-min-height": 0,
+  "ki-date-picker-field-min-height": 24,
   "ki-date-picker-field-radius": 10,
   "ki-date-picker-field-rest-bg": "#ffffff",
   "ki-date-picker-heading-family": "Instrument Sans",

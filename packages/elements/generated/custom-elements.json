@@ -23507,7 +23507,7 @@
             {
               "name": "--ki-date-picker-field-min-height",
               "description": "Minimum outer height of the date input in this theme.",
-              "default": "var(--ki-space-zero)",
+              "default": "var(--ki-size-target-min)",
               "material3Default": "var(--ki-date-picker-size-material3-field)"
             },
             {

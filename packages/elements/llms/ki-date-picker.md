@@ -137,7 +137,7 @@ None.
 - `--ki-date-picker-field-bg`: Fill of the text field. Default: `var(--ki-surface-s2)`.
 - `--ki-date-picker-field-fg`: Text, icon and caret of the field. Default: `var(--ki-text-high-em)`.
 - `--ki-date-picker-field-height`: Resting outer height of the date field. Default: onmars `var(--ki-input-height)`, material3 `var(--ki-date-picker-day-size)`.
-- `--ki-date-picker-field-min-height`: Minimum outer height of the date input in this theme. Default: onmars `var(--ki-space-zero)`, material3 `var(--ki-date-picker-size-material3-field)`.
+- `--ki-date-picker-field-min-height`: Minimum outer height of the date input in this theme. Default: onmars `var(--ki-size-target-min)`, material3 `var(--ki-date-picker-size-material3-field)`.
 - `--ki-date-picker-field-radius`: Shape of the date field. Default: onmars `var(--ki-input-radius)`, material3 `var(--ki-control-radius-track)`.
 - `--ki-date-picker-field-rest-bg`: Fill of the text field. Default: onmars `var(--ki-input-rest-bg)`, material3 `var(--ki-surface-s2)`.
 - `--ki-date-picker-heading-family`: Family of the calendar month heading. Default: `var(--ki-typography-family-heading)`.
