@@ -137,6 +137,11 @@ li + li,
   pointer-events: none;
 }
 
+ki-code-block,
+code {
+  font-weight: normal;
+}
+
 code {
   padding-block: var(--ki-spacing-action-hairline);
   padding-inline: var(--ki-layout-spacing-xs);

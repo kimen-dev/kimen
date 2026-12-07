@@ -660,16 +660,14 @@ it('S3 S4 removes the authored body action from keyboard traversal on collapse',
   expect(document.activeElement).not.toBe(host.querySelector('button[slot="error"]'));
 });
 
-it('paints the interactive summary as a small secondary control in onmars', async () => {
+it('paints the interactive summary as a row inside the onmars card', async () => {
   const host = await mount('name="search_docs" title="Search docs" status="done" duration="1200"');
   const control = summary();
   expectCardSurface(part(host, 'disclosure'));
-  expect(control.getBoundingClientRect().height).toBe(32);
-  expect(getComputedStyle(control).borderTopLeftRadius).toBe('8px');
+  expect(getComputedStyle(control).borderTopWidth).toBe('0px');
+  expect(getComputedStyle(control).backgroundColor).toBe('rgba(0, 0, 0, 0)');
   expect(getComputedStyle(control).listStyleType).toBe('none');
   await userEvent.keyboard('{Tab}');
   control.focus();
-  expectFocusRing(control);
-  host.setAttribute('data-ki-density', 'compact');
-  expect(control.getBoundingClientRect().height).toBe(24);
+  expectFocusRing(control, { inset: true });
 });

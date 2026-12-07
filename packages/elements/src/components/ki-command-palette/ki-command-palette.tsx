@@ -315,6 +315,14 @@ export class KiCommandPalette {
     return <ki-kbd keys={keys} size="sm" exportparts="key" aria-hidden="true" />;
   }
 
+  private escapeKey() {
+    return (
+      <kbd class="keycap" part="key" dir="ltr" aria-hidden="true">
+        {this.escapeLabel}
+      </kbd>
+    );
+  }
+
   private renderLabel({ label, matches }: KiCommandMatch) {
     let from = 0;
     const segments =
@@ -377,7 +385,7 @@ export class KiCommandPalette {
               this.open = false;
             }}
           >
-            {this.keys(this.escapeLabel)}
+            {this.escapeKey()}
           </button>
         </div>
         <div
@@ -442,7 +450,7 @@ export class KiCommandPalette {
             {this.runLabel}
           </span>
           <span>
-            {this.keys(this.escapeLabel)}
+            {this.escapeKey()}
             {this.closeLabel}
           </span>
         </div>

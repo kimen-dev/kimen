@@ -1,8 +1,6 @@
 :where(:root),
 :where([data-ki-theme]) {
 --ki-icon-size-sm:var(--ki-glyph-size-sm);
---ki-icon-size-md:var(--ki-glyph-size-md);
---ki-icon-size-lg:var(--ki-glyph-size-lg);
 --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
 --ki-number-input-field-bg:var(--ki-surface-special-light-s0-dark-s1);
 --ki-number-input-field-bg-image:var(--ki-surface-image-none);

@@ -63,7 +63,7 @@
         "$description": "Destination glyph size."
       },
       "font-size": {
-        "$value": "{ki.typography.size.body-2}",
+        "$value": "{ki.typography.size.caption-1}",
         "$description": "Destination label font size."
       },
       "font-weight": {

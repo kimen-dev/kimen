@@ -583,3 +583,14 @@ it('S19 uses the onmars body text weight', async () => {
   await expect.poll(() => host.shadowRoot?.querySelector('[part="body"]')).toBeTruthy();
   expectTextWeight(required(host.shadowRoot?.querySelector('[part="body"]')), 'body');
 });
+
+it('S3 keeps the step heading stronger than its reading text', async () => {
+  const tour = mount();
+  tour.open = true;
+  await expect.element(page.getByRole('dialog', { name: 'Create a run' })).toBeVisible();
+  const heading = tour.shadowRoot?.querySelector('[part="heading"]');
+  const body = tour.shadowRoot?.querySelector('[part="body"]');
+  if (!heading || !body) throw new Error('Missing tour text');
+  expect(getComputedStyle(body).fontWeight).toBe('500');
+  expect(Number(getComputedStyle(heading).fontWeight)).toBeGreaterThan(500);
+});

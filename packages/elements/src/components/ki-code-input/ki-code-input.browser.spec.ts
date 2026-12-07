@@ -2,7 +2,7 @@ import { expectFocusRing } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:121-ki-code-input
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-code-input.js';
@@ -473,4 +473,17 @@ it('shows the full focus ring around the active code cell', async () => {
   inputOf(host).focus();
   await expectFocused(textbox());
   expectFocusRing(cellAt(host, 0));
+});
+
+it('S16 lets the native blur reach the application while committing one change', async () => {
+  const host = await mount();
+  const blur = vi.fn();
+  const change = vi.fn();
+  host.addEventListener('blur', blur);
+  host.addEventListener('change', change);
+  await userEvent.click(textbox());
+  await userEvent.keyboard('12');
+  await userEvent.tab();
+  expect(blur).toHaveBeenCalledOnce();
+  expect(change).toHaveBeenCalledOnce();
 });

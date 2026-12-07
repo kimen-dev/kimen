@@ -219,7 +219,7 @@ None.
 - `--ki-chart-label`: Label ink. Default: `var(--ki-text-med-em)`.
 - `--ki-chart-label-gap`: Chart label gap. Default: `var(--ki-space-sm)`.
 - `--ki-chart-line-width`: Line and ring width. Default: `var(--ki-data-graphic-stroke)`.
-- `--ki-chart-neutral`: Neutral series and default ranking fill. Default: onmars `var(--ki-chart-1)`, material3 `var(--ki-color-chart-neutral)`.
+- `--ki-chart-neutral`: Neutral chart marks and combined categories. Default: `var(--ki-color-chart-neutral)`.
 - `--ki-chart-padding`: Card inset. Default: `var(--ki-space-5xl)`.
 - `--ki-chart-radius`: Chart corner. Default: `var(--ki-radius-component-xl)`.
 - `--ki-chart-ranked-radius`: Ranked row corner. Default: `var(--ki-button-sm-radius)`.

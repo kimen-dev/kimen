@@ -21,7 +21,7 @@
         "$value": "{ki.surface.transparent}"
       },
       "radius": {
-        "$value": "{ki.sidebar.item.radius}",
+        "$value": "{ki.space.zero}",
         "$description": "Destination corner radius."
       },
       "margin-block": {

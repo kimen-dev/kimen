@@ -7,7 +7,7 @@ const data = { base: [{
   "ki-mobile-nav-item-current-fg": "#9a3715",
   "ki-mobile-nav-item-fg": "#5e5953",
   "ki-mobile-nav-item-focus-radius": 12,
-  "ki-mobile-nav-item-font-size": 15,
+  "ki-mobile-nav-item-font-size": 11,
   "ki-mobile-nav-item-font-weight": 600,
   "ki-mobile-nav-item-gap": 2,
   "ki-mobile-nav-item-icon-size": 20,

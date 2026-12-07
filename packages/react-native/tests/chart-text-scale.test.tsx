@@ -78,3 +78,11 @@ it('S9 doubles SVG font size and physical label spacing on the same chart at 200
   await view.unmount();
   Dimensions.set(previous);
 });
+
+it('S9 resolves SVG tick weight from the body weight token override', async () => {
+  await renderData(<KiChart {...input} />, [chart], {
+    tokens: { 'ki-typography-weight-body-normal': 700 },
+  });
+  const label = first(hosts('RNSVGText'));
+  expect(label.props.font).toMatchObject({ fontWeight: 700 });
+});

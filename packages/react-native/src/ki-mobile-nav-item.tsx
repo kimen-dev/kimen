@@ -35,6 +35,8 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
   const [hovered, setHovered] = useState(false);
   const active = currentDestination(current);
   const material = theme === 'material3';
+  const indicator = active && material;
+  const gap = tokens['ki-mobile-nav-item-gap'];
   const target = Math.max(
     tokens['ki-layout-touch-target'],
     tokens['ki-mobile-nav-item-target-min'] + (material ? 0 : tokens['ki-density-control-offset']),
@@ -108,16 +110,18 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
           borderRadius: tokens['ki-mobile-nav-item-radius'],
           alignItems: 'center',
           justifyContent: 'center',
-          gap: tokens['ki-mobile-nav-item-gap'],
+          gap,
           backgroundColor:
             pressed || (hovered && !material && !active)
               ? tokens['ki-mobile-nav-item-active-bg']
               : active && !material
                 ? tokens['ki-mobile-nav-item-current-bg']
                 : undefined,
-          outlineColor: focused || pressed ? tokens['ki-focus-ring-color'] : undefined,
-          outlineWidth: focused || pressed ? tokens['ki-focus-ring-width'] : undefined,
-          outlineOffset: focused || pressed ? tokens['ki-focus-ring-offset'] : undefined,
+          ...((focused || pressed) && {
+            outlineColor: tokens['ki-focus-ring-color'],
+            outlineWidth: tokens['ki-focus-ring-width'],
+            outlineOffset: tokens['ki-focus-ring-offset'],
+          }),
         })}
       >
         <View
@@ -130,12 +134,11 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
             minHeight: tokens['ki-mobile-nav-indicator-block-size'],
             flexShrink: 1,
             paddingInline: tokens['ki-layout-spacing-xs'],
-            gap: tokens['ki-mobile-nav-item-gap'],
-            backgroundColor: active && material ? tokens['ki-mobile-nav-indicator-bg'] : undefined,
+            gap,
+            backgroundColor: indicator ? tokens['ki-mobile-nav-indicator-bg'] : undefined,
             borderRadius: tokens['ki-mobile-nav-indicator-radius'],
-            borderWidth:
-              active && material ? tokens['ki-mobile-nav-indicator-outline-width'] : undefined,
-            borderColor: active && material ? tokens['ki-mobile-nav-indicator-fg'] : undefined,
+            borderWidth: indicator ? tokens['ki-mobile-nav-indicator-outline-width'] : undefined,
+            borderColor: indicator ? tokens['ki-mobile-nav-indicator-fg'] : undefined,
           }}
         >
           <DecorativeGlyph

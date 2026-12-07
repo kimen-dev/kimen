@@ -1,5 +1,8 @@
 :where(:root),
 :where([data-ki-theme]) {
+--ki-foundation-onmars-v1-tooltip-arrow-start:var(--ki-tooltip-bg-start);
+--ki-foundation-onmars-v1-tooltip-arrow-end:var(--ki-tooltip-bg-end);
+--ki-foundation-onmars-v1-tooltip-bg-image:linear-gradient(180deg,var(--ki-tooltip-bg-start),var(--ki-tooltip-bg-end));
 --ki-tooltip-radius:var(--ki-radius-component-sm);
 --ki-tooltip-padding-inline:var(--ki-space-lg);
 --ki-tooltip-padding-block:var(--ki-space-sm);

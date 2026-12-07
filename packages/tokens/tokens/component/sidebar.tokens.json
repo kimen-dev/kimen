@@ -93,7 +93,7 @@
         },
         "bg": {
           "$type": "color",
-          "$value": "{ki.surface.s1}",
+          "$value": "{ki.surface.transparent}",
           "$description": "Resting row background."
         },
         "fg": {
@@ -177,7 +177,7 @@
       "group": {
         "bg": {
           "$type": "color",
-          "$value": "{ki.surface.s1}",
+          "$value": "{ki.surface.transparent}",
           "$description": "Group heading background."
         },
         "fg": {

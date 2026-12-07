@@ -184,14 +184,20 @@ async function mount(
   html: string,
   {
     theme,
+    scheme,
     prepare,
-  }: { theme?: string; prepare?: ((wrapper: HTMLElement) => Promise<void>) | undefined } = {},
+  }: {
+    theme?: string;
+    scheme?: string;
+    prepare?: ((wrapper: HTMLElement) => Promise<void>) | undefined;
+  } = {},
 ): Promise<HTMLElement> {
   document.body.replaceChildren();
   const wrapper = document.createElement('div');
   // Clear of the pointer, which rests at the page origin.
   wrapper.style.padding = '48px';
   if (theme !== undefined) wrapper.setAttribute('data-ki-theme', theme);
+  if (scheme !== undefined) wrapper.setAttribute('data-ki-color-scheme', scheme);
   wrapper.innerHTML = html;
   document.body.append(wrapper);
   await waitForShadowRender(wrapper);
@@ -206,6 +212,7 @@ async function compare(
   split: string[],
   options: {
     theme?: string;
+    scheme?: string;
     extra?: string[];
     prepare?: ((wrapper: HTMLElement) => Promise<void>) | undefined;
   } = {},
@@ -381,4 +388,26 @@ describe('every existing import keeps working', () => {
 
     expect(firstDifferences(full, split)).toEqual([]);
   });
+});
+
+it.each([
+  ['onmars', 'light'],
+  ['onmars', 'dark'],
+  ['material3', 'light'],
+  ['material3', 'dark'],
+])('S14 preserves a borrowed Button token override in %s %s', async (theme, scheme) => {
+  const html = `<div style="--ki-button-xs-radius: 21px"><ki-time-input label="Start time"></ki-time-input></div>`;
+  const extra = theme === 'material3' ? [material3Css] : [];
+  const { full, split } = await compare(html, [coreCss, sheetFor('ki-time-input')], {
+    theme,
+    scheme,
+    extra,
+  });
+  expect(firstDifferences(full, split)).toEqual([]);
+  const host = document.querySelector('ki-time-input');
+  const controls = [...(host?.shadowRoot?.querySelectorAll('button') ?? [])];
+  const radii = controls.map((control) => getComputedStyle(control).borderStartStartRadius);
+  document.querySelector('div[style*="--ki-button-xs-radius"]')?.removeAttribute('style');
+  const defaults = controls.map((control) => getComputedStyle(control).borderStartStartRadius);
+  if (theme === 'onmars') expect(radii).not.toEqual(defaults);
 });

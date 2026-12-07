@@ -150,7 +150,7 @@ export const definition: SceneDefinition<CallStackData> = {
     const pop = top <= 3 ? 0.4 : 0.24;
     stage.text({
       id: 'returns-heading',
-      text: data.returnsLabel ?? '',
+      text: data.returnsLabel ?? 'Returns',
       x: 36,
       y: 242,
       width: 268,

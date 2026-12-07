@@ -51,14 +51,6 @@
       }
     },
     "cssProperties": {
-      "--ki-corner-popup-tight": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Extra-small corner radius for a tightly shaped popup.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-density-control-offset": {
         "default": null,
         "deprecatedSince": null,
@@ -71,22 +63,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-layout-spacing-4xl": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "The 4xl spacing step for a stack or grid gap.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-layout-spacing-xs": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "The xs spacing step for a stack or grid gap.",
         "replacement": null,
         "required": false,
         "type": null
@@ -299,26 +275,10 @@
         "required": false,
         "type": null
       },
-      "--ki-outline-control": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-outline-hairline-width": {
         "default": null,
         "deprecatedSince": null,
         "description": "Width of a hairline component surface edge.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-typography-weight-body-semibold": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "semantic font weight for typography weight body semibold.",
         "replacement": null,
         "required": false,
         "type": null

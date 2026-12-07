@@ -328,6 +328,9 @@
 --ki-icon-button-quaternary-selected-fg:var(--ki-text-primary-on-primary);
 --ki-icon-button-ghost-selected-bg:var(--ki-text-primary-high-em);
 --ki-icon-button-ghost-selected-fg:var(--ki-text-primary-on-primary);
+--ki-foundation-onmars-v1-tooltip-arrow-start:var(--ki-tooltip-bg-start);
+--ki-foundation-onmars-v1-tooltip-arrow-end:var(--ki-tooltip-bg-end);
+--ki-foundation-onmars-v1-tooltip-bg-image:linear-gradient(180deg,var(--ki-tooltip-bg-start),var(--ki-tooltip-bg-end));
 --ki-calendar-bg:var(--ki-card-bg);
 --ki-calendar-fg:var(--ki-card-fg);
 --ki-calendar-radius:var(--ki-radius-component-xl);
@@ -343,31 +346,7 @@
 --ki-calendar-padding:var(--ki-card-padding-block);
 --ki-card-bg:var(--ki-surface-special-light-s0-dark-s1);
 --ki-card-fg:var(--ki-text-high-em);
---ki-card-border-color:var(--ki-outline-low-em);
---ki-card-border-width:var(--ki-size-border-hairline);
---ki-card-radius:var(--ki-radius-component-xl);
---ki-card-elevation:var(--ki-elevation-none);
---ki-card-gap:var(--ki-space-xl);
---ki-card-media-padding:var(--ki-space-md);
 --ki-card-padding-block:var(--ki-space-3xl);
---ki-card-media-radius:var(--ki-radius-big-component-sm);
---ki-card-header-padding:var(--ki-space-3xl);
---ki-card-body-padding:var(--ki-space-3xl);
---ki-card-footer-padding:var(--ki-space-3xl);
---ki-card-bg-image:var(--ki-surface-image-none);
---ki-card-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
---ki-card-elevated-bg:var(--ki-surface-s1);
---ki-card-elevated-fg:var(--ki-text-high-em);
---ki-card-elevated-shadow:var(--ki-elevation-e1);
---ki-card-filled-bg:var(--ki-surface-s2);
---ki-card-filled-fg:var(--ki-text-high-em);
---ki-card-outlined-bg:var(--ki-surface-s0);
---ki-card-outlined-fg:var(--ki-text-high-em);
---ki-card-outlined-border:var(--ki-outline-low-em);
---ki-card-outlined-border-width:var(--ki-size-border-hairline);
---ki-card-hover-shadow:var(--ki-card-elevation);
---ki-card-hover-overlay:var(--ki-surface-hover-overlay);
---ki-card-title-family:var(--ki-typography-family-heading);
 --ki-counter-size:var(--ki-notification-marker-count-size);
 --ki-counter-dot-size:var(--ki-notification-marker-dot-size);
 --ki-counter-bg:var(--ki-surface-danger-high-em);
@@ -435,16 +414,7 @@
 --ki-segment-line-height:var(--ki-typography-line-height-body-1);
 --ki-segment-line-height-xs:var(--ki-typography-line-height-caption-2);
 --ki-segment-font-weight:var(--ki-typography-weight-body-medium);
---ki-status-size:var(--ki-space-md);
 --ki-status-radius:var(--ki-radius-round);
---ki-status-shadow:var(--ki-effect-component-primary-default-shadow);
---ki-status-ring-width:var(--ki-space-xxs);
---ki-status-ring-color:var(--ki-outline-inverse-black);
---ki-status-neutral-color:var(--ki-outline-control);
---ki-status-success-color:var(--ki-surface-success-med-em);
---ki-status-danger-color:var(--ki-surface-danger-med-em);
---ki-status-info-color:var(--ki-surface-info-high-em);
---ki-status-warning-color:var(--ki-text-warning-high-em);
 --ki-tooltip-radius:var(--ki-radius-component-sm);
 --ki-tooltip-padding-inline:var(--ki-space-lg);
 --ki-tooltip-padding-block:var(--ki-space-sm);
@@ -487,8 +457,6 @@
 --ki-tooltip-rich-heading-weight:var(--ki-typography-weight-body-semibold);
 --ki-tooltip-rich-heading-gap:var(--ki-layout-spacing-xxs);
 --ki-contrast-more-calendar-line-color:var(--ki-outline-strong);
---ki-contrast-more-card-border-width:var(--ki-size-border-hairline);
---ki-contrast-more-card-border-color:var(--ki-outline-strong);
 --ki-contrast-more-tooltip-border-color:var(--ki-outline-strong);
 --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
 }
@@ -510,8 +478,6 @@
   :root,
   :where([data-ki-theme]) {
 --ki-calendar-line-color:var(--ki-contrast-more-calendar-line-color) !important;
---ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
---ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
 --ki-tooltip-border-color:var(--ki-contrast-more-tooltip-border-color) !important;
   }
 }
@@ -520,7 +486,5 @@
 :where([data-ki-theme]:is([data-ki-contrast='more'])),
 :where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
 --ki-calendar-line-color:var(--ki-contrast-more-calendar-line-color) !important;
---ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
---ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
 --ki-tooltip-border-color:var(--ki-contrast-more-tooltip-border-color) !important;
 }

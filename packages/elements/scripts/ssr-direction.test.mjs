@@ -62,3 +62,23 @@ test('S18: chart direction inherits through CSS and Sparkline keeps the same plo
   }
   assert.equal(specimens[0], specimens[1]);
 });
+
+test('S13: ranked destinations are native tab stops before hydration', async () => {
+  const { html } = await renderToString('<ki-chart type="bar-list"></ki-chart>', {
+    fullDocument: false,
+    serializeShadowRoot: 'declarative-shadow-dom',
+    beforeHydrate(document) {
+      Object.assign(document.querySelector('ki-chart'), {
+        data: { rows: [{ name: 'Search', value: 23, url: '/search' }] },
+        x: { field: 'name', type: 'nominal' },
+        y: { field: 'value', type: 'quantitative' },
+        hrefField: { field: 'url' },
+      });
+    },
+  });
+  const root = createFragment(html).querySelector('ki-chart template').content;
+  const link = root.querySelector('a[href="/search"]');
+  assert.ok(link, 'The fixture must render the ranked link');
+  assert.equal(link.hasAttribute('tabindex'), false);
+  assert.equal(root.querySelector('[part="plot"]').hasAttribute('tabindex'), false);
+});

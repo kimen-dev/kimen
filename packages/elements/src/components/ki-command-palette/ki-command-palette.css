@@ -1,3 +1,5 @@
+@import url("../ki-kbd/keycap.css");
+
 :host {
   font-family: var(--ki-typography-family-body);
 }
@@ -44,6 +46,7 @@ ki-dialog::part(body) {
   padding-inline: var(--ki-layout-spacing-3xl);
   background: var(--ki-input-rest-bg);
   border-block-end: var(--ki-menu-border-width) solid var(--ki-menu-border);
+  border-radius: var(--_ki-onmars, max(0px, var(--ki-dialog-radius) - var(--ki-layout-spacing-md))) var(--_ki-material3, 0);
   position: relative;
   z-index: 1;
 }
@@ -173,9 +176,21 @@ ki-dialog::part(body) {
   }
 }
 
-ki-kbd {
-  --ki-kbd-cap-bg: var(--ki-command-palette-key-bg);
-  --ki-kbd-cap-fg: var(--ki-command-palette-key-fg);
+.keycap,
+ki-kbd::part(key) {
+  background-color: var(--ki-command-palette-key-bg, var(--ki-kbd-cap-bg));
+  color: var(--ki-command-palette-key-fg, var(--ki-kbd-cap-fg));
+}
+
+.keycap {
+  --_ki-keycap-min-size: var(--ki-kbd-cap-sm-min-size);
+  --_ki-keycap-padding: var(--ki-layout-spacing-xs);
+  --_ki-keycap-border: var(--ki-kbd-cap-border);
+  --_ki-keycap-radius: var(--ki-kbd-cap-radius);
+
+  font-family: var(--ki-badge-font-family);
+  font-size: var(--ki-typography-size-caption-1);
+  font-weight: var(--ki-typography-weight-body-semibold);
 }
 
 [part="footer"] span {

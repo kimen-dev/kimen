@@ -181,7 +181,7 @@ None.
 - `--ki-file-upload-backdrop-filter`: Complete backdrop filter applied behind the drop zone. Default: `var(--ki-effect-no-backdrop-filter)`.
 - `--ki-file-upload-bg`: Drop zone background at rest. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s1)`.
 - `--ki-file-upload-bg-image`: Optional image over the drop zone background. Default: `var(--ki-surface-image-none)`.
-- `--ki-file-upload-border`: Outline colour of the drop zone. Default: onmars `var(--ki-card-border-color)`, material3 `var(--ki-outline-control)`.
+- `--ki-file-upload-border`: Outline colour of the drop zone. Default: `var(--ki-outline-control)`.
 - `--ki-file-upload-border-width`: Outline stroke width for the drop zone and file rows. Default: `var(--ki-outline-hairline-width)`.
 - `--ki-file-upload-fg`: Main drop zone text at rest. Default: `var(--ki-text-high-em)`.
 - `--ki-file-upload-radius`: Drop zone corner radius. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-component-lg)`.

@@ -138,7 +138,7 @@
       },
       "subtitle-bg": {
         "$type": "color",
-        "$value": "{ki.surface.s0}",
+        "$value": "{ki.surface.transparent}",
         "$description": "Resting surface behind the app-bar subtitle."
       },
       "subtitle-fg": {
@@ -148,7 +148,7 @@
       },
       "scrolled-subtitle-bg": {
         "$type": "color",
-        "$value": "{ki.surface.s2}",
+        "$value": "{ki.surface.transparent}",
         "$description": "Scrolled surface behind the app-bar subtitle."
       },
       "scrolled-subtitle-fg": {

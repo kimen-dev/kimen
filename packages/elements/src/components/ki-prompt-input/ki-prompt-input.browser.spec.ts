@@ -904,3 +904,11 @@ it('uses 13px for typed drafts and matches the neutral toolbar tool ink', async 
   await expect.element(tool).toBeVisible();
   expect(getComputedStyle(attach.element()).color).toBe(getComputedStyle(tool.element()).color);
 });
+
+it('S7 follows quaternary Button overrides on an ancestor for the attachment action', async () => {
+  const host = await mount(
+    'accept=".txt"',
+    '<main style="--ki-button-quaternary-neutral-rest-fg: rgb(18, 52, 86)">CONTENT</main>',
+  );
+  expect(getComputedStyle(part(host, 'attach')).color).toBe('rgb(18, 52, 86)');
+});

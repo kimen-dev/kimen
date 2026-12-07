@@ -112,7 +112,7 @@ None.
 - `--ki-mobile-nav-item-current-bg`: Current destination background. Default: onmars `var(--ki-sidebar-item-current-bg)`, material3 `var(--ki-surface-transparent)`.
 - `--ki-mobile-nav-item-current-fg`: Current destination ink. Default: onmars `var(--ki-sidebar-item-current-fg)`, material3 `var(--ki-text-primary-high-em)`.
 - `--ki-mobile-nav-item-fg`: Foreground ink of an inactive destination on the fixed or floating bar. Default: `var(--ki-text-supporting)`.
-- `--ki-mobile-nav-item-font-size`: Destination label font size. Default: onmars `var(--ki-typography-size-body-2)`, material3 `var(--ki-typography-size-caption-1)`.
+- `--ki-mobile-nav-item-font-size`: Destination label font size. Default: `var(--ki-typography-size-caption-1)`.
 - `--ki-mobile-nav-item-font-weight`: Destination label font weight. Default: `var(--ki-typography-weight-body-medium)`.
 - `--ki-mobile-nav-item-gap`: Gap between the glyph and its label. Default: `var(--ki-navigation-bar-destination-gap)`.
 - `--ki-mobile-nav-item-icon-size`: Destination glyph size. Default: onmars `var(--ki-space-5xl)`, material3 `var(--ki-glyph-size-md)`.
@@ -120,7 +120,7 @@ None.
 - `--ki-mobile-nav-item-margin-block`: Inset above and below a destination. Default: onmars `var(--ki-space-xs)`, material3 `var(--ki-space-zero)`.
 - `--ki-mobile-nav-item-margin-inline`: Inset beside a destination. Default: onmars `var(--ki-space-xxs)`, material3 `var(--ki-space-zero)`.
 - `--ki-mobile-nav-item-motion-duration`: Duration of destination colour transitions. Default: onmars `var(--ki-motion-duration-fast)`, material3 `var(--ki-motion-duration-instant)`.
-- `--ki-mobile-nav-item-radius`: Destination corner radius. Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-sidebar-item-radius)`.
+- `--ki-mobile-nav-item-radius`: Destination corner radius. Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-space-zero)`.
 - `--ki-mobile-nav-item-target-min`: Minimum block and inline link target size. Default: onmars `var(--ki-space-14xl)`, material3 `var(--ki-navigation-bar-destination-target)`.
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
 - `--ki-navigation-bar-destination-gap`: Space between a destination icon and its label. Default: `var(--ki-space-xxs)`.

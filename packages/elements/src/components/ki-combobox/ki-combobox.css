@@ -98,11 +98,7 @@
   overscroll-behavior-block: contain;
   padding: calc(var(--ki-layout-spacing-xs) * var(--ki-density-space-scale));
   border: var(--ki-outline-hairline-width) solid var(--ki-combobox-listbox-border);
-  border-radius: calc(
-    var(--ki-corner-field-surface) +
-    var(--ki-card-radius) -
-    var(--ki-menu-radius)
-  );
+  border-radius: var(--ki-corner-field-surface);
   background-color: var(--ki-combobox-listbox-bg);
   background-image: var(--ki-combobox-listbox-bg-image);
   backdrop-filter: var(--ki-combobox-listbox-backdrop-filter);

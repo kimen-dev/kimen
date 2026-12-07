@@ -147,7 +147,7 @@ every component at once.
 | `--ki-chart-div-above` | `light-dark(#bc4c26, #dd6f48)` | Above the midpoint. |
 | `--ki-chart-div-below` | `light-dark(#1a9a8a, #33b3a1)` | Below the midpoint. |
 | `--ki-chart-div-mid` | `light-dark(#767676, #808080)` | Neutral midpoint. |
-| `--ki-chart-neutral` | `light-dark(#bc4c26, #dd6f48)` | Neutral series and default ranking fill. |
+| `--ki-chart-neutral` | `light-dark(#8a847c, #7d776f)` | Neutral chart marks and combined categories. |
 | `--ki-chart-seq-1` | `light-dark(#fde1d8, #3a221a)` | Lowest magnitude. |
 | `--ki-chart-seq-2` | `light-dark(#f1b8a6, #5c2f20)` | Sequential step 2. |
 | `--ki-chart-seq-3` | `light-dark(#e59279, #8a3d24)` | Sequential step 3. |
@@ -1907,8 +1907,8 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-command-palette-key-bg` | `#f9f7f4` | Keycap fill. |
-| `--ki-command-palette-key-fg` | `#5e5953` | Keycap text. |
+| `--ki-command-palette-key-bg` | `initial` | Optional fill override for shortcuts. Defaults to the keycap fill. |
+| `--ki-command-palette-key-fg` | `initial` | Optional ink override for shortcuts. Defaults to the keycap ink. |
 | `--ki-command-palette-option-selected-bg` | `#ffebe5` | Active result fill. |
 | `--ki-command-palette-option-selected-fg` | `#9a3715` | Active result text. |
 | `--ki-command-palette-panel-bg` | `#f9f7f4` | Modal surface. |
@@ -2099,7 +2099,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-details-radius` | `14px` | Corners of a standalone disclosure or the accordion frame. |
 | `--ki-details-summary-hover-bg` | `#f3f0eb` | Surface color of a hovered summary. |
 | `--ki-details-summary-hover-fg` | `#181613` | Text and icon color of a hovered summary. |
-| `--ki-details-summary-padding-block` | `0rem` | Block inset of the summary. |
+| `--ki-details-summary-padding-block` | `0.625rem` | Block inset of the summary. |
 
 ### `ki-diagram`
 
@@ -2445,7 +2445,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-file-upload-backdrop-filter` | `none` | Complete backdrop filter applied behind the drop zone. |
 | `--ki-file-upload-bg` | `#ffffff` | Drop zone background at rest. |
 | `--ki-file-upload-bg-image` | `none` | Optional image over the drop zone background. |
-| `--ki-file-upload-border` | `rgba(24, 22, 19, 0.1)` | Outline colour of the drop zone. |
+| `--ki-file-upload-border` | `#86827b` | Outline colour of the drop zone. |
 | `--ki-file-upload-border-width` | `1px` | Outline stroke width for the drop zone and file rows. |
 | `--ki-file-upload-error-bg` | `#ffffff` | Background of a file row with an error. |
 | `--ki-file-upload-error-border` | `#f1989f` | Boundary of a file row with an error. |
@@ -2952,7 +2952,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-mobile-nav-item-current-fg` | `#9a3715` | Current destination ink. |
 | `--ki-mobile-nav-item-fg` | `#5e5953` | Foreground ink of an inactive destination on the fixed or floating bar. |
 | `--ki-mobile-nav-item-focus-radius` | `12px` | Corner radius of the keyboard focus indication. |
-| `--ki-mobile-nav-item-font-size` | `0.9375rem` | Destination label font size. |
+| `--ki-mobile-nav-item-font-size` | `0.6875rem` | Destination label font size. |
 | `--ki-mobile-nav-item-font-weight` | `600` | Destination label font weight. |
 | `--ki-mobile-nav-item-gap` | `0.125rem` | Gap between the glyph and its label. |
 | `--ki-mobile-nav-item-hover-bg` | `#ebe7e1` | Hovered destination background. |
@@ -3596,7 +3596,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-sidebar-font-size` | `0.8125rem` | Font size of navigation labels. |
 | `--ki-sidebar-gap` | `0.5rem` | Space between panel regions and between row contents. |
 | `--ki-sidebar-group-backdrop-filter` | `none` | Complete backdrop filter behind the group heading. |
-| `--ki-sidebar-group-bg` | `#f9f7f4` | Group heading background. |
+| `--ki-sidebar-group-bg` | `rgba(0, 0, 0, 0)` | Group heading background. |
 | `--ki-sidebar-group-bg-image` | `none` | Optional image over the heading background. |
 | `--ki-sidebar-group-fg` | `#5e5953` | Group heading ink, with contrast-more support. |
 | `--ki-sidebar-group-font-family` | `'Instrument Sans', system-ui, sans-serif` | Group heading typeface. |
@@ -3607,7 +3607,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-sidebar-group-line-height` | `1rem` | Group heading line height. |
 | `--ki-sidebar-icon-size` | `1.25rem` | Leading and toggle icon edge. |
 | `--ki-sidebar-item-backdrop-filter` | `none` | Complete backdrop filter for the row or toggle. |
-| `--ki-sidebar-item-bg` | `#f9f7f4` | Resting row background. |
+| `--ki-sidebar-item-bg` | `rgba(0, 0, 0, 0)` | Resting row background. |
 | `--ki-sidebar-item-bg-image` | `none` | Optional image over navigation row and toggle backgrounds. |
 | `--ki-sidebar-item-count-backdrop-filter` | `none` | Complete backdrop filter behind the count. |
 | `--ki-sidebar-item-count-bg` | `#ebe7e1` | Expanded count pill background. |
@@ -3745,7 +3745,7 @@ aliases is recomputed only on the root and on theme roots.
 | --- | --- | --- |
 | `--ki-sparkline-area-opacity` | `0.14` | Area fill opacity. |
 | `--ki-sparkline-line-width` | `1.75px` | Trend stroke width. |
-| `--ki-sparkline-neutral-ink` | `light-dark(#bc4c26, #dd6f48)` | Neutral trend ink. |
+| `--ki-sparkline-neutral-ink` | `light-dark(#8a847c, #7d776f)` | Neutral trend ink. |
 | `--ki-sparkline-primary-ink` | `light-dark(#bc4c26, #dd6f48)` | Primary trend ink. |
 
 ### `ki-spinner`
@@ -4457,9 +4457,9 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-app-bar-lg-title-size` | `1.5625rem` | Expanded two-row app-bar title size. |
 | `--ki-app-bar-scrolled-bg` | `#f3f0eb` | App-bar fill when its container scrolls. |
 | `--ki-app-bar-scrolled-fg` | `#181613` | App-bar title and control ink when its container scrolls. |
-| `--ki-app-bar-scrolled-subtitle-bg` | `#f3f0eb` | Scrolled surface behind the app-bar subtitle. |
+| `--ki-app-bar-scrolled-subtitle-bg` | `rgba(0, 0, 0, 0)` | Scrolled surface behind the app-bar subtitle. |
 | `--ki-app-bar-scrolled-subtitle-fg` | `#5e5953` | App-bar subtitle ink when its container scrolls. |
-| `--ki-app-bar-subtitle-bg` | `#ffffff` | Resting surface behind the app-bar subtitle. |
+| `--ki-app-bar-subtitle-bg` | `rgba(0, 0, 0, 0)` | Resting surface behind the app-bar subtitle. |
 | `--ki-app-bar-subtitle-fg` | `#5e5953` | Resting app-bar subtitle ink. |
 | `--ki-app-bar-title-fit` | `1` | Use 1 to fit the visible title rows. Use 0 to keep the fixed theme heights. |
 | `--ki-app-bar-title-font-family` | `'Instrument Sans', system-ui, sans-serif` | Screen heading typeface. |

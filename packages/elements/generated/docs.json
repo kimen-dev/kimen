@@ -15264,9 +15264,8 @@
         },
         {
           "name": "--ki-chart-neutral",
-          "description": "Neutral series and default ranking fill.",
-          "default": "var(--ki-chart-1)",
-          "material3Default": "var(--ki-color-chart-neutral)"
+          "description": "Neutral chart marks and combined categories.",
+          "default": "var(--ki-color-chart-neutral)"
         },
         {
           "name": "--ki-chart-padding",
@@ -21689,12 +21688,6 @@
       },
       "cssProperties": [
         {
-          "name": "--ki-card-radius",
-          "description": "16px card corner radius. Increase it for larger cards.",
-          "default": "var(--ki-radius-component-xl)",
-          "material3Default": "var(--ki-radius-component-lg)"
-        },
-        {
           "name": "--ki-combobox-field-bg",
           "description": "Fill for the editable field.",
           "default": "var(--ki-input-rest-bg)",
@@ -21863,11 +21856,6 @@
           "name": "--ki-layout-spacing-xxs",
           "description": "The xxs spacing step for a stack or grid gap.",
           "default": "var(--ki-space-xxs)"
-        },
-        {
-          "name": "--ki-menu-radius",
-          "description": "Popup corner radius.",
-          "default": "var(--ki-menu-layout-surface-radius)"
         },
         {
           "name": "--ki-outline-danger-high-em",
@@ -22711,6 +22699,11 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-badge-font-family",
+          "description": "font family used by the badge component for font family.",
+          "default": "var(--ki-typography-family-body)"
+        },
+        {
           "name": "--ki-button-quaternary-neutral-active-bg",
           "description": "Fill of a pressed quaternary neutral button.",
           "default": "var(--ki-surface-pressed-overlay-inverse)",
@@ -22735,14 +22728,13 @@
         },
         {
           "name": "--ki-command-palette-key-bg",
-          "description": "Keycap fill.",
-          "default": "var(--ki-surface-raised)",
-          "material3Default": "var(--ki-surface-s2)"
+          "description": "Optional fill override for shortcuts. Defaults to the keycap fill.",
+          "default": "initial"
         },
         {
           "name": "--ki-command-palette-key-fg",
-          "description": "Keycap text.",
-          "default": "var(--ki-text-supporting)"
+          "description": "Optional ink override for shortcuts. Defaults to the keycap ink.",
+          "default": "initial"
         },
         {
           "name": "--ki-command-palette-option-selected-bg",
@@ -22785,6 +22777,12 @@
           "default": "var(--ki-size-target-min)"
         },
         {
+          "name": "--ki-dialog-radius",
+          "description": "Dialog corner radius (20px). Increase it for larger dialogs.",
+          "default": "var(--ki-radius-component-3xl)",
+          "material3Default": "var(--ki-radius-big-component-lg)"
+        },
+        {
           "name": "--ki-focus-primary",
           "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
           "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
@@ -22821,6 +22819,32 @@
           "description": "Resting field fill. It separates the input area from the page.",
           "default": "var(--ki-surface-special-light-s0-dark-s1)",
           "material3Default": "var(--ki-surface-s1)"
+        },
+        {
+          "name": "--ki-kbd-cap-bg",
+          "description": "Keycap surface.",
+          "default": "var(--ki-surface-raised)",
+          "material3Default": "var(--ki-surface-s0)"
+        },
+        {
+          "name": "--ki-kbd-cap-border",
+          "description": "Keycap outline.",
+          "default": "var(--ki-outline-control)"
+        },
+        {
+          "name": "--ki-kbd-cap-fg",
+          "description": "Keycap ink.",
+          "default": "var(--ki-text-supporting)"
+        },
+        {
+          "name": "--ki-kbd-cap-radius",
+          "description": "Keycap corner.",
+          "default": "var(--ki-badge-xs-radius)"
+        },
+        {
+          "name": "--ki-kbd-cap-sm-min-size",
+          "description": "Small keycap minimum size.",
+          "default": "var(--ki-layout-spacing-4xl)"
         },
         {
           "name": "--ki-layout-spacing-3xl",
@@ -31165,65 +31189,6 @@
       },
       "cssProperties": [
         {
-          "name": "--ki-button-border-width",
-          "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
-          "default": "var(--ki-size-border-hairline)",
-          "material3Default": "0.0625rem"
-        },
-        {
-          "name": "--ki-button-font-weight",
-          "description": "font weight used by the button component for font weight.",
-          "default": "var(--ki-typography-weight-body-medium)"
-        },
-        {
-          "name": "--ki-button-secondary-neutral-active-bg",
-          "description": "Fill of a pressed secondary neutral button.",
-          "default": "var(--ki-surface-special-secondary-alpha-base)"
-        },
-        {
-          "name": "--ki-button-secondary-neutral-hover-bg",
-          "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
-          "default": "var(--ki-surface-special-light-s2-dark-s3)",
-          "material3Default": "var(--ki-surface-special-secondary-alpha-base)"
-        },
-        {
-          "name": "--ki-button-secondary-neutral-rest-bg",
-          "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
-          "default": "var(--ki-surface-special-secondary-alpha-base)"
-        },
-        {
-          "name": "--ki-button-secondary-neutral-rest-border",
-          "description": "Top and inline border color of the neutral secondary button at rest.",
-          "default": "var(--ki-outline-secondary-button-top)",
-          "material3Default": "var(--ki-outline-none)"
-        },
-        {
-          "name": "--ki-button-sm-font-size",
-          "description": "dimension used by the button component for sm font size.",
-          "default": "var(--ki-typography-size-body-1)"
-        },
-        {
-          "name": "--ki-button-sm-height",
-          "description": "dimension used by the button component for sm height.",
-          "default": "var(--ki-space-10xl)"
-        },
-        {
-          "name": "--ki-button-sm-padding-inline",
-          "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
-          "default": "var(--ki-space-md)"
-        },
-        {
-          "name": "--ki-button-sm-radius",
-          "description": "Corner radius for sm buttons, linked to the component radius scale.",
-          "default": "var(--ki-radius-component-sm)",
-          "material3Default": "var(--ki-radius-round)"
-        },
-        {
-          "name": "--ki-density-control-offset",
-          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
-          "default": "var(--ki-space-zero)"
-        },
-        {
           "name": "--ki-density-space-scale",
           "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
           "default": "var(--ki-scale-unit)"
@@ -31320,13 +31285,7 @@
         {
           "name": "--ki-details-summary-padding-block",
           "description": "Block inset of the summary.",
-          "default": "var(--ki-space-zero)",
-          "material3Default": "var(--ki-spacing-compact-inset)"
-        },
-        {
-          "name": "--ki-focus-primary",
-          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
-          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
+          "default": "var(--ki-spacing-compact-inset)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -31335,36 +31294,14 @@
           "material3Default": "var(--ki-outline-primary-high-em)"
         },
         {
-          "name": "--ki-focus-ring-offset",
-          "description": "Gap between a focusable component and its keyboard focus ring.",
-          "default": "var(--ki-space-xxs)"
-        },
-        {
           "name": "--ki-focus-ring-width",
           "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
           "default": "var(--ki-space-xxs)"
         },
         {
-          "name": "--ki-layout-spacing-md",
-          "description": "The md spacing step for a stack or grid gap.",
-          "default": "var(--ki-space-md)"
-        },
-        {
           "name": "--ki-layout-touch-target",
           "description": "Minimum target dimension for navigation controls on a coarse pointer.",
           "default": "var(--ki-size-target-touch)"
-        },
-        {
-          "name": "--ki-motion-duration-fast",
-          "description": "Fast interaction transition duration.",
-          "default": "var(--ki-duration-fast)",
-          "material3Default": "100ms"
-        },
-        {
-          "name": "--ki-motion-easing-standard",
-          "description": "Standard interaction transition easing curve.",
-          "default": "var(--ki-easing-standard)",
-          "material3Default": "cubic-bezier(0.2,0,0,1)"
         },
         {
           "name": "--ki-typography-family-body",
@@ -39760,8 +39697,7 @@
         {
           "name": "--ki-file-upload-border",
           "description": "Outline colour of the drop zone.",
-          "default": "var(--ki-card-border-color)",
-          "material3Default": "var(--ki-outline-control)"
+          "default": "var(--ki-outline-control)"
         },
         {
           "name": "--ki-file-upload-border-width",
@@ -52535,11 +52471,6 @@
       },
       "cssProperties": [
         {
-          "name": "--ki-corner-popup-tight",
-          "description": "Extra-small corner radius for a tightly shaped popup.",
-          "default": "var(--ki-radius-component-xs)"
-        },
-        {
           "name": "--ki-density-control-offset",
           "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
           "default": "var(--ki-space-zero)"
@@ -52548,16 +52479,6 @@
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
-        },
-        {
-          "name": "--ki-layout-spacing-4xl",
-          "description": "The 4xl spacing step for a stack or grid gap.",
-          "default": "var(--ki-space-4xl)"
-        },
-        {
-          "name": "--ki-layout-spacing-xs",
-          "description": "The xs spacing step for a stack or grid gap.",
-          "default": "var(--ki-space-xs)"
         },
         {
           "name": "--ki-menu-focus-color",
@@ -52693,20 +52614,9 @@
           "default": "var(--ki-menu-layout-touch-row-min)"
         },
         {
-          "name": "--ki-outline-control",
-          "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
-          "default": "light-dark(#86827b,#7f7c77)",
-          "material3Default": "light-dark(#79747e,#938f99)"
-        },
-        {
           "name": "--ki-outline-hairline-width",
           "description": "Width of a hairline component surface edge.",
           "default": "var(--ki-size-border-hairline)"
-        },
-        {
-          "name": "--ki-typography-weight-body-semibold",
-          "description": "semantic font weight for typography weight body semibold.",
-          "default": "var(--ki-font-weight-body-semibold)"
         }
       ]
     },
@@ -54693,8 +54603,7 @@
         {
           "name": "--ki-mobile-nav-item-font-size",
           "description": "Destination label font size.",
-          "default": "var(--ki-typography-size-body-2)",
-          "material3Default": "var(--ki-typography-size-caption-1)"
+          "default": "var(--ki-typography-size-caption-1)"
         },
         {
           "name": "--ki-mobile-nav-item-font-weight",
@@ -54751,7 +54660,7 @@
           "name": "--ki-mobile-nav-item-radius",
           "description": "Destination corner radius.",
           "default": "var(--ki-radius-component-lg)",
-          "material3Default": "var(--ki-sidebar-item-radius)"
+          "material3Default": "var(--ki-space-zero)"
         },
         {
           "name": "--ki-mobile-nav-item-target-min",
@@ -58399,6 +58308,12 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-button-border-width",
+          "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
+          "default": "var(--ki-size-border-hairline)",
+          "material3Default": "0.0625rem"
+        },
+        {
           "name": "--ki-button-ghost-neutral-active-bg",
           "description": "Fill of a pressed ghost neutral button.",
           "default": "var(--ki-surface-primary-low-em)"
@@ -58407,11 +58322,6 @@
           "name": "--ki-button-ghost-neutral-active-fg",
           "description": "Ink of a pressed ghost neutral button.",
           "default": "var(--ki-text-primary-high-em)"
-        },
-        {
-          "name": "--ki-button-ghost-neutral-rest-bg",
-          "description": "color used by the button component for ghost neutral rest background.",
-          "default": "var(--ki-transparent-inverse)"
         },
         {
           "name": "--ki-button-secondary-neutral-active-bg",
@@ -58438,6 +58348,12 @@
           "name": "--ki-button-secondary-neutral-rest-bg",
           "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
           "default": "var(--ki-surface-special-secondary-alpha-base)"
+        },
+        {
+          "name": "--ki-button-secondary-neutral-rest-border",
+          "description": "Top and inline border color of the neutral secondary button at rest.",
+          "default": "var(--ki-outline-secondary-button-top)",
+          "material3Default": "var(--ki-outline-none)"
         },
         {
           "name": "--ki-button-secondary-neutral-rest-fg",
@@ -61547,6 +61463,47 @@
           "default": "var(--ki-text-primary-on-primary)"
         },
         {
+          "name": "--ki-button-quaternary-neutral-active-bg",
+          "description": "Fill of a pressed quaternary neutral button.",
+          "default": "var(--ki-surface-pressed-overlay-inverse)",
+          "material3Default": "var(--ki-surface-primary-low-em)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-active-fg",
+          "description": "Ink of a pressed quaternary neutral button.",
+          "default": "var(--ki-text-supporting)",
+          "material3Default": "var(--ki-text-primary-high-em)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-hover-bg",
+          "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+          "default": "var(--ki-surface-hover-overlay-inverse)",
+          "material3Default": "var(--ki-surface-primary-base-em-alpha)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-hover-fg",
+          "description": "Neutral quaternary button text color on hover.",
+          "default": "light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80))",
+          "material3Default": "var(--ki-text-primary-high-em)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-rest-bg",
+          "description": "color used by the button component for quaternary neutral rest background.",
+          "default": "var(--ki-transparent-inverse)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-rest-border",
+          "description": "Border color of the quaternary neutral button at rest. Transparent by default.",
+          "default": "var(--ki-outline-none)",
+          "material3Default": "var(--ki-outline-primary-med-em)"
+        },
+        {
+          "name": "--ki-button-quaternary-neutral-rest-fg",
+          "description": "Neutral quaternary button text color at rest.",
+          "default": "var(--ki-text-supporting)",
+          "material3Default": "var(--ki-text-primary-high-em)"
+        },
+        {
           "name": "--ki-button-secondary-neutral-active-bg",
           "description": "Fill of a pressed secondary neutral button.",
           "default": "var(--ki-surface-special-secondary-alpha-base)"
@@ -64138,68 +64095,16 @@
       },
       "cssProperties": [
         {
-          "name": "--ki-button-border-width",
-          "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
-          "default": "var(--ki-size-border-hairline)",
-          "material3Default": "0.0625rem"
+          "name": "--ki-button-quaternary-neutral-hover-bg",
+          "description": "Neutral quaternary hover overlay. It paints over the transparent resting surface.",
+          "default": "var(--ki-surface-hover-overlay-inverse)",
+          "material3Default": "var(--ki-surface-primary-base-em-alpha)"
         },
         {
-          "name": "--ki-button-font-weight",
-          "description": "font weight used by the button component for font weight.",
-          "default": "var(--ki-typography-weight-body-medium)"
-        },
-        {
-          "name": "--ki-button-secondary-neutral-active-bg",
-          "description": "Fill of a pressed secondary neutral button.",
-          "default": "var(--ki-surface-special-secondary-alpha-base)"
-        },
-        {
-          "name": "--ki-button-secondary-neutral-hover-bg",
-          "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
-          "default": "var(--ki-surface-special-light-s2-dark-s3)",
-          "material3Default": "var(--ki-surface-special-secondary-alpha-base)"
-        },
-        {
-          "name": "--ki-button-secondary-neutral-rest-bg",
-          "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
-          "default": "var(--ki-surface-special-secondary-alpha-base)"
-        },
-        {
-          "name": "--ki-button-secondary-neutral-rest-border",
-          "description": "Top and inline border color of the neutral secondary button at rest.",
-          "default": "var(--ki-outline-secondary-button-top)",
-          "material3Default": "var(--ki-outline-none)"
-        },
-        {
-          "name": "--ki-button-sm-font-size",
-          "description": "dimension used by the button component for sm font size.",
-          "default": "var(--ki-typography-size-body-1)"
-        },
-        {
-          "name": "--ki-button-sm-height",
-          "description": "dimension used by the button component for sm height.",
-          "default": "var(--ki-space-10xl)"
-        },
-        {
-          "name": "--ki-button-sm-padding-inline",
-          "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
-          "default": "var(--ki-space-md)"
-        },
-        {
-          "name": "--ki-button-sm-radius",
-          "description": "Corner radius for sm buttons, linked to the component radius scale.",
-          "default": "var(--ki-radius-component-sm)",
+          "name": "--ki-button-xs-radius",
+          "description": "Corner radius for xs buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-xs)",
           "material3Default": "var(--ki-radius-round)"
-        },
-        {
-          "name": "--ki-density-control-offset",
-          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
-          "default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-density-space-scale",
-          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
-          "default": "var(--ki-scale-unit)"
         },
         {
           "name": "--ki-density-target-min",
@@ -64243,6 +64148,11 @@
           "description": "Standard interaction transition easing curve.",
           "default": "var(--ki-easing-standard)",
           "material3Default": "cubic-bezier(0.2,0,0,1)"
+        },
+        {
+          "name": "--ki-motion-scale-pressed",
+          "description": "Scale of a held action.",
+          "default": "var(--ki-scale-pressed)"
         },
         {
           "name": "--ki-reasoning-backdrop-filter",
@@ -70277,7 +70187,8 @@
         {
           "name": "--ki-sidebar-item-bg",
           "description": "Resting row background.",
-          "default": "var(--ki-surface-s1)"
+          "default": "var(--ki-surface-transparent)",
+          "material3Default": "var(--ki-surface-s1)"
         },
         {
           "name": "--ki-sidebar-item-bg-image",
@@ -70437,7 +70348,8 @@
         {
           "name": "--ki-sidebar-group-bg",
           "description": "Group heading background.",
-          "default": "var(--ki-surface-s1)"
+          "default": "var(--ki-surface-transparent)",
+          "material3Default": "var(--ki-surface-s1)"
         },
         {
           "name": "--ki-sidebar-group-bg-image",
@@ -70801,7 +70713,8 @@
         {
           "name": "--ki-sidebar-item-bg",
           "description": "Resting row background.",
-          "default": "var(--ki-surface-s1)"
+          "default": "var(--ki-surface-transparent)",
+          "material3Default": "var(--ki-surface-s1)"
         },
         {
           "name": "--ki-sidebar-item-bg-image",
@@ -87138,68 +87051,10 @@
           "default": "var(--ki-space-7xl)"
         },
         {
-          "name": "--ki-button-border-width",
-          "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
-          "default": "var(--ki-size-border-hairline)",
-          "material3Default": "0.0625rem"
-        },
-        {
-          "name": "--ki-button-font-weight",
-          "description": "font weight used by the button component for font weight.",
-          "default": "var(--ki-typography-weight-body-medium)"
-        },
-        {
-          "name": "--ki-button-secondary-neutral-active-bg",
-          "description": "Fill of a pressed secondary neutral button.",
-          "default": "var(--ki-surface-special-secondary-alpha-base)"
-        },
-        {
           "name": "--ki-button-secondary-neutral-hover-bg",
           "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
           "default": "var(--ki-surface-special-light-s2-dark-s3)",
           "material3Default": "var(--ki-surface-special-secondary-alpha-base)"
-        },
-        {
-          "name": "--ki-button-secondary-neutral-rest-bg",
-          "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
-          "default": "var(--ki-surface-special-secondary-alpha-base)"
-        },
-        {
-          "name": "--ki-button-secondary-neutral-rest-border",
-          "description": "Top and inline border color of the neutral secondary button at rest.",
-          "default": "var(--ki-outline-secondary-button-top)",
-          "material3Default": "var(--ki-outline-none)"
-        },
-        {
-          "name": "--ki-button-sm-font-size",
-          "description": "dimension used by the button component for sm font size.",
-          "default": "var(--ki-typography-size-body-1)"
-        },
-        {
-          "name": "--ki-button-sm-height",
-          "description": "dimension used by the button component for sm height.",
-          "default": "var(--ki-space-10xl)"
-        },
-        {
-          "name": "--ki-button-sm-padding-inline",
-          "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
-          "default": "var(--ki-space-md)"
-        },
-        {
-          "name": "--ki-button-sm-radius",
-          "description": "Corner radius for sm buttons, linked to the component radius scale.",
-          "default": "var(--ki-radius-component-sm)",
-          "material3Default": "var(--ki-radius-round)"
-        },
-        {
-          "name": "--ki-density-control-offset",
-          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
-          "default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-density-space-scale",
-          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
-          "default": "var(--ki-scale-unit)"
         },
         {
           "name": "--ki-density-target-min",
@@ -87207,20 +87062,10 @@
           "default": "var(--ki-size-target-min)"
         },
         {
-          "name": "--ki-focus-primary",
-          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
-          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
-        },
-        {
           "name": "--ki-focus-ring-color",
           "description": "Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme.",
           "default": "light-dark(#bb4e2a,#c5735a)",
           "material3Default": "var(--ki-outline-primary-high-em)"
-        },
-        {
-          "name": "--ki-focus-ring-offset",
-          "description": "Gap between a focusable component and its keyboard focus ring.",
-          "default": "var(--ki-space-xxs)"
         },
         {
           "name": "--ki-focus-ring-width",
@@ -87231,18 +87076,6 @@
           "name": "--ki-layout-touch-target",
           "description": "Minimum target dimension for navigation controls on a coarse pointer.",
           "default": "var(--ki-size-target-touch)"
-        },
-        {
-          "name": "--ki-motion-duration-fast",
-          "description": "Fast interaction transition duration.",
-          "default": "var(--ki-duration-fast)",
-          "material3Default": "100ms"
-        },
-        {
-          "name": "--ki-motion-easing-standard",
-          "description": "Standard interaction transition easing curve.",
-          "default": "var(--ki-easing-standard)",
-          "material3Default": "cubic-bezier(0.2,0,0,1)"
         },
         {
           "name": "--ki-tool-call-backdrop-filter",
@@ -87355,11 +87188,6 @@
           "name": "--ki-typography-family-body",
           "description": "semantic font family for typography family body.",
           "default": "var(--ki-font-family-body)"
-        },
-        {
-          "name": "--ki-typography-line-height-caption-2",
-          "description": "semantic dimension for typography line height caption 2.",
-          "default": "var(--ki-font-line-height-caption-2)"
         }
       ]
     },
@@ -88814,7 +88642,8 @@
         {
           "name": "--ki-app-bar-scrolled-subtitle-bg",
           "description": "Scrolled surface behind the app-bar subtitle.",
-          "default": "var(--ki-surface-s2)"
+          "default": "var(--ki-surface-transparent)",
+          "material3Default": "var(--ki-surface-s2)"
         },
         {
           "name": "--ki-app-bar-scrolled-subtitle-fg",
@@ -88824,7 +88653,8 @@
         {
           "name": "--ki-app-bar-subtitle-bg",
           "description": "Resting surface behind the app-bar subtitle.",
-          "default": "var(--ki-surface-s0)"
+          "default": "var(--ki-surface-transparent)",
+          "material3Default": "var(--ki-surface-s0)"
         },
         {
           "name": "--ki-app-bar-subtitle-fg",
@@ -88870,18 +88700,6 @@
           "description": "Expanded extra-large app-bar title size.",
           "default": "var(--ki-typography-size-heading-3)",
           "material3Default": "var(--ki-typography-size-heading-2)"
-        },
-        {
-          "name": "--ki-card-border-width",
-          "description": "dimension used by the card component for border width.",
-          "default": "var(--ki-size-border-hairline)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-card-radius",
-          "description": "16px card corner radius. Increase it for larger cards.",
-          "default": "var(--ki-radius-component-xl)",
-          "material3Default": "var(--ki-radius-component-lg)"
         },
         {
           "name": "--ki-density-target-min",
@@ -88972,6 +88790,11 @@
           "description": "Standard interaction transition easing curve.",
           "default": "var(--ki-easing-standard)",
           "material3Default": "cubic-bezier(0.2,0,0,1)"
+        },
+        {
+          "name": "--ki-outline-hairline-width",
+          "description": "Width of a hairline component surface edge.",
+          "default": "var(--ki-size-border-hairline)"
         },
         {
           "name": "--ki-text-low-em",

@@ -293,33 +293,10 @@
 --ki-button-toggle-quiet-bg:var(--ki-surface-transparent);
 --ki-button-toggle-quiet-fg:var(--ki-text-high-em);
 --ki-button-inline-size:var(--ki-size-layout-fit-content);
+--ki-foundation-onmars-v1-dialog-bg-image:linear-gradient(180deg,var(--ki-dialog-bg-start),var(--ki-dialog-bg-end));
 --ki-card-bg:var(--ki-surface-special-light-s0-dark-s1);
---ki-card-fg:var(--ki-text-high-em);
 --ki-card-border-color:var(--ki-outline-low-em);
---ki-card-border-width:var(--ki-size-border-hairline);
 --ki-card-radius:var(--ki-radius-component-xl);
---ki-card-elevation:var(--ki-elevation-none);
---ki-card-gap:var(--ki-space-xl);
---ki-card-media-padding:var(--ki-space-md);
---ki-card-padding-block:var(--ki-space-3xl);
---ki-card-media-radius:var(--ki-radius-big-component-sm);
---ki-card-header-padding:var(--ki-space-3xl);
---ki-card-body-padding:var(--ki-space-3xl);
---ki-card-footer-padding:var(--ki-space-3xl);
---ki-card-bg-image:var(--ki-surface-image-none);
---ki-card-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
---ki-card-elevated-bg:var(--ki-surface-s1);
---ki-card-elevated-fg:var(--ki-text-high-em);
---ki-card-elevated-shadow:var(--ki-elevation-e1);
---ki-card-filled-bg:var(--ki-surface-s2);
---ki-card-filled-fg:var(--ki-text-high-em);
---ki-card-outlined-bg:var(--ki-surface-s0);
---ki-card-outlined-fg:var(--ki-text-high-em);
---ki-card-outlined-border:var(--ki-outline-low-em);
---ki-card-outlined-border-width:var(--ki-size-border-hairline);
---ki-card-hover-shadow:var(--ki-card-elevation);
---ki-card-hover-overlay:var(--ki-surface-hover-overlay);
---ki-card-title-family:var(--ki-typography-family-heading);
 --ki-checkbox-control-size:var(--ki-space-5xl);
 --ki-checkbox-min-target:var(--ki-space-7xl);
 --ki-checkbox-gap:var(--ki-space-xl);
@@ -328,17 +305,10 @@
 --ki-checkbox-label-font-size:var(--ki-typography-size-body-2);
 --ki-checkbox-label-font-weight:var(--ki-typography-weight-body-normal);
 --ki-checkbox-label-line-height:var(--ki-typography-line-height-body-2);
---ki-checkbox-label-hint-fg:var(--ki-text-supporting);
---ki-checkbox-label-hint-gap:var(--ki-space-xs);
 --ki-checkbox-unchecked-rest-bg:var(--ki-surface-s0);
---ki-checkbox-unchecked-rest-fg:var(--ki-text-high-em);
 --ki-checkbox-unchecked-rest-border:var(--ki-outline-control);
 --ki-checkbox-unchecked-hover-bg:var(--ki-surface-s1);
---ki-checkbox-unchecked-hover-fg:var(--ki-text-high-em);
 --ki-checkbox-unchecked-hover-border:var(--ki-outline-primary-high-em);
---ki-checkbox-unchecked-active-bg:var(--ki-surface-s2);
---ki-checkbox-unchecked-active-fg:var(--ki-text-high-em);
---ki-checkbox-unchecked-active-border:var(--ki-outline-primary-high-em);
 --ki-checkbox-unchecked-disabled-bg:var(--ki-surface-disabled-med-em);
 --ki-checkbox-unchecked-disabled-fg:var(--ki-text-base-em);
 --ki-checkbox-unchecked-disabled-border:var(--ki-outline-med-em);
@@ -346,40 +316,13 @@
 --ki-checkbox-checked-rest-fg:var(--ki-text-primary-on-primary);
 --ki-checkbox-checked-rest-border:var(--ki-outline-none);
 --ki-checkbox-checked-hover-bg:var(--ki-surface-primary-med-em-hover);
---ki-checkbox-checked-hover-fg:var(--ki-text-primary-on-primary);
---ki-checkbox-checked-hover-border:var(--ki-outline-none);
---ki-checkbox-checked-active-bg:var(--ki-surface-primary-med-em);
---ki-checkbox-checked-active-fg:var(--ki-text-primary-on-primary);
---ki-checkbox-checked-active-border:var(--ki-outline-none);
 --ki-checkbox-checked-disabled-bg:var(--ki-surface-disabled-med-em);
 --ki-checkbox-checked-disabled-fg:var(--ki-text-base-em);
 --ki-checkbox-checked-disabled-border:var(--ki-outline-none);
---ki-checkbox-indeterminate-rest-bg:var(--ki-surface-primary-tint);
---ki-checkbox-indeterminate-rest-fg:var(--ki-text-primary-high-em);
---ki-checkbox-indeterminate-rest-border:var(--ki-outline-primary-high-em);
---ki-checkbox-indeterminate-hover-bg:var(--ki-surface-primary-tint);
---ki-checkbox-indeterminate-hover-fg:var(--ki-text-primary-high-em);
---ki-checkbox-indeterminate-hover-border:var(--ki-outline-primary-high-em);
---ki-checkbox-indeterminate-active-bg:var(--ki-surface-primary-tint);
---ki-checkbox-indeterminate-active-fg:var(--ki-text-primary-high-em);
---ki-checkbox-indeterminate-active-border:var(--ki-outline-primary-high-em);
---ki-checkbox-indeterminate-disabled-bg:var(--ki-surface-disabled-med-em);
---ki-checkbox-indeterminate-disabled-fg:var(--ki-text-base-em);
---ki-checkbox-indeterminate-disabled-border:var(--ki-outline-none);
---ki-checkbox-invalid-bg:var(--ki-surface-danger-low-em);
---ki-checkbox-invalid-fg:var(--ki-text-danger-high-em);
---ki-checkbox-invalid-border:var(--ki-outline-danger-high-em);
 --ki-checkbox-focus-ring-color:var(--ki-focus-ring-color);
 --ki-checkbox-focus-ring-width:var(--ki-focus-ring-width);
 --ki-checkbox-focus-ring-offset:var(--ki-focus-ring-offset);
 --ki-checkbox-focus-ring-shadow:var(--ki-focus-primary);
---ki-checkbox-sm-control-size:var(--ki-space-4xl);
---ki-checkbox-sm-min-target:var(--ki-space-7xl);
---ki-checkbox-sm-gap:var(--ki-space-md);
---ki-checkbox-sm-label-font-size:var(--ki-typography-size-body-1);
---ki-checkbox-sm-label-line-height:var(--ki-typography-line-height-para);
---ki-checkbox-lg-control-size:var(--ki-space-7xl);
---ki-checkbox-lg-min-target:var(--ki-space-9xl);
 --ki-checkpoint-fg:var(--ki-text-med-em);
 --ki-checkpoint-line-color:var(--ki-outline-med-em);
 --ki-confirmation-bg:var(--ki-card-bg);
@@ -446,7 +389,6 @@
 --ki-markdown-inline-code-bg:var(--ki-surface-s2);
 --ki-markdown-inline-code-bg-image:var(--ki-surface-image-none);
 --ki-markdown-inline-code-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
---ki-markdown-inline-code-fg:var(--ki-text-high-em);
 --ki-note-bg:var(--ki-surface-s2);
 --ki-note-fg:var(--ki-text-high-em);
 --ki-note-icon:var(--ki-text-med-em);
@@ -482,7 +424,6 @@
 --ki-note-danger-bg:var(--ki-surface-danger-tint);
 --ki-note-danger-fg:var(--ki-text-high-em);
 --ki-note-danger-icon:var(--ki-text-danger-high-em);
---ki-contrast-more-card-border-width:var(--ki-size-border-hairline);
 --ki-contrast-more-card-border-color:var(--ki-outline-strong);
 --ki-contrast-more-dialog-border:var(--ki-size-border-hairline) var(--ki-border-style-solid) var(--ki-outline-strong);
 --ki-contrast-more-dialog-divider-color:var(--ki-outline-strong);
@@ -506,7 +447,6 @@
   :root,
   :where([data-ki-theme]) {
 --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
---ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
 --ki-dialog-border:var(--ki-contrast-more-dialog-border) !important;
 --ki-dialog-divider-color:var(--ki-contrast-more-dialog-divider-color) !important;
   }
@@ -516,7 +456,6 @@
 :where([data-ki-theme]:is([data-ki-contrast='more'])),
 :where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
 --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
---ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
 --ki-dialog-border:var(--ki-contrast-more-dialog-border) !important;
 --ki-dialog-divider-color:var(--ki-contrast-more-dialog-divider-color) !important;
 }

@@ -90,10 +90,8 @@ ki-icon-button:is([part="previous"], [part="next"]) {
 }
 
 nav {
-  --_ki-pagination-wide-rest-bg: var(--ki-button-ghost-neutral-rest-bg);
   --_ki-pagination-wide-active-bg: var(--ki-button-ghost-neutral-active-bg);
   --_ki-pagination-wide-active-fg: var(--ki-button-ghost-neutral-active-fg);
-  --_ki-pagination-compact-rest-bg: var(--ki-button-secondary-neutral-rest-bg);
   --_ki-pagination-compact-rest-fg: var(--ki-button-secondary-neutral-rest-fg);
   --_ki-pagination-compact-hover-bg: var(--ki-button-secondary-neutral-hover-bg);
   --_ki-pagination-compact-hover-fg: var(--ki-button-secondary-neutral-hover-fg);
@@ -102,7 +100,6 @@ nav {
 }
 
 .wide ki-icon-button:is([part="previous"], [part="next"]) {
-  --ki-button-ghost-neutral-rest-bg: var(--_ki-onmars, var(--ki-pagination-item-bg)) var(--_ki-material3, var(--_ki-pagination-wide-rest-bg));
   --ki-button-ghost-neutral-rest-fg: var(--ki-pagination-arrow-fg);
   --ki-button-ghost-neutral-hover-bg: var(--ki-pagination-arrow-hover-bg);
   --ki-button-ghost-neutral-hover-fg: var(--ki-pagination-arrow-hover-fg);
@@ -111,12 +108,18 @@ nav {
 }
 
 .compact ki-icon-button:is([part="previous"], [part="next"]) {
-  --ki-button-secondary-neutral-rest-bg: var(--_ki-onmars, var(--ki-pagination-item-hover-bg)) var(--_ki-material3, var(--_ki-pagination-compact-rest-bg));
   --ki-button-secondary-neutral-rest-fg: var(--_ki-onmars, var(--ki-pagination-item-hover-fg)) var(--_ki-material3, var(--_ki-pagination-compact-rest-fg));
   --ki-button-secondary-neutral-hover-bg: var(--_ki-onmars, var(--ki-pagination-item-hover-bg)) var(--_ki-material3, var(--_ki-pagination-compact-hover-bg));
   --ki-button-secondary-neutral-hover-fg: var(--_ki-onmars, var(--ki-pagination-item-hover-fg)) var(--_ki-material3, var(--_ki-pagination-compact-hover-fg));
   --ki-button-secondary-neutral-active-bg: var(--_ki-onmars, var(--ki-pagination-item-hover-bg)) var(--_ki-material3, var(--_ki-pagination-compact-active-bg));
   --ki-button-secondary-neutral-active-fg: var(--_ki-onmars, var(--ki-pagination-item-hover-fg)) var(--_ki-material3, var(--_ki-pagination-compact-active-fg));
+}
+
+.wide ki-icon-button:is([part="previous"], [part="next"]):not([disabled]) {
+  border-radius: var(--ki-pagination-item-radius);
+  background-color: var(--_ki-onmars, var(--ki-button-secondary-neutral-rest-bg)) var(--_ki-material3, transparent);
+  outline: var(--ki-button-border-width) solid var(--_ki-onmars, var(--ki-button-secondary-neutral-rest-border)) var(--_ki-material3, transparent);
+  outline-offset: calc(-1 * var(--ki-button-border-width));
 }
 
 a:is([part="previous"], [part="next"]) ki-icon {

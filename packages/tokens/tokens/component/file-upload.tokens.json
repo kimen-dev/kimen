@@ -23,7 +23,7 @@
       },
       "border": {
         "$type": "color",
-        "$value": "{ki.card.border-color}",
+        "$value": "{ki.outline.control}",
         "$description": "Outline colour of the drop zone."
       },
       "border-width": {

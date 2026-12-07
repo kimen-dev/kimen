@@ -30,12 +30,14 @@
         "$description": "Active result text."
       },
       "key-bg": {
-        "$value": "{ki.surface.raised}",
-        "$description": "Keycap fill."
+        "$type": "other",
+        "$value": "{ki.foundation.keyword.initial}",
+        "$description": "Optional fill override for shortcuts. Defaults to the keycap fill."
       },
       "key-fg": {
-        "$value": "{ki.text.supporting}",
-        "$description": "Keycap text."
+        "$type": "other",
+        "$value": "{ki.foundation.keyword.initial}",
+        "$description": "Optional ink override for shortcuts. Defaults to the keycap ink."
       }
     }
   }

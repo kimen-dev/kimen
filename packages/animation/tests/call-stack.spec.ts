@@ -94,7 +94,7 @@ it('S37 shows only author-supplied return copy', () => {
   expect(part('returns-heading').children[0]?.textContent).toBe('Retornos');
 });
 
-it('S37 does not add English copy to a localized scene', () => {
+it('S37 preserves the default Returns heading and honors an explicit blank label', () => {
   const { stage, part } = paintScene(definition, {
     ...example.data,
     result: 'Resultado',
@@ -104,5 +104,5 @@ it('S37 does not add English copy to a localized scene', () => {
   expect(part('returns-heading').textContent).toBe('');
   const unlabelled = paintScene(definition, { ...example.data, result: 'Resultado' });
   unlabelled.stage.render(8.95);
-  expect(unlabelled.part('returns-heading').textContent).toBe('');
+  expect(unlabelled.part('returns-heading').textContent).toBe('Returns');
 });

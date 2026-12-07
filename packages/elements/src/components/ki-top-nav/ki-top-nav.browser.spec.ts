@@ -1,5 +1,5 @@
 import { settleAnimations } from '../../../browser-tests/modes';
-import { expectCardSurface, expectFocusRing } from '../../../browser-tests/design-rules';
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:105-ki-top-nav
 import tokensCss from '@kimen/tokens/css?raw';
@@ -986,6 +986,9 @@ it.each(['onmars', 'material3'])(
       await expectLinksBelowActions(host);
       const clearance = () =>
         part(host, 'bar').getBoundingClientRect().bottom -
+        Number.parseFloat(
+          getComputedStyle(required(host.shadowRoot?.querySelector('.bar'))).borderBlockEndWidth,
+        ) -
         Math.max(
           ...integratorLinks()
             .elements()
@@ -1104,7 +1107,10 @@ it.each([
     const barBox = part(bar, 'bar').getBoundingClientRect();
 
     expect(titleBox.top - barBox.top).toBeCloseTo(buttonHeight + gap);
-    expect(barBox.height).toBeCloseTo(buttonHeight + titleBox.height + subtitleHeight + 2 * gap);
+    const border = Number.parseFloat(getComputedStyle(part(bar, 'bar')).borderBlockEndWidth);
+    expect(barBox.height - border).toBeCloseTo(
+      buttonHeight + titleBox.height + subtitleHeight + 2 * gap,
+    );
   } finally {
     await media.emulateReducedMotion(null);
   }
@@ -1221,7 +1227,9 @@ it('S38 sets the onmars extra-large heading one heading step above the large hea
     inset.style.blockSize = 'var(--ki-layout-spacing-xl)';
     fixture.append(inset);
     const gap = inset.getBoundingClientRect().height;
-    expect(part(bar, 'bar').getBoundingClientRect().height).toBeCloseTo(
+    const box = part(bar, 'bar');
+    const divider = Number.parseFloat(getComputedStyle(box).borderBlockEndWidth);
+    expect(box.getBoundingClientRect().height - divider).toBeCloseTo(
       row + Number.parseFloat(display.lineHeight) + 2 * gap,
     );
   } finally {
@@ -1258,7 +1266,22 @@ it('S44 draws the header surface and a complete trigger ring', async () => {
   await expect.element(trigger).toBeVisible();
   await userEvent.tab();
   await userEvent.tab();
-  expectCardSurface(required(host.shadowRoot?.querySelector('[part="bar"]')));
+  const bar = required(host.shadowRoot?.querySelector('.bar'));
+  expect(getComputedStyle(bar).borderBlockEndWidth).toBe('1px');
+  expect(getComputedStyle(bar).borderBlockStartWidth).toBe('0px');
+  expect(getComputedStyle(bar).borderStartStartRadius).toBe('0px');
   await settleAnimations();
   expectFocusRing(trigger.element());
+});
+
+it('S44 keeps the wide brand and navigation links on the standalone focus ring', async () => {
+  const host = mountHeader('collapse-at="none" style="inline-size: 64rem"');
+  const links = [...host.querySelectorAll<HTMLAnchorElement>('a[href]')];
+  expect(links.length).toBeGreaterThan(1);
+  await userEvent.tab();
+  for (const link of links) {
+    link.focus();
+    await settleAnimations();
+    expectFocusRing(link);
+  }
 });

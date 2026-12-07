@@ -440,9 +440,10 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
   };
   const gap = tokens['ki-layout-spacing-xs'];
   const borderWidth = tokens['ki-control-border-width'];
+  const dayInset = borderWidth + tokens['ki-focus-ring-width'] + tokens['ki-focus-ring-offset'];
   const dayWidth =
     mode === 'month'
-      ? tokens['ki-layout-touch-target'] + 2 * borderWidth
+      ? tokens['ki-layout-touch-target'] + 2 * dayInset
       : tokens['ki-calendar-cell-min-block'];
   const columns = mode === 'day' ? 1 : 7;
   const gridWidth = columns * dayWidth;

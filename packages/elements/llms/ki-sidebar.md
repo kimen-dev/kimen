@@ -126,7 +126,7 @@ None.
 - `--ki-sidebar-gap`: Space between panel regions and between row contents. Default: `var(--ki-space-md)`.
 - `--ki-sidebar-icon-size`: Leading and toggle icon edge. Default: `var(--ki-glyph-size-md)`.
 - `--ki-sidebar-item-backdrop-filter`: Complete backdrop filter for the row or toggle. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-sidebar-item-bg`: Resting row background. Default: `var(--ki-surface-s1)`.
+- `--ki-sidebar-item-bg`: Resting row background. Default: onmars `var(--ki-surface-transparent)`, material3 `var(--ki-surface-s1)`.
 - `--ki-sidebar-item-bg-image`: Optional image over navigation row and toggle backgrounds. Default: `var(--ki-surface-image-none)`.
 - `--ki-sidebar-item-fg`: Resting row ink, with contrast-more support. Default: `var(--ki-text-supporting)`.
 - `--ki-sidebar-item-gap`: Gap between rows. Default: `var(--ki-space-xxs)`.

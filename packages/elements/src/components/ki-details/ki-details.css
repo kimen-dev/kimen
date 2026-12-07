@@ -26,26 +26,19 @@
   border-radius: 0;
 }
 
-:host(:not([data-ki-accordion-member])) .panel:has(.summary:focus-visible) {
-  overflow: visible;
-}
-
 .summary {
-  --_ki-summary-padding-inline: var(--ki-details-padding);
-  --_ki-summary-padding-block: calc(var(--ki-details-summary-padding-block) * var(--ki-density-space-scale));
-  --_ki-summary-button-padding-block: var(--_ki-summary-padding-block);
-  --_ki-summary-hover-bg: var(--ki-details-summary-hover-bg);
-  --_ki-summary-weight: var(--ki-typography-weight-body-medium);
-  --_ki-summary-focus-offset: var(--_ki-onmars, var(--ki-focus-ring-offset)) var(--_ki-material3, calc(-1 * var(--ki-focus-ring-width)));
-  --_ki-summary-focus-shadow: var(--_ki-onmars, var(--ki-focus-primary)) var(--_ki-material3, none);
+  --_ki-disclosure-hover-bg: var(--ki-details-summary-hover-bg);
 
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--ki-details-padding);
   box-sizing: border-box;
-  margin-inline: calc(var(--_ki-onmars, var(--ki-layout-spacing-md)) var(--_ki-material3, 0px) * var(--ki-density-space-scale));
-  cursor: pointer;
+  padding-block: calc(var(--ki-details-summary-padding-block) * var(--ki-density-space-scale));
+  padding-inline: calc(var(--ki-details-padding) * var(--ki-density-space-scale));
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  font-weight: var(--ki-typography-weight-body-medium);
   /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-user-select: none;
   user-select: none;
@@ -60,9 +53,9 @@
   color: var(--ki-details-summary-hover-fg);
 }
 
-:host([data-ki-accordion-member]) .summary {
-  --_ki-summary-focus-offset: calc(-1 * var(--ki-focus-ring-width));
-  --_ki-summary-focus-shadow: none;
+.panel:not([open]) .summary {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
 }
 
 .summary[aria-disabled="true"] {
@@ -105,10 +98,6 @@
 @media (forced-colors: active) {
   .panel {
     border-color: CanvasText;
-  }
-
-  .summary:focus-visible {
-    outline-color: Highlight;
   }
 
   .summary[aria-disabled="true"] {

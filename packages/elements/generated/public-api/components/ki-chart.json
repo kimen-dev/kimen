@@ -526,7 +526,7 @@
       "--ki-chart-neutral": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Neutral series and default ranking fill.",
+        "description": "Neutral chart marks and combined categories.",
         "replacement": null,
         "required": false,
         "type": null

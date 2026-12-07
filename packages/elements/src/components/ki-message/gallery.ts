@@ -8,7 +8,7 @@ import type { VisualGallery } from '../../../browser-tests/visual/galleries';
 export default {
   width: 400,
   html: [
-    '<div style="display:grid;gap:var(--ki-conversation-gap)">',
+    '<div style="display:grid;gap:var(--ki-layout-spacing-3xl)">',
     '<ki-message message-role="user">Can I keep a copy of my project settings and restore them later?</ki-message>',
     '<ki-message message-role="event" icon-name="search">Found the export guide</ki-message>',
     '<ki-message author="Ava said">',
@@ -24,7 +24,7 @@ export default {
     '<ki-icon-button slot="actions" size="sm" variant="quaternary" label="Bad response" data-message-action="bad"><ki-icon name="thumbs-down"></ki-icon></ki-icon-button>',
     '<ki-icon-button slot="actions" size="sm" variant="quaternary" label="More actions"><ki-icon name="ellipsis"></ki-icon></ki-icon-button>',
     '</ki-message>',
-    '<div dir="rtl" style="display:grid;gap:var(--ki-conversation-gap)">',
+    '<div dir="rtl" style="display:grid;gap:var(--ki-layout-spacing-3xl)">',
     '<ki-message message-role="user">Which format?</ki-message>',
     '<ki-message streaming>Choose the <code>JSON</code> option</ki-message>',
     '<ki-message branch-index="1" branch-count="3">Store the new file with your project.</ki-message>',

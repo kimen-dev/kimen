@@ -5,19 +5,13 @@
 // A token belongs to a COMPONENT SOURCE when its base definition lives in
 // `tokens/component/<name>.tokens.json`. The file name identifies the source
 // unless the token declares a narrower stylesheet group. Typography, palette and
-// other shared tokens can also opt into a sheet group. Other tokens belong to the core,
-// except the `--ki-foundation-*` tokens, which no split sheet carries (spec 166
-// D1): no onmars token reads them, and material3 inlines the ones it reads.
-//
-// A tag's sheet is self-contained (D2): every component source whose tokens
-// the tag reads, those its tokens alias (`fab-menu` reads `fab`) in any theme,
-// scheme or mode, and the sources of every tag it renders, transitively. So a
-// page imports one sheet per tag it uses, and a component's internal
-// composition never leaks into the page's imports.
+// other shared tokens can also opt into a sheet group. A tag carries its own
+// source and those of the tags it renders. From other sources it carries only
+// the names it reads, followed by their aliases across themes and modes.
 
 const COMPONENT_SOURCE =
   /(?:^|\/)tokens\/component\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\.([a-z0-9]+(?:-[a-z0-9]+)*))?\.tokens\.json$/u;
-const REFERENCE = /var\((--_?ki-[a-z0-9-]+)\)/gu;
+const REFERENCE = /var\(\s*(--_?ki-[a-z0-9-]+)\s*[,)]/gu;
 
 export function componentTokenSource(filePath) {
   const match = COMPONENT_SOURCE.exec(String(filePath).replaceAll('\\', '/'));
@@ -82,81 +76,47 @@ export function expandReferences(declarations, source, expand) {
 const referencesOf = (expression) => [...expression.matchAll(REFERENCE)].map((match) => match[1]);
 
 /**
- * The component sources each tag's sheet carries, sorted.
- *
- * - `usage`: tag -> { tokens, renders }, where a token ending in `-` is a
- *   prefix (a name a template literal completes at runtime).
- * - `sourceOf`: token name -> component source, for component tokens only.
- * - `expressions`: every composition the sheets serve (each theme and scheme,
- *   with its mode values), as name -> expression maps, so an alias that only
- *   one theme introduces still pulls its source in.
+ * Component token names needed by each tag. The usage map includes explicit
+ * composition dependencies as well as tags detected in the component source.
  */
-export function tagSources({ usage, sourceOf, expressions }) {
+export function tagTokens({ usage, sourceOf, expressions }) {
+  const sources = new Map();
+  for (const [name, source] of sourceOf) {
+    if (!sources.has(source)) sources.set(source, []);
+    sources.get(source).push(name);
+  }
   const names = [...sourceOf.keys()];
-  const sourcesOfNames = (tokens) => {
-    const found = new Set();
-    for (const token of tokens) {
-      const matches = token.endsWith('-')
-        ? names.filter((name) => name.startsWith(token))
-        : [token];
-      for (const name of matches) {
-        const source = sourceOf.get(name);
-        if (source !== undefined) found.add(source);
-      }
-    }
-    return found;
-  };
 
-  // Component source -> the other component sources its tokens alias.
   const aliases = new Map();
   for (const composition of expressions) {
     for (const [name, expression] of composition) {
-      const source = sourceOf.get(name);
-      if (source === undefined) continue;
-      const targets = aliases.get(source) ?? new Set();
-      for (const target of sourcesOfNames(referencesOf(expression))) {
-        if (target !== source) targets.add(target);
+      if (!sourceOf.has(name)) continue;
+      if (!aliases.has(name)) aliases.set(name, new Set());
+      for (const target of referencesOf(expression)) {
+        if (sourceOf.has(target)) aliases.get(name).add(target);
       }
-      aliases.set(source, targets);
     }
   }
-  const withAliases = (sources) => {
-    const result = new Set();
-    const queue = [...sources];
-    while (queue.length > 0) {
-      const source = queue.pop();
-      if (result.has(source)) continue;
-      result.add(source);
-      queue.push(...(aliases.get(source) ?? []));
-    }
-    return result;
-  };
 
-  // Every tag a tag renders, itself included, followed through the render
-  // graph breadth-first, so a cycle (a tree item rendering tree items) ends.
-  const reached = (tag) => {
-    const seen = new Set([tag]);
-    const queue = [tag];
-    while (queue.length > 0) {
-      const current = queue.shift();
-      const entry = usage.get(current);
-      if (entry === undefined) throw new Error(`a component renders ${current}, which is not one`);
-      for (const rendered of entry.renders) {
-        if (!seen.has(rendered)) {
-          seen.add(rendered);
-          queue.push(rendered);
-        }
-      }
-    }
-    return seen;
-  };
   return new Map(
     [...usage.keys()].sort().map((tag) => {
-      const sources = new Set();
-      for (const current of reached(tag)) {
-        for (const source of sourcesOfNames(usage.get(current).tokens)) sources.add(source);
+      const tokens = new Set();
+      const rendered = new Set([tag]);
+      for (const current of rendered) {
+        const entry = usage.get(current);
+        if (!entry) throw new Error(`a component renders ${current}, which is not one`);
+        for (const dependency of entry.renders) rendered.add(dependency);
+        for (const name of sources.get(current.slice(3)) ?? []) tokens.add(name);
+        for (const token of entry.tokens) {
+          if (token.endsWith('-')) {
+            for (const name of names) if (name.startsWith(token)) tokens.add(name);
+          } else if (sourceOf.has(token)) tokens.add(token);
+        }
       }
-      return [tag, [...withAliases(sources)].sort()];
+      for (const name of tokens) {
+        for (const alias of aliases.get(name) ?? []) tokens.add(alias);
+      }
+      return [tag, tokens];
     }),
   );
 }

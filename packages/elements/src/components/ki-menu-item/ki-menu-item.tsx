@@ -69,9 +69,9 @@ export class KiMenuItem {
           <slot />
         </span>
         {this.shortcut && (
-          <kbd class="keycap" part="shortcut" aria-hidden="true">
+          <span part="shortcut" aria-hidden="true">
             {this.shortcut}
-          </kbd>
+          </span>
         )}
         {checkable && (
           <svg

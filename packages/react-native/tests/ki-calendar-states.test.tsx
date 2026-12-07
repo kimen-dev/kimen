@@ -710,6 +710,7 @@ function checkLayoutArea(
   readStyle: ReadPaintStyle,
   failure: string,
   target = label,
+  minimum = 0,
 ) {
   const font = readStyle(label);
   if (!(Number(font.fontSize) > 0 && Number(font.lineHeight) > 0)) throw new Error(failure);
@@ -737,12 +738,13 @@ function checkLayoutArea(
     }
   }
   add(root, -1);
-  const width = root.parent?.props.role === 'cell' ? Number(readStyle(root.parent).minWidth) : 360;
+  const cell = root.props.role === 'cell' ? root : root.parent;
+  const width = cell?.props.role === 'cell' ? Number(readStyle(cell).minWidth) : 360;
   const args = [textContent(label), width, font.fontSize, font.lineHeight].map(String);
   const measureLabel = target === label;
   if (!measureLabel) args.push('all');
   const input = rows.join('\n');
-  const key = JSON.stringify([args, input, targetIndex]);
+  const key = JSON.stringify([args, input, targetIndex, minimum]);
   // The palette and press paint change independently of the layout.
   if (measuredAreas.has(key)) return;
   const output = execFileSync(probe, args, {
@@ -751,7 +753,9 @@ function checkLayoutArea(
   }).trim();
   const bounds = output.split('\n')[measureLabel ? 0 : targetIndex] ?? '';
   const [left = NaN, top = NaN, right = NaN, bottom = NaN] = bounds.split(' ').map(Number);
-  if (!(right > left && bottom > top)) throw new Error(failure);
+  if (!(right > left && bottom > top && right - left >= minimum && bottom - top >= minimum)) {
+    throw new Error(`${failure} (measured ${String(right - left)} × ${String(bottom - top)} dp)`);
+  }
   measuredAreas.add(key);
 }
 
@@ -1318,3 +1322,11 @@ it.each([undefined, 'transparent'])(
     }
   },
 );
+
+it('S5 measures a 44 × 44 dp date control in the narrow month grid', async () => {
+  await renderData(<KiCalendar date="2026-11-18" view="month" locale="en-US" />, [calendar]);
+  const button = screen.getByRole('button', { name: /^November 18, 2026/u });
+  const cell = button.parent;
+  if (!cell) throw new Error('Missing date cell');
+  checkLayoutArea(cell, first(textHosts(button)), styles, 'Date target is too small', button, 44);
+});

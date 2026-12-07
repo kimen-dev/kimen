@@ -237,13 +237,13 @@ test('every split declaration carries the expression the full sheet gives it', (
   }
 });
 
-test('the core and the tag sheets together declare the full sheet’s tokens, foundations aside', () => {
+test('S13 the core and the tag sheets together declare every token in the full sheet', () => {
   const split = new Set([
     ...customProperties(sheet('core.css')),
     ...customProperties(sheet('ki-scene.css')),
     ...tags.flatMap((tag) => [...customProperties(sheet(`${tag}.css`))]),
   ]);
-  const expected = [...fullNames].filter((name) => !name.startsWith('--ki-foundation-'));
+  const expected = [...fullNames];
   assert.deepEqual([...split].sort(), expected.sort());
   assert.ok(fullMain.declarations.size > 3000);
 });
@@ -501,4 +501,10 @@ test('S11 each component’s site page names the token sheets it needs', () => {
   const api = read('site/docs/src/components/CemApi.astro');
   assert.match(api, /@kimen\/tokens\/css\/core/u);
   assert.match(api, /@kimen\/tokens\/css\/\$\{tag\}/u);
+});
+
+test('S13 a tag that borrows a Button token does not ship the Button family', () => {
+  const css = sheet('ki-time-input.css');
+  assert.match(css, /--ki-button-xs-radius:/u);
+  assert.doesNotMatch(css, /--ki-button-xl-height:/u);
 });

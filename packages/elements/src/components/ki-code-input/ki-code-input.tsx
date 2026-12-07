@@ -374,7 +374,7 @@ export class KiCodeInput {
   };
 
   private readonly handleChange = (event?: globalThis.Event): void => {
-    event?.stopPropagation();
+    if (event?.type === 'change') event.stopPropagation();
     if (this.effectiveDisabled || this.composing) return;
     this.acceptInput();
     if (this.committedCode === this.value) return;

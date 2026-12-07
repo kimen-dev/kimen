@@ -4,9 +4,9 @@ import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-sparkline-area-opacity": 0.14,
   "ki-sparkline-line-width": 1.75,
-  "ki-sparkline-neutral-ink": "#bc4c26",
+  "ki-sparkline-neutral-ink": "#8a847c",
   "ki-sparkline-primary-ink": "#bc4c26",
-}, {}], dark: [{"ki-sparkline-neutral-ink":"#dd6f48","ki-sparkline-primary-ink":"#dd6f48"},{}], profiles: {
+}, {}], dark: [{"ki-sparkline-neutral-ink":"#7d776f","ki-sparkline-primary-ink":"#dd6f48"},{}], profiles: {
 
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-sparkline", data);

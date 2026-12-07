@@ -121,14 +121,13 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
     : options.chooseLabel;
 
   function dismiss() {
-    if (!presentation.active()) return;
+    if (!presentation.active()) return false;
     presentation.retire();
     setSession(undefined);
+    return true;
   }
   function apply(value: string) {
-    if (!presentation.active()) return;
-    dismiss();
-    field.commit(value);
+    if (dismiss()) field.commit(value);
   }
   function select(date: string) {
     if (!session || !presentation.active()) return;

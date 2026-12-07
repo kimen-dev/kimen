@@ -104,9 +104,6 @@ details:not([open]) .details-content {
     outline-offset: calc(-1 * var(--ki-timeline-line-width));
   }
 
-  summary:focus-visible {
-    outline-color: CanvasText;
-  }
 }
 
 .details-chevron {

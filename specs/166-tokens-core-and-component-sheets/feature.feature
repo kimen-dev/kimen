@@ -26,6 +26,13 @@ Feature: A page loads only the token CSS its components need
       When the page renders a ki-pagination with 12 pages
       Then its buttons and icons look as they do with the full token sheet
 
+    # S13
+    Scenario: A borrowed control token travels without unrelated tokens from its source
+      Given a page that loads the core and the ki-time-input sheet
+      When the page renders a ki-time-input
+      Then the sheet contains the Button corner tokens TimeInput reads and their aliases
+      And it contains no Button size tokens that TimeInput does not read
+
   Rule: Themes, preference modes and overrides restyle a split page as they restyle a full one
 
     # S4
@@ -53,6 +60,12 @@ Feature: A page loads only the token CSS its components need
       Given a page that loads the core and the ki-card sheet
       When the person prefers more contrast
       Then the card's border takes its more-contrast colour and width, as with the full token sheet
+
+    # S14
+    Scenario: A borrowed token override paints the same way with full and split sheets
+      Given a page that sets a borrowed Button corner on an ancestor of ki-time-input
+      When it renders in each theme and scheme
+      Then the corner and the rest of TimeInput paint as they do with the full sheet
 
   Rule: Every existing import keeps working
 

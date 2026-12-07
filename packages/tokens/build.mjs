@@ -35,7 +35,7 @@ import {
   pick,
   pickModes,
   PUBLISHED_FOUNDATIONS,
-  tagSources,
+  tagTokens,
   unresolvedReferences,
 } from './scripts/component-sheets.mjs';
 import { assertNoDeprecationDue, collectDeprecations } from './scripts/deprecation.mjs';
@@ -221,7 +221,7 @@ for (const { name, declarations, overrides } of optInThemes) {
 // token belongs to a component source when its base definition lives in
 // tokens/component/. A shared style can declare a separate sheet group so a
 // consumer loads just that style. The core carries the non-component tokens;
-// a tag's sheet carries every source the tag needs
+// a tag's sheet carries its sources and the tokens it borrows
 // (./scripts/component-sheets.mjs). Each split declaration is the full
 // sheet's own, compacted the same way.
 const sourceOf = new Map(
@@ -233,9 +233,15 @@ const sourceOf = new Map(
     )
     .map(({ name, filePath, $extensions }) => [
       `--${name}`,
-      $extensions?.['dev.kimen.sheet-group'] ?? componentSourceOf(filePath),
+      $extensions?.['dev.kimen.sheet-group'] === 'chart-palette'
+        ? 'chart'
+        : ($extensions?.['dev.kimen.sheet-group'] ?? componentSourceOf(filePath)),
     ]),
 );
+// The four legacy public images live with the components that paint them.
+for (const name of PUBLISHED_FOUNDATIONS) {
+  sourceOf.set(name, name.startsWith('--ki-foundation-onmars-v1-dialog-') ? 'dialog' : 'tooltip');
+}
 // Build-only workspace tooling, outside the published package graph: resolved
 // from the workspace root at run time, as @kimen/elements' surface build does.
 const { readComponentTokenUsage, readSceneTokenUsage } = await import(
@@ -248,20 +254,25 @@ usage.set(
   'ki-scene',
   await readSceneTokenUsage(fileURLToPath(new URL('../animation/src/player/', import.meta.url))),
 );
-const sourcesByTag = tagSources({
+const tokensByTag = tagTokens({
   usage,
   sourceOf,
-  expressions: [onmars, ...optInThemes.map(({ declarations }) => declarations)],
+  expressions: [
+    onmars,
+    ...optInThemes.map(({ declarations }) => declarations),
+    ...baseModes.map(({ declarations }) => declarations),
+  ],
 });
-const needed = new Set([...sourcesByTag.values()].flat());
-for (const source of new Set(sourceOf.values())) {
-  if (!needed.has(source)) {
-    throw new Error(`no component reads the ${source} sheet group`);
-  }
-}
-const isCoreToken = (name) => !sourceOf.has(name) && !isFoundation(name);
+const tagNames = new Set([...tokensByTag.values()].flatMap((names) => [...names]));
+// Tokens in shared groups with no owning tag stay available on the core
+// when no component currently reads them.
+const isCoreToken = (name) => !tagNames.has(name) && !isPrivateFoundationToken(name);
 const compactSplit = (css) =>
-  compactTokenStylesheet(css, { declarations: onmars, modes: baseModes, inline: isFoundation });
+  compactTokenStylesheet(css, {
+    declarations: onmars,
+    modes: baseModes,
+    inline: isPrivateFoundationToken,
+  });
 
 const coreCss = compactSplit(
   renderBaseStylesheet(pick(baseWithBackdropDefaults, isCoreToken), {
@@ -285,8 +296,8 @@ for (const file of await readdir(dist)) {
   }
 }
 const splitNames = new Set(coreNames);
-for (const [tag, sources] of sourcesByTag) {
-  const inSheet = (name) => sources.includes(sourceOf.get(name));
+for (const [tag, tokens] of tokensByTag) {
+  const inSheet = (name) => tokens.has(name);
   const css = compactSplit(
     renderComponentStylesheet(pick(onmars, inSheet), {
       deprecations,
@@ -307,6 +318,10 @@ for (const [tag, sources] of sourcesByTag) {
     `/* ${tag} has no component tokens. Load the core and its owning component's sheet. */\n`;
   await writeFile(new URL(`${tag}.css`, dist), content);
 }
+const missingFromSplit = [...declaredNames(fullCss)].filter((name) => !splitNames.has(name));
+if (missingFromSplit.length > 0) {
+  throw new Error(`public tokens missing from the split sheets: ${missingFromSplit.join(', ')}`);
+}
 for (const [name, css] of themeSheets) {
   const gaps = unresolvedReferences(css, new Set([...splitNames, ...declaredNames(css)]));
   if (gaps.length > 0) {
@@ -316,7 +331,7 @@ for (const [name, css] of themeSheets) {
   }
 }
 console.log(
-  `✔ dist/css/core.css and ${sourcesByTag.size} tag sheets (dist/css/ki-*.css), from ${new Set(sourceOf.values()).size} component sources`,
+  `✔ dist/css/core.css and ${tokensByTag.size} tag sheets (dist/css/ki-*.css), from ${new Set(sourceOf.values()).size} component sources`,
 );
 
 // The page contract (opt-in): what a consumer page needs beyond tokens to

@@ -1607,16 +1607,17 @@ export class Stage<Data = unknown> {
     const clipId = `${this.#idPrefix}-clip-${id}`;
     const clip = this.#node(this.#defs, 'clipPath', { id: clipId });
     const rtl = this.direction === 'rtl';
+    const paddedWidth = width + 8;
     const rect = this.#node(clip, 'rect', {
-      x: rtl ? -x - width - 4 : x - 4,
+      x: (rtl ? -x - width : x) - 4,
       y: y - 4,
-      width: width + 8,
+      width: paddedWidth,
       height: height + 8,
     });
     if (rtl) rect.setAttribute('transform', 'scale(-1 1)');
     element.setAttribute('clip-path', `url(#${clipId})`);
     state.reveal = reveal;
-    this.#clips.set(id, { rect, width: width + 8 });
+    this.#clips.set(id, { rect, width: paddedWidth });
   }
 
   /** Pan and zoom the world around the viewBox center. */

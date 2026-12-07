@@ -571,18 +571,6 @@ describe.each(THEMES)('published navigation tokens in %s', (theme) => {
     expect(Number.parseFloat(getComputedStyle(link).paddingBlockStart)).toBeGreaterThan(15);
   });
 
-  it.runIf(theme === 'onmars')(
-    'passes standalone Details geometry and paint from Button tokens',
-    async () => {
-      themeDocument(theme, 'light');
-      const fixture = await mount('<ki-details summary="Title">Body</ki-details>');
-      const summary = findDeep(fixture, (element) => element.classList.contains('summary'));
-      expectPaint(fixture, summary, 'button-secondary-neutral-rest-bg', 'background-color', COLOR);
-      expectPaint(fixture, summary, 'button-sm-radius', 'border-start-start-radius', '13px');
-      expectPaint(fixture, summary, 'button-sm-height', 'min-block-size', '47px');
-    },
-  );
-
   it('passes selected and unselected tab hover tokens through the wrapper', async () => {
     themeDocument(theme, 'light');
     const fixture = await mount(
@@ -697,7 +685,7 @@ const witnesses = [
   ['ki-markdown', 'markdown-bg', '[part="content"]', 'background-color', color],
   ['ki-plan', 'plan-radius', '[part="card"]', 'border-top-left-radius', radius],
   ['ki-prompt-input', 'prompt-input-radius', '[part="field"]', 'border-top-left-radius', radius],
-  ['ki-prompt-input', 'button-ghost-neutral-rest-fg', '[part="attach"]', 'color', color],
+  ['ki-prompt-input', 'button-quaternary-neutral-rest-fg', '[part="attach"]', 'color', color],
   ['ki-reasoning', 'reasoning-bg', 'details', 'background-color', color],
   ['ki-sources', 'sources-summary-radius', '[part="summary"]', 'border-top-left-radius', radius],
   ['ki-stat', 'stat-bg', '[part="card"]', 'background-color', color],
@@ -777,24 +765,26 @@ it.each(THEMES.flatMap((theme) => witnesses.map((witness) => [theme, ...witness]
   },
 );
 
-it('switches disclosure layout at the nearest theme root', async () => {
+it('switches disclosure hover paint at the nearest theme root', async () => {
   themeRoot.dataset.kiTheme = 'material3';
   ancestor.dataset.kiTheme = 'onmars';
   ancestor.innerHTML = fixtures['ki-tool-call'] ?? '';
-  const display = () =>
-    getComputedStyle(paintedPart('ki-tool-call', '.identity') ?? ancestor).display;
-
-  await expect.poll(display).toBe('flex');
+  const row = () => paintedPart('ki-tool-call', 'summary');
+  await expect.poll(row).not.toBeNull();
+  const control = row();
+  if (!control) throw new Error('Missing tool summary');
+  ancestor.style.setProperty('--ki-button-secondary-neutral-hover-bg', COLOR);
+  await userEvent.hover(control);
+  await expect.poll(() => getComputedStyle(control).backgroundColor).toBe(COLOR);
   ancestor.dataset.kiTheme = 'material3';
-
-  await expect.poll(display).toBe('grid');
+  await expect.poll(() => getComputedStyle(control).backgroundColor).toBe('rgba(0, 0, 0, 0)');
 });
 
 it.each(THEMES)('%s keeps attachment hover tokens inherited from the app', async (theme) => {
   themeRoot.dataset.kiTheme = theme;
   ancestor.innerHTML = '<ki-prompt-input label="Draft" accept=".csv"></ki-prompt-input>';
-  ancestor.style.setProperty('--ki-button-ghost-neutral-hover-bg', 'rgb(25, 82, 166)');
-  ancestor.style.setProperty('--ki-button-ghost-neutral-hover-fg', 'rgb(245, 231, 205)');
+  ancestor.style.setProperty('--ki-button-quaternary-neutral-hover-bg', 'rgb(25, 82, 166)');
+  ancestor.style.setProperty('--ki-button-quaternary-neutral-hover-fg', 'rgb(245, 231, 205)');
   const attach = page.elementLocator(ancestor).getByRole('button', { name: 'Attach files' });
 
   await userEvent.hover(attach);
@@ -848,21 +838,22 @@ it.each(THEMES)(
   },
 );
 
-it.each(THEMES)('%s keeps published neutral paint on an unhighlighted ranking', async (theme) => {
-  themeDocument(theme, 'light');
-  const gallery = fixtureFor('ki-chart').gallery;
-  const scope = await mount(gallery.html);
-  await gallery.prepare?.(scope);
-  const ranking = scope.querySelector<HTMLKiChartElement>('ki-chart[data-example="bar-list"]');
-  if (!ranking) throw new Error('Missing ranking fixture');
-  ranking.setAttribute('highlight', ranking.highlight ?? 'Search');
-  ranking.removeAttribute('highlight');
-  await expect.poll(() => ranking.shadowRoot?.querySelectorAll('.ranked-fill').length).toBe(3);
-  await expect.poll(() => ranking.shadowRoot?.querySelector('.has-highlight')).toBeNull();
-  const fills = ranking.shadowRoot?.querySelectorAll('.ranked-fill') ?? [];
-  scope.style.setProperty('--ki-chart-neutral', COLOR);
-  for (const fill of fills) expect(getComputedStyle(fill).backgroundColor).toBe(COLOR);
-});
+it.each(THEMES)(
+  '%s keeps published neutral paint on marks outside the highlight',
+  async (theme) => {
+    themeDocument(theme, 'light');
+    const gallery = fixtureFor('ki-chart').gallery;
+    const scope = await mount(gallery.html);
+    await gallery.prepare?.(scope);
+    const ranking = scope.querySelector<HTMLKiChartElement>('ki-chart[data-example="bar-list"]');
+    if (!ranking) throw new Error('Missing ranking fixture');
+    const muted = '.ranked-row:not(.highlighted) .ranked-fill';
+    await expect.poll(() => ranking.shadowRoot?.querySelectorAll(muted).length).toBe(2);
+    const fills = ranking.shadowRoot?.querySelectorAll(muted) ?? [];
+    scope.style.setProperty('--ki-chart-neutral', COLOR);
+    for (const fill of fills) expect(getComputedStyle(fill).backgroundColor).toBe(COLOR);
+  },
+);
 
 it('uses the inherited target minimum as the floor of a compact Button', async () => {
   themeDocument('onmars', 'light');
@@ -875,23 +866,4 @@ it('uses the inherited target minimum as the floor of a compact Button', async (
     'min-block-size',
     '37px',
   );
-});
-
-it('matches the onmars rest paint of a small keycap and a menu shortcut', async () => {
-  themeDocument('onmars', 'light');
-  const scope = await mount(
-    '<ki-kbd keys="Esc" size="sm"></ki-kbd><ki-menu-item shortcut="Esc">Close</ki-menu-item>',
-  );
-  const keycap = getComputedStyle(findDeep(scope, byPart('key')));
-  const menuItem = scope.querySelector('ki-menu-item');
-  if (!menuItem) throw new Error('Missing menu shortcut fixture');
-  const shortcut = getComputedStyle(findDeep(menuItem, byPart('shortcut')));
-  for (const property of [
-    'background-color',
-    'font-size',
-    'font-weight',
-    'border-start-start-radius',
-  ]) {
-    expect(shortcut.getPropertyValue(property), property).toBe(keycap.getPropertyValue(property));
-  }
 });

@@ -37,7 +37,7 @@
         "$description": "Inline inset of the summary and inset of the panel body."
       },
       "summary-padding-block": {
-        "$value": "{ki.space.zero}",
+        "$value": "{ki.spacing.compact-inset}",
         "$description": "Block inset of the summary."
       },
       "body-padding-block-start": {

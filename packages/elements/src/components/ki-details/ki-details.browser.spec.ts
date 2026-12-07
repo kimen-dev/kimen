@@ -424,8 +424,8 @@ it('S23 styles and rings the standalone disclosure summary', async () => {
     '<ki-details summary="Workspace settings">Invitations</ki-details>',
   );
   await userEvent.tab();
-  expect(summary.getBoundingClientRect().height).toBe(32);
-  expect(getComputedStyle(summary).borderTopLeftRadius).toBe('8px');
+  expect(getComputedStyle(summary).borderTopWidth).toBe('0px');
+  expect(getComputedStyle(summary).backgroundColor).toBe('rgba(0, 0, 0, 0)');
   await settleAnimations();
-  expectFocusRing(summary);
+  expectFocusRing(summary, { inset: true });
 });

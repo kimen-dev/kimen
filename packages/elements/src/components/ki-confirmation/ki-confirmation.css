@@ -52,6 +52,7 @@
 }
 
 code {
+  font-weight: normal;
   padding-block: var(--ki-spacing-action-hairline);
   padding-inline: var(--ki-layout-spacing-xs);
   border-radius: var(--ki-corner-inline);

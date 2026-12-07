@@ -37,7 +37,7 @@ type KiToolCallStatus = KiToolCall['status'];
  */
 @Component({
   tag: 'ki-tool-call',
-  styleUrls: ['../../utils/disclosure-button.css', 'ki-tool-call.css'],
+  styleUrls: ['../../utils/disclosure-row.css', 'ki-tool-call.css'],
   shadow: true,
 })
 export class KiToolCall {

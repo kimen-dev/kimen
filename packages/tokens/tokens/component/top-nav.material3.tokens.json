@@ -29,6 +29,12 @@
       }
     },
     "app-bar": {
+      "subtitle-bg": {
+        "$value": "{ki.surface.s0}"
+      },
+      "scrolled-subtitle-bg": {
+        "$value": "{ki.surface.s2}"
+      },
       "title-fit": {
         "$type": "number",
         "$value": "{ki.layout.app-bar.fixed-title-fit}",

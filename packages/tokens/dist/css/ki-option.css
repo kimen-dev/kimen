@@ -1,1 +1,17 @@
-/* ki-option has no component tokens. Load the core and its owning component's sheet. */
+:where(:root),
+:where([data-ki-theme]) {
+--ki-option-min-target:var(--ki-space-11xl);
+--ki-option-padding-inline:var(--ki-space-md);
+--ki-option-radius:var(--ki-radius-component-lg);
+--ki-option-font-size:var(--ki-typography-size-body-1);
+--ki-option-rest-bg:var(--ki-transparent-inverse);
+--ki-option-rest-fg:var(--ki-text-high-em);
+--ki-option-hover-bg:var(--ki-surface-hover-overlay-inverse);
+--ki-option-hover-fg:var(--ki-text-high-em);
+--ki-option-highlight-bg:var(--ki-surface-hover-overlay-inverse);
+--ki-option-highlight-fg:var(--ki-text-high-em);
+--ki-option-selected-bg:var(--ki-surface-primary-low-em);
+--ki-option-selected-fg:var(--ki-text-high-em);
+--ki-option-disabled-bg:var(--ki-surface-disabled-base-em);
+--ki-option-disabled-fg:var(--ki-text-low-em);
+}

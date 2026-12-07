@@ -180,7 +180,6 @@
   .controls button {
     transition:
       background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-out),
-      border-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
       transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
   }
 

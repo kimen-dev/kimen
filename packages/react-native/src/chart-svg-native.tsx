@@ -119,7 +119,7 @@ export function paintChartSvg(
               }),
           fontSize: face.fontSize * fontScale,
           fontFamily: face.fontFamily,
-          ...(has('tick') ? { fontWeight: typography['body-1'].fontWeight } : {}),
+          ...(has('tick') ? { fontWeight: tokens['ki-typography-weight-body-normal'] } : {}),
           textAnchor: nativeAnchor(textAnchor, labelDirection === 'rtl'),
           alignmentBaseline,
           fill: cellInk ?? tokens[total ? 'ki-chart-fg' : 'ki-chart-label'],

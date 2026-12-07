@@ -1,5 +1,3 @@
-@import url("../ki-kbd/keycap.css");
-
 :host {
   display: block;
   font-family: var(--ki-menu-font-family);
@@ -59,17 +57,11 @@ slot[name="start"]::slotted(ki-icon) {
 }
 
 [part="shortcut"] {
-  --_ki-keycap-min-size: var(--ki-layout-spacing-4xl);
-  --_ki-keycap-padding: var(--ki-layout-spacing-xs);
-  --_ki-keycap-border: var(--ki-outline-control);
-  --_ki-keycap-radius: var(--ki-corner-popup-tight);
-
   flex: none;
   background-color: var(--_ki-menu-meta-bg, var(--ki-menu-meta-bg));
   color: var(--_ki-menu-meta-fg);
-  font-family: inherit;
+  font: inherit;
   font-size: var(--ki-menu-meta-font-size);
-  font-weight: var(--_ki-onmars, var(--ki-typography-weight-body-semibold)) var(--_ki-material3, inherit);
 }
 
 [part="check"] {

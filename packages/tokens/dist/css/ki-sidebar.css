@@ -1,32 +1,7 @@
 :where(:root),
 :where([data-ki-theme]) {
 --ki-card-bg:var(--ki-surface-special-light-s0-dark-s1);
---ki-card-fg:var(--ki-text-high-em);
---ki-card-border-color:var(--ki-outline-low-em);
---ki-card-border-width:var(--ki-size-border-hairline);
 --ki-card-radius:var(--ki-radius-component-xl);
---ki-card-elevation:var(--ki-elevation-none);
---ki-card-gap:var(--ki-space-xl);
---ki-card-media-padding:var(--ki-space-md);
---ki-card-padding-block:var(--ki-space-3xl);
---ki-card-media-radius:var(--ki-radius-big-component-sm);
---ki-card-header-padding:var(--ki-space-3xl);
---ki-card-body-padding:var(--ki-space-3xl);
---ki-card-footer-padding:var(--ki-space-3xl);
---ki-card-bg-image:var(--ki-surface-image-none);
---ki-card-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
---ki-card-elevated-bg:var(--ki-surface-s1);
---ki-card-elevated-fg:var(--ki-text-high-em);
---ki-card-elevated-shadow:var(--ki-elevation-e1);
---ki-card-filled-bg:var(--ki-surface-s2);
---ki-card-filled-fg:var(--ki-text-high-em);
---ki-card-outlined-bg:var(--ki-surface-s0);
---ki-card-outlined-fg:var(--ki-text-high-em);
---ki-card-outlined-border:var(--ki-outline-low-em);
---ki-card-outlined-border-width:var(--ki-size-border-hairline);
---ki-card-hover-shadow:var(--ki-card-elevation);
---ki-card-hover-overlay:var(--ki-surface-hover-overlay);
---ki-card-title-family:var(--ki-typography-family-heading);
 --ki-icon-size-sm:var(--ki-glyph-size-sm);
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
@@ -52,7 +27,7 @@
 --ki-sidebar-item-padding:var(--ki-space-md);
 --ki-sidebar-item-gap:var(--ki-space-xxs);
 --ki-sidebar-item-weight:var(--ki-typography-weight-body-medium);
---ki-sidebar-item-bg:var(--ki-surface-s1);
+--ki-sidebar-item-bg:var(--ki-surface-transparent);
 --ki-sidebar-item-fg:var(--ki-text-supporting);
 --ki-sidebar-item-bg-image:var(--ki-surface-image-none);
 --ki-sidebar-item-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
@@ -67,7 +42,7 @@
 --ki-sidebar-item-dot-bg:var(--ki-text-high-em);
 --ki-sidebar-item-dot-ring:var(--ki-surface-s1);
 --ki-sidebar-item-dot-offset:var(--ki-space-xxs);
---ki-sidebar-group-bg:var(--ki-surface-s1);
+--ki-sidebar-group-bg:var(--ki-surface-transparent);
 --ki-sidebar-group-fg:var(--ki-text-supporting);
 --ki-sidebar-group-bg-image:var(--ki-surface-image-none);
 --ki-sidebar-group-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
@@ -77,21 +52,4 @@
 --ki-sidebar-group-line-height:var(--ki-typography-line-height-caption-2);
 --ki-sidebar-group-label-padding-block-start:var(--ki-space-xl);
 --ki-sidebar-group-label-padding-block-end:var(--ki-space-md);
---ki-contrast-more-card-border-width:var(--ki-size-border-hairline);
---ki-contrast-more-card-border-color:var(--ki-outline-strong);
-}
-
-@media (prefers-contrast: more) {
-  :root,
-  :where([data-ki-theme]) {
---ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
---ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
-  }
-}
-
-:root:where([data-ki-contrast='more']),
-:where([data-ki-theme]:is([data-ki-contrast='more'])),
-:where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
---ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
---ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
 }

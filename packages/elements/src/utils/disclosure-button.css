@@ -32,7 +32,7 @@ summary:is([part="summary"], .summary):focus-visible {
 
 @media (pointer: coarse) {
   summary:is([part="summary"], .summary) {
-    --_ki-summary-target: var(--ki-layout-touch-target);
+    --_ki-summary-target: max(var(--ki-density-target-min), var(--ki-layout-touch-target));
   }
 }
 

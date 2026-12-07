@@ -112,7 +112,6 @@
 
 [part="heading"],
 [part="body"] {
-  font-weight: var(--ki-typography-weight-body-normal);
   margin: 0;
 }
 
@@ -121,5 +120,6 @@
 }
 
 [part="body"] {
+  font-weight: var(--ki-typography-weight-body-normal);
   color: var(--ki-text-med-em);
 }

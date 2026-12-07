@@ -15,6 +15,7 @@ import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { exampleSvgTextMeasurements } from '../../../browser-tests/contracts';
 import { verifiesPaintedLabel } from '../../../browser-tests/painted-label';
 import { defineCustomElement } from '../../../dist/components/ki-chart.js';
+import { defineCustomElement as defineSparkline } from '../../../dist/components/ki-sparkline.js';
 import { chartExamples, chartExampleType } from './chart-example';
 
 const fixture = document.createElement('main');
@@ -67,6 +68,7 @@ const count = (chart: HTMLKiChartElement, selector: string) =>
 
 beforeAll(() => {
   defineCustomElement();
+  defineSparkline();
   style.textContent = tokens + material3;
   document.head.append(style);
   fixture.lang = 'en-US';
@@ -1145,10 +1147,15 @@ it.each(['funnel', 'sankey', 'scatter'] as const)(
         return box.left >= left - 1 && box.right <= right + 1;
       });
     };
+    const x = () => svg.querySelector('text')?.getAttribute('x');
+    const before = x();
     parent.dir = 'rtl';
-    await expect.poll(fits).toBe(true);
+    await expect.poll(() => svg.getAttribute('direction')).toBe('rtl');
+    await expect.poll(x).not.toBe(before);
+    expect(fits()).toBe(true);
     parent.dir = 'ltr';
-    await expect.poll(fits).toBe(true);
+    await expect.poll(x).toBe(before);
+    expect(fits()).toBe(true);
   },
 );
 
@@ -1296,26 +1303,77 @@ it.each(['bar', 'combo', 'histogram'] as const)(
   },
 );
 
-it('S17 gives every ranking fill the series color when there is no highlight', async () => {
-  const chart = mount('bar-list');
-  chart.setAttribute('highlight', chartExamples['bar-list'].highlight);
-  chart.removeAttribute('highlight');
-  await count(chart, '.ranked-fill').toBe(3);
-  await count(chart, '.has-highlight').toBe(0);
-  const fills = () =>
-    [...part(chart, 'plot').querySelectorAll('.ranked-fill')].map(
-      (fill) => getComputedStyle(fill).backgroundColor,
+it.each([
+  ['light', 'rgb(138, 132, 124)', 'rgb(188, 76, 38)'],
+  ['dark', 'rgb(125, 119, 111)', 'rgb(221, 111, 72)'],
+] as const)(
+  'S17 S21 S23 paints neutral marks and restores all series ink in %s',
+  async (scheme, neutral, primary) => {
+    fixture.setAttribute('data-ki-color-scheme', scheme);
+    const ranked = mount('bar-list');
+    const funnel = mount('funnel');
+    const donut = mount('donut', {
+      data: {
+        rows: Array.from({ length: 10 }, (_, index) => ({
+          team: String(index),
+          value: 10 + index,
+        })),
+      },
+    });
+    const spark = document.createElement('ki-sparkline');
+    spark.label = 'Neutral trend';
+    spark.tone = 'neutral';
+    spark.values = [1, 3, 2];
+    fixture.append(spark);
+
+    const rgb = (color: string) => {
+      const { r, g, b } = parseColor(color);
+      return [r, g, b].map(Math.round);
+    };
+    const fills = (
+      chart: HTMLKiChartElement,
+      selector: string,
+      property: 'backgroundColor' | 'fill',
+    ) =>
+      [...part(chart, 'plot').querySelectorAll(selector)].map((mark) =>
+        rgb(getComputedStyle(mark)[property]),
+      );
+    await count(ranked, '.highlighted .ranked-fill').toBe(1);
+    await count(funnel, '.bar').toBe(3);
+    await expect
+      .poll(() => donut.shadowRoot?.querySelector('[part="legend"]')?.textContent)
+      .toContain('Other');
+    const other = [...part(donut, 'plot').querySelectorAll('.slice')].at(-1);
+    await expect.poll(() => spark.shadowRoot?.querySelector('path.line')).not.toBeNull();
+    const line = spark.shadowRoot?.querySelector('path.line');
+    if (!other || !line) throw new Error('Missing neutral marks');
+    expect(rgb(getComputedStyle(other).fill)).toEqual(rgb(neutral));
+    expect(rgb(getComputedStyle(line).stroke)).toEqual(rgb(neutral));
+    expect(fills(ranked, '.ranked-fill', 'backgroundColor')).toEqual([
+      rgb(primary),
+      rgb(neutral),
+      rgb(neutral),
+    ]);
+    expect(fills(funnel, '.bar', 'fill')).toEqual([rgb(neutral), rgb(primary), rgb(neutral)]);
+    const mutedFill = part(ranked, 'plot').querySelector(
+      '.ranked-row:not(.highlighted) .ranked-fill',
     );
-  const unhighlighted = fills();
-  chart.highlight = 'Search across the documentation and examples';
-  await count(chart, '.highlighted .ranked-fill').toBe(1);
-  const highlighted = fills();
-  const paint = (value: string) => {
-    const { r, g, b } = parseColor(value);
-    return [r, g, b].map(Math.round);
-  };
-  expect(unhighlighted.map(paint)).toEqual(Array(3).fill(paint(highlighted[0] ?? '')));
-  const mutedFill = part(chart, 'plot').querySelector('.ranked-row:not(.highlighted) .ranked-fill');
-  if (!mutedFill) throw new Error('Missing unselected ranking fill');
-  expect(Number(getComputedStyle(mutedFill).opacity)).toBeLessThan(1);
-});
+    const shell = ranked.shadowRoot?.querySelector('[part="card"]');
+    if (!mutedFill || !shell) throw new Error('Missing ranking surface');
+    const computed = getComputedStyle(mutedFill);
+    expect(
+      paintRatio(
+        computed.backgroundColor,
+        getComputedStyle(shell).backgroundColor,
+        Number(computed.opacity),
+      ),
+    ).toBeGreaterThanOrEqual(3);
+
+    ranked.highlight = undefined;
+    funnel.highlight = undefined;
+    await expect
+      .poll(() => fills(ranked, '.ranked-fill', 'backgroundColor'))
+      .toEqual(Array(3).fill(rgb(primary)));
+    await expect.poll(() => fills(funnel, '.bar', 'fill')).toEqual(Array(3).fill(rgb(primary)));
+  },
+);

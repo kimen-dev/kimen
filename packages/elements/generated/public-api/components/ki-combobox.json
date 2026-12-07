@@ -155,14 +155,6 @@
       }
     },
     "cssProperties": {
-      "--ki-card-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "16px card corner radius. Increase it for larger cards.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-combobox-field-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -423,14 +415,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "The xxs spacing step for a stack or grid gap.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-menu-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Popup corner radius.",
         "replacement": null,
         "required": false,
         "type": null

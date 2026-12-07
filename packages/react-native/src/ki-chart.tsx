@@ -354,17 +354,14 @@ export function KiChart(props: KiChartProps): ReactElement {
                     <View
                       style={{
                         flex: 1,
-                        backgroundColor: chartInk(
-                          chartColor(String(category) === options.highlight ? 1 : 0),
-                          tokens,
-                        ) as string,
-                        opacity:
-                          tokens['ki-chart-area-opacity'] *
-                          (theme !== 'material3' &&
-                          options.highlight !== undefined &&
-                          String(category) !== options.highlight
-                            ? tokens['ki-chart-area-opacity']
-                            : 1),
+                        backgroundColor:
+                          tokens[
+                            options.highlight === undefined ||
+                            String(category) === options.highlight
+                              ? 'ki-chart-1'
+                              : 'ki-chart-neutral'
+                          ],
+                        opacity: tokens['ki-chart-area-opacity'],
                       }}
                     />
                   </View>

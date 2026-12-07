@@ -247,7 +247,7 @@ a[part="title"]:focus-visible,
 @media (pointer: coarse) {
   [part="summary"] {
     min-block-size: max(
-      var(--ki-layout-touch-target),
+      max(var(--ki-density-target-min), var(--ki-layout-touch-target)),
       calc(var(--_ki-summary-height) + var(--ki-density-control-offset))
     );
   }

@@ -293,6 +293,7 @@
 --ki-button-toggle-quiet-bg:var(--ki-surface-transparent);
 --ki-button-toggle-quiet-fg:var(--ki-text-high-em);
 --ki-button-inline-size:var(--ki-size-layout-fit-content);
+--ki-foundation-onmars-v1-dialog-bg-image:linear-gradient(180deg,var(--ki-dialog-bg-start),var(--ki-dialog-bg-end));
 --ki-dialog-fullscreen-bg:var(--ki-surface-s1);
 --ki-dialog-fullscreen-fg:var(--ki-text-high-em);
 --ki-dialog-fullscreen-bg-image:var(--ki-surface-image-none);

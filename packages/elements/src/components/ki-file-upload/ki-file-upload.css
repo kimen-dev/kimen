@@ -32,8 +32,7 @@
   gap: calc(var(--ki-layout-spacing-xs) * var(--ki-density-space-scale));
   min-inline-size: 0;
   padding: calc(var(--ki-layout-spacing-3xl) * var(--ki-density-space-scale));
-  border: var(--ki-file-upload-border-width) var(--_ki-onmars, solid) var(--_ki-material3, dashed)
-    var(--ki-file-upload-border);
+  border: var(--ki-file-upload-border-width) dashed var(--ki-file-upload-border);
   border-radius: var(--ki-file-upload-radius);
   background-color: var(--ki-file-upload-bg);
   background-image: var(--ki-file-upload-bg-image);

@@ -617,7 +617,7 @@ export class KiChart {
               this.plot = element;
             }}
             {...(!scrollable ? plotLabel : {})}
-            {...(hasMarks && !scrollable ? { tabIndex: 0 } : {})}
+            {...(hasMarks && !scrollable && !(isServer && ranked) ? { tabIndex: 0 } : {})}
             onKeyDown={keydown}
             onPointerMove={(event) => {
               if (list || !this.svg?.contains(event.target as Node)) return;
@@ -674,7 +674,7 @@ export class KiChart {
                       {href ? (
                         <a
                           href={href}
-                          tabIndex={-1}
+                          {...(!isServer ? { tabIndex: -1 } : {})}
                           onFocus={() => {
                             this.keyboardIndex = index;
                           }}
@@ -718,7 +718,7 @@ export class KiChart {
                     this.svg = element as SVGSVGElement | undefined;
                   }}
                   viewBox={`0 0 ${String(plotWidth)} ${String(plotBlockSize)}`}
-                  direction={rtl ? 'rtl' : 'ltr'}
+                  {...(!isServer ? { direction: rtl ? 'rtl' : 'ltr' } : {})}
                   style={{
                     blockSize: `${String(plotBlockSize)}px`,
                     ...(plotWidth > width ? { inlineSize: `${String(plotWidth)}px` } : {}),

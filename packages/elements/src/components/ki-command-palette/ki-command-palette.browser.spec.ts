@@ -298,36 +298,50 @@ it.each([
 
 it('S12: draws every keyboard hint with the same keycap and keeps the localized Escape label', async () => {
   const palette = mount();
-  palette.escapeLabel = 'Échap';
+  palette.escapeLabel = 'Escape';
+  fixture.style.setProperty('--ki-kbd-cap-bg', '#123456');
+  fixture.style.setProperty('--ki-kbd-cap-fg', '#fedcba');
   palette.style.setProperty('--key-test-radius', '3px');
   const style = document.createElement('style');
   style.textContent = 'ki-command-palette::part(key) { border-radius: var(--key-test-radius); }';
   fixture.prepend(style);
   palette.open = true;
-  await expect.element(page.getByRole('button', { name: 'Close, Échap' })).toBeVisible();
+  await expect.element(page.getByRole('button', { name: 'Close, Escape' })).toBeVisible();
   const root = palette.shadowRoot;
   if (!root) throw new Error('Missing palette shadow root');
-  const caps = (selector: string) =>
-    [...root.querySelectorAll(`${selector} ki-kbd`)].flatMap((shortcut) => [
+  const caps = (selector: string) => [
+    ...root.querySelectorAll(`${selector} kbd[part="key"]`),
+    ...[...root.querySelectorAll(`${selector} ki-kbd`)].flatMap((shortcut) => [
       ...(shortcut.shadowRoot?.querySelectorAll('kbd[part="key"]') ?? []),
-    ]);
-  await expect.poll(() => caps('[part="search"]').map((key) => key.textContent)).toEqual(['Échap']);
+    ]),
+  ];
+  await expect
+    .poll(() => caps('[part="search"]').map((key) => key.textContent))
+    .toEqual(['Escape']);
   await expect
     .poll(() =>
       caps('[part="footer"]').map(
         (key) => key.querySelector('[aria-hidden="true"]')?.textContent ?? key.textContent,
       ),
     )
-    .toEqual(['↑', '↓', '↵', 'Échap']);
+    .toEqual(['Escape', '↑', '↓', '↵']);
   for (const key of [
     ...caps('[part="search"]'),
     ...caps('[part="footer"]'),
     ...caps('[part="option"]'),
   ]) {
     const computed = getComputedStyle(key);
+    expect(computed.backgroundColor).toBe('rgb(18, 52, 86)');
+    expect(computed.color).toBe('rgb(254, 220, 186)');
     expect(computed.minBlockSize).toBe('18px');
     expect(computed.borderBlockEndWidth).toBe('2px');
     expect(computed.borderStartStartRadius).toBe('3px');
+  }
+  fixture.style.setProperty('--ki-command-palette-key-bg', '#654321');
+  fixture.style.setProperty('--ki-command-palette-key-fg', '#abcdef');
+  for (const key of caps('[part="search"]')) {
+    expect(getComputedStyle(key).backgroundColor).toBe('rgb(101, 67, 33)');
+    expect(getComputedStyle(key).color).toBe('rgb(171, 205, 239)');
   }
 });
 
@@ -364,5 +378,7 @@ it('S14 paints a complete outer ring when the search receives keyboard focus', a
   await userEvent.tab();
   await userEvent.keyboard('{Enter}');
   await expectFocused(combobox());
-  expectFocusRing(required(palette.shadowRoot?.querySelector('[part="search"]')));
+  const search = required(palette.shadowRoot?.querySelector('[part="search"]'));
+  expectFocusRing(search);
+  expect(Number.parseFloat(getComputedStyle(search).borderStartStartRadius)).toBeGreaterThan(0);
 });

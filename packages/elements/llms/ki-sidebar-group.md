@@ -55,7 +55,7 @@ None.
 
 - `--ki-sidebar-font-family`: Typeface of sidebar controls and copy. Default: `var(--ki-typography-family-body)`.
 - `--ki-sidebar-group-backdrop-filter`: Complete backdrop filter behind the group heading. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-sidebar-group-bg`: Group heading background. Default: `var(--ki-surface-s1)`.
+- `--ki-sidebar-group-bg`: Group heading background. Default: onmars `var(--ki-surface-transparent)`, material3 `var(--ki-surface-s1)`.
 - `--ki-sidebar-group-bg-image`: Optional image over the heading background. Default: `var(--ki-surface-image-none)`.
 - `--ki-sidebar-group-fg`: Group heading ink, with contrast-more support. Default: `var(--ki-text-supporting)`.
 - `--ki-sidebar-group-font-family`: Group heading typeface. Default: `var(--ki-typography-family-heading)`.

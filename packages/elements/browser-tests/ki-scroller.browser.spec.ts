@@ -510,7 +510,7 @@ it.each(['vertical', 'horizontal'] as const)(
     link.href = '#end';
     link.textContent = 'End of the record';
     link.style.display = 'inline-block';
-    link.style[orientation === 'vertical' ? 'marginInlineStart' : 'marginBlockStart'] = '320px';
+    link.style[orientation === 'vertical' ? 'marginBlockStart' : 'marginInlineStart'] = '320px';
     content.append(link);
     landmark().append(box);
     const host = await mount(box, { label: 'Records', orientation }, [content]);
@@ -520,6 +520,12 @@ it.each(['vertical', 'horizontal'] as const)(
     region.focus();
     await userEvent.tab();
     expect(document.activeElement).toBe(link);
+    expect(link.matches(':focus-visible')).toBe(true);
+    const action = link.getBoundingClientRect();
+    const clip = region.getBoundingClientRect();
+    expect(
+      orientation === 'vertical' ? action.right <= clip.right : action.bottom <= clip.bottom,
+    ).toBe(true);
     expect(orientation === 'vertical' ? region.scrollLeft : region.scrollTop).toBe(0);
   },
 );

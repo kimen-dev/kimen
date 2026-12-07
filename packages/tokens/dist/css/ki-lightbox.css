@@ -328,6 +328,7 @@
 --ki-icon-button-quaternary-selected-fg:var(--ki-text-primary-on-primary);
 --ki-icon-button-ghost-selected-bg:var(--ki-text-primary-high-em);
 --ki-icon-button-ghost-selected-fg:var(--ki-text-primary-on-primary);
+--ki-foundation-onmars-v1-dialog-bg-image:linear-gradient(180deg,var(--ki-dialog-bg-start),var(--ki-dialog-bg-end));
 --ki-counter-size:var(--ki-notification-marker-count-size);
 --ki-counter-dot-size:var(--ki-notification-marker-dot-size);
 --ki-counter-bg:var(--ki-surface-danger-high-em);

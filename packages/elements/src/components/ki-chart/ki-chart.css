@@ -600,21 +600,17 @@ th {
   border-radius: var(--ki-chart-ranked-radius);
   position: absolute;
   inset-block: 0;
-  background: var(--ki-chart-neutral);
+  background: var(--ki-chart-1);
 }
 
 .has-highlight .ranked-row:where(:not(.highlighted)) .ranked-fill {
-  opacity: var(--_ki-onmars, var(--ki-chart-area-opacity)) var(--_ki-material3, 1);
+  background: var(--ki-chart-neutral);
 }
 
 .ranked-track {
   position: relative;
   grid-column: 1 / -1;
   block-size: var(--ki-chart-line-width);
-}
-
-.has-highlight .highlighted .ranked-fill {
-  background: var(--ki-chart-1);
 }
 
 .ranked-label,
