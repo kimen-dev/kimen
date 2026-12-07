@@ -25,6 +25,15 @@ import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 export type { KiMarkdownProps } from './generated/ki-markdown.js';
 
 const headings = ['heading-2', 'heading-1', 'title-2', 'title-2', 'title-1', 'title-1'] as const;
+type HeadingContext = Partial<
+  Record<
+    (typeof headings)[number],
+    {
+      fontSize: number;
+      lineHeight: number;
+    }
+  >
+>;
 
 const MarkdownNote = lazy(async () => ({ default: (await import('./ki-note.js')).KiNote }));
 const MarkdownCode = lazy(async () => ({
@@ -51,6 +60,11 @@ export function KiMarkdown(props: KiMarkdownProps) {
   const window = useWindowDimensions();
   const blocks = nativeMarkdownBlocks(options);
   const ink = tokens['ki-markdown-fg'];
+  const headingContext = (
+    tokens as typeof tokens & {
+      'ki-markdown-heading-context'?: HeadingContext;
+    }
+  )['ki-markdown-heading-context'];
   const body = { ...typography['body-2'], color: ink };
   const semibold = tokens['ki-typography-weight-body-semibold'];
   const gap = tokens['ki-markdown-block-gap'];
@@ -198,6 +212,7 @@ export function KiMarkdown(props: KiMarkdownProps) {
           block.tokens,
           {
             ...typography[role],
+            ...headingContext?.[role],
             color: ink,
             fontWeight: semibold,
             fontFamily: tokens['ki-markdown-heading-family'],

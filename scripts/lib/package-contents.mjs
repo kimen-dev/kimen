@@ -76,7 +76,10 @@ export const packageContentRules = Object.freeze({
     // The combined 0.7.2 styles and theme-checker inventory need 7,407 B unpacked.
     // Spec 264 measures 2,618,490 B unpacked with the separate scene sheet.
     // The train measures with pinned gzip. Allow 256 B packed and 1 KiB unpacked for release metadata.
-    budget: Object.freeze({ packed: 350_283, unpacked: 2_694_660 }),
+    // Spec 313's bundled, minified theme compiler and its seed data bring the
+    // package to 383,699 B packed and 2,719,301 B unpacked. The founder approved
+    // 385,000 B and 2,723,000 B on 2026-12-06. None of it reaches a browser.
+    budget: Object.freeze({ packed: 385_000, unpacked: 2_723_000 }),
   }),
   '@kimen/animation': Object.freeze({
     mapsEveryModule: false,

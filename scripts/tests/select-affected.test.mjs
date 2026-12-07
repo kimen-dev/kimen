@@ -75,6 +75,8 @@ test('consumer harness changes select the Elements Chromium shard', () => {
     'scripts/consumer-contract.mjs',
     'scripts/consumer-loader-bundles.mjs',
     'scripts/tests/consumer-contract.test.mjs',
+    'scripts/tests/consumer-theme.browser.spec.mjs',
+    'scripts/tests/fixtures/consumer-theme.mjs',
   ]) {
     assert.deepEqual(select([path]).projects, ['@kimen/elements'], path);
   }

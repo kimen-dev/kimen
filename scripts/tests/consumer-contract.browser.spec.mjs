@@ -19,6 +19,8 @@ import {
   runConsumerContract,
 } from './fixtures/consumer-contract.mjs';
 
+import './consumer-theme.browser.spec.mjs';
+
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 
 test('@spec:018-project-integrity-hardening S8 compiles every exported llms snippet from tarballs and renders a themed ki-button', async (t) => {

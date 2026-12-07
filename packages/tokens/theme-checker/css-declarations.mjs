@@ -16,6 +16,40 @@ function closingType(token) {
 
 export const tokenValue = (token) => token?.[4]?.value;
 
+function* variableDependencies(expression) {
+  if (!expression.includes('(')) return;
+  const tokens = tokenize({ css: expression }).filter(
+    ([kind]) => kind !== T.Whitespace && kind !== T.Comment,
+  );
+  for (const [index, token] of tokens.entries()) {
+    if (token[0] !== T.Function || tokenValue(token).toLowerCase() !== 'var') continue;
+    const target = tokens[index + 1];
+    if (target?.[0] === T.Ident && tokenValue(target).startsWith('--')) {
+      yield tokenValue(target);
+    }
+  }
+}
+
+// CSS substitutes custom properties before choosing light-dark() branches
+// or using var() fallbacks. Every reference in the cascaded value is an edge.
+export function assertAcyclicCustomProperties(declarations, context) {
+  const visited = new Set();
+  const path = new Set();
+  function visit(name) {
+    if (visited.has(name) || !declarations.has(name)) return;
+    if (path.has(name)) {
+      const trail = [...path];
+      const cycle = [...trail.slice(trail.indexOf(name)), name].join(' -> ');
+      throw new Error(`under ${context} ${cycle} is a cycle`);
+    }
+    path.add(name);
+    for (const target of variableDependencies(declarations.get(name))) visit(target);
+    path.delete(name);
+    visited.add(name);
+  }
+  for (const name of declarations.keys()) visit(name);
+}
+
 function mediaModes(head, modes) {
   let mask = 0;
   const groups = [];

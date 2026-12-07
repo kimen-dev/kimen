@@ -589,6 +589,42 @@ test('each scheme reads its own branch of every light-dark() declaration', () =>
   assert.equal(light.has('color-scheme'), false);
 });
 
+test('the internal contrast evaluator rejects a cycle across light-dark() branches', () => {
+  assert.throws(
+    () =>
+      evaluateCss(
+        'onmars',
+        `${built('tokens.css')}
+      :root {
+        --ki-button-primary-success-rest-fg: light-dark(var(--ki-button-primary-danger-rest-fg), #fff);
+        --ki-button-primary-danger-rest-fg: light-dark(#fff, var(--ki-button-primary-success-rest-fg));
+      }
+    `,
+      ),
+    /under default (?=.*--ki-button-primary-success-rest-fg)(?=.*--ki-button-primary-danger-rest-fg).* is a cycle/u,
+  );
+});
+
+test('the internal evaluator checks fallback dependencies in the active preference cascade', () => {
+  const css = `
+    :root {
+      --ki-a: var(--ki-ink, light-dark(#fff, var(--_ki-b)));
+      --_ki-b: #fff;
+      --ki-ink: #000;
+    }
+    :root:where([data-ki-transparency='reduce'], [data-ki-contrast='more']) {
+      --_ki-b: var(--ki-a) !important;
+    }
+    :root:where([data-ki-contrast='more']) { --_ki-b: #fff !important; }
+  `;
+  assert.doesNotThrow(() => collectSchemeDeclarations(css));
+  assert.doesNotThrow(() => collectSchemeDeclarations(css, "[data-ki-contrast='more']"));
+  assert.throws(
+    () => collectSchemeDeclarations(css, "[data-ki-transparency='reduce']"),
+    /under .*reduce.* --ki-a -> --_ki-b -> --ki-a is a cycle/u,
+  );
+});
+
 test('a theme stylesheet overrides the default one it is loaded after', () => {
   const { light, dark } = collectSchemeDeclarations(`
     :root, :where([data-ki-theme]) {

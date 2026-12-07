@@ -57,6 +57,7 @@ function themeFixture(entry, composition) {
     `${tokens}/package.json`,
     `${tokens}/scripts`,
     `${tokens}/style-dictionary.config.mjs`,
+    `${tokens}/theme-checker`,
     `${tokens}/tokens`,
     `${native}/native-components.json`,
     `${native}/package.json`,

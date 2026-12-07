@@ -468,15 +468,19 @@ it.each(examples)(
   'S1 S2 S3: $name',
   async ({ name, html, setup, setupBlocks, file, block }) => {
     const location = { file, block };
-    const issues = file.endsWith('/guides/your-theme.mdx')
-      ? await commands.auditDocExample(
-          html,
-          verifiedThemeSetup(setupBlocks),
-          undefined,
-          location,
-          'standalone',
-        )
-      : await commands.auditDocExample(html, setup, undefined, location);
+    // Only the guide's opening example has the split-sheet setup this verifies.
+    // The compiled-theme snippet gets the standard audit here and its real
+    // stylesheet in scripts/tests/consumer-theme.browser.spec.mjs.
+    const issues =
+      file.endsWith('/guides/your-theme.mdx') && block === 1
+        ? await commands.auditDocExample(
+            html,
+            verifiedThemeSetup(setupBlocks),
+            undefined,
+            location,
+            'standalone',
+          )
+        : await commands.auditDocExample(html, setup, undefined, location);
     expect(issues, name).toEqual([]);
   },
   20_000,

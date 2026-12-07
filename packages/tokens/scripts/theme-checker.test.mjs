@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { checkTheme } from '../theme-checker/check-theme.mjs';
+import { checkTheme } from '../theme-checker/checker.mjs';
 import { checkOnmars } from '../theme-checker/onmars.mjs';
 import { packThemeCheckerData } from './generate-theme-checker-data.mjs';
 import { onmarsInventory } from './onmars-inventory.mjs';

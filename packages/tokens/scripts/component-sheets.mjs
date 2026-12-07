@@ -71,7 +71,7 @@ export function expandReferences(declarations, source, expand) {
     return expression;
   };
   const substitute = (expression, path) =>
-    expression.replaceAll(/var\((--ki-[a-z0-9-]+)\)/gu, (part, name) =>
+    expression.replaceAll(/var\((--[a-z0-9-]+)\)/gu, (part, name) =>
       expand(name) ? expansionOf(name, path) : part,
     );
   return new Map(

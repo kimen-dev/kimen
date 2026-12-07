@@ -1,6 +1,6 @@
 ---
 title: Your theme with Kimen
-description: Build an app-owned web theme with Kimen's public CSS tokens and verify it in your own suite.
+description: Build an app-owned theme for web and React Native from the same DTCG tokens.
 ---
 
 Keep your theme stylesheet and fonts in your app’s repository. You can give
@@ -162,10 +162,250 @@ contrast on rendered UI in your browser suite.
    fills under more contrast. Assert that the fills are opaque in both
    schemes and that relevant surfaces drop their backdrop blur.
 
-## Coming soon: build from DTCG
+## Compile your DTCG sources
 
-The supported route for a consumer-owned theme today is the CSS workflow above.
+Install `@kimen/tokens` in your app. Put the following files alongside each
+other. The app supplies its own ink and density, and explicitly starts from
+Kimen's onmars defaults for the tokens it leaves alone.
 
-## Coming soon: native themes
+```json title="kimen-theme.json"
+{
+  "version": 1,
+  "name": "field-notes",
+  "base": "onmars",
+  "sources": ["common.tokens.json"],
+  "light": [],
+  "dark": ["dark.tokens.json"],
+  "contrast": { "light": ["contrast.tokens.json"], "dark": [] },
+  "reducedTransparency": { "light": ["opaque.tokens.json"], "dark": [] },
+  "density": { "default": [], "compact": ["compact.tokens.json"], "touch": [] },
+  "output": { "css": "dist/theme.css", "compiled": "dist/theme.json" }
+}
+```
 
-This guide’s theme stylesheet applies to web components.
+```json title="common.tokens.json"
+{
+  "app": {
+    "ink": { "$type": "color", "$value": "#062d25" }
+  },
+  "ki": {
+    "text": {
+      "high-em": { "$type": "color", "$value": "{app.ink}" }
+    },
+    "typography": {
+      "family": {
+        "body": { "$type": "fontFamily", "$value": ["Georgia", "serif"] }
+      },
+      "size": {
+        "title-1": { "$type": "dimension", "$value": "1.5em" },
+        "body-2": { "$type": "dimension", "$value": "20px" }
+      },
+      "line-height": {
+        "title-1": { "$type": "dimension", "$value": "1.25em" }
+      }
+    },
+    "button": {
+      "md": {
+        "height": { "$type": "dimension", "$value": "3em" },
+        "font-size": { "$type": "dimension", "$value": "16px" }
+      }
+    },
+    "card": {
+      "bg": { "$type": "color", "$value": "#fbfdfc" }
+    }
+  }
+}
+```
+
+```json title="dark.tokens.json"
+{
+  "app": {
+    "ink": { "$type": "color", "$value": "#f1fff8" }
+  },
+  "ki": {
+    "card": {
+      "bg": { "$type": "color", "$value": "#22221f" }
+    }
+  }
+}
+```
+
+```json title="contrast.tokens.json"
+{
+  "ki": {
+    "contrast-more": {
+      "text": {
+        "supporting": { "$type": "color", "$value": "#001a14" }
+      }
+    }
+  }
+}
+```
+
+```json title="opaque.tokens.json"
+{
+  "ki": {
+    "reduced-transparency": {
+      "surface": {
+        "primary-tint": { "$type": "color", "$value": "#dceee4" }
+      }
+    }
+  }
+}
+```
+
+```json title="compact.tokens.json"
+{
+  "ki": {
+    "density": {
+      "space-scale": { "$type": "number", "$value": 0.8 }
+    }
+  }
+}
+```
+
+```sh title="Build and check"
+pnpm exec kimen-tokens build-theme kimen-theme.json
+pnpm exec kimen-tokens check-theme --contrast dist/theme.css
+```
+
+All paths are relative to the config. The JSON config has version `1` and
+requires all the fields shown. Use empty arrays for layers you leave at their
+defaults. Pick a lowercase, hyphen-separated name for the compiled theme.
+Set `"base": null` to supply all the public tokens yourself. The onmars
+seed inherits the shipped palette, including the inverse neutral primary
+button in dark mode. That dark palette pairs a light neutral fill with
+dark success and danger fills.
+
+- `sources` applies to both schemes. The `light` and `dark` files override
+  that layer for each scheme. Preference files override the corresponding
+  `ki.contrast-more.*` and `ki.reduced-transparency.*` public mode tokens.
+  More contrast activates both preferences.
+- Each `density` entry supplies only document-inherited density tokens.
+  The default layer establishes what a nested `data-ki-density="default"`
+  restores. Compact and touch start with those values, apply any selected
+  baseline's adjustments, and then apply your overrides.
+- Use DTCG JSON groups with `$type`, `$value` and curly-brace aliases.
+  A file may declare helper tokens under an app-owned namespace. Kimen
+  declarations and aliases use the published DTCG paths. Within one layer,
+  define each path once. A preference or density source may affect only
+  that layer’s public tokens, including through chains of aliases. Scheme
+  helpers feed the scheme’s public tokens. Preferences can still reference
+  those public tokens. Give a layer its own helper if a shared helper also
+  feeds another layer. The CSS supports the same scheme-dependent colors
+  and composite color parts as Kimen's own stylesheets.
+
+Import `dist/theme.css` after `@kimen/tokens/css/core` and any per-tag
+sheets you load. The generated sheet supplies the app-wide defaults on the
+document and on nested theme roots. Its `name` identifies the compiled
+data. Use the same scheme, preference and density attributes shown above.
+For example, the following region pins dark mode and sets compact density.
+
+```html
+<section data-ki-theme="field-notes" data-ki-color-scheme="dark" data-ki-density="compact">
+  <ki-button type="button">Save field notes</ki-button>
+</section>
+```
+
+The build and `check-theme --contrast` run the same checks. Verification
+requires complete public token coverage and the compiler's rule format.
+It checks both schemes with default preferences, reduced transparency and
+more contrast. Keep token aliases acyclic across schemes and preferences.
+For example, if one token refers to another in light mode, the second
+token cannot refer back to the first in dark mode. The policy includes
+4.5:1 for text and 3:1 for graphical
+roles, chart series and control boundaries. More contrast raises the
+minimum to 7:1 for neutral text and 4.5:1 for neutral control boundaries.
+The checker verifies `--ki-surface-base` opacity independently. The build
+also checks the stylesheet against the compiled data for every profile
+before writing either output. Run the checker before bundling or minifying
+the CSS. For partial or hand-authored CSS, use `check-theme` and your rendered
+browser checks.
+
+### Compiled data for platform tooling
+
+The second output, `dist/theme.json`, supplies the input for native theme
+projection. The version-1 object has `version`, `name`, and `profiles`.
+The 18 profile keys have the form `scheme/density/mode`. Schemes are
+`light` and `dark`. Densities are `default`, `compact` and `touch`.
+Modes are `default`, `reduced-transparency` and `contrast-more`. Each
+profile maps public kebab-cased token names, such as `ki-text-high-em`,
+to a resolved DTCG `{ "type": "color", "value": "#062d25" }` entry. It
+preserves composite values and units for the target platform to project.
+Legacy tokens without a DTCG type have `type: null`.
+
+Node-based build tooling can import `buildTheme` from
+`@kimen/tokens/build-theme`. It accepts a config path, writes the same
+two files and returns the `CompiledConsumerTheme` object.
+
+## Use the same theme in React Native
+
+Install `@kimen/react-native` alongside `@kimen/tokens` in the app. Add
+`native` to the config's `output` object and run the same `build-theme`
+command before the app bundles.
+
+```json title="Native output"
+{
+  "css": "dist/theme.css",
+  "compiled": "dist/theme.json",
+  "native": "dist/native"
+}
+```
+
+The build projects all eighteen profiles into native units, colors and
+typography. It writes one semantic selector and one module per component
+group. Import your selector and the groups your views use. Button also needs
+the Spinner group for its loading state.
+
+Native projection uses the guide's 16px document font as the root basis.
+A Button height of `3em` uses that Button size's font size. The same
+`1.5em` title token gives Card a 24dp title and Markdown a 30dp heading
+when its prose is 20px. The Markdown group carries its own heading sizes.
+
+Use `fit-content`, `auto` or a percentage for Button width. The compiler
+reports the profile and token when it cannot project a value, for example
+a viewport unit, a font metric, or a gradient with length-based stops.
+
+```tsx title="App.tsx"
+import { KiButton } from '@kimen/react-native/ki-button';
+import { KiCard } from '@kimen/react-native/ki-card';
+import { KimenThemeProvider } from '@kimen/react-native/theme';
+import { theme } from './dist/native/theme.mjs';
+import { tokens as button } from './dist/native/ki-button.mjs';
+import { tokens as card } from './dist/native/ki-card.mjs';
+import { tokens as spinner } from './dist/native/ki-spinner.mjs';
+
+export function App() {
+  return (
+    <KimenThemeProvider theme={theme} groups={[button, card, spinner]}>
+      <KiCard header="Field notes">Your latest draft</KiCard>
+      <KiButton>Save field notes</KiButton>
+    </KimenThemeProvider>
+  );
+}
+```
+
+The provider follows the system scheme and accessibility preferences. Pass
+`scheme` or `density` to override those settings in a region. A nested
+provider using the same theme can inherit its groups. When switching themes,
+supply groups generated from the theme selected in that region. Register the
+fonts your app uses with React Native or Expo so their family names resolve
+on the device.
+
+Use `useKimenThemeIdentity()` when code needs to distinguish an app theme from
+a built-in theme. App identities distinguish builds with different projected
+values. `useKimenTheme().theme` retains its built-in name type and returns the
+compatibility name `onmars` for app themes.
+
+Custom Node build tooling can import the compiler from
+`@kimen/react-native/build-theme`. The factory returns the same
+`theme` and `groups` accepted by the provider. It checks the input version
+and profiles before resolving any styles.
+
+```js title="Inspect native profiles"
+import { readFile } from 'node:fs/promises';
+import { createNativeTheme } from '@kimen/react-native/build-theme';
+
+const compiled = JSON.parse(await readFile(new URL('./dist/theme.json', import.meta.url), 'utf8'));
+export const { theme, groups } = createNativeTheme(compiled);
+```

@@ -129,7 +129,7 @@ const classifyKnownPath = (path) => {
   if (
     /^packages\/elements\/src\/(?:index\.ts|components\.d\.ts)$/.test(path) ||
     /^packages\/[^/]+\/index\.mjs$/.test(path) ||
-    path === 'packages/tokens/theme-checker/cli.mjs'
+    /^packages\/tokens\/theme-checker\/(?:build-theme|check-theme|cli|command)\.mjs$/.test(path)
   ) {
     return excluded(
       path,

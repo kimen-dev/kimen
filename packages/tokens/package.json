@@ -15,12 +15,22 @@
   },
   "files": [
     "css",
-    "dist",
+    "dist/css",
+    "dist/consumer-theme-data.br",
+    "dist/theme-checker-data.mjs",
+    "dist/theme-compiler-*.mjs",
     "fonts",
-    "theme-checker",
+    "theme-checker/*.d.mts",
+    "theme-checker/build-theme.mjs",
+    "theme-checker/check-theme.mjs",
+    "theme-checker/cli.mjs",
     "NOTICE"
   ],
   "exports": {
+    "./build-theme": {
+      "types": "./theme-checker/build-theme.d.mts",
+      "default": "./theme-checker/build-theme.mjs"
+    },
     "./check-theme": {
       "types": "./theme-checker/check-theme.d.mts",
       "default": "./theme-checker/check-theme.mjs"
@@ -162,9 +172,11 @@
   "devDependencies": {
     "@size-limit/esbuild": "14.3.0",
     "@size-limit/file": "14.3.0",
+    "esbuild": "0.28.2",
     "size-limit": "14.3.0"
   },
   "dependencies": {
-    "@csstools/css-tokenizer": "4.0.3"
+    "@csstools/css-tokenizer": "4.0.3",
+    "style-dictionary": "5.8.0"
   }
 }

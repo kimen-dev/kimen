@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { checkTheme } from '../theme-checker/check-theme.mjs';
+import { checkTheme } from '../theme-checker/checker.mjs';
 
 test('S16: every shipped onmars violation has a matching reviewed exception', () => {
   const css = readFileSync(new URL('../dist/css/tokens.css', import.meta.url), 'utf8');

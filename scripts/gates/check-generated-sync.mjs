@@ -231,6 +231,7 @@ export const generatedGroups = Object.freeze({
       'packages/react-native/src/generated/genui-all.ts',
       'packages/react-native/src/generated/genui-inventory.ts',
       'packages/react-native/src/generated/contrast-endpoints.ts',
+      'packages/react-native/src/generated/consumer-theme-schema.json',
       'packages/react-native/src/generated/theme-types.ts',
       ...nativeThemeEntries(nativeTags).map(
         (entry) => `packages/react-native/src/generated/tokens/${entry}.ts`,
