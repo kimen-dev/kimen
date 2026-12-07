@@ -20,13 +20,16 @@ const nameAndRole = [
 
 function coverage(svg: SVGSVGElement, id: string) {
   const rect = clipRect(svg, id);
+  const { x, y, width, height } = {
+    x: rect.x.baseVal.value,
+    y: rect.y.baseVal.value,
+    width: rect.width.baseVal.value,
+    height: rect.height.baseVal.value,
+  };
+  // An RTL reveal mirrors its mask, so read the edge the mask paints.
+  const mirrored = (rect.transform.baseVal.consolidate()?.matrix.a ?? 1) < 0;
   return clipCoverage(
-    {
-      x: rect.x.baseVal.value,
-      y: rect.y.baseVal.value,
-      width: rect.width.baseVal.value,
-      height: rect.height.baseVal.value,
-    },
+    { x: mirrored ? -x - width : x, y, width, height },
     svgPart(svg, id).getBBox(),
   );
 }
