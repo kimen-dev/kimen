@@ -104,7 +104,7 @@ export function prepareChart(
       const value = readDatum(row, x.field);
       return typeof value === 'number' ? [value] : [];
     });
-    const bins = histogramBins(raw, input.domain, input.binWidth, input.bins);
+    const bins = histogramBins(raw, input.domain, input.binWidth ?? undefined, input.bins);
     if (!bins.some(({ count }) => count)) return undefined;
     const markers = (input.markers ?? [])
       .filter(({ value }) => Number.isFinite(value))

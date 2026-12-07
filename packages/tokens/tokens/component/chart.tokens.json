@@ -84,6 +84,21 @@
       "ranked-row-size": {
         "$value": "{ki.button.sm.height}",
         "$description": "Ranked row height."
+      },
+      "ranked-default": {
+        "$type": "color",
+        "$value": "{ki.chart.1}",
+        "$description": "Undifferentiated ranking fill."
+      },
+      "horizontal-grid": {
+        "$type": "color",
+        "$value": "{ki.surface.transparent}",
+        "$description": "Vertical value guides for horizontal bars."
+      },
+      "disclosure-style-scale": {
+        "$type": "number",
+        "$value": "{ki.scale.unit}",
+        "$description": "Scale for the disclosure geometry and motion adjustments."
       }
     },
     "contrast-more": {

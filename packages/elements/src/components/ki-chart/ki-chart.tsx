@@ -15,7 +15,11 @@ import {
 } from '@stencil/core';
 
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
-import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
+import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
 import { formatLocale } from '../../utils/format-locale';
 import { isServer } from '../../utils/is-server';
 import { rankedRows } from './chart-bar-list';
@@ -172,7 +176,7 @@ export class KiChart {
   @Prop() denseLabel = 'This chart has too many cells to plot. Open View data to read the values.';
 
   /** Scatter field for dot area. Omit for fixed-size dots.
-   * @catalogStructured chart-field
+   * @catalogStructured chart-size
    */
   @Prop({ attribute: null }) size?: ChartField;
 
@@ -301,6 +305,7 @@ export class KiChart {
   }>;
 
   @State() private width = 0;
+  @State() private rtl = false;
   @State() private minTargetSize = 24;
   @State() private keyboardIndex = -1;
   @State() private pointerIndex = -1;
@@ -313,72 +318,49 @@ export class KiChart {
   private scroller: HTMLDivElement | undefined;
   private svg: SVGSVGElement | undefined;
   private observer?: ResizeObserver;
-  private observed: HTMLDivElement | undefined;
   private targetProbe: HTMLSpanElement | undefined;
-  private observedTarget: HTMLSpanElement | undefined;
   private tooltip: HTMLDivElement | undefined;
-  private tooltipAnchor: HTMLElement | undefined;
-  private tooltipPoint: Point | undefined;
+  private tooltipX: number | undefined;
 
   componentWillLoad() {
+    this.rtl = !isServer && this.host.matches(':dir(rtl)');
     this.updateData();
   }
 
   componentDidRender() {
-    if (this.plot !== this.observed || this.targetProbe !== this.observedTarget) {
-      this.observer?.disconnect();
-      this.observed = this.plot;
-      this.observedTarget = this.targetProbe;
-      if (this.plot) {
-        this.observer = new ResizeObserver((entries) => {
-          for (const { target, contentRect } of entries) {
-            if (target === this.observed) this.width = Math.floor(contentRect.width);
-            else this.minTargetSize = Math.max(24, Math.ceil(contentRect.width));
+    if (!isServer && !this.observer) {
+      this.observer = new ResizeObserver((entries) => {
+        for (const { target, contentRect } of entries) {
+          if (target === this.plot) this.width = Math.floor(contentRect.width);
+          else {
+            this.minTargetSize = Math.max(24, Math.ceil(contentRect.width));
+            this.rtl = this.host.matches(':dir(rtl)');
           }
-        });
-        this.observer.observe(this.plot);
-        if (this.observedTarget) this.observer.observe(this.observedTarget);
-      }
+        }
+      });
+      this.connectedCallback();
     }
     this.positionTooltip();
   }
 
   private positionTooltip() {
-    const { tooltip, plot, svg, tooltipPoint, tooltipAnchor } = this;
-    if (!tooltip || !plot || (!svg && !tooltipAnchor)) return;
-    const plotRect = plot.getBoundingClientRect();
-    const rect = (tooltipAnchor ?? svg)?.getBoundingClientRect();
-    if (!rect || (!tooltipPoint && !tooltipAnchor)) return;
-    const point = tooltipAnchor ? [rect.width / 2, rect.height / 2] : tooltipPoint;
-    const left = (point?.[0] ?? 0) + rect.left - plotRect.left;
-    const top = (point?.[1] ?? 0) + rect.top - plotRect.top;
-    const rtl = this.host.matches(':dir(rtl)');
+    const { tooltip, plot, svg, tooltipX } = this;
+    if (!tooltip || !plot || tooltipX === undefined) return;
+    const rect = plot.getBoundingClientRect();
+    const anchor = svg ? svg.getBoundingClientRect().left - rect.left + tooltipX : rect.width / 2;
     const width = tooltip.offsetWidth;
     const height = tooltip.offsetHeight;
-    const tokenOffset = Number.parseFloat(
-      getComputedStyle(tooltip).getPropertyValue('--ki-tooltip-offset'),
-    );
-    const offset = Number.isFinite(tokenOffset) ? tokenOffset : 8;
-    const position = resolveOverlayPosition({
-      placement: 'top',
-      dir: rtl ? 'rtl' : 'ltr',
-      triggerRect: { left, top, right: left, bottom: top, width: 0, height: 0 },
-      popupRect: { left: 0, top: 0, right: width, bottom: height, width, height },
-      viewport: { width: plot.clientWidth, height: plot.clientHeight },
-      offset,
-    });
-    // Keep the Sankey tooltip above the endpoints on both sides of the flow.
-    const labels = this.type === 'sankey' && svg?.querySelector('.plot-labels');
-    const y = labels
-      ? Math.min(position.y, labels.getBoundingClientRect().top - plotRect.top - height - offset)
-      : position.y;
-    tooltip.style.insetInlineStart = `${String(rtl ? plot.clientWidth - position.x - width : position.x)}px`;
+    const x = Math.max(0, Math.min(plot.clientWidth - width, anchor - width / 2));
+    // Touch the plot edge so the popup remains hoverable and clear of every mark.
+    const below = window.innerHeight - rect.bottom;
+    const y = rect.top < height && below > rect.top ? plot.clientHeight : -height;
+    tooltip.style.insetInlineStart = `${String(this.rtl ? plot.clientWidth - x - width : x)}px`;
     tooltip.style.insetBlockStart = `${String(y)}px`;
   }
 
   connectedCallback() {
-    if (this.observed) this.observer?.observe(this.observed);
-    if (this.observedTarget) this.observer?.observe(this.observedTarget);
+    if (this.plot) this.observer?.observe(this.plot);
+    if (this.targetProbe) this.observer?.observe(this.targetProbe);
   }
 
   disconnectedCallback() {
@@ -457,7 +439,7 @@ export class KiChart {
     const tracker = type === 'tracker';
     const list = type === 'bar-list';
     const ranked = list && model ? rankedRows(model) : undefined;
-    const rtl = !isServer && this.host.matches(':dir(rtl)');
+    const { rtl } = this;
     const locale = formatLocale(this.host);
     const xText = x ? channelFormatter(x, locale) : String;
     const yText = y ? channelFormatter(y, locale) : String;
@@ -474,13 +456,7 @@ export class KiChart {
         : undefined;
     const activeIndex = this.pointerIndex >= 0 ? this.pointerIndex : this.keyboardIndex;
     const width = Math.max(1, this.width);
-    const height = plotHeight(
-      type,
-      this.orientation,
-      model?.bands.length ?? 0,
-      model,
-      this.minTargetSize,
-    );
+    const height = plotHeight(type, model, this.minTargetSize);
     const context =
       model && this.width && x && y && !list
         ? plotContext(model, width, height, rtl, x, y, locale)
@@ -490,6 +466,7 @@ export class KiChart {
         ? drawPlot(context, this, x, y, activeIndex, donut, model, this.minTargetSize)
         : undefined;
     const plotWidth = plot?.width ?? width;
+    const plotBlockSize = plot?.height ?? height;
     const targets = ranked
       ? ranked.map(
           ({ category, values }): PlotTarget => ({
@@ -500,9 +477,7 @@ export class KiChart {
         )
       : (plot?.targets ?? []);
     const active = targets[activeIndex];
-    this.tooltipPoint = active?.point;
-    this.tooltipAnchor =
-      ranked && active ? this.plot?.querySelectorAll('li')[activeIndex] : undefined;
+    this.tooltipX = active?.point[0];
     const fields = model?.series ?? [];
     const hasRows = Boolean(grid?.cells.length ?? model?.sankey ?? model?.bands.length);
     const hasMarks = grid
@@ -524,9 +499,9 @@ export class KiChart {
     );
     const Heading = `h${String([2, 3, 4, 5, 6].includes(this.headingLevel) ? this.headingLevel : 3)}`;
     const move = (event: MouseEvent) => {
-      if (!plot || !this.svg) return -1;
+      if (!plot || !this.svg?.contains(event.target as Node)) return -1;
       const mark = (event.target as Element | null)?.closest('[data-target]');
-      if (mark && this.svg.contains(mark)) return Number(mark.getAttribute('data-target'));
+      if (mark) return Number(mark.getAttribute('data-target'));
       const rect = this.svg.getBoundingClientRect();
       return hitTest(
         plot.targets,
@@ -576,7 +551,12 @@ export class KiChart {
     };
     const scrollable = hasMarks && !ranked?.length && plotWidth > width;
     // Keep one plot Tab stop, on the element that scrolls when the SVG overflows.
-    const scrollFocus = { tabindex: scrollable ? '0' : '-1' };
+    const plotLabel = {
+      role: 'group',
+      'aria-labelledby': 'heading',
+      'aria-describedby': hasMarks ? 'description instructions' : 'description',
+      'aria-roledescription': this.chartRoleLabel,
+    };
     return (
       <div part="card">
         <div class="chart-heading">
@@ -631,20 +611,17 @@ export class KiChart {
               ))}
             </ul>
           )}
-          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The chart group has one focus stop, with keyboard equivalents for pointer inspection and selection. */}
+          {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- The named plot or its scroll region is keyboard operable. */}
           <div
             part="plot"
             ref={(element) => {
               this.plot = element;
             }}
-            role="group"
-            aria-labelledby="heading"
-            aria-describedby={hasMarks && !scrollable ? 'description instructions' : 'description'}
-            aria-roledescription={this.chartRoleLabel}
+            {...(!scrollable ? plotLabel : {})}
             {...(hasMarks && !scrollable ? { tabIndex: 0 } : {})}
             onKeyDown={keydown}
             onPointerMove={(event) => {
-              if (list || this.tooltip?.contains(event.target as Node)) return;
+              if (list || !this.svg?.contains(event.target as Node)) return;
               const target = move(event);
               if (target >= 0 || grid) this.pointerIndex = target;
             }}
@@ -653,7 +630,6 @@ export class KiChart {
             }}
             onBlur={this.clearKeyboard}
             onClick={(event) => {
-              if (this.tooltip?.contains(event.target as Node)) return;
               if (list) {
                 const index = Number((event.target as Element).closest('li')?.dataset.rank);
                 const row = ranked?.[index];
@@ -663,15 +639,13 @@ export class KiChart {
               }
             }}
           >
-            {grid && (
-              <span
-                class="target-probe"
-                aria-hidden="true"
-                ref={(element) => {
-                  this.targetProbe = element;
-                }}
-              />
-            )}
+            <span
+              class="target-probe"
+              aria-hidden="true"
+              ref={(element) => {
+                this.targetProbe = element;
+              }}
+            />
             {tracker && grid && grid.summaries.size > 0 && (
               <ul class="sr">
                 {[...grid.summaries].map(([row, summary], index) => (
@@ -682,7 +656,10 @@ export class KiChart {
             {ranked?.length ? (
               // Safari drops list semantics when list-style is none.
               // eslint-disable-next-line jsx-a11y/no-redundant-roles -- Preserve VoiceOver list navigation.
-              <ol class="ranking" role="list">
+              <ol
+                class={{ ranking: true, 'has-highlight': this.highlight !== undefined }}
+                role="list"
+              >
                 {ranked.map(({ category, values, start, size, href }, index) => {
                   const value = values[0]?.value;
                   return (
@@ -701,6 +678,7 @@ export class KiChart {
                       {href ? (
                         <a
                           href={href}
+                          tabIndex={-1}
                           onFocus={() => {
                             this.keyboardIndex = index;
                           }}
@@ -728,8 +706,9 @@ export class KiChart {
             ) : hasMarks ? (
               <div
                 class={{ scroller: true, overflowing: scrollable }}
-                {...scrollFocus}
-                aria-describedby={scrollable ? 'description instructions' : undefined}
+                // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Scrolling and inspecting the chart share one focus stop.
+                tabIndex={scrollable ? 0 : -1}
+                {...(scrollable ? plotLabel : {})}
                 onBlur={this.clearKeyboard}
                 ref={(element) => {
                   this.scroller = element;
@@ -742,9 +721,10 @@ export class KiChart {
                   ref={(element) => {
                     this.svg = element as SVGSVGElement | undefined;
                   }}
-                  viewBox={`0 0 ${String(plotWidth)} ${String(height)}`}
+                  viewBox={`0 0 ${String(plotWidth)} ${String(plotBlockSize)}`}
+                  direction={rtl ? 'rtl' : 'ltr'}
                   style={{
-                    blockSize: `${String(height)}px`,
+                    blockSize: `${String(plotBlockSize)}px`,
                     ...(plotWidth > width ? { inlineSize: `${String(plotWidth)}px` } : {}),
                   }}
                   aria-hidden="true"
@@ -813,6 +793,9 @@ export class KiChart {
               aria-expanded={String(this.tableOpen)}
               aria-controls="data"
               onClick={this.showTable}
+              onKeyDown={startKeyboardPress}
+              onKeyUp={releaseKeyboardPress}
+              onBlur={endKeyboardPress}
             >
               {this.tableOpen ? this.hideDataLabel : this.viewDataLabel}
             </button>

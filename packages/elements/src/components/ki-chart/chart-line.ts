@@ -1,6 +1,6 @@
 import type { ChartPlot } from './chart-plot';
 import { svg } from './chart-svg';
-import { plotFrame, XTicks, YGrid } from './chart-axes';
+import { crosshair, plotFrame, XTicks, YGrid } from './chart-axes';
 import { chartColor } from './chart-data';
 import { positionValue } from './chart-format';
 import type { PlotContext } from './chart-layout';
@@ -18,7 +18,7 @@ export function drawTrend(
   const direct = series.some((item) => item.label !== '');
   const endSpace = direct
     ? Math.min(
-        width * 0.25,
+        width * 0.4,
         series.reduce((max, item) => Math.max(max, item.label.length * 7 + 12), 0),
       )
     : 16;
@@ -93,6 +93,7 @@ export function drawTrend(
       Math.max(point[1], previous + 14),
     );
     labelY = y;
+    const fit = label.length * 7 > endSpace - 8;
     return svg(
       'g',
       { key: slot },
@@ -104,6 +105,8 @@ export function drawTrend(
           x: point[0] + (context.rtl ? -8 : 8),
           y: y,
           dy: '.32em',
+          textLength: fit ? endSpace - 8 : undefined,
+          lengthAdjust: fit ? 'spacingAndGlyphs' : undefined,
         },
         label,
       ),
@@ -134,13 +137,7 @@ export function drawTrend(
       svg(
         'g',
         {},
-        svg('line', {
-          class: 'crosshair',
-          x1: x(active),
-          x2: x(active),
-          y1: frame.top,
-          y2: frame.lower,
-        }),
+        crosshair(x(active), frame.top, frame.lower),
         selected.values.map((datum, index) =>
           svg('circle', {
             key: index,

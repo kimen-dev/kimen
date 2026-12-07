@@ -5,17 +5,17 @@
 ## Contract
 
 - The original five plots require `type`, `heading`, `description`, `data`, `x` and `y`. Bar and donut take a nominal or ordinal category. Line and area take a category, time or numeric position. Scatter requires two quantitative channels. Each quantitative measure accepts an aggregate and a closed number format. Line and scatter can override the vertical zero baseline. Scatter can include zero on the horizontal axis.
-- Bar accepts `stacked`, `highlight` and `orientation`. Scatter accepts `size` and an item `label`. Donut accepts `center-label` and folds excess positive parts into a neutral slice with a localized label. The table keeps each original category. Named datasets use the trusted host’s `resolveSource` callback. Plain MCP hosts receive a static SVG for inline chart data from the same geometry used by the interactive chart.
+- Bar accepts `stacked`, `highlight` and `orientation`. Scatter accepts a `size` field with an optional quantitative type and an item `label`. Donut accepts `center-label` and folds excess positive parts into a neutral slice with a localized label. The table keeps each original category. Named datasets use the trusted host’s `resolveSource` callback. Plain MCP hosts receive a static SVG for inline chart data from the same geometry used by the interactive chart.
 - Bar, line and area sum repeated observations per category and series by default. Scatter keeps every point unless the author asks for aggregation. Invalid or missing measures keep their category positions. They create gaps in trends, have no bars and appear as “—” in View data. An unrepresentable total also appears as “—”. Stacked geometry and donut shares use normalized values when needed to preserve their proportions.
-- Vertical bars scroll horizontally inside the frame when the available plot width would put category bands below 24 CSS pixels. Horizontal bars reserve at least 28 CSS pixels per category. Keyboard navigation includes every band and reveals an offscreen selection.
+- Vertical bars scroll horizontally inside the frame when the available width cannot fit all category bands at the active density’s minimum. Horizontal bars wrap labels and reserve space for their lines and target height. Keyboard navigation includes every band and reveals an offscreen selection.
 - `ki-select` carries a row for an individual value or the channel fields for an aggregate, plus scalar `category`, `series` and `value` fields. The guarded action copies these validated scalars. A missing series uses an empty string. A category band with several series shows all values and activates its first series. Separate labels localize controls, chart instructions and computed summaries.
 
 - Heatmap uses categorical or temporal `x` columns, categorical `y` rows, and quantitative `color`. Repeated observations sum by default. The sequential scale spans observed values, including zero and negative values. Unreported coordinates use the empty color. `low-label`, `high-label` and `no-data-label` localize the scale.
-- Bar-list uses categorical `x` and quantitative `y`. Values rank descending, ties keep source order, and missing values follow measured values. Negative bars extend from zero in the opposite direction. Optional `href-field` names a data field for row links. A grouped row links only if all its observations agree on the destination. Enter follows a linked row and selects an unlinked value. Data-driven destinations become native anchors when the chart renders.
+- Bar-list uses categorical `x` and quantitative `y`. Values rank descending, ties keep source order, and missing values follow measured values. Negative bars extend from zero in the opposite direction. Optional `href-field` names a data field for row links. A grouped row links only if all its observations agree on the destination. Enter follows a linked row and selects an unlinked value. Data-driven destinations become native anchors when the chart renders. Tab enters the plot once. Arrow keys move between ranked rows, and Enter activates the inspected row.
 - Tracker uses the same matrix of flat `data` rows as heatmap, including named sources. `color` names the status key field. `statuses` is a record keyed by status, with a label and a tone using `success`, `warning`, `danger` or `none`. A `summary` field can supply the first nonblank summary per row, read during cell inspection and shown in View data even for dense matrices. The last observation wins for repeated service-period pairs. Unknown and absent keys display the localized no-data label. Selection reports the status key as series and its zero-based period position as the numeric value.
 - Both matrices maintain the current column when moving up or down. Dates sort chronologically and categories keep first appearance. Their tables show row, column and value, including missing cells. When a matrix exceeds 4,096 cells, View data lists the reported coordinates and the chart displays the localized table fallback.
 - Funnel uses category and measure channels, with stage order taken from first appearance. Nonnegative amounts use a zero baseline. It shows the share of the first stage and conversion from the previous stage. A zero denominator has no percentage. The stage highlight uses the existing highlight prop.
-- Histogram takes raw quantitative x values. The engine counts values in equal-width intervals, including the final upper edge. Set `bins` (1–100, default 10) or `bin-width`, with width taking precedence. A fixed `domain` is an increasing pair of endpoints and excludes outside measurements. The last interval may be shorter when width does not divide the range. Explicit widths that need more than 100 intervals are invalid. Optional `markers` annotate reference values and appear in View data.
+- Histogram takes raw quantitative x values. The engine counts values in equal-width intervals, including the final upper edge. Set `bins` (1–100, default 10) or `bin-width`, with width taking precedence until removed. A fixed `domain` is an increasing pair of endpoints and excludes outside measurements. The last interval may be shorter when width does not divide the range. Explicit widths that need more than 100 intervals are invalid. Optional `markers` annotate reference values and appear in View data.
 - Combo takes category x, quantitative y and a required `line` with a field and label. Both measurements inherit the y unit and formatter, using one scale that includes zero. A missing line value leaves a gap. Repeated line observations in a category are averaged. Optional `stacked` and `color` apply to the bars, and an ungrouped bar uses the neutral palette slot.
 - Radar uses category x for score names, quantitative y for values and color for item names. The required ordered `axes` list names each of the five to eight string categories once. It sets the spoke, table and keyboard order independently of row order. Two or three named items supply complete scores from zero to `max` (default 100).
 - Sankey takes `nodes` and `links` directly. Up to 64 nodes have unique IDs, names and nonnegative integer columns. Up to 200 positive links run to a later column. Nodes use the larger of their incoming and outgoing totals; links use one linear thickness scale. Navigation follows reading order through columns and includes flows and nodes. Flow shares use the total volume introduced at all nodes, including additions downstream. Isolated nodes remain inspectable with a zero-flow marker. A highlight matches a node ID or label and uses a route pattern in forced colours.
@@ -26,8 +26,8 @@
 - Frame and heading derive from `ki-card`. Grid and baseline derive from `ki-divider`. Text uses card and caption typography.
 - Bars and filled areas derive from `ki-progress`. Dots and markers derive from `ki-indicator`. Series take categorical chart colors. Material 3 light gold is the sole exception to the 3:1 mark floor. The legend or View data always provides the exact value. Inactive bar and donut marks use an opaque outline. Forced colours distinguish series with patterns and direct labels.
 - Funnel and histogram reuse the chart bars derived from `ki-progress`. Combo adds the same trend stroke; radar uses the chart area and indicator marks. Reference lines and radar spokes derive from `ki-divider`. Sankey bands and nodes use chart series and label tokens, with node values using card typography.
-- The value popup derives from `ki-tooltip` using its inverse surface and elevation. The inline SVG supplies its reference point.
-- The native data disclosure uses the `ki-button` quaternary xs tokens. The native table derives from compact `ki-table` styling.
+- The value popup derives from `ki-tooltip` using its inverse surface and elevation. The popup sits beside the plot so the full plot remains selectable, and Escape dismisses it even when a pointer opened it outside keyboard focus.
+- The native data disclosure uses the `ki-button` quaternary xs geometry, typography and interaction states. The native table derives from compact `ki-table` styling.
 
 
 - Matrix cells derive from `ki-progress` and `ki-status`. The heatmap uses the sequential chart ramp, contrast-tested cell boundaries and patterned empty cells. The tracker pairs numbered cells with the same numbers, status icons and words in the legend. In forced colors heatmaps show numbered scale steps. Matrix axes use the chart caption styling.
@@ -43,6 +43,7 @@ Feature: Read and select chart values
     Given labelled values across categories and series
     When the reader opens a bar chart
     Then bars support single, grouped, stacked and horizontal comparisons
+    And long horizontal category labels wrap without vertical gridlines in onmars
 
   # S2
   Scenario: Show trends and relationships
@@ -61,12 +62,13 @@ Feature: Read and select chart values
     Given a comparison by category
     When the reader points to and activates a category band
     Then the chart displays its values and reports the selected datum
+    And the popup stays hoverable, clears the plot and closes on Escape
 
   # S5
   Scenario: Inspect and select from the keyboard
     Given a focused chart with multiple values
     When the reader navigates and activates values with the keyboard
-    Then the chart announces the current value and reports the selection
+    Then the single named plot stop announces the current value and reports the selection
 
   # S6
   Scenario: Read the chart as a table
@@ -88,9 +90,9 @@ Feature: Read and select chart values
 
   # S9
   Scenario: Follow the available space and reading direction
-    Given a chart in a right-to-left layout
-    When the containing region becomes narrower
-    Then the plot fits the container and the category order follows the reading direction
+    Given a narrow chart in a left-to-right layout
+    When the region switches to right-to-left
+    Then labels stay within the plot and category order follows the new direction
 
   # S10
   Scenario: Strengthen the plot grid in more contrast
@@ -112,9 +114,9 @@ Feature: Read and select chart values
 
   # S13
   Scenario: Reach categories in a dense comparison
-    Given a comparison with more categories than fit at 24 pixels per target
+    Given a comparison with more categories than fit at the active density’s minimum target width
     When the reader opens the comparison
-    Then the plot scrolls inside the chart and every value remains reachable
+    Then the named plot scrolls inside the chart and every value remains reachable
 
   # S14
   Scenario: See chart marks in a plain MCP host
@@ -139,6 +141,7 @@ Feature: Read and select chart values
     Given tools with long names and call counts in random order
     When the reader opens the bar list
     Then the list shows complete names and counts in descending order
+    And all fills use the series color in onmars when no row is highlighted
 
   # S18
   Scenario: Open a destination in the ranking
@@ -189,6 +192,7 @@ Feature: Read and select chart values
     Given daily totals and their moving average in runs
     When the reader inspects a day with both measurements
     Then the chart shows both values against one vertical scale
+    And the crosshair marks the inspected category
 
   # S26
   Scenario: Compare item scores by dimension
@@ -227,6 +231,18 @@ Feature: Read and select chart values
     Given two items without a complete set of five shared scores
     When the reader opens the radar chart
     Then the chart shows its description and an empty state
+
+  # S32
+  Scenario: Restore the bin count when the explicit width is removed
+    Given a histogram with a fixed domain, a bin count and an explicit bin width
+    When the author removes the explicit width
+    Then the chart groups the same measurements into the specified number of bins
+
+  # S33
+  Scenario: Accept a quantitative size channel in the guarded renderer
+    Given a scatter specification with a field and quantitative type for its bubble size
+    When the guarded renderer mounts the chart
+    Then the element receives the size channel
 ```
 
 ## Scenario Family Coverage

@@ -46,24 +46,18 @@ export interface ChartPlot {
   crosshair?: SvgChild;
 }
 
-export function plotHeight(
-  type: ChartType,
-  orientation: ChartOrientation | undefined,
-  bands: number,
-  model?: ChartModel,
-  minTargetSize?: number,
-): number {
+export function plotHeight(type: ChartType, model?: ChartModel, minTargetSize?: number): number {
   if (model?.grid) return gridHeight(model.grid, type === 'tracker', minTargetSize);
   if (type === 'donut') return 168;
   if (type === 'scatter') return 210;
-  if (type === 'funnel') return Math.max(50, bands * 54 - 10);
+  if (type === 'funnel') return Math.max(50, (model?.bands.length ?? 0) * 54 - 10);
   if (type === 'radar') return 264;
   if (type === 'sankey')
     return Math.max(
       222,
       ...(model?.sankey?.columns ?? []).map((column) => column.length * 24 + 12),
     );
-  return type === 'bar' && orientation === 'horizontal' ? Math.max(200, 39 + bands * 28) : 200;
+  return 200;
 }
 
 export function plotContext(
@@ -126,6 +120,8 @@ export function drawPlot(
         options.orientation === 'horizontal',
         options.stacked === true,
         options.highlight,
+        [],
+        minTargetSize,
       );
     case 'line':
       return drawTrend(context, active, continuous, zero, false);
@@ -167,6 +163,7 @@ export function drawPlot(
           model.histogram.markers,
           active,
           channelFormatter(x, context.locale, 'precise'),
+          minTargetSize,
         )
       );
     case 'combo':
@@ -178,6 +175,7 @@ export function drawPlot(
           active,
           options.stacked === true,
           options.missingValueLabel ?? '—',
+          minTargetSize,
         )
       );
     case 'radar':

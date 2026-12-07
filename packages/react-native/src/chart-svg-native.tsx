@@ -118,6 +118,7 @@ export function paintChartSvg(
               }),
           fontSize: face.fontSize * fontScale,
           fontFamily: face.fontFamily,
+          ...(has('tick') ? { fontWeight: typography['body-1'].fontWeight } : {}),
           textAnchor: nativeAnchor(textAnchor, labelDirection === 'rtl'),
           alignmentBaseline,
           fill: cellInk ?? tokens[total ? 'ki-chart-fg' : 'ki-chart-label'],
@@ -143,8 +144,8 @@ export function paintChartSvg(
       : has('point-active') || has('flow-active') || filled || has('cell-pattern')
         ? outline
         : grid
-          ? tokens['ki-chart-grid']
-          : axis
+          ? tokens[has('horizontal-value-grid') ? 'ki-chart-horizontal-grid' : 'ki-chart-grid']
+          : axis || guide
             ? tokens['ki-chart-axis']
             : has('reference')
               ? tokens['ki-chart-fg']
@@ -153,7 +154,7 @@ export function paintChartSvg(
       ? tokens['ki-control-size-touch']
       : line || has('point-active') || has('flow-active')
         ? weight
-        : filled || grid || axis || has('reference') || has('cell-pattern') || has('flow')
+        : filled || grid || axis || guide || has('reference') || has('cell-pattern') || has('flow')
           ? hairline
           : strokeWidth,
     strokeDasharray: has('reference') || guide ? tokens['ki-chart-swatch-radius'] : strokeDasharray,

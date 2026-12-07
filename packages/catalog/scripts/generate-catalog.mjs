@@ -337,6 +337,7 @@ export function deriveCatalog(
             'chart-measure',
             'chart-scale-measure',
             'chart-field',
+            'chart-size',
             'chart-color',
             'chart-period',
             'chart-statuses',

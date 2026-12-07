@@ -1,23 +1,8 @@
+import { wrapLabel } from './chart-label';
 import { rankedRows } from './chart-bar-list';
 import type { PlotContext } from './chart-layout';
 import type { ChartPlot } from './chart-plot';
 import { svg } from './chart-svg';
-
-function wrapLabel(label: string, limit: number, segmenter: Intl.Segmenter): string[] {
-  const characters = Array.from(segmenter.segment(label.trim()), ({ segment }) => segment);
-  const lines: string[] = [];
-  let start = 0;
-  while (start < characters.length) {
-    const end = Math.min(start + limit, characters.length);
-    let space = end;
-    while (space > start && !/^\s/u.test(characters[space] ?? '')) space--;
-    const stop = end < characters.length && space > start ? space : end;
-    lines.push(characters.slice(start, stop).join('').trimEnd());
-    start = stop;
-    while (/^\s/u.test(characters[start] ?? '')) start++;
-  }
-  return lines;
-}
 
 /** Lay out the ranking in a static image, where HTML word wrapping is unavailable. */
 export function drawBarList(
@@ -48,7 +33,12 @@ export function drawBarList(
         width: (context.width * size) / 100,
         height: rowHeight,
         rx: 8,
-        fill: String(category) === highlight ? 'var(--ki-chart-1)' : 'var(--ki-chart-neutral)',
+        fill:
+          highlight === undefined
+            ? 'var(--ki-chart-ranked-default)'
+            : String(category) === highlight
+              ? 'var(--ki-chart-1)'
+              : 'var(--ki-chart-neutral)',
         opacity: 0.24,
       }),
       lines.map((line, index) => {

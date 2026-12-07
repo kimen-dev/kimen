@@ -1,0 +1,21 @@
+{
+  "ki": {
+    "chart": {
+      "ranked-default": {
+        "$type": "color",
+        "$value": "{ki.chart.neutral}",
+        "$description": "Undifferentiated ranking fill."
+      },
+      "horizontal-grid": {
+        "$type": "color",
+        "$value": "{ki.chart.grid}",
+        "$description": "Vertical value guides for horizontal bars."
+      },
+      "disclosure-style-scale": {
+        "$type": "number",
+        "$value": "{ki.scale.zero}",
+        "$description": "Scale for the disclosure geometry and motion adjustments."
+      }
+    }
+  }
+}

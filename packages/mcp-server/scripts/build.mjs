@@ -255,6 +255,7 @@ function lightChartColor(name) {
 const chartColorNames = [
   ...Array.from({ length: 8 }, (_, index) => `--ki-chart-${index + 1}`),
   '--ki-chart-neutral',
+  '--ki-chart-ranked-default',
   ...Array.from({ length: 6 }, (_, index) => `--ki-chart-seq-${index + 1}`),
   '--ki-surface-s2',
   '--ki-text-success-high-em',
