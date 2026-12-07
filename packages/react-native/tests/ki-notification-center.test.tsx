@@ -141,9 +141,10 @@ it('S1 S2 S3 S5 groups data, filters it and announces the bulk read result after
   expect(spoken).toHaveBeenLastCalledWith('Notifications marked as read: 1.', { queue: true });
 });
 
-it('S4 commits read state and keeps inline actions tied to the declared id', async () => {
+it('S4 S14 commits read state and keeps inline actions tied to the declared id', async () => {
   const select = jest.fn();
   const view = await renderOverlay(<KiNotificationCenter open items={feed} onKiSelect={select} />);
+  expect(styles(action('Release notes, unread')).borderRadius).toBe(8);
   await fireEvent(action('Release notes, unread'), 'accessibilityAction', {
     nativeEvent: { actionName: 'kimen.action.0' },
   });

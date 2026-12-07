@@ -1,3 +1,5 @@
+import { settleAnimations } from '../../../browser-tests/modes';
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 // @spec:119-ki-mobile-nav
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
@@ -238,14 +240,21 @@ it.each(['light', 'dark'])(
 
     for (const variant of ['fixed', 'floating'] as const) {
       show(variant);
-      await expect.poll(() => barHeight(bar.element())).toBeCloseTo(extraLarge, 1);
+      await expect
+        .poll(() =>
+          variant === 'floating'
+            ? bar.element().getBoundingClientRect().height
+            : barHeight(bar.element()),
+        )
+        .toBeCloseTo(extraLarge, 1);
       const edges = barEdges(bar.element());
       for (const link of page.getByRole('link').elements()) {
         const target = link.getBoundingClientRect();
         expect(target.width).toBeGreaterThanOrEqual(48);
         expect(target.height).toBeGreaterThanOrEqual(48);
-        expect(target.top - edges.top).toBeGreaterThanOrEqual(4);
-        expect(edges.bottom - target.bottom).toBeGreaterThanOrEqual(4);
+        const inset = variant === 'floating' ? 3 : 4;
+        expect(target.top - edges.top).toBeGreaterThanOrEqual(inset);
+        expect(edges.bottom - target.bottom).toBeGreaterThanOrEqual(inset);
       }
     }
 
@@ -256,3 +265,24 @@ it.each(['light', 'dark'])(
     }
   },
 );
+
+it('S16 fits floating destinations to their density with a visible focus ring', async () => {
+  const root = mount('', 'variant="floating"');
+  const bar = page.getByRole('navigation');
+  const search = page.getByRole('link', { name: 'Search' });
+  const home = page.getByRole('link', { name: 'Home' });
+  await expect.element(search).toBeVisible();
+  expect(bar.element().getBoundingClientRect().height).toBe(56);
+  expect(search.element().getBoundingClientRect().height).toBe(48);
+  await userEvent.tab();
+  await userEvent.tab();
+  await settleAnimations();
+  expectFocusRing(search.element());
+  root.dataset.kiDensity = 'compact';
+  expect(search.element().getBoundingClientRect().height).toBe(40);
+  root.dataset.kiDensity = 'touch';
+  expect(search.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+  expect(home.element().getBoundingClientRect().right).toBeLessThanOrEqual(
+    search.element().getBoundingClientRect().left,
+  );
+});

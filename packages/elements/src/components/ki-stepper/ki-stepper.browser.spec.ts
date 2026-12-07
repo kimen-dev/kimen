@@ -1,3 +1,5 @@
+import { settleAnimations } from '../../../browser-tests/modes';
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 // @spec:092-ki-stepper
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -252,4 +254,17 @@ it('S2 still closes the compact list after its focused link is removed', async (
   await summary.click();
   await expect.element(summary).toHaveAttribute('aria-expanded', 'false');
   await expect.element(list()).not.toBeInTheDocument();
+});
+
+it('S18 styles the compact disclosure as a small standalone control', async () => {
+  const host = mount();
+  host.style.inlineSize = '320px';
+  const trigger = host.shadowRoot?.querySelector('[part="summary"]');
+  const summary = page.getByRole('button');
+  await expect.element(summary).toBeVisible();
+  await userEvent.tab();
+  const control = trigger ?? summary.element();
+  expect(getComputedStyle(control).borderTopLeftRadius).toBe('6px');
+  await settleAnimations();
+  expectFocusRing(control);
 });

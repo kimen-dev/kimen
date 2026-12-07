@@ -144,3 +144,9 @@ Feature: Tabs
     When the reader double-clicks the tab label
     Then the tab is selected and its panel is shown
     And no text is selected
+
+  # S22
+  Scenario: Both tabs show a hover layer
+    Given an onmars tab strip with General selected and Security unselected
+    When the user hovers either tab
+    Then the hovered tab shows a surface layer

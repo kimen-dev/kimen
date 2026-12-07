@@ -1,0 +1,10 @@
+{
+  "ki": {
+    "command-palette": {
+      "search-inset": {
+        "$value": "{ki.space.zero}",
+        "$description": "Space around the search row for its focus indicator."
+      }
+    }
+  }
+}

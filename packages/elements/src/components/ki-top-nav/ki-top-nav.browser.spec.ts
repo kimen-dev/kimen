@@ -1,3 +1,5 @@
+import { settleAnimations } from '../../../browser-tests/modes';
+import { expectCardSurface, expectFocusRing } from '../../../browser-tests/design-rules';
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:105-ki-top-nav
 import tokensCss from '@kimen/tokens/css?raw';
@@ -1234,4 +1236,29 @@ it('S38 keeps the Material 3 extra-large heading on the large heading type', asy
   mountHeader('data-ki-theme="material3" variant="app-bar" size="xl" title="Release notes"', '');
   await expect.element(heading()).toBeVisible();
   expect(titleType(heading().element())).toEqual(large);
+});
+
+it.each(['ltr', 'rtl'])('S43 wraps a long app-bar title at 320px in %s', async (direction) => {
+  mountHeader(
+    `variant="app-bar" title="Manage workspace notifications" dir="${direction}" style="inline-size:320px"`,
+    '<button slot="leading">Back</button><button slot="actions">Share</button>',
+  );
+  const heading = page.getByRole('heading', { name: 'Manage workspace notifications' });
+  await expect.element(heading).toBeVisible();
+  const node = heading.element();
+  expect(node.scrollWidth).toBe(node.clientWidth);
+  expect(node.getBoundingClientRect().height).toBeGreaterThan(
+    Number.parseFloat(getComputedStyle(node).lineHeight),
+  );
+});
+
+it('S44 draws the header surface and a complete trigger ring', async () => {
+  const host = narrowHeader();
+  const trigger = page.getByRole('button', { name: 'Open navigation' });
+  await expect.element(trigger).toBeVisible();
+  await userEvent.tab();
+  await userEvent.tab();
+  expectCardSurface(required(host.shadowRoot?.querySelector('[part="bar"]')));
+  await settleAnimations();
+  expectFocusRing(trigger.element());
 });

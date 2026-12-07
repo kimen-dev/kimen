@@ -110,6 +110,7 @@ export function NotificationActionRow({
           pressedFill: tokens['ki-surface-s3'],
           pressedOverlay: null,
         }}
+        radius={tokens['ki-notification-center-row-radius']}
         style={{ justifyContent: 'flex-start' }}
       >
         {() => body}

@@ -16,6 +16,14 @@
       "unread-mark": {
         "$value": "{ki.text.primary-high-em}",
         "$description": "Unread mark ink."
+      },
+      "row-radius": {
+        "$value": "{ki.menu-layout.row-radius}",
+        "$description": "Corner of a notification inside the feed."
+      },
+      "row-press": {
+        "$value": "{ki.motion.transform.row-press}",
+        "$description": "Pressed transform of a notification inside the feed."
       }
     }
   }

@@ -219,6 +219,7 @@ focus events and links UIKit focus updates to them only on tvOS.
 | S13 | Applies | Card surface uses the themed fill. |
 | S14 | Applies | Card surface uses the card inset. |
 | S15 | Not applicable | Native EmptyState lays out translated content when it mounts, without a pre-registration HTML phase. |
+| S16 | Applies | The description uses the active theme body weight. |
 
 ### ki-image
 
@@ -260,6 +261,7 @@ focus events and links UIKit focus updates to them only on tvOS.
 | S9 | Not applicable | The item owns inline layout. |
 | S12 | Adapted | Changes render immediately. |
 | S13 | Not applicable | The item owns trailing placement. |
+| S14 | Applies | The native list reads the card fill and hairline from the theme. |
 
 ### ki-list 107-interactive-list
 
@@ -289,6 +291,7 @@ focus events and links UIKit focus updates to them only on tvOS.
 | S20 | Not applicable | The item owns authored destinations. |
 | S21 | Not applicable | The item owns authored destinations. |
 | S22 | Not applicable | The item owns authored destinations. |
+| S23 | Not applicable | The native options already own a single focus indicator and have no browser host outline. |
 
 ### ki-list-item
 
@@ -309,6 +312,7 @@ focus events and links UIKit focus updates to them only on tvOS.
 | S9 | Applies | Logical start/end placement follows direction. |
 | S12 | Adapted | Changes render immediately. |
 | S13 | Applies | End content aligns at the trailing edge. |
+| S14 | Not applicable | The parent list paints the container. |
 
 ### ki-list-item 107-interactive-list
 
@@ -338,6 +342,7 @@ focus events and links UIKit focus updates to them only on tvOS.
 | S20 | Adapted | The platform focuses and activates the authored KiLink. |
 | S21 | Adapted | The authored KiLink retains its accessible name. |
 | S22 | Adapted | Both use native theme tokens. |
+| S23 | Not applicable | The native option already owns a single focus indicator and has no browser host outline. |
 
 ### ki-note
 
@@ -357,6 +362,7 @@ focus events and links UIKit focus updates to them only on tvOS.
 | S10 | Adapted | Native high-contrast tokens preserve the message. |
 | S11 | Applies | The callout stays still. |
 | S12 | Applies | Touch input keeps a non-interactive callout compact. |
+| S13 | Applies | The message uses the active theme body weight. |
 
 ### ki-qr
 

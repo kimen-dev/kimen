@@ -86,6 +86,12 @@ Feature: ki-command-palette finds and runs app commands
     Given a command list with an icon for Find file and no icon for Open file
     When both commands are displayed
     Then their labels start at the same inline position
+
+  # S14
+  Scenario: The search control has an outer focus ring
+    Given an onmars command palette
+    When the user opens the palette
+    Then the search control shows a complete outer ring and glow
 ```
 
 ## Scenario Family Coverage
@@ -110,3 +116,7 @@ Feature: ki-command-palette finds and runs app commands
 Use the property-only `commands` array or `ki-command` children. Child identity is `value` to avoid reserving the document ID. Commands report `ki-command` with `{ id }`. The `setGlobalShortcut()` method explicitly enables the document shortcut (default chord `Mod+K`). Recent commands are in-memory for the instance. Built-in copy uses label props.
 
 The opt-in method accepts `setGlobalShortcut(true, { inEditable: true })` for applications that reserve the chord in editors. Shortcut activation ignores composition, including the IME key code fallback. Command events follow native close and focus restoration. Search highlights matched text and preserves non-Latin marks. Guarded children are direct `ki-command` declarations with nonblank text.
+
+## Design derivation
+
+The search row uses the Input ring and glow. An inset between the row and dialog gives the ring room to paint.

@@ -80,6 +80,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S12 | Adapted | Modal entry requests screen-reader focus on the first enabled overflow destination. Stock React Native owns keyboard focus for generic controls. |
 | S13 | Adapted | An authored name remains available. The final row is announced as current text. |
 | S14 | Adapted | Native routes use one link treatment. |
+| S15 | Adapted | The overflow trigger uses the extra-small corner with a 44 dp native touch floor. |
 
 ### ki-breadcrumb-item
 
@@ -99,6 +100,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S12 | Not applicable | The parent composition owns this behavior. |
 | S13 | Adapted | An authored name remains available. The final row is announced as current text. |
 | S14 | Adapted | Native routes use one link treatment. |
+| S15 | Not applicable | The owning breadcrumb draws the overflow trigger and menu. |
 
 ### ki-mobile-nav
 
@@ -119,6 +121,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S13 | Adapted | Each tab has one platform focus stop. |
 | S14 | Adapted | The tab exposes its name and selected state. |
 | S15 | Adapted | Native destinations share one token-backed style. |
+| S16 | Adapted | Native destinations fit density above the 44 dp touch floor. |
 
 ### ki-mobile-nav-item
 
@@ -139,6 +142,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S13 | Adapted | Each tab has one platform focus stop. |
 | S14 | Adapted | The tab exposes its name and selected state. React Native names a custom caption from its exposed text. Supply accessibilityLabel to override the name or to name a custom component without spoken text. The localized destination name covers an omitted caption. |
 | S15 | Adapted | Native destinations share one token-backed style. |
+| S16 | Adapted | Native destinations fit density above the 44 dp touch floor. |
 
 ### ki-carousel
 
@@ -244,6 +248,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S26 | Adapted | The linked row exposes its authored name and its row state on the same target. |
 | S27 | Adapted | Native destinations use one token-backed style. |
 | S28 | Applies | Disabled rows block navigation. |
+| S29 | Adapted | The native tree uses the theme card fill and corner with a high-contrast frame. |
 
 ### ki-tree-item
 
@@ -277,3 +282,4 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S26 | Adapted | The linked row exposes its authored name and its row state on the same target. |
 | S27 | Adapted | Native destinations use one token-backed style. |
 | S28 | Applies | Disabled rows block navigation. |
+| S29 | Not applicable | The parent tree paints the frame. |

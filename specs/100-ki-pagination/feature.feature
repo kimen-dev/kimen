@@ -144,3 +144,9 @@ Feature: ki-pagination navigates paged results
     Given a pagination showing an authored Next results link
     When the app removes the authored link
     Then the generated Previous page and Next page controls are available
+
+  # S22
+  Scenario: Arrows and page numbers use the same neutral feedback
+    Given an onmars pagination on page five with twelve pages
+    When the user hovers a page arrow or a nearby page number
+    Then the controls use the same neutral hover fill and ink

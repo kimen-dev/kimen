@@ -37,7 +37,8 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
   const material = theme === 'material3';
   const target = Math.max(
     tokens['ki-layout-touch-target'],
-    tokens['ki-mobile-nav-item-target-min'],
+    tokens['ki-mobile-nav-item-target-min'] +
+      tokens['ki-density-control-offset'] * tokens['ki-mobile-nav-item-density-adjustment'],
   );
   const ink = tokens[active ? 'ki-mobile-nav-item-current-fg' : 'ki-mobile-nav-item-fg'];
   const captionSource = { opaque: false };

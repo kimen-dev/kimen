@@ -36,6 +36,10 @@
       "key-fg": {
         "$value": "{ki.text.supporting}",
         "$description": "Keycap text."
+      },
+      "search-inset": {
+        "$value": "{ki.space.md}",
+        "$description": "Space around the search row for its focus indicator."
       }
     }
   }

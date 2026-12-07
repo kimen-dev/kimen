@@ -20,6 +20,42 @@
       "link-arrow-icon-size": {
         "$value": "{ki.typography.size.body-1}",
         "$description": "Size of the chevron in a page direction link."
+      },
+      "arrow-active-bg": {
+        "$value": "{ki.button.ghost.neutral.active.bg}",
+        "$description": "Pressed fill of the numbered-layout arrows."
+      },
+      "arrow-active-fg": {
+        "$value": "{ki.button.ghost.neutral.active.fg}",
+        "$description": "Pressed ink of the numbered-layout arrows."
+      },
+      "arrow-compact-rest-bg": {
+        "$value": "{ki.button.secondary.neutral.rest.bg}",
+        "$description": "Resting fill of the compact arrows."
+      },
+      "arrow-compact-rest-fg": {
+        "$value": "{ki.button.secondary.neutral.rest.fg}",
+        "$description": "Resting ink of the compact arrows."
+      },
+      "arrow-compact-hover-bg": {
+        "$value": "{ki.button.secondary.neutral.hover.bg}",
+        "$description": "Hovered fill of the compact arrows."
+      },
+      "arrow-compact-hover-fg": {
+        "$value": "{ki.button.secondary.neutral.hover.fg}",
+        "$description": "Hovered ink of the compact arrows."
+      },
+      "arrow-compact-active-bg": {
+        "$value": "{ki.button.secondary.neutral.active.bg}",
+        "$description": "Pressed fill of the compact arrows."
+      },
+      "arrow-compact-active-fg": {
+        "$value": "{ki.button.secondary.neutral.active.fg}",
+        "$description": "Pressed ink of the compact arrows."
+      },
+      "arrow-bg": {
+        "$value": "{ki.button.ghost.neutral.rest.bg}",
+        "$description": "Resting fill of the numbered-layout arrows."
       }
     }
   }

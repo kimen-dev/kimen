@@ -1339,3 +1339,15 @@ it('S21 double-clicking a tab label selects its panel without selecting text', a
   expect(panel(tabs, 'notifications').hidden).toBe(false);
   expectNoTextSelection(notifications);
 });
+
+it('S22 paints a hover layer on selected and unselected onmars tabs', async () => {
+  await mount(
+    '<ki-tabs label="Settings"><ki-tab value="a">General</ki-tab><ki-tab value="b">Security</ki-tab><ki-tab-panel value="a">General settings</ki-tab-panel><ki-tab-panel value="b">Security settings</ki-tab-panel></ki-tabs>',
+  );
+  for (const name of ['General', 'Security']) {
+    const tab = page.getByRole('tab', { name, exact: true });
+    const rest = getComputedStyle(tab.element()).backgroundColor;
+    await userEvent.hover(tab);
+    await expect.poll(() => getComputedStyle(tab.element()).backgroundColor).not.toBe(rest);
+  }
+});

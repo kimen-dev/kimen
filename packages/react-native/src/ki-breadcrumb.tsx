@@ -59,7 +59,10 @@ function BreadcrumbAction({
         minHeight: target,
         alignItems: 'center',
         justifyContent: 'center',
-        borderRadius: tokens['ki-breadcrumb-radius'],
+        borderRadius:
+          expanded === undefined
+            ? tokens['ki-breadcrumb-radius']
+            : tokens['ki-breadcrumb-trigger-radius'],
         backgroundColor: pressed ? tokens['ki-state-layer-pressed'] : undefined,
         outlineColor: focused || pressed ? tokens['ki-focus-ring-color'] : undefined,
         outlineWidth: focused || pressed ? tokens['ki-focus-ring-width'] : undefined,

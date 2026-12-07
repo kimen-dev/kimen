@@ -175,7 +175,7 @@ const transparent = 'rgba(0, 0, 0, 0)';
  */
 function expectDestinationAnatomy(root: HTMLElement): void {
   const caption = probe(root, {
-    fontSize: 'var(--ki-typography-size-caption-1)',
+    fontSize: 'var(--ki-button-lg-font-size)',
     fontWeight: 'var(--ki-typography-weight-body-medium)',
     lineHeight: 'var(--ki-typography-line-height-caption-1)',
   });
@@ -250,7 +250,7 @@ it.each(['light', 'dark'])(
       const paintedLink = getComputedStyle(home.element());
       expect(sidebarStyle.backgroundColor).not.toBe(transparent);
       expect(colorsOf(home.element())).toEqual(colorsOf(sidebarHome.element()));
-      expect(paintedLink.borderRadius).toBe(sidebarStyle.borderRadius);
+      expect(paintedLink.borderRadius).toBe('12px');
       expect(Number.parseFloat(paintedLink.borderRadius)).toBeGreaterThan(0);
       expect(paintedLink.marginBlock).toBe(treatment.marginBlock);
       expect(paintedLink.marginInline).toBe(treatment.marginInline);

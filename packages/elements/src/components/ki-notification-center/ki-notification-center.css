@@ -72,7 +72,7 @@ h3 {
 }
 
 [part="item"] {
-  border-radius: var(--ki-list-item-interactive-radius);
+  border-radius: var(--ki-notification-center-row-radius, var(--ki-list-item-interactive-radius));
 }
 
 .row-action {
@@ -84,7 +84,7 @@ h3 {
   inline-size: 100%;
   padding: var(--ki-layout-spacing-md) var(--ki-layout-spacing-xl);
   border: 0;
-  border-radius: var(--ki-list-item-interactive-radius);
+  border-radius: var(--ki-notification-center-row-radius, var(--ki-list-item-interactive-radius));
   background: transparent;
   color: var(--ki-text-med-em);
   font: inherit;
@@ -96,7 +96,6 @@ h3 {
 [part="panel"]:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
-  box-shadow: var(--ki-focus-primary);
 }
 
 @media (hover: hover) {
@@ -119,7 +118,7 @@ h3 {
   }
 
   .row-action:is(:active, [data-ki-pressed]) {
-    transform: scale(var(--ki-motion-scale-pressed));
+    transform: var(--ki-notification-center-row-press);
   }
 }
 

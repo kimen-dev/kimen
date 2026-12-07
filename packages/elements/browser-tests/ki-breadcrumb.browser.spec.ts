@@ -1,3 +1,5 @@
+import { settleAnimations } from './modes';
+import { expectFocusRing } from './design-rules';
 import { requireForcedColorsQuery } from './suite-applicability';
 // @spec:096-ki-breadcrumb
 import tokensCss from '@kimen/tokens/css?raw';
@@ -351,4 +353,24 @@ it('S10 keeps the focused menu destination visible in forced colors with reduced
     await browserCommands.emulateReducedMotion(null);
     await browserCommands.emulateForcedColors(null);
   }
+});
+
+it('S15 gives the overflow trigger an outer ring and opens a source-sized menu', async () => {
+  const host = mount(LONG_PATH, { 'max-items': '4' });
+  const button = more();
+  await expect.element(button).toBeVisible();
+  for (let index = 0; index < 3 && !button.element().matches(':focus-visible'); index += 1) {
+    await userEvent.tab();
+  }
+  await settleAnimations();
+  expectFocusRing(button.element());
+  expect(getComputedStyle(button.element()).borderTopLeftRadius).toBe('6px');
+  await userEvent.keyboard('{Enter}');
+  const menu = page.getByRole('menu');
+  await expect.element(menu).toBeVisible();
+  const witness = document.createElement('span');
+  witness.style.boxShadow = 'var(--ki-elevation-e3)';
+  host.append(witness);
+  expect(getComputedStyle(menu.element()).borderTopLeftRadius).toBe('12px');
+  expect(getComputedStyle(menu.element()).boxShadow).toBe(getComputedStyle(witness).boxShadow);
 });

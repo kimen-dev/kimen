@@ -104,6 +104,11 @@
   overflow-inline: clip;
 }
 
+:host(:not([sticky])) .bar {
+  border: var(--ki-top-nav-frame-border-width) solid var(--ki-top-nav-border);
+  border-radius: var(--ki-top-nav-frame-radius);
+}
+
 :host([sticky]) .bar {
   border-block-end: var(--ki-layout-border-width) solid var(--ki-top-nav-border);
 }
@@ -300,7 +305,17 @@ nav {
 }
 
 .app-bar.small-bar {
-  block-size: var(--ki-top-nav-height-compact);
+  --_ki-app-bar-row-size: var(--ki-top-nav-height-compact);
+
+  block-size: var(--_ki-app-bar-row-size);
+}
+
+:host(:not(.collapsible)) .app-bar:not(.expanded) {
+  min-block-size: var(--_ki-app-bar-row-size, var(--ki-app-bar-height));
+  block-size: var(
+    --ki-app-bar-single-row-size,
+    var(--_ki-app-bar-row-size, var(--ki-app-bar-height))
+  );
 }
 
 .app-bar.scrolled {
@@ -376,6 +391,11 @@ nav {
   font-family: var(--_ki-top-nav-title-font-family);
   font-size: var(--_ki-top-nav-title-size);
   line-height: var(--_ki-top-nav-title-line-height);
+}
+
+:host(:not(.collapsible)) .app-bar:not(.expanded) [part="heading"] {
+  white-space: var(--ki-app-bar-title-white-space);
+  overflow-wrap: anywhere;
 }
 
 [part="subtitle"] {
@@ -457,7 +477,12 @@ nav {
   }
 }
 
-.menu-trigger:focus-visible,
+.menu-trigger:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: calc(var(--ki-focus-ring-offset) - var(--ki-focus-action-inset));
+  box-shadow: var(--ki-focus-action-shadow);
+}
+
 .overflow-item:focus-visible,
 .brand ::slotted(a:focus-visible),
 .links ::slotted(a[href]:focus-visible) {
@@ -539,5 +564,24 @@ nav {
 
   .overflow-item[aria-disabled="true"] {
     color: GrayText;
+  }
+}
+
+.menu-trigger:is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-top-nav-item-hover-bg);
+  color: var(--ki-top-nav-item-hover-fg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-trigger {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
+  .menu-trigger:is(:active, [data-ki-pressed]) {
+    transform: var(--ki-motion-transform-action-feedback);
   }
 }

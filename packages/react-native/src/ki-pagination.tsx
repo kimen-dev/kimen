@@ -208,6 +208,12 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
         'ki-button-md-height': tokens['ki-pagination-item-size'],
         'ki-button-quaternary-neutral-rest-fg': tokens['ki-pagination-item-fg'],
         'ki-button-quaternary-neutral-rest-bg': tokens['ki-pagination-item-bg'],
+        ...(theme.theme !== 'material3' && {
+          'ki-button-quaternary-neutral-hover-bg': tokens['ki-pagination-arrow-active-bg'],
+          'ki-button-quaternary-neutral-hover-fg': tokens['ki-pagination-arrow-active-fg'],
+          'ki-button-quaternary-neutral-active-bg': tokens['ki-pagination-arrow-active-bg'],
+          'ki-button-quaternary-neutral-active-fg': tokens['ki-pagination-arrow-active-fg'],
+        }),
         'ki-button-quaternary-selected-fg': tokens['ki-pagination-current-fg'],
         'ki-button-quaternary-selected-bg': tokens['ki-pagination-current-bg'],
       },

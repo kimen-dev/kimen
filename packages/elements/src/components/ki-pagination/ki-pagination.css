@@ -3,6 +3,8 @@
  * child by, wherever the container sits, so the host fills its row instead of
  * collapsing to zero there; in block flow that is the width it had. */
 :host {
+  --_ki-pagination-target-min: var(--ki-density-target-min);
+
   display: block;
   box-sizing: border-box;
   container-type: inline-size;
@@ -66,7 +68,10 @@ ol {
 .item,
 ::slotted(a[href]),
 [part="gap"] {
-  --_item-size: max(var(--ki-density-target-min), var(--ki-pagination-item-size));
+  --_item-size: max(
+    var(--_ki-pagination-target-min),
+    calc(var(--ki-pagination-item-size) + var(--ki-density-control-offset))
+  );
 
   display: inline-grid;
   place-items: center;
@@ -80,10 +85,26 @@ ol {
   color: var(--ki-pagination-item-hover-fg);
 }
 
+ki-icon-button:is([part="previous"], [part="next"]) {
+  --ki-density-target-min: var(--_ki-pagination-target-min);
+}
+
 .wide ki-icon-button:is([part="previous"], [part="next"]) {
+  --ki-button-ghost-neutral-rest-bg: var(--ki-pagination-arrow-bg);
   --ki-button-ghost-neutral-rest-fg: var(--ki-pagination-arrow-fg);
   --ki-button-ghost-neutral-hover-bg: var(--ki-pagination-arrow-hover-bg);
   --ki-button-ghost-neutral-hover-fg: var(--ki-pagination-arrow-hover-fg);
+  --ki-button-ghost-neutral-active-bg: var(--ki-pagination-arrow-active-bg);
+  --ki-button-ghost-neutral-active-fg: var(--ki-pagination-arrow-active-fg);
+}
+
+.compact ki-icon-button:is([part="previous"], [part="next"]) {
+  --ki-button-secondary-neutral-rest-bg: var(--ki-pagination-arrow-compact-rest-bg);
+  --ki-button-secondary-neutral-rest-fg: var(--ki-pagination-arrow-compact-rest-fg);
+  --ki-button-secondary-neutral-hover-bg: var(--ki-pagination-arrow-compact-hover-bg);
+  --ki-button-secondary-neutral-hover-fg: var(--ki-pagination-arrow-compact-hover-fg);
+  --ki-button-secondary-neutral-active-bg: var(--ki-pagination-arrow-compact-active-bg);
+  --ki-button-secondary-neutral-active-fg: var(--ki-pagination-arrow-compact-active-fg);
 }
 
 a:is([part="previous"], [part="next"]) ki-icon {
@@ -113,6 +134,7 @@ nav:dir(rtl) [part="next"] ki-icon {
 ::slotted(a[href]:focus-visible) {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-action-shadow);
 }
 
 .more {
@@ -137,5 +159,33 @@ nav:dir(rtl) [part="next"] ki-icon {
   .item:focus-visible,
   ::slotted(a[href]:focus-visible) {
     outline-color: Highlight;
+  }
+}
+
+@media (pointer: coarse) {
+  :host {
+    --_ki-pagination-target-min: max(var(--ki-layout-touch-target), var(--ki-density-target-min));
+  }
+}
+
+.item:is(:active, [data-ki-pressed]):not([aria-current]),
+::slotted(a[href]:active:not([aria-current])) {
+  background-color: var(--ki-pagination-item-hover-bg);
+  color: var(--ki-pagination-item-hover-fg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .item,
+  ::slotted(a[href]) {
+    transition:
+      background-color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      color var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-standard),
+      transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
+  }
+
+  .item:is(:active, [data-ki-pressed]),
+  ::slotted(a[href]:active) {
+    transform: var(--ki-motion-transform-action-feedback);
   }
 }

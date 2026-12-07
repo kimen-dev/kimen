@@ -159,6 +159,12 @@ Feature: ki-pagination navigates paged results
     Given a pagination showing an authored Next results link
     When the app removes the authored link
     Then the generated Previous page and Next page controls are available
+
+  # S22
+  Scenario: Arrows and page numbers use the same neutral feedback
+    Given an onmars pagination on page five with twelve pages
+    When the user hovers a page arrow or a nearby page number
+    Then the controls use the same neutral hover fill and ink
 ```
 
 ## Scenario family coverage
@@ -191,3 +197,7 @@ Feature: ki-pagination navigates paged results
 ## Amendment · 2026-11-29
 
 Onmars numbered pagination takes its arrow ink and hover palette from the numbered controls. The compact stepper keeps its secondary controls.
+
+## Design derivation
+
+Numbered page controls use the Button feedback and share their neutral paint with the direction icon buttons. The current page keeps selected ink.

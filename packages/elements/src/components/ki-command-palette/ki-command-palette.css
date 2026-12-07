@@ -40,9 +40,12 @@ ki-dialog::part(body) {
   align-items: center;
   gap: var(--ki-layout-spacing-md);
   min-block-size: var(--ki-command-palette-search-height);
+  margin: var(--ki-command-palette-search-inset);
   padding-inline: var(--ki-layout-spacing-3xl);
   background: var(--ki-input-rest-bg);
   border-block-end: var(--ki-menu-border-width) solid var(--ki-menu-border);
+  position: relative;
+  z-index: 1;
 }
 
 [part="search"] ki-icon {
@@ -51,7 +54,7 @@ ki-dialog::part(body) {
 
 [part="search"]:focus-within {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: calc(-1 * var(--ki-focus-ring-width));
+  outline-offset: calc(var(--ki-focus-ring-offset) - var(--ki-focus-action-inset));
   box-shadow: var(--ki-focus-primary);
 }
 

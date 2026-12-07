@@ -83,6 +83,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S2 | Adapted | Platform focus visits location and actions in reading order. |
 | S3 | Adapted | Native header semantics expose the title. The authored location retains its own semantics; native has no numbered heading level. |
 | S4 | Adapted | Override the native title ink through the theme. |
+| S5 | Applies | The supporting description uses the active theme body weight. |
 
 ### ki-button-group
 
@@ -127,6 +128,8 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S19 | Adapted | The native theme controls body inset. |
 | S20 | Adapted | Text and rich headers share the same flexible minimum; larger content can grow. |
 | S21 | Not applicable | The accordion composition owns these scenarios. |
+| S22 | Adapted | The native frame reads the theme card fill and corner with a native touch floor. |
+| S23 | Not applicable | The inset or outer browser ring is web-specific. The native summary owns a platform focus indicator. |
 
 ### ki-accordion
 
@@ -153,6 +156,8 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S19 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
 | S20 | Not applicable | These contracts apply at the disclosure entry; the accordion supplies grouping and framing. |
 | S21 | Adapted | Members share one token-backed frame and body spacing with flexible summary height. |
+| S22 | Not applicable | Each child disclosure owns its standalone frame and focus behavior. |
+| S23 | Not applicable | Each child disclosure owns its standalone frame and focus behavior. |
 
 ### ki-tabs
 
@@ -178,6 +183,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S11 | Adapted | Native direction mirrors the strip without reordering authored tabs. |
 | S17 | Adapted | Panel switches are immediate, including under reduced motion. |
 | S21 | Adapted | Two activations still select the tab only once. |
+| S22 | Not applicable | The individual tabs own browser pointer hover. |
 
 ### ki-tab
 
@@ -203,6 +209,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S11 | Not applicable | These are tab list, pairing and panel contracts. |
 | S17 | Not applicable | These are tab list, pairing and panel contracts. |
 | S21 | Adapted | Two native activations keep the selection and only its first change reports. |
+| S22 | Not applicable | The native tab exposes touch press and platform focus states. |
 
 ### ki-tab-panel
 
@@ -228,6 +235,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S11 | Not applicable | These are tab list and tab contracts. |
 | S17 | Not applicable | These are tab list and tab contracts. |
 | S21 | Not applicable | These are tab list and tab contracts. |
+| S22 | Not applicable | The parent strip owns browser pointer hover. |
 
 ### ki-tab variants
 
@@ -274,6 +282,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S15 | Not applicable | These are step link contracts covered at the step entry. |
 | S16 | Not applicable | These are step link contracts covered at the step entry. |
 | S17 | Not applicable | HTML before component registration is browser-specific. |
+| S18 | Not applicable | Native summary focus follows the platform indicator and the 44 dp touch minimum. |
 
 ### ki-step
 
@@ -296,3 +305,4 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S15 | Adapted | Passive steps expose their state through a separate screen-reader element. Android uses its name and state for the unsupported list-item role. An authored link keeps its name and inherits the current step state. |
 | S16 | Adapted | Generated links use themed ink; a native authored link owns its styling. |
 | S17 | Not applicable | HTML before component registration is browser-specific. |
+| S18 | Not applicable | The owning stepper draws the web compact disclosure. |

@@ -79,3 +79,9 @@ Feature: ki-notification-center groups and filters recent events
     Given the user reaches the All filter as the feed opens
     When the user selects Unread by keyboard
     Then Unread stays selected and holds focus
+
+  # S14
+  Scenario: Notification corners nest inside their panel
+    Given an onmars notification feed with an actionable row
+    When the user opens the feed
+    Then the row shows the smaller corner used by items inside floating menus

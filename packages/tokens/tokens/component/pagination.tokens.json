@@ -74,6 +74,42 @@
       "link-arrow-icon-size": {
         "$value": "{ki.space.5xl}",
         "$description": "Size of the chevron in a page direction link."
+      },
+      "arrow-active-bg": {
+        "$value": "{ki.pagination.arrow-hover-bg}",
+        "$description": "Pressed fill of the numbered-layout arrows."
+      },
+      "arrow-active-fg": {
+        "$value": "{ki.pagination.arrow-hover-fg}",
+        "$description": "Pressed ink of the numbered-layout arrows."
+      },
+      "arrow-compact-rest-bg": {
+        "$value": "{ki.pagination.item-hover-bg}",
+        "$description": "Resting fill of the compact arrows."
+      },
+      "arrow-compact-rest-fg": {
+        "$value": "{ki.pagination.item-hover-fg}",
+        "$description": "Resting ink of the compact arrows."
+      },
+      "arrow-compact-hover-bg": {
+        "$value": "{ki.pagination.item-hover-bg}",
+        "$description": "Hovered fill of the compact arrows."
+      },
+      "arrow-compact-hover-fg": {
+        "$value": "{ki.pagination.item-hover-fg}",
+        "$description": "Hovered ink of the compact arrows."
+      },
+      "arrow-compact-active-bg": {
+        "$value": "{ki.pagination.item-hover-bg}",
+        "$description": "Pressed fill of the compact arrows."
+      },
+      "arrow-compact-active-fg": {
+        "$value": "{ki.pagination.item-hover-fg}",
+        "$description": "Pressed ink of the compact arrows."
+      },
+      "arrow-bg": {
+        "$value": "{ki.pagination.item-bg}",
+        "$description": "Resting fill of the numbered-layout arrows."
       }
     }
   }
