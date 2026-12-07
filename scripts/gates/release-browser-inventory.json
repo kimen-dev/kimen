@@ -679,7 +679,9 @@
         "packages/elements/src/components/ki-chip/ki-chip.motion.browser.spec.ts",
         "packages/elements/src/components/ki-drawer/ki-drawer.motion.browser.spec.ts",
         "packages/elements/src/components/ki-menu/ki-menu.motion.browser.spec.ts",
-        "packages/elements/src/components/ki-stepper/ki-stepper.motion.browser.spec.ts"
+        "packages/elements/src/components/ki-sidebar/ki-sidebar.motion.browser.spec.ts",
+        "packages/elements/src/components/ki-stepper/ki-stepper.motion.browser.spec.ts",
+        "packages/elements/src/components/ki-timeline/ki-timeline.motion.browser.spec.ts"
       ]
     },
     "ssr": {
@@ -1535,7 +1537,9 @@
         "packages/elements/src/components/ki-chip/ki-chip.motion.browser.spec.ts",
         "packages/elements/src/components/ki-drawer/ki-drawer.motion.browser.spec.ts",
         "packages/elements/src/components/ki-menu/ki-menu.motion.browser.spec.ts",
-        "packages/elements/src/components/ki-stepper/ki-stepper.motion.browser.spec.ts"
+        "packages/elements/src/components/ki-sidebar/ki-sidebar.motion.browser.spec.ts",
+        "packages/elements/src/components/ki-stepper/ki-stepper.motion.browser.spec.ts",
+        "packages/elements/src/components/ki-timeline/ki-timeline.motion.browser.spec.ts"
       ]
     },
     "ssr": {
@@ -2306,7 +2310,9 @@
         "packages/elements/src/components/ki-chip/ki-chip.motion.browser.spec.ts",
         "packages/elements/src/components/ki-drawer/ki-drawer.motion.browser.spec.ts",
         "packages/elements/src/components/ki-menu/ki-menu.motion.browser.spec.ts",
-        "packages/elements/src/components/ki-stepper/ki-stepper.motion.browser.spec.ts"
+        "packages/elements/src/components/ki-sidebar/ki-sidebar.motion.browser.spec.ts",
+        "packages/elements/src/components/ki-stepper/ki-stepper.motion.browser.spec.ts",
+        "packages/elements/src/components/ki-timeline/ki-timeline.motion.browser.spec.ts"
       ]
     },
     "ssr": {
