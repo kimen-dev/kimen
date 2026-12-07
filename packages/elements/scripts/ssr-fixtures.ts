@@ -160,7 +160,7 @@ export const browserFixtures = {
       'alert-dismiss',
       `<button id="before" tabindex="0">Previous control</button>
        <ki-alert tone="danger" heading="Save failed" dismissible>Try again.</ki-alert>
-       <a id="after" href="#after">Read help</a>`,
+       <a id="after" href="#after" tabindex="0">Read help</a>`,
     ),
     registration: lazyRegistration,
   },
@@ -229,7 +229,7 @@ ${lazyRegistration}`,
   'disabled-checkbox-group': {
     document: fixtureDocument(
       'disabled-checkbox-group',
-      '<button id="before-group">Before</button><ki-checkbox-group disabled label="Regions"><ki-checkbox value="eu" checked>Europe</ki-checkbox><ki-checkbox value="us">United States</ki-checkbox></ki-checkbox-group><button id="after-group">After</button>',
+      '<button id="before-group" tabindex="0">Before</button><ki-checkbox-group disabled label="Regions"><ki-checkbox value="eu" checked>Europe</ki-checkbox><ki-checkbox value="us">United States</ki-checkbox></ki-checkbox-group><button id="after-group" tabindex="0">After</button>',
     ),
     registration: lazyRegistration,
   },
