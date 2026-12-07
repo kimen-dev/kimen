@@ -20,6 +20,16 @@
       "track-inset": {
         "$value": "{ki.space.zero}",
         "$description": "Material 3 dimension used by the scroller component for the rail end insets: zero — platform scrollbars run edge to edge (theme-author decision)."
+      },
+      "focus-ring": {
+        "inset": {
+          "$value": "{ki.space.zero}",
+          "$description": "Distance to move the viewport focus ring inside the clipping edge."
+        },
+        "shadow": {
+          "$value": "{ki.focus.primary}",
+          "$description": "Glow around the focused viewport."
+        }
       }
     }
   }
