@@ -110,15 +110,18 @@ export function runQuantitiesBehavior(fixture: BehaviorFixture): void {
 
   it(`${reduce} holds every step end and its caption under reduced motion`, async () => {
     stylesheet(base);
-    const scene = await mount();
+    const full = await mount();
     const expected = [];
     for (const time of times) {
-      await scene.seek(time);
-      expected.push(scenePaintRecords(stageSvg(scene)));
+      await full.seek(time);
+      expected.push(scenePaintRecords(stageSvg(full)));
     }
-    await commands.emulateReducedMotion('reduce');
-    scene.motion = 'auto';
+    full.remove();
     try {
+      await commands.emulateReducedMotion('reduce');
+      const scene = await mountQuantities(tag, example, document.body, (element) => {
+        element.motion = 'auto';
+      });
       for (const [index, frame] of expected.entries()) {
         await scene.goToStep(index);
         expect(caption(scene)).toBe(example.say[index]);
