@@ -562,6 +562,12 @@ describe.each(THEMES)('published navigation tokens in %s', (theme) => {
     expectPaint(fixture, indicator, 'mobile-nav-item-icon-size', 'font-size', '27px');
     fixture.style.setProperty('--ki-mobile-nav-item-gap', '19px');
     expect(getComputedStyle(link).gap).toBe('19px');
+    fixture.style.setProperty('--ki-mobile-nav-item-margin-inline', '18px');
+    expect(getComputedStyle(bar).gridAutoColumns).toContain('minmax(');
+    const minimum = getComputedStyle(bar).gridAutoColumns;
+    fixture.style.setProperty('--ki-mobile-nav-item-margin-inline', '25px');
+    expect(getComputedStyle(bar).gridAutoColumns).not.toBe(minimum);
+    expect(getComputedStyle(link).marginInlineStart).toBe('25px');
     expect(Number.parseFloat(getComputedStyle(link).paddingBlockStart)).toBeGreaterThan(15);
   });
 
@@ -665,6 +671,7 @@ const witnesses = [
   ['ki-ai-label', 'ai-label-bg', '[part="label"]', 'background-color', color],
   ['ki-artifact', 'artifact-bg', '[part="frame"]', 'background-color', color],
   ['ki-artifact', 'code-bg', '.tile', 'background-color', color],
+  ['ki-date-picker', 'layout-spacing-lg', '[part="field"]', 'padding-inline-start', inset],
   ['ki-audio', 'audio-radius', '[part="player"]', 'border-top-left-radius', radius],
   ['ki-board-column', 'board-column-bg', '[part="lane"]', 'background-color', color],
   ['ki-calendar', 'calendar-bg', '.calendar', 'background-color', color],
@@ -854,4 +861,17 @@ it.each(THEMES)('%s keeps published neutral paint on an unhighlighted ranking', 
   const fills = ranking.shadowRoot?.querySelectorAll('.ranked-fill') ?? [];
   scope.style.setProperty('--ki-chart-neutral', COLOR);
   for (const fill of fills) expect(getComputedStyle(fill).backgroundColor).toBe(COLOR);
+});
+
+it('uses the inherited target minimum as the floor of a compact Button', async () => {
+  themeDocument('onmars', 'light');
+  const scope = await mount('<ki-button>Save</ki-button>');
+  scope.style.setProperty('--ki-density-control-offset', '-8px');
+  expectPaint(
+    scope,
+    findDeep(scope, byPart('button')),
+    'density-target-min',
+    'min-block-size',
+    '37px',
+  );
 });

@@ -54,7 +54,7 @@
     )
   );
   anchor-name: --ki-date-picker-field;
-  padding-inline-start: calc(var(--ki-input-padding-inline) * var(--ki-density-space-scale));
+  padding-inline-start: calc(var(--ki-layout-spacing-lg) * var(--ki-density-space-scale));
   background-color: var(--ki-date-picker-field-bg);
   color: var(--ki-date-picker-field-fg);
   border: var(--ki-control-border-width) solid var(--ki-outline-control);

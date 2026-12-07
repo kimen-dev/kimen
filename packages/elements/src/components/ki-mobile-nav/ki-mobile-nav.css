@@ -50,11 +50,14 @@ nav {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(
-    max(
-      var(--_mobile-nav-target-floor),
-      var(--ki-mobile-nav-item-target-min) +
-      var(--ki-density-control-offset) *
-      var(--_mobile-nav-density-adjustment)
+    calc(
+      max(
+        var(--_mobile-nav-target-floor),
+        var(--ki-mobile-nav-item-target-min) +
+        var(--ki-density-control-offset) *
+        var(--_mobile-nav-density-adjustment)
+      ) +
+      2 * var(--_mobile-nav-margin-inline)
     ),
     1fr
   );

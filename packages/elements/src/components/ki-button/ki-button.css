@@ -122,7 +122,7 @@
      its own height (A1-D4): under touch's 44px minimum an xs button paints
      28px and the shared surface extends its target instead. */
   --_ki-button-painted-height: max(
-    min(var(--ki-button-xs-height), var(--_ki-button-height)),
+    min(var(--ki-density-target-min), var(--_ki-button-height)),
     calc(var(--_ki-button-height) + var(--ki-density-control-offset))
   );
 
