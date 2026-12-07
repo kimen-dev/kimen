@@ -1298,7 +1298,7 @@ const RELEASE_VERSION_SHARED_DELTAS = {
 
 // Founder-approved increases for the engine fixes.
 const ENGINE_FIX_SHARED_DELTAS = {
-  mcpApps: { raw: 283 },
+  mcpApps: { raw: 283, gzip: 103 },
   mcpServer: { gzip: 101 },
 };
 
