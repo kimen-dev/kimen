@@ -32,6 +32,38 @@ function calendar(attributes = '') {
   return fixture.firstElementChild as HTMLElement;
 }
 
+it.each(['month', 'week', 'day'].flatMap((view) => ['ltr', 'rtl'].map((dir) => ({ view, dir }))))(
+  'clips filled $dir $view cells inside all four grid corners',
+  async ({ view, dir }) => {
+    const element = calendar(`view="${view}" dir="${dir}"`);
+    const gridLocator = page.getByRole('grid');
+    await expect.element(gridLocator).toBeVisible();
+    const grid = gridLocator.element();
+    const shadow = element.shadowRoot;
+    if (!shadow) throw new Error('Missing calendar shadow root');
+    const rows = [...grid.querySelectorAll('[role="row"]')];
+    for (const [row, blockSign] of [
+      [rows[0], 1],
+      [rows.at(-1), -1],
+    ] as const) {
+      const { left, right, top, bottom } = grid.getBoundingClientRect();
+      const style = getComputedStyle(grid);
+      const inset = Number.parseFloat(style.borderBlockStartWidth) + 1;
+      for (const [x, inlineSign] of [
+        [left, 1],
+        [right, -1],
+      ] as const) {
+        const y = blockSign === 1 ? top : bottom;
+        const sample = (offset: number) =>
+          shadow.elementFromPoint(x + inlineSign * offset, y + blockSign * offset);
+        const cell = sample(inset + 8)?.closest('[role="columnheader"], [role="gridcell"]');
+        expect(cell?.parentElement).toBe(row);
+        expect(sample(inset)?.closest('[role="columnheader"], [role="gridcell"]')).toBeFalsy();
+      }
+    }
+  },
+);
+
 it('S1: Next requests the next visible month', async () => {
   const element = calendar();
   const requested = vi.fn<(event: Event) => void>();
