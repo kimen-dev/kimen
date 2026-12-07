@@ -5320,9 +5320,7 @@
           "css:--ki-typography-line-height-caption-2",
           "css:--ki-typography-size-body-1",
           "css:--ki-typography-size-caption-2",
-          "css:--ki-typography-weight-body-medium",
-          "css:--ki-button-border-width",
-          "css:--ki-button-secondary-neutral-rest-border"
+          "css:--ki-typography-weight-body-medium"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
       },
@@ -5334,7 +5332,6 @@
           "css:--ki-button-secondary-neutral-active-fg",
           "css:--ki-button-secondary-neutral-hover-bg",
           "css:--ki-button-secondary-neutral-hover-fg",
-          "css:--ki-button-secondary-neutral-rest-bg",
           "css:--ki-button-secondary-neutral-rest-fg",
           "css:--ki-density-control-offset",
           "css:--ki-elevation-none",

@@ -115,13 +115,6 @@ nav {
   --ki-button-secondary-neutral-active-fg: var(--_ki-onmars, var(--ki-pagination-item-hover-fg)) var(--_ki-material3, var(--_ki-pagination-compact-active-fg));
 }
 
-.wide ki-icon-button:is([part="previous"], [part="next"]):not([disabled]) {
-  border-radius: var(--ki-pagination-item-radius);
-  background-color: var(--_ki-onmars, var(--ki-button-secondary-neutral-rest-bg)) var(--_ki-material3, transparent);
-  outline: var(--ki-button-border-width) solid var(--_ki-onmars, var(--ki-button-secondary-neutral-rest-border)) var(--_ki-material3, transparent);
-  outline-offset: calc(-1 * var(--ki-button-border-width));
-}
-
 a:is([part="previous"], [part="next"]) ki-icon {
   font-size: var(--ki-pagination-link-arrow-icon-size);
 }

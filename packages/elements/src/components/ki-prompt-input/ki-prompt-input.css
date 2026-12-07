@@ -139,7 +139,7 @@ button ki-icon {
 }
 
 [part="attach"] {
-  border-color: var(--ki-button-quaternary-neutral-rest-border);
+  border-color: var(--_ki-onmars, var(--ki-button-quaternary-neutral-rest-border)) var(--_ki-material3, transparent);
   background-color: var(--ki-button-quaternary-neutral-rest-bg, var(--ki-button-ghost-neutral-rest-bg));
   color: var(--ki-button-quaternary-neutral-rest-fg, var(--ki-button-ghost-neutral-rest-fg));
 }

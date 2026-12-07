@@ -1,6 +1,7 @@
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:116-ki-prompt-input
 import tokensCss from '@kimen/tokens/css?raw';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
@@ -20,7 +21,7 @@ const media = commands as unknown as {
 
 beforeAll(() => {
   defineAllComponents();
-  tokens.textContent = tokensCss;
+  tokens.textContent = tokensCss + material3Css;
   document.head.append(tokens);
 });
 
@@ -912,3 +913,14 @@ it('S7 follows quaternary Button overrides on an ancestor for the attachment act
   );
   expect(getComputedStyle(part(host, 'attach')).color).toBe('rgb(18, 52, 86)');
 });
+
+it.each(['light', 'dark'] as const)(
+  'S7 keeps the Material 3 attachment action unoutlined in %s',
+  async (scheme) => {
+    const host = await mount(
+      'accept=".txt"',
+      `<main data-ki-theme="material3" data-ki-color-scheme="${scheme}">CONTENT</main>`,
+    );
+    expect(getComputedStyle(part(host, 'attach')).borderBlockStartColor).toBe('rgba(0, 0, 0, 0)');
+  },
+);

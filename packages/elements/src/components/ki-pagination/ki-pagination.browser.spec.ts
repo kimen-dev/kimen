@@ -370,6 +370,14 @@ it('S22 shares neutral ink and hover paint between arrows and page numbers', asy
   const previous = page.getByRole('button', { name: 'Previous page' });
   await expect.element(pageFour).toBeVisible();
   await expect.element(previous).toBeVisible();
+  const next = page.getByRole('button', { name: 'Next page' });
+  for (const arrow of [previous, next]) {
+    const button = arrow.element();
+    const shadow = button.getRootNode();
+    if (!(shadow instanceof ShadowRoot)) throw new Error('Missing arrow shadow root');
+    expect(getComputedStyle(shadow.host).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    expect(getComputedStyle(button).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  }
   const colors = (node: Element) => {
     const { color, backgroundColor } = getComputedStyle(node);
     return [color, backgroundColor];
@@ -388,4 +396,7 @@ it('S22 shares neutral ink and hover paint between arrows and page numbers', asy
   }
   await settleAnimations();
   expectFocusRing(pageFour.element());
+  previous.element().focus();
+  await settleAnimations();
+  expectFocusRing(previous.element());
 });

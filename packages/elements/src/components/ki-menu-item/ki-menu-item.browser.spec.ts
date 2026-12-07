@@ -26,6 +26,6 @@ it('renders the start slot and a display-only shortcut without changing the acti
   await expect.element(page.getByText('✎')).toBeVisible();
   await expect.element(page.getByText('F2')).toBeVisible();
   const key = page.getByText('F2', { exact: true }).element();
-  expect(getComputedStyle(key).minBlockSize).toBe('18px');
-  expect(getComputedStyle(key).borderBlockEndWidth).toBe('2px');
+  expect(getComputedStyle(key).fontSize).toBe('12px');
+  expect(getComputedStyle(key).borderBlockEndWidth).toBe('0px');
 });

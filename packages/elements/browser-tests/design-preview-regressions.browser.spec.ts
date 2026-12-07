@@ -111,11 +111,19 @@ it('keeps inline and block code regular inside Markdown', async () => {
   expect(getComputedStyle(code).fontWeight).toBe('400');
 });
 
-it('paints pagination arrows like secondary controls at rest', async () => {
-  fixture.innerHTML = '<ki-pagination page="5" pages="12" label="Results"></ki-pagination>';
-  const backing = await painted('ki-pagination', '.wide [part="previous"]');
-  expect(backing.backgroundColor).toBe('rgb(255, 255, 255)');
-  expect(backing.outlineStyle).toBe('solid');
+it('paints compact pagination arrows like secondary controls at rest', async () => {
+  fixture.innerHTML = '<ki-pagination variant="compact" page="5" pages="12"></ki-pagination>';
+  const button = () =>
+    fixture
+      .querySelector('ki-pagination')
+      ?.shadowRoot?.querySelector('.compact [part="previous"]')
+      ?.shadowRoot?.querySelector('button');
+  await expect.poll(button).toBeTruthy();
+  const backing = button();
+  if (!backing) throw new Error('Missing compact arrow');
+  const paint = getComputedStyle(backing);
+  expect(paint.backgroundColor).toBe('rgb(255, 255, 255)');
+  expect(paint.borderBlockStartWidth).toBe('1px');
 });
 
 it('keeps the Reasoning trigger quiet at rest', async () => {

@@ -600,11 +600,15 @@ th {
   border-radius: var(--ki-chart-ranked-radius);
   position: absolute;
   inset-block: 0;
-  background: var(--ki-chart-1);
+  background: var(--_ki-onmars, var(--ki-chart-1)) var(--_ki-material3, var(--ki-chart-neutral));
 }
 
-.has-highlight .ranked-row:where(:not(.highlighted)) .ranked-fill {
+.has-highlight .ranked-fill {
   background: var(--ki-chart-neutral);
+}
+
+.highlighted .ranked-fill {
+  background: var(--ki-chart-1);
 }
 
 .ranked-track {

@@ -356,8 +356,8 @@ export function KiChart(props: KiChartProps): ReactElement {
                         flex: 1,
                         backgroundColor:
                           tokens[
-                            options.highlight === undefined ||
-                            String(category) === options.highlight
+                            String(category) === options.highlight ||
+                            (theme !== 'material3' && options.highlight === undefined)
                               ? 'ki-chart-1'
                               : 'ki-chart-neutral'
                           ],

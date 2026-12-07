@@ -1379,3 +1379,32 @@ it.each([
     await expect.poll(() => fills(funnel, '.bar', 'fill')).toEqual(Array(3).fill(rgb(primary)));
   },
 );
+
+it.each(['light', 'dark'] as const)(
+  'S17 S21 keeps unhighlighted Material 3 rankings neutral in %s',
+  async (scheme) => {
+    fixture.setAttribute('data-ki-theme', 'material3');
+    fixture.setAttribute('data-ki-color-scheme', scheme);
+    const neutralInk = 'rgb(82, 96, 116)';
+    const seriesInk = 'rgb(162, 65, 32)';
+    fixture.style.setProperty('--ki-chart-neutral', neutralInk);
+    fixture.style.setProperty('--ki-chart-1', seriesInk);
+    try {
+      const chart = mount('bar-list', { highlight: undefined });
+      const fills = () =>
+        [...part(chart, 'plot').querySelectorAll('.ranked-fill')].map(
+          (mark) => getComputedStyle(mark).backgroundColor,
+        );
+      const neutral = [neutralInk, neutralInk, neutralInk];
+      await count(chart, '.ranked-fill').toBe(3);
+      expect(fills()).toEqual(neutral);
+      chart.setAttribute('highlight', chartExamples['bar-list'].highlight);
+      await expect.poll(fills).toEqual([seriesInk, neutralInk, neutralInk]);
+      chart.removeAttribute('highlight');
+      await expect.poll(fills).toEqual(neutral);
+    } finally {
+      fixture.style.removeProperty('--ki-chart-neutral');
+      fixture.style.removeProperty('--ki-chart-1');
+    }
+  },
+);

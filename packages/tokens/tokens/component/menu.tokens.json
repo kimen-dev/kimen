@@ -95,7 +95,7 @@
           "$description": "Foreground for shortcut hints and the filter placeholder."
         },
         "font-size": {
-          "$value": "{ki.typography.size.caption-1}",
+          "$value": "{ki.typography.size.caption-2}",
           "$description": "Size of metadata and group labels."
         },
         "line-height": {

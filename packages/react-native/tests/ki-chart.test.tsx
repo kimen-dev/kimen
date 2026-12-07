@@ -8,7 +8,8 @@ import { expect, it, jest } from '@jest/globals';
 import { Dimensions, I18nManager } from 'react-native';
 import { dataView, renderData } from './data-support.js';
 
-import { first, hosts, paint, svgHost } from './support.js';
+import { first, hosts, paint, styles, svgHost } from './support.js';
+import { themeGroups, themeSelector } from './theme-support.js';
 
 const april = { month: 'April', revenue: 52 };
 const props: KiChartProps = {
@@ -444,6 +445,19 @@ it('S17 S18 retains long ranking labels and opens destinations using host routin
   await fireEvent.press(link);
   expect(onNavigate).toHaveBeenCalledTimes(1);
   expect(onNavigate).toHaveBeenCalledWith('/may');
+});
+
+it.each([
+  ['onmars', '#a24120'],
+  ['material3', '#526074'],
+] as const)('S17 S21 uses the %s ranking ink without a highlight', async (theme, expected) => {
+  await renderData(<KiChart {...props} type="bar-list" />, themeGroups(theme, 'ki-chart'), {
+    theme: themeSelector(theme),
+    tokens: { 'ki-chart-1': '#a24120', 'ki-chart-neutral': '#526074' },
+  });
+  const marks = hosts('View').filter((view) => styles(view).opacity !== undefined);
+  const fills = marks.map((mark) => styles(mark).backgroundColor);
+  expect(fills.filter((fill) => fill === '#a24120' || fill === '#526074')).toEqual([expected]);
 });
 
 it('S19 presents tracker status words in the legend, inspection and data rows', async () => {
