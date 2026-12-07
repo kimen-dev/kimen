@@ -320,8 +320,6 @@
 --ki-card-hover-shadow:var(--ki-card-elevation);
 --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
 --ki-card-title-family:var(--ki-typography-family-heading);
---ki-card-passive-hover-shadow:var(--ki-card-elevation);
---ki-card-elevated-hover-shadow:var(--ki-card-elevated-shadow);
 --ki-checkbox-control-size:var(--ki-space-5xl);
 --ki-checkbox-min-target:var(--ki-space-7xl);
 --ki-checkbox-gap:var(--ki-space-xl);
@@ -691,7 +689,6 @@
 --ki-list-item-checkbox-selected-fg:var(--ki-text-primary-on-primary);
 --ki-list-item-checkbox-radius:var(--ki-corner-inline);
 --ki-list-item-radio-radius:var(--ki-corner-activity-mark);
---ki-list-border-width:var(--ki-card-border-width);
 --ki-markdown-inline-code-bg:var(--ki-surface-s2);
 --ki-markdown-inline-code-bg-image:var(--ki-surface-image-none);
 --ki-markdown-inline-code-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);

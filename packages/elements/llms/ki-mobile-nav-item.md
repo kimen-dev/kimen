@@ -95,11 +95,12 @@ None.
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
-- `--ki-focus-action-inset`: Distance to subtract from the outward focus offset to keep the theme’s inset ring. Default: onmars `var(--ki-space-zero)`, material3 `var(--ki-space-xs)`.
-- `--ki-focus-action-shadow`: Glow added to the focus ring of an onmars action. Default: onmars `var(--ki-focus-primary)`, material3 `var(--ki-elevation-none)`.
+- `--ki-elevation-none`: Flat surfaces carry no resting shadow. Default: `0 0 #0000`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-mobile-nav-border-width`: Bar border width. Default: `var(--ki-spacing-action-hairline)`.
 - `--ki-mobile-nav-font-family`: Typeface for the bar and its destination labels. Default: `var(--ki-typography-family-body)`.
 - `--ki-mobile-nav-indicator-bg`: Fill behind the current destination icon. Default: onmars `var(--ki-surface-transparent)`, material3 `var(--ki-surface-primary-low-em)`.
@@ -110,7 +111,6 @@ None.
 - `--ki-mobile-nav-indicator-radius`: Corner radius of the current icon indicator. Default: onmars `var(--ki-space-zero)`, material3 `var(--ki-radius-round)`.
 - `--ki-mobile-nav-item-current-bg`: Current destination background. Default: onmars `var(--ki-sidebar-item-current-bg)`, material3 `var(--ki-surface-transparent)`.
 - `--ki-mobile-nav-item-current-fg`: Current destination ink. Default: onmars `var(--ki-sidebar-item-current-fg)`, material3 `var(--ki-text-primary-high-em)`.
-- `--ki-mobile-nav-item-density-adjustment`: Whether destinations respond to regional control density. Default: onmars `var(--ki-scale-unit)`, material3 `var(--ki-scale-zero)`.
 - `--ki-mobile-nav-item-fg`: Foreground ink of an inactive destination on the fixed or floating bar. Default: `var(--ki-text-supporting)`.
 - `--ki-mobile-nav-item-font-size`: Destination label font size. Default: onmars `var(--ki-typography-size-body-2)`, material3 `var(--ki-typography-size-caption-1)`.
 - `--ki-mobile-nav-item-font-weight`: Destination label font weight. Default: `var(--ki-typography-weight-body-medium)`.
@@ -120,12 +120,10 @@ None.
 - `--ki-mobile-nav-item-margin-block`: Inset above and below a destination. Default: onmars `var(--ki-space-xs)`, material3 `var(--ki-space-zero)`.
 - `--ki-mobile-nav-item-margin-inline`: Inset beside a destination. Default: onmars `var(--ki-space-xxs)`, material3 `var(--ki-space-zero)`.
 - `--ki-mobile-nav-item-motion-duration`: Duration of destination colour transitions. Default: onmars `var(--ki-motion-duration-fast)`, material3 `var(--ki-motion-duration-instant)`.
-- `--ki-mobile-nav-item-padding-block`: Vertical padding inside the destination. Default: onmars `var(--ki-space-zero)`, material3 `var(--ki-mobile-nav-item-gap)`.
 - `--ki-mobile-nav-item-radius`: Destination corner radius. Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-sidebar-item-radius)`.
 - `--ki-mobile-nav-item-target-min`: Minimum block and inline link target size. Default: onmars `var(--ki-space-14xl)`, material3 `var(--ki-navigation-bar-destination-target)`.
-- `--ki-mobile-nav-item-touch-target`: Minimum link size on touch or coarse pointers. Default: onmars `var(--ki-size-target-touch)`, material3 `var(--ki-mobile-nav-item-target-min)`.
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
-- `--ki-motion-transform-action-feedback`: Pressed transform for an onmars standalone action. Default: onmars `var(--ki-transform-action-press)`, material3 `var(--ki-transform-none)`.
+- `--ki-navigation-bar-destination-gap`: Space between a destination icon and its label. Default: `var(--ki-space-xxs)`.
 - `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
 
 ## CSS custom properties by variant and state

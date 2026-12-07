@@ -163,14 +163,6 @@
         "required": false,
         "type": null
       },
-      "--ki-alert-dismiss-press": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed transform of the alert dismiss action.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-alert-dismiss-radius": {
         "default": null,
         "deprecatedSince": null,

@@ -70,21 +70,18 @@ None.
 
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-mobile-nav-backdrop-filter`: Complete optional backdrop filter for either bar variant. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-mobile-nav-bar-align-items`: Block-axis destination alignment within the bar. Default: onmars `var(--ki-layout-keyword-center)`, material3 `var(--ki-layout-keyword-stretch)`.
 - `--ki-mobile-nav-bg`: Fixed bar surface. Default: `var(--ki-surface-s0)`.
 - `--ki-mobile-nav-bg-image`: Optional decorative image for either bar variant. Default: `var(--ki-surface-image-none)`.
 - `--ki-mobile-nav-border`: Stroke along the fixed bar or around the floating bar. Default: `var(--ki-outline-low-em)`.
 - `--ki-mobile-nav-border-width`: Bar border width. Default: `var(--ki-spacing-action-hairline)`.
 - `--ki-mobile-nav-floating-bg`: Floating bar surface. Default: `var(--ki-surface-raised)`.
-- `--ki-mobile-nav-floating-border-inset`: Space reserved for each border inside the floating bar height. Default: onmars `var(--ki-mobile-nav-border-width)`, material3 `var(--ki-space-zero)`.
 - `--ki-mobile-nav-floating-inset`: Space beside and below the floating bar. Default: `var(--ki-navigation-bar-bar-inset)`.
 - `--ki-mobile-nav-floating-padding`: Inline padding inside the floating bar. Default: `var(--ki-navigation-bar-bar-padding)`.
 - `--ki-mobile-nav-floating-radius`: Floating bar corner radius. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-round)`.
 - `--ki-mobile-nav-floating-shadow`: Elevation of the floating bar. Default: onmars `var(--ki-elevation-e3)`, material3 `var(--ki-elevation-e4)`.
 - `--ki-mobile-nav-font-family`: Typeface for the bar and its destination labels. Default: `var(--ki-typography-family-body)`.
 - `--ki-mobile-nav-height`: Minimum height before the safe area and border are added. Default: onmars `var(--ki-space-16xl)`, material3 `var(--ki-navigation-bar-bar-height)`.
-- `--ki-mobile-nav-item-density-adjustment`: Whether destinations respond to regional control density. Default: onmars `var(--ki-scale-unit)`, material3 `var(--ki-scale-zero)`.
 - `--ki-mobile-nav-item-margin-inline`: Inset beside a destination. Default: onmars `var(--ki-space-xxs)`, material3 `var(--ki-space-zero)`.
 - `--ki-mobile-nav-item-target-min`: Minimum block and inline link target size. Default: onmars `var(--ki-space-14xl)`, material3 `var(--ki-navigation-bar-destination-target)`.
-- `--ki-mobile-nav-item-touch-target`: Minimum link size on touch or coarse pointers. Default: onmars `var(--ki-size-target-touch)`, material3 `var(--ki-mobile-nav-item-target-min)`.

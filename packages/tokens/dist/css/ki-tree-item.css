@@ -27,8 +27,6 @@
 --ki-card-hover-shadow:var(--ki-card-elevation);
 --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
 --ki-card-title-family:var(--ki-typography-family-heading);
---ki-card-passive-hover-shadow:var(--ki-card-elevation);
---ki-card-elevated-hover-shadow:var(--ki-card-elevated-shadow);
 --ki-icon-size-sm:var(--ki-glyph-size-sm);
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
@@ -84,7 +82,6 @@
 --ki-tree-item-target:var(--ki-tree-layout-item-target);
 --ki-tree-item-box-size:var(--ki-glyph-size-sm);
 --ki-tree-item-box-radius:var(--ki-corner-inline);
---ki-tree-item-press:var(--ki-motion-transform-row-press);
 --ki-contrast-more-card-border-width:var(--ki-size-border-hairline);
 --ki-contrast-more-card-border-color:var(--ki-outline-strong);
 }

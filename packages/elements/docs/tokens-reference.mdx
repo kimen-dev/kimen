@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 619 semantic and 3069
+The value tables list 615 semantic and 3026
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -297,8 +297,6 @@ every component at once.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-focus-action-inset` | `0rem` | Distance to subtract from the outward focus offset to keep the theme’s inset ring. |
-| `--ki-focus-action-shadow` | `0 0 0 3px rgba(188, 76, 38, 0.2)` | Glow added to the focus ring of an onmars action. |
 | `--ki-focus-danger` | `0 0 0 3px rgba(239, 78, 105, 0.2)` | 3px glow on invalid fields. The danger tint uses 20% opacity in light mode and 40% in dark mode. Pair with an opaque danger border. |
 | `--ki-focus-gray` | `0 0 0 3px rgba(24, 22, 19, 0.16)` | 3px neutral focus glow using the current scheme's outline color. |
 | `--ki-focus-primary` | `0 0 0 3px rgba(188, 76, 38, 0.2)` | 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. |
@@ -498,11 +496,9 @@ every component at once.
 | `--ki-motion-scale-activity-pulse-min` | `0.7` | Smallest visual scale of an activity pulse. |
 | `--ki-motion-scale-none` | `none` | No scaling on activation. |
 | `--ki-motion-scale-pressed` | `0.98` | Scale of a held action. |
-| `--ki-motion-transform-action-feedback` | `scale(0.98)` | Pressed transform for an onmars standalone action. |
 | `--ki-motion-transform-control-icon-press` | `scale(0.92)` | Transform of the glyph inside a small control that dips on press. |
 | `--ki-motion-transform-control-press` | `scale(0.96)` | Transform of a small control that dips on press. |
 | `--ki-motion-transform-none` | `none` | State change without a transform. |
-| `--ki-motion-transform-row-press` | `scale(0.997)` | Pressed transform shared by full-width rows. |
 
 ### `ki.navigation-bar`
 
@@ -939,7 +935,6 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-accordion-bg` | `#ffffff` | Surface behind grouped disclosures. |
 | `--ki-accordion-divider-width` | `1px` | Width of the separator between accordion rows. |
 
 ### `ki-ai-label`
@@ -991,7 +986,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-alert-dismiss-hover-bg` | `rgba(0, 0, 0, 0.03)` | Hover overlay on the dismiss control's resting surface. |
 | `--ki-alert-dismiss-hover-fg` | `#181613` | color used by the alert component for dismiss hover foreground. |
 | `--ki-alert-dismiss-icon-size` | `1rem` | Dismiss glyph size (16px inside a 24px target). |
-| `--ki-alert-dismiss-press` | `scale(0.98)` | Pressed transform of the alert dismiss action. |
 | `--ki-alert-dismiss-radius` | `1000px` | Corner radius of the dismiss control. The default makes it circular. |
 | `--ki-alert-dismiss-rest-fg` | `#181613` | color used by the alert component for dismiss rest foreground. |
 | `--ki-alert-dismiss-size` | `1.5rem` | dimension used by the alert component for dismiss size. |
@@ -1238,9 +1232,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-breadcrumb-menu-backdrop-filter` | `none` | Complete backdrop filter of the overflow menu, none by default. |
 | `--ki-breadcrumb-menu-bg` | `#f9f7f4` | Surface behind the overflow menu entries. |
 | `--ki-breadcrumb-menu-bg-image` | `none` | Optional image layered over the overflow menu surface. |
-| `--ki-breadcrumb-menu-border-width` | `1px` | Hairline around the overflow menu. |
 | `--ki-breadcrumb-menu-fg` | `#181613` | Text of overflow menu entries. |
-| `--ki-breadcrumb-menu-item-radius` | `8px` | Corner of a destination inside the overflow menu. |
 | `--ki-breadcrumb-menu-max-block-size` | `9rem` | Maximum block size of the scrollable overflow menu. |
 | `--ki-breadcrumb-menu-padding` | `0.25rem` | Inset around the overflow menu entries. |
 | `--ki-breadcrumb-menu-radius` | `12px` | Outer radius of the overflow menu. |
@@ -1251,7 +1243,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-breadcrumb-separator` | `#6b665f` | Foreground of the decorative breadcrumb chevron. |
 | `--ki-breadcrumb-separator-size` | `0.375rem` | Edge length of the decorative chevron before rotation. |
 | `--ki-breadcrumb-separator-stroke` | `2px` | Stroke width of the decorative chevron. |
-| `--ki-breadcrumb-trigger-radius` | `6px` | Corner of the overflow trigger. |
 
 ### `ki-button`
 
@@ -1603,7 +1594,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-card-border-width` | `1px` | dimension used by the card component for border width. |
 | `--ki-card-elevated-bg` | `#f9f7f4` | Raised card background. |
 | `--ki-card-elevated-fg` | `#181613` | Text on the elevated card background. |
-| `--ki-card-elevated-hover-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05)` | Hover shadow of a raised primary-action card. |
 | `--ki-card-elevated-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05)` | Resting shadow for an elevated card. |
 | `--ki-card-elevation` | `0 0 #0000` | Resting card shadow. Raise it to lift the card off the page. |
 | `--ki-card-fg` | `#181613` | color used by the card component for foreground. |
@@ -1621,7 +1611,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-card-outlined-border-width` | `1px` | Hairline width for an outlined card. |
 | `--ki-card-outlined-fg` | `#181613` | Text on the outlined card background. |
 | `--ki-card-padding-block` | `1rem` | dimension used by the card component for the surface block padding (16px carried by the card surface itself so stacked region paddings no longer double to 32px; formalizes the fallback ki-card.css already consumes). |
-| `--ki-card-passive-hover-shadow` | `0 0 #0000` | Shadow of a passive card when hovered. |
 | `--ki-card-radius` | `14px` | 16px card corner radius. Increase it for larger cards. |
 | `--ki-card-title-family` | `'Instrument Sans', system-ui, sans-serif` | Family used for a clickable card title. |
 | `--ki-contrast-more-card-border-color` | `rgba(0, 0, 0, 0.48)` | --ki-card-border-color under more contrast: an edge at 3:1 or more against the page. |
@@ -1925,7 +1914,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-command-palette-panel-width` | `32rem` | Modal width. |
 | `--ki-command-palette-results-max-size` | `20rem` | Results height limit. |
 | `--ki-command-palette-search-height` | `3.5rem` | Search row height. |
-| `--ki-command-palette-search-inset` | `0.5rem` | Space around the search row for its focus indicator. |
 
 ### `ki-confirmation`
 
@@ -2107,15 +2095,9 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-details-motion-easing` | `cubic-bezier(0.25, 0.1, 0.25, 1)` | Easing of the chevron rotation. |
 | `--ki-details-padding` | `0.75rem` | Inline inset of the summary and inset of the panel body. |
 | `--ki-details-radius` | `14px` | Corners of a standalone disclosure or the accordion frame. |
-| `--ki-details-summary-bg` | `#ffffff` | Resting fill of the disclosure control. |
-| `--ki-details-summary-border-color` | `rgba(24, 22, 19, 0.14)` | Resting stroke of the disclosure control. |
-| `--ki-details-summary-border-width` | `1px` | Stroke width of the disclosure control. |
-| `--ki-details-summary-height` | `2rem` | Base height of the disclosure control. |
 | `--ki-details-summary-hover-bg` | `#f3f0eb` | Surface color of a hovered summary. |
 | `--ki-details-summary-hover-fg` | `#181613` | Text and icon color of a hovered summary. |
-| `--ki-details-summary-inset` | `0.5rem` | Space around the disclosure control and its focus ring. |
 | `--ki-details-summary-padding-block` | `0rem` | Block inset of the summary. |
-| `--ki-details-summary-radius` | `8px` | Corner of the disclosure control. |
 
 ### `ki-diagram`
 
@@ -2782,7 +2764,6 @@ aliases is recomputed only on the root and on theme roots.
 | --- | --- | --- |
 | `--ki-contrast-more-list-item-divider-color` | `rgba(0, 0, 0, 0.48)` | --ki-list-item-divider-color under more contrast: row dividers at 3:1 or more. |
 | `--ki-list-bg` | `#ffffff` | color used by the list component for background. |
-| `--ki-list-border-width` | `1px` | Hairline width of the list frame. |
 | `--ki-list-gap` | `0.125rem` | Gap between list rows. |
 | `--ki-list-item-checkbox-radius` | `2px` | Corner radius of a multiple-selection indicator. |
 | `--ki-list-item-checkbox-selected-bg` | `#1d1a16` | Fill of the selected multiple-choice indicator. |
@@ -2940,13 +2921,11 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-mobile-nav-backdrop-filter` | `none` | Complete optional backdrop filter for either bar variant. |
-| `--ki-mobile-nav-bar-align-items` | `center` | Block-axis destination alignment within the bar. |
 | `--ki-mobile-nav-bg` | `#ffffff` | Fixed bar surface. |
 | `--ki-mobile-nav-bg-image` | `none` | Optional decorative image for either bar variant. |
 | `--ki-mobile-nav-border` | `rgba(24, 22, 19, 0.1)` | Stroke along the fixed bar or around the floating bar. |
 | `--ki-mobile-nav-border-width` | `1px` | Bar border width. |
 | `--ki-mobile-nav-floating-bg` | `#f9f7f4` | Floating bar surface. |
-| `--ki-mobile-nav-floating-border-inset` | `1px` | Space reserved for each border inside the floating bar height. |
 | `--ki-mobile-nav-floating-inset` | `1rem` | Space beside and below the floating bar. |
 | `--ki-mobile-nav-floating-padding` | `0.5rem` | Inline padding inside the floating bar. |
 | `--ki-mobile-nav-floating-radius` | `14px` | Floating bar corner radius. |
@@ -2967,7 +2946,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-mobile-nav-item-active-bg` | `#ebe7e1` | Pressed destination background. |
 | `--ki-mobile-nav-item-current-bg` | `#ffebe5` | Current destination background. |
 | `--ki-mobile-nav-item-current-fg` | `#9a3715` | Current destination ink. |
-| `--ki-mobile-nav-item-density-adjustment` | `1` | Whether destinations respond to regional control density. |
 | `--ki-mobile-nav-item-fg` | `#5e5953` | Foreground ink of an inactive destination on the fixed or floating bar. |
 | `--ki-mobile-nav-item-focus-radius` | `12px` | Corner radius of the keyboard focus indication. |
 | `--ki-mobile-nav-item-font-size` | `0.9375rem` | Destination label font size. |
@@ -2980,10 +2958,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-mobile-nav-item-margin-block` | `0.25rem` | Inset above and below a destination. |
 | `--ki-mobile-nav-item-margin-inline` | `0.125rem` | Inset beside a destination. |
 | `--ki-mobile-nav-item-motion-duration` | `150ms` | Duration of destination colour transitions. |
-| `--ki-mobile-nav-item-padding-block` | `0rem` | Vertical padding inside the destination. |
 | `--ki-mobile-nav-item-radius` | `12px` | Destination corner radius. |
 | `--ki-mobile-nav-item-target-min` | `3rem` | Minimum block and inline link target size. |
-| `--ki-mobile-nav-item-touch-target` | `44px` | Minimum link size on touch or coarse pointers. |
 
 ### `ki-note`
 
@@ -3032,8 +3008,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-notification-center-panel-bg` | `#f9f7f4` | Feed panel fill. |
 | `--ki-notification-center-panel-fg` | `#181613` | Feed panel text. |
 | `--ki-notification-center-panel-width` | `24rem` | Feed panel width. |
-| `--ki-notification-center-row-press` | `scale(0.997)` | Pressed transform of a notification inside the feed. |
-| `--ki-notification-center-row-radius` | `8px` | Corner of a notification inside the feed. |
 | `--ki-notification-center-unread-mark` | `#ad411c` | Unread mark ink. |
 
 ### `ki-number-input`
@@ -3109,15 +3083,6 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-pagination-arrow-active-bg` | `#f3f0eb` | Pressed fill of the numbered-layout arrows. |
-| `--ki-pagination-arrow-active-fg` | `#181613` | Pressed ink of the numbered-layout arrows. |
-| `--ki-pagination-arrow-bg` | `rgba(0, 0, 0, 0)` | Resting fill of the numbered-layout arrows. |
-| `--ki-pagination-arrow-compact-active-bg` | `#f3f0eb` | Pressed fill of the compact arrows. |
-| `--ki-pagination-arrow-compact-active-fg` | `#181613` | Pressed ink of the compact arrows. |
-| `--ki-pagination-arrow-compact-hover-bg` | `#f3f0eb` | Hovered fill of the compact arrows. |
-| `--ki-pagination-arrow-compact-hover-fg` | `#181613` | Hovered ink of the compact arrows. |
-| `--ki-pagination-arrow-compact-rest-bg` | `#f3f0eb` | Resting fill of the compact arrows. |
-| `--ki-pagination-arrow-compact-rest-fg` | `#181613` | Resting ink of the compact arrows. |
 | `--ki-pagination-arrow-fg` | `#5e5953` | Resting ink of the numbered-layout arrow buttons. |
 | `--ki-pagination-arrow-hover-bg` | `#f3f0eb` | Background of hovered numbered-layout arrow buttons. |
 | `--ki-pagination-arrow-hover-fg` | `#181613` | Ink of hovered numbered-layout arrow buttons. |
@@ -3394,8 +3359,7 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-scroller-focus-ring-color` | `#bb4e2a` | color used by the scroller component for the viewport focus ring: the keyboard-focusable scroll region (FR-005) adopts the ki-dialog focus-ring pair verbatim. |
-| `--ki-scroller-focus-ring-inset` | `0.25rem` | Distance to move the viewport focus ring inside the clipping edge. |
-| `--ki-scroller-focus-ring-offset` | `0.125rem` | dimension used by the scroller component for the viewport focus ring offset (ki-dialog precedent). |
+| `--ki-scroller-focus-ring-offset` | `-2px` | Outline offset for a focusable scroll viewport. The default places the ring inside the clipping edge. |
 | `--ki-scroller-focus-ring-shadow` | `0 0 #0000` | 3px focus glow. Pair it with the opaque focus indicator. |
 | `--ki-scroller-focus-ring-width` | `0.125rem` | dimension used by the scroller component for the viewport focus ring width (ki-dialog precedent). |
 | `--ki-scroller-gutter` | `0.125rem` | dimension used by the scroller component for the clearance on each side of the thumb: the 2px padding-inline of the 8px Scroller rail (rail thickness = thumb-thickness + 2×gutter). |
@@ -3896,12 +3860,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-stepper-stroke` | `2px` | Width of the marker outline and connector. |
 | `--ki-stepper-summary-bg` | `rgba(0, 0, 0, 0)` | Backing of the compact disclosure. |
 | `--ki-stepper-summary-fg` | `#181613` | Ink of the compact disclosure. |
-| `--ki-stepper-summary-font-size` | `0.75rem` | Text size of the narrow stepper disclosure. |
-| `--ki-stepper-summary-font-weight` | `600` | Text weight of the narrow stepper disclosure. |
-| `--ki-stepper-summary-height` | `1.5rem` | Base height of the narrow stepper disclosure. |
-| `--ki-stepper-summary-hover-bg` | `#f3f0eb` | Hover fill of the narrow stepper disclosure. |
-| `--ki-stepper-summary-padding-inline` | `0.375rem` | Inline padding of the narrow stepper disclosure. |
-| `--ki-stepper-summary-radius` | `6px` | Corner of the narrow stepper disclosure. |
 | `--ki-stepper-upcoming-bg` | `rgba(0, 0, 0, 0)` | Fill of an upcoming step marker. |
 | `--ki-stepper-upcoming-border` | `#86827b` | Outline of an upcoming step marker. |
 | `--ki-stepper-upcoming-fg` | `#5e5953` | Number and label ink of an upcoming step. |
@@ -4497,13 +4455,11 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-app-bar-scrolled-fg` | `#181613` | App-bar title and control ink when its container scrolls. |
 | `--ki-app-bar-scrolled-subtitle-bg` | `#f3f0eb` | Scrolled surface behind the app-bar subtitle. |
 | `--ki-app-bar-scrolled-subtitle-fg` | `#5e5953` | App-bar subtitle ink when its container scrolls. |
-| `--ki-app-bar-single-row-size` | `auto` | Allows an in-flow bar to grow when its heading wraps. |
 | `--ki-app-bar-subtitle-bg` | `#ffffff` | Resting surface behind the app-bar subtitle. |
 | `--ki-app-bar-subtitle-fg` | `#5e5953` | Resting app-bar subtitle ink. |
 | `--ki-app-bar-title-fit` | `1` | Use 1 to fit the visible title rows. Use 0 to keep the fixed theme heights. |
 | `--ki-app-bar-title-font-family` | `'Instrument Sans', system-ui, sans-serif` | Screen heading typeface. |
 | `--ki-app-bar-title-size` | `1.125rem` | One-row app-bar title size. |
-| `--ki-app-bar-title-white-space` | `normal` | Wrapping of a single-row app-bar title. |
 | `--ki-app-bar-xl-height` | `3.5rem` | Minimum expanded height of an extra-large app bar before title rows are fitted. |
 | `--ki-app-bar-xl-title-font-family` | `'Newsreader', Georgia, serif` | Expanded extra-large app-bar title typeface. |
 | `--ki-app-bar-xl-title-line-height` | `2.5rem` | Expanded extra-large app-bar title line height. |
@@ -4513,8 +4469,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-top-nav-bg-image` | `none` | Optional image above the header fill. |
 | `--ki-top-nav-border` | `rgba(24, 22, 19, 0.1)` | Edge color for sticky bars and menus. |
 | `--ki-top-nav-fg` | `#181613` | Application header brand and control ink. |
-| `--ki-top-nav-frame-border-width` | `1px` | Stroke width of an in-flow navigation bar. |
-| `--ki-top-nav-frame-radius` | `14px` | Corner of an in-flow navigation bar. |
 | `--ki-top-nav-height` | `3.5rem` | Height of a normal application header. |
 | `--ki-top-nav-height-compact` | `3rem` | Height of a small application header. |
 | `--ki-top-nav-indicator` | `#1d1a16` | Bar marking the current primary destination. |
@@ -4577,7 +4531,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tree-item-checkbox-gap` | `0.75rem` | Space between the checkbox and the label. |
 | `--ki-tree-item-gap` | `0.25rem` | Space between an optional item icon and its label. |
 | `--ki-tree-item-padding` | `0.5rem` | Inline-end inset of an item row. |
-| `--ki-tree-item-press` | `scale(0.997)` | Dip of an actionable tree row. |
 | `--ki-tree-item-radius` | `8px` | Rounding of a highlighted item row. |
 | `--ki-tree-item-target` | `24px` | Minimum inline target of a disclosure or checkbox. |
 | `--ki-tree-padding` | `0.25rem` | Interior padding of the hierarchy surface. |

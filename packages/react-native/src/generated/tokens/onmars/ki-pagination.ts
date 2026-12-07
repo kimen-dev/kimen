@@ -2,14 +2,9 @@
 import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
-  "ki-pagination-arrow-active-bg": "#f3f0eb",
-  "ki-pagination-arrow-active-fg": "#181613",
-  "ki-pagination-arrow-bg": "#00000000",
-  "ki-pagination-arrow-compact-active-bg": "#f3f0eb",
-  "ki-pagination-arrow-compact-active-fg": "#181613",
-  "ki-pagination-arrow-compact-rest-bg": "#f3f0eb",
-  "ki-pagination-arrow-compact-rest-fg": "#181613",
   "ki-pagination-arrow-fg": "#5e5953",
+  "ki-pagination-arrow-hover-bg": "#f3f0eb",
+  "ki-pagination-arrow-hover-fg": "#181613",
   "ki-pagination-compact-gap": 12,
   "ki-pagination-current-bg": "#1d1a16",
   "ki-pagination-current-fg": "#ffffff",
@@ -20,7 +15,7 @@ const data = { base: [{
   "ki-pagination-item-size": 40,
   "ki-pagination-link-arrow-icon-size": 20,
   "ki-pagination-more-gap": 8,
-}, {}], dark: [{"ki-pagination-arrow-active-bg":"#282623","ki-pagination-arrow-active-fg":"#edebe7","ki-pagination-arrow-compact-active-bg":"#282623","ki-pagination-arrow-compact-active-fg":"#edebe7","ki-pagination-arrow-compact-rest-bg":"#282623","ki-pagination-arrow-compact-rest-fg":"#edebe7","ki-pagination-arrow-fg":"#bfbcb6","ki-pagination-current-bg":"#edebe7","ki-pagination-current-fg":"#1b1916","ki-pagination-item-fg":"#bfbcb6"},{}], profiles: {
+}, {}], dark: [{"ki-pagination-arrow-fg":"#bfbcb6","ki-pagination-arrow-hover-bg":"#282623","ki-pagination-arrow-hover-fg":"#edebe7","ki-pagination-current-bg":"#edebe7","ki-pagination-current-fg":"#1b1916","ki-pagination-item-fg":"#bfbcb6"},{}], profiles: {
   "light/default/contrast-more": [{"ki-pagination-arrow-fg":"#000000b8","ki-pagination-item-fg":"#000000b8"},{}],
   "dark/default/contrast-more": [{"ki-pagination-arrow-fg":"#ffffffb8","ki-pagination-item-fg":"#ffffffb8"},{}],
 } } as const;

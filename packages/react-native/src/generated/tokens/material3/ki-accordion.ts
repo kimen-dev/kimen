@@ -2,7 +2,6 @@
 import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
-  "ki-accordion-bg": "#00000000",
   "ki-accordion-divider-width": 1,
 }, {}], dark: [{},{}], profiles: {
 

@@ -251,6 +251,14 @@
         "required": false,
         "type": null
       },
+      "--ki-corner-action-frame": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outside corner of an action surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-corner-activity-mark": {
         "default": null,
         "deprecatedSince": null,
@@ -347,6 +355,14 @@
         "required": false,
         "type": null
       },
+      "--ki-menu-layout-row-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Rounding of action rows within a menu.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-motion-duration-fast": {
         "default": null,
         "deprecatedSince": null,
@@ -391,22 +407,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Feed panel width.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-notification-center-row-press": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed transform of a notification inside the feed.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-notification-center-row-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner of a notification inside the feed.",
         "replacement": null,
         "required": false,
         "type": null

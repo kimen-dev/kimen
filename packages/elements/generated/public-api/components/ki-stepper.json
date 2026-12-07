@@ -67,6 +67,46 @@
       }
     },
     "cssProperties": {
+      "--ki-button-secondary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "12px text for the extra-small size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for xs height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-xs-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-corner-activity-mark": {
         "default": null,
         "deprecatedSince": null,
@@ -99,10 +139,18 @@
         "required": false,
         "type": null
       },
-      "--ki-focus-action-shadow": {
+      "--ki-elevation-none": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Glow added to the focus ring of an onmars action.",
+        "description": "Flat surfaces carry no resting shadow.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
         "replacement": null,
         "required": false,
         "type": null
@@ -199,14 +247,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Standard interaction transition easing curve.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-motion-transform-action-feedback": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed transform for an onmars standalone action.",
         "replacement": null,
         "required": false,
         "type": null
@@ -363,54 +403,6 @@
         "required": false,
         "type": null
       },
-      "--ki-stepper-summary-font-size": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Text size of the narrow stepper disclosure.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-stepper-summary-font-weight": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Text weight of the narrow stepper disclosure.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-stepper-summary-height": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Base height of the narrow stepper disclosure.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-stepper-summary-hover-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Hover fill of the narrow stepper disclosure.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-stepper-summary-padding-inline": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Inline padding of the narrow stepper disclosure.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-stepper-summary-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner of the narrow stepper disclosure.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-stepper-upcoming-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -471,6 +463,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "semantic dimension for typography size caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-medium": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body medium.",
         "replacement": null,
         "required": false,
         "type": null

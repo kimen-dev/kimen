@@ -11,18 +11,18 @@
       }
     },
     "cssProperties": {
-      "--ki-accordion-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Surface behind grouped disclosures.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-accordion-divider-width": {
         "default": null,
         "deprecatedSince": null,
         "description": "Width of the separator between accordion rows.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-details-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Color of the disclosure surface.",
         "replacement": null,
         "required": false,
         "type": null

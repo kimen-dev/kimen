@@ -118,9 +118,7 @@ None.
 - `--ki-breadcrumb-menu-backdrop-filter`: Complete backdrop filter of the overflow menu, none by default. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-breadcrumb-menu-bg`: Surface behind the overflow menu entries. Default: onmars `var(--ki-menu-bg)`, material3 `var(--ki-surface-s2)`.
 - `--ki-breadcrumb-menu-bg-image`: Optional image layered over the overflow menu surface. Default: `var(--ki-surface-image-none)`.
-- `--ki-breadcrumb-menu-border-width`: Hairline around the overflow menu. Default: onmars `var(--ki-menu-border-width)`, material3 `var(--ki-space-zero)`.
 - `--ki-breadcrumb-menu-fg`: Text of overflow menu entries. Default: `var(--ki-text-high-em)`.
-- `--ki-breadcrumb-menu-item-radius`: Corner of a destination inside the overflow menu. Default: onmars `var(--ki-menu-item-radius)`, material3 `var(--ki-breadcrumb-radius)`.
 - `--ki-breadcrumb-menu-max-block-size`: Maximum block size of the scrollable overflow menu. Default: `var(--ki-layout-spacing-25xl)`.
 - `--ki-breadcrumb-menu-padding`: Inset around the overflow menu entries. Default: `var(--ki-layout-spacing-xs)`.
 - `--ki-breadcrumb-menu-radius`: Outer radius of the overflow menu. Default: onmars `var(--ki-menu-radius)`, material3 `var(--ki-corner-inline)`.
@@ -131,17 +129,20 @@ None.
 - `--ki-breadcrumb-separator`: Foreground of the decorative breadcrumb chevron. Default: onmars `var(--ki-text-low-em)`, material3 `var(--ki-outline-strong)`.
 - `--ki-breadcrumb-separator-size`: Edge length of the decorative chevron before rotation. Default: `var(--ki-layout-spacing-sm)`.
 - `--ki-breadcrumb-separator-stroke`: Stroke width of the decorative chevron. Default: `var(--ki-typography-underline-thickness-hover)`.
-- `--ki-breadcrumb-trigger-radius`: Corner of the overflow trigger. Default: onmars `var(--ki-button-xs-radius)`, material3 `var(--ki-breadcrumb-radius)`.
+- `--ki-button-xs-radius`: Corner radius for xs buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
+- `--ki-corner-inline`: Small radius for an outline around inline content. Default: `var(--ki-radius-xxs)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
-- `--ki-focus-action-shadow`: Glow added to the focus ring of an onmars action. Default: onmars `var(--ki-focus-primary)`, material3 `var(--ki-elevation-none)`.
+- `--ki-elevation-none`: Flat surfaces carry no resting shadow. Default: `0 0 #0000`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-menu-border`: Popup edge and the filter divider. Default: `var(--ki-outline-low-em)`.
+- `--ki-menu-border-width`: Thickness of menu border and dividers. Default: `var(--ki-menu-layout-edge-width)`.
+- `--ki-menu-item-radius`: Action row corner radius. Default: `var(--ki-menu-layout-row-radius)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
-- `--ki-motion-transform-action-feedback`: Pressed transform for an onmars standalone action. Default: onmars `var(--ki-transform-action-press)`, material3 `var(--ki-transform-none)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-body-1`: semantic dimension for typography line height body 1. Default: `var(--ki-font-line-height-body-1)`.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.

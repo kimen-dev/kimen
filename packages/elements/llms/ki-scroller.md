@@ -87,8 +87,7 @@ None.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
 - `--ki-scroller-focus-ring-color`: color used by the scroller component for the viewport focus ring: the keyboard-focusable scroll region (FR-005) adopts the ki-dialog focus-ring pair verbatim. Default: `var(--ki-focus-ring-color)`.
-- `--ki-scroller-focus-ring-inset`: Distance to move the viewport focus ring inside the clipping edge. Default: onmars `var(--ki-space-xs)`, material3 `var(--ki-space-zero)`.
-- `--ki-scroller-focus-ring-offset`: dimension used by the scroller component for the viewport focus ring offset (ki-dialog precedent). Default: `var(--ki-focus-ring-offset)`.
+- `--ki-scroller-focus-ring-offset`: Outline offset for a focusable scroll viewport. The default places the ring inside the clipping edge. Default: onmars `-2px`, material3 `var(--ki-focus-ring-offset)`.
 - `--ki-scroller-focus-ring-shadow`: 3px focus glow. Pair it with the opaque focus indicator. Default: onmars `var(--ki-elevation-none)`, material3 `var(--ki-focus-primary)`.
 - `--ki-scroller-focus-ring-width`: dimension used by the scroller component for the viewport focus ring width (ki-dialog precedent). Default: `var(--ki-focus-ring-width)`.
 - `--ki-scroller-gutter`: dimension used by the scroller component for the clearance on each side of the thumb: the 2px padding-inline of the 8px Scroller rail (rail thickness = thumb-thickness + 2×gutter). Default: onmars `var(--ki-space-xxs)`, material3 `var(--ki-space-zero)`.

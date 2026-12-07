@@ -58,8 +58,8 @@ None.
 
 ## CSS custom properties
 
-- `--ki-accordion-bg`: Surface behind grouped disclosures. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-transparent)`.
 - `--ki-accordion-divider-width`: Width of the separator between accordion rows. Default: `var(--ki-outline-hairline-width)`.
+- `--ki-details-bg`: Color of the disclosure surface. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s0)`.
 - `--ki-details-border`: Color of the disclosure frame and accordion separators. Default: `var(--ki-outline-low-em)`.
 - `--ki-details-border-width`: Width of the disclosure or accordion frame. Default: `var(--ki-outline-hairline-width)`.
 - `--ki-details-radius`: Corners of a standalone disclosure or the accordion frame. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-corner-panel)`.

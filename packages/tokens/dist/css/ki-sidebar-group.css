@@ -27,8 +27,6 @@
 --ki-card-hover-shadow:var(--ki-card-elevation);
 --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
 --ki-card-title-family:var(--ki-typography-family-heading);
---ki-card-passive-hover-shadow:var(--ki-card-elevation);
---ki-card-elevated-hover-shadow:var(--ki-card-elevated-shadow);
 --ki-sidebar-width:var(--ki-side-navigation-width);
 --ki-sidebar-collapsed-width:var(--ki-side-navigation-rail-width);
 --ki-sidebar-bg:var(--ki-card-bg);

@@ -2,12 +2,10 @@
 import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
-  "ki-mobile-nav-bar-align-items": "stretch",
   "ki-mobile-nav-bg": "#fef7ff",
   "ki-mobile-nav-border": "#e7e0ec",
   "ki-mobile-nav-border-width": 1,
   "ki-mobile-nav-floating-bg": "#f7f2fa",
-  "ki-mobile-nav-floating-border-inset": 0,
   "ki-mobile-nav-floating-inset": 16,
   "ki-mobile-nav-floating-padding": 8,
   "ki-mobile-nav-floating-radius": 9999,

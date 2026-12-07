@@ -118,7 +118,6 @@ None.
 - `--ki-tree-item-checkbox-gap`: Space between the checkbox and the label. Default: `var(--ki-layout-spacing-xl)`.
 - `--ki-tree-item-gap`: Space between an optional item icon and its label. Default: `var(--ki-spacing-action-inset)`.
 - `--ki-tree-item-padding`: Inline-end inset of an item row. Default: `var(--ki-spacing-action-gap)`.
-- `--ki-tree-item-press`: Dip of an actionable tree row. Default: onmars `var(--ki-motion-transform-row-press)`, material3 `var(--ki-transform-none)`.
 - `--ki-tree-item-radius`: Rounding of a highlighted item row. Default: `var(--ki-tree-layout-row-radius)`.
 - `--ki-tree-item-target`: Minimum inline target of a disclosure or checkbox. Default: `var(--ki-tree-layout-item-target)`.
 - `--ki-tree-row-gap`: Space between adjacent visible tree rows. Default: `var(--ki-space-xxs)`.

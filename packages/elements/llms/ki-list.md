@@ -101,9 +101,9 @@ None.
 ## CSS custom properties
 
 - `--ki-card-border-color`: Card border color. Set the border width to show an edge. Default: onmars `var(--ki-outline-low-em)`, material3 `var(--ki-outline-none)`.
+- `--ki-card-border-width`: dimension used by the card component for border width. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-zero)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-list-bg`: color used by the list component for background. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s0)`.
-- `--ki-list-border-width`: Hairline width of the list frame. Default: onmars `var(--ki-card-border-width)`, material3 `var(--ki-space-zero)`.
 - `--ki-list-gap`: Gap between list rows. Default: onmars `var(--ki-space-xxs)`, material3 `var(--ki-space-zero)`.
 - `--ki-list-item-divider-color`: color used by the list component for item divider color. Default: onmars `var(--ki-outline-base-em)`, material3 `var(--ki-outline-med-em)`.
 - `--ki-list-item-divider-width`: Divider width between list items. Increase it from zero to show a separator. Default: onmars `var(--ki-space-zero)`, material3 `0.0625rem`.

@@ -43,18 +43,10 @@
         "required": false,
         "type": null
       },
-      "--ki-scroller-focus-ring-inset": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Distance to move the viewport focus ring inside the clipping edge.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-scroller-focus-ring-offset": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the scroller component for the viewport focus ring offset (ki-dialog precedent).",
+        "description": "Outline offset for a focusable scroll viewport. The default places the ring inside the clipping edge.",
         "replacement": null,
         "required": false,
         "type": null

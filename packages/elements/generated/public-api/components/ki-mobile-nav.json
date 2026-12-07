@@ -35,18 +35,18 @@
         "required": false,
         "type": null
       },
-      "--ki-mobile-nav-backdrop-filter": {
+      "--ki-layout-touch-target": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Complete optional backdrop filter for either bar variant.",
+        "description": "Minimum target dimension for navigation controls on a coarse pointer.",
         "replacement": null,
         "required": false,
         "type": null
       },
-      "--ki-mobile-nav-bar-align-items": {
+      "--ki-mobile-nav-backdrop-filter": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Block-axis destination alignment within the bar.",
+        "description": "Complete optional backdrop filter for either bar variant.",
         "replacement": null,
         "required": false,
         "type": null
@@ -87,14 +87,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Floating bar surface.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-mobile-nav-floating-border-inset": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Space reserved for each border inside the floating bar height.",
         "replacement": null,
         "required": false,
         "type": null
@@ -147,14 +139,6 @@
         "required": false,
         "type": null
       },
-      "--ki-mobile-nav-item-density-adjustment": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Whether destinations respond to regional control density.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-mobile-nav-item-margin-inline": {
         "default": null,
         "deprecatedSince": null,
@@ -167,14 +151,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Minimum block and inline link target size.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-mobile-nav-item-touch-target": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Minimum link size on touch or coarse pointers.",
         "replacement": null,
         "required": false,
         "type": null

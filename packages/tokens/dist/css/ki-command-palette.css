@@ -355,8 +355,6 @@
 --ki-card-hover-shadow:var(--ki-card-elevation);
 --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
 --ki-card-title-family:var(--ki-typography-family-heading);
---ki-card-passive-hover-shadow:var(--ki-card-elevation);
---ki-card-elevated-hover-shadow:var(--ki-card-elevated-shadow);
 --ki-command-palette-panel-width:var(--ki-size-surface-md);
 --ki-command-palette-panel-bg:var(--ki-surface-raised);
 --ki-command-palette-panel-fg:var(--ki-text-high-em);
@@ -366,7 +364,6 @@
 --ki-command-palette-option-selected-fg:var(--ki-list-item-selected-fg);
 --ki-command-palette-key-bg:var(--ki-surface-s2);
 --ki-command-palette-key-fg:var(--ki-text-supporting);
---ki-command-palette-search-inset:var(--ki-space-md);
 --ki-dialog-fullscreen-bg:var(--ki-surface-s1);
 --ki-dialog-fullscreen-fg:var(--ki-text-high-em);
 --ki-dialog-fullscreen-bg-image:var(--ki-surface-image-none);
@@ -606,7 +603,6 @@
 --ki-list-item-checkbox-selected-fg:var(--ki-text-primary-on-primary);
 --ki-list-item-checkbox-radius:var(--ki-corner-inline);
 --ki-list-item-radio-radius:var(--ki-corner-activity-mark);
---ki-list-border-width:var(--ki-card-border-width);
 --ki-menu-bg:var(--ki-surface-raised);
 --ki-menu-fg:var(--ki-text-high-em);
 --ki-menu-bg-image:var(--ki-surface-image-menu);

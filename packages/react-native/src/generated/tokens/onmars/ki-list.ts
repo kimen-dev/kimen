@@ -4,7 +4,6 @@ import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-contrast-more-list-item-divider-color": "#0000007a",
   "ki-list-bg": "#ffffff",
-  "ki-list-border-width": 1,
   "ki-list-gap": 2,
   "ki-list-item-checkbox-radius": 2,
   "ki-list-item-checkbox-selected-bg": "#1d1a16",

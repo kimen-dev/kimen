@@ -123,6 +123,78 @@
       }
     },
     "cssProperties": {
+      "--ki-button-ghost-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed ghost neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-ghost-neutral-active-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of a pressed ghost neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-ghost-neutral-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the button component for ghost neutral rest background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed secondary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-active-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of a pressed secondary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-hover-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral secondary button text color on hover.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral secondary button text color at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-control-offset": {
         "default": null,
         "deprecatedSince": null,
@@ -139,10 +211,18 @@
         "required": false,
         "type": null
       },
-      "--ki-focus-action-shadow": {
+      "--ki-elevation-none": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Glow added to the focus ring of an onmars action.",
+        "description": "Flat surfaces carry no resting shadow.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
         "replacement": null,
         "required": false,
         "type": null
@@ -191,86 +271,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Standard interaction transition easing curve.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-motion-transform-action-feedback": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed transform for an onmars standalone action.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-pagination-arrow-active-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed fill of the numbered-layout arrows.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-pagination-arrow-active-fg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed ink of the numbered-layout arrows.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-pagination-arrow-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Resting fill of the numbered-layout arrows.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-pagination-arrow-compact-active-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed fill of the compact arrows.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-pagination-arrow-compact-active-fg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed ink of the compact arrows.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-pagination-arrow-compact-hover-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Hovered fill of the compact arrows.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-pagination-arrow-compact-hover-fg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Hovered ink of the compact arrows.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-pagination-arrow-compact-rest-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Resting fill of the compact arrows.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-pagination-arrow-compact-rest-fg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Resting ink of the compact arrows.",
         "replacement": null,
         "required": false,
         "type": null

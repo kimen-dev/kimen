@@ -115,26 +115,10 @@
         "required": false,
         "type": null
       },
-      "--ki-breadcrumb-menu-border-width": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Hairline around the overflow menu.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-breadcrumb-menu-fg": {
         "default": null,
         "deprecatedSince": null,
         "description": "Text of overflow menu entries.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-breadcrumb-menu-item-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner of a destination inside the overflow menu.",
         "replacement": null,
         "required": false,
         "type": null
@@ -219,10 +203,18 @@
         "required": false,
         "type": null
       },
-      "--ki-breadcrumb-trigger-radius": {
+      "--ki-button-xs-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Corner of the overflow trigger.",
+        "description": "Corner radius for xs buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-corner-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Small radius for an outline around inline content.",
         "replacement": null,
         "required": false,
         "type": null
@@ -235,10 +227,18 @@
         "required": false,
         "type": null
       },
-      "--ki-focus-action-shadow": {
+      "--ki-elevation-none": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Glow added to the focus ring of an onmars action.",
+        "description": "Flat surfaces carry no resting shadow.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-focus-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
         "replacement": null,
         "required": false,
         "type": null
@@ -283,6 +283,22 @@
         "required": false,
         "type": null
       },
+      "--ki-menu-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of menu border and dividers.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-menu-item-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Action row corner radius.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-motion-duration-fast": {
         "default": null,
         "deprecatedSince": null,
@@ -295,14 +311,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Standard interaction transition easing curve.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-motion-transform-action-feedback": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed transform for an onmars standalone action.",
         "replacement": null,
         "required": false,
         "type": null

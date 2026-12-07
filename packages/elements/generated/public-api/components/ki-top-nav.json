@@ -187,14 +187,6 @@
         "required": false,
         "type": null
       },
-      "--ki-app-bar-single-row-size": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Allows an in-flow bar to grow when its heading wraps.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-app-bar-subtitle-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -235,14 +227,6 @@
         "required": false,
         "type": null
       },
-      "--ki-app-bar-title-white-space": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Wrapping of a single-row app-bar title.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-app-bar-xl-height": {
         "default": null,
         "deprecatedSince": null,
@@ -275,6 +259,22 @@
         "required": false,
         "type": null
       },
+      "--ki-card-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the card component for border width.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-card-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "16px card corner radius. Increase it for larger cards.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,
@@ -291,18 +291,18 @@
         "required": false,
         "type": null
       },
-      "--ki-focus-action-inset": {
+      "--ki-elevation-none": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Distance to subtract from the outward focus offset to keep the theme’s inset ring.",
+        "description": "Flat surfaces carry no resting shadow.",
         "replacement": null,
         "required": false,
         "type": null
       },
-      "--ki-focus-action-shadow": {
+      "--ki-focus-primary": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Glow added to the focus ring of an onmars action.",
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
         "replacement": null,
         "required": false,
         "type": null
@@ -411,14 +411,6 @@
         "required": false,
         "type": null
       },
-      "--ki-motion-transform-action-feedback": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed transform for an onmars standalone action.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-text-low-em": {
         "default": null,
         "deprecatedSince": null,
@@ -463,22 +455,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Application header brand and control ink.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-top-nav-frame-border-width": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Stroke width of an in-flow navigation bar.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-top-nav-frame-radius": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Corner of an in-flow navigation bar.",
         "replacement": null,
         "required": false,
         "type": null

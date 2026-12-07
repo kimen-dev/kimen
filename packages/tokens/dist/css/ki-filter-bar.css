@@ -320,8 +320,6 @@
 --ki-card-hover-shadow:var(--ki-card-elevation);
 --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
 --ki-card-title-family:var(--ki-typography-family-heading);
---ki-card-passive-hover-shadow:var(--ki-card-elevation);
---ki-card-elevated-hover-shadow:var(--ki-card-elevated-shadow);
 --ki-chip-group-gap:var(--ki-control-compact-pill-collection-gap);
 --ki-chip-group-insertion-color:var(--ki-focus-ring-color);
 --ki-chip-group-insertion-thickness:var(--ki-focus-ring-width);

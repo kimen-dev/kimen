@@ -555,14 +555,6 @@
         "required": false,
         "type": null
       },
-      "--ki-motion-transform-row-press": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed transform shared by full-width rows.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-typography-family-body": {
         "default": null,
         "deprecatedSince": null,

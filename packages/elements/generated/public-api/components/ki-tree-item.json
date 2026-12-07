@@ -203,14 +203,6 @@
         "required": false,
         "type": null
       },
-      "--ki-tree-item-press": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Dip of an actionable tree row.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-tree-item-radius": {
         "default": null,
         "deprecatedSince": null,

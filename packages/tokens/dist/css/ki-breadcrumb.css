@@ -22,9 +22,6 @@
 --ki-breadcrumb-menu-radius:var(--ki-menu-radius);
 --ki-breadcrumb-menu-shadow:var(--ki-menu-shadow);
 --ki-breadcrumb-menu-max-block-size:var(--ki-layout-spacing-25xl);
---ki-breadcrumb-trigger-radius:var(--ki-button-xs-radius);
---ki-breadcrumb-menu-item-radius:var(--ki-menu-item-radius);
---ki-breadcrumb-menu-border-width:var(--ki-menu-border-width);
 --ki-button-xs-height:var(--ki-space-7xl);
 --ki-button-xs-padding-inline:var(--ki-space-sm);
 --ki-button-xs-gap:var(--ki-space-xs);

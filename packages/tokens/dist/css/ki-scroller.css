@@ -10,7 +10,6 @@
 --ki-scroller-surface:var(--ki-transparent-inverse);
 --ki-scroller-focus-ring-color:var(--ki-focus-ring-color);
 --ki-scroller-focus-ring-width:var(--ki-focus-ring-width);
---ki-scroller-focus-ring-offset:var(--ki-focus-ring-offset);
+--ki-scroller-focus-ring-offset:-2px;
 --ki-scroller-focus-ring-shadow:var(--ki-elevation-none);
---ki-scroller-focus-ring-inset:var(--ki-space-xs);
 }

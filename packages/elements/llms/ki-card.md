@@ -129,7 +129,7 @@ child of the card. Load `@kimen/tokens/css/base` so the heading inherits the car
 
 None.
 
-## Other CSS custom properties
+## CSS custom properties
 
 - `--ki-card-backdrop-filter`: Complete card backdrop filter, off by default. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-card-bg`: Card background. Keep it distinct from the inset media surface. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s1)`.
@@ -147,6 +147,8 @@ None.
 - `--ki-card-footer-padding`: dimension used by the card component for footer padding. Default: `var(--ki-space-3xl)`.
 - `--ki-card-gap`: 12px gap between card regions. Material 3 uses zero. Default: onmars `var(--ki-space-xl)`, material3 `var(--ki-space-zero)`.
 - `--ki-card-header-padding`: dimension used by the card component for header padding. Default: `var(--ki-space-3xl)`.
+- `--ki-card-hover-overlay`: Pointer hover state layer on a primary-action card. Default: `var(--ki-surface-hover-overlay)`.
+- `--ki-card-hover-shadow`: Hover shadow of a primary-action card. Default: onmars `var(--ki-card-elevation)`, material3 `var(--ki-elevation-e2)`.
 - `--ki-card-media-padding`: 8px inline inset for card media. Material 3 places media flush with the card edge. Default: onmars `var(--ki-space-md)`, material3 `var(--ki-space-zero)`.
 - `--ki-card-media-radius`: 20px radius for the corners of slotted media. Default: `var(--ki-radius-big-component-sm)`.
 - `--ki-card-outlined-bg`: Page-coloured background for an outlined card. Default: `var(--ki-surface-s0)`.
@@ -154,14 +156,13 @@ None.
 - `--ki-card-outlined-border-width`: Hairline width for an outlined card. Default: `var(--ki-size-border-hairline)`.
 - `--ki-card-outlined-fg`: Text on the outlined card background. Default: `var(--ki-text-high-em)`.
 - `--ki-card-padding-block`: dimension used by the card component for the surface block padding (16px carried by the card surface itself so stacked region paddings no longer double to 32px; formalizes the fallback ki-card.css already consumes). Default: `var(--ki-space-3xl)`.
-- `--ki-card-passive-hover-shadow`: Shadow of a passive card when hovered. Default: onmars `var(--ki-card-elevation)`, material3 `var(--ki-elevation-e2)`.
 - `--ki-card-radius`: 16px card corner radius. Increase it for larger cards. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-card-title-family`: Family used for a clickable card title. Default: `var(--ki-typography-family-heading)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
 - `--ki-elevation-e2`: Elevation e2 shadow for raised controls and cards. Default: onmars `0 1px 2px 0 light-dark(rgba(24,22,19,0.05),rgba(0,0,0,0.4)),0 4px 10px 0 light-dark(rgba(24,22,19,0.06),transparent),0 3px 8px 0 light-dark(transparent,rgba(0,0,0,0.35))`, material3 `0px 1px 2px 0px rgba(0,0,0,0.3),0px 2px 6px 2px rgba(0,0,0,0.15)`.
 - `--ki-elevation-none`: Flat surfaces carry no resting shadow. Default: `0 0 #0000`.
-- `--ki-focus-action-shadow`: Glow added to the focus ring of an onmars action. Default: onmars `var(--ki-focus-primary)`, material3 `var(--ki-elevation-none)`.
+- `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
@@ -170,15 +171,6 @@ None.
 - `--ki-motion-duration-medium-1`: Medium motion duration 1. Material 3 uses 250ms and Onmars uses 240ms. Default: onmars `var(--ki-duration-moderate)`, material3 `250ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
-- `--ki-motion-transform-action-feedback`: Pressed transform for an onmars standalone action. Default: onmars `var(--ki-transform-action-press)`, material3 `var(--ki-transform-none)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-title-1`: semantic dimension for typography line height title 1. Default: `var(--ki-font-line-height-title-1)`.
 - `--ki-typography-size-title-1`: semantic dimension for typography size title 1. Default: `var(--ki-font-size-title-1)`.
-
-## CSS custom properties by variant and state
-
-| Variant | Tone | State | Token | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| — | — | hover | `--ki-card-hover-overlay` | `var(--ki-surface-hover-overlay)` | Pointer hover state layer on a primary-action card. |
-| default | — | hover | `--ki-card-hover-shadow` | onmars `var(--ki-card-elevation)`, material3 `var(--ki-elevation-e2)` | Hover shadow of a primary-action card. |
-| elevated | — | hover | `--ki-card-elevated-hover-shadow` | onmars `var(--ki-card-elevated-shadow)`, material3 `var(--ki-card-hover-shadow)` | Hover shadow of a raised primary-action card. |

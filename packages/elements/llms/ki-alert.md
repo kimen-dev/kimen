@@ -134,7 +134,6 @@ None.
 - `--ki-alert-dismiss-hover-bg`: Hover overlay on the dismiss control's resting surface. Default: `var(--ki-surface-hover-overlay-inverse)`.
 - `--ki-alert-dismiss-hover-fg`: color used by the alert component for dismiss hover foreground. Default: `var(--ki-text-high-em)`.
 - `--ki-alert-dismiss-icon-size`: Dismiss glyph size (16px inside a 24px target). Default: `var(--ki-space-3xl)`.
-- `--ki-alert-dismiss-press`: Pressed transform of the alert dismiss action. Default: onmars `var(--ki-transform-action-press)`, material3 `var(--ki-transform-control-press)`.
 - `--ki-alert-dismiss-radius`: Corner radius of the dismiss control. The default makes it circular. Default: `var(--ki-radius-round)`.
 - `--ki-alert-dismiss-rest-fg`: color used by the alert component for dismiss rest foreground. Default: `var(--ki-text-high-em)`.
 - `--ki-alert-dismiss-size`: dimension used by the alert component for dismiss size. Default: `var(--ki-space-7xl)`.

@@ -5,7 +5,6 @@ const data = { base: [{
   "ki-notification-center-panel-bg": "#f9f7f4",
   "ki-notification-center-panel-fg": "#181613",
   "ki-notification-center-panel-width": 384,
-  "ki-notification-center-row-radius": 8,
   "ki-notification-center-unread-mark": "#ad411c",
 }, {}], dark: [{"ki-notification-center-panel-bg":"#22201d","ki-notification-center-panel-fg":"#edebe7","ki-notification-center-unread-mark":"#dd9781"},{}], profiles: {
 

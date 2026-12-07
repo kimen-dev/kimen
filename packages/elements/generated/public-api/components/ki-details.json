@@ -35,6 +35,46 @@
       }
     },
     "cssProperties": {
+      "--ki-button-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-rest-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Top and inline border color of the neutral secondary button at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the button component for sm height.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-density-control-offset": {
         "default": null,
         "deprecatedSince": null,
@@ -171,38 +211,6 @@
         "required": false,
         "type": null
       },
-      "--ki-details-summary-bg": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Resting fill of the disclosure control.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-details-summary-border-color": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Resting stroke of the disclosure control.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-details-summary-border-width": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Stroke width of the disclosure control.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-details-summary-height": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Base height of the disclosure control.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-details-summary-hover-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -219,14 +227,6 @@
         "required": false,
         "type": null
       },
-      "--ki-details-summary-inset": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Space around the disclosure control and its focus ring.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-details-summary-padding-block": {
         "default": null,
         "deprecatedSince": null,
@@ -235,26 +235,18 @@
         "required": false,
         "type": null
       },
-      "--ki-details-summary-radius": {
+      "--ki-elevation-none": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Corner of the disclosure control.",
+        "description": "Flat surfaces carry no resting shadow.",
         "replacement": null,
         "required": false,
         "type": null
       },
-      "--ki-focus-action-inset": {
+      "--ki-focus-primary": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Distance to subtract from the outward focus offset to keep the theme’s inset ring.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-focus-action-shadow": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Glow added to the focus ring of an onmars action.",
+        "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
         "replacement": null,
         "required": false,
         "type": null
@@ -283,6 +275,14 @@
         "required": false,
         "type": null
       },
+      "--ki-layout-spacing-md": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The md spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-layout-touch-target": {
         "default": null,
         "deprecatedSince": null,
@@ -303,14 +303,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Standard interaction transition easing curve.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-motion-transform-action-feedback": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Pressed transform for an onmars standalone action.",
         "replacement": null,
         "required": false,
         "type": null

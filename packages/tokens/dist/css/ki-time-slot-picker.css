@@ -320,8 +320,6 @@
 --ki-card-hover-shadow:var(--ki-card-elevation);
 --ki-card-hover-overlay:var(--ki-surface-hover-overlay);
 --ki-card-title-family:var(--ki-typography-family-heading);
---ki-card-passive-hover-shadow:var(--ki-card-elevation);
---ki-card-elevated-hover-shadow:var(--ki-card-elevated-shadow);
 --ki-option-min-target:var(--ki-space-11xl);
 --ki-option-padding-inline:var(--ki-space-md);
 --ki-option-radius:var(--ki-radius-component-lg);

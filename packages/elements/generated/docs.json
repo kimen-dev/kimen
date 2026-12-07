@@ -84,15 +84,15 @@
       "dependencyGraph": {},
       "cssProperties": [
         {
-          "name": "--ki-accordion-bg",
-          "description": "Surface behind grouped disclosures.",
-          "default": "var(--ki-card-bg)",
-          "material3Default": "var(--ki-surface-transparent)"
-        },
-        {
           "name": "--ki-accordion-divider-width",
           "description": "Width of the separator between accordion rows.",
           "default": "var(--ki-outline-hairline-width)"
+        },
+        {
+          "name": "--ki-details-bg",
+          "description": "Color of the disclosure surface.",
+          "default": "var(--ki-card-bg)",
+          "material3Default": "var(--ki-surface-s0)"
         },
         {
           "name": "--ki-details-border",
@@ -1191,12 +1191,6 @@
           "name": "--ki-alert-dismiss-icon-size",
           "description": "Dismiss glyph size (16px inside a 24px target).",
           "default": "var(--ki-space-3xl)"
-        },
-        {
-          "name": "--ki-alert-dismiss-press",
-          "description": "Pressed transform of the alert dismiss action.",
-          "default": "var(--ki-transform-action-press)",
-          "material3Default": "var(--ki-transform-control-press)"
         },
         {
           "name": "--ki-alert-dismiss-radius",
@@ -6788,21 +6782,9 @@
           "default": "var(--ki-surface-image-none)"
         },
         {
-          "name": "--ki-breadcrumb-menu-border-width",
-          "description": "Hairline around the overflow menu.",
-          "default": "var(--ki-menu-border-width)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
           "name": "--ki-breadcrumb-menu-fg",
           "description": "Text of overflow menu entries.",
           "default": "var(--ki-text-high-em)"
-        },
-        {
-          "name": "--ki-breadcrumb-menu-item-radius",
-          "description": "Corner of a destination inside the overflow menu.",
-          "default": "var(--ki-menu-item-radius)",
-          "material3Default": "var(--ki-breadcrumb-radius)"
         },
         {
           "name": "--ki-breadcrumb-menu-max-block-size",
@@ -6858,10 +6840,15 @@
           "default": "var(--ki-typography-underline-thickness-hover)"
         },
         {
-          "name": "--ki-breadcrumb-trigger-radius",
-          "description": "Corner of the overflow trigger.",
-          "default": "var(--ki-button-xs-radius)",
-          "material3Default": "var(--ki-breadcrumb-radius)"
+          "name": "--ki-button-xs-radius",
+          "description": "Corner radius for xs buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-xs)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
+          "name": "--ki-corner-inline",
+          "description": "Small radius for an outline around inline content.",
+          "default": "var(--ki-radius-xxs)"
         },
         {
           "name": "--ki-density-target-min",
@@ -6869,10 +6856,14 @@
           "default": "var(--ki-size-target-min)"
         },
         {
-          "name": "--ki-focus-action-shadow",
-          "description": "Glow added to the focus ring of an onmars action.",
-          "default": "var(--ki-focus-primary)",
-          "material3Default": "var(--ki-elevation-none)"
+          "name": "--ki-elevation-none",
+          "description": "Flat surfaces carry no resting shadow.",
+          "default": "0 0 #0000"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -6901,6 +6892,16 @@
           "default": "var(--ki-outline-low-em)"
         },
         {
+          "name": "--ki-menu-border-width",
+          "description": "Thickness of menu border and dividers.",
+          "default": "var(--ki-menu-layout-edge-width)"
+        },
+        {
+          "name": "--ki-menu-item-radius",
+          "description": "Action row corner radius.",
+          "default": "var(--ki-menu-layout-row-radius)"
+        },
+        {
           "name": "--ki-motion-duration-fast",
           "description": "Fast interaction transition duration.",
           "default": "var(--ki-duration-fast)",
@@ -6911,12 +6912,6 @@
           "description": "Standard interaction transition easing curve.",
           "default": "var(--ki-easing-standard)",
           "material3Default": "cubic-bezier(0.2,0,0,1)"
-        },
-        {
-          "name": "--ki-motion-transform-action-feedback",
-          "description": "Pressed transform for an onmars standalone action.",
-          "default": "var(--ki-transform-action-press)",
-          "material3Default": "var(--ki-transform-none)"
         },
         {
           "name": "--ki-typography-family-body",
@@ -12036,12 +12031,6 @@
           "default": "var(--ki-text-high-em)"
         },
         {
-          "name": "--ki-card-elevated-hover-shadow",
-          "description": "Hover shadow of a raised primary-action card.",
-          "default": "var(--ki-card-elevated-shadow)",
-          "material3Default": "var(--ki-card-hover-shadow)"
-        },
-        {
           "name": "--ki-card-elevated-shadow",
           "description": "Resting shadow for an elevated card.",
           "default": "var(--ki-elevation-e1)"
@@ -12131,12 +12120,6 @@
           "default": "var(--ki-space-3xl)"
         },
         {
-          "name": "--ki-card-passive-hover-shadow",
-          "description": "Shadow of a passive card when hovered.",
-          "default": "var(--ki-card-elevation)",
-          "material3Default": "var(--ki-elevation-e2)"
-        },
-        {
           "name": "--ki-card-radius",
           "description": "16px card corner radius. Increase it for larger cards.",
           "default": "var(--ki-radius-component-xl)",
@@ -12169,10 +12152,9 @@
           "default": "0 0 #0000"
         },
         {
-          "name": "--ki-focus-action-shadow",
-          "description": "Glow added to the focus ring of an onmars action.",
-          "default": "var(--ki-focus-primary)",
-          "material3Default": "var(--ki-elevation-none)"
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -12220,12 +12202,6 @@
           "material3Default": "cubic-bezier(0.2,0,0,1)"
         },
         {
-          "name": "--ki-motion-transform-action-feedback",
-          "description": "Pressed transform for an onmars standalone action.",
-          "default": "var(--ki-transform-action-press)",
-          "material3Default": "var(--ki-transform-none)"
-        },
-        {
           "name": "--ki-typography-family-body",
           "description": "semantic font family for typography family body.",
           "default": "var(--ki-font-family-body)"
@@ -12239,32 +12215,6 @@
           "name": "--ki-typography-size-title-1",
           "description": "semantic dimension for typography size title 1.",
           "default": "var(--ki-font-size-title-1)"
-        }
-      ],
-      "tokenStates": [
-        {
-          "variant": null,
-          "tone": null,
-          "state": "hover",
-          "tokens": [
-            "--ki-card-hover-overlay"
-          ]
-        },
-        {
-          "variant": "default",
-          "tone": null,
-          "state": "hover",
-          "tokens": [
-            "--ki-card-hover-shadow"
-          ]
-        },
-        {
-          "variant": "elevated",
-          "tone": null,
-          "state": "hover",
-          "tokens": [
-            "--ki-card-elevated-hover-shadow"
-          ]
         }
       ]
     },
@@ -22580,21 +22530,9 @@
           "default": "var(--ki-button-xl-height)"
         },
         {
-          "name": "--ki-command-palette-search-inset",
-          "description": "Space around the search row for its focus indicator.",
-          "default": "var(--ki-space-md)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
-        },
-        {
-          "name": "--ki-focus-action-inset",
-          "description": "Distance to subtract from the outward focus offset to keep the theme’s inset ring.",
-          "default": "var(--ki-space-zero)",
-          "material3Default": "var(--ki-space-xs)"
         },
         {
           "name": "--ki-focus-primary",
@@ -30895,6 +30833,34 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-button-border-width",
+          "description": "Border width (1px when enabled), drawn inside the padding so the label stays in place.",
+          "default": "var(--ki-size-border-hairline)",
+          "material3Default": "0.0625rem"
+        },
+        {
+          "name": "--ki-button-secondary-neutral-rest-bg",
+          "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
+          "default": "var(--ki-surface-special-secondary-alpha-base)"
+        },
+        {
+          "name": "--ki-button-secondary-neutral-rest-border",
+          "description": "Top and inline border color of the neutral secondary button at rest.",
+          "default": "var(--ki-outline-secondary-button-top)",
+          "material3Default": "var(--ki-outline-none)"
+        },
+        {
+          "name": "--ki-button-sm-height",
+          "description": "dimension used by the button component for sm height.",
+          "default": "var(--ki-space-10xl)"
+        },
+        {
+          "name": "--ki-button-sm-radius",
+          "description": "Corner radius for sm buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-sm)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
           "name": "--ki-density-control-offset",
           "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
           "default": "var(--ki-space-zero)"
@@ -30983,30 +30949,6 @@
           "material3Default": "var(--ki-corner-panel)"
         },
         {
-          "name": "--ki-details-summary-bg",
-          "description": "Resting fill of the disclosure control.",
-          "default": "var(--ki-button-secondary-neutral-rest-bg)",
-          "material3Default": "var(--ki-surface-transparent)"
-        },
-        {
-          "name": "--ki-details-summary-border-color",
-          "description": "Resting stroke of the disclosure control.",
-          "default": "var(--ki-button-secondary-neutral-rest-border)",
-          "material3Default": "var(--ki-surface-transparent)"
-        },
-        {
-          "name": "--ki-details-summary-border-width",
-          "description": "Stroke width of the disclosure control.",
-          "default": "var(--ki-button-border-width)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-details-summary-height",
-          "description": "Base height of the disclosure control.",
-          "default": "var(--ki-button-sm-height)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
           "name": "--ki-details-summary-hover-bg",
           "description": "Surface color of a hovered summary.",
           "default": "var(--ki-button-secondary-neutral-hover-bg)",
@@ -31018,34 +30960,20 @@
           "default": "var(--ki-text-high-em)"
         },
         {
-          "name": "--ki-details-summary-inset",
-          "description": "Space around the disclosure control and its focus ring.",
-          "default": "var(--ki-space-md)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
           "name": "--ki-details-summary-padding-block",
           "description": "Block inset of the summary.",
           "default": "var(--ki-space-zero)",
           "material3Default": "var(--ki-spacing-compact-inset)"
         },
         {
-          "name": "--ki-details-summary-radius",
-          "description": "Corner of the disclosure control.",
-          "default": "var(--ki-button-sm-radius)",
-          "material3Default": "var(--ki-space-zero)"
+          "name": "--ki-elevation-none",
+          "description": "Flat surfaces carry no resting shadow.",
+          "default": "0 0 #0000"
         },
         {
-          "name": "--ki-focus-action-inset",
-          "description": "Distance to subtract from the outward focus offset to keep the theme’s inset ring.",
-          "default": "var(--ki-space-zero)",
-          "material3Default": "var(--ki-space-xs)"
-        },
-        {
-          "name": "--ki-focus-action-shadow",
-          "description": "Glow added to the focus ring of an onmars action.",
-          "default": "var(--ki-focus-primary)",
-          "material3Default": "var(--ki-elevation-none)"
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -31064,6 +30992,11 @@
           "default": "var(--ki-space-xxs)"
         },
         {
+          "name": "--ki-layout-spacing-md",
+          "description": "The md spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-md)"
+        },
+        {
           "name": "--ki-layout-touch-target",
           "description": "Minimum target dimension for navigation controls on a coarse pointer.",
           "default": "var(--ki-size-target-touch)"
@@ -31079,12 +31012,6 @@
           "description": "Standard interaction transition easing curve.",
           "default": "var(--ki-easing-standard)",
           "material3Default": "cubic-bezier(0.2,0,0,1)"
-        },
-        {
-          "name": "--ki-motion-transform-action-feedback",
-          "description": "Pressed transform for an onmars standalone action.",
-          "default": "var(--ki-transform-action-press)",
-          "material3Default": "var(--ki-transform-none)"
         },
         {
           "name": "--ki-typography-family-body",
@@ -49969,6 +49896,12 @@
           "material3Default": "var(--ki-outline-none)"
         },
         {
+          "name": "--ki-card-border-width",
+          "description": "dimension used by the card component for border width.",
+          "default": "var(--ki-size-border-hairline)",
+          "material3Default": "var(--ki-space-zero)"
+        },
+        {
           "name": "--ki-density-space-scale",
           "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
           "default": "var(--ki-scale-unit)"
@@ -49978,12 +49911,6 @@
           "description": "color used by the list component for background.",
           "default": "var(--ki-card-bg)",
           "material3Default": "var(--ki-surface-s0)"
-        },
-        {
-          "name": "--ki-list-border-width",
-          "description": "Hairline width of the list frame.",
-          "default": "var(--ki-card-border-width)",
-          "material3Default": "var(--ki-space-zero)"
         },
         {
           "name": "--ki-list-gap",
@@ -50689,11 +50616,6 @@
           "description": "Decelerating interaction transition easing curve.",
           "default": "var(--ki-easing-out)",
           "material3Default": "cubic-bezier(0,0,0,1)"
-        },
-        {
-          "name": "--ki-motion-transform-row-press",
-          "description": "Pressed transform shared by full-width rows.",
-          "default": "var(--ki-transform-row-press)"
         },
         {
           "name": "--ki-typography-family-body",
@@ -53766,15 +53688,14 @@
           "default": "var(--ki-size-target-min)"
         },
         {
+          "name": "--ki-layout-touch-target",
+          "description": "Minimum target dimension for navigation controls on a coarse pointer.",
+          "default": "var(--ki-size-target-touch)"
+        },
+        {
           "name": "--ki-mobile-nav-backdrop-filter",
           "description": "Complete optional backdrop filter for either bar variant.",
           "default": "var(--ki-effect-component-no-backdrop-filter)"
-        },
-        {
-          "name": "--ki-mobile-nav-bar-align-items",
-          "description": "Block-axis destination alignment within the bar.",
-          "default": "var(--ki-layout-keyword-center)",
-          "material3Default": "var(--ki-layout-keyword-stretch)"
         },
         {
           "name": "--ki-mobile-nav-bg",
@@ -53800,12 +53721,6 @@
           "name": "--ki-mobile-nav-floating-bg",
           "description": "Floating bar surface.",
           "default": "var(--ki-surface-raised)"
-        },
-        {
-          "name": "--ki-mobile-nav-floating-border-inset",
-          "description": "Space reserved for each border inside the floating bar height.",
-          "default": "var(--ki-mobile-nav-border-width)",
-          "material3Default": "var(--ki-space-zero)"
         },
         {
           "name": "--ki-mobile-nav-floating-inset",
@@ -53841,12 +53756,6 @@
           "material3Default": "var(--ki-navigation-bar-bar-height)"
         },
         {
-          "name": "--ki-mobile-nav-item-density-adjustment",
-          "description": "Whether destinations respond to regional control density.",
-          "default": "var(--ki-scale-unit)",
-          "material3Default": "var(--ki-scale-zero)"
-        },
-        {
           "name": "--ki-mobile-nav-item-margin-inline",
           "description": "Inset beside a destination.",
           "default": "var(--ki-space-xxs)",
@@ -53857,12 +53766,6 @@
           "description": "Minimum block and inline link target size.",
           "default": "var(--ki-space-14xl)",
           "material3Default": "var(--ki-navigation-bar-destination-target)"
-        },
-        {
-          "name": "--ki-mobile-nav-item-touch-target",
-          "description": "Minimum link size on touch or coarse pointers.",
-          "default": "var(--ki-size-target-touch)",
-          "material3Default": "var(--ki-mobile-nav-item-target-min)"
         }
       ]
     },
@@ -54113,16 +54016,14 @@
           "default": "var(--ki-size-target-min)"
         },
         {
-          "name": "--ki-focus-action-inset",
-          "description": "Distance to subtract from the outward focus offset to keep the theme’s inset ring.",
-          "default": "var(--ki-space-zero)",
-          "material3Default": "var(--ki-space-xs)"
+          "name": "--ki-elevation-none",
+          "description": "Flat surfaces carry no resting shadow.",
+          "default": "0 0 #0000"
         },
         {
-          "name": "--ki-focus-action-shadow",
-          "description": "Glow added to the focus ring of an onmars action.",
-          "default": "var(--ki-focus-primary)",
-          "material3Default": "var(--ki-elevation-none)"
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -54139,6 +54040,11 @@
           "name": "--ki-focus-ring-width",
           "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
           "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-layout-touch-target",
+          "description": "Minimum target dimension for navigation controls on a coarse pointer.",
+          "default": "var(--ki-size-target-touch)"
         },
         {
           "name": "--ki-mobile-nav-border-width",
@@ -54202,12 +54108,6 @@
           "description": "Current destination ink.",
           "default": "var(--ki-sidebar-item-current-fg)",
           "material3Default": "var(--ki-text-primary-high-em)"
-        },
-        {
-          "name": "--ki-mobile-nav-item-density-adjustment",
-          "description": "Whether destinations respond to regional control density.",
-          "default": "var(--ki-scale-unit)",
-          "material3Default": "var(--ki-scale-zero)"
         },
         {
           "name": "--ki-mobile-nav-item-fg",
@@ -54278,12 +54178,6 @@
           "material3Default": "var(--ki-motion-duration-instant)"
         },
         {
-          "name": "--ki-mobile-nav-item-padding-block",
-          "description": "Vertical padding inside the destination.",
-          "default": "var(--ki-space-zero)",
-          "material3Default": "var(--ki-mobile-nav-item-gap)"
-        },
-        {
           "name": "--ki-mobile-nav-item-radius",
           "description": "Destination corner radius.",
           "default": "var(--ki-radius-component-lg)",
@@ -54296,22 +54190,15 @@
           "material3Default": "var(--ki-navigation-bar-destination-target)"
         },
         {
-          "name": "--ki-mobile-nav-item-touch-target",
-          "description": "Minimum link size on touch or coarse pointers.",
-          "default": "var(--ki-size-target-touch)",
-          "material3Default": "var(--ki-mobile-nav-item-target-min)"
-        },
-        {
           "name": "--ki-motion-easing-standard",
           "description": "Standard interaction transition easing curve.",
           "default": "var(--ki-easing-standard)",
           "material3Default": "cubic-bezier(0.2,0,0,1)"
         },
         {
-          "name": "--ki-motion-transform-action-feedback",
-          "description": "Pressed transform for an onmars standalone action.",
-          "default": "var(--ki-transform-action-press)",
-          "material3Default": "var(--ki-transform-none)"
+          "name": "--ki-navigation-bar-destination-gap",
+          "description": "Space between a destination icon and its label.",
+          "default": "var(--ki-space-xxs)"
         },
         {
           "name": "--ki-typography-visually-hidden-size",
@@ -55789,6 +55676,11 @@
           "material3Default": "var(--ki-radius-round)"
         },
         {
+          "name": "--ki-corner-action-frame",
+          "description": "Outside corner of an action surface.",
+          "default": "var(--ki-radius-component-md)"
+        },
+        {
           "name": "--ki-corner-activity-mark",
           "description": "Round corners for rings and typing dots.",
           "default": "var(--ki-radius-round)"
@@ -55850,6 +55742,11 @@
           "default": "var(--ki-radius-component-md)"
         },
         {
+          "name": "--ki-menu-layout-row-radius",
+          "description": "Rounding of action rows within a menu.",
+          "default": "var(--ki-radius-component-sm)"
+        },
+        {
           "name": "--ki-motion-duration-fast",
           "description": "Fast interaction transition duration.",
           "default": "var(--ki-duration-fast)",
@@ -55880,18 +55777,6 @@
           "name": "--ki-notification-center-panel-width",
           "description": "Feed panel width.",
           "default": "var(--ki-size-surface-sm)"
-        },
-        {
-          "name": "--ki-notification-center-row-press",
-          "description": "Pressed transform of a notification inside the feed.",
-          "default": "var(--ki-motion-transform-row-press)",
-          "material3Default": "var(--ki-transform-action-press)"
-        },
-        {
-          "name": "--ki-notification-center-row-radius",
-          "description": "Corner of a notification inside the feed.",
-          "default": "var(--ki-menu-layout-row-radius)",
-          "material3Default": "var(--ki-list-item-interactive-radius)"
         },
         {
           "name": "--ki-notification-center-unread-mark",
@@ -57939,6 +57824,52 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-button-ghost-neutral-active-bg",
+          "description": "Fill of a pressed ghost neutral button.",
+          "default": "var(--ki-surface-primary-low-em)"
+        },
+        {
+          "name": "--ki-button-ghost-neutral-active-fg",
+          "description": "Ink of a pressed ghost neutral button.",
+          "default": "var(--ki-text-primary-high-em)"
+        },
+        {
+          "name": "--ki-button-ghost-neutral-rest-bg",
+          "description": "color used by the button component for ghost neutral rest background.",
+          "default": "var(--ki-transparent-inverse)"
+        },
+        {
+          "name": "--ki-button-secondary-neutral-active-bg",
+          "description": "Fill of a pressed secondary neutral button.",
+          "default": "var(--ki-surface-special-secondary-alpha-base)"
+        },
+        {
+          "name": "--ki-button-secondary-neutral-active-fg",
+          "description": "Ink of a pressed secondary neutral button.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-button-secondary-neutral-hover-bg",
+          "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
+          "default": "var(--ki-surface-special-light-s2-dark-s3)",
+          "material3Default": "var(--ki-surface-special-secondary-alpha-base)"
+        },
+        {
+          "name": "--ki-button-secondary-neutral-hover-fg",
+          "description": "Neutral secondary button text color on hover.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
+          "name": "--ki-button-secondary-neutral-rest-bg",
+          "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
+          "default": "var(--ki-surface-special-secondary-alpha-base)"
+        },
+        {
+          "name": "--ki-button-secondary-neutral-rest-fg",
+          "description": "Neutral secondary button text color at rest.",
+          "default": "var(--ki-text-high-em)"
+        },
+        {
           "name": "--ki-density-control-offset",
           "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
           "default": "var(--ki-space-zero)"
@@ -57949,10 +57880,14 @@
           "default": "var(--ki-size-target-min)"
         },
         {
-          "name": "--ki-focus-action-shadow",
-          "description": "Glow added to the focus ring of an onmars action.",
-          "default": "var(--ki-focus-primary)",
-          "material3Default": "var(--ki-elevation-none)"
+          "name": "--ki-elevation-none",
+          "description": "Flat surfaces carry no resting shadow.",
+          "default": "0 0 #0000"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -57986,66 +57921,6 @@
           "description": "Standard interaction transition easing curve.",
           "default": "var(--ki-easing-standard)",
           "material3Default": "cubic-bezier(0.2,0,0,1)"
-        },
-        {
-          "name": "--ki-motion-transform-action-feedback",
-          "description": "Pressed transform for an onmars standalone action.",
-          "default": "var(--ki-transform-action-press)",
-          "material3Default": "var(--ki-transform-none)"
-        },
-        {
-          "name": "--ki-pagination-arrow-active-bg",
-          "description": "Pressed fill of the numbered-layout arrows.",
-          "default": "var(--ki-pagination-arrow-hover-bg)",
-          "material3Default": "var(--ki-button-ghost-neutral-active-bg)"
-        },
-        {
-          "name": "--ki-pagination-arrow-active-fg",
-          "description": "Pressed ink of the numbered-layout arrows.",
-          "default": "var(--ki-pagination-arrow-hover-fg)",
-          "material3Default": "var(--ki-button-ghost-neutral-active-fg)"
-        },
-        {
-          "name": "--ki-pagination-arrow-bg",
-          "description": "Resting fill of the numbered-layout arrows.",
-          "default": "var(--ki-pagination-item-bg)",
-          "material3Default": "var(--ki-button-ghost-neutral-rest-bg)"
-        },
-        {
-          "name": "--ki-pagination-arrow-compact-active-bg",
-          "description": "Pressed fill of the compact arrows.",
-          "default": "var(--ki-pagination-item-hover-bg)",
-          "material3Default": "var(--ki-button-secondary-neutral-active-bg)"
-        },
-        {
-          "name": "--ki-pagination-arrow-compact-active-fg",
-          "description": "Pressed ink of the compact arrows.",
-          "default": "var(--ki-pagination-item-hover-fg)",
-          "material3Default": "var(--ki-button-secondary-neutral-active-fg)"
-        },
-        {
-          "name": "--ki-pagination-arrow-compact-hover-bg",
-          "description": "Hovered fill of the compact arrows.",
-          "default": "var(--ki-pagination-item-hover-bg)",
-          "material3Default": "var(--ki-button-secondary-neutral-hover-bg)"
-        },
-        {
-          "name": "--ki-pagination-arrow-compact-hover-fg",
-          "description": "Hovered ink of the compact arrows.",
-          "default": "var(--ki-pagination-item-hover-fg)",
-          "material3Default": "var(--ki-button-secondary-neutral-hover-fg)"
-        },
-        {
-          "name": "--ki-pagination-arrow-compact-rest-bg",
-          "description": "Resting fill of the compact arrows.",
-          "default": "var(--ki-pagination-item-hover-bg)",
-          "material3Default": "var(--ki-button-secondary-neutral-rest-bg)"
-        },
-        {
-          "name": "--ki-pagination-arrow-compact-rest-fg",
-          "description": "Resting ink of the compact arrows.",
-          "default": "var(--ki-pagination-item-hover-fg)",
-          "material3Default": "var(--ki-button-secondary-neutral-rest-fg)"
         },
         {
           "name": "--ki-pagination-arrow-fg",
@@ -65734,15 +65609,10 @@
           "default": "var(--ki-focus-ring-color)"
         },
         {
-          "name": "--ki-scroller-focus-ring-inset",
-          "description": "Distance to move the viewport focus ring inside the clipping edge.",
-          "default": "var(--ki-space-xs)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
           "name": "--ki-scroller-focus-ring-offset",
-          "description": "dimension used by the scroller component for the viewport focus ring offset (ki-dialog precedent).",
-          "default": "var(--ki-focus-ring-offset)"
+          "description": "Outline offset for a focusable scroll viewport. The default places the ring inside the clipping edge.",
+          "default": "-2px",
+          "material3Default": "var(--ki-focus-ring-offset)"
         },
         {
           "name": "--ki-scroller-focus-ring-shadow",
@@ -69598,10 +69468,14 @@
           "default": "var(--ki-size-target-min)"
         },
         {
-          "name": "--ki-focus-action-shadow",
-          "description": "Glow added to the focus ring of an onmars action.",
-          "default": "var(--ki-focus-primary)",
-          "material3Default": "var(--ki-elevation-none)"
+          "name": "--ki-elevation-none",
+          "description": "Flat surfaces carry no resting shadow.",
+          "default": "0 0 #0000"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -69630,12 +69504,6 @@
           "description": "Standard interaction transition easing curve.",
           "default": "var(--ki-easing-standard)",
           "material3Default": "cubic-bezier(0.2,0,0,1)"
-        },
-        {
-          "name": "--ki-motion-transform-action-feedback",
-          "description": "Pressed transform for an onmars standalone action.",
-          "default": "var(--ki-transform-action-press)",
-          "material3Default": "var(--ki-transform-none)"
         },
         {
           "name": "--ki-sidebar-backdrop-filter",
@@ -75770,6 +75638,33 @@
       },
       "cssProperties": [
         {
+          "name": "--ki-button-secondary-neutral-hover-bg",
+          "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
+          "default": "var(--ki-surface-special-light-s2-dark-s3)",
+          "material3Default": "var(--ki-surface-special-secondary-alpha-base)"
+        },
+        {
+          "name": "--ki-button-xs-font-size",
+          "description": "12px text for the extra-small size.",
+          "default": "var(--ki-typography-size-caption-2)"
+        },
+        {
+          "name": "--ki-button-xs-height",
+          "description": "dimension used by the button component for xs height.",
+          "default": "var(--ki-space-7xl)"
+        },
+        {
+          "name": "--ki-button-xs-padding-inline",
+          "description": "Border-inclusive inline inset at xs (6px). The label adds --ki-button-label-padding-inline (4px).",
+          "default": "var(--ki-space-sm)"
+        },
+        {
+          "name": "--ki-button-xs-radius",
+          "description": "Corner radius for xs buttons, linked to the component radius scale.",
+          "default": "var(--ki-radius-component-xs)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
           "name": "--ki-corner-activity-mark",
           "description": "Round corners for rings and typing dots.",
           "default": "var(--ki-radius-round)"
@@ -75790,10 +75685,14 @@
           "default": "var(--ki-size-target-min)"
         },
         {
-          "name": "--ki-focus-action-shadow",
-          "description": "Glow added to the focus ring of an onmars action.",
-          "default": "var(--ki-focus-primary)",
-          "material3Default": "var(--ki-elevation-none)"
+          "name": "--ki-elevation-none",
+          "description": "Flat surfaces carry no resting shadow.",
+          "default": "0 0 #0000"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -75857,12 +75756,6 @@
           "description": "Standard interaction transition easing curve.",
           "default": "var(--ki-easing-standard)",
           "material3Default": "cubic-bezier(0.2,0,0,1)"
-        },
-        {
-          "name": "--ki-motion-transform-action-feedback",
-          "description": "Pressed transform for an onmars standalone action.",
-          "default": "var(--ki-transform-action-press)",
-          "material3Default": "var(--ki-transform-none)"
         },
         {
           "name": "--ki-step-description-bg",
@@ -75960,42 +75853,6 @@
           "default": "var(--ki-text-high-em)"
         },
         {
-          "name": "--ki-stepper-summary-font-size",
-          "description": "Text size of the narrow stepper disclosure.",
-          "default": "var(--ki-button-xs-font-size)",
-          "material3Default": "var(--ki-layout-keyword-inherit)"
-        },
-        {
-          "name": "--ki-stepper-summary-font-weight",
-          "description": "Text weight of the narrow stepper disclosure.",
-          "default": "var(--ki-typography-weight-body-medium)",
-          "material3Default": "var(--ki-typography-weight-body-semibold)"
-        },
-        {
-          "name": "--ki-stepper-summary-height",
-          "description": "Base height of the narrow stepper disclosure.",
-          "default": "var(--ki-button-xs-height)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-stepper-summary-hover-bg",
-          "description": "Hover fill of the narrow stepper disclosure.",
-          "default": "var(--ki-button-secondary-neutral-hover-bg)",
-          "material3Default": "var(--ki-stepper-summary-bg)"
-        },
-        {
-          "name": "--ki-stepper-summary-padding-inline",
-          "description": "Inline padding of the narrow stepper disclosure.",
-          "default": "var(--ki-button-xs-padding-inline)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-stepper-summary-radius",
-          "description": "Corner of the narrow stepper disclosure.",
-          "default": "var(--ki-button-xs-radius)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
           "name": "--ki-stepper-upcoming-bg",
           "description": "Fill of an upcoming step marker.",
           "default": "var(--ki-surface-transparent)"
@@ -76034,6 +75891,11 @@
           "name": "--ki-typography-size-caption-2",
           "description": "semantic dimension for typography size caption 2.",
           "default": "var(--ki-font-size-caption-2)"
+        },
+        {
+          "name": "--ki-typography-weight-body-medium",
+          "description": "semantic font weight for typography weight body medium.",
+          "default": "var(--ki-font-weight-body-medium)"
         },
         {
           "name": "--ki-typography-weight-body-semibold",
@@ -87984,12 +87846,6 @@
           "default": "var(--ki-text-supporting)"
         },
         {
-          "name": "--ki-app-bar-single-row-size",
-          "description": "Allows an in-flow bar to grow when its heading wraps.",
-          "default": "var(--ki-layout-keyword-auto)",
-          "material3Default": "var(--ki-layout-keyword-initial)"
-        },
-        {
           "name": "--ki-app-bar-subtitle-bg",
           "description": "Resting surface behind the app-bar subtitle.",
           "default": "var(--ki-surface-s0)"
@@ -88016,12 +87872,6 @@
           "default": "var(--ki-typography-size-title-2)"
         },
         {
-          "name": "--ki-app-bar-title-white-space",
-          "description": "Wrapping of a single-row app-bar title.",
-          "default": "var(--ki-layout-keyword-wrap-text)",
-          "material3Default": "var(--ki-layout-keyword-single-line)"
-        },
-        {
           "name": "--ki-app-bar-xl-height",
           "description": "Minimum expanded height of an extra-large app bar before title rows are fitted.",
           "default": "var(--ki-app-bar-height)",
@@ -88046,6 +87896,18 @@
           "material3Default": "var(--ki-typography-size-heading-2)"
         },
         {
+          "name": "--ki-card-border-width",
+          "description": "dimension used by the card component for border width.",
+          "default": "var(--ki-size-border-hairline)",
+          "material3Default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-card-radius",
+          "description": "16px card corner radius. Increase it for larger cards.",
+          "default": "var(--ki-radius-component-xl)",
+          "material3Default": "var(--ki-radius-component-lg)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
           "default": "var(--ki-size-target-min)"
@@ -88057,16 +87919,14 @@
           "material3Default": "0px 1px 3px 0px rgba(0,0,0,0.3),0px 4px 8px 3px rgba(0,0,0,0.15)"
         },
         {
-          "name": "--ki-focus-action-inset",
-          "description": "Distance to subtract from the outward focus offset to keep the theme’s inset ring.",
-          "default": "var(--ki-space-zero)",
-          "material3Default": "var(--ki-space-xs)"
+          "name": "--ki-elevation-none",
+          "description": "Flat surfaces carry no resting shadow.",
+          "default": "0 0 #0000"
         },
         {
-          "name": "--ki-focus-action-shadow",
-          "description": "Glow added to the focus ring of an onmars action.",
-          "default": "var(--ki-focus-primary)",
-          "material3Default": "var(--ki-elevation-none)"
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -88138,12 +87998,6 @@
           "material3Default": "cubic-bezier(0.2,0,0,1)"
         },
         {
-          "name": "--ki-motion-transform-action-feedback",
-          "description": "Pressed transform for an onmars standalone action.",
-          "default": "var(--ki-transform-action-press)",
-          "material3Default": "var(--ki-transform-none)"
-        },
-        {
           "name": "--ki-text-low-em",
           "description": "semantic color for text low em. Not an ink for body text: under 4.5:1 on the light surfaces (s0-s2). Use it for large text (24px, or 18.66px bold), icons and decoration; body text takes the high-em ink of the tone.",
           "default": "light-dark(#6b665f,#9e9b96)",
@@ -88174,18 +88028,6 @@
           "name": "--ki-top-nav-fg",
           "description": "Application header brand and control ink.",
           "default": "var(--ki-text-high-em)"
-        },
-        {
-          "name": "--ki-top-nav-frame-border-width",
-          "description": "Stroke width of an in-flow navigation bar.",
-          "default": "var(--ki-card-border-width)",
-          "material3Default": "var(--ki-space-zero)"
-        },
-        {
-          "name": "--ki-top-nav-frame-radius",
-          "description": "Corner of an in-flow navigation bar.",
-          "default": "var(--ki-card-radius)",
-          "material3Default": "var(--ki-space-zero)"
         },
         {
           "name": "--ki-top-nav-height",
@@ -90460,12 +90302,6 @@
           "name": "--ki-tree-item-padding",
           "description": "Inline-end inset of an item row.",
           "default": "var(--ki-spacing-action-gap)"
-        },
-        {
-          "name": "--ki-tree-item-press",
-          "description": "Dip of an actionable tree row.",
-          "default": "var(--ki-motion-transform-row-press)",
-          "material3Default": "var(--ki-transform-none)"
         },
         {
           "name": "--ki-tree-item-radius",

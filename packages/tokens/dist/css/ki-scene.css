@@ -82,7 +82,6 @@
 --ki-alert-inline-icon-size:var(--ki-space-7xl);
 --ki-alert-inline-icon-glyph-size:var(--ki-space-3xl);
 --ki-alert-actions-gap:var(--ki-space-xl);
---ki-alert-dismiss-press:var(--ki-transform-action-press);
 --ki-button-xs-height:var(--ki-space-7xl);
 --ki-button-xs-padding-inline:var(--ki-space-sm);
 --ki-button-xs-gap:var(--ki-space-xs);

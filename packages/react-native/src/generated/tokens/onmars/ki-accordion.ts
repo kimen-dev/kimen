@@ -2,9 +2,8 @@
 import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
-  "ki-accordion-bg": "#ffffff",
   "ki-accordion-divider-width": 1,
-}, {}], dark: [{"ki-accordion-bg":"#22201d"},{}], profiles: {
+}, {}], dark: [{},{}], profiles: {
 
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-accordion", data);
