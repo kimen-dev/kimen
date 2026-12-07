@@ -847,13 +847,14 @@ test('a composited ghost hover can pass on the page and fail on raised surfaces'
   }
 });
 
-test('the button rest check stops at s2 while hover, pressed and focus cover s4', () => {
+test('resting outline edges stop at s2 while hover edges, pressed ink and focus cover s4', () => {
   const failures = evaluateCss(
     'onmars',
     `${built('tokens.css')}\n:root {
       --ki-button-focus-ring-color: var(--ki-surface-s4);
       --ki-button-outline-rest-border: var(--ki-surface-s4);
       --ki-button-outline-hover-border: var(--ki-surface-s4);
+      --ki-button-outline-rest-fg: var(--ki-surface-s4);
       --ki-button-ghost-neutral-rest-fg: var(--ki-surface-s4);
     }`,
   );
@@ -867,7 +868,7 @@ test('the button rest check stops at s2 while hover, pressed and focus cover s4'
   );
   assert.ok(
     failures.includes(
-      'onmars/light --ki-button-outline-hover-border on --ki-button-outline-rest-bg while pressed over --ki-surface-s4: 1 (min 3)',
+      'onmars/light --ki-button-outline-rest-fg on --ki-button-outline-rest-bg while pressed over --ki-surface-s4: 1 (min 4.5)',
     ),
   );
   for (const pair of ['--ki-button-outline-rest-border', '--ki-button-ghost-neutral-rest-fg']) {

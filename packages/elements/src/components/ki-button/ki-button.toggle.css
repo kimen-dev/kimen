@@ -46,16 +46,8 @@
   --_ki-button-border: var(--_ki-button-outline-selected-border, var(--ki-outline-none));
 }
 
-:host([variant="outline"])
-  :is(button:enabled, a[href]):is(:active, [data-ki-pressed]):not(
-    [aria-disabled="true"],
-    [aria-pressed="true"]
-  ) {
-  --_ki-button-border: var(--_ki-button-hover-border);
-}
-
 @media (hover: hover) {
-  /* Match the layer that paints the flat palettes. Loading keeps its paint. */
+  /* Pressing returns to the resting paint. Loading keeps its palette. */
   :host([variant="outline"]:hover)
     :is(button:enabled, a[href]):not(
       :active,

@@ -582,24 +582,21 @@ it.each([
   },
 );
 
-it.each(['light', 'dark'])(
-  'S5 S6 keeps the pressed outline readable on s4 in %s',
-  async (scheme) => {
-    const container = region('onmars', scheme);
-    container.style.backgroundColor = 'var(--ki-surface-s4)';
-    const { native, control } = await mount(container, 'outline');
-    const backdrop = parseColor(getComputedStyle(container).backgroundColor);
+it.each(contexts)(
+  'S5 S6 presses the outline with its resting border in $theme / $scheme / $contrast',
+  async ({ theme, scheme, contrast }) => {
+    const container = region(theme, scheme, contrast);
+    await parkPointer();
+    const { native, button, control } = await mountButton(container, 'outline');
+    const restingBorder = getComputedStyle(control).borderInlineStartColor;
     for (const [selector, action] of [
       ['#native-cta', native],
+      ['#native-action', button],
       ['#reference-cta [part="button"]', control],
     ] as const) {
       await whilePressed(selector, () => {
-        const style = getComputedStyle(action);
-        const surface = over(parseColor(style.backgroundColor), backdrop);
-        const edge = over(parseColor(style.borderInlineStartColor), surface);
-        expect(
-          Math.min(contrastRatio(edge, backdrop), contrastRatio(edge, surface)),
-        ).toBeGreaterThanOrEqual(3);
+        expect(action.matches(':active')).toBe(true);
+        expect(getComputedStyle(action).borderInlineStartColor).toBe(restingBorder);
       });
     }
   },

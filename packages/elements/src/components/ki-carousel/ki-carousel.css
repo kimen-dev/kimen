@@ -194,7 +194,7 @@ button[aria-disabled="true"] {
 
   /* The arrows take the hover palette of a small outline control, and a
      press under the pointer returns them to their resting paint. */
-  .navigation button:not([aria-disabled="true"]):hover {
+  .navigation button:not([aria-disabled="true"]):hover:not(:active) {
     border-color: var(--ki-carousel-control-hover-border);
     color: var(--ki-carousel-control-hover-fg);
     background-color: var(--ki-carousel-control-hover-bg);
@@ -202,8 +202,6 @@ button[aria-disabled="true"] {
 
   .navigation button:not([aria-disabled="true"]):hover:active {
     border-color: var(--ki-carousel-control-active-border);
-    color: var(--ki-carousel-control-fg);
-    background-color: var(--ki-carousel-control-bg);
   }
 }
 

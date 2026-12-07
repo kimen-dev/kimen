@@ -291,6 +291,7 @@ it('S21 S22 S23 S25 S28 paints enabled hover, leaves selection fixed, and honors
   );
   const settings = {
     tokens: {
+      'ki-icon-button-outline-rest-border': '#112233',
       'ki-icon-button-outline-hover-bg': '#223344',
       'ki-icon-button-outline-hover-fg': '#334455',
       'ki-icon-button-outline-hover-border': '#445566',
@@ -299,11 +300,15 @@ it('S21 S22 S23 S25 S28 paints enabled hover, leaves selection fixed, and honors
   };
   const view = await renderThemed(sample('outline'), settings);
   const rest = painted();
+  expect(rest.borderColor).toBe('#112233');
   await fireEvent(button(), 'pointerEnterCapture', { nativeEvent: { pointerType: 'touch' } });
   expect(painted()).toEqual(rest);
   await fireEvent(button(), 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(painted()).toMatchObject({ backgroundColor: '#223344', borderColor: '#445566' });
   expect(svgHost().props.color).toBe('#334455');
+  await fireEvent(button(), 'pressIn');
+  expect(painted().borderColor).toBe(rest.borderColor);
+  await fireEvent(button(), 'pressOut');
   await fireEvent(button(), 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(painted()).toEqual(rest);
   for (const variant of [

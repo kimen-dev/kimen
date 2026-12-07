@@ -496,11 +496,6 @@ button[data-ki-button]:where(:focus-visible) {
   outline-color: var(--ki-button-focus-ring-color);
 }
 
-a[href][data-ki-button="outline"]:where(:active),
-button[data-ki-button="outline"]:where(:enabled:active) {
-  --_ki-anchor-button-border: var(--_ki-anchor-button-hover-border);
-}
-
 a[href][data-ki-button]:where(:active:not([data-ki-button="outline"])),
 button[data-ki-button]:where(:enabled:active:not([data-ki-button="outline"])) {
   --_ki-anchor-button-bg: var(--_ki-anchor-button-active-bg);
