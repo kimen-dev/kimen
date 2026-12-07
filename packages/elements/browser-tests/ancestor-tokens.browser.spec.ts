@@ -883,7 +883,9 @@ it('matches the onmars rest paint of a small keycap and a menu shortcut', async 
     '<ki-kbd keys="Esc" size="sm"></ki-kbd><ki-menu-item shortcut="Esc">Close</ki-menu-item>',
   );
   const keycap = getComputedStyle(findDeep(scope, byPart('key')));
-  const shortcut = getComputedStyle(findDeep(scope, byPart('shortcut')));
+  const menuItem = scope.querySelector('ki-menu-item');
+  if (!menuItem) throw new Error('Missing menu shortcut fixture');
+  const shortcut = getComputedStyle(findDeep(menuItem, byPart('shortcut')));
   for (const property of [
     'background-color',
     'font-size',
