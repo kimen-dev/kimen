@@ -159,6 +159,59 @@ ki-table:focus-visible,
   outline-offset: var(--ki-table-focus-ring-offset);
 }
 
+/* A table that scrolls clips an outer ring, so it draws the single inner
+   ring of a focusable scroll area (component rules). A sticky header paints
+   over the table's own outline, so its cells repeat the ring's edges. */
+ki-table:focus-visible {
+  outline-offset: calc(-1 * var(--ki-table-focus-ring-width));
+}
+
+ki-table:is([sticky-header], [data-sticky-header]):focus-visible > table > thead > tr > :is(th, td) {
+  --_ki-table-ring: var(--ki-table-focus-ring-width);
+  --_ki-table-ring-color: var(--ki-table-focus-ring-color);
+  --_ki-table-ring-top: inset 0 0 transparent;
+  --_ki-table-ring-start: inset 0 0 transparent;
+  --_ki-table-ring-end: inset 0 0 transparent;
+  --_ki-table-ring-edges: var(--_ki-table-ring-top), var(--_ki-table-ring-start),
+    var(--_ki-table-ring-end);
+
+  box-shadow: var(--_ki-table-ring-edges);
+}
+
+ki-table:is([sticky-header], [data-sticky-header]):focus-visible:dir(rtl)
+  > table
+  > thead
+  > tr
+  > :is(th, td) {
+  --_ki-table-ring-side: -1;
+}
+
+ki-table:is([sticky-header], [data-sticky-header]):focus-visible
+  > table
+  > thead
+  > tr:first-child
+  > :is(th, td) {
+  --_ki-table-ring-top: inset 0 var(--_ki-table-ring) var(--_ki-table-ring-color);
+}
+
+ki-table:is([sticky-header], [data-sticky-header]):focus-visible
+  > table
+  > thead
+  > tr
+  > :is(th, td):first-child {
+  --_ki-table-ring-start: inset calc(var(--_ki-table-ring) * var(--_ki-table-ring-side, 1)) 0
+    var(--_ki-table-ring-color);
+}
+
+ki-table:is([sticky-header], [data-sticky-header]):focus-visible
+  > table
+  > thead
+  > tr
+  > :is(th, td):last-child {
+  --_ki-table-ring-end: inset calc(var(--_ki-table-ring) * var(--_ki-table-ring-side, 1) * -1) 0
+    var(--_ki-table-ring-color);
+}
+
 :is(ki-table, :where(.ki-table-frame))
   > table
   > :is(thead, tbody, tfoot)

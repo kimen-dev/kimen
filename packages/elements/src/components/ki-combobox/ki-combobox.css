@@ -133,8 +133,8 @@
   content: "";
   block-size: var(--ki-combobox-icon-size);
   inline-size: calc(var(--ki-combobox-icon-size) / 2);
-  border-block-end: var(--ki-control-border-width) solid currentcolor;
-  border-inline-end: var(--ki-control-border-width) solid currentcolor;
+  border-block-end: var(--ki-outline-hairline-width) solid currentcolor;
+  border-inline-end: var(--ki-outline-hairline-width) solid currentcolor;
   direction: ltr;
   flex: none;
   margin-inline: calc(var(--ki-combobox-icon-size) / 4);

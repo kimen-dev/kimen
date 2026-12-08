@@ -88,6 +88,7 @@ Everything you can click has rest, hover, pressed, focus-visible and disabled, p
 - Hover: a layer (`ki-surface-hover-overlay`) or the source component's hover token, one step darker. Never only a shadow change.
 - Pressed: the hover layer plus `transform: scale(0.98)` on `:active` and `[data-ki-pressed]`, as `ki-button` does.
 - Focus: a solid 2px `ki-focus-ring-color` ring at a 2px offset plus the `ki-focus-primary` glow. Restyle it, never remove it.
+- Focusable scroll areas are the one exception. A container that clips its content, such as a scroller, a code block, a table or a terminal output, would cut the outer ring, so it draws one 2px `ki-focus-ring-color` ring inside its edge with no glow. The ring keeps 3:1 against the content under it and paints above sticky content such as a table's header.
 - Disabled: `ki-surface-disabled-*` and `ki-text-base-em`.
 - Motion: background, colour, shadow and scale move with `ki-motion-duration-fast` and `ki-motion-easing-standard`, inside `@media (prefers-reduced-motion: no-preference)`.
 

@@ -160,3 +160,10 @@ Feature: Table
     Given a table with a custom resting background for metadata and numeric cells
     When the page renders
     Then the secondary values show their themed background
+
+  # S21
+  Scenario: A scrolling table keeps its whole focus ring above a sticky header
+    Given a scrolling table with a sticky header, scrolled down
+    When the reader moves focus to the table with the keyboard
+    Then one ring is drawn inside the table's edge without a glow
+    And the header repeats the ring's edges so the ring stays visible above it
