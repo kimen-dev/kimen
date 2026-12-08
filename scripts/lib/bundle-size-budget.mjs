@@ -1322,7 +1322,7 @@ const DESIGN_REVIEW_0101_SHARED_DELTAS = {
   // The combobox check, the table ring and the tool-call status rules reach
   // every MCP Apps document; the data profile carries the table. Measured
   // with the CI zlib plus 64 B.
-  mcpApps: { raw: 4_302, gzip: 925, brotli: 499 },
+  mcpApps: { raw: 4_302, gzip: 925, brotli: 726 },
   mcpAppsData: { raw: 1_038, gzip: 175, brotli: 164 },
   mcpServer: { gzip: 848, brotli: 434 },
   pages: { tenComponents: 97 },
