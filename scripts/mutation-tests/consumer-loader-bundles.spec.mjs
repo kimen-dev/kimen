@@ -307,7 +307,7 @@ function fakePlaywright({
             if (waitError && context.mounted) throw new Error('timed out');
           },
           evaluate: async (_fn, phase) => {
-            if (phase === 'startup') return true;
+            if (phase?.startsWith('startup')) return true;
             if (context.mounted) return observation;
             context.mounted = true;
             await routeSteps(script.slice(startupCount));

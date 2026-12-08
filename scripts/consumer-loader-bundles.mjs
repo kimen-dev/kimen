@@ -435,6 +435,11 @@ export async function runLoaderBundleSmoke(
         timeout,
       });
       await tab.clock.runFor(STARTUP_WINDOW_MS);
+      // A module a timer imports can be requested after runFor returns. This
+      // request leaves the page later, so its answer means both were seen.
+      await tab.evaluate(async () => {
+        await (await globalThis.fetch('/')).text();
+      }, 'startup requests');
       await waitForStartupRequests(network, timeout);
       const startupPageEmpty = await tab.evaluate(
         () => globalThis.document.querySelector('ki-button') === null,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { commands } from 'vitest/browser';
 import { parkPointer, settleEntryMotion } from './axe';
 
 describe('settleEntryMotion under a stalled animation', () => {
@@ -45,5 +46,22 @@ describe('parkPointer under an open modal', () => {
       dialog.close();
       dialog.remove();
     }
+  });
+});
+
+describe('parkPointer after an enlarged paint capture', () => {
+  // Chromium ends a capture by restoring the emulation its own DevTools session
+  // set. The capture's session had set none, so the browser window went back
+  // to its real size (500x809 for a 414x896 suite), the parking corner fell
+  // outside it and the hover was retried for the whole test budget.
+  it('keeps the size of the browser window, so the corner stays in reach', async () => {
+    const browserWindow = window.parent;
+    const size = () => [browserWindow.innerWidth, browserWindow.innerHeight];
+    const before = size();
+    await commands.captureLabelPaint({ x: 0, y: 0, width: 16, height: 16 }, 4);
+    expect(size()).toEqual(before);
+    const started = performance.now();
+    await parkPointer();
+    expect(performance.now() - started).toBeLessThan(3_000);
   });
 });

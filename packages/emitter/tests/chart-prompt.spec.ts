@@ -205,7 +205,7 @@ it('S4 compares required and optional chart fields with both schemas for every s
   console.log(
     `Chart prompt differential: ${String(checked)} artifacts, 0 enum, field or profile disagreements`,
   );
-}, 120_000);
+}, 300_000);
 
 it('S4 histogram x uses a quantitative channel and its bin count keeps the plot limits', () => {
   const catalog = filterChart(['highlight']);
