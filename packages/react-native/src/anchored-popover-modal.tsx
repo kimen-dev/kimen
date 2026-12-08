@@ -7,6 +7,7 @@ import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 
 interface AnchoredPopoverModalProps {
+  testID?: string | undefined;
   present: boolean;
   usablePosition: boolean;
   close: () => void;
@@ -51,6 +52,7 @@ export function AnchoredPopoverModal({
   ink,
   arrow,
   children,
+  testID,
 }: AnchoredPopoverModalProps) {
   return (
     <OverlayModal
@@ -76,6 +78,7 @@ export function AnchoredPopoverModal({
         >
           <Animated.View
             ref={surface}
+            testID={testID}
             collapsable={false}
             onLayout={onLayout}
             pointerEvents={usablePosition ? 'auto' : 'none'}

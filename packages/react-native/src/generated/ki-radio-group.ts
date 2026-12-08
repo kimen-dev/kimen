@@ -151,6 +151,12 @@ export interface KiRadioGroupProps {
    * Seed an uncontrolled native field and restore that value on reset.
    */
   defaultValue?: string;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiRadioGroupDefaults = {

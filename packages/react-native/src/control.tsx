@@ -68,6 +68,7 @@ export function useSelection(
 }
 
 interface ControlProps {
+  readonly testID?: string | undefined;
   readonly variant: Variant;
   readonly tone: Tone;
   readonly size: Size;
@@ -113,6 +114,7 @@ export function Control({
   counter,
   onActivate,
   children,
+  testID,
 }: ControlProps): ReactElement {
   const pending = !!loading && !disabled;
   // Only the loading ring reads the spinner group, so an idle control works
@@ -274,6 +276,7 @@ export function Control({
   const control = (
     <Pressable
       ref={bindTarget}
+      testID={testID}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityHint={hint}

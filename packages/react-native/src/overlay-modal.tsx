@@ -16,6 +16,8 @@ const iosOrientations = ['portrait', 'portrait-upside-down', 'landscape'] as con
 
 export interface OverlayModalProps {
   present: boolean;
+  /** Identifier for UI automation, set on the overlay's outermost view. */
+  testID?: string | undefined;
   presentation?: Pick<ModalProps, 'supportedOrientations'>;
   interactive?: boolean;
   onEscape: () => void;
@@ -104,6 +106,7 @@ export function OverlayModalWindow({
   portal,
   translucent: configuredTranslucency,
   children,
+  testID,
 }: ModalWindowProps) {
   const theme = useThemeContext();
   const { direction, tokens } = theme.value;
@@ -167,6 +170,7 @@ export function OverlayModalWindow({
   const content = (
     <View
       ref={root}
+      testID={testID}
       collapsable={false}
       accessibilityViewIsModal={!portal}
       accessibilityLabel={portal ? undefined : label}

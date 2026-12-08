@@ -45,6 +45,12 @@ export interface KiCounterProps {
    * Mount the counter in a viewport-sized overlay beside the trigger. Re-render on scroll to refresh the measured position.
    */
   anchorRef?: RefObject<ComponentRef<typeof View> | null>;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiCounterDefaults = {

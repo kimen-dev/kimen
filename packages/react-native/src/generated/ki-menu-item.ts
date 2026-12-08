@@ -60,6 +60,12 @@ export interface KiMenuItemProps {
    * The host may handle activation in addition to the parent menu selection.
    */
   onClick?: () => void;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiMenuItemDefaults = {

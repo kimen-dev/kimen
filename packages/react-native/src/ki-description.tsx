@@ -29,7 +29,7 @@ function passiveText(content: ReactNode): boolean {
 
 /** Displays a record term and value, keeping any authored value controls independently available. */
 export function KiDescription(props: KiDescriptionProps): ReactElement {
-  const { children, name } = resolveKiDescriptionProps(props);
+  const { children, name, testID } = resolveKiDescriptionProps(props);
   const { tokens, direction, boldText } = useComponentTheme('ki-description-list');
   const { stacked, columns, compact, separator, basis } = use(DescriptionFlowContext);
   const summary = passiveText(children)
@@ -46,6 +46,7 @@ export function KiDescription(props: KiDescriptionProps): ReactElement {
 
   return (
     <View
+      testID={testID}
       {...(summary ? { ...accessibleGraphic(summary), accessibilityRole: 'text' as const } : {})}
       style={{
         direction,

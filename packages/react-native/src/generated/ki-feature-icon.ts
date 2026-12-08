@@ -33,6 +33,12 @@ export interface KiFeatureIconProps {
    * Decorative KiIcon using a registered glyph. The tile supplies the size and ink.
    */
   children?: ReactNode;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiFeatureIconDefaults = {

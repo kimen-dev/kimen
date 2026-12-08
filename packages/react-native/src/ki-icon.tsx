@@ -13,7 +13,7 @@ export type { KiIconProps } from './generated/ki-icon.js';
 
 /** Displays a registered glyph. Import its per-name glyph entry before mounting. */
 export function KiIcon(props: KiIconProps): ReactElement | null {
-  const { name, label, size } = resolveKiIconProps(props);
+  const { name, label, size, testID } = resolveKiIconProps(props);
   const theme = useComponentTheme('ki-icon');
   const inherited = use(GlyphPresentationContext);
   const geometry = getIcon(name);
@@ -31,6 +31,7 @@ export function KiIcon(props: KiIconProps): ReactElement | null {
   const hasLabel = !!accessibleLabel;
   return (
     <SvgXml
+      {...(testID === undefined ? undefined : { testID: testID })}
       xml={`<svg viewBox="0 0 24 24">${geometry}</svg>`}
       accessible={hasLabel}
       {...(hasLabel && { accessibilityRole: 'image', accessibilityLabel: accessibleLabel })}

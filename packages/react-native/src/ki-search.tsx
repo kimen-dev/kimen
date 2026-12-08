@@ -445,6 +445,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
 
   return (
     <View
+      testID={options.testID}
       role="region"
       accessibilityLabel={options.label}
       onAccessibilityEscape={!fullscreen && open ? escape : undefined}

@@ -14,7 +14,7 @@ export type { KiEmptyStateProps } from './generated/ki-empty-state.js';
 
 /** Explains an empty screen or region and presents the app's next actions. */
 export function KiEmptyState(props: KiEmptyStateProps): ReactElement {
-  const { actions, announce, children, heading, iconName, media, size, surface, tone } =
+  const { actions, announce, children, heading, iconName, media, size, surface, tone, testID } =
     resolveKiEmptyStateProps(props);
   const card = surface === 'card';
   const { boldText, direction, tokens } = useComponentTheme(
@@ -53,6 +53,7 @@ export function KiEmptyState(props: KiEmptyStateProps): ReactElement {
 
   return (
     <View
+      testID={testID}
       style={{
         direction,
         alignItems: 'center',

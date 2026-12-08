@@ -20,6 +20,7 @@ export function KiTextarea(props: KiTextareaProps): ReactElement {
   const strings = textareaValidationMessages(new Intl.DateTimeFormat().resolvedOptions().locale);
   return (
     <TextField
+      testID={options.testID}
       {...field}
       value={normalizeKiTextareaNewlines(field.value)}
       valueProvided={provided.value}

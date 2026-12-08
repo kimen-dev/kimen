@@ -38,6 +38,12 @@ export interface KiAvatarGroupProps {
    * Direct KiAvatar children in source order. The group supplies size and excludes members past the cap.
    */
   children?: ReactNode;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiAvatarGroupDefaults = {

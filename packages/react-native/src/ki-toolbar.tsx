@@ -173,6 +173,7 @@ export function KiToolbar(props: KiToolbarProps) {
     scrollOffset,
     tone,
     variant,
+    testID,
   } = resolveKiToolbarProps(props);
   const { tokens, direction, reducedMotion } = useComponentTheme('ki-toolbar');
   const docked = variant === 'docked';
@@ -309,7 +310,7 @@ export function KiToolbar(props: KiToolbarProps) {
   return (
     <Animated.View
       onLayout={measure}
-      testID="kimen-toolbar-layout"
+      testID={testID ?? 'kimen-toolbar-layout'}
       pointerEvents={hidden ? 'none' : undefined}
       style={{
         direction,

@@ -36,7 +36,10 @@ export function KiSegmentedControl(props: KiSegmentedControlProps): ReactElement
   });
 
   return (
-    <View style={{ direction, alignSelf: options.fullWidth ? 'stretch' : 'flex-start' }}>
+    <View
+      testID={options.testID}
+      style={{ direction, alignSelf: options.fullWidth ? 'stretch' : 'flex-start' }}
+    >
       <FieldGroupLabel
         role="radiogroup"
         label={options.label}

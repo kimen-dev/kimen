@@ -82,7 +82,7 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
   const state = mixed ? 'indeterminate' : checked ? 'checked' : 'unchecked';
 
   return (
-    <View style={{ direction, alignSelf: 'flex-start', flexShrink: 1 }}>
+    <View testID={options.testID} style={{ direction, alignSelf: 'flex-start', flexShrink: 1 }}>
       <FieldChoice
         target={target}
         onLayout={field.onLayout}

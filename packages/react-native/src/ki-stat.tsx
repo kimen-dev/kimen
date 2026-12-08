@@ -29,6 +29,7 @@ export function KiStat(props: KiStatProps): ReactElement {
     unit,
     upLabel,
     value,
+    testID,
   } = resolveKiStatProps(props);
   const theme = useComponentTheme('ki-stat');
   const { boldText, tokens } = theme;
@@ -63,6 +64,7 @@ export function KiStat(props: KiStatProps): ReactElement {
 
   return (
     <View
+      testID={testID}
       style={{
         direction: theme.direction,
         padding: tokens['ki-stat-padding'] * tokens['ki-density-space-scale'],

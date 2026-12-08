@@ -19,6 +19,12 @@ export interface KiDescriptionProps {
    * The field value, including any links, status badges or copy actions.
    */
   children?: ReactNode;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiDescriptionDefaults = {

@@ -269,6 +269,7 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
 
   return (
     <View
+      testID={resolved.testID}
       role={empty ? undefined : 'navigation'}
       importantForAccessibility={empty ? 'no' : 'yes'}
       accessibilityLabel={empty ? undefined : label}

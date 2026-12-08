@@ -46,6 +46,7 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
 
   return (
     <View
+      testID={resolved.testID}
       style={{
         direction,
         backgroundColor: tokens['ki-code-bg'],

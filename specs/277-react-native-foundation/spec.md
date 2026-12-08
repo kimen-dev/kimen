@@ -75,13 +75,19 @@ Feature: Kimen React Native foundation
     When the app shows a button that is not loading
     Then the button renders
     And a loading button still names the missing loading theme
+
+  # S11
+  Scenario: Automation finds every native component
+    Given an app gives a native component a test identifier
+    When an automation tool looks the identifier up
+    Then it finds the component's outermost native view
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S8, S9 | |
+| Core behavior | S1, S2, S8, S9, S11 | |
 | Keyboard path | | The pilot matrices cover button activation. Directional traversal belongs to the first group lot. |
 | Assistive-tech outcome | S5, S6 | |
 | Form participation | | The foundation has no form owner. Native form integration belongs to the forms lot. |

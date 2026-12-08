@@ -11,7 +11,7 @@ export type { KiFormatDateProps } from './generated/ki-format-date.js';
 
 /** Displays a localized ISO date or timestamp. */
 export function KiFormatDate(props: KiFormatDateProps): ReactElement | null {
-  const { date, dateStyle, timeStyle, timeZone, locale } = resolveKiFormatDateProps(props);
+  const { date, dateStyle, timeStyle, timeZone, locale, testID } = resolveKiFormatDateProps(props);
   const { direction } = useThemeContext().value;
   const parsed = parseFormatDate(date);
   if (!parsed) return null;
@@ -22,7 +22,11 @@ export function KiFormatDate(props: KiFormatDateProps): ReactElement | null {
       timeStyle,
       timeZone: parsed.calendarDate ? 'UTC' : timeZone,
     }).format(parsed.date);
-    return <Text style={{ direction, writingDirection: direction }}>{text}</Text>;
+    return (
+      <Text testID={testID} style={{ direction, writingDirection: direction }}>
+        {text}
+      </Text>
+    );
   } catch {
     return null;
   }

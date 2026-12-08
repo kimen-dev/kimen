@@ -516,6 +516,13 @@ function generateComponent(tag, definition, stencil, entry) {
     ]);
     if (initial !== undefined) defaults.set(field, initial);
   }
+  // Every component accepts the identifier that Detox, Maestro and Expo
+  // automation use to find a view.
+  add('testID', 'string | undefined', false, [
+    'Identifier for UI automation tools such as Detox, Maestro and Expo.',
+    '',
+    "Set on the component's outermost native view.",
+  ]);
   const result = [...fields.values()].join('\n');
   const viewRef = hostMembersUsed.includes('openerRef') || hostMembersUsed.includes('anchorRef');
   const reactTypes = [

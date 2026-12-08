@@ -121,6 +121,12 @@ export interface KiDialogProps {
    * The modal restores screen-reader focus to this mounted opener after dismissal.
    */
   openerRef?: RefObject<ComponentRef<typeof View> | null>;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiDialogDefaults = {

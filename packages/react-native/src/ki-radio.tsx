@@ -32,6 +32,7 @@ export function KiRadio(props: KiRadioProps): ReactElement {
 
   return (
     <FieldChoice
+      testID={options.testID}
       copyAction={options.copyAction}
       role="radio"
       label={options.accessibilityLabel}

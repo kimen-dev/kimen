@@ -10,7 +10,8 @@ import { useComponentTheme } from './theme-context.js';
 export type { KiPageHeaderProps } from './generated/ki-page-header.js';
 
 export function KiPageHeader(props: KiPageHeaderProps): ReactElement {
-  const { actions, breadcrumb, description, heading, meta, tabs } = resolveKiPageHeaderProps(props);
+  const { actions, breadcrumb, description, heading, meta, tabs, testID } =
+    resolveKiPageHeaderProps(props);
   const { tokens, direction, boldText, fontScale } = useComponentTheme('ki-page-header');
   const [width, setWidth] = useState(0);
   const sectionGap = tokens['ki-page-header-section-gap'];
@@ -31,6 +32,7 @@ export function KiPageHeader(props: KiPageHeaderProps): ReactElement {
 
   return (
     <View
+      testID={testID}
       style={{ direction, gap: sectionGap }}
       onLayout={({ nativeEvent }) => {
         setWidth(nativeEvent.layout.width);

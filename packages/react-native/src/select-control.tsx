@@ -193,7 +193,7 @@ export function SelectControl({
   };
 
   return (
-    <View style={{ direction, gap: tokens['ki-select-label-gap'] }}>
+    <View testID={options.testID} style={{ direction, gap: tokens['ki-select-label-gap'] }}>
       <Text
         accessible={false}
         accessibilityState={options.disabled ? { disabled: true } : undefined}

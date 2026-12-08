@@ -129,6 +129,12 @@ export interface KiCarouselProps {
    * Native React refs expose the same promise-returning slide methods.
    */
   carouselRef?: Ref<{ goTo: (index: number) => Promise<void>; next: () => Promise<void>; previous: () => Promise<void> }>;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiCarouselDefaults = {

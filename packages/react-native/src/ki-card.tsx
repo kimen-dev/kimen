@@ -35,6 +35,7 @@ export function KiCard(props: KiCardProps): ReactElement {
     media,
     onKiActivate,
     variant,
+    testID,
   } = resolveKiCardProps(props);
   const { tokens, direction, boldText } = useComponentTheme('ki-card');
   const { route } = useThemeContext();
@@ -114,6 +115,7 @@ export function KiCard(props: KiCardProps): ReactElement {
     // Pressability requests the responder on bubbling. Descendant controls get
     // first refusal, while passive content falls through to the card action.
     <Pressable
+      testID={testID}
       accessible={false}
       focusable={false}
       disabled={!action}

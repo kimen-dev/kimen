@@ -53,6 +53,7 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
     unreadFilterLabel,
     unreadLabel,
     viewAllLabel,
+    testID,
   } = resolveKiNotificationCenterProps(props);
   const { tokens } = useComponentTheme('ki-notification-center');
   const [open, setOpen] = useOverlayValue(requested, provided.open);
@@ -174,6 +175,7 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
         </CompositeAction>
       )}
       <CompositeSheet
+        testID={testID}
         open={open}
         setOpen={setOpen}
         role="dialog"

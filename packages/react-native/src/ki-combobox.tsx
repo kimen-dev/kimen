@@ -284,7 +284,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
   }
 
   return (
-    <View style={{ direction, gap: tokens['ki-layout-spacing-xs'] }}>
+    <View testID={options.testID} style={{ direction, gap: tokens['ki-layout-spacing-xs'] }}>
       <Text
         accessible={false}
         importantForAccessibility="no"

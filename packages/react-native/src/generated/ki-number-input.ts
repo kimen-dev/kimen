@@ -137,6 +137,12 @@ export interface KiNumberInputProps {
    * Supplies the same explicit locale as a web field lang attribute. By default the native device locale is used.
    */
   lang?: string;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiNumberInputDefaults = {

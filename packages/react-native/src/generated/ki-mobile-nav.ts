@@ -38,6 +38,12 @@ export interface KiMobileNavProps {
    * The host owns routing for both relative and absolute destinations.
    */
   onDestinationSelect?: (href: string) => void;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiMobileNavDefaults = {

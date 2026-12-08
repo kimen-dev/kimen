@@ -42,6 +42,12 @@ export interface KiSkeletonProps {
    * Use a dp value as a string, a px length, a rem length, or a percentage. Relative percentages follow native layout. Unsupported CSS expressions use the themed fallback.
    */
   size?: string | undefined;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiSkeletonDefaults = {

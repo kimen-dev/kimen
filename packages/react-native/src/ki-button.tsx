@@ -80,6 +80,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);
   return (
     <Control
+      testID={resolved.testID}
       target={formAction?.target}
       variant={controlVariant(variant, 'ki-button', theme.theme)}
       tone={controlTone(tone)}

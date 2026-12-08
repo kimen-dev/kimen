@@ -52,6 +52,12 @@ export interface KiIndicatorProps {
    * and position changes are never announced (no live region, FR-006).
    */
   label: string;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiIndicatorDefaults = {

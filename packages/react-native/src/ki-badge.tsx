@@ -9,7 +9,7 @@ export type { KiBadgeProps } from './generated/ki-badge.js';
 
 /** Displays a short text status in a themed pill. */
 export function KiBadge(props: KiBadgeProps): ReactElement {
-  const { children, size, tone } = resolveKiBadgeProps(props);
+  const { children, size, tone, testID } = resolveKiBadgeProps(props);
   const { boldText, direction, tokens } = useComponentTheme('ki-badge');
   const appearance = ['danger', 'info', 'success', 'warning'].includes(tone) ? tone : 'neutral';
   const step = size === 'xs' || size === 'sm' ? size : 'md';
@@ -17,6 +17,7 @@ export function KiBadge(props: KiBadgeProps): ReactElement {
   const padding = tokens[`ki-badge-${step}-padding-inline`];
   return (
     <View
+      testID={testID}
       focusable={false}
       style={{
         direction,

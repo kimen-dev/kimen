@@ -58,3 +58,9 @@ Feature: Kimen React Native foundation
     When the app shows a button that is not loading
     Then the button renders
     And a loading button still names the missing loading theme
+
+  # S11
+  Scenario: Automation finds every native component
+    Given an app gives a native component a test identifier
+    When an automation tool looks the identifier up
+    Then it finds the component's outermost native view

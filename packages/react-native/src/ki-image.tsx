@@ -47,6 +47,7 @@ function ImageAttempt({
   radius,
   ratio,
   src,
+  testID,
 }: ImageAttemptProps): ReactElement {
   const { boldText, direction, tokens } = useComponentTheme('ki-image');
   const requested = src.trim();
@@ -131,7 +132,7 @@ function ImageAttempt({
   }
 
   return (
-    <View style={{ direction, gap: tokens['ki-image-caption-gap'] }}>
+    <View testID={testID} style={{ direction, gap: tokens['ki-image-caption-gap'] }}>
       <View>
         <View
           {...accessibleGraphic(

@@ -316,7 +316,7 @@ export function KiSlider(props: KiSliderProps): ReactElement {
   }
 
   return (
-    <View style={{ direction, gap: tokens['ki-slider-gap'] }}>
+    <View testID={options.testID} style={{ direction, gap: tokens['ki-slider-gap'] }}>
       <Text style={{ ...typography['body-1'], color: tokens['ki-slider-label-fg'] }}>{label}</Text>
       <Text style={{ ...typography['body-1'], color: tokens['ki-slider-text-fg'] }}>
         {options.range

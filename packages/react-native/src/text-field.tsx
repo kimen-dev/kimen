@@ -63,6 +63,7 @@ function autocomplete(value: string | undefined): Autocomplete | undefined {
 }
 
 interface TextFieldProps {
+  readonly testID?: string | undefined;
   readonly tag: FieldTag;
   readonly acceptsKind?: ((value: string) => boolean) | undefined;
   readonly name?: string | undefined;
@@ -392,6 +393,7 @@ export function TextField(options: TextFieldProps): ReactElement {
   return (
     <View
       ref={layoutTarget}
+      testID={options.testID}
       onLayout={field.onLayout}
       style={{ direction, gap: tokens[`${tag}-label-gap`] }}
     >

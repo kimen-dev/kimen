@@ -18,7 +18,10 @@ export function KiFormatNumber(props: KiFormatNumberProps): ReactElement | null 
 
   const text = formatNumberWithFallback(value, numberFormatOptions(resolved));
   return text === undefined ? null : (
-    <Text style={{ direction, writingDirection: direction, fontVariant: ['tabular-nums'] }}>
+    <Text
+      testID={resolved.testID}
+      style={{ direction, writingDirection: direction, fontVariant: ['tabular-nums'] }}
+    >
       {text}
     </Text>
   );

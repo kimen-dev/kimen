@@ -47,7 +47,7 @@ export function KiPlanStep(props: KiPlanStepProps): ReactElement {
   );
 
   return (
-    <View style={{ direction, gap }}>
+    <View testID={resolved.testID} style={{ direction, gap }}>
       {resolved.detail ? (
         <DisclosureAction
           label={[title, status].filter(Boolean).join(' ')}

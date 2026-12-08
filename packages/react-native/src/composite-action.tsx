@@ -33,6 +33,7 @@ interface CompositeActionProps
     | 'nativeID'
     | 'onFocus'
     | 'onBlur'
+    | 'testID'
   > {
   label: string;
   disabled?: boolean;
@@ -70,6 +71,7 @@ export function CompositeAction({
   nativeID,
   onFocus,
   onBlur,
+  testID,
 }: CompositeActionProps) {
   const { direction, tokens } = useThemeContext().value;
   const [focused, setFocused] = useState(false);
@@ -98,6 +100,7 @@ export function CompositeAction({
   return (
     <Pressable
       ref={controlRef}
+      testID={testID}
       {...navigation}
       nativeID={nativeID}
       accessible={!screenReaderHidden && (Platform.OS !== 'android' || !disabled)}

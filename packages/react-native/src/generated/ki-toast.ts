@@ -97,6 +97,12 @@ export interface KiToastProps {
    * A standalone toast delegates its successor to the host screen.
    */
   onDismissFocus?: () => void;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiToastDefaults = {

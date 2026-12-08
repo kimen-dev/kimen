@@ -9,6 +9,7 @@ import { textFieldAppearance } from './text-field-appearance.js';
 import { useComponentTheme } from './theme-context.js';
 
 interface PickerFieldProps {
+  testID?: string | undefined;
   readonly label: string;
   readonly triggerLabel: string;
   readonly help?: string | undefined;
@@ -44,6 +45,7 @@ export function PickerField({
   onEdit,
   onBlur,
   start,
+  testID,
 }: PickerFieldProps): ReactElement {
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-input');
   const [focused, setFocused] = useState(false);
@@ -61,6 +63,7 @@ export function PickerField({
 
   return (
     <View
+      testID={testID}
       ref={target}
       collapsable={false}
       onLayout={onLayout}

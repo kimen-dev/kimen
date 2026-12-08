@@ -45,6 +45,12 @@ export interface KiQrProps {
    * bytes at level M), nothing renders and nothing errors (FR-003).
    */
   value?: string | undefined;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiQrDefaults = {

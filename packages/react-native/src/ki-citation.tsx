@@ -72,6 +72,7 @@ export function KiCitation(props: KiCitationProps) {
   const radius = tokens['ki-citation-radius'];
   return (
     <View
+      testID={resolved.testID}
       collapsable={false}
       ref={anchor.ref}
       onLayout={anchor.measure}

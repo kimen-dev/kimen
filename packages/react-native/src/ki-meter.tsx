@@ -41,6 +41,7 @@ export function KiMeter(props: KiMeterProps): ReactElement {
     thresholds,
     unit,
     targetLabel,
+    testID,
   } = resolveKiMeterProps(props);
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-meter', 'ki-icon');
   const level = meterLevel(min, max, value);
@@ -100,6 +101,7 @@ export function KiMeter(props: KiMeterProps): ReactElement {
   };
   return (
     <View
+      testID={testID}
       accessible={Platform.OS === 'ios'}
       importantForAccessibility="yes"
       role="meter"

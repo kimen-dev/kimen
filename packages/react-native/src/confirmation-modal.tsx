@@ -12,6 +12,7 @@ import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme } from './theme-context.js';
 
 interface ConfirmationModalProps {
+  testID?: string | undefined;
   heading: string;
   closeLabel: string;
   requested: boolean;
@@ -48,6 +49,7 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
 
   return (
     <KeyedOverlayModal
+      testID={props.testID}
       present={present}
       presentationId={attempt.id}
       onShow={() => {

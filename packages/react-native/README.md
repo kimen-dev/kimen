@@ -106,6 +106,15 @@ The optional `expanded` and `collapsed` entries localize announcements of
 standalone button state changes. A button with a destination keeps link
 semantics when it receives `expanded`. [React Native accessibility actions](https://reactnative.dev/docs/accessibility#accessibility-actions)
 
+## UI automation
+
+Every component accepts `testID`, the identifier that Detox, Maestro and the
+Expo automation tools use to find a view. It is set on the component's
+outermost native view. An overlay such as `KiDialog`, `KiDrawer`, `KiMenu` or
+`KiPopover` sets it on its surface while it is presented; give the trigger
+your app renders its own `testID`. A `KiCalendarEvent` has no view of its own,
+so the calendar sets its `testID` on the action that shows the event.
+
 ## Testing with Jest
 
 The package ships ES modules. With `@react-native/jest-preset`, let Babel

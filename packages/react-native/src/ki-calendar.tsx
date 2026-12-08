@@ -19,7 +19,7 @@ import {
   weekdayDates,
 } from '#kimen-shared/ki-date-picker-dates';
 import { firstWeekday } from '#kimen-shared/ki-date-picker-week-data';
-import { Children, isValidElement, useEffect, useRef, useState } from 'react';
+import { Children, createContext, isValidElement, use, useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -56,6 +56,20 @@ export type {
 type CalendarProps = ReturnType<typeof resolveKiCalendarProps>;
 type FormattedDates = ReturnType<typeof calendarFormats>;
 type ParsedEvent = NonNullable<ReturnType<typeof parseCalendarEvent<KiCalendarEventData>>>;
+
+// A declared KiCalendarEvent has no view of its own: its testID goes to the
+// action that paints it.
+const EventTestIds = createContext<ReadonlyMap<string, string>>(new Map());
+
+function eventTestIds(children: KiCalendarProps['children']): ReadonlyMap<string, string> {
+  return new Map(
+    Children.toArray(children).flatMap((child) => {
+      if (!isValidElement<KiCalendarEventProps>(child) || child.type !== KiCalendarEvent) return [];
+      const { eventId, testID } = child.props;
+      return eventId && testID ? [[eventId, testID] as const] : [];
+    }),
+  );
+}
 
 function declaredEvents(children: KiCalendarProps['children']) {
   return Children.toArray(children).flatMap((child) => {
@@ -169,6 +183,7 @@ function CalendarDay({
   select,
 }: DayProps) {
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-calendar');
+  const testIds = use(EventTestIds);
   const [expanded, setExpanded] = useState(false);
   const disclosure = useDisclosurePresentation(expanded, setExpanded);
   const [focused, setFocused] = useState(false);
@@ -213,6 +228,7 @@ function CalendarDay({
       <Control
         {...calendarAction}
         key={event.id}
+        testID={testIds.get(event.id)}
         label={label}
         onActivate={() => {
           if (expanded) setExpanded(false);
@@ -499,6 +515,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
 
   const content = (
     <View
+      testID={calendar.testID}
       style={{
         direction,
         gap: tokens['ki-layout-spacing-md'],
@@ -637,5 +654,9 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
       </ScrollView>
     </View>
   );
-  return <GroupedControl.Provider value={{ resolveInk }}>{content}</GroupedControl.Provider>;
+  return (
+    <GroupedControl.Provider value={{ resolveInk }}>
+      <EventTestIds value={eventTestIds(children)}>{content}</EventTestIds>
+    </GroupedControl.Provider>
+  );
 }
