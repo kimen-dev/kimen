@@ -236,3 +236,10 @@ Feature: Input
     Given a search input with its label "Filter orders" hidden and placeholder "Order number"
     When the accessibility tree is queried
     Then it exposes a search field named "Filter orders"
+
+  # Family: theming
+  # S35
+  Scenario: The value stays centred and the field grows with larger text
+    Given a single-line input on iOS with the text size at 200 percent
+    When the input shows its value
+    Then the value is centred in the field and the field grows to hold it

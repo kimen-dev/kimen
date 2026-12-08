@@ -427,6 +427,13 @@ Feature: Input
     Given a search input with its label "Filter orders" hidden and placeholder "Order number"
     When the accessibility tree is queried
     Then it exposes a search field named "Filter orders"
+
+  # Family: theming
+  # S35
+  Scenario: The value stays centred and the field grows with larger text
+    Given a single-line input on iOS with the text size at 200 percent
+    When the input shows its value
+    Then the value is centred in the field and the field grows to hold it
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -437,7 +444,7 @@ Feature: Input
 | Keyboard path | S7, S8, S22 | |
 | Assistive-tech outcome | S9, S10, S11, S23, S24, S25, S34 | |
 | Form participation | S12, S13, S14, S15, S26, S27, S28 | |
-| Theming | S16, S17, S18, S29, S30, S31, S32 | |
+| Theming | S16, S17, S18, S29, S30, S31, S32, S35 | |
 
 ## Requirements *(mandatory)*
 

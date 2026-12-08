@@ -26,6 +26,7 @@ import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
 import { usePointerHover } from './pointer-hover.js';
 import { useComponentTheme } from './theme-context.js';
+import { singleLineInput } from './single-line-input.js';
 
 export interface OptionRow {
   identity: string;
@@ -331,6 +332,7 @@ export function SelectControl({
                 paddingStart: tokens['ki-select-padding-inline'],
                 paddingEnd: tokens['ki-select-padding-inline'],
                 ...typeaheadFocus.outline,
+                ...singleLineInput(),
               }}
             />
           )

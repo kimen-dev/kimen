@@ -13,6 +13,8 @@ import { useState } from 'react';
 import { I18nManager, Platform, Text } from 'react-native';
 
 import { KiInput } from '@kimen/react-native/ki-input';
+import { KiTextarea } from '@kimen/react-native/ki-textarea';
+import { tokens as textareaTokens } from '@kimen/react-native/theme/onmars/ki-textarea';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-input';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialTokens } from '@kimen/react-native/theme/material3/ki-input';
@@ -392,5 +394,25 @@ it.each([false, true])(
     expect(submit.mock.calls).toEqual(
       disabled ? [] : [[{ values: { title: 'Article', action: 'publish' } }]],
     );
+  },
+);
+
+it.each(['ios', 'android'] as const)(
+  'S35 leaves the iOS line box to UIKit so a single-line %s value centres and grows',
+  async (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    await renderThemed(
+      <>
+        <KiInput label="Name" value="Ada" />
+        <KiTextarea label="Notes" value="Long text" />
+      </>,
+      { groups: [tokens, textareaTokens] },
+    );
+    const single = styles(screen.getByDisplayValue('Ada'));
+    const multi = styles(screen.getByDisplayValue('Long text'));
+    // UIKit draws a single-line field's text on its bottom edge when lineHeight is set.
+    if (os === 'ios') expect(single.lineHeight).toBeUndefined();
+    else expect(single.lineHeight).toBeGreaterThan(0);
+    expect(multi.lineHeight).toBeGreaterThan(0);
   },
 );

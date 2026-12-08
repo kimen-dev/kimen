@@ -40,6 +40,7 @@ import { SearchSuggestionOwner } from './search-suggestion-context.js';
 import { usePointerHover } from './pointer-hover.js';
 import { useComponentTheme } from './theme-context.js';
 import { overlayTextRuns, plainSlotText } from './overlay-text.js';
+import { singleLineInput } from './single-line-input.js';
 
 export type { KiSearchProps, KiSearchValueDetail } from './generated/ki-search.js';
 
@@ -376,6 +377,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
               ? tokens['ki-typography-weight-body-bold']
               : (tokens['ki-search-input-weight'] ?? typography['body-1'].fontWeight),
             color: tokens['ki-search-bar-fg'],
+            ...singleLineInput(),
           }}
         />
         {value !== '' &&

@@ -24,6 +24,7 @@ import { useOverlayEscape } from './overlay-escape.js';
 import { usePickerPresentation } from './picker-presentation.js';
 import { useComponentTheme } from './theme-context.js';
 import { plainSlotText } from './overlay-text.js';
+import { singleLineInput } from './single-line-input.js';
 
 export type { KiComboboxProps } from './generated/ki-combobox.js';
 
@@ -278,6 +279,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
           outlineColor: focused ? tokens['ki-focus-ring-color'] : undefined,
           outlineWidth: focused ? tokens['ki-focus-ring-width'] : undefined,
           outlineOffset: focused ? tokens['ki-focus-ring-offset'] : undefined,
+          ...singleLineInput(),
         }}
       />
     );

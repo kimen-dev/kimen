@@ -7,6 +7,7 @@ import { FormFocusRing } from './form-focus-ring.js';
 import { FieldAffix, FieldMessage, fieldHint } from './field-ui.js';
 import { textFieldAppearance } from './text-field-appearance.js';
 import { useComponentTheme } from './theme-context.js';
+import { singleLineInput } from './single-line-input.js';
 
 interface PickerFieldProps {
   testID?: string | undefined;
@@ -121,6 +122,7 @@ export function PickerField({
             paddingStart: tokens['ki-input-padding-inline'],
             paddingEnd: tokens['ki-input-padding-inline'],
             paddingVertical: tokens['ki-layout-spacing-xxs'],
+            ...singleLineInput(),
           }}
         />
         <Pressable

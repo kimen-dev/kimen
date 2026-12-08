@@ -24,6 +24,7 @@ import type { KiNumberInputProps } from './generated/ki-number-input.js';
 import { useComponentTheme } from './theme-context.js';
 
 import { markInteractive } from './interactive-mark.js';
+import { singleLineInput } from './single-line-input.js';
 
 export type { KiNumberInputProps } from './generated/ki-number-input.js';
 
@@ -316,6 +317,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
             minHeight: target,
             minWidth: target,
             flex: 1,
+            ...singleLineInput(),
           }}
         />
         {unit && (

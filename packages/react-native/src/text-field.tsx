@@ -17,6 +17,7 @@ import { usePointerHover } from './pointer-hover.js';
 import { textFieldAppearance } from './text-field-appearance.js';
 import type { FieldSize, FieldTag } from './text-field-appearance.js';
 import { useComponentTheme } from './theme-context.js';
+import { singleLineInput } from './single-line-input.js';
 
 type Keyboard = NonNullable<TextInputProps['keyboardType']>;
 type Autocomplete = NonNullable<TextInputProps['autoComplete']>;
@@ -299,6 +300,7 @@ export function TextField(options: TextFieldProps): ReactElement {
         ? Math.max(tokens[`${metric}-font-size`], tokens[`${tag}-font-size-touch`])
         : tokens[`${metric}-font-size`],
     lineHeight,
+    ...(multiline ? undefined : singleLineInput()),
     color: showHover ? tokens['ki-input-hover-fg'] : paint.ink,
     minHeight:
       options.rows === undefined
