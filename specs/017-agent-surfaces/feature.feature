@@ -88,3 +88,9 @@ Feature: Agent surfaces
     When the machine surfaces are generated
     Then every llms.txt links a generated theming guide
     And the repository llms.txt also links one generated guide per GenUI package carrying its usage guidance and entry points
+
+  # S14
+  Scenario: An agent tells a saved index from the installed release
+    Given a copy of llms.txt saved from an earlier release
+    When an agent reads it beside the installed package
+    Then the index names its package version and component count in its first lines
