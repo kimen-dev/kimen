@@ -280,7 +280,10 @@ night blocks no pull request and no merge group.
    `plugins/kimen/`, because an installed plugin refreshes only when its
    version moves, and into the adapter versioned files. It preserves the required `repository` metadata. It adds a dated workspace changelog
    entry that includes the existing `[Unreleased]` notes on the first
-   automated release. The normal generators refresh the API index and the
+   automated release. Commits scoped `build`, `ci`, `deps`, `release`, `test`
+   or `tests` stay out of that entry, because they change no published
+   package. Describe a user-visible dependency update in `[Unreleased]`.
+   The normal generators refresh the API index and the
    catalog's embedded elements version, then rebuild the MCP binary with the
    proposed version. Git ignores the generated MCP version module and bundle.
    The workflow only proposes a PR for release-worthy commits.

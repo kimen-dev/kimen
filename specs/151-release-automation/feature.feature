@@ -67,3 +67,9 @@ Feature: Kimen prepares and tags releases through a pull request
     When release preparation proposes v0.2.0
     Then each plugin manifest declares version 0.2.0 in that pull request
     And the release pull request and its tag are refused while a manifest declares another version
+
+  # S11
+  Scenario: The release notes leave out work that changes no published package
+    Given feature and fix commits scoped to the build, CI, dependencies, release or tests
+    When the release pull request writes the changelog entry
+    Then those commits are not listed and the hand-written notes are kept
