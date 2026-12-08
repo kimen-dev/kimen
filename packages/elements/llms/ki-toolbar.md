@@ -88,6 +88,10 @@ on the slotted controls. The toolbar coordinates navigation and placement.
 - `tone` ("standard" | "vibrant", default 'standard'): Surface palette. Use vibrant to emphasize the toolbar with an accent tint.
 - `variant` ("docked" | "floating" | "inline", default 'floating'): Floating has elevation and leaves placement to the page. Inline sits in the page flow without elevation. Docked fixes the bar to the bottom edge.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct ki-button, ki-icon-button (including toggles), native button and ki-divider children. Give every icon-only action an accessible name.

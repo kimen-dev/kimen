@@ -39,6 +39,10 @@ Wide code scrolls horizontally in the collapsed preview. Name that keyboard-focu
 - `open` (boolean, default false): Whether the full content is visible.
 - `variant` ("code" | "text", default 'text'): Use code for newline-separated text with monospaced styling.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Noninteractive prose or literal plain text for the code variant.

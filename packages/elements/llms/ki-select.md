@@ -74,6 +74,10 @@ again while it is still set shows nothing.
 - `size` ("lg" | "md" | "sm" | "xl" | "xs", default 'md'): Token-backed trigger size (`--ki-select-{size}-*` tokens): the trigger is 24, 32, 40, 48 or 56px tall in onmars, with its padding, radius, text and indicator; the label and help text follow in three steps. The listbox and its options keep their size. An unrecognized value matches no style rule and keeps the medium metrics. When to use: match the size of the fields around it. When NOT to use: do not pick a smaller size to fit a dense region or a larger one for touch; declare `data-ki-density` on the region instead, which composes with every size.
 - `value` (string, default ''): Live projection of the selected option value, or `""` when unselected. An equal write preserves the selected option. Otherwise the first matching `ki-option` is selected silently. The attribute declares the initial and reset value.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): `ki-option` data children. They do not paint; rows are mirrored.

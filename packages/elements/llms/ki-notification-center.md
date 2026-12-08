@@ -52,6 +52,10 @@ Activate a row to mark it read. Mark all as read announces the number of items c
 - `value` (string, default ''): Last selection as JSON. It uses the same fields as the selection event.
 - `view-all-label` (string, default ''): Label of the optional action for opening the full feed.
 
+## JavaScript properties
+
+- `items` (readonly KiNotificationItem[]): Notification data. When omitted, direct ki-notification children supply the list.
+
 ## Slots
 
 - (default): ki-notification declarations when the items property is omitted.

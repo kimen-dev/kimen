@@ -52,6 +52,10 @@ visible while details are collapsed.
 - `icon-name` (string | undefined): Decorative Lucide icon name, registered by the caller's per-icon import.
 - `tone` ("danger" | "neutral" | "primary" | "success" | "warning", default 'neutral'): Marker tone. The event text carries the meaning. Without an icon, a non-neutral tone draws a solid dot in its ink.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Event summary. Include important status information in the text.

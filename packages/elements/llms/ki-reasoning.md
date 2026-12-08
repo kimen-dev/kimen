@@ -101,6 +101,10 @@ defineCustomElement();
 - `status` ("done" | "thinking", default 'thinking'): Use thinking while steps arrive and done once the assistant finishes.
 - `thinking-label` (string, default 'Thinking…'): Summary text while the assistant is thinking.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Supporting content shown when expanded, such as an ordered list of steps supplied by the application.

@@ -90,6 +90,10 @@ Leave the action binding unset for native navigation.
 - `underline` ("always" | "hover", default 'always'): Keep the underline in running text. Use hover for standalone navigation, where placement identifies the link and keyboard focus still underlines it.
 - `variant` ("neutral" | "primary", default 'primary'): Ink role. Primary uses accent ink and neutral uses body ink.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): A native a[href] for script-free navigation, or descriptive phrasing content for the href prop. Keep interactive controls out of the link.

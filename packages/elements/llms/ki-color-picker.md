@@ -58,6 +58,10 @@ and returns focus to the trigger.
 - `swatches-label` (string, default 'Swatches'): Accessible name of the palette.
 - `value` (string, default ''): Current opaque colour. Accepts hex or a space-separated RGB, HSL or OKLCH value.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

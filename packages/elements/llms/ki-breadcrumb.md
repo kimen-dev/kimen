@@ -81,6 +81,10 @@ custom action binding.
 - `max-items` (number | undefined): Optional overflow threshold. Above it, keep the first and last two levels visible. Positive values are rounded down and clamped to four. Omit this prop, or pass a non-positive or non-finite value, to show the full trail.
 - `more-label` (string, default 'Show {n} more levels'): Localizable name of the overflow control. Use {n} for the hidden level count.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct ki-breadcrumb-item children in hierarchy order.

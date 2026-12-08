@@ -67,6 +67,12 @@ Five or fewer time ranges use a segmented track. Use the same options format for
 - `time-ranges` (string | undefined): JSON array of time-range choices with value and label.
 - `value` (string | undefined): Initial or programmatic filter state as a JSON object.
 
+## JavaScript properties
+
+- `filters` (readonly KiFilterDefinition[]): Menu definitions supplied as a JavaScript property.
+- `timeRanges` (readonly KiFilterOption[]): Time choices. Up to five use a segmented track. The first is the unfiltered range.
+- `value` (KiFilterValue | undefined): Applied search, timeRange and menu values. Reads resolve against the latest choices.
+
 ## Slots
 
 None.

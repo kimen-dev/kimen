@@ -62,6 +62,10 @@ With per-tag imports, define both `ki-carousel` and `ki-carousel-item`.
 - `slides-per-move` (number, default 1, minimum 1): Number of positions advanced by Previous, Next and automatic rotation.
 - `slides-per-view` (number, default 1, minimum 1): Number of slides visible together in the single layout. Material 3 layouts determine their own item widths.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct ki-carousel-item children in reading order.

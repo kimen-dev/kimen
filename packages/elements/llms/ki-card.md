@@ -105,6 +105,10 @@ child of the card. Load `@kimen/tokens/css/base` so the heading inherits the car
 - `interactive` (boolean | undefined, default false): Gives a titled card a primary button that emits ki-activate. Use href for navigation. Keep other actions in separate controls in the card.
 - `variant` ("default" | "elevated" | "filled" | "outlined" | undefined, default 'default'): Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment. On web, the host attribute reflects this property.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Body region for supporting text or arbitrary composed content.

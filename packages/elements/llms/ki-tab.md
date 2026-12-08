@@ -69,6 +69,10 @@ inline with it.
 - `selected` (boolean, default false): Selected state written only by `ki-tabs`. Set the group's `value` to choose an initial tab; author-set `selected` is overwritten.
 - `value` (string, default ''): Pairing identifier shared with a `ki-tab-panel`. The first tab with a value owns it; later duplicates render but are not selectable.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Required visible text label and accessible name source.

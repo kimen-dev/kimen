@@ -103,6 +103,10 @@ edges of the row.
 - `justify` ("between" | "center" | "end" | "start", default 'start'): Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.
 - `wrap` (boolean, default false): Allows items to continue on a new flex line when space runs out. Defaults to false.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): The content in reading order. A direct child with data-grow takes a share of free space.

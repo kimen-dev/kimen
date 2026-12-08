@@ -66,6 +66,10 @@ Use `ki-counter dot` in the `counter` slot for decorative presence when the avat
 - `size` ("lg" | "md" | "sm" | "xl" | "xs" | "xxs", default 'md'): Size step over the shared scale; per-size metrics (box, initials font, figure glyph) are per-theme component tokens, never hardcoded (FR-004). An unrecognized value matches no style selector, so the avatar keeps the default medium metrics (fallback by CSS construction, FR-007).
 - `src` (string | undefined, URL): Portrait URL, the first step of the fallback chain. When it fails to load — initially or at runtime — the avatar silently falls back to the initials (or the generic figure) with no error, no layout change and no event (FR-001). Loading policy follows the platform image defaults.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - `counter`: Decorative ki-counter. Counts sit at the top end, dots at the lower trailing edge. Include its meaning in the avatar label.

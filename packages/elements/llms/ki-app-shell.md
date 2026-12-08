@@ -77,6 +77,10 @@ Author the native layout when the page must work before registration. Keep the s
 - `navigation-label` (string, default 'Navigation'): Name of the navigation drawer and its trigger.
 - `skip-label` (string, default 'Skip to main content'): Label for the built-in skip link.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): A main element or the contents of the main landmark.

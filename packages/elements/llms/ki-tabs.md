@@ -71,6 +71,10 @@ appears before the label in secondary tabs. Set `icon-layout="inline"` or
 - `value` (string, default ''): Resolved selected value. The attribute declares the initial request; the live property falls back to the first enabled owner tab, or `""` when no tab is selectable. Programmatic writes are silent.
 - `variant` ("primary" | "secondary" | undefined, default 'primary'): Visual treatment for the group. Use one primary group per screen and secondary groups within content.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): `ki-tab` and `ki-tab-panel` children. Tabs are auto-assigned to an internal named slot as managed output.

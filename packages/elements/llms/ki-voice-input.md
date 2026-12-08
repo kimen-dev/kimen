@@ -58,6 +58,10 @@ await voice.deliverTranscript('List yesterday’s failed runs.');
 - `transcript` (string | undefined): Returned text to append to the linked prompt. Use deliverTranscript for each capture result.
 - `unavailable-label` (string, default 'Microphone capture is unavailable'): Status if the microphone cannot be used.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

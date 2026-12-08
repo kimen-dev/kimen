@@ -59,6 +59,10 @@ repeats a local time, slot labels and ranges show the UTC offsets.
 - `time-zones` (string, default ''): Comma-separated IANA time zones offered by the selector.
 - `value` (string, default ''): Selected ISO start, including its original offset.
 
+## JavaScript properties
+
+- `slots` (readonly KiTimeSlot[]): Appointments offered by the host. Takes precedence over slots-json.
+
 ## Slots
 
 None.

@@ -79,6 +79,10 @@ opaque profile identifier in the storage key, or omit the key and persist
 - `expand-label` (string, default 'Expand sidebar'): Accessible toggle name while the sidebar is collapsed.
 - `label` (string, default 'Main'): Accessible name for the navigation landmark.
 
+## JavaScript properties
+
+- `preference` ({ storageKey: string }): Optional local storage key scoped by the application to one profile and sidebar. The saved state is restored at initialization. User toggles write the preference. Use a stable key for the lifetime of the element.
+
 ## Slots
 
 - (default): Navigation routes and groups, in reading order.

@@ -59,6 +59,10 @@ the trigger for the stack.
 - `scrim` (boolean, default true): Dim the viewport and dismiss on a scrim click. Use the boolean property or scrim="false" to opt out.
 - `variant` ("primary" | "secondary" | "surface", default 'secondary'): Closed FAB surface. The open trigger always uses primary.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Two to six direct ki-fab-menu-item children, in top-to-bottom order.

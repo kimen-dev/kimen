@@ -72,6 +72,10 @@ A link follows its destination. Rows without a supported destination emit `ki-op
 - `unpin-label` (string, default 'Unpin'): Visible unpin action label.
 - `yesterday-label` (string, default 'Yesterday'): Caption for conversations updated yesterday.
 
+## JavaScript properties
+
+- `items` (readonly KiConversationHistoryItem[]): Conversations with stable IDs and ISO timestamps or epoch milliseconds. Each item can supply a destination through `href` and plain text through `metadata`, such as a date and author formatted by the host.
+
 ## Slots
 
 None.

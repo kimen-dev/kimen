@@ -129,6 +129,10 @@ and `row-selection-label="Sélectionner {row}"` on a French page.
 - `selectable` (boolean, default false): Adds a leading selection column with a checked, mixed or unchecked bulk control. Give each selectable body row a distinct, nonempty data-key. Register ki-checkbox alongside ki-table when using individual component imports.
 - `sticky-header` (boolean, default false): Keeps the native column header in view inside a vertically constrained frame.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): One native light-DOM table with a caption, head and body. Use data-sort on sortable headers and data-key on each record available for selection.

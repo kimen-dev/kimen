@@ -100,6 +100,10 @@ Supply `heading`, `description` and `source` as props.
 - `view` ("diagram" | "source", default 'diagram'): Visible view. The reflected value updates when a reader selects a view.
 - `view-label` (string, default 'Show'): Accessible name of the view selector.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Plain diagram text used when source is unset. Escape markup in HTML.

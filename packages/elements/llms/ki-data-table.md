@@ -141,6 +141,10 @@ within those limits when binding guarded actions.
 - `total` (number | undefined, minimum 0): Total matching records in server mode, across all pages.
 - `trend-label` (string, default 'Trend: {values}'): Text alternative for a trend with {values} replaced by the localized values.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - `toolbar`: Application actions alongside the search and filters.

@@ -34,6 +34,10 @@ Provide a group label and place menu items or dividers in its default slot. A gr
 
 - `label` (string, default ''): Visible and accessible group name.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): The ki-menu-item and ki-divider children of the group.

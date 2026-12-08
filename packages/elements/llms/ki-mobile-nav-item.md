@@ -72,6 +72,10 @@ badge and is announced as “Inbox, 125 unread”. A zero count hides the badge.
 - `href` (string | undefined, required, URL): Destination URL. Relative paths and fragments use native anchor resolution.
 - `icon-name` (string, required): Registered icon name. The visible destination text supplies the link name.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): The native destination or its visible label.

@@ -43,6 +43,10 @@ In a catalog surface, bind the action to the individual Details node.
 - `open` (boolean, default false): Whether the panel is open. Native changes reflect back to this property.
 - `summary` (string | undefined): Plain label for the control. Supply the summary slot for a rich label.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Content shown when the disclosure is open.

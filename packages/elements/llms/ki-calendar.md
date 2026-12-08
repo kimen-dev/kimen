@@ -56,6 +56,10 @@ Use `ki-range-change` to load a visible interval. It reports inclusive `start` a
 - `view-label` (string, default 'View'): Localized name of the view selector.
 - `week-label` (string, default 'Week'): Localized week option.
 
+## JavaScript properties
+
+- `events` (KiCalendarEventData[]): Scheduled events. Takes precedence over declarative children.
+
 ## Slots
 
 - (default): Direct ki-calendar-event children when the events property is absent.

@@ -83,6 +83,10 @@ player?.addEventListener('ended', () => {
 - `transcript-label` (string, default 'Read the transcript'): Text of the link created from transcript-href.
 - `unmute-label` (string, default 'Unmute'): Accessible name of the unmute button.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - `transcript`: One direct a[href] for script-free HTML. Use transcript-href in guarded specs.

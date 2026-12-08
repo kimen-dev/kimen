@@ -81,6 +81,10 @@ Omit `nodes` to use direct `ki-workflow-node` children. A text heading in a chil
 - `zoom-label` (string, default 'Zoom {percent}%'): Polite zoom announcement. Replaces {percent} with the current percent.
 - `zoom-out-label` (string, default 'Zoom out'): Zoom-out control label.
 
+## JavaScript properties
+
+- `nodes` (readonly KiWorkflowNodeData[]): Steps in reading order. Omit to use direct ki-workflow-node children.
+
 ## Slots
 
 - (default): Direct ki-workflow-node declarations in reading order.

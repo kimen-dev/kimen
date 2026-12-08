@@ -63,6 +63,10 @@ Load `@kimen/elements/icons/inbox` to use the named icon.
 - `href` (string | undefined, URL): Destination resolved by a native link. Omit for a static row.
 - `icon-name` (string | undefined): Name of a registered Lucide glyph. Import its per-icon entry point first.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): The destination as a native anchor, text or static inline content.

@@ -68,6 +68,10 @@ message comes from the event's default slot.
 - `label` (string | undefined): Accessible name of the ordered list.
 - `order` ("newest-first" | "oldest-first", default 'newest-first'): Chronological order of valid dates. Ties and undated entries retain source order. Undated entries follow valid dates in either direction.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct ki-timeline-item children.

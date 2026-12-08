@@ -40,6 +40,10 @@ for the chosen title.
 
 - `description` (string | undefined): Optional accessible description, visible below the title in cards.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Plain text forming the visible and accessible prompt title.

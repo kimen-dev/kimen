@@ -141,6 +141,10 @@ entries.
 - `type-error` (string, default 'This file type is not allowed.'): Rejection text for a file that does not match accept.
 - `uploading-label` (string, default 'Uploading {file}'): Progress indicator name template. Use {file} for the displayed filename.
 
+## JavaScript properties
+
+- `files` (KiFile[], default []): Displayed file records, including rejections. Assign a new array to update progress or outcomes. Keep each original File on its record for form submission. Set this as a JavaScript property when supplying file records.
+
 ## Slots
 
 - `help`: Plain-language guidance for the picker, in place of help-text.

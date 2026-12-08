@@ -55,6 +55,10 @@ Selection is never authored on the option — the parent group's `value` selects
 - `disabled` (boolean, default false): Prevents this option from being selected or focused. Disabled options are skipped by group arrow navigation and omitted from form submission when selected before becoming disabled. When NOT to use: do not use disabled as a temporary loading state.
 - `value` (string, default 'on'): Submission value projected by the parent `ki-radio-group` when this option is selected. Omit for native radio parity with value `"on"`. When NOT to use: do not use `value` to author selection; set the group's `value` property or attribute.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Option label. This is the accessible name and activation surface.

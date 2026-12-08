@@ -158,6 +158,26 @@ Object.assign(chart, {
 - `value-label` (string, default 'Value'): Sankey flow volume column label.
 - `view-data-label` (string, default 'View data'): Disclosed data action label. Defaults to View data.
 
+## JavaScript properties
+
+- `allowedUrlOrigins` (readonly string[]): Trusted host origin allowlist for destinations in resolved rankings. Omit for scheme-only policy.
+- `axes` (readonly string[]): Ordered radar score names. List each of the five to eight x categories once.
+- `color` (ChartField | MeasureChannel): Series or tracker status field, or quantitative heatmap measure.
+- `data` (ChartData): Inline rows or the name of a dataset supplied by the host.
+- `domain` (ChartDomain): Fixed, increasing histogram endpoints. Values outside are excluded.
+- `hrefField` (ChartField): Bar-list field containing optional HTTP(S) or relative destinations.
+- `label` (ChartField): Scatter field for the item name in the tooltip and table.
+- `line` (ChartLine): Combo overlay field and label. It inherits the bar measure’s unit and format.
+- `links` (readonly ChartSankeyLink[]): Positive Sankey flows between IDs in increasing column order.
+- `markers` (readonly ChartMarker[]): Histogram reference values with short labels.
+- `nodes` (readonly ChartSankeyNode[]): Sankey nodes with unique IDs, names and zero-based columns.
+- `resolveSource` (ChartSourceResolver): Trusted host callback for named data. Replace the callback or data to refresh the dataset.
+- `size` (ChartField): Scatter field for dot area. Omit for fixed-size dots.
+- `statuses` (ChartStatuses): Record of tracker statuses keyed by data value, each with a label and tone.
+- `summary` (ChartField): Tracker field containing a short summary for each row.
+- `x` (ChartChannel): Category, time or numeric position channel.
+- `y` (ChartChannel): Measure channel, or row category for a heatmap or tracker.
+
 ## Slots
 
 None.

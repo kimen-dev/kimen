@@ -82,6 +82,10 @@ action to receive the current value on commit.
 - `step` (number, default 1): Positive increment. Values snap from min and max is always reachable.
 - `value` (number | string | undefined): Current selection as a number or, in range mode, a comma-separated pair. HTML attributes also accept the scalar as numeric text. Defaults to min for one thumb and to both bounds for a range. User updates are normalized.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

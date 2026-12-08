@@ -107,6 +107,10 @@ Put native link attributes such as `target`, `rel` and `download` on the anchor 
 - `size` ("lg" | "md" | "xl", default 'md'): Square footprint when icon-only, and minimum size when extended.
 - `variant` ("primary" | "secondary" | "surface", default 'secondary'): Surface and ink: strong primary, tinted secondary or raised surface.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct native link. Use a short label or give an icon-only link an aria-label.

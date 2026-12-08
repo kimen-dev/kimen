@@ -70,6 +70,10 @@ The frame fills its container's inline size and the media keeps the intrinsic as
 
 - `label` (string, required): Accessible name of the play control ("Play the product tour"). The control is a real button exposing role button with exactly this name; the frame contributes no role, name or state of its own (FR-004, FR-005). Documented as required: no default human-language string is baked in, and an unlabeled control renders but fails the accessibility audit (015-ki-progress precedent). The label is never rendered visually.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Exactly one native `<video>` element carrying its own poster, sources and `<track>` captions.

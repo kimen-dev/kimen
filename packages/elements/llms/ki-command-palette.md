@@ -50,6 +50,10 @@ The search matches characters in order, even when letters are omitted. Up and Do
 - `shortcut` (string, default 'Mod+K'): Modifier chord used when the document shortcut is enabled, such as Ctrl+Shift+K.
 - `value` (string, default ''): Last command identifier. Writing it does not run a command.
 
+## JavaScript properties
+
+- `commands` (readonly KiCommandEntry[]): Commands as application data. When omitted, direct ki-command children supply the list.
+
 ## Slots
 
 - (default): ki-command declarations when the commands property is omitted.

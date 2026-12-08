@@ -80,6 +80,10 @@ A consumer-owned control in the error slot can declare its own action.
 - `status` ("approval" | "done" | "failed" | "pending" | "running", default 'pending'): Lifecycle status. Unknown values display Pending.
 - `title` (string | undefined): Optional human-readable label displayed beside the identifier.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - `error`: A failure message or a consumer-owned retry control, visible on failed calls.

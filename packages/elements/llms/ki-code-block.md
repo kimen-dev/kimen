@@ -87,6 +87,10 @@ The guarded catalog accepts source strings in the default slot.
 - `line-numbers` (boolean, default false): Show decorative one-based line numbers.
 - `wrap` (boolean, default false): Soft-wrap long lines within the available width.
 
+## JavaScript properties
+
+- `writeClipboard` ((value: string) => void | Promise<void>): Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.
+
 ## Slots
 
 - (default): Literal source text. Escape markup in HTML or supply a text node.

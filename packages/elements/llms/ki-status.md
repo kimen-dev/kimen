@@ -53,6 +53,10 @@ Use the avatar's `status` slot to center a labeled presence dot on its lower tra
 - `ring` (boolean, default false): Enable to separate the dot from a photo or other media. The ring paints outside the dot without shifting layout. Set its width and color with the `--ki-status-ring-*` tokens.
 - `tone` ("danger" | "info" | "neutral" | "success" | "warning", default 'neutral'): Semantic intent, never appearance: each tone resolves its fill from the per-theme `--ki-status-{tone}-color` tokens. An unrecognized value matches no style selector, so the dot keeps the neutral appearance (fallback by CSS construction — no validation code, FR-007).
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

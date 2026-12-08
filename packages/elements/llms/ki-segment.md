@@ -44,6 +44,10 @@ framework wrappers, register it separately for icon-only options.
 - `disabled` (boolean, default false): Excludes the option from selection and keyboard navigation.
 - `value` (string, required): Required nonempty option identifier. Each value must be unique in its group.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Noninteractive visible option label. A label wider than its share of the row wraps onto a second line and every option of the row keeps one height; text that would need a third line ends with an ellipsis, and the full text stays the option's accessible name. Keep it to a few words.

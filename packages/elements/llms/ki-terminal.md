@@ -59,6 +59,10 @@ Set `output` to multiline text in HTML or update the JavaScript `lines` array as
 - `status` ("error" | "running" | "success", default 'running'): Current execution state.
 - `success-label` (string, default 'Succeeded'): Text for a successful command.
 
+## JavaScript properties
+
+- `lines` (readonly string[]): Lines to display. Replace the array to append streaming output.
+
 ## Slots
 
 None.

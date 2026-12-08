@@ -89,6 +89,10 @@ Set the `triggers` property to replace the defaults, or pass a JSON array in the
 - `value` (string | undefined, default ''): Current draft text; the value attribute provides the form reset default.
 - `writing-message` (string, default 'Writing…'): Visible polite status while the assistant streams.
 
+## JavaScript properties
+
+- `triggers` (readonly KiPromptMentionTrigger[]): Mention triggers. Omit for @ and /, or set an empty array to disable suggestions.
+
 ## Slots
 
 - `attachments`: Supplemental list items, visible when accept is set. Composer-managed files appear in the same list and alone contribute to ki-submit.

@@ -121,6 +121,8 @@ one answer at a time.
 Attributes:
 - `exclusive` (boolean, default false): Whether the accordion allows at most one direct member to be open.
 
+JavaScript properties: none
+
 Slots:
 - (default): Direct ki-details members in reading order.
 
@@ -208,6 +210,8 @@ Attributes:
 - `revertible` (boolean, default false): Offer the revert action inside the explanation. Enable it when the application has the original text and handles `ki-revert`.
 - `size` ("md" | "sm", default 'sm'): Size of the painted mark. Unknown values use the small metrics.
 - `trigger-label` (string, default 'AI-generated: about this content'): Accessible name of the disclosure button. Include the visible label.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -353,6 +357,8 @@ Attributes:
 - `heading` (string | undefined): Optional emphasized text rendered before the message inside the live region. Empty strings render no heading. The heading is a `strong` element, not a document heading, so it never changes page outline. When to use: add a short label when it helps identify the status message. When NOT to use: do not use heading for page structure; use a real heading outside the alert when the document needs one.
 - `layout` ("inline" | "stacked", default 'inline'): Layout of the icon relative to the text. Use `stacked` to place it above the text.
 - `tone` ("danger" | "info" | "neutral" | "success" | "warning" | string & {}, default 'neutral'): Semantic intent for visual styling and live-region urgency. `danger` and `warning` expose `role="alert"`; `neutral`, `success`, `info`, absent, and unrecognized values expose `role="status"`. Unknown values keep rendering and fall back to the neutral token matrix by CSS construction. When to use: choose the tone that describes the page or section state. When NOT to use: do not use tone for layout, density, or filled-vs-outlined styling; those are token/theme decisions.
+
+JavaScript properties: none
 
 Slots:
 - (default): Message body. It lives inside the live-region boundary.
@@ -515,6 +521,8 @@ Attributes:
 - `navigation-label` (string, default 'Navigation'): Name of the navigation drawer and its trigger.
 - `skip-label` (string, default 'Skip to main content'): Label for the built-in skip link.
 
+JavaScript properties: none
+
 Slots:
 - (default): A main element or the contents of the main landmark.
 - `aside`: Supporting content in the complementary region.
@@ -624,6 +632,8 @@ Attributes:
 - `versions` (number, default 1): Number of available revisions.
 - `view` ("code" | "preview", default 'preview'): Pane currently visible.
 - `view-label` (string, default 'Show'): Accessible name of the view selector.
+
+JavaScript properties: none
 
 Slots:
 - `preview`: Application-authored preview content used in place of the iframe.
@@ -741,6 +751,8 @@ Attributes:
 - `transcript-href` (string | undefined, URL): URL for the recording's text transcript. Use an HTTP(S) URL or a relative URL. An authored anchor in the transcript slot takes precedence.
 - `transcript-label` (string, default 'Read the transcript'): Text of the link created from transcript-href.
 - `unmute-label` (string, default 'Unmute'): Accessible name of the unmute button.
+
+JavaScript properties: none
 
 Slots:
 - `transcript`: One direct a[href] for script-free HTML. Use transcript-href in guarded specs.
@@ -889,6 +901,8 @@ Attributes:
 - `size` ("lg" | "md" | "sm" | "xl" | "xs" | "xxs", default 'md'): Size step over the shared scale; per-size metrics (box, initials font, figure glyph) are per-theme component tokens, never hardcoded (FR-004). An unrecognized value matches no style selector, so the avatar keeps the default medium metrics (fallback by CSS construction, FR-007).
 - `src` (string | undefined, URL): Portrait URL, the first step of the fallback chain. When it fails to load — initially or at runtime — the avatar silently falls back to the initials (or the generic figure) with no error, no layout change and no event (FR-001). Loading policy follows the platform image defaults.
 
+JavaScript properties: none
+
 Slots:
 - `counter`: Decorative ki-counter. Counts sit at the top end, dots at the lower trailing edge. Include its meaning in the avatar label.
 - `status`: Labeled ki-status for presence with its own accessible name. The dot sits at the lower trailing edge.
@@ -983,6 +997,8 @@ The group's `size` governs every visible member and the counter, overriding memb
 Attributes:
 - `max` (number | undefined): Visible cap for the member stack. When the member count exceeds it, the first `max` members render followed by a "+N" counter accounting exactly for the hidden rest. Without it — or when it is not a positive whole number — every member renders and no counter appears; malformed agent-generated markup never breaks the page (FR-009, S14, S15).
 - `size` ("lg" | "md" | "sm" | "xl" | "xs" | "xxs", default 'md'): Size step governing the metrics of every visible member and the counter (avatar vocabulary, FR-010). Member-declared sizes are overridden inside a group so the stack stays uniform (S6). An unrecognized value matches no style selector, so the group keeps the default medium metrics (FR-007).
+
+JavaScript properties: none
 
 Slots:
 - (default): `ki-avatar` members, stacked in source order. Members beyond the visible cap are neither rendered nor exposed to assistive technology.
@@ -1094,6 +1110,8 @@ Attributes:
 - `size` ("md" | "sm" | "xs", default 'md'): Metric scale (`--ki-badge-{size}-*` tokens): 20, 24 or 28px tall in onmars, with 12px text at every size. An unrecognized value falls back to the `md` metrics the same way.
 - `tone` ("danger" | "info" | "neutral" | "success" | "warning", default 'neutral'): Semantic intent, never appearance: each tone resolves its colors from the `--ki-badge-{tone}-*` tokens. An unrecognized value matches no style selector, so the badge keeps the neutral appearance (fallback by CSS construction — no validation code).
 
+JavaScript properties: none
+
 Slots:
 - (default): The label: short status text, the sole carrier of meaning.
 
@@ -1187,6 +1205,10 @@ Attributes:
 - `pickup-label` (string, default 'Picked up {card}'): Localized pickup announcement.
 - `request-label` (string, default 'Move requested: {card} to {column}, position {position}'): Localized move request announcement.
 
+JavaScript properties:
+- `cards` (KiBoardCardData[]): Card data in insertion order. Use stable IDs within the board.
+- `columns` (KiBoardColumnData[]): Lane data. Takes precedence over slotted columns when supplied.
+
 Slots:
 - (default): Direct ki-board-column children with direct ki-board-card children.
 
@@ -1245,6 +1267,8 @@ Attributes:
 - `menu-label` (string, default 'Move to: {card}'): Localized menu trigger and popover label.
 - `move-label` (string, default 'Move {card}'): Localized keyboard and pointer handle name.
 - `no-moves-label` (string, default 'No other positions'): Localized message when there are no other positions.
+
+JavaScript properties: none
 
 Slots:
 - (default): Visible content. Supply the card title here when the heading prop is absent.
@@ -1334,6 +1358,8 @@ Attributes:
 - `singular-limit-label` (string | undefined): Text for one card at or below the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.
 - `singular-over-limit-label` (string | undefined): Text for one card above the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.
 - `wip-limit` (number | undefined, minimum 0): Advisory work-in-progress limit.
+
+JavaScript properties: none
 
 Slots:
 - (default): Direct ki-board-card children, in insertion order.
@@ -1439,6 +1465,8 @@ Attributes:
 - `max-items` (number | undefined): Optional overflow threshold. Above it, keep the first and last two levels visible. Positive values are rounded down and clamped to four. Omit this prop, or pass a non-positive or non-finite value, to show the full trail.
 - `more-label` (string, default 'Show {n} more levels'): Localizable name of the overflow control. Use {n} for the hidden level count.
 
+JavaScript properties: none
+
 Slots:
 - (default): Direct ki-breadcrumb-item children in hierarchy order.
 
@@ -1539,6 +1567,8 @@ label and add `href` to link to an ancestor page. A level without
 Attributes:
 - `current` (boolean, default false): Explicitly marks the final level as current. The owning breadcrumb treats its final level as current by position, including when this marker is omitted.
 - `href` (string | undefined, URL): Native destination for an ancestor level. Leaves the label as text when omitted. The final text-label level is presented as the current page.
+
+JavaScript properties: none
 
 Slots:
 - (default): A native destination or a text label for the breadcrumb.
@@ -1744,6 +1774,8 @@ Attributes:
 - `type` ("button" | "reset" | "submit", default 'submit'): Native form action type: `submit` submits the owning form (running constraint validation and contributing `name`/`value` to the form data), `reset` restores field defaults, and `button` leaves the form alone. Toggle mode and configured dialog commands take precedence over form actions. Cancel a submission from the form's `submit` event (`preventDefault()`); unlike a native button, `preventDefault()` on the `click` event does not cancel it. During submission `event.submitter` is a transient native button carrying this element's `name`/`value`, not the `ki-button` host. When NOT to use: use `button` when the action must never submit a form.
 - `value` (string | undefined): Form-data value paired with `name` when this button submits its form. When NOT to use: omit when the default empty submitter value is intended.
 - `variant` ("ghost" | "outline" | "primary" | "quaternary" | "secondary" | "tertiary", default 'secondary'): Visual hierarchy for the action. Use filled `primary` for the single main action, outlined `secondary` for supporting actions, `quaternary` for neutral text actions, `ghost` for accent text actions and `outline` for an unfilled action with a visible boundary. When NOT to use: do not use variant to signal success or danger; use `tone` for intent.
+
+JavaScript properties: none
 
 Slots:
 - (default): Label content. This is the accessible name source.
@@ -2156,6 +2188,8 @@ Attributes:
 - `size` ("lg" | "md" | "sm" | "xl" | "xs" | undefined): Applies one token-backed size to each button while it belongs to the group. Omit it to keep individual sizes in spaced mode.
 - `toolbar` (boolean, default false): Gives the group toolbar semantics, a framed surface and one Tab stop. Horizontal arrows, Home and End move between the toolbar's actions.
 
+JavaScript properties: none
+
 Slots:
 - (default): Related ki-button and ki-icon-button controls, in reading order. Wrap labeled icon actions in ki-tooltip with the same label to show the label on focus and hover. A toolbar can also include vertical separators.
 
@@ -2229,6 +2263,9 @@ Attributes:
 - `view` ("day" | "month" | "week", default 'month'): Calendar density and navigation period.
 - `view-label` (string, default 'View'): Localized name of the view selector.
 - `week-label` (string, default 'Week'): Localized week option.
+
+JavaScript properties:
+- `events` (KiCalendarEventData[]): Scheduled events. Takes precedence over declarative children.
 
 Slots:
 - (default): Direct ki-calendar-event children when the events property is absent.
@@ -2319,6 +2356,8 @@ Attributes:
 - `event-id` (string | undefined, required): Stable application ID. In HTML, the host id also works.
 - `heading` (string, required, default ''): Event title.
 - `start` (string, required, default ''): A Gregorian ISO date or timestamp.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -2423,6 +2462,8 @@ Attributes:
 - `href` (string | undefined, URL): Destination for the card's title link. Supply a text heading in the header slot. A nonblank href takes precedence over interactive. Links after registration. A direct header anchor takes precedence.
 - `interactive` (boolean | undefined, default false): Gives a titled card a primary button that emits ki-activate. Use href for navigation. Keep other actions in separate controls in the card.
 - `variant` ("default" | "elevated" | "filled" | "outlined" | undefined, default 'default'): Surface treatment. Choose elevated for a raised panel, filled for a tinted group or outlined for a bordered surface. Use default to follow the theme's existing card treatment. On web, the host attribute reflects this property.
+
+JavaScript properties: none
 
 Slots:
 - (default): Body region for supporting text or arbitrary composed content.
@@ -2539,6 +2580,8 @@ Attributes:
 - `slides-per-move` (number, default 1, minimum 1): Number of positions advanced by Previous, Next and automatic rotation.
 - `slides-per-view` (number, default 1, minimum 1): Number of slides visible together in the single layout. Material 3 layouts determine their own item widths.
 
+JavaScript properties: none
+
 Slots:
 - (default): Direct ki-carousel-item children in reading order.
 
@@ -2615,6 +2658,8 @@ Examples:
 ```
 
 Attributes: none
+
+JavaScript properties: none
 
 Slots:
 - (default): The full slide content, including any links and controls.
@@ -2786,6 +2831,25 @@ Attributes:
 - `type` ("area" | "bar" | "bar-list" | "combo" | "donut" | "funnel" | "heatmap" | "histogram" | "line" | "radar" | "sankey" | "scatter" | "tracker", required): Plot form.
 - `value-label` (string, default 'Value'): Sankey flow volume column label.
 - `view-data-label` (string, default 'View data'): Disclosed data action label. Defaults to View data.
+
+JavaScript properties:
+- `allowedUrlOrigins` (readonly string[]): Trusted host origin allowlist for destinations in resolved rankings. Omit for scheme-only policy.
+- `axes` (readonly string[]): Ordered radar score names. List each of the five to eight x categories once.
+- `color` (ChartField | MeasureChannel): Series or tracker status field, or quantitative heatmap measure.
+- `data` (ChartData): Inline rows or the name of a dataset supplied by the host.
+- `domain` (ChartDomain): Fixed, increasing histogram endpoints. Values outside are excluded.
+- `hrefField` (ChartField): Bar-list field containing optional HTTP(S) or relative destinations.
+- `label` (ChartField): Scatter field for the item name in the tooltip and table.
+- `line` (ChartLine): Combo overlay field and label. It inherits the bar measure’s unit and format.
+- `links` (readonly ChartSankeyLink[]): Positive Sankey flows between IDs in increasing column order.
+- `markers` (readonly ChartMarker[]): Histogram reference values with short labels.
+- `nodes` (readonly ChartSankeyNode[]): Sankey nodes with unique IDs, names and zero-based columns.
+- `resolveSource` (ChartSourceResolver): Trusted host callback for named data. Replace the callback or data to refresh the dataset.
+- `size` (ChartField): Scatter field for dot area. Omit for fixed-size dots.
+- `statuses` (ChartStatuses): Record of tracker statuses keyed by data value, each with a label and tone.
+- `summary` (ChartField): Tracker field containing a short summary for each row.
+- `x` (ChartChannel): Category, time or numeric position channel.
+- `y` (ChartChannel): Measure channel, or row category for a heatmap or tracker.
 
 Slots: none
 
@@ -2963,6 +3027,8 @@ Attributes:
 - `required` (boolean, default false): Requires the checkbox to be checked before form submission can proceed. The invalid appearance appears after a blocked submission attempt or an invalidating user toggle, never on initial render. When NOT to use: do not use required to express group-level rules; compose those at the form/application layer.
 - `size` ("lg" | "md" | "sm", default 'md'): Token-backed size: the box is 18, 20 or 24px in onmars. `sm` also takes the smaller label (13/20, 8px away); `md` and `lg` keep the 15px label. The pointer target never drops under 24px. An unrecognized value matches no style rule and keeps the medium metrics. When to use: match the size of the text and controls around it. When NOT to use: do not pick a smaller size to fit a dense region or a larger one for touch; declare `data-ki-density` on the region instead, which composes with every size.
 - `value` (string | undefined): Form-data value paired with `name` when checked. If omitted, the submitted value is `on`, matching native checkbox behavior. When NOT to use: do not encode the unchecked state here; unchecked checkboxes contribute no form entry.
+
+JavaScript properties: none
 
 Slots:
 - (default): Visible label content. This is the accessible name source and a native activation surface.
@@ -3169,6 +3235,9 @@ Attributes:
 - `name` (string | undefined): Form-data key repeated for each selected option.
 - `orientation` ("horizontal" | "vertical", default 'vertical'): Lays choices out vertically or in a wrapping horizontal row.
 
+JavaScript properties:
+- `value` (string[], default this.defaultValue): Selected values in option order. Assign a fresh array to update selection silently. Initial checked options seed the group when this property is omitted. In HTML and catalog specs use `checked` on each selected option.
+
 Slots:
 - (default): Direct `ki-checkbox` options, each with its own visible label and value. Put form naming and constraints on the group.
 
@@ -3225,6 +3294,8 @@ Attributes:
 - `restore-label` (string, default 'Restore'): Visible Restore action label.
 - `result-label` (string | undefined): Application-provided restoration result, announced politely when it changes.
 - `time` (string | undefined): Human-readable checkpoint time.
+
+JavaScript properties: none
 
 Slots:
 - `details`: Application-supplied descriptions of the changes restoration will undo.
@@ -3313,6 +3384,8 @@ Attributes:
 - `size` ("md" | "sm", default 'md'): Visual size of the pill, 24 CSS px for sm and 32 CSS px for md at standard text spacing.
 - `type` ("assist" | "filter" | "input" | undefined): Chip kind. Inherits the immediate chip group's type when omitted. Standalone chips default to filter.
 - `value` (string, default ''): Value sent with removal, contextual activation and reorder events.
+
+JavaScript properties: none
 
 Slots:
 - (default): The visible text label. Use text or non-interactive markup.
@@ -3438,6 +3511,8 @@ Attributes:
 - `reorderable` (boolean, default false): Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.
 - `type` ("assist" | "filter" | "input", default 'filter'): Shared chip kind and collection semantics. Input chips are presented as a list.
 
+JavaScript properties: none
+
 Slots:
 - (default): Direct ki-chip children in reading order.
 
@@ -3485,6 +3560,8 @@ preview, and Enter opens the list and moves focus to the source link.
 Attributes:
 - `ref` (string, required): ID or source-id of the source. Use the `ref` attribute in HTML and `citationRef` in JSX so framework refs remain available.
 - `label-template` (string, default 'Source {number}: {title}'): Localized link name with `{number}` and `{title}` placeholders.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -3603,6 +3680,9 @@ Attributes:
 - `language` (string | undefined): Language label and grammar: JavaScript, TypeScript, JSON or Gherkin (English and Spanish). Gherkin inks: `--ki-code-keyword` for keywords and pipes, `--ki-code-comment` for comments, `--ki-code-function` for tags, `--ki-code-string` for quoted text, doc strings and table cells, and `--ki-code-number` for placeholders.
 - `line-numbers` (boolean, default false): Show decorative one-based line numbers.
 - `wrap` (boolean, default false): Soft-wrap long lines within the available width.
+
+JavaScript properties:
+- `writeClipboard` ((value: string) => void | Promise<void>): Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.
 
 Slots:
 - (default): Literal source text. Escape markup in HTML or supply a text node.
@@ -3731,6 +3811,8 @@ Attributes:
 - `type` ("alphanumeric" | "numeric", default 'numeric'): Allowed characters and keyboard hint. Alphanumeric mode preserves ASCII letter case.
 - `value` (string, default ''): The current code, including leading zeros. Use the attribute to declare the reset value. Programmatic assignments are normalized and silent.
 
+JavaScript properties: none
+
 Slots: none
 
 Parts:
@@ -3837,6 +3919,8 @@ Attributes:
 - `swatches` (string, default ''): Comma-separated hex palette.
 - `swatches-label` (string, default 'Swatches'): Accessible name of the palette.
 - `value` (string, default ''): Current opaque colour. Accepts hex or a space-separated RGB, HSL or OKLCH value.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -3984,6 +4068,8 @@ Attributes:
 - `result-one-label` (string, default '1 result'): Localizable status for one available choice.
 - `value` (string | string[], default ''): Committed value. Use a string for single selection and an array of strings for multiple selection. In HTML and catalog specs, encode multiple values as a JSON array string in the value attribute, or supply one literal value. Assign a new array to change multiple selections programmatically.
 
+JavaScript properties: none
+
 Slots:
 - (default): Declarative ki-option children. Supply unique values and a human-readable label.
 
@@ -4079,6 +4165,8 @@ Attributes:
 - `shortcut` (string, default ''): Display-only shortcut, such as Mod+K.
 - `value` (string, required, default ''): Stable identifier reported when this command runs.
 
+JavaScript properties: none
+
 Slots:
 - (default): Plain text command name.
 
@@ -4129,6 +4217,9 @@ Attributes:
 - `search-label` (string, default 'Command'): Accessible name of the command search field.
 - `shortcut` (string, default 'Mod+K'): Modifier chord used when the document shortcut is enabled, such as Ctrl+Shift+K.
 - `value` (string, default ''): Last command identifier. Writing it does not run a command.
+
+JavaScript properties:
+- `commands` (readonly KiCommandEntry[]): Commands as application data. When omitted, direct ki-command children supply the list.
 
 Slots:
 - (default): ki-command declarations when the commands property is omitted.
@@ -4308,6 +4399,8 @@ Attributes:
 - `state` ("approved" | "denied" | "expired" | "pending", default 'pending'): Host-controlled outcome. Resolve after recording a decision or expiring the request.
 - `tone` ("danger" | "neutral", default 'neutral'): Use danger when approval is destructive. Unknown values use neutral.
 
+JavaScript properties: none
+
 Slots:
 - (default): Details the person needs to make the decision. The Kimen page stylesheet aligns a direct description list in two columns.
 
@@ -4424,6 +4517,9 @@ Attributes:
 - `warn-at` (number, default 0.85): Fraction from 0 to 1 at or above which the warning appears.
 - `warning-label` (string, default 'Almost full'): Warning shown at the threshold.
 
+JavaScript properties:
+- `segments` (readonly KiContextSegment[]): Token counts by source.
+
 Slots: none
 
 Parts:
@@ -4534,6 +4630,8 @@ Attributes:
 - `label` (string, default 'Conversation'): Accessible name of the transcript. Supply a distinct label when several logs share a page.
 - `stick-to-bottom` (boolean, default false): Follow new or growing messages until the reader scrolls away from the end.
 
+JavaScript properties: none
+
 Slots:
 - (default): The chronological transcript, normally ki-message elements.
 
@@ -4617,6 +4715,9 @@ Attributes:
 - `today-label` (string, default 'Today'): Caption for conversations updated today.
 - `unpin-label` (string, default 'Unpin'): Visible unpin action label.
 - `yesterday-label` (string, default 'Yesterday'): Caption for conversations updated yesterday.
+
+JavaScript properties:
+- `items` (readonly KiConversationHistoryItem[]): Conversations with stable IDs and ISO timestamps or epoch milliseconds. Each item can supply a destination through `href` and plain text through `metadata`, such as a date and author formatted by the host.
 
 Slots: none
 
@@ -4728,6 +4829,9 @@ Attributes:
 - `size` ("lg" | "md" | "sm" | "xl" | "xs", default 'md'): Token-backed button size. Match the size of adjacent controls.
 - `value` (string | undefined): Exact clipboard text, including whitespace. Supply it when the text is known directly.
 - `variant` ("ghost" | "outline" | "primary" | "quaternary" | "secondary", default 'quaternary'): Button emphasis. Quaternary is the default for tool actions. Choose ghost for a link-like appearance.
+
+JavaScript properties:
+- `writeClipboard` ((value: string) => void | Promise<void>): Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.
 
 Slots:
 - (default): Optional visible text, which supplies the accessible name and places the icon at the inline start. Use plain text or non-interactive markup.
@@ -5048,6 +5152,8 @@ Attributes:
 - `tone` ("danger" | "neutral" | "primary" | "success", default 'danger'): Semantic palette of the pill or dot. An unknown tone uses danger.
 - `value` (number | undefined): Count of unread or pending items. Finite values are rounded down. Values below one and non-finite values hide the count.
 
+JavaScript properties: none
+
 Slots: none
 
 Parts:
@@ -5208,6 +5314,8 @@ Attributes:
 - `total` (number | undefined, minimum 0): Total matching records in server mode, across all pages.
 - `trend-label` (string, default 'Trend: {values}'): Text alternative for a trend with {values} replaced by the localized values.
 
+JavaScript properties: none
+
 Slots:
 - `toolbar`: Application actions alongside the search and filters.
 
@@ -5364,6 +5472,8 @@ Attributes:
 - `required` (boolean, default false): Requires a complete date or pair of dates for native form submission.
 - `value` (string, default ''): Current ISO date, ISO start/end pair or empty string. The value attribute is the reset default.
 
+JavaScript properties: none
+
 Slots: none
 
 Parts:
@@ -5466,6 +5576,8 @@ Use `name` for the field name. Slot the value as text or rich content. The paren
 Attributes:
 - `name` (string, required, default ''): Visible field name, rendered as the term by the parent description list.
 
+JavaScript properties: none
+
 Slots:
 - (default): The field value, including any links, status badges or copy actions.
 
@@ -5503,6 +5615,8 @@ Attributes:
 - `density` ("compact" | "default", default 'default'): Reduce the vertical space between fields with compact density.
 - `label` (string, required, default ''): Accessible name for the list. Use the same text as the visible record heading.
 - `layout` ("columns" | "rows", default 'rows'): Rows align field names. Columns stack each name above its value.
+
+JavaScript properties: none
 
 Slots:
 - (default): Direct ki-description children, in reading order.
@@ -5564,6 +5678,8 @@ Attributes:
 - `name` (string | undefined): Nonempty name for exclusive disclosures in the same document or shadow root.
 - `open` (boolean, default false): Whether the panel is open. Native changes reflect back to this property.
 - `summary` (string | undefined): Plain label for the control. Supply the summary slot for a rich label.
+
+JavaScript properties: none
 
 Slots:
 - (default): Content shown when the disclosure is open.
@@ -5695,6 +5811,8 @@ Attributes:
 - `view` ("diagram" | "source", default 'diagram'): Visible view. The reflected value updates when a reader selects a view.
 - `view-label` (string, default 'Show'): Accessible name of the view selector.
 
+JavaScript properties: none
+
 Slots:
 - (default): Plain diagram text used when source is unset. Escape markup in HTML.
 
@@ -5818,6 +5936,8 @@ Attributes:
 - `fullscreen` ("always" | "compact" | "never", default 'never'): Layout for the native modal. Use `compact` to fill windows narrower than 600 CSS pixels, or `always` to fill any window. Use `never` for a centered dialog at every width.
 - `heading` (string, required): Visible dialog title and accessible-name source. Always provide a heading; an empty value intentionally leaves the native dialog unnamed. When to use: name the interrupting decision, for example "Delete account?". When NOT to use: do not omit it for production dialogs; APG modal dialogs require an accessible name.
 - `open` (boolean, default false): Requested modal state. Set it or call `show()` to open; clear it or call `close()` to close. An in-progress presentation settles before the dialog applies the latest request. The host attribute mirrors the request. An accepted dismissal clears it before the exit settles. When to use: bind application state to the dialog's modal lifecycle. When NOT to use: do not manipulate the presentation directly.
+
+JavaScript properties: none
 
 Slots:
 - (default): Dialog body content.
@@ -5974,6 +6094,8 @@ Attributes:
 - `unified-label` (string, default 'Unified'): Label of the unified option.
 - `unresolved-label` (string, default 'Unresolved lines'): Message before the old and new ranges of a comparison that exceeded the work budget.
 
+JavaScript properties: none
+
 Slots: none
 
 Parts:
@@ -6061,6 +6183,8 @@ An inset is a per-instance layout decision — use logical margins on the instan
 
 Attributes:
 - `orientation` ("horizontal" | "vertical", default 'horizontal'): Layout axis of the rule: `horizontal` spans the available inline size between stacked content; `vertical` stretches to the cross size its layout context provides, between side-by-side content. A structural axis, never appearance — thickness, color, end caps and gutter are per-theme `--ki-divider-*` tokens. An unrecognized value matches no style selector, so the divider keeps the default horizontal rendering (fallback by CSS construction — no validation code).
+
+JavaScript properties: none
 
 Slots: none
 
@@ -6151,6 +6275,8 @@ Attributes:
 - `open` (boolean, default false): Reflected live state. Setting it to false requests dismissal and may be vetoed.
 - `placement` ("bottom" | "end" | "start", default 'end'): Logical edge. Use bottom for an action sheet with a swipe handle. Unknown values use end.
 - `size` (string | undefined): Optional CSS length. Overrides the 18rem themed width or bottom height cap.
+
+JavaScript properties: none
 
 Slots:
 - (default): The drawer's content, such as fields or a short list of actions.
@@ -6265,6 +6391,8 @@ Attributes:
 - `size` ("md" | "sm", default 'md'): Use small inside a table or narrow panel. Unrecognized sizes use the medium layout.
 - `surface` ("card" | "none", default 'none'): Use card for a standalone view. Use none inside a list, table or panel.
 - `tone` ("danger" | "info" | "neutral" | "primary" | "primary-light" | "success" | "warning", default 'neutral'): FeatureIcon tone. Unrecognized tones use the neutral tile.
+
+JavaScript properties: none
 
 Slots:
 - (default): Localized supporting text with a reason or recovery advice.
@@ -6425,6 +6553,8 @@ Attributes:
 - `size` ("lg" | "md" | "xl", default 'md'): Square footprint when icon-only, and minimum size when extended.
 - `variant` ("primary" | "secondary" | "surface", default 'secondary'): Surface and ink: strong primary, tinted secondary or raised surface.
 
+JavaScript properties: none
+
 Slots:
 - (default): Direct native link. Use a short label or give an icon-only link an aria-label.
 - `icon`: Decorative, noninteractive icon replacing the named glyph.
@@ -6555,6 +6685,8 @@ Attributes:
 - `scrim` (boolean, default true): Dim the viewport and dismiss on a scrim click. Use the boolean property or scrim="false" to opt out.
 - `variant` ("primary" | "secondary" | "surface", default 'secondary'): Closed FAB surface. The open trigger always uses primary.
 
+JavaScript properties: none
+
 Slots:
 - (default): Two to six direct ki-fab-menu-item children, in top-to-bottom order.
 
@@ -6671,6 +6803,8 @@ Attributes:
 - `icon-name` (string | undefined): Registered Lucide glyph. Import the desired icon before rendering.
 - `value` (string | undefined): Stable selection identifier. When omitted, the menu reports the trimmed visible label.
 - `variant` ("primary" | "secondary" | "surface", default 'secondary'): Color variant of this action. The default uses the theme's menu action palette.
+
+JavaScript properties: none
 
 Slots:
 - (default): The visible action label or a direct native anchor.
@@ -6807,6 +6941,8 @@ Attributes:
 - `size` ("lg" | "md" | "sm" | "xl" | "xs", default 'md'): Tile size. At a 16px root, the steps are 24, 32, 40, 48 and 64px. Unknown values use md.
 - `tone` ("danger" | "info" | "neutral" | "primary" | "primary-light" | "success" | "warning", default 'neutral'): Colour pair for the tile and its glyph. Unknown values use neutral.
 
+JavaScript properties: none
+
 Slots:
 - (default): One Lucide glyph. Supply an inline SVG using currentColor or a ki-icon with inherited size. Guarded surfaces use a registered ki-icon.
 
@@ -6879,6 +7015,9 @@ Attributes:
 - `thumbnail` (string | undefined, URL): Optional HTTP(S) or relative thumbnail URL.
 - `type` (string, default ''): File type or MIME type, displayed alongside size.
 - `uploading-label` (string, default 'Uploading'): Visible upload status and prefix of the named progress indicator.
+
+JavaScript properties:
+- `thumbnailBlob` (Blob | undefined): Image Blob supplied by the application. Takes precedence over `thumbnail`. The card owns the preview URL and falls back to the file icon if it fails.
 
 Slots: none
 
@@ -6960,6 +7099,9 @@ Attributes:
 - `preview` (boolean, default false): Displays the selected source or the named preview slot.
 - `preview-label` (string, default 'Preview'): Accessible name of the preview pane.
 - `selected` (string, default ''): Selected relative path.
+
+JavaScript properties:
+- `files` (readonly KiFileTreeFile[]): Project-relative paths and optional text previews, supplied through JavaScript.
 
 Slots:
 - `preview`: An optional application-provided preview of the selected file.
@@ -7119,6 +7261,9 @@ Attributes:
 - `type-error` (string, default 'This file type is not allowed.'): Rejection text for a file that does not match accept.
 - `uploading-label` (string, default 'Uploading {file}'): Progress indicator name template. Use {file} for the displayed filename.
 
+JavaScript properties:
+- `files` (KiFile[], default []): Displayed file records, including rejections. Assign a new array to update progress or outcomes. Keep each original File on its record for form submission. Set this as a JavaScript property when supplying file records.
+
 Slots:
 - `help`: Plain-language guidance for the picker, in place of help-text.
 
@@ -7249,6 +7394,11 @@ Attributes:
 - `time-ranges` (string | undefined): JSON array of time-range choices with value and label.
 - `value` (string | undefined): Initial or programmatic filter state as a JSON object.
 
+JavaScript properties:
+- `filters` (readonly KiFilterDefinition[]): Menu definitions supplied as a JavaScript property.
+- `timeRanges` (readonly KiFilterOption[]): Time choices. Up to five use a segmented track. The first is the unfiltered range.
+- `value` (KiFilterValue | undefined): Applied search, timeRange and menu values. Reads resolve against the latest choices.
+
 Slots: none
 
 Parts:
@@ -7331,6 +7481,10 @@ Attributes:
 - `submit-label` (string, default 'Submit'): Label for the submit action.
 - `submitted-label` (string, default 'Form submitted'): Announcement after a successful submission.
 
+JavaScript properties:
+- `schema` (KiFormSchema): Field definitions used in schema mode.
+- `value` (KiFormContent): Current schema answers. Assign an object to override the field defaults.
+
 Slots:
 - (default): Form fields and fieldsets in document order.
 - `actions`: Custom actions that replace the built-in footer.
@@ -7399,6 +7553,8 @@ Attributes:
 - `time-style` ("full" | "long" | "medium" | "short" | undefined): Time detail. Omit to show the date alone.
 - `time-zone` (string | undefined): IANA time zone for a timestamp. A calendar date keeps its day in every zone.
 
+JavaScript properties: none
+
 Slots: none
 
 Parts: none
@@ -7442,6 +7598,8 @@ Attributes:
 - `notation` ("compact" | undefined): Use compact notation for abbreviated large numbers. Omit for standard notation.
 - `unit` (string | undefined): Intl unit identifier, such as celsius or kilometer. Use with format-style="unit".
 - `value` (number | undefined): Raw finite number. A percent uses a ratio, so 0.49 displays as 49%.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -7493,6 +7651,8 @@ Attributes:
 - `columns` (number | undefined, minimum 1): Positive whole track count. Below 30rem of available inline size the fixed grid uses one column. Omit columns for automatic tracks.
 - `gap` ("10xl" | "11xl" | "12xl" | "13xl" | "14xl" | "15xl" | "16xl" | "17xl" | "18xl" | "19xl" | "20xl" | "21xl" | "22xl" | "23xl" | "24xl" | "25xl" | "26xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "7xl" | "8xl" | "9xl" | "lg" | "md" | "sm" | "xl" | "xs" | "xxs" | "zero", default 'xl'): Kimen spacing step, xl by default. Unsupported values keep the default gap.
 - `min-column` (string, default '15rem'): Minimum automatic track size as a CSS length. Defaults to 15rem and is ignored with fixed columns.
+
+JavaScript properties: none
 
 Slots:
 - (default): The content in reading order. A direct child with data-span="2" spans two tracks when they fit.
@@ -7567,6 +7727,8 @@ Attributes:
 - `label` (string | undefined): Accessible name for a meaningful glyph. Omit it when nearby text already conveys the meaning.
 - `name` (string, required): Lucide name made available by a per-icon import. An unavailable name draws no glyph.
 - `size` ("inherit" | "lg" | "md" | "sm", default 'inherit'): Glyph size. Inherit follows the surrounding text at 1em. A width and height set on the element itself, by the page or a component's slot, size the glyph instead: it fills the element's box.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -7697,6 +7859,8 @@ Attributes:
 - `toggle` (boolean, default false): Enables persistent press state for an action such as Bookmark. The native button exposes `aria-pressed` and each activation switches `selected`. Keep the same accessible label in both states.
 - `tone` ("danger" | "neutral" | "success", default 'neutral'): Semantic intent for the action, independent of hierarchy. Use `success` for confirming actions and `danger` for destructive actions. Toggle palettes are specific to the variant. When NOT to use: do not use tone for visual hierarchy; use `variant`.
 - `variant` ("ghost" | "outline" | "primary" | "quaternary" | "secondary" | "tertiary", default 'secondary'): Visual hierarchy for the action. Use filled `primary` for the single main action, outlined `secondary` for supporting actions, `quaternary` for neutral icon actions, `ghost` for accent icon actions and `outline` for an unfilled action with a visible boundary. When NOT to use: do not use variant to signal success or danger; use `tone` for intent.
+
+JavaScript properties: none
 
 Slots:
 - (default): Exactly one decorative icon. The slot is presentational: its content is hidden from assistive technology and never contributes to the accessible name. Supply `label` or use a named trailing list control. Button tokens size ki-icon glyphs in both slots, overriding their size.
@@ -8039,6 +8203,8 @@ Attributes:
 - `ratio` ("16:9" | "1:1" | "3:2" | "4:3" | "auto", default 'auto'): An explicit ratio reserves the same frame before load and on failure. Auto reserves 16:9 first and uses the intrinsic ratio after load.
 - `src` (string, required, URL): Relative or HTTP(S) image URL. Refused sources are left unloaded.
 
+JavaScript properties: none
+
 Slots:
 - `caption`: Optional visible context displayed below the media in a figcaption.
 
@@ -8130,6 +8296,8 @@ Attributes:
 - `count` (number | undefined, minimum 0, maximum 20): Number of positions (non-negative integer): one dot renders per position, in position order. A missing, non-numeric or negative value renders zero dots — an authoring mistake by catalog guidance, never an error state or a rendering failure (FR-002; empty ki-list precedent). At most 20 positions render, and the catalog accepts no more: the indicator serves a short sequence of peer views, 20 dots are the longest row that fits a 320 CSS px viewport (the WCAG reflow width) in both shipped themes, and one dot renders per position, so the bound also caps the work a single node can demand. A larger value renders 20.
 - `current` (number | undefined, minimum 1, maximum 20): The current position, 1-based to match the exposed position text ("2 / 5"). Exactly one dot presents the current appearance whenever `count` >= 1: values above `count` clamp to the last position, values below 1 and non-numeric values fall back to the first (FR-003). Updates re-render in place — the highlight and the exposed text follow immediately, re-applying the normalization (FR-004). The catalog accepts 1 to 20, the positions a bounded `count` can have.
 - `label` (string, required): Accessible name of the sequence ("Slide position"). The exposed name combines it with the wordless numeric position — "<label>, <current> / <count>" — on a single non-interactive graphic; without a label the name degrades to the bare position text (documented as required authoring, FR-005). The label is never rendered visually and position changes are never announced (no live region, FR-006).
+
+JavaScript properties: none
 
 Slots: none
 
@@ -8264,6 +8432,8 @@ Attributes:
 - `size` ("lg" | "md" | "sm" | "xl" | "xs", default 'md'): Token-backed field size (`--ki-input-{size}-*` tokens): the field box is 24, 32, 40, 48 or 56px tall in onmars, with its padding, radius, text and icon box; the label and help text follow in three steps. An unrecognized value matches no style rule and keeps the medium metrics. When to use: match the size of the buttons and fields around it. When NOT to use: do not pick a smaller size to fit a dense region or a larger one for touch; declare `data-ki-density` on the region instead, which composes with every size.
 - `type` ("email" | "password" | "search" | "tel" | "text" | "url", default 'text'): Entry kind with native single-line input semantics. Unknown runtime values fall back to `text`; `number` is not a v1 input kind. When NOT to use: use future numeric controls for locale-aware number entry.
 - `value` (string, default ''): Live text value. The attribute declares the initial default; the property is the current value and programmatic assignments are silent. Deviation from native (deliberate, research D2): assigning the ATTRIBUTE programmatically also replaces the displayed value, silently — native inputs would keep the user's dirty value. Form reset restores the attribute's current value. Listen to the native composed `input` event for live edits and the host's composed `change` event for commits. To simulate typing on the inner input in a test, dispatch `input` with `bubbles: true` and `composed: true`.
+
+JavaScript properties: none
 
 Slots:
 - `action`: One small submit action inside the field after the end adornment. Use for one-field forms such as search or subscribe. Place a named `ki-button size="sm" type="submit"` here, or wire a labeled `ki-icon-button size="sm"` to request form submission. The action has its own tab stop. Use the end slot for clear or reveal controls.
@@ -8482,6 +8652,9 @@ Attributes:
 - `more-label` (string, default 'Show more'): Label for progressive disclosure of a large value.
 - `root-label` (string, default 'Root'): Name for the root disclosure.
 
+JavaScript properties:
+- `value` (unknown): A JSON value provided in JavaScript. Takes precedence over serialized input.
+
 Slots: none
 
 Parts:
@@ -8550,6 +8723,8 @@ Attributes:
 - `option-label` (string, default 'Option'): Spoken name for the Option glyph.
 - `shift-label` (string, default 'Shift'): Spoken name for the Shift key.
 - `size` ("md" | "sm", default 'md'): Use sm in menus and tooltips or md in running text.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -8620,6 +8795,9 @@ Attributes:
 - `zoom-in-label` (string, default 'Zoom in'): Localized zoom-in action.
 - `zoom-out-label` (string, default 'Zoom out'): Localized zoom-out action.
 
+JavaScript properties:
+- `items` (KiLightboxImage[]): Gallery images. Takes precedence over declarative children.
+
 Slots:
 - (default): Direct ki-lightbox-item declarations, used when items is absent.
 
@@ -8688,6 +8866,8 @@ Attributes:
 - `alt` (string, required, default ''): Image description and modal name.
 - `caption` (string | undefined): Optional plain-text caption.
 - `src` (string, required, default '', URL): Relative or HTTP(S) image URL.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -8777,6 +8957,8 @@ Attributes:
 - `target` (string | undefined): Native browsing-context name. External links use _blank.
 - `underline` ("always" | "hover", default 'always'): Keep the underline in running text. Use hover for standalone navigation, where placement identifies the link and keyboard focus still underlines it.
 - `variant` ("neutral" | "primary", default 'primary'): Ink role. Primary uses accent ink and neutral uses body ink.
+
+JavaScript properties: none
 
 Slots:
 - (default): A native a[href] for script-free navigation, or descriptive phrasing content for the href prop. Keep interactive controls out of the link.
@@ -8888,6 +9070,9 @@ Attributes:
 - `required` (boolean, default false): Requires at least one enabled choice in a selection list.
 - `selection` ("multiple" | "none" | "single", default 'none'): Enables single or multiple selection. The default supports static, link and control rows.
 
+JavaScript properties:
+- `value` (KiListValue, default null): Selected value or null in single selection, or selected values in source order in multiple selection. Assign a fresh array to change multiple selection. In HTML or catalog specs, set `selected` on the initial rows.
+
 Slots:
 - (default): Direct `ki-list-item` children.
 
@@ -8991,6 +9176,8 @@ Attributes:
 - `selected` (boolean, default false): Whether this row is selected in a single- or multiple-selection list.
 - `size` ("lg" | "md" | "sm" | "xl", default 'md'): Token-backed row size (`--ki-list-item-{size}-*` tokens): minimum height (48, 56, 64 or 72px with a secondary line in onmars), padding, gap and text. Slotted start and end content keeps the size its author gave it. An unrecognized value matches no style rule and keeps the medium metrics. When to use: give every row of one list the same size. When NOT to use: do not pick a smaller size to fit a dense region or a larger one for touch; declare `data-ki-density` on the region instead, which composes with every size.
 - `value` (string | undefined): Submitted option value. The primary row text supplies the default.
+
+JavaScript properties: none
 
 Slots:
 - (default): Primary text line or native destination.
@@ -9167,6 +9354,8 @@ Attributes:
 - `src-text` (string | undefined): Markdown source. A supplied value, including an empty string, takes precedence over the default text slot.
 - `streaming` (boolean, default false): Keep established blocks mounted while an answer grows. Turn it off when the source is complete.
 
+JavaScript properties: none
+
 Slots:
 - (default): Literal Markdown source. Set a text node or escape markup when writing HTML.
 
@@ -9314,6 +9503,8 @@ Attributes:
 - `open` (boolean, default false): Whether the popup is open. Reflected when the user opens or dismisses it.
 - `placement` ("bottom-end" | "bottom-start" | "top-end" | "top-start", default 'bottom-start'): Preferred side and logical alignment. Flips when the opposite side has more room.
 
+JavaScript properties: none
+
 Slots:
 - (default): Place ki-menu-item, ki-menu-group, and ki-divider here.
 - `header`: Informational content above the actions, such as account details.
@@ -9382,6 +9573,8 @@ Provide a group label and place menu items or dividers in its default slot. A gr
 Attributes:
 - `label` (string, default ''): Visible and accessible group name.
 
+JavaScript properties: none
+
 Slots:
 - (default): The ki-menu-item and ki-divider children of the group.
 
@@ -9436,6 +9629,8 @@ Attributes:
 - `tone` ("danger" | "neutral", default 'neutral'): Apply the danger tone to a destructive action.
 - `type` ("checkbox" | "item" | "radio", default 'item'): Action role. A checkbox stays open. A radio selects one action within its group.
 - `value` (string, default ''): Action identifier reported by the parent menu.
+
+JavaScript properties: none
 
 Slots:
 - (default): The action's visible label.
@@ -9548,6 +9743,8 @@ Attributes:
 - `next-branch-label` (string | undefined, default 'Next response'): Next branch button label.
 - `previous-branch-label` (string | undefined, default 'Previous response'): Previous branch button label.
 - `streaming` (boolean, default false): Show a caret and mark the article busy.
+
+JavaScript properties: none
 
 Slots:
 - (default): Text or formatted content.
@@ -9668,6 +9865,9 @@ Attributes:
 - `value` (number, required, default 0): Current measurement, clamped to the range.
 - `variant` ("bar" | "bullet" | "gauge", default 'bar'): Presentation of the measurement. Defaults to bar.
 
+JavaScript properties:
+- `thresholds` (readonly MeterThreshold[]): Inclusive lower thresholds with a tone and visible status words.
+
 Slots: none
 
 Parts:
@@ -9755,6 +9955,8 @@ use one app breakpoint to hide this bar and show the wider navigation.
 Attributes:
 - `label` (string, default 'Main'): Accessible name of the landmark. Supply a distinct name when the page has more than one navigation landmark.
 - `variant` ("fixed" | "floating", default 'fixed'): Place the bar edge to edge or inset it as a raised surface.
+
+JavaScript properties: none
 
 Slots:
 - (default): Three to five direct ki-mobile-nav-item destinations.
@@ -9845,6 +10047,8 @@ Attributes:
 - `current` (boolean, default false): Marks this link as the current page.
 - `href` (string | undefined, required, URL): Destination URL. Relative paths and fragments use native anchor resolution.
 - `icon-name` (string, required): Registered icon name. The visible destination text supplies the link name.
+
+JavaScript properties: none
 
 Slots:
 - (default): The native destination or its visible label.
@@ -9944,6 +10148,8 @@ Attributes:
 - `size` ("md" | "sm", default 'md'): Uses caption text at sm and body text at md. Unknown values use md.
 - `tone` ("danger" | "info" | "neutral" | "primary" | "success" | "warning", default 'neutral'): Selects the background tint and decorative icon. Unknown values use neutral.
 
+JavaScript properties: none
+
 Slots:
 - (default): Short explanatory text that carries the full meaning.
 - `icon`: A decorative glyph that replaces the tone's built-in icon.
@@ -10026,6 +10232,8 @@ Attributes:
 - `time` (string, default ''): Optional time label, such as Yesterday.
 - `value` (string, required, default ''): Stable identifier reported when this notification is activated.
 
+JavaScript properties: none
+
 Slots:
 - (default): Plain text supporting content.
 
@@ -10078,6 +10286,9 @@ Attributes:
 - `unread-label` (string, default '{title}, unread'): Accessible name for an unread row. The component replaces {title} with the visible row text.
 - `value` (string, default ''): Last selection as JSON. It uses the same fields as the selection event.
 - `view-all-label` (string, default ''): Label of the optional action for opening the full feed.
+
+JavaScript properties:
+- `items` (readonly KiNotificationItem[]): Notification data. When omitted, direct ki-notification children supply the list.
 
 Slots:
 - (default): ki-notification declarations when the items property is omitted.
@@ -10252,6 +10463,8 @@ Attributes:
 - `unit` (string | undefined): Visible suffix such as seconds or seats, included in the accessible description.
 - `value` (number | undefined): Current numeric value, or undefined when empty or unparseable. Use the attribute for the form reset value. Property assignments are silent.
 
+JavaScript properties: none
+
 Slots: none
 
 Parts:
@@ -10366,6 +10579,8 @@ Attributes:
 - `disabled` (boolean, default false): Makes this option unavailable. Disabled options cannot be selected, are skipped by keyboard highlight, and are exposed unavailable by the select.
 - `value` (string | undefined): Submission and selection value for this option. When omitted, the value falls back to the trimmed option text, matching native `<option>` parity. When NOT to use: do not use this as selection state; set `ki-select.value`.
 
+JavaScript properties: none
+
 Slots:
 - (default): Text label mirrored by the owning choice field.
 - `start`: Decorative content shown before the label in a combobox row.
@@ -10413,6 +10628,8 @@ Attributes:
 - `description` (string | undefined): Supporting copy below the heading.
 - `heading` (string, required, default ''): Visible page title.
 - `heading-level` ("1" | "2" | "3", default '1'): Use 1 for the page title and 2 or 3 for an embedded section.
+
+JavaScript properties: none
 
 Slots:
 - `actions`: Page actions in keyboard order, with at most one primary action.
@@ -10571,6 +10788,8 @@ Attributes:
 - `total` (number | undefined, minimum 0): Total result count in load-more mode. Required with shown for the count.
 - `variant` ("compact" | "load-more" | "pages", default 'pages'): Numbered pages, a previous/next stepper, or a button to append results. Numbered pages switch to the stepper below 480 CSS pixels of available width.
 
+JavaScript properties: none
+
 Slots:
 - (default): Direct numbered page links in reading order.
 - `next`: Optional direct link to the next page.
@@ -10668,6 +10887,9 @@ Attributes:
 - `steps` (string | undefined): JSON array of ordered steps for HTML and declarative surfaces.
 - `updates-label` (string, default 'Plan updates'): Accessible name of the live status.
 
+JavaScript properties:
+- `steps` (readonly KiPlanStepData[]): Steps to render in order. When omitted, supply ki-plan-step children.
+
 Slots:
 - (default): Ordered ki-plan-step children. The steps property takes precedence.
 
@@ -10727,6 +10949,8 @@ Attributes:
 - `skipped-label` (string, default 'Skipped'): Localized skipped status.
 - `state` ("done" | "failed" | "pending" | "running" | "skipped" | "todo", default 'pending'): Step execution state. Todo is an alias of pending.
 - `text` (string | undefined, required): Step text. Authored HTML may also provide it in the default slot.
+
+JavaScript properties: none
 
 Slots:
 - (default): Step text, used when the text property is empty.
@@ -10811,6 +11035,8 @@ Attributes:
 - `label` (string | undefined, default 'Popover'): Accessible name of a dialog popover.
 - `open` (boolean, default false): Visibility. Reflects activation and dismissal.
 - `placement` ("bottom" | "bottom-end" | "bottom-start" | "end" | "end-end" | "end-start" | "start" | "start-end" | "start-start" | "top" | "top-end" | "top-start", default 'bottom-start'): Preferred side and logical alignment. Flips when room is limited.
+
+JavaScript properties: none
 
 Slots:
 - (default): Dialog content or toggletip text. A rich toggletip also accepts actions.
@@ -10909,6 +11135,8 @@ Attributes:
 - `max` (number, default 100): Total amount. Non-finite, zero or negative values normalize to `100` for presentation and ARIA. When to use: set when a determinate task's total is not 100. When NOT to use: omit for conventional percentage-style progress.
 - `shape` ("circular" | "linear", default 'linear'): Structural presentation. Use `linear` in page flows and lists; use `circular` in compact or centered placements. Unknown values render linear. When NOT to use: do not use shape to encode semantic status or task intent.
 - `value` (number, default 0): Completed amount. Presentation and ARIA clamp this value to `0..max`; malformed values fall back to `0`. Ignored while `indeterminate` is set. When to use: set with `max` for determinate task advancement. When NOT to use: do not set a fabricated value for unknown-duration work; set `indeterminate` instead.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -11011,6 +11239,9 @@ Attributes:
 - `triggers` (string | undefined): JSON array of trigger definitions for HTML and declarative surfaces.
 - `value` (string | undefined, default ''): Current draft text; the value attribute provides the form reset default.
 - `writing-message` (string, default 'Writing…'): Visible polite status while the assistant streams.
+
+JavaScript properties:
+- `triggers` (readonly KiPromptMentionTrigger[]): Mention triggers. Omit for @ and /, or set an empty array to disable suggestions.
 
 Slots:
 - `attachments`: Supplemental list items, visible when accept is set. Composer-managed files appear in the same list and alone contribute to ki-submit.
@@ -11176,6 +11407,8 @@ Attributes:
 - `label` (string | undefined): Accessible name stating the code's purpose ("Open onmars.dev on your phone"). The component exposes exactly one non-interactive image named by it, falling back to the encoded value when absent (FR-005) — never an unnamed graphic. The label is never rendered visually, and naming the purpose is what tells assistive-technology users to look for the accessible alternative carrying the same payload (documented catalog guidance, FR-013).
 - `value` (string | undefined): The exact text the code encodes — the single source of the content, encoded locally as one UTF-8 byte segment at error-correction level M (non-ASCII text additionally carries the UTF-8 ECI designator, so real scanners decode the declared string rather than an ISO-8859-1 misreading), so an independent decoder recovers it byte-for-byte, including non-ASCII text (FR-001), and no network request is ever made — the value is data, never behavior: the component never interprets, resolves, navigates to or fetches it (FR-002). Changes re-encode in place. When absent, empty or beyond the capacity of the densest symbol (~2,331 bytes at level M), nothing renders and nothing errors (FR-003).
 
+JavaScript properties: none
+
 Slots: none
 
 Parts:
@@ -11242,6 +11475,8 @@ Selection is never authored on the option — the parent group's `value` selects
 Attributes:
 - `disabled` (boolean, default false): Prevents this option from being selected or focused. Disabled options are skipped by group arrow navigation and omitted from form submission when selected before becoming disabled. When NOT to use: do not use disabled as a temporary loading state.
 - `value` (string, default 'on'): Submission value projected by the parent `ki-radio-group` when this option is selected. Omit for native radio parity with value `"on"`. When NOT to use: do not use `value` to author selection; set the group's `value` property or attribute.
+
+JavaScript properties: none
 
 Slots:
 - (default): Option label. This is the accessible name and activation surface.
@@ -11400,6 +11635,8 @@ Attributes:
 - `size` ("md" | "sm", default 'md'): Token-backed size of every `ki-radio` the group holds: the circle is 18 or 20px in onmars, and `sm` takes the smaller option label (13/20, 8px away). The group decides for all its options; the group's own label, help and error keep their size. An unrecognized value matches no style rule and keeps the medium metrics. When to use: match the size of the text and controls around the group. When NOT to use: do not pick a smaller size to fit a dense region or a larger one for touch; declare `data-ki-density` on the region instead, which composes with every size.
 - `value` (string, default ''): Projection of the current selection. The initial attribute selects the first matching option; unmatched values leave the group unselected and operable. Assigning the property updates selection silently. When NOT to use: never author selection on `ki-radio`; set this value.
 
+JavaScript properties: none
+
 Slots:
 - (default): `ki-radio` options. Document order is navigation order.
 
@@ -11510,6 +11747,8 @@ Attributes:
 - `score-label` (string, default '{value} of {max}'): Visible score pattern in input mode. Use {value} and {max} for the scores.
 - `tone` ("neutral" | "primary", default 'neutral'): Neutral by default. Use primary for a featured rating.
 - `value` (number, default 0, minimum 0, maximum 10): Current score. Zero means unanswered in input mode. Editable scores use the nearest allowed step. Read-only scores retain their decimal precision.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -11650,6 +11889,8 @@ Attributes:
 - `status` ("done" | "thinking", default 'thinking'): Use thinking while steps arrive and done once the assistant finishes.
 - `thinking-label` (string, default 'Thinking…'): Summary text while the assistant is thinking.
 
+JavaScript properties: none
+
 Slots:
 - (default): Supporting content shown when expanded, such as an ordered list of steps supplied by the application.
 
@@ -11716,6 +11957,8 @@ Attributes:
 - `numeric` ("always" | "auto", default 'auto'): Auto can show words such as yesterday. Always uses a number.
 - `sync` (boolean, default false): Refresh the visible wording as the clock crosses a formatting boundary.
 - `threshold` (number | undefined, minimum 0): Display an absolute timestamp when the distance reaches this many seconds. Omit to keep relative wording at any distance.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -11807,6 +12050,8 @@ Attributes:
 - `value` (string, default ''): Live sanitized document in the selected format. The value attribute supplies the reset default.
 - `word-count-label` (string, default '{count} words'): Footer word count template. The placeholder {count} is replaced with the localized count.
 - `word-count-singular-label` (string, default '{count} word'): Singular footer word count template. The placeholder {count} is replaced with the localized count.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -11982,6 +12227,8 @@ Attributes:
 - `label` (string, required): Accessible name of the scroll region ("Release notes", "Chat messages"). Assistive technology receives a `region` with this name whose slotted content keeps its own semantics (FR-006). Documented as required: a scroller without a label renders but exposes no accessible name and fails the accessibility audit (015-ki-progress precedent). The label is never rendered visually.
 - `orientation` ("horizontal" | "vertical", default 'vertical'): Declared scroll axis, mapping the design source's `Type` axis: `vertical` (default) scrolls the block axis, `horizontal` the inline axis. One axis per instance; the cross axis clips. A structural axis, never appearance — thickness, shape and colors of the indicator are per-theme `--ki-scroller-*` tokens. An unrecognized value matches no style selector and no `horizontal` code path, so the scroller keeps the default vertical behavior (fallback by CSS construction plus a single strict comparison — no validation code, FR-002/FR-009).
 
+JavaScript properties: none
+
 Slots:
 - (default): The scrollable content: it keeps its own semantics and sizes the scroll extent along the declared axis.
 
@@ -12066,6 +12313,8 @@ Attributes:
 - `suggestion-count-singular` (string, default '1 suggestion'): Polite announcement when the list contains one suggestion.
 - `suggestions-label` (string, default 'Suggestions'): Accessible name of the suggestion listbox.
 - `value` (string, default ''): Current query. Edits and selected suggestions update this property.
+
+JavaScript properties: none
 
 Slots:
 - (default): Direct ki-search-suggestion children supply suggestion and recent-query data.
@@ -12195,6 +12444,8 @@ Attributes:
 - `recent` (boolean, default false): Display in the removable recent-search group.
 - `value` (string | undefined): Query to run. When omitted, the trimmed title is used.
 
+JavaScript properties: none
+
 Slots:
 - (default): Plain text title displayed in the owning search view.
 
@@ -12239,6 +12490,8 @@ Attributes:
 - `aria-label` (string | undefined): Accessible name of an icon-only option. An enabled icon-only option also shows this name on focus and hover when ki-tooltip is registered. The loader defines the tooltip when the segment draws it. For a text option, use the visible label.
 - `disabled` (boolean, default false): Excludes the option from selection and keyboard navigation.
 - `value` (string, required): Required nonempty option identifier. Each value must be unique in its group.
+
+JavaScript properties: none
 
 Slots:
 - (default): Noninteractive visible option label. A label wider than its share of the row wraps onto a second line and every option of the row keeps one height; text that would need a third line ends with an ellipsis, and the full text stays the option's accessible name. Keep it to a few words.
@@ -12348,6 +12601,8 @@ Attributes:
 - `size` ("md" | "sm" | "xs", default 'md'): Track size. The default heights are 28, 32 and 40 CSS px respectively; surrounding density settings can increase or decrease targets.
 - `value` (string, default ''): Resolved selected value. Set it to choose an option programmatically. Omit it to select the first available option. The value is empty when there are no available options. Programmatic changes are silent.
 
+JavaScript properties: none
+
 Slots:
 - (default): Two to five direct ki-segment children with distinct nonempty values.
 
@@ -12437,6 +12692,8 @@ Attributes:
 - `required` (boolean, default false): Requires a non-empty submitted value. The platform validation message is donated by a hidden native select.
 - `size` ("lg" | "md" | "sm" | "xl" | "xs", default 'md'): Token-backed trigger size (`--ki-select-{size}-*` tokens): the trigger is 24, 32, 40, 48 or 56px tall in onmars, with its padding, radius, text and indicator; the label and help text follow in three steps. The listbox and its options keep their size. An unrecognized value matches no style rule and keeps the medium metrics. When to use: match the size of the fields around it. When NOT to use: do not pick a smaller size to fit a dense region or a larger one for touch; declare `data-ki-density` on the region instead, which composes with every size.
 - `value` (string, default ''): Live projection of the selected option value, or `""` when unselected. An equal write preserves the selected option. Otherwise the first matching `ki-option` is selected silently. The attribute declares the initial and reset value.
+
+JavaScript properties: none
 
 Slots:
 - (default): `ki-option` data children. They do not paint; rows are mirrored.
@@ -12612,6 +12869,8 @@ Attributes:
 - `open` (boolean, default false): Whether the full content is visible.
 - `variant` ("code" | "text", default 'text'): Use code for newline-separated text with monospaced styling.
 
+JavaScript properties: none
+
 Slots:
 - (default): Noninteractive prose or literal plain text for the code variant.
 
@@ -12734,6 +12993,9 @@ Attributes:
 - `expand-label` (string, default 'Expand sidebar'): Accessible toggle name while the sidebar is collapsed.
 - `label` (string, default 'Main'): Accessible name for the navigation landmark.
 
+JavaScript properties:
+- `preference` ({ storageKey: string }): Optional local storage key scoped by the application to one profile and sidebar. The saved state is restored at initialization. User toggles write the preference. Use a stable key for the lifetime of the element.
+
 Slots:
 - (default): Navigation routes and groups, in reading order.
 - `brand`: Presentational brand content for the expanded panel.
@@ -12811,6 +13073,8 @@ Examples:
 
 Attributes:
 - `label` (string, required): Visible group heading and accessible name of the nested list.
+
+JavaScript properties: none
 
 Slots:
 - (default): One or more ki-sidebar-item routes.
@@ -12891,6 +13155,8 @@ Attributes:
 - `current` (boolean, default false): Mark this destination as the current page.
 - `href` (string | undefined, URL): Destination resolved by a native link. Omit for a static row.
 - `icon-name` (string | undefined): Name of a registered Lucide glyph. Import its per-icon entry point first.
+
+JavaScript properties: none
 
 Slots:
 - (default): The destination as a native anchor, text or static inline content.
@@ -13015,6 +13281,8 @@ Attributes:
 - `shape` ("circle" | "rect" | "text", default 'text'): Match the placeholder to the expected text, avatar, or rectangular content.
 - `size` (string | undefined): CSS length shared by both axes. Use it for circles or square blocks. An axis-specific override takes precedence.
 
+JavaScript properties: none
+
 Slots: none
 
 Parts:
@@ -13111,6 +13379,8 @@ Attributes:
 - `range` (boolean, default false): Enables two non-crossing thumbs in minimum then maximum tab order.
 - `step` (number, default 1): Positive increment. Values snap from min and max is always reachable.
 - `value` (number | string | undefined): Current selection as a number or, in range mode, a comma-separated pair. HTML attributes also accept the scalar as numeric text. Defaults to min for one thumb and to both bounds for a range. User updates are normalized.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -13220,6 +13490,8 @@ Attributes:
 - `source-id` (string | undefined): Source identifier in this document or shadow root. Overrides the native HTML `id` when set. Use this value in guarded specs and in citation refs.
 - `title` (string | undefined, required): Plain-text title of the generated source link. In HTML use the `title` attribute. A direct anchor supplies its own visible and accessible name.
 
+JavaScript properties: none
+
 Slots:
 - (default): Direct native source link. Use a named HTTP(S) or relative web link.
 
@@ -13286,6 +13558,8 @@ Attributes:
 - `open` (boolean, default false): Whether the disclosure is expanded. Set to show the list initially.
 - `source-count-label` (string, default '{count} source'): Localized summary when there is one source. Use `{count}` for its number.
 - `sources-count-label` (string, default '{count} sources'): Localized summary for multiple sources. Use `{count}` for their number.
+
+JavaScript properties: none
 
 Slots:
 - (default): Direct `ki-source` definitions for this answer.
@@ -13388,6 +13662,8 @@ Attributes:
 - `values` (string, required): Finite observations, oldest first, as a number array or comma-separated attribute.
 - `width` (number | undefined, minimum 1): Width in pixels. Omit to fill the available space.
 
+JavaScript properties: none
+
 Slots: none
 
 Parts:
@@ -13448,6 +13724,8 @@ Attributes:
 - `show-label` (boolean, default false): Display the label beside the graphic when sighted users also need the activity description. The same text names the status in either case.
 - `size` ("lg" | "md" | "sm", default 'md'): Diameter of the ring. Choose the size that fits the surrounding content. Dots use a fixed size. Unrecognized values draw the medium ring.
 - `variant` ("dots" | "ring", default 'ring'): Use a ring for general inline activity and dots for assistant typing or thinking. Unrecognized values draw a ring.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -13527,6 +13805,8 @@ Attributes:
 - `position-75-label` (string, default '75%'): Label for the 75 percent preset.
 - `restore-end-label` (string, default 'Restore end pane'): Action label for restoring the end pane.
 - `restore-start-label` (string, default 'Restore start pane'): Action label for restoring the start pane.
+
+JavaScript properties: none
 
 Slots:
 - (default): Two unnamed elements in start then end order, or only the start pane when the end is named.
@@ -13667,6 +13947,8 @@ Attributes:
 - `justify` ("between" | "center" | "end" | "start", default 'start'): Distributes items on the main axis (column: block, row: inline), with start as the default. Use between to share spare space between items.
 - `wrap` (boolean, default false): Allows items to continue on a new flex line when space runs out. Defaults to false.
 
+JavaScript properties: none
+
 Slots:
 - (default): The content in reading order. A direct child with data-grow takes a share of free space.
 
@@ -13713,6 +13995,9 @@ Attributes:
 - `label` (string, default 'Stack trace'): Accessible label of the stack and frame list.
 - `show-internal-label` (string, default 'Show {count} internal frames'): Expand action. The frame count replaces {count}.
 - `trace` (string, required, default ''): The original Node stack trace as plain text.
+
+JavaScript properties:
+- `resolveFrameHref` ((frame: KiStackFrameLocation) => string | undefined): Host-only callback creating a source viewer URL for a parsed file and line.
 
 Slots: none
 
@@ -13814,6 +14099,10 @@ Attributes:
 - `up-label` (string, default 'up'): Localized spoken direction for a positive delta.
 - `value` (number, required): Current finite reading.
 
+JavaScript properties:
+- `deltaFormat` (Intl.NumberFormatOptions): Number-format options for the change. Defaults to format. Set this property to an Intl options object.
+- `format` (Intl.NumberFormatOptions): Number-format options for the reading. Set this JavaScript property to an Intl options object.
+
 Slots:
 - `chart`: An optional sparkline after the summary. Give informative charts a textual equivalent, and hide charts that repeat the summary.
 
@@ -13900,6 +14189,8 @@ Attributes:
 - `ring` (boolean, default false): Enable to separate the dot from a photo or other media. The ring paints outside the dot without shifting layout. Set its width and color with the `--ki-status-ring-*` tokens.
 - `tone` ("danger" | "info" | "neutral" | "success" | "warning", default 'neutral'): Semantic intent, never appearance: each tone resolves its fill from the per-theme `--ki-status-{tone}-color` tokens. An unrecognized value matches no style selector, so the dot keeps the neutral appearance (fallback by CSS construction — no validation code, FR-007).
 
+JavaScript properties: none
+
 Slots: none
 
 Parts:
@@ -13969,6 +14260,8 @@ Attributes:
 - `description` (string | undefined): Optional supporting text displayed below the label.
 - `href` (string | undefined, URL): Destination for a completed step. Omit for a passive step. Links after registration. A direct label anchor takes precedence.
 - `state` ("current" | "done" | "error" | "upcoming", default 'upcoming'): The step's progress state. Mark the active step as current.
+
+JavaScript properties: none
 
 Slots:
 - (default): The visible label. Use a direct native anchor for navigation, or passive text and markup.
@@ -14055,6 +14348,8 @@ Attributes:
 - `orientation` ("horizontal" | "vertical", default 'horizontal'): Use vertical for a stacked list. Horizontal layout compacts below 22rem.
 - `summary-label` (string | undefined, default 'Step {current} of {total}'): Compact disclosure text. Place {current} and {total} in the local order.
 - `upcoming-label` (string | undefined, default 'Not started'): Localized text for an upcoming step.
+
+JavaScript properties: none
 
 Slots:
 - (default): Direct ki-step children in task order. The stepper assigns each child to its row automatically.
@@ -14154,6 +14449,8 @@ for the chosen title.
 
 Attributes:
 - `description` (string | undefined): Optional accessible description, visible below the title in cards.
+
+JavaScript properties: none
 
 Slots:
 - (default): Plain text forming the visible and accessible prompt title.
@@ -14266,6 +14563,9 @@ Attributes:
 - `mode` ("fill" | "send", default 'send'): Send through the application or fill its attached editor for revision.
 - `variant` ("cards" | "chips", default 'chips'): Wrapping chips for follow-ups or cards with room for a description.
 
+JavaScript properties:
+- `composer` (KiSuggestionsComposer): Optional composer supplied by application code. Fill mode sets its value. Both modes focus it after an uncancelled selection.
+
 Slots:
 - (default): Direct ki-suggestion children in reading order.
 
@@ -14360,6 +14660,8 @@ Attributes:
 - `name` (string | undefined): Form-data key contributed while the switch is on. When to use: include the immediate setting in native form data when on. When NOT to use: omit when no form entry should be submitted.
 - `size` ("lg" | "md" | "sm" | "xl", default 'md'): Token-backed size: the track is 32 x 18, 40 x 22, 48 x 26 or 56 x 32px in onmars (`xl` is the design's mobile size), with its thumb. `sm` also takes the smaller label (13/20, 8px away). An unrecognized value matches no style rule and keeps the medium metrics. When to use: match the size of the text and controls around it. When NOT to use: do not pick a smaller size to fit a dense region or a larger one for touch; declare `data-ki-density` on the region instead, which composes with every size.
 - `value` (string | undefined): Form-data value submitted while on. Omit for native checkbox parity: the submitted value defaults to `on`. When to use: submit a domain-specific value instead of the default `on`. When NOT to use: do not set a value to represent off; off contributes nothing.
+
+JavaScript properties: none
 
 Slots:
 - (default): Visible label and accessible name. The label collapses when empty.
@@ -14544,6 +14846,8 @@ Attributes:
 - `selected` (boolean, default false): Selected state written only by `ki-tabs`. Set the group's `value` to choose an initial tab; author-set `selected` is overwritten.
 - `value` (string, default ''): Pairing identifier shared with a `ki-tab-panel`. The first tab with a value owns it; later duplicates render but are not selectable.
 
+JavaScript properties: none
+
 Slots:
 - (default): Required visible text label and accessible name source.
 - `end`: Trailing icon or media. Follows writing direction.
@@ -14653,6 +14957,8 @@ The first panel with a given `value` owns it — duplicate or orphan panels stay
 
 Attributes:
 - `value` (string, default ''): Pairing identifier shared with a `ki-tab`. The first panel with a value owns it; duplicate or orphan panels stay hidden.
+
+JavaScript properties: none
 
 Slots:
 - (default): Panel content.
@@ -14796,6 +15102,8 @@ Attributes:
 - `selectable` (boolean, default false): Adds a leading selection column with a checked, mixed or unchecked bulk control. Give each selectable body row a distinct, nonempty data-key. Register ki-checkbox alongside ki-table when using individual component imports.
 - `sticky-header` (boolean, default false): Keeps the native column header in view inside a vertically constrained frame.
 
+JavaScript properties: none
+
 Slots:
 - (default): One native light-DOM table with a caption, head and body. Use data-sort on sortable headers and data-key on each record available for selection.
 
@@ -14914,6 +15222,8 @@ Attributes:
 - `value` (string, default ''): Resolved selected value. The attribute declares the initial request; the live property falls back to the first enabled owner tab, or `""` when no tab is selectable. Programmatic writes are silent.
 - `variant` ("primary" | "secondary" | undefined, default 'primary'): Visual treatment for the group. Use one primary group per screen and secondary groups within content.
 
+JavaScript properties: none
+
 Slots:
 - (default): `ki-tab` and `ki-tab-panel` children. Tabs are auto-assigned to an internal named slot as managed output.
 
@@ -15009,6 +15319,9 @@ Attributes:
 - `status` ("error" | "running" | "success", default 'running'): Current execution state.
 - `success-label` (string, default 'Succeeded'): Text for a successful command.
 
+JavaScript properties:
+- `lines` (readonly string[]): Lines to display. Replace the array to append streaming output.
+
 Slots: none
 
 Parts:
@@ -15085,6 +15398,9 @@ Attributes:
 - `suites` (string, required, default '[]'): Suites and tests. HTML accepts a JSON array.
 - `summary` (string): Optional explicit totals. HTML accepts a JSON object.
 - `summary-label` (string, default 'Summary'): Accessible name of the totals.
+
+JavaScript properties:
+- `resolveFrameHref` ((frame: KiStackFrameLocation) => string | undefined): Host-only callback creates source viewer links for nested traces.
 
 Slots: none
 
@@ -15234,6 +15550,8 @@ Attributes:
 - `show-count` (boolean | undefined, default false): Shows the current count and maximum next to the help or error text and announces reaching or exceeding the limit. Requires `maxlength`. When to use: give people feedback while writing to a limit.
 - `size` ("lg" | "md" | "sm" | "xl" | "xs", default 'md'): Token-backed field size (`--ki-textarea-{size}-*` tokens): padding, radius and text; the label and help text follow in three steps. The height stays `rows` lines. An unrecognized value matches no style rule and keeps the medium metrics. When to use: match the size of the fields around it. When NOT to use: do not pick a smaller size to fit a dense region or a larger one for touch; declare `data-ki-density` on the region instead, which composes with every size.
 - `value` (string, default ''): Live current text. The `value` attribute declares the reset default; element text content is ignored. Programmatic assignments replace the display and emit no events. When to use: preload or read free-form text, line breaks included. When NOT to use: do not put initial text between the element tags.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -15461,6 +15779,8 @@ Attributes:
 - `time-zone` (string | undefined): IANA timezone shown alongside help. Does not change wall-clock values.
 - `value` (string, default ''): Committed wall-clock time in HH:mm, or empty. The attribute sets the form reset value.
 
+JavaScript properties: none
+
 Slots:
 - `start`: Optional leading adornment, outside the input's accessible name.
 
@@ -15610,6 +15930,9 @@ Attributes:
 - `time-zones` (string, default ''): Comma-separated IANA time zones offered by the selector.
 - `value` (string, default ''): Selected ISO start, including its original offset.
 
+JavaScript properties:
+- `slots` (readonly KiTimeSlot[]): Appointments offered by the host. Takes precedence over slots-json.
+
 Slots: none
 
 Parts:
@@ -15731,6 +16054,8 @@ Attributes:
 - `label` (string | undefined): Accessible name of the ordered list.
 - `order` ("newest-first" | "oldest-first", default 'newest-first'): Chronological order of valid dates. Ties and undated entries retain source order. Undated entries follow valid dates in either direction.
 
+JavaScript properties: none
+
 Slots:
 - (default): Direct ki-timeline-item children.
 
@@ -15792,6 +16117,8 @@ Attributes:
 - `details-label` (string | undefined, default 'Details'): Label of the details control when the details slot is populated.
 - `icon-name` (string | undefined): Decorative Lucide icon name, registered by the caller's per-icon import.
 - `tone` ("danger" | "neutral" | "primary" | "success" | "warning", default 'neutral'): Marker tone. The event text carries the meaning. Without an icon, a non-neutral tone draws a solid dot in its ink.
+
+JavaScript properties: none
 
 Slots:
 - (default): Event summary. Include important status information in the text.
@@ -15919,6 +16246,8 @@ Attributes:
 - `queued` (boolean, default false): State written only by an enclosing `ki-toaster`: true while the toast waits for a place. A queued toast renders nothing, is absent from the accessibility tree and its time does not run. Authors do not set it; the toaster overwrites it.
 - `tone` ("danger" | "info" | "neutral" | "success" | "warning" | string & {}, default 'neutral'): Picks the icon and its ink, and the live-region urgency: `danger` exposes `role="alert"` and never leaves on its own; `neutral`, `info`, `success`, `warning`, absent and unrecognized values expose `role="status"`. The surface and the text look the same in every tone. Unknown values render neutral. When to use: choose the tone that describes what happened. When NOT to use: do not use tone for emphasis; a lasting failure belongs in `ki-alert`.
 
+JavaScript properties: none
+
 Slots:
 - (default): Message text. It lives inside the live-region boundary.
 - `action`: At most one action, as a `ki-button size="sm" variant="ghost"`. Its own click handler runs, then the toast leaves (`reason: "action"`). A toast holding an action never leaves on its own. When NOT to use: a response the person cannot skip belongs in `ki-dialog`.
@@ -16035,6 +16364,8 @@ Attributes:
 - `max` (number, default 3, minimum 1): How many toasts show at once: the newest ones. Older toasts wait, and come back with their full time as shown ones leave. A toast holding focus keeps its place until focus leaves the toaster; the oldest other one waits instead. A value below 1 or not a whole number shows 3. When to use: lower it on small screens or busy applications. When NOT to use: do not raise it to show every toast; a tall stack covers the page.
 - `placement` ("bottom-center" | "bottom-end" | "top-center" | "top-end" | string & {}, default 'bottom-end'): Corner or edge of the viewport the stack sits against; `end` follows the writing direction. On a coarse pointer and a viewport narrower than 40rem the stack always sits at the bottom center. Unknown values place the stack at the bottom end. When to use: keep toasts away from where the page's own controls live. When NOT to use: do not change it per toast; one toaster keeps one place.
 
+JavaScript properties: none
+
 Slots:
 - (default): The `ki-toast` elements, in arrival order. Other children are not counted, queued or placed.
 
@@ -16087,6 +16418,8 @@ Attributes:
 - `for` (string, default ''): ID of the content region in the same document or shadow root.
 - `label` (string, default 'On this page'): Visible caption and accessible name of the navigation.
 - `levels` (string, default '2-3'): A heading level or an inclusive range, such as 2-3.
+
+JavaScript properties: none
 
 Slots:
 - (default): Optional authored navigation for script-free pages or missing targets.
@@ -16204,6 +16537,8 @@ Attributes:
 - `running-label` (string, default 'Running'): Status text for a call in progress.
 - `status` ("approval" | "done" | "failed" | "pending" | "running", default 'pending'): Lifecycle status. Unknown values display Pending.
 - `title` (string | undefined): Optional human-readable label displayed beside the identifier.
+
+JavaScript properties: none
 
 Slots:
 - `error`: A failure message or a consumer-owned retry control, visible on failed calls.
@@ -16336,6 +16671,8 @@ Attributes:
 - `tone` ("standard" | "vibrant", default 'standard'): Surface palette. Use vibrant to emphasize the toolbar with an accent tint.
 - `variant` ("docked" | "floating" | "inline", default 'floating'): Floating has elevation and leaves placement to the page. Inline sits in the page flow without elevation. Docked fixes the bar to the bottom edge.
 
+JavaScript properties: none
+
 Slots:
 - (default): Direct ki-button, ki-icon-button (including toggles), native button and ki-divider children. Give every icon-only action an accessible name.
 - `fab`: A companion ki-fab for the floating variant. It follows the toolbar and has its own Tab stop.
@@ -16427,6 +16764,8 @@ Attributes:
 - `heading` (string | undefined): Rich tooltip heading. Pair it with `for` and optional direct text in the default slot.
 - `label` (string, default ''): The entire plain tooltip content. The string is reflected to the slotted trigger's accessible description without changing its name. Empty or whitespace-only labels render no tooltip and expose no description. When to use: a short hint that clarifies the slotted trigger. When NOT to use: never use `label` for essential information, rich content, interactive content, validation messages, or information attached to disabled controls; put that content in visible UI or a popover.
 - `placement` ("bottom" | "end" | "start" | "top", default 'top'): Preferred placement for the tooltip. The component may flip or clamp the rendered placement to keep the bubble inside the viewport; unknown runtime values fall back to `top`. When NOT to use: do not depend on placement for meaning or reading order.
+
+JavaScript properties: none
 
 Slots:
 - (default): One trigger for a plain tooltip, or direct explanatory text when `for` and `heading` are provided. Rich tooltips accept text only.
@@ -16583,6 +16922,8 @@ Attributes:
 - `title-align` ("center" | "start", default 'start'): Center a compact single-row title when the app bar has at most one action.
 - `variant` ("app-bar" | "header", default 'header'): Header for primary navigation, or app-bar for the current screen. Defaults to header.
 
+JavaScript properties: none
+
 Slots:
 - (default): Header mode: up to five direct native anchors; mark the current one with aria-current="page". Below the collapse point, a disclosure button reveals these links in the named navigation landmark. Opening leaves focus on the button. Tab follows the links in authored order, and Escape closes the panel and returns focus to the button. The component preserves the links' authored attributes in every state. They stay the page's own anchors, so the page's link rules reach them and outrank the bar's link styles (CSS Scoping gives the page's styles precedence over a component's `::slotted()` rules, whatever their specificity). `a { color: inherit }` is safe: the links then take the bar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or `padding` on every `a` restyles them too: scope it away from the bar, for example `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the bar's links with the `--ki-top-nav-item-*` tokens.
 - `actions`: Header: global actions. App bar: up to three inline; additional direct named buttons or links go into overflow.
@@ -16726,6 +17067,9 @@ Attributes:
 - `skip-label` (string, default 'Skip tour'): Accessible name of the skip button.
 - `value` (string, default ''): ID selected by the last navigation, or the reason the tour last ended.
 
+JavaScript properties:
+- `steps` (readonly KiTourEntry[]): Application-provided steps. Omit to use direct ki-tour-step children.
+
 Slots:
 - (default): ki-tour-step declarations when the steps property is omitted.
 
@@ -16796,6 +17140,8 @@ Attributes:
 - `for` (string, required, default '', ID of another element of the same spec): Literal target ID in the same tree.
 - `heading` (string, required, default ''): Visible heading and accessible name of the step.
 
+JavaScript properties: none
+
 Slots:
 - (default): Plain text instructions displayed in the tour dialog.
 
@@ -16850,6 +17196,8 @@ Attributes:
 - `segments` (string): Ordered cue data with times in seconds. HTML accepts a JSON array.
 - `src` (string | undefined, URL): WebVTT source. Offline surfaces require inline segments.
 - `for` (string | undefined, ID of another element of the same spec): ID of a same-root ki-audio or ki-video. Video uses its authored native video.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -16984,6 +17332,8 @@ Attributes:
 - `label` (string, default 'Tree'): Accessible name of the hierarchy. Localize it and make it distinct among nearby trees.
 - `selection` ("multiple" | "none" | "single", default 'single'): Use none for navigation, single for one selected item, or multiple for checkable branches.
 
+JavaScript properties: none
+
 Slots:
 - (default): Direct ki-tree-item children in reading order.
 
@@ -17075,6 +17425,8 @@ Attributes:
 - `loading-label` (string, default 'Loading'): Localized text for the spinner status during an outstanding lazy request.
 - `selected` (boolean, default false): Selected state. The tree keeps it in sync with single selection or fully checked branches.
 
+JavaScript properties: none
+
 Slots:
 - (default): The row label or native destination, and directly nested ki-tree-item children.
 
@@ -17162,6 +17514,9 @@ Attributes:
 - `trigger-label` (string, default 'Account: {name}'): Accessible trigger label. The component replaces {name} and includes any avatar initials.
 - `value` (string, default ''): Last selected action value. Writing it does not activate an action.
 - `workspace` (string, default ''): Workspace name. Omit to hide the workspace switcher action.
+
+JavaScript properties:
+- `avatar` (string & {}, default ''): Image URL, relative image path, or initials for trusted application data.
 
 Slots:
 - (default): Direct plain ki-menu-item actions (type omitted or item) placed before Sign out.
@@ -17275,6 +17630,8 @@ The frame fills its container's inline size and the media keeps the intrinsic as
 Attributes:
 - `label` (string, required): Accessible name of the play control ("Play the product tour"). The control is a real button exposing role button with exactly this name; the frame contributes no role, name or state of its own (FR-004, FR-005). Documented as required: no default human-language string is baked in, and an unlabeled control renders but fails the accessibility audit (015-ki-progress precedent). The label is never rendered visually.
 
+JavaScript properties: none
+
 Slots:
 - (default): Exactly one native `<video>` element carrying its own poster, sources and `<track>` captions.
 
@@ -17360,6 +17717,8 @@ Attributes:
 - `transcribing-label` (string, default 'Transcribing'): Status while the host produces a transcript.
 - `transcript` (string | undefined): Returned text to append to the linked prompt. Use deliverTranscript for each capture result.
 - `unavailable-label` (string, default 'Microphone capture is unavailable'): Status if the microphone cannot be used.
+
+JavaScript properties: none
 
 Slots: none
 
@@ -17452,6 +17811,9 @@ Attributes:
 - `status-label` (string | undefined): Optional localized trailing status, such as a saved-draft message.
 - `upcoming-label` (string, default 'Not started'): Progress label for an incomplete step.
 
+JavaScript properties:
+- `steps` (readonly KiWizardItem[]): Steps with generated fields. Omit to use authored steps.
+
 Slots:
 - (default): Direct ki-wizard-step children in task order.
 
@@ -17515,6 +17877,9 @@ Attributes:
 - `max-length-label` (string, default 'Enter no more than {limit} characters.'): Error for a schema answer longer than the {limit} character maximum.
 - `min-length-label` (string, default 'Enter at least {limit} characters.'): Error for a schema answer shorter than the {limit} character minimum.
 - `step-id` (string | undefined): Stable identifier used by ki-wizard.current. An HTML id is also accepted.
+
+JavaScript properties:
+- `schema` (KiFormSchema): Optional schema to use in place of authored fields.
 
 Slots:
 - (default): Authored fields in this step.
@@ -17612,6 +17977,9 @@ Attributes:
 - `zoom-in-label` (string, default 'Zoom in'): Zoom-in control label.
 - `zoom-label` (string, default 'Zoom {percent}%'): Polite zoom announcement. Replaces {percent} with the current percent.
 - `zoom-out-label` (string, default 'Zoom out'): Zoom-out control label.
+
+JavaScript properties:
+- `nodes` (readonly KiWorkflowNodeData[]): Steps in reading order. Omit to use direct ki-workflow-node children.
 
 Slots:
 - (default): Direct ki-workflow-node declarations in reading order.
@@ -17734,6 +18102,8 @@ Attributes:
 - `x` (number | undefined): Horizontal position in canvas coordinates.
 - `y` (number | undefined): Vertical position in canvas coordinates.
 
+JavaScript properties: none
+
 Slots:
 - (default): Plain text heading when the heading prop is absent.
 
@@ -17844,6 +18214,8 @@ Attributes:
 - `version-label` (string, default 'Version {version} of {total}'): History announcement. The positions replace {version} and {total}.
 - `versions` (string): Prior versions in order, or a count for application-managed history. HTML accepts JSON.
 - `writing-label` (string, default 'Writing…'): Live status while the application writes.
+
+JavaScript properties: none
 
 Slots: none
 

@@ -94,6 +94,10 @@ Use `layout="stacked"` to place the icon above the text.
 - `layout` ("inline" | "stacked", default 'inline'): Layout of the icon relative to the text. Use `stacked` to place it above the text.
 - `tone` ("danger" | "info" | "neutral" | "success" | "warning" | string & {}, default 'neutral'): Semantic intent for visual styling and live-region urgency. `danger` and `warning` expose `role="alert"`; `neutral`, `success`, `info`, absent, and unrecognized values expose `role="status"`. Unknown values keep rendering and fall back to the neutral token matrix by CSS construction. When to use: choose the tone that describes the page or section state. When NOT to use: do not use tone for layout, density, or filled-vs-outlined styling; those are token/theme decisions.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Message body. It lives inside the live-region boundary.

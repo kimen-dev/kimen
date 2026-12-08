@@ -86,6 +86,10 @@ the same text again while it is still set shows nothing.
 - `time-zone` (string | undefined): IANA timezone shown alongside help. Does not change wall-clock values.
 - `value` (string, default ''): Committed wall-clock time in HH:mm, or empty. The attribute sets the form reset value.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - `start`: Optional leading adornment, outside the input's accessible name.

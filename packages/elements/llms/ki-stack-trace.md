@@ -43,6 +43,10 @@ trace.resolveFrameHref = ({ file, line }) => `/source?file=${encodeURIComponent(
 - `show-internal-label` (string, default 'Show {count} internal frames'): Expand action. The frame count replaces {count}.
 - `trace` (string, required, default ''): The original Node stack trace as plain text.
 
+## JavaScript properties
+
+- `resolveFrameHref` ((frame: KiStackFrameLocation) => string | undefined): Host-only callback creating a source viewer URL for a parsed file and line.
+
 ## Slots
 
 None.

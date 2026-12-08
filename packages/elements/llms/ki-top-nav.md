@@ -106,6 +106,10 @@ navigation destinations in the consuming app.
 - `title-align` ("center" | "start", default 'start'): Center a compact single-row title when the app bar has at most one action.
 - `variant` ("app-bar" | "header", default 'header'): Header for primary navigation, or app-bar for the current screen. Defaults to header.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Header mode: up to five direct native anchors; mark the current one with aria-current="page". Below the collapse point, a disclosure button reveals these links in the named navigation landmark. Opening leaves focus on the button. Tab follows the links in authored order, and Escape closes the panel and returns focus to the button. The component preserves the links' authored attributes in every state. They stay the page's own anchors, so the page's link rules reach them and outrank the bar's link styles (CSS Scoping gives the page's styles precedence over a component's `::slotted()` rules, whatever their specificity). `a { color: inherit }` is safe: the links then take the bar's item ink. A rule that sets `color`, `text-decoration`, `font-*` or `padding` on every `a` restyles them too: scope it away from the bar, for example `:where(main, footer) a` or `a:not(ki-top-nav > a)`, and restyle the bar's links with the `--ki-top-nav-item-*` tokens.

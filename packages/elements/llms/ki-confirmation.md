@@ -121,6 +121,10 @@ element if another request for the same tool replaces a pending one.
 - `state` ("approved" | "denied" | "expired" | "pending", default 'pending'): Host-controlled outcome. Resolve after recording a decision or expiring the request.
 - `tone` ("danger" | "neutral", default 'neutral'): Use danger when approval is destructive. Unknown values use neutral.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Details the person needs to make the decision. The Kimen page stylesheet aligns a direct description list in two columns.

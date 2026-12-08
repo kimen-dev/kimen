@@ -134,6 +134,10 @@ Put native link attributes such as `target`, `rel` and `download` on the anchor 
 - `total` (number | undefined, minimum 0): Total result count in load-more mode. Required with shown for the count.
 - `variant` ("compact" | "load-more" | "pages", default 'pages'): Numbered pages, a previous/next stepper, or a button to append results. Numbered pages switch to the stepper below 480 CSS pixels of available width.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct numbered page links in reading order.

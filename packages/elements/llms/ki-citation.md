@@ -40,6 +40,10 @@ preview, and Enter opens the list and moves focus to the source link.
 - `ref` (string, required): ID or source-id of the source. Use the `ref` attribute in HTML and `citationRef` in JSX so framework refs remain available.
 - `label-template` (string, default 'Source {number}: {title}'): Localized link name with `{number}` and `{title}` placeholders.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

@@ -79,6 +79,10 @@ guide includes the complete Message actions recipe.
 - `previous-branch-label` (string | undefined, default 'Previous response'): Previous branch button label.
 - `streaming` (boolean, default false): Show a caret and mark the article busy.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Text or formatted content.

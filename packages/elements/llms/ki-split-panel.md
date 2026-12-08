@@ -52,6 +52,10 @@ The separator also has a Resize options button. Choose the minimum, 25%, 50%, 75
 - `restore-end-label` (string, default 'Restore end pane'): Action label for restoring the end pane.
 - `restore-start-label` (string, default 'Restore start pane'): Action label for restoring the start pane.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Two unnamed elements in start then end order, or only the start pane when the end is named.

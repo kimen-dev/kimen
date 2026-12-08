@@ -67,6 +67,10 @@ by name. The icon has no slots or actions.
 - `name` (string, required): Lucide name made available by a per-icon import. An unavailable name draws no glyph.
 - `size` ("inherit" | "lg" | "md" | "sm", default 'inherit'): Glyph size. Inherit follows the surrounding text at 1em. A width and height set on the element itself, by the page or a component's slot, size the glyph instead: it fills the element's box.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

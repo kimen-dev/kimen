@@ -51,6 +51,10 @@ label and add `href` to link to an ancestor page. A level without
 - `current` (boolean, default false): Explicitly marks the final level as current. The owning breadcrumb treats its final level as current by position, including when this marker is omitted.
 - `href` (string | undefined, URL): Native destination for an ancestor level. Leaves the label as text when omitted. The final text-label level is presented as the current page.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): A native destination or a text label for the breadcrumb.

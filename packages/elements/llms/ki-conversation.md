@@ -74,6 +74,10 @@ defineMessage();
 - `label` (string, default 'Conversation'): Accessible name of the transcript. Supply a distinct label when several logs share a page.
 - `stick-to-bottom` (boolean, default false): Follow new or growing messages until the reader scrolls away from the end.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): The chronological transcript, normally ki-message elements.

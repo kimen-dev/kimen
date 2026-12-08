@@ -63,6 +63,10 @@ Each member uses a route icon for Copy path and the standard copy icon for Copy 
 - `more-label` (string, default 'Show more'): Label for progressive disclosure of a large value.
 - `root-label` (string, default 'Root'): Name for the root disclosure.
 
+## JavaScript properties
+
+- `value` (unknown): A JSON value provided in JavaScript. Takes precedence over serialized input.
+
 ## Slots
 
 None.

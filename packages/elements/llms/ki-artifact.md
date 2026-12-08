@@ -66,6 +66,10 @@ Give the frame a heading and kind. Provide `srcdoc` for literal source and an of
 - `view` ("code" | "preview", default 'preview'): Pane currently visible.
 - `view-label` (string, default 'Show'): Accessible name of the view selector.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - `preview`: Application-authored preview content used in place of the iframe.

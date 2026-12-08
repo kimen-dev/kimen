@@ -93,6 +93,10 @@ shows nothing.
 - `type` ("alphanumeric" | "numeric", default 'numeric'): Allowed characters and keyboard hint. Alphanumeric mode preserves ASCII letter case.
 - `value` (string, default ''): The current code, including leading zeros. Use the attribute to declare the reset value. Programmatic assignments are normalized and silent.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

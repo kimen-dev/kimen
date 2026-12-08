@@ -51,6 +51,10 @@ Supply `heading` in a guarded UI spec. Localize status labels on `ki-workflow` f
 - `x` (number | undefined): Horizontal position in canvas coordinates.
 - `y` (number | undefined): Vertical position in canvas coordinates.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Plain text heading when the heading prop is absent.

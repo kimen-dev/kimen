@@ -62,6 +62,10 @@ accessibility tree.
 - `ratio` ("16:9" | "1:1" | "3:2" | "4:3" | "auto", default 'auto'): An explicit ratio reserves the same frame before load and on failure. Auto reserves 16:9 first and uses the intrinsic ratio after load.
 - `src` (string, required, URL): Relative or HTTP(S) image URL. Refused sources are left unloaded.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - `caption`: Optional visible context displayed below the media in a figcaption.

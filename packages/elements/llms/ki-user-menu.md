@@ -53,6 +53,10 @@ Supply additional actions as direct `ki-menu-item` children with no `type` or wi
 - `value` (string, default ''): Last selected action value. Writing it does not activate an action.
 - `workspace` (string, default ''): Workspace name. Omit to hide the workspace switcher action.
 
+## JavaScript properties
+
+- `avatar` (string & {}, default ''): Image URL, relative image path, or initials for trusted application data.
+
 ## Slots
 
 - (default): Direct plain ki-menu-item actions (type omitted or item) placed before Sign out.

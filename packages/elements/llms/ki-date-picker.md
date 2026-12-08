@@ -92,6 +92,10 @@ starts: setting the same text again while it is still set shows nothing.
 - `required` (boolean, default false): Requires a complete date or pair of dates for native form submission.
 - `value` (string, default ''): Current ISO date, ISO start/end pair or empty string. The value attribute is the reset default.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

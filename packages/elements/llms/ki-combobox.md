@@ -91,6 +91,10 @@ setting the same text again while it is still set shows nothing.
 - `result-one-label` (string, default '1 result'): Localizable status for one available choice.
 - `value` (string | string[], default ''): Committed value. Use a string for single selection and an array of strings for multiple selection. In HTML and catalog specs, encode multiple values as a JSON array string in the value attribute, or supply one literal value. Assign a new array to change multiple selections programmatically.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Declarative ki-option children. Supply unique values and a human-readable label.

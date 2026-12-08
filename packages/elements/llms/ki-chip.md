@@ -75,6 +75,10 @@ Use assist for a contextual action. Handle `ki-activate` in application code.
 - `type` ("assist" | "filter" | "input" | undefined): Chip kind. Inherits the immediate chip group's type when omitted. Standalone chips default to filter.
 - `value` (string, default ''): Value sent with removal, contextual activation and reorder events.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): The visible text label. Use text or non-interactive markup.

@@ -83,6 +83,10 @@ Use `modal="false"` when the page behind the drawer should stay interactive.
 - `placement` ("bottom" | "end" | "start", default 'end'): Logical edge. Use bottom for an action sheet with a swipe handle. Unknown values use end.
 - `size` (string | undefined): Optional CSS length. Overrides the 18rem themed width or bottom height cap.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): The drawer's content, such as fields or a short list of actions.

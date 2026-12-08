@@ -51,6 +51,10 @@ Use the arrows, swipe or select a thumbnail to change the active image. Escape c
 - `zoom-in-label` (string, default 'Zoom in'): Localized zoom-in action.
 - `zoom-out-label` (string, default 'Zoom out'): Localized zoom-out action.
 
+## JavaScript properties
+
+- `items` (KiLightboxImage[]): Gallery images. Takes precedence over declarative children.
+
 ## Slots
 
 - (default): Direct ki-lightbox-item declarations, used when items is absent.

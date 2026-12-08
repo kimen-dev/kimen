@@ -94,6 +94,10 @@ the event detail.
 - `open` (boolean, default false): Whether the popup is open. Reflected when the user opens or dismisses it.
 - `placement` ("bottom-end" | "bottom-start" | "top-end" | "top-start", default 'bottom-start'): Preferred side and logical alignment. Flips when the opposite side has more room.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Place ki-menu-item, ki-menu-group, and ki-divider here.

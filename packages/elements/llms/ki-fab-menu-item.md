@@ -56,6 +56,10 @@ Put native link attributes such as `target`, `rel` and `download` on the anchor 
 - `value` (string | undefined): Stable selection identifier. When omitted, the menu reports the trimmed visible label.
 - `variant` ("primary" | "secondary" | "surface", default 'secondary'): Color variant of this action. The default uses the theme's menu action palette.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): The visible action label or a direct native anchor.

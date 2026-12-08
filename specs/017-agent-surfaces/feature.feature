@@ -60,7 +60,7 @@ Feature: Agent surfaces
   Scenario: Every published component has its own contract document
     Given the elements package with the ki-indicator component
     When the machine surfaces are generated
-    Then a ki-indicator document carries its guidance verbatim with its attributes, slots, parts, events, methods, styling tokens and examples
+    Then a ki-indicator document carries its guidance verbatim with its attributes, JavaScript properties, slots, parts, events, methods, styling tokens and examples
     And the document marks each attribute the contract declares required, numerically bounded or a URL
 
   # S10

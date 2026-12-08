@@ -36,6 +36,10 @@ Assistive technology and the tooltip expose the absolute timestamp throughout.
 - `sync` (boolean, default false): Refresh the visible wording as the clock crosses a formatting boundary.
 - `threshold` (number | undefined, minimum 0): Display an absolute timestamp when the distance reaches this many seconds. Omit to keep relative wording at any distance.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

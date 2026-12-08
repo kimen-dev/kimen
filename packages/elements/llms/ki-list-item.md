@@ -88,6 +88,10 @@ Valid only as a child of `ki-list`; the default slot is the primary text line:
 - `size` ("lg" | "md" | "sm" | "xl", default 'md'): Token-backed row size (`--ki-list-item-{size}-*` tokens): minimum height (48, 56, 64 or 72px with a secondary line in onmars), padding, gap and text. Slotted start and end content keeps the size its author gave it. An unrecognized value matches no style rule and keeps the medium metrics. When to use: give every row of one list the same size. When NOT to use: do not pick a smaller size to fit a dense region or a larger one for touch; declare `data-ki-density` on the region instead, which composes with every size.
 - `value` (string | undefined): Submitted option value. The primary row text supplies the default.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Primary text line or native destination.

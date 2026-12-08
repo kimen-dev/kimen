@@ -57,6 +57,10 @@ The built-in labels use “1 card” for a count of one. Use `singular-count-lab
 - `singular-over-limit-label` (string | undefined): Text for one card above the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.
 - `wip-limit` (number | undefined, minimum 0): Advisory work-in-progress limit.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct ki-board-card children, in insertion order.

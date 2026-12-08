@@ -54,6 +54,10 @@ consequence.
 - `size` ("md" | "sm", default 'md'): Uses caption text at sm and body text at md. Unknown values use md.
 - `tone` ("danger" | "info" | "neutral" | "primary" | "success" | "warning", default 'neutral'): Selects the background tint and decorative icon. Unknown values use neutral.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Short explanatory text that carries the full meaning.

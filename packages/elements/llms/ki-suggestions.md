@@ -72,6 +72,10 @@ manage value and focus in the application handler.
 - `mode` ("fill" | "send", default 'send'): Send through the application or fill its attached editor for revision.
 - `variant` ("cards" | "chips", default 'chips'): Wrapping chips for follow-ups or cards with room for a description.
 
+## JavaScript properties
+
+- `composer` (KiSuggestionsComposer): Optional composer supplied by application code. Fill mode sets its value. Both modes focus it after an uncancelled selection.
+
 ## Slots
 
 - (default): Direct ki-suggestion children in reading order.

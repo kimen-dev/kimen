@@ -86,6 +86,10 @@ import '@kimen/elements/icons/heart';
 - `tone` ("neutral" | "primary", default 'neutral'): Neutral by default. Use primary for a featured rating.
 - `value` (number, default 0, minimum 0, maximum 10): Current score. Zero means unanswered in input mode. Editable scores use the nearest allowed step. Read-only scores retain their decimal precision.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

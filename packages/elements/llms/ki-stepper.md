@@ -78,6 +78,10 @@ to the Account step.
 - `summary-label` (string | undefined, default 'Step {current} of {total}'): Compact disclosure text. Place {current} and {total} in the local order.
 - `upcoming-label` (string | undefined, default 'Not started'): Localized text for an upcoming step.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct ki-step children in task order. The stepper assigns each child to its row automatically.

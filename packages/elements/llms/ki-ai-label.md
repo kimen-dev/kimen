@@ -81,6 +81,10 @@ description. Keep the original in application state and restore it on
 - `size` ("md" | "sm", default 'sm'): Size of the painted mark. Unknown values use the small metrics.
 - `trigger-label` (string, default 'AI-generated: about this content'): Accessible name of the disclosure button. Include the visible label.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

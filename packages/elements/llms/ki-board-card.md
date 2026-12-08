@@ -50,6 +50,10 @@ Give the card a stable `card-id` and a visible `heading` or title in the default
 - `move-label` (string, default 'Move {card}'): Localized keyboard and pointer handle name.
 - `no-moves-label` (string, default 'No other positions'): Localized message when there are no other positions.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Visible content. Supply the card title here when the heading prop is absent.

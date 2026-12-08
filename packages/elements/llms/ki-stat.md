@@ -72,6 +72,11 @@ chart a text equivalent through its own HTML semantics.
 - `up-label` (string, default 'up'): Localized spoken direction for a positive delta.
 - `value` (number, required): Current finite reading.
 
+## JavaScript properties
+
+- `deltaFormat` (Intl.NumberFormatOptions): Number-format options for the change. Defaults to format. Set this property to an Intl options object.
+- `format` (Intl.NumberFormatOptions): Number-format options for the reading. Set this JavaScript property to an Intl options object.
+
 ## Slots
 
 - `chart`: An optional sparkline after the summary. Give informative charts a textual equivalent, and hide charts that repeat the summary.

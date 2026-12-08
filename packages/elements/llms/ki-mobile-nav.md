@@ -50,6 +50,10 @@ use one app breakpoint to hide this bar and show the wider navigation.
 - `label` (string, default 'Main'): Accessible name of the landmark. Supply a distinct name when the page has more than one navigation landmark.
 - `variant` ("fixed" | "floating", default 'fixed'): Place the bar edge to edge or inset it as a raised surface.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Three to five direct ki-mobile-nav-item destinations.

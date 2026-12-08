@@ -69,6 +69,10 @@ with an accessible name in the trailing slot and handle its activation.
 - `suggestions-label` (string, default 'Suggestions'): Accessible name of the suggestion listbox.
 - `value` (string, default ''): Current query. Edits and selected suggestions update this property.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct ki-search-suggestion children supply suggestion and recent-query data.

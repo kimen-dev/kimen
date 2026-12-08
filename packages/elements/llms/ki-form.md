@@ -63,6 +63,11 @@ Cancel return their respective actions without content.
 - `submit-label` (string, default 'Submit'): Label for the submit action.
 - `submitted-label` (string, default 'Form submitted'): Announcement after a successful submission.
 
+## JavaScript properties
+
+- `schema` (KiFormSchema): Field definitions used in schema mode.
+- `value` (KiFormContent): Current schema answers. Assign an object to override the field defaults.
+
 ## Slots
 
 - (default): Form fields and fieldsets in document order.

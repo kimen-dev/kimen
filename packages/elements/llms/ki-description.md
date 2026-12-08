@@ -35,6 +35,10 @@ Use `name` for the field name. Slot the value as text or rich content. The paren
 
 - `name` (string, required, default ''): Visible field name, rendered as the term by the parent description list.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): The field value, including any links, status badges or copy actions.

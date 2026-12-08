@@ -73,6 +73,10 @@ import '@kimen/elements/icons/route';
 - `value` (string | undefined): Exact clipboard text, including whitespace. Supply it when the text is known directly.
 - `variant` ("ghost" | "outline" | "primary" | "quaternary" | "secondary", default 'quaternary'): Button emphasis. Quaternary is the default for tool actions. Choose ghost for a link-like appearance.
 
+## JavaScript properties
+
+- `writeClipboard` ((value: string) => void | Promise<void>): Host clipboard writer. Set as a property. Defaults to the browser Clipboard API. Throw or reject to report failure.
+
 ## Slots
 
 - (default): Optional visible text, which supplies the accessible name and places the icon at the inline start. Use plain text or non-interactive markup.

@@ -39,6 +39,10 @@ Supply a relative or HTTP(S) `src` and describe the image in `alt`. Use `caption
 - `caption` (string | undefined): Optional plain-text caption.
 - `src` (string, required, default '', URL): Relative or HTTP(S) image URL.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

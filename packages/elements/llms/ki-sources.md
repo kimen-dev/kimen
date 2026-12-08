@@ -60,6 +60,10 @@ the application's allowed-origin policy.
 - `source-count-label` (string, default '{count} source'): Localized summary when there is one source. Use `{count}` for its number.
 - `sources-count-label` (string, default '{count} sources'): Localized summary for multiple sources. Use `{count}` for their number.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct `ki-source` definitions for this answer.

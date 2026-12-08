@@ -59,6 +59,10 @@ chip. Listen for `ki-reorder` to update the summary from the new chip order.
 - `reorderable` (boolean, default false): Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.
 - `type` ("assist" | "filter" | "input", default 'filter'): Shared chip kind and collection semantics. Input chips are presented as a list.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct ki-chip children in reading order.

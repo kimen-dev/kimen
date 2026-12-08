@@ -91,6 +91,10 @@ when the draft should still submit and `disabled` to omit it from the form.
 - `word-count-label` (string, default '{count} words'): Footer word count template. The placeholder {count} is replaced with the localized count.
 - `word-count-singular-label` (string, default '{count} word'): Singular footer word count template. The placeholder {count} is replaced with the localized count.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

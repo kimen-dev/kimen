@@ -76,6 +76,10 @@ import '@kimen/elements/icons/file-code';
 - `loading-label` (string, default 'Loading'): Localized text for the spinner status during an outstanding lazy request.
 - `selected` (boolean, default false): Selected state. The tree keeps it in sync with single selection or fully checked branches.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): The row label or native destination, and directly nested ki-tree-item children.

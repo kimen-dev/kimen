@@ -46,6 +46,10 @@ Point `for` at a region in the same document or shadow root. The default `levels
 - `label` (string, default 'On this page'): Visible caption and accessible name of the navigation.
 - `levels` (string, default '2-3'): A heading level or an inclusive range, such as 2-3.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Optional authored navigation for script-free pages or missing targets.

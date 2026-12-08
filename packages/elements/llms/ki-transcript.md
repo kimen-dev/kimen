@@ -54,6 +54,10 @@ For a guarded MCP Apps surface, supply inline `segments`.
 - `src` (string | undefined, URL): WebVTT source. Offline surfaces require inline segments.
 - `for` (string | undefined, ID of another element of the same spec): ID of a same-root ki-audio or ki-video. Video uses its authored native video.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

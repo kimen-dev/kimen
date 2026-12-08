@@ -44,6 +44,10 @@ Give the card its original file name and size in bytes. Use `state="uploading"` 
 - `type` (string, default ''): File type or MIME type, displayed alongside size.
 - `uploading-label` (string, default 'Uploading'): Visible upload status and prefix of the named progress indicator.
 
+## JavaScript properties
+
+- `thumbnailBlob` (Blob | undefined): Image Blob supplied by the application. Takes precedence over `thumbnail`. The card owns the preview URL and falls back to the file icon if it fails.
+
 ## Slots
 
 None.

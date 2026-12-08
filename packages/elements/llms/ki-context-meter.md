@@ -44,6 +44,10 @@ Provide the used and maximum token counts and optional labelled segments. The wa
 - `warn-at` (number, default 0.85): Fraction from 0 to 1 at or above which the warning appears.
 - `warning-label` (string, default 'Almost full'): Warning shown at the threshold.
 
+## JavaScript properties
+
+- `segments` (readonly KiContextSegment[]): Token counts by source.
+
 ## Slots
 
 None.

@@ -36,6 +36,10 @@ present a standalone card or a layout container outside a carousel.
 
 None.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): The full slide content, including any links and controls.

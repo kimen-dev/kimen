@@ -56,6 +56,10 @@ Use the step label as the link text. The stepper supplies the state text after t
 - `href` (string | undefined, URL): Destination for a completed step. Omit for a passive step. Links after registration. A direct label anchor takes precedence.
 - `state` ("current" | "done" | "error" | "upcoming", default 'upcoming'): The step's progress state. Mark the active step as current.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): The visible label. Use a direct native anchor for navigation, or passive text and markup.

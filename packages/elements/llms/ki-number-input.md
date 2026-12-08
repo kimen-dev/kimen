@@ -115,6 +115,10 @@ if (discount) {
 - `unit` (string | undefined): Visible suffix such as seconds or seats, included in the accessible description.
 - `value` (number | undefined): Current numeric value, or undefined when empty or unparseable. Use the attribute for the form reset value. Property assignments are silent.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

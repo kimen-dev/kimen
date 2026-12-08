@@ -39,6 +39,10 @@ Give each item a value and a visible label. Use `type="checkbox"` for independen
 - `type` ("checkbox" | "item" | "radio", default 'item'): Action role. A checkbox stays open. A radio selects one action within its group.
 - `value` (string, default ''): Action identifier reported by the parent menu.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): The action's visible label.
