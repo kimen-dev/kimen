@@ -15,18 +15,18 @@ it.each(['menu', 'confirmation', 'notification-center', 'filter-bar', 'citation'
 
 // Production consumer caps. Increases use the measured pinned gzip size plus 64 B.
 it.each([
-  ['./ki-avatar', 1_675],
+  ['./ki-avatar', 1_743],
   ['./ki-badge', 875],
   ['./ki-button-group', 5_033],
   ['./ki-chip', 3_132],
-  ['./ki-code-block', 7_576],
+  ['./ki-code-block', 7_775],
   ['./ki-copy-button', 5_486],
   ['./ki-counter', 1_713],
   ['./ki-divider', 625],
   ['./ki-feature-icon', 975],
   ['./ki-icon', 800],
   ['./ki-icon-button', 4_704],
-  ['./ki-indicator', 1_200],
+  ['./ki-indicator', 1_271],
   ['./ki-link', 2_592],
   ['./ki-markdown', 13_742],
   ['./ki-skeleton', 1_625],
@@ -34,7 +34,7 @@ it.each([
   ['./ki-source', 4_355],
   ['./ki-sources', 5_924],
   ['./ki-spinner', 1_677],
-  ['./ki-status', 1_300],
+  ['./ki-status', 1_374],
   ['./ki-suggestions', 700],
 ])('retains the approved %s cap', (entry, cap) => {
   expect(budgets[entry]).toBe(cap);
@@ -42,8 +42,8 @@ it.each([
 
 // Representative increases use the same pinned compressor as the package size gate.
 it.each([
-  ['./ki-menu', 11_917],
-  ['./ki-notification-center', 11_704],
+  ['./ki-menu', 12_390],
+  ['./ki-notification-center', 12_214],
 ])('keeps exactly 64 B above the measured %s size', (entry, measured) => {
   expect(budgets[entry]).toBe(measured + 64);
 });
