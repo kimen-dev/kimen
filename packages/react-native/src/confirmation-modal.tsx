@@ -10,6 +10,7 @@ import { useOverlayDismissal, usePresentedProps } from './overlay-dismissal.js';
 import { KeyedOverlayModal } from './overlay-keyed-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme } from './theme-context.js';
+import { EdgeLayer } from './overlay-layer-insets.js';
 
 interface ConfirmationModalProps {
   testID?: string | undefined;
@@ -63,7 +64,7 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
       onEscape={() => undefined}
       label={heading}
       // The surface reaches every edge of the window; its content stays in the safe area.
-      edges="none"
+      layer={EdgeLayer}
     >
       {(entry, panel, insets) => (
         <OverlayClosing.Provider value={closing}>
@@ -83,10 +84,10 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
             pointerEvents="box-none"
             style={{
               flex: 1,
-              paddingTop: insets.top,
-              paddingBottom: insets.bottom,
-              paddingStart: insets.start,
-              paddingEnd: insets.end,
+              paddingTop: insets?.top,
+              paddingBottom: insets?.bottom,
+              paddingStart: insets?.start,
+              paddingEnd: insets?.end,
             }}
           >
             <Animated.View

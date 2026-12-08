@@ -9,6 +9,7 @@ import { focusOverlayTarget } from './overlay-focus.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { useComponentTheme } from './theme-context.js';
+import { EdgeLayer } from './overlay-layer-insets.js';
 
 /**
  * Below the field when the panel fits, above it otherwise, kept inside the
@@ -100,7 +101,7 @@ export function PickerModal({
       present={open}
       interactive={open}
       label={label}
-      edges={anchored ? 'block' : 'all'}
+      layer={EdgeLayer}
       openerRef={opener}
       restoreFocus={restoreFocus}
       initialFocus={() => {
@@ -111,11 +112,16 @@ export function PickerModal({
       onEscape={onClose}
       onScrim={onClose}
     >
-      {(_entry, panel) => (
+      {(_entry, panel, insets) => (
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           pointerEvents="box-none"
-          style={{ flex: 1, justifyContent: 'center' }}
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            paddingTop: insets?.top,
+            paddingBottom: insets?.bottom,
+          }}
         >
           <View
             ref={viewport.ref}

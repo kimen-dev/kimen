@@ -37,6 +37,7 @@ import {
   styles,
 } from './overlay-support.js';
 import { measureYoga, yogaNode } from './yoga-bounds.js';
+import { themeGroups } from './theme-support.js';
 
 const modalContent = () =>
   first(
@@ -214,16 +215,27 @@ it('S4 S14 applies updated host safe-area insets above and below a centred iOS d
   const { rerender } = await renderOverlay(dialog, {
     safeAreaInsets: { top: 24, bottom: 34, start: 5, end: 9 },
   });
-  const area = modalContent();
-  // A centred dialog centres in the window, so only the block edges pad it.
-  expect(styles(area)).toMatchObject({ paddingTop: 24, paddingBottom: 34 });
+  const padding = first(themeGroups('onmars', 'ki-dialog')).select({})['ki-dialog-padding'];
+  // The view that centres the dialog holds it and carries its padding.
+  const frame = () =>
+    first(
+      modalContainer().queryAll(
+        (node) =>
+          styles(node).justifyContent === 'center' &&
+          node.queryAll(({ props }) => props.role === 'dialog').length > 0,
+      ),
+    );
+  const area = frame();
+  if (!area) throw new Error('Missing dialog frame');
+  // A centred dialog centres in the window, so only the block edges add to its padding.
+  expect(styles(area)).toMatchObject({ paddingTop: padding + 24, paddingBottom: padding + 34 });
   expect(styles(area).paddingStart).toBeUndefined();
   expect(styles(area).paddingEnd).toBeUndefined();
   await rerender(
     overlayTheme(dialog, { safeAreaInsets: { top: 0, bottom: 20, start: 48, end: 30 } }),
   );
-  expect(modalContent()).toBe(area);
-  expect(styles(area)).toMatchObject({ paddingTop: 0, paddingBottom: 20 });
+  expect(frame()).toBe(area);
+  expect(styles(area)).toMatchObject({ paddingTop: padding, paddingBottom: padding + 20 });
 });
 
 it('S15 fills the window behind a full-screen dialog and keeps its content in the safe area', async () => {

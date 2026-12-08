@@ -14,6 +14,7 @@ import { fullUsableExtent } from './overlay-insets.js';
 import { KeyedOverlayModal } from './overlay-keyed-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
+import { EdgeLayer } from './overlay-layer-insets.js';
 
 export type {
   KiDialogCloseDetail,
@@ -269,7 +270,7 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
     <KeyedOverlayModal
       testID={props.testID}
       // A centred dialog centres in the window; a full-screen one fills it.
-      edges={full ? 'none' : 'block'}
+      layer={EdgeLayer}
       present={present}
       presentationId={attempt.id}
       onShow={announce}
@@ -325,12 +326,13 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
                 justifyContent: 'center',
                 alignItems: 'center',
                 padding,
-                // Full screen, the content stays in the safe area and the
+                // The content stays clear of the top and bottom insets. A
+                // centred dialog centres in the window; full screen, the
                 // surface behind it reaches every edge of the window.
-                paddingTop: full ? insets.top : undefined,
-                paddingBottom: full ? insets.bottom : undefined,
-                paddingStart: full ? insets.start : undefined,
-                paddingEnd: full ? insets.end : undefined,
+                paddingTop: padding + (insets?.top ?? zero),
+                paddingBottom: padding + (insets?.bottom ?? zero),
+                paddingStart: full ? insets?.start : undefined,
+                paddingEnd: full ? insets?.end : undefined,
               }}
             >
               {full && (

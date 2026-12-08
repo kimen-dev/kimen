@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from 'react';
+import { View } from 'react-native';
 
 import type { CompositeSheetProps } from './composite-sheet.js';
 import { DeferredSheetLayout } from './deferred-sheet-layout.js';
@@ -8,6 +9,7 @@ import type { OverlayOpenerRef } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useThemeContext } from './theme-context.js';
+import { EdgeLayer } from './overlay-layer-insets.js';
 
 interface CompositeSheetWindowProps {
   options: CompositeSheetProps;
@@ -70,30 +72,36 @@ export function CompositeSheetWindow({
       onScrim={lightDismiss ? close : undefined}
       onEscape={close}
       // An anchored panel lines up with its field in window coordinates.
-      edges={external ? 'block' : 'all'}
+      layer={external ? EdgeLayer : undefined}
       onShow={() => {
         if (external) setShown(true);
       }}
       onClosed={onClosed}
     >
-      {(entry, panelRef) =>
+      {(entry, panelRef, insets) =>
         present && (
           <OverlayClosing.Provider value={closing}>
-            <DeferredSheetLayout
-              options={options}
-              anchorRef={anchorRef}
-              anchorLayout={anchorLayout}
-              shown={shown}
-              external={external}
-              opacity={opacity}
-              name={label}
-              close={close}
-              closing={closing}
-              entry={entry}
-              panelRef={panelRef}
-              onReady={setContent}
-              fillSheet
-            />
+            {/* An anchored panel's window layer leaves the top and bottom insets to it. */}
+            <View
+              pointerEvents="box-none"
+              style={{ flex: 1, paddingTop: insets?.top, paddingBottom: insets?.bottom }}
+            >
+              <DeferredSheetLayout
+                options={options}
+                anchorRef={anchorRef}
+                anchorLayout={anchorLayout}
+                shown={shown}
+                external={external}
+                opacity={opacity}
+                name={label}
+                close={close}
+                closing={closing}
+                entry={entry}
+                panelRef={panelRef}
+                onReady={setContent}
+                fillSheet
+              />
+            </View>
           </OverlayClosing.Provider>
         )
       }

@@ -1,21 +1,23 @@
-import { useCallback } from 'react';
-import type { Dispatch, SetStateAction } from 'react';
-import { SafeAreaView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useCallback, useState } from 'react';
+import type { ComponentType, Dispatch, ReactNode, SetStateAction } from 'react';
+import { Platform, SafeAreaView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 
+import { OverlaySafeArea } from './overlay-safe-area.js';
+import { useThemeContext } from './theme-context.js';
 import type { NativeSafeAreaInsets } from './theme-context.js';
 
-/**
- * Which safe-area edges an overlay layer pads. `all` keeps every overlay
- * inside the safe area. `block` pads only the top and bottom, so a centred
- * surface centres in the window and an anchored panel lines up with the field
- * that opened it, even where a side inset covers part of the screen. `none`
- * leaves the layer edge to edge for a surface that fills it and pads its own
- * content with the insets it receives.
- */
-export type OverlayEdges = 'all' | 'block' | 'none';
+export interface OverlayLayerProps {
+  /** The host's or estimated insets, when the platform gives them as numbers. */
+  provided: NativeSafeAreaInsets | null | undefined;
+  portal: boolean;
+  render: (insets: NativeSafeAreaInsets) => ReactNode;
+}
 
-export const noInsets: NativeSafeAreaInsets = { top: 0, bottom: 0, start: 0, end: 0 };
+/** Lays out a modal overlay's content; see OverlayModal's `layer`. */
+export type OverlayLayer = ComponentType<OverlayLayerProps>;
+
+const noInsets: NativeSafeAreaInsets = { top: 0, bottom: 0, start: 0, end: 0 };
 
 const same = (a: NativeSafeAreaInsets | undefined, b: NativeSafeAreaInsets) =>
   a?.top === b.top && a.bottom === b.bottom && a.start === b.start && a.end === b.end;
@@ -24,7 +26,7 @@ const same = (a: NativeSafeAreaInsets | undefined, b: NativeSafeAreaInsets) =>
  * Measure UIKit's safe area as numbers. A full-window SafeAreaView pads its
  * child by the insets, so the child's frame gives each edge.
  */
-export function NativeInsetProbe({
+function NativeInsetProbe({
   direction,
   onInsets,
 }: {
@@ -58,5 +60,36 @@ export function NativeInsetProbe({
     >
       <View style={{ flex: 1 }} onLayout={measure} />
     </SafeAreaView>
+  );
+}
+
+/**
+ * An edge-to-edge modal layer that hands the content the safe-area insets as
+ * numbers. A centred or anchored surface pads the top and bottom so it centres
+ * in the window and lines up with its trigger even where a side inset covers
+ * part of the screen; a full-screen surface fills the window and pads its
+ * content. Overlays that need it import it, so the rest keep a smaller layer
+ * that stays inside the whole safe area.
+ */
+export function EdgeLayer({ provided, portal, render }: OverlayLayerProps) {
+  const { direction } = useThemeContext().value;
+  const measure = !provided && Platform.OS === 'ios';
+  const [native, setNative] = useState<NativeSafeAreaInsets>();
+  // UIKit gives a portal no measurable window, so it keeps the native safe area.
+  if (portal && measure) {
+    return (
+      <OverlaySafeArea insets={provided} pointerEvents="box-none" style={{ flex: 1 }}>
+        {render(noInsets)}
+      </OverlaySafeArea>
+    );
+  }
+  const insets = provided ?? native ?? noInsets;
+  return (
+    <>
+      {measure && <NativeInsetProbe direction={direction} onInsets={setNative} />}
+      <View pointerEvents="box-none" style={{ flex: 1 }}>
+        {render(insets)}
+      </View>
+    </>
   );
 }
