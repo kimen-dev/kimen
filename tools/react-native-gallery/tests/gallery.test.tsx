@@ -1405,3 +1405,13 @@ it.each([false, true])(
     else expect(launch).toBeVisible();
   },
 );
+
+it('S6 names what sets a state apart and themes the search keyboard', async () => {
+  await render(<Gallery />);
+  const search = screen.getByLabelText(copy.search);
+  expect(search.props['keyboardAppearance']).toBe('light');
+  expect(search.props['selectionColor']).toEqual(expect.any(String));
+  await openComponent('ki-button');
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByText(/variant secondary/u)).toBeOnTheScreen();
+});
