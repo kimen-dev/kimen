@@ -1,4 +1,8 @@
-import { resolveHighlights, tokenizeCode } from '#kimen-shared/ki-code-block-behavior';
+import {
+  codeBlockName,
+  resolveHighlights,
+  tokenizeCode,
+} from '#kimen-shared/ki-code-block-behavior';
 import type { ReactElement } from 'react';
 import { Platform, ScrollView, Text, View } from 'react-native';
 
@@ -24,6 +28,12 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
     .filter(Boolean)
     .join(' · ');
   const caption = [metadata, resolved.label?.trim(), defaults.label].find(Boolean);
+  const name = codeBlockName(
+    resolved.language,
+    resolved.filename,
+    resolved.label,
+    defaults.label ?? 'Code',
+  );
   const ranges = resolveHighlights(resolved.highlight, lines.length);
   const highlights = ranges
     .map(({ start, end }) => (start === end ? start : [start, end].join('–')))
@@ -86,7 +96,7 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
         <View
           {...passiveAccessibility()}
           accessibilityRole="text"
-          accessibilityLabel={caption}
+          accessibilityLabel={name}
           accessibilityHint={highlights ? `${resolved.highlightLabel}: ${highlights}` : undefined}
           accessibilityValue={{ text: source }}
           style={{ paddingVertical: padding }}
