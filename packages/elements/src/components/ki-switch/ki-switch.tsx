@@ -151,7 +151,7 @@ export class KiSwitch {
   private earlyDefaultChecked: boolean | undefined;
   private releaseHostClick: (() => void) | undefined;
 
-  /** Whether the default slot holds label content (S33, S34). */
+  /** Whether the default slot holds label content. */
   @State() private hasLabel = false;
 
   private releaseLabel: (() => void) | undefined;

@@ -164,7 +164,7 @@ None.
 - `--ki-alert-line-height`: dimension used by the alert component for line height. Default: `var(--ki-typography-line-height-body-1)`.
 - `--ki-alert-message-line-height`: Message line height (20px at the default 13px text size). The heading uses its own line height. Default: `var(--ki-typography-line-height-para)`.
 - `--ki-alert-neutral-bg`: Neutral card fill. Pair with the neutral border for a subtle edge in Onmars. Default: onmars `var(--ki-surface-special-light-s0-dark-s2)`, material3 `var(--ki-surface-s2)`.
-- `--ki-alert-neutral-border`: color used by the alert component for the neutral card edge. onmars v2 draws it as the outline.low-em hairline of any flat card (spec 011 A2). Default: onmars `var(--ki-outline-low-em)`, material3 `var(--ki-outline-med-em)`.
+- `--ki-alert-neutral-border`: color used by the alert component for the neutral card edge. onmars v2 draws it as the outline.low-em hairline of any flat card. Default: onmars `var(--ki-outline-low-em)`, material3 `var(--ki-outline-med-em)`.
 - `--ki-alert-neutral-fg`: Heading and message color on the neutral card. Keep at least 4.5:1 against its fill. Default: `var(--ki-text-high-em)`.
 - `--ki-alert-neutral-icon-bg`: Background behind the neutral icon. Onmars matches it to the card fill. Default: onmars `var(--ki-alert-neutral-bg)`, material3 `var(--ki-surface-primary-base-em-alpha)`.
 - `--ki-alert-neutral-icon-fg`: Neutral icon color. Onmars uses high-emphasis neutral text color. Default: onmars `var(--ki-text-high-em)`, material3 `var(--ki-text-primary-high-em)`.
@@ -187,7 +187,7 @@ None.
 - `--ki-alert-warning-icon-bg`: Background behind the warning icon, tinted to match the card tone. Default: `var(--ki-surface-warning-tint)`.
 - `--ki-alert-warning-icon-fg`: Color of the warning icon. Keep it distinguishable against the icon frame. Default: `var(--ki-text-warning-high-em)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.
 - `--ki-effect-component-secondary-default-shadow`: Resting secondary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur. Default: onmars `0 0 rgba(0,0,0,0)`, material3 `0px 1px 2px 0px rgba(0,0,0,0.3),0px 1px 3px 1px rgba(0,0,0,0.15)`.
 - `--ki-motion-distance-sm`: Motion travel distance sm (4px): small slide/settle offsets. Default: `var(--ki-space-xs)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.

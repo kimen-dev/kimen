@@ -353,7 +353,7 @@ export class KiToast {
 
   /**
    * Where focus goes when the toast leaves with focus inside it. Escape
-   * returns it to where it was before it entered the toaster (FR-008); every
+   * returns it to where it was before it entered the toaster; every
    * other way out hands it to the next shown toast, else the previous one,
    * else where it came from, else the next focusable element after the toast
    * (I-8).

@@ -12,7 +12,7 @@
         },
         "spinner-size": {
           "$value": "{ki.space.3xl}",
-          "$description": "dimension used by the icon button component for the xs loading spinner box (16px, the xs icon size; spec 046 D5: the spinner takes the place of the icon)."
+          "$description": "dimension used by the icon button component for the xs loading spinner box (16px, the xs icon size: the spinner takes the place of the icon)."
         }
       },
       "sm": {
@@ -26,7 +26,7 @@
         },
         "spinner-size": {
           "$value": "{ki.space.4xl}",
-          "$description": "dimension used by the icon button component for the sm loading spinner box (18px, the sm icon size; spec 046 D5: the spinner takes the place of the icon)."
+          "$description": "dimension used by the icon button component for the sm loading spinner box (18px, the sm icon size: the spinner takes the place of the icon)."
         }
       },
       "md": {
@@ -40,7 +40,7 @@
         },
         "spinner-size": {
           "$value": "{ki.space.5xl}",
-          "$description": "dimension used by the icon button component for the md loading spinner box (20px, the md icon size; spec 046 D5: the spinner takes the place of the icon)."
+          "$description": "dimension used by the icon button component for the md loading spinner box (20px, the md icon size: the spinner takes the place of the icon)."
         }
       },
       "lg": {
@@ -54,7 +54,7 @@
         },
         "spinner-size": {
           "$value": "{ki.space.7xl}",
-          "$description": "dimension used by the icon button component for the lg loading spinner box (24px, the lg icon size; spec 046 D5: the spinner takes the place of the icon)."
+          "$description": "dimension used by the icon button component for the lg loading spinner box (24px, the lg icon size: the spinner takes the place of the icon)."
         }
       },
       "xl": {
@@ -68,7 +68,7 @@
         },
         "spinner-size": {
           "$value": "{ki.space.9xl}",
-          "$description": "dimension used by the icon button component for the xl loading spinner box (28px, the xl icon size; spec 046 D5: the spinner takes the place of the icon)."
+          "$description": "dimension used by the icon button component for the xl loading spinner box (28px, the xl icon size: the spinner takes the place of the icon)."
         }
       },
       "outline": {

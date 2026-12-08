@@ -4,7 +4,7 @@
       "label": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Accessible name of the play control (\"Play the product tour\"). The\ncontrol is a real button exposing role button with exactly this name;\nthe frame contributes no role, name or state of its own (FR-004,\nFR-005). Documented as required: no default human-language string is\nbaked in, and an unlabeled control renders but fails the accessibility\naudit (015-ki-progress precedent). The label is never rendered visually.",
+        "description": "Accessible name of the play control (\"Play the product tour\"). The\ncontrol is a real button exposing role button with exactly this name;\nthe frame contributes no role, name or state of its own. Documented as\nrequired: no default human-language string is baked in, and an unlabeled\ncontrol renders but fails the accessibility audit. The label is never\nrendered visually.",
         "replacement": null,
         "required": true,
         "type": "string"
@@ -94,7 +94,7 @@
       "--ki-video-focus-ring-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the video component for the play control focus ring: the keyboard-reachable facade control (FR-004, S6) adopts the ki-dialog/ki-icon-button focus-ring pair verbatim.",
+        "description": "color used by the video component for the play control focus ring: the keyboard-reachable facade control adopts the ki-dialog/ki-icon-button focus-ring pair verbatim.",
         "replacement": null,
         "required": false,
         "type": null
@@ -245,7 +245,7 @@
       "label": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Accessible name of the play control (\"Play the product tour\"). The\ncontrol is a real button exposing role button with exactly this name;\nthe frame contributes no role, name or state of its own (FR-004,\nFR-005). Documented as required: no default human-language string is\nbaked in, and an unlabeled control renders but fails the accessibility\naudit (015-ki-progress precedent). The label is never rendered visually.",
+        "description": "Accessible name of the play control (\"Play the product tour\"). The\ncontrol is a real button exposing role button with exactly this name;\nthe frame contributes no role, name or state of its own. Documented as\nrequired: no default human-language string is baked in, and an unlabeled\ncontrol renders but fails the accessibility audit. The label is never\nrendered visually.",
         "replacement": null,
         "required": true,
         "type": "string"

@@ -115,7 +115,7 @@
       "focus-ring": {
         "color": {
           "$value": "{ki.focus.ring-color}",
-          "$description": "color used by the video component for the play control focus ring: the keyboard-reachable facade control (FR-004, S6) adopts the ki-dialog/ki-icon-button focus-ring pair verbatim."
+          "$description": "color used by the video component for the play control focus ring: the keyboard-reachable facade control adopts the ki-dialog/ki-icon-button focus-ring pair verbatim."
         },
         "width": {
           "$value": "{ki.focus.ring-width}",

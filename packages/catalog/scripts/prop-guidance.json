@@ -11286,7 +11286,7 @@
   "ki-video": {
     "whenToUse": [
       [
-        "Slot exactly one native `<video>` carrying its own\n`poster`, sources and `<track>` captions, omit `controls` (the component\nenables the native chrome the moment the facade yields, FR-002), and give\nthe control a `label` (required: the accessible name of the play button).",
+        "Slot exactly one native `<video>` carrying its own\n`poster`, sources and `<track>` captions, omit `controls` (the component\nenables the native chrome the moment the facade yields), and give\nthe control a `label` (required: the accessible name of the play button).",
         ["label"]
       ]
     ]

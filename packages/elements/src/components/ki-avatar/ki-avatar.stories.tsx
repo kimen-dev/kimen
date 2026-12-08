@@ -34,7 +34,7 @@ const portrait = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#b59cd8"/><circle cx="40" cy="30" r="14" fill="#472b6e"/><ellipse cx="40" cy="66" rx="24" ry="18" fill="#472b6e"/></svg>',
 )}`;
 
-/** The fallback chain (FR-001): portrait → initials → generic figure. */
+/** The fallback chain: portrait → initials → generic figure. */
 export const FallbackChain: Story = {
   render: () => (
     <div style={rowStyle}>

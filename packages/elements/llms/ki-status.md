@@ -49,9 +49,9 @@ Use the avatar's `status` slot to center a labeled presence dot on its lower tra
 
 ## Attributes
 
-- `label` (string | undefined): Accessible name for the state ("Online", "Build failing"). With a label the dot is exposed to assistive technology as a named non-interactive image (role `img`); without one it is decorative and contributes nothing to the accessibility tree — the meaning must then live in adjacent visible text (FR-003, FR-008). The label is never rendered visually: visible status text belongs to ki-badge. Runtime changes are not announced (no live region, FR-005).
+- `label` (string | undefined): Accessible name for the state ("Online", "Build failing"). With a label the dot is exposed to assistive technology as a named non-interactive image (role `img`); without one it is decorative and contributes nothing to the accessibility tree — the meaning must then live in adjacent visible text. The label is never rendered visually: visible status text belongs to ki-badge. Runtime changes are not announced (no live region).
 - `ring` (boolean, default false): Enable to separate the dot from a photo or other media. The ring paints outside the dot without shifting layout. Set its width and color with the `--ki-status-ring-*` tokens.
-- `tone` ("danger" | "info" | "neutral" | "success" | "warning", default 'neutral'): Semantic intent, never appearance: each tone resolves its fill from the per-theme `--ki-status-{tone}-color` tokens. An unrecognized value matches no style selector, so the dot keeps the neutral appearance (fallback by CSS construction — no validation code, FR-007).
+- `tone` ("danger" | "info" | "neutral" | "success" | "warning", default 'neutral'): Semantic intent, never appearance: each tone resolves its fill from the per-theme `--ki-status-{tone}-color` tokens. An unrecognized value matches no style selector, so the dot keeps the neutral appearance (fallback by CSS construction — no validation code).
 
 ## JavaScript properties
 
@@ -83,7 +83,7 @@ None.
 - `--ki-status-neutral-color`: Neutral dot fill. Keep at least 3:1 against the page surface in either scheme. Default: `var(--ki-outline-control)`.
 - `--ki-status-radius`: Corner radius of the dot. The default makes it circular. Default: `var(--ki-radius-round)`.
 - `--ki-status-ring-color`: Color of the optional ring. The scheme-aware ring separates the dot from media behind it. Default: `var(--ki-outline-inverse-black)`.
-- `--ki-status-ring-width`: dimension used by the status component for the separating ring: the 2px stroke on every Outline=True Status variant (FR-002). Default: `var(--ki-space-xxs)`.
+- `--ki-status-ring-width`: dimension used by the status component for the separating ring: the 2px stroke on every Outline=True Status variant. Default: `var(--ki-space-xxs)`.
 - `--ki-status-shadow`: Shadow and inner highlight of the status dot. Onmars v2 keeps the dot flat. Default: onmars `var(--ki-effect-component-primary-default-shadow)`, material3 `0 0 0 0 var(--ki-color-transparent-black)`.
 - `--ki-status-size`: 4px diameter of the status dot. Default: onmars `var(--ki-space-md)`, material3 `var(--ki-space-sm)`.
 - `--ki-status-success-color`: Fill of the success dot. Default: `var(--ki-surface-success-med-em)`.

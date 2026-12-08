@@ -19,7 +19,7 @@
       },
       "play-bg": {
         "$value": "{ki.surface.primary-med-em}",
-        "$description": "Material 3 color used by the video component for the play container surface: the filled icon button container role (md.sys.color.primary), the closest M3 pattern named by the spec's design-source analysis — the -bg/-fg pair is swept by the contrast gate (FR-008)."
+        "$description": "Material 3 color used by the video component for the play container surface: the filled icon button container role (md.sys.color.primary), the closest M3 pattern named by the spec's design-source analysis — the -bg/-fg pair is swept by the contrast gate."
       },
       "play-fg": {
         "$value": "{ki.text.primary-on-primary}",

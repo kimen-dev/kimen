@@ -143,7 +143,7 @@ None.
 
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.
 - `--ki-input-appearance-border-width`: Default border width of explicit text fields. Default: `var(--ki-control-border-width)`.
 - `--ki-input-appearance-state-mix`: Default state paint mixed into explicit appearances on hover and readonly. Default: onmars `var(--ki-scale-unit)`, material3 `var(--ki-scale-zero)`.
 - `--ki-input-count-bg`: Resting character count surface over the surrounding page. Default: `var(--ki-surface-transparent)`.
@@ -186,7 +186,7 @@ None.
 - `--ki-textarea-border-inline-end-width`: dimension used by the textarea component for border inline end width. Default: onmars `var(--ki-textarea-border-width)`, material3 `var(--ki-space-zero)`.
 - `--ki-textarea-border-inline-start-width`: dimension used by the textarea component for border inline start width. Default: onmars `var(--ki-textarea-border-width)`, material3 `var(--ki-space-zero)`.
 - `--ki-textarea-font-size`: dimension used by the textarea component for font size. Default: `var(--ki-typography-size-body-1)`.
-- `--ki-textarea-font-size-touch`: dimension used by the textarea component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-typography-size-body-2)`.
+- `--ki-textarea-font-size-touch`: dimension used by the textarea component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-typography-size-body-2)`.
 - `--ki-textarea-font-weight`: font weight used by the textarea component for font weight. Default: `var(--ki-typography-weight-body-normal)`.
 - `--ki-textarea-label-font-size`: Label font size (13px). Default: onmars `var(--ki-typography-size-body-1)`, material3 `var(--ki-typography-size-caption-2)`.
 - `--ki-textarea-label-font-weight`: font weight used by the textarea component for label font weight. Default: `var(--ki-typography-weight-body-medium)`.
@@ -196,8 +196,8 @@ None.
 - `--ki-textarea-label-line-height`: Label line height (20px). Default: onmars `var(--ki-typography-line-height-para)`, material3 `var(--ki-typography-line-height-caption-2)`.
 - `--ki-textarea-label-padding-inline`: 2px inline label inset, aligning the text with the field edge. Default: `var(--ki-space-xxs)`.
 - `--ki-textarea-lg-font-size`: dimension used by the textarea component for lg font size: body-2 (Input-cell 8016:286 Type=textarea lg). Default: `var(--ki-typography-size-body-2)`.
-- `--ki-textarea-lg-label-font-size`: dimension used by the textarea component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). Default: `var(--ki-typography-size-body-2)`.
-- `--ki-textarea-lg-label-line-height`: dimension used by the textarea component for the lg label line height (body-2, Input-label lg; spec 050 D4). Default: `var(--ki-typography-line-height-body-2)`.
+- `--ki-textarea-lg-label-font-size`: dimension used by the textarea component for the lg label font size: the Input-label 12021:6068 lg step, body-2. Default: `var(--ki-typography-size-body-2)`.
+- `--ki-textarea-lg-label-line-height`: dimension used by the textarea component for the lg label line height (body-2, Input-label lg). Default: `var(--ki-typography-line-height-body-2)`.
 - `--ki-textarea-lg-line-height`: dimension used by the textarea component for lg line height (body-2, Input-cell 8016:286 Type=textarea lg). Default: `var(--ki-typography-line-height-body-2)`.
 - `--ki-textarea-lg-padding-block`: Block padding at size lg (10px). Default: `var(--ki-space-lg)`.
 - `--ki-textarea-lg-padding-inline`: Inline padding at size lg (12px). Default: `var(--ki-space-xl)`.
@@ -208,22 +208,22 @@ None.
 - `--ki-textarea-padding-inline`: 12px inline padding of the medium text area. Default: `var(--ki-space-xl)`.
 - `--ki-textarea-radius`: Medium field corner radius (10px), linked to the component radius scale. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-textarea-sm-font-size`: dimension used by the textarea component for sm font size: caption-2 (Input-cell 8016:286 Type=textarea sm). Default: `var(--ki-typography-size-caption-2)`.
-- `--ki-textarea-sm-label-font-size`: dimension used by the textarea component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). Default: `var(--ki-typography-size-caption-2)`.
-- `--ki-textarea-sm-label-line-height`: dimension used by the textarea component for the sm label line height (caption-2, Input-label sm; spec 050 D4). Default: `var(--ki-typography-line-height-caption-2)`.
+- `--ki-textarea-sm-label-font-size`: dimension used by the textarea component for the sm label font size: the Input-label 12021:6068 sm step, caption-2. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-textarea-sm-label-line-height`: dimension used by the textarea component for the sm label line height (caption-2, Input-label sm). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-textarea-sm-line-height`: dimension used by the textarea component for sm line height (caption-2, Input-cell 8016:286 Type=textarea sm). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-textarea-sm-padding-block`: Block padding at size sm (8px). Default: `var(--ki-space-md)`.
 - `--ki-textarea-sm-padding-inline`: Inline padding at size sm (8px). Default: `var(--ki-space-md)`.
 - `--ki-textarea-sm-radius`: Radius at size sm. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-textarea-xl-font-size`: dimension used by the textarea component for xl font size: title-2 (Input-cell 8016:286 Type=textarea xl). Default: `var(--ki-typography-size-title-2)`.
-- `--ki-textarea-xl-label-font-size`: dimension used by the textarea component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). Default: `var(--ki-typography-size-body-2)`.
-- `--ki-textarea-xl-label-line-height`: dimension used by the textarea component for the xl label line height (body-2, Input-label lg; spec 050 D4). Default: `var(--ki-typography-line-height-body-2)`.
+- `--ki-textarea-xl-label-font-size`: dimension used by the textarea component for the xl label font size: the Input-label 12021:6068 lg step, body-2. Default: `var(--ki-typography-size-body-2)`.
+- `--ki-textarea-xl-label-line-height`: dimension used by the textarea component for the xl label line height (body-2, Input-label lg). Default: `var(--ki-typography-line-height-body-2)`.
 - `--ki-textarea-xl-line-height`: dimension used by the textarea component for xl line height (title-2, Input-cell 8016:286 Type=textarea xl). Default: `var(--ki-typography-line-height-title-2)`.
 - `--ki-textarea-xl-padding-block`: Block padding at size xl (12px). Default: `var(--ki-space-xl)`.
 - `--ki-textarea-xl-padding-inline`: dimension used by the textarea component for xl padding inline (Input-cell 8016:286 Type=textarea xl binds Space/2xl, 14px). Default: `var(--ki-space-2xl)`.
 - `--ki-textarea-xl-radius`: Radius at size xl. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-textarea-xs-font-size`: 12px text for the extra-small size. Default: `var(--ki-typography-size-caption-2)`.
-- `--ki-textarea-xs-label-font-size`: dimension used by the textarea component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). Default: `var(--ki-typography-size-caption-2)`.
-- `--ki-textarea-xs-label-line-height`: dimension used by the textarea component for the xs label line height (caption-2, Input-label sm; spec 050 D4). Default: `var(--ki-typography-line-height-caption-2)`.
+- `--ki-textarea-xs-label-font-size`: dimension used by the textarea component for the xs label font size: the Input-label 12021:6068 sm step, caption-2. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-textarea-xs-label-line-height`: dimension used by the textarea component for the xs label line height (caption-2, Input-label sm). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-textarea-xs-line-height`: dimension used by the textarea component for xs line height (caption-2, Input-cell 8016:286 Type=textarea xs). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-textarea-xs-padding-block`: Block padding at size xs (8px). Default: `var(--ki-space-md)`.
 - `--ki-textarea-xs-padding-inline`: Inline padding at size xs (6px). Default: `var(--ki-space-sm)`.

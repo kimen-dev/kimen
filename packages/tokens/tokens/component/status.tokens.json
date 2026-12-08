@@ -16,7 +16,7 @@
       },
       "ring-width": {
         "$value": "{ki.space.xxs}",
-        "$description": "dimension used by the status component for the separating ring: the 2px stroke on every Outline=True Status variant (FR-002)."
+        "$description": "dimension used by the status component for the separating ring: the 2px stroke on every Outline=True Status variant."
       },
       "ring-color": {
         "$value": "{ki.outline.inverse-black}",

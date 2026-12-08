@@ -264,11 +264,11 @@
         },
         "label-font-size": {
           "$value": "{ki.typography.size.caption-2}",
-          "$description": "dimension used by the select component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4)."
+          "$description": "dimension used by the select component for the xs label font size: the Input-label 12021:6068 sm step, caption-2."
         },
         "label-line-height": {
           "$value": "{ki.typography.line-height.caption-2}",
-          "$description": "dimension used by the select component for the xs label line height (caption-2, Input-label sm; spec 050 D4)."
+          "$description": "dimension used by the select component for the xs label line height (caption-2, Input-label sm)."
         }
       },
       "sm": {
@@ -298,11 +298,11 @@
         },
         "label-font-size": {
           "$value": "{ki.typography.size.caption-2}",
-          "$description": "dimension used by the select component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4)."
+          "$description": "dimension used by the select component for the sm label font size: the Input-label 12021:6068 sm step, caption-2."
         },
         "label-line-height": {
           "$value": "{ki.typography.line-height.caption-2}",
-          "$description": "dimension used by the select component for the sm label line height (caption-2, Input-label sm; spec 050 D4)."
+          "$description": "dimension used by the select component for the sm label line height (caption-2, Input-label sm)."
         }
       },
       "lg": {
@@ -332,11 +332,11 @@
         },
         "label-font-size": {
           "$value": "{ki.typography.size.body-2}",
-          "$description": "dimension used by the select component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4)."
+          "$description": "dimension used by the select component for the lg label font size: the Input-label 12021:6068 lg step, body-2."
         },
         "label-line-height": {
           "$value": "{ki.typography.line-height.body-2}",
-          "$description": "dimension used by the select component for the lg label line height (body-2, Input-label lg; spec 050 D4)."
+          "$description": "dimension used by the select component for the lg label line height (body-2, Input-label lg)."
         }
       },
       "xl": {
@@ -366,11 +366,11 @@
         },
         "label-font-size": {
           "$value": "{ki.typography.size.body-2}",
-          "$description": "dimension used by the select component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4)."
+          "$description": "dimension used by the select component for the xl label font size: the Input-label 12021:6068 lg step, body-2."
         },
         "label-line-height": {
           "$value": "{ki.typography.line-height.body-2}",
-          "$description": "dimension used by the select component for the xl label line height (body-2, Input-label lg; spec 050 D4)."
+          "$description": "dimension used by the select component for the xl label line height (body-2, Input-label lg)."
         }
       }
     },

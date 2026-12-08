@@ -45,7 +45,7 @@ export class KiRadio {
 
   private releaseHostClick: (() => void) | undefined;
 
-  /** Whether the default slot holds label content (spec 007 S34). */
+  /** Whether the default slot holds label content. */
   @State() private hasLabel = false;
 
   private releaseLabel: (() => void) | undefined;

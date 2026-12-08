@@ -152,7 +152,7 @@ export class KiAlert {
   /**
    * However the alert stops displaying — the dismiss control or the
    * application setting `dismissed` from a slotted action — focus inside it
-   * is handed on before the subtree goes (FR-019). The watcher runs when the
+   * is handed on before the subtree goes. The watcher runs when the
    * property changes, before the re-render hides the host.
    */
   @Watch('dismissed')

@@ -374,7 +374,7 @@
       "--ki-alert-neutral-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the alert component for the neutral card edge. onmars v2 draws it as the outline.low-em hairline of any flat card (spec 011 A2).",
+        "description": "color used by the alert component for the neutral card edge. onmars v2 draws it as the outline.low-em hairline of any flat card.",
         "replacement": null,
         "required": false,
         "type": null
@@ -558,7 +558,7 @@
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
         "replacement": null,
         "required": false,
         "type": null

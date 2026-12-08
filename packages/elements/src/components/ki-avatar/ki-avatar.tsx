@@ -41,7 +41,7 @@ export class KiAvatar {
    * mode — the portrait never carries a second alternative text of its own.
    * Without a label the avatar is decorative and contributes nothing to the
    * accessibility tree; the identity must then live in adjacent visible text
-   * (FR-002).
+   *.
    * @default undefined
    */
   @Prop() label?: string;
@@ -50,7 +50,7 @@ export class KiAvatar {
    * Portrait URL, the first step of the fallback chain. When it fails to
    * load — initially or at runtime — the avatar silently falls back to the
    * initials (or the generic figure) with no error, no layout change and no
-   * event (FR-001). Loading policy follows the platform image defaults.
+   * event. Loading policy follows the platform image defaults.
    * @format url
    * @default undefined
    */
@@ -58,7 +58,7 @@ export class KiAvatar {
 
   /**
    * Initials rendered verbatim as the second fallback step — never derived
-   * from the label, never truncated (FR-003). Catalog guidance: one to two
+   * from the label, never truncated. Catalog guidance: one to two
    * characters. With a label present the initials are presentational;
    * assistive technology receives the label alone.
    * @default undefined
@@ -67,9 +67,9 @@ export class KiAvatar {
 
   /**
    * Size step over the shared scale; per-size metrics (box, initials font,
-   * figure glyph) are per-theme component tokens, never hardcoded (FR-004).
+   * figure glyph) are per-theme component tokens, never hardcoded.
    * An unrecognized value matches no style selector, so the avatar keeps the
-   * default medium metrics (fallback by CSS construction, FR-007).
+   * default medium metrics (fallback by CSS construction).
    * @default 'md'
    */
   @Prop({ reflect: true }) size: KiAvatarSize = 'md';

@@ -53,7 +53,7 @@ function releaseToTabOrder(media: HTMLVideoElement, owner: object): void {
  * product tours, talks, tutorials, announcements — presented as a poster
  * with one play control. Slot exactly one native `<video>` carrying its own
  * `poster`, sources and `<track>` captions, omit `controls` (the component
- * enables the native chrome the moment the facade yields, FR-002), and give
+ * enables the native chrome the moment the facade yields), and give
  * the control a `label` (required: the accessible name of the play button).
  * @whenNotToUse decorative background or ambient loops (plain CSS and
  * `<video>` are the tool), audio-only recordings (use ki-audio),
@@ -63,7 +63,7 @@ function releaseToTabOrder(media: HTMLVideoElement, owner: object): void {
  * playback begins only by explicit user activation — never on scroll,
  * hover or visibility — so preexisting `autoplay` and `controls` on the
  * slotted media are cleared when it arrives, and any playback already
- * running is paused (FR-003; the native chrome returns at activation).
+ * running is paused (the native chrome returns at activation).
  *
  * @slot - Exactly one native `<video>` element carrying its own poster, sources and `<track>` captions.
  *
@@ -79,15 +79,15 @@ export class KiVideo {
   /**
    * Accessible name of the play control ("Play the product tour"). The
    * control is a real button exposing role button with exactly this name;
-   * the frame contributes no role, name or state of its own (FR-004,
-   * FR-005). Documented as required: no default human-language string is
-   * baked in, and an unlabeled control renders but fails the accessibility
-   * audit (015-ki-progress precedent). The label is never rendered visually.
+   * the frame contributes no role, name or state of its own. Documented as
+   * required: no default human-language string is baked in, and an unlabeled
+   * control renders but fails the accessibility audit. The label is never
+   * rendered visually.
    */
   @Prop() label!: string;
 
   /**
-   * Facade state (FR-002): flips exactly once, on the first activation of
+   * Facade state: flips exactly once, on the first activation of
    * the play control, and never back — the facade does not reappear during
    * the session; end-of-media and replay are the native player's states.
    */
@@ -125,11 +125,11 @@ export class KiVideo {
 
   /**
    * The facade owns the pre-activation surface (S1/S6: the play control is
-   * the only interactive element) and playback never self-starts (FR-003),
+   * the only interactive element) and playback never self-starts,
    * so preexisting `controls` and `autoplay` on the slotted media — common
    * markup, and muted autoplay is broadly permitted — are cleared the
    * moment it arrives, and playback already underway is paused. From the
-   * first activation on the media is the native player's (FR-002) and the
+   * first activation on the media is the native player's and the
    * component never touches it again.
    */
   private readonly neutralizeSlottedMedia = (): void => {
@@ -164,8 +164,8 @@ export class KiVideo {
   /**
    * First activation (pointer, or Enter/Space via native button semantics):
    * start playback exactly once, enable the native chrome and dismiss the
-   * facade (FR-002). The component only ever initiates from here — no
-   * autoplay, no scroll/hover/visibility trigger exists (FR-003).
+   * facade. The component only ever initiates from here — no
+   * autoplay, no scroll/hover/visibility trigger exists.
    */
   private readonly handleActivate = (): void => {
     if (this.playing) {

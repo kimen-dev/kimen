@@ -58,8 +58,8 @@ The group's `size` governs every visible member and the counter, overriding memb
 
 ## Attributes
 
-- `max` (number | undefined): Visible cap for the member stack. When the member count exceeds it, the first `max` members render followed by a "+N" counter accounting exactly for the hidden rest. Without it — or when it is not a positive whole number — every member renders and no counter appears; malformed agent-generated markup never breaks the page (FR-009, S14, S15).
-- `size` ("lg" | "md" | "sm" | "xl" | "xs" | "xxs", default 'md'): Size step governing the metrics of every visible member and the counter (avatar vocabulary, FR-010). Member-declared sizes are overridden inside a group so the stack stays uniform (S6). An unrecognized value matches no style selector, so the group keeps the default medium metrics (FR-007).
+- `max` (number | undefined): Visible cap for the member stack. When the member count exceeds it, the first `max` members render followed by a "+N" counter accounting exactly for the hidden rest. Without it — or when it is not a positive whole number — every member renders and no counter appears; malformed agent-generated markup never breaks the page.
+- `size` ("lg" | "md" | "sm" | "xl" | "xs" | "xxs", default 'md'): Size step governing the metrics of every visible member and the counter (avatar vocabulary). Member-declared sizes are overridden inside a group so the stack stays uniform. An unrecognized value matches no style selector, so the group keeps the default medium metrics .
 
 ## JavaScript properties
 
@@ -98,8 +98,8 @@ None.
 - `--ki-avatar-group-md-counter-font-size`: dimension used by the avatar group component for the md counter text (body_1 13px on the 40px frame). Default: `var(--ki-typography-size-body-1)`.
 - `--ki-avatar-group-md-counter-padding-inline`: 10px inline padding of the medium overflow counter. Default: `var(--ki-space-lg)`.
 - `--ki-avatar-group-md-overlap`: dimension used by the avatar group component for the md member overlap (the exact -12px on the 40px Avatar_group frame 10087:2701). Default: `var(--ki-space-xl)`.
-- `--ki-avatar-group-ring-color`: color used by the avatar group component for the separating ring: transparent while the onmars ring width is zero (FR-008; a future theme may resolve both). Default: `var(--ki-outline-none)`.
-- `--ki-avatar-group-ring-width`: dimension used by the avatar group component for the separating ring around stacked members: NO Avatar_group frame draws a ring (verified across all five sizes), so onmars resolves the capability to zero — the ring stays a theme decision, never an attribute (FR-008). Default: `var(--ki-space-zero)`.
+- `--ki-avatar-group-ring-color`: color used by the avatar group component for the separating ring: transparent while the onmars ring width is zero (a future theme may resolve both). Default: `var(--ki-outline-none)`.
+- `--ki-avatar-group-ring-width`: dimension used by the avatar group component for the separating ring around stacked members: NO Avatar_group frame draws a ring (verified across all five sizes), so onmars resolves the capability to zero — the ring stays a theme decision, never an attribute. Default: `var(--ki-space-zero)`.
 - `--ki-avatar-group-sm-counter-font-size`: dimension used by the avatar group component for the sm counter text (body_1 13px on the 32px frame — one step above the sm initials, verified). Default: `var(--ki-typography-size-body-1)`.
 - `--ki-avatar-group-sm-counter-padding-inline`: 8px inline padding of the small overflow counter. Default: `var(--ki-space-md)`.
 - `--ki-avatar-group-sm-overlap`: dimension used by the avatar group component for the sm member overlap (the exact -8px on the 32px Avatar_group frame 10087:2601). Default: `var(--ki-space-md)`.
