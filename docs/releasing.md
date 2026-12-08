@@ -476,7 +476,12 @@ and `capability-claims`. It runs on tag pushes with release manifests. The
 publisher has no checkout and performs no dependency install, build,
 versioning or repository script execution. Before each publication it checks
 the packed manifest's name, version, `private: false` and repository, and
-refuses publish lifecycle scripts and any `workspace:` runtime range. Its
+refuses publish lifecycle scripts and any `workspace:` runtime range.
+npm processes an upload before it serves it, for several minutes in the case
+of `@kimen/elements`. After each publication the publisher waits until npm
+resolves that exact version before it publishes the next package, so a
+package never reaches users before what it depends on. A retry of the job
+counts a version npm accepted and is still processing as published. Its
 only elevated permission is short-lived OIDC (`id-token: write`) in the
 protected `npm` environment.
 

@@ -73,3 +73,10 @@ Feature: Kimen prepares and tags releases through a pull request
     Given feature and fix commits scoped to the build, CI, dependencies, release or tests
     When the release pull request writes the changelog entry
     Then those commits are not listed and the hand-written notes are kept
+
+  # S12
+  Scenario: Each package resolves on npm before the next one is published
+    Given npm processes an accepted package before it serves it
+    When the publisher publishes the release packages in order
+    Then it waits until npm resolves each exact version before publishing the next
+    And a retry treats a version that npm is still processing as published

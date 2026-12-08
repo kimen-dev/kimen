@@ -499,7 +499,8 @@ jobs:
     # deployment policy admits only v*.*.* tags in any case.
     if: github.event_name == 'push' && github.ref_type == 'tag' && needs.validate-core.outputs.mode == 'release'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Each package waits until npm serves it before the next one is published.
+    timeout-minutes: 60
     environment:
       name: npm
     permissions:
@@ -569,6 +570,23 @@ jobs:
             }
           ' "$content" >"$RUNNER_TEMP/publish-plan.tsv"
 
+          # npm processes an upload before it serves it, for minutes in the case
+          # of a large package. The packages after this one depend on it at its
+          # exact version, so the next publish waits until npm resolves it.
+          wait_for_registry() {
+            local spec="$1" integrity="$2" attempt found
+            for attempt in $(seq 1 "${REGISTRY_WAIT_ATTEMPTS:-40}"); do
+              found="$(npm view "$spec" dist.integrity --prefer-online 2>/dev/null || true)"
+              if [[ "$found" == "$integrity" ]]; then
+                echo "npm resolves $spec"
+                return 0
+              fi
+              sleep "${REGISTRY_WAIT_SECONDS:-30}"
+            done
+            echo "npm does not resolve $spec after publishing it" >&2
+            return 1
+          }
+
           while IFS=$'\t' read -r package_name package_file package_integrity package_version; do
             package_path="$content/$package_file"
             packed_manifest="$RUNNER_TEMP/packed-package.json"
@@ -597,7 +615,13 @@ jobs:
               }
               echo "Already published with identical integrity: $package_name@$package_version"
             elif grep -q 'E404' "$error_file"; then
-              npm publish "$package_path" --access public --ignore-scripts --provenance
+              publish_error="$RUNNER_TEMP/npm-publish-error.log"
+              if ! npm publish "$package_path" --access public --ignore-scripts --provenance 2>"$publish_error"; then
+                sed 's/.*token.*/[redacted npm diagnostic]/I' "$publish_error" >&2
+                # A retry can meet a version npm accepted and is still processing.
+                grep -qiE 'cannot publish over|previously published' "$publish_error" || exit 1
+              fi
+              wait_for_registry "$package_name@$package_version" "$package_integrity"
             else
               sed 's/.*token.*/[redacted npm diagnostic]/I' "$error_file" >&2
               exit 1
