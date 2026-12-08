@@ -5,9 +5,8 @@
 // on init, registerOnChange feeding the control) — over a real DOM
 // element, plus a structural assertion that the generated @Directive host
 // metadata binds the component's re-dispatched native `change` event to
-// that handler. Full-TestBed integration remains the documented follow-up
-// (research D8); the class + host-metadata pair IS what the wrapper
-// generates.
+// that handler. tests/forms.spec.ts runs the same accessors inside Angular
+// forms through TestBed.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 

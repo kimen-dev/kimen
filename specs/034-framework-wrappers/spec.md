@@ -246,6 +246,12 @@ Feature: Framework wrappers
     Then the initial HTML already contains the class and presentation attributes
     And React reuses the hosts without hydration warnings
     And hydration and later updates preserve classes added by the component or the application
+
+  # S14
+  Scenario: Angular forms drive the wrapped fields through TestBed
+    Given an Angular component that binds a reactive control to ki-input and ngModel to ki-checkbox
+    When the user edits each field and the application changes, disables and touches the controls
+    Then each control and its element stay in step, and the disabled and touched states reach both
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -260,7 +266,7 @@ specs (002–026) and are unchanged by wrapping.
 | Core behavior | S1, S2, S3, S4, S8, S9, S10, S11, S12, S13 | |
 | Keyboard path | | N/A — wrappers add no interaction surface; the components' keyboard contracts are specs 002–026 |
 | Assistive-tech outcome | | N/A — the accessibility tree is produced by the wrapped components, unchanged |
-| Form participation | S5, S6, S7 | |
+| Form participation | S5, S6, S7, S14 | |
 | Theming | | N/A — wrappers carry no visual values; theming remains the token layer (Art. VI) |
 
 ## Requirements *(mandatory)*
