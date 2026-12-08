@@ -210,7 +210,7 @@ const exercises = {
   },
   'ki-code-block': {
     'code-caption': [
-      visible(label('TypeScript · main.ts')),
+      visible(label('main.ts, TypeScript')),
       visible(text('const size = load(3);')),
       focus(button('Copy code')),
     ],

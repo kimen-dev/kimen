@@ -106,6 +106,22 @@ The optional `expanded` and `collapsed` entries localize announcements of
 standalone button state changes. A button with a destination keeps link
 semantics when it receives `expanded`. [React Native accessibility actions](https://reactnative.dev/docs/accessibility#accessibility-actions)
 
+## Testing with Jest
+
+The package ships ES modules. With `@react-native/jest-preset`, let Babel
+transform it alongside React Native. This pattern works with npm, Yarn and
+pnpm installs:
+
+```js
+// jest.config.js
+module.exports = {
+  preset: '@react-native/jest-preset',
+  transformIgnorePatterns: [
+    'node_modules/(?!(?:\\.pnpm/[^/]+/node_modules/)?((jest-)?react-native|@react-native(-community)?|@kimen/react-native)/)',
+  ],
+};
+```
+
 ## Pointer hover
 
 Mouse, trackpad and pen hover depends on native W3C pointer dispatch. Stock

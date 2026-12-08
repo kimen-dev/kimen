@@ -227,9 +227,9 @@ it('S1 preserves code lines, highlights, indentation and literal markup', async 
   await render(<Gallery />);
   await openComponent('ki-code-block');
   expect(screen.getByText('const size = load(3);')).toBeVisible();
-  expect(screen.getByLabelText('TypeScript · main.ts').props['accessibilityHint']).toMatch(/: 3$/u);
+  expect(screen.getByLabelText('main.ts, TypeScript').props['accessibilityHint']).toMatch(/: 3$/u);
   await fireEvent.press(screen.getByRole('button', { name: copy.next }));
-  expect(screen.getByLabelText('json · settings.json').props['accessibilityValue'].text).toContain(
+  expect(screen.getByLabelText('settings.json, JSON').props['accessibilityValue'].text).toContain(
     '\n  "enabled": true\n',
   );
   await fireEvent.press(screen.getByRole('button', { name: copy.next }));

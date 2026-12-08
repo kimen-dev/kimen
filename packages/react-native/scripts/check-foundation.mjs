@@ -54,7 +54,7 @@ function checkContract() {
       .join('');
     assertNativeProps({ contract, implementation, name, compilerOptions: config.options });
     assertNativeDefaults({ implementation, name, tag });
-    assertBuiltNativeExport({ file: join(nativeRoot, pkg.exports[`./${tag}`].import), name });
+    assertBuiltNativeExport({ file: join(nativeRoot, pkg.exports[`./${tag}`].default), name });
     for (const artifact of Object.values(pkg.exports[`./${tag}`])) {
       if (!existsSync(join(nativeRoot, artifact)))
         throw new Error(`Missing native entry artifact ${artifact}`);
