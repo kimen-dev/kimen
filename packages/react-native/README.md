@@ -8,7 +8,7 @@ npm install @kimen/react-native react-native-svg
 
 In an Expo app, run `npx expo install react-native-svg` so that Expo picks the version for its SDK.
 
-Browse every native component and review its device checklist in the [Expo Go gallery](../../tools/react-native-gallery/README.md).
+Browse every native component and review its device checklist in the [Expo Go gallery](https://github.com/kimen-dev/kimen/blob/main/tools/react-native-gallery/README.md).
 
 Choose one native theme and the token groups your screen uses. This example uses a text button and its loading ring.
 
@@ -86,16 +86,16 @@ for exact device-specific bar and cutout bounds. Fitted Android windows use
 system padding. [React Native DeviceInfo flag](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/modules/deviceinfo/DeviceInfoModule.kt#L103-L114)
 · [Android system-bar dimensions](https://android.googlesource.com/platform/frameworks/base/+/android16-release/core/res/res/values/dimens.xml)
 
-The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
-The [display composites guide](docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.
+The [display primitives guide](https://github.com/kimen-dev/kimen/blob/main/packages/react-native/docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
+The [display composites guide](https://github.com/kimen-dev/kimen/blob/main/packages/react-native/docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.
 Give list rows a stable `key`. In an unkeyed array, identity follows React's reconciliation, so prepending a duplicate moves the visible selection to the row at the original position.
 
-[Navigation and structure](navigation.md) covers the layouts, disclosures, tabs and stepper.
+[Navigation and structure](https://github.com/kimen-dev/kimen/blob/main/packages/react-native/navigation.md) covers the layouts, disclosures, tabs and stepper.
 
-[Foundation spec](../../specs/277-react-native-foundation/spec.md) · [Component recipe](../../specs/277-react-native-foundation/plan.md#recipe-for-native-components)
+[Foundation spec](https://github.com/kimen-dev/kimen/blob/main/specs/277-react-native-foundation/spec.md) · [Component recipe](https://github.com/kimen-dev/kimen/blob/main/specs/277-react-native-foundation/plan.md#recipe-for-native-components)
 
 
-For runtime JSON surfaces, see the [native GenUI guide](../../docs/guides/react-native-genui.md).
+For runtime JSON surfaces, see the [native GenUI guide](https://github.com/kimen-dev/kimen/blob/main/docs/guides/react-native-genui.md).
 An enabled `KiButton` or `KiIconButton` with `expanded` exposes the applicable
 disclosure action on Android. A composed button keeps the accessible name
 calculated by React Native. Buttons, Menu, and Popover use the provider’s
@@ -166,7 +166,7 @@ The hint becomes part of the accessible name. Use `customError` for host validat
 its dark scheme and increased-contrast modes. The platform handles hardware
 Tab, Android D-pad, iOS Full Keyboard Access and screen-reader swipe traversal.
 
-[Forms behavior and applicability](../../specs/280-react-native-forms/spec.md)
+[Forms behavior and applicability](https://github.com/kimen-dev/kimen/blob/main/specs/280-react-native-forms/spec.md)
 
 ## Form composites
 
@@ -180,7 +180,7 @@ A linked `KiListItem` reserves its trailing region for trailing actions. Tapping
 
 For custom `KiChip` content, supply `label` or `accessibilityLabel` to name its actions. Use `removeAriaLabel` to supply the full removal action name.
 
-[Form composites and applicability](../../specs/281-react-native-form-composites/spec.md)
+[Form composites and applicability](https://github.com/kimen-dev/kimen/blob/main/specs/281-react-native-form-composites/spec.md)
 
 ## AI leaf views
 
@@ -236,7 +236,7 @@ disclosure as well. Update `open` from `onKiToolToggle` in `KiToolCall` or
 Initialization, changes to the `open` prop, and automatic expansion on
 failure are silent.
 
-See [spec 286](../../specs/286-react-native-ai-leaves/spec.md) for native behavior
+See [spec 286](https://github.com/kimen-dev/kimen/blob/main/specs/286-react-native-ai-leaves/spec.md) for native behavior
 and the inherited web scenarios.
 ## Conversation messages
 
@@ -424,7 +424,7 @@ keep their own activation.
 
 ## Data and time views
 
-See [date and time composites](docs/date-time-composites.md) for localized entry, appointments and form integration.
+See [date and time composites](https://github.com/kimen-dev/kimen/blob/main/packages/react-native/docs/date-time-composites.md) for localized entry, appointments and form integration.
 
 Import each view from its own entry. Add the following groups from your selected theme.
 
@@ -493,6 +493,6 @@ function NextResults({ onNext }: { onNext: () => void }) {
 
 Calendar emits the visible interval with an exclusive end. In month view, additional events expand in the day cell. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual actions. Selecting a day or page requires activation.
 
-For exact validation of weekday subdivision overrides on devices without locale week data, import `registerLocaleSubdivisions` from `@kimen/react-native/locale-subdivisions` and call it once before rendering Calendar. See [exact locale subdivisions](docs/date-time-composites.md#exact-locale-subdivisions).
+For exact validation of weekday subdivision overrides on devices without locale week data, import `registerLocaleSubdivisions` from `@kimen/react-native/locale-subdivisions` and call it once before rendering Calendar. See [exact locale subdivisions](https://github.com/kimen-dev/kimen/blob/main/packages/react-native/docs/date-time-composites.md#exact-locale-subdivisions).
 
-[Native data and time contract](../../specs/288-react-native-data-leaf/spec.md)
+[Native data and time contract](https://github.com/kimen-dev/kimen/blob/main/specs/288-react-native-data-leaf/spec.md)

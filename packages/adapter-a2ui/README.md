@@ -113,7 +113,7 @@ For the full set of Kimen catalog components, select
 `KIMEN_A2UI_CATALOG_ID` in 1.0 or `KIMEN_A2UI_V091_CATALOG_ID` in 0.9.1
 as `createSurface.catalogId`. A 1.0 component can select it with `@catalogId`. Use the schema for your protocol dialect:
 [1.0](https://kimen.dev/a2ui/catalogs/kimen/v1.json) or [0.9.1](https://kimen.dev/a2ui/catalogs/kimen/v1-v0.9.1.json).
-The schema and the [compatibility contract](./COMPAT.md#kimen-extension-catalog)
+The schema and the [compatibility contract](https://github.com/kimen-dev/kimen/blob/main/packages/adapter-a2ui/COMPAT.md#kimen-extension-catalog)
 describe how to send props, slots and actions. Stable data-model updates on
 these surfaces preserve existing elements and their focus.
 
