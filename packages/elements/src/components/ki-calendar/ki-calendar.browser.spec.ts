@@ -297,7 +297,15 @@ it.each(['month', 'week', 'day'] as const)(
     const action = page.getByRole('button', { name, exact: true });
     await expect.element(action).toBeVisible();
     if (view === 'month') {
+      // A 720px month has cells narrower than 12rem: the title stands alone.
       await expect.element(action).toHaveTextContent(`14:30 ${title}`);
+      const time = action.element().querySelector('.time');
+      expect(time?.textContent).toBe('14:30');
+      expect(time?.checkVisibility()).toBe(false);
+      element.style.inlineSize = '1800px';
+      await expect.poll(() => time?.checkVisibility()).toBe(true);
+      element.style.inlineSize = '720px';
+      await expect.poll(() => time?.checkVisibility()).toBe(false);
       const label = action.element().querySelector('span:last-child');
       if (!(label instanceof HTMLElement)) throw new Error('Missing event label');
       const style = getComputedStyle(label);

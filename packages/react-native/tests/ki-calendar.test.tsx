@@ -183,6 +183,28 @@ it('S10 shows one compact localized line with the complete spoken name', async (
   expect(line.props).toMatchObject({ numberOfLines: 1, ellipsizeMode: 'tail' });
 });
 
+it('S10 shows the title alone in a month narrower than 12rem a column', async () => {
+  await renderData(
+    <KiCalendar
+      date={date}
+      locale="es-ES"
+      events={[{ ...first(eventData), calendar: 'Engineering' }]}
+    />,
+    groups,
+  );
+  const grid = first(hosts('View').filter(({ props }) => props.accessibilityRole === 'grid'));
+  await fireEvent(grid, 'layout', { nativeEvent: { layout: { width: 7 * 150 } } });
+  expect(screen.getByText('Release review').props).toMatchObject({ numberOfLines: 1 });
+  expect(screen.queryByText('14:30 Release review')).toBeNull();
+  expect(
+    screen.getByRole('button', {
+      name: '14:30 Release review, Engineering, 18 de noviembre de 2026',
+    }),
+  ).toBeOnTheScreen();
+  await fireEvent(grid, 'layout', { nativeEvent: { layout: { width: 7 * 200 } } });
+  expect(screen.getByText('14:30 Release review')).toBeOnTheScreen();
+});
+
 it('S15 shows dots and a compact count in a narrow month with complete accessible names', async () => {
   await renderData(<KiCalendar date={date} locale="en-GB" events={eventData} />, groups);
   const grid = first(hosts('View').filter(({ props }) => props.accessibilityRole === 'grid'));

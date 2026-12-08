@@ -137,6 +137,8 @@ interface DayProps {
   selected: boolean;
   month: boolean;
   narrow: boolean;
+  /** A month cell too narrow for the time and a readable title. */
+  titleOnly: boolean;
   minimumWidth: number;
   events: ParsedEvent[];
   formats: FormattedDates;
@@ -156,6 +158,7 @@ function CalendarDay({
   selected,
   month,
   narrow,
+  titleOnly,
   minimumWidth,
   events,
   formats,
@@ -204,10 +207,15 @@ function CalendarDay({
   const renderEvent = (event: ParsedEvent, compact: boolean) => {
     const timing = calendarEventTiming(event, day, time, calendar);
     const calendarName = event.calendar?.trim();
+    const compactText = [timing, event.title].filter(Boolean).join(' ');
     const visible = compact
-      ? [timing, event.title].filter(Boolean).join(' ')
+      ? titleOnly
+        ? event.title
+        : compactText
       : [event.title, timing, calendarName].filter(Boolean).join(', ');
-    const label = [visible, compact ? calendarName : undefined, name].filter(Boolean).join(', ');
+    const label = [compact ? compactText : visible, compact ? calendarName : undefined, name]
+      .filter(Boolean)
+      .join(', ');
     const series = String(calendarEventSeries(event.calendar) + 1) as '1' | '2' | '3' | '4';
     return (
       <Control
@@ -451,6 +459,9 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
     mode === 'month' &&
     measuredGridWidth !== undefined &&
     measuredGridWidth / columns < tokens['ki-calendar-cell-min-block'];
+  // Below 12rem the time cut the title to a few letters, as on the web.
+  const titleOnlyMonth =
+    mode === 'month' && measuredGridWidth !== undefined && measuredGridWidth / columns < 192;
   // The title, weekday headers, and calendar rows share an opaque backing.
   const base = formOpaqueBase(tokens['ki-surface-base'], scheme);
   const surface = formComposite(tokens['ki-calendar-bg'], base);
@@ -617,6 +628,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
                     selected={day === anchor}
                     month={mode === 'month'}
                     narrow={narrowMonth}
+                    titleOnly={titleOnlyMonth}
                     minimumWidth={dayWidth}
                     events={eventsInDay(parsed, day)}
                     formats={formats}
