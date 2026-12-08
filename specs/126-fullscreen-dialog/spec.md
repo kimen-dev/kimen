@@ -8,7 +8,7 @@ A single opt-in variant of `ki-dialog` supports longer modal tasks. In fullscree
 
 | Family | Scenarios | Evidence |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S10 | Responsive placement, scroll, confirmation |
+| Core behavior | S1, S2, S3, S4, S10, S17 | Responsive placement, scroll, confirmation |
 | Keyboard path | S5, S6, S7, S8, S9, S16 | Entry, dismissal, focus return and wrap |
 | Assistive-tech outcome | S1, S5, S8, S12 | Modal role, accessible names, focus, axe |
 | Form participation | S10 | Confirmation leaves submission to the application |
@@ -152,4 +152,11 @@ Feature: Complete a longer task in a fullscreen dialog
       Given the page uses a supported theme and color scheme
       When "New event" opens in compact mode
       Then the dialog and its actions are legible at compact and wide widths
+
+    # S17
+    Scenario: The header holds close, title and confirm in one bar
+      Given a phone-width screen
+      When the fullscreen dialog opens
+      Then the close action, the heading and the confirm action share one row
+      And at 200 percent text they stack
 ```
