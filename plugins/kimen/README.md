@@ -53,6 +53,11 @@ claude plugin list
 ```
 
 Check the version under `kimen@kimen`, then restart Claude Code.
+
+Claude Code does not update third-party marketplaces on its own, so an
+installed copy stays at the version you first installed. To keep it in step
+with the packages, open `/plugin`, go to **Marketplaces**, select `kimen` and
+turn on auto-update.
 [Claude Code plugin updates](https://code.claude.com/docs/en/plugins/install#keep-plugins-updated)
 
 **Codex**

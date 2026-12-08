@@ -343,9 +343,15 @@ const onChange = (event: Event) => {
 
 ## Angular
 
-Add `CUSTOM_ELEMENTS_SCHEMA` so the compiler accepts non-Angular tags, bind
-properties with `[...]` and events with `(...)` — Angular attaches them with
-`addEventListener`, so `(change)` and `(ki-close)` both work as-is:
+Prefer the [`@kimen/angular` wrappers](#angular-wrapper): they give every
+component typed inputs and outputs. Bare tags need `CUSTOM_ELEMENTS_SCHEMA`,
+which makes the compiler accept any element and turns off its checks for them:
+a misspelled property or a value of the wrong type compiles without an error,
+even under `strictTemplates`.
+
+With the schema, bind properties with `[...]` and events with `(...)` —
+Angular attaches them with `addEventListener`, so `(change)` and `(ki-close)`
+both work as-is:
 
 ```ts
 // main.ts — register once, at the entry point
