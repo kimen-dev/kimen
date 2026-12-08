@@ -242,9 +242,7 @@ it('S6: names and describes each image and gives each source its own named group
 
   order.view = 'source';
   archive.view = 'source';
-  await expect
-    .element(page.getByRole('group', { name: 'Source · Order lifecycle' }))
-    .toBeVisible();
+  await expect.element(page.getByRole('group', { name: 'Source · Order lifecycle' })).toBeVisible();
   await expect
     .element(page.getByRole('group', { name: 'Source · Archive lifecycle' }))
     .toBeVisible();
