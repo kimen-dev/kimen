@@ -376,6 +376,27 @@ Load the token stylesheets globally, for example via `angular.json`:
 ]
 ```
 
+### angular-eslint
+
+Most template accessibility rules of angular-eslint check only native
+elements, so `(click)` on a `ki-*` element raises nothing. That also means they
+will not flag a click handler on a non-interactive element: put actions on an
+interactive Kimen element such as `ki-button`. One rule needs configuring.
+`label-has-associated-control` does not know that Kimen fields are form
+controls, so a `<label>` that wraps `ki-input` fails it. Name fields with their
+own `label` property, or list the fields you wrap in `controlComponents`
+(checked with angular-eslint 22.8):
+
+```js
+// eslint.config.js, in the block for your templates
+rules: {
+  '@angular-eslint/template/label-has-associated-control': [
+    'error',
+    { controlComponents: ['ki-input', 'ki-textarea', 'ki-select', 'ki-checkbox', 'ki-switch'] },
+  ],
+},
+```
+
 ## Native form participation — no bindings required
 
 Kimen form controls are form-associated custom elements (`ElementInternals`,
