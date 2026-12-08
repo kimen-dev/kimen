@@ -604,6 +604,41 @@ it('S19 discloses a slotted error only when a passive call fails', async () => {
   await expect.element(page.getByText('Unavailable')).toBeVisible();
 });
 
+// The lines a text occupies, from the boxes of its rendered text runs.
+function textLines(element: Element): number {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size;
+}
+
+it.each([
+  ['interactive', 'title="Run tests" name="run_tests"'],
+  ['passive', 'title="Run tests" name="run_tests" passive'],
+  ['interactive with a short name', 'name="ls"'],
+  ['passive with a short name', 'name="ls" passive'],
+])('S21 keeps the %s status on one line when the row fits its content', async (_kind, identity) => {
+  fixture.innerHTML = `<div style="display: inline-block; inline-size: fit-content"><ki-tool-call ${identity} status="done" duration="300"></ki-tool-call></div>`;
+  await expect
+    .poll(() => tool().shadowRoot?.querySelector('[part~="status"]')?.textContent)
+    .toBe('Done · 300 ms');
+  await settleFrames(2);
+  expect(textLines(part(tool(), 'status'))).toBe(1);
+});
+
+it('S21 leaves the identity its share of a narrow row', async () => {
+  fixture.innerHTML =
+    '<div style="inline-size: 15rem"><ki-tool-call title="Run tests" name="run_tests" status="done" duration="300" passive></ki-tool-call></div>';
+  await expect
+    .poll(() => tool().shadowRoot?.querySelector('[part~="status"]')?.textContent)
+    .toBe('Done · 300 ms');
+  await settleFrames(2);
+  const root = tool().shadowRoot;
+  const identity = root?.querySelector<HTMLElement>('.identity');
+  const fontSize = Number.parseFloat(getComputedStyle(identity ?? document.body).fontSize);
+  expect(identity?.getBoundingClientRect().width ?? 0).toBeGreaterThanOrEqual(5 * fontSize);
+  expect(textLines(part(tool(), 'status'))).toBe(1);
+});
+
 it('S20 mounts an already failed passive call with Retry as its only action', async () => {
   const host = await mount('name="search_docs" status="failed" passive retryable');
   await expect.element(page.getByRole('button', { name: 'Retry' })).toBeVisible();

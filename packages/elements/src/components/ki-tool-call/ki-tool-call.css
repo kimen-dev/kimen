@@ -21,8 +21,13 @@
 }
 
 [part="summary"] {
+  /* A row that fits its content resolves 50% against its own width, which
+     can be narrower than twice the status. 8em keeps a completed status with
+     its duration on one line; below 16em the identity gives way first. */
+  --_ki-tool-call-status-limit: max(50%, 8em);
+
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) fit-content(50%);
+  grid-template-columns: auto minmax(0, 1fr) fit-content(var(--_ki-tool-call-status-limit));
   align-items: center;
   gap: var(--ki-tool-call-gap);
   box-sizing: border-box;
@@ -40,7 +45,7 @@ summary[part="summary"] {
   /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-user-select: none;
   user-select: none;
-  grid-template-columns: auto minmax(0, 1fr) fit-content(50%) auto;
+  grid-template-columns: auto minmax(0, 1fr) fit-content(var(--_ki-tool-call-status-limit)) auto;
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }

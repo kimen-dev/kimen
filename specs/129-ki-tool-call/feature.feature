@@ -124,3 +124,9 @@ Feature: ki-tool-call lets people inspect an assistant tool call
     Given a failed retryable call opted into passive mode with no payload
     When the reader views the call
     Then the disclosure is open and Retry is available
+
+  # S21
+  Scenario: Keep a short status on one line when the row fits its content
+    Given an interactive and a passive completed call whose rows fit their content
+    When the reader views the calls
+    Then each status label stays on one line
