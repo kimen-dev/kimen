@@ -12,7 +12,7 @@
 
 ## Delivery
 
-The package stayed private for the pilot. It joins the release set at `0.10.0`, with the device review in the founder’s [release checklist](../../docs/releasing.md#founders-device-checklist). Each component has a native entry and a generated contract. The theme is selected by passing a single token entry’s selector to `KimenThemeProvider`. Explicit scheme and density props can override the inherited settings.
+The package stayed private for the pilot. It joins the release set at `0.10.0` by the founder’s decision, ahead of the device review, which stays open in the [release checklist](../../docs/releasing.md#founders-device-checklist). Each component has a native entry and a generated contract. The theme is selected by passing a single token entry’s selector to `KimenThemeProvider`. Explicit scheme and density props can override the inherited settings.
 
 The button link checks the existing URL scheme policy and glyphs use the existing registry. The pilot components own native press cancellation and focus because Stencil's event handlers couple those paths to browser events, form ownership and shadow focus. The icon button consumes the counter slot as a React node. The display lot owns the counter's numeric behavior.
 

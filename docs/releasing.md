@@ -393,10 +393,11 @@ runs should show `open` and `reflected` as true and `toggles` as `[true]`.
 Only the marked answer should record a trusted `beforematch` event.
 [HTML Find-in-page processing](https://html.spec.whatwg.org/multipage/interaction.html#interaction-with-details-and-hidden=until-found).
 
-Before the first release that includes `@kimen/react-native`, open the
-[component gallery](../tools/react-native-gallery/README.md) in Expo Go and
-go through its **Device checklist**. The automated native tests run in Jest,
-without a device.
+The automated tests of `@kimen/react-native` run in Jest, without a device.
+The founder chose to publish `0.10.0`, its first release, before the device
+review. The review is still open: run the
+[component gallery](../tools/react-native-gallery/README.md) in Expo Go, go
+through its **Device checklist** and record the outcome here.
 
 - [ ] iOS: VoiceOver, hardware keyboard, 200% text and rotation.
 - [ ] Android: TalkBack, hardware keyboard, 200% text and rotation.
