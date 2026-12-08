@@ -15,7 +15,7 @@
 | Core behavior | S1, S6 | |
 | Keyboard path | S2 | |
 | Assistive-tech outcome | S3 | |
-| Form participation | S4, S7, S8, S9 | |
+| Form participation | S4, S7, S8, S9, S10, S11 | |
 | Theming | S5 | |
 
 ## Behavior contract
@@ -81,4 +81,18 @@ Feature: Choose and submit a colour
     Given a form with a valid accent colour
     When the application marks the colour as rejected
     Then the form is invalid and assistive technology can read the message
+
+  # S10
+  Scenario: Dragging reports the colour as it changes
+    Given an inline accent picker in a form
+    When the user drags across the colour area and releases it
+    Then the form receives input events with the colour under the pointer, at most one per frame
+    And it receives one change event and one Kimen change after the release
+
+  # S11
+  Scenario: Typing a valid colour applies it as it is typed
+    Given an inline accent picker in a form
+    When the user types a valid hex colour in the field and leaves it
+    Then each valid colour reaches the form with an input event as it is typed
+    And leaving the field confirms the colour with one change event
 ```

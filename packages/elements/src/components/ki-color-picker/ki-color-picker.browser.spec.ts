@@ -272,3 +272,90 @@ it('S9 presents a custom error until the person chooses another colour', async (
   await page.getByRole('button', { name: '#1a9a8a' }).click();
   expect(form.checkValidity()).toBe(true);
 });
+
+function formEvents(picker: HTMLKiColorPickerElement, form: HTMLFormElement) {
+  const events: string[] = [];
+  const record = (event: Event) => {
+    events.push(`${event.type}:${picker.value}`);
+  };
+  form.addEventListener('input', record);
+  form.addEventListener('change', record);
+  picker.addEventListener('ki-change', record);
+  return events;
+}
+
+const nextFrame = () =>
+  new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      resolve();
+    });
+  });
+
+it('S10 reports a drag across the colour area as it moves and confirms once', async () => {
+  const { picker, form } = mount();
+  const events = formEvents(picker, form);
+  await expect.poll(() => picker.shadowRoot?.querySelector('[part="area"]')).toBeTruthy();
+  const area = picker.shadowRoot?.querySelector<HTMLElement>('[part="area"]');
+  if (!area) throw new Error('Missing colour area');
+  const bounds = area.getBoundingClientRect();
+  fixture.addEventListener('pointerup', () => events.push('release'), {
+    capture: true,
+    once: true,
+  });
+
+  await userEvent.dragAndDrop(page.elementLocator(area), page.elementLocator(area), {
+    sourcePosition: { x: bounds.width * 0.1, y: bounds.height * 0.1 },
+    targetPosition: { x: bounds.width * 0.9, y: bounds.height * 0.5 },
+  });
+
+  const release = events.indexOf('release');
+  const confirmed = picker.value;
+  expect(confirmed).not.toBe('#bc4c26');
+  expect(events.slice(0, release).some((event) => event.startsWith('input:'))).toBe(true);
+  expect(events.slice(release + 1).filter((event) => !event.startsWith('input:'))).toEqual([
+    `change:${confirmed}`,
+    `ki-change:${confirmed}`,
+  ]);
+  expect(events.filter((event) => event.startsWith('input:')).at(-1)).toBe(`input:${confirmed}`);
+});
+
+it('S10 reports at most one input per frame and nothing more on confirmation', async () => {
+  const { picker, form } = mount();
+  const events = formEvents(picker, form);
+  await expect.poll(() => picker.shadowRoot?.querySelector('ki-slider')).toBeTruthy();
+  const hue = picker.shadowRoot?.querySelector('ki-slider');
+  if (!hue) throw new Error('Missing hue slider');
+
+  for (const value of [120, 140]) {
+    hue.value = value;
+    hue.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+  }
+  expect(events).toEqual([]);
+  await nextFrame();
+  const dragged = picker.value;
+  expect(events).toEqual([`input:${dragged}`]);
+
+  hue.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+  expect(events).toEqual([`input:${dragged}`, `change:${dragged}`, `ki-change:${dragged}`]);
+});
+
+it('S11 applies each valid colour as it is typed and confirms when the field is left', async () => {
+  const { picker, form } = mount();
+  const events = formEvents(picker, form);
+  const field = page.getByRole('textbox', { name: 'Hex or OKLCH' });
+  // WebKit on macOS skips buttons, so a text field follows the picker.
+  const after = document.createElement('input');
+  after.setAttribute('aria-label', 'After the picker');
+  fixture.append(after);
+
+  await userEvent.clear(field);
+  await userEvent.type(field, '#12');
+  expect(events).toEqual([]);
+  await userEvent.type(field, '3');
+  expect(picker.value).toBe('#112233');
+  await expect.element(field).toHaveValue('#123');
+  expect(events).toEqual(['input:#112233']);
+
+  await userEvent.tab();
+  await expect.poll(() => events).toEqual(['input:#112233', 'change:#112233', 'ki-change:#112233']);
+});

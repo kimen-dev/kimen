@@ -20050,11 +20050,11 @@
         },
         {
           "name": "event",
-          "text": "input - Composed input when the user commits a changed colour."
+          "text": "input - Composed input as the colour changes: at most once per frame while the area\nor a slider is dragged, and for each valid colour typed in the field."
         },
         {
           "name": "event",
-          "text": "change - Composed change after that commit."
+          "text": "change - Composed change when the person confirms a changed colour."
         },
         {
           "name": "part",

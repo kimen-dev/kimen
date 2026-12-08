@@ -1957,8 +1957,9 @@ export namespace Components {
      * @whenToUse Choose an accent or series colour with an optional preset palette.
      * @whenNotToUse Use a choice control for a list of named options.
      * @catalogAction ki-change
-     * @event input - Composed input when the user commits a changed colour.
-     * @event change - Composed change after that commit.
+     * @event input - Composed input as the colour changes: at most once per frame while the area
+     * or a slider is dragged, and for each valid colour typed in the field.
+     * @event change - Composed change when the person confirms a changed colour.
      * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
      */
     interface KiColorPicker {
@@ -10276,8 +10277,9 @@ declare global {
      * @whenToUse Choose an accent or series colour with an optional preset palette.
      * @whenNotToUse Use a choice control for a list of named options.
      * @catalogAction ki-change
-     * @event input - Composed input when the user commits a changed colour.
-     * @event change - Composed change after that commit.
+     * @event input - Composed input as the colour changes: at most once per frame while the area
+     * or a slider is dragged, and for each valid colour typed in the field.
+     * @event change - Composed change when the person confirms a changed colour.
      * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
      */
     interface HTMLKiColorPickerElement extends Components.KiColorPicker, HTMLStencilElement {
@@ -14771,8 +14773,9 @@ declare namespace LocalJSX {
      * @whenToUse Choose an accent or series colour with an optional preset palette.
      * @whenNotToUse Use a choice control for a list of named options.
      * @catalogAction ki-change
-     * @event input - Composed input when the user commits a changed colour.
-     * @event change - Composed change after that commit.
+     * @event input - Composed input as the colour changes: at most once per frame while the area
+     * or a slider is dragged, and for each valid colour typed in the field.
+     * @event change - Composed change when the person confirms a changed colour.
      * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
      */
     interface KiColorPicker {
@@ -24773,8 +24776,9 @@ declare module "@stencil/core" {
              * @whenToUse Choose an accent or series colour with an optional preset palette.
              * @whenNotToUse Use a choice control for a list of named options.
              * @catalogAction ki-change
-             * @event input - Composed input when the user commits a changed colour.
-             * @event change - Composed change after that commit.
+             * @event input - Composed input as the colour changes: at most once per frame while the area
+             * or a slider is dragged, and for each valid colour typed in the field.
+             * @event change - Composed change when the person confirms a changed colour.
              * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
              */
             "ki-color-picker": LocalJSX.IntrinsicElements["ki-color-picker"] & JSXBase.HTMLAttributes<HTMLKiColorPickerElement>;
