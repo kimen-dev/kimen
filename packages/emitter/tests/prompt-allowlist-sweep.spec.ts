@@ -140,4 +140,4 @@ it('S1 S9 checks every stock and consumer single and pair removal in both prompt
   // and pair removal, both tree modes, verbosities and guidance modes. It runs
   // in about 9 s alone but exceeded 30 s on a merge-queue runner under the
   // parallel core suite, so give it room rather than sample it.
-}, 120_000);
+}, 300_000);
