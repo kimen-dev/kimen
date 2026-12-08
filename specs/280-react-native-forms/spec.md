@@ -37,13 +37,19 @@ Feature: Native form controls participate in mobile accessibility
     Given a native choice with a visible label and a separate Copy action
     When a person activates Copy
     Then the application receives the label without changing the choice
+
+  # S6
+  Scenario: A single-line value centres and grows with larger text
+    Given a single-line field on iOS with the text size at 200 percent
+    When the field shows its value
+    Then the value is centred in the field and the field grows to hold it
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S4, S5 | Native activation and native adjustable actions. |
+| Core behavior | S1, S4, S5, S6 | Native activation, native adjustable actions and single-line value layout. |
 | Keyboard path | S2 | The device focus engine owns traversal. |
 | Assistive-tech outcome | S1, S3, S4 | Platform activation, scaled text and adjustable actions. |
 | Form participation | | HTML form APIs are excluded. The app owns the committed value. |

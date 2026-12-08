@@ -32,3 +32,9 @@ Feature: Native form controls participate in mobile accessibility
     Given a native choice with a visible label and a separate Copy action
     When a person activates Copy
     Then the application receives the label without changing the choice
+
+  # S6
+  Scenario: A single-line value centres and grows with larger text
+    Given a single-line field on iOS with the text size at 200 percent
+    When the field shows its value
+    Then the value is centred in the field and the field grows to hold it

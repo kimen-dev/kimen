@@ -241,10 +241,3 @@ Feature: Select
     Given an empty select with a custom minimum width in a content-sized row
     When the row renders
     Then the select uses the themed minimum width
-
-  # S35
-  Scenario: Opening with nothing chosen marks no option
-    Given a select "Country" with no option chosen
-    When the user opens its options
-    Then no option looks chosen or active
-    And the filter shows the field's label as its hint

@@ -178,3 +178,16 @@ it('S10 a button needs the loading theme only while it loads', async () => {
 it('leaves group navigation to the first component that can move focus', () => {
   expect(nativeTheme).not.toHaveProperty('useKimenDirectionalNavigation');
 });
+
+it('S11 sets a testID on the outermost native view of a component', async () => {
+  await render(
+    themed(
+      <>
+        <KiButton testID="save">Save</KiButton>
+        <KiIcon testID="close-glyph" name="x" label="Close" />
+      </>,
+    ),
+  );
+  expect(screen.getByTestId('save')).toBe(screen.getByRole('button', { name: 'Save' }));
+  expect(screen.getByTestId('close-glyph', { includeHiddenElements: true })).toBeOnTheScreen();
+});

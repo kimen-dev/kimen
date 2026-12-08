@@ -130,10 +130,3 @@ Feature: ki-tool-call lets people inspect an assistant tool call
     Given an interactive and a passive completed call whose rows fit their content
     When the reader views the calls
     Then each status label stays on one line
-
-  # S22
-  Scenario: An opened call frames each payload once and shows its status as a badge
-    Given a completed call whose input is a code block
-    When the reader opens the call
-    Then the code block sits in the body without a second frame
-    And the status shows as a badge

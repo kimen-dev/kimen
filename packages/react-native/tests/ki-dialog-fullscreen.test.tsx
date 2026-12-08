@@ -124,7 +124,7 @@ it('S13 S14 orders Close, heading and Save from inline start in RTL', async () =
 });
 
 it.each(['Close', 'Save'])(
-  'S4 S13 S14 S17 retains the focused %s action through width and font scale changes',
+  'S4 S13 S14 retains the focused %s action through width and font scale changes',
   async (label) => {
     resize(720, 1);
     await renderOverlay(

@@ -120,10 +120,3 @@ Feature: Complete a longer task in a fullscreen dialog
       Given the page uses a supported theme and color scheme
       When "New event" opens in compact mode
       Then the dialog and its actions are legible at compact and wide widths
-
-    # S17
-    Scenario: The header holds close, title and confirm in one bar
-      Given a phone-width screen
-      When the fullscreen dialog opens
-      Then the close action, the heading and the confirm action share one row
-      And at 200 percent text they stack

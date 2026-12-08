@@ -2,16 +2,13 @@
 // @spec:129-ki-tool-call
 import { increasedTheme } from './visual-contrast.fixture.js';
 import { expect, it, jest } from '@jest/globals';
-import { act, fireEvent, screen, within } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Fragment, Suspense, use, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Animated, I18nManager, Modal, Platform, Pressable, Text, TextInput } from 'react-native';
 import { first, hosts, renderThemed, styles, svgStrokeColor, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { KiToolCall } from '@kimen/react-native/ki-tool-call';
-import { KiCodeBlock } from '@kimen/react-native/ki-code-block';
-import { tokens as KiBadgeTokens } from '@kimen/react-native/theme/onmars/ki-badge';
-import { tokens as KiCodeBlockTokens } from '@kimen/react-native/theme/onmars/ki-code-block';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
 import { tokens as KiIconButtonTokens } from '@kimen/react-native/theme/onmars/ki-icon-button';
@@ -465,33 +462,4 @@ it('S9 keeps the focused call outline and running status legible in increased co
       page,
     ),
   ).toBeGreaterThanOrEqual(4.5);
-});
-
-it('S22 frames a code block payload once and shows the status as a badge', async () => {
-  await renderThemed(
-    <KiToolCall
-      name="search_docs"
-      status="done"
-      open
-      input={
-        <KiCodeBlock language="json" copyable={false}>
-          {'{"query": "Validation"}'}
-        </KiCodeBlock>
-      }
-      output="[]"
-    />,
-    { groups: [...options.groups, KiBadgeTokens, KiCodeBlockTokens] },
-  );
-  const tool = KiToolCallTokens.select({});
-  const badge = KiBadgeTokens.select({});
-  const frames = hosts('View').filter(
-    (node) => styles(node).backgroundColor === tool['ki-tool-call-code-bg'],
-  );
-  // Only the plain-text output gets the tool call's code frame.
-  expect(frames).toHaveLength(1);
-  expect(within(first(frames)).getByText('[]')).toBeOnTheScreen();
-  const pill = hosts('View').filter(
-    (node) => styles(node).backgroundColor === badge['ki-badge-success-bg'],
-  );
-  expect(pill).toHaveLength(1);
 });

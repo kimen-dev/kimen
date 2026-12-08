@@ -123,6 +123,19 @@ Feature: Native overlay primitives
     Given a page in the dark scheme
     When a modal dialog opens
     Then the scrim darkens the page behind it, as the web dialog's backdrop does
+
+  # S18
+  Scenario: A centred dialog keeps its corners and fills its confirm action
+    Given a centred dialog with a confirm action
+    When it opens
+    Then its header follows the dialog's rounded corners
+    And the confirm action is filled as the dialog's primary action
+
+  # S19
+  Scenario: A full-screen dialog holds close, title and confirm in one bar
+    Given a phone-width screen
+    When a full-screen dialog opens
+    Then the close action, the heading and the confirm action share one row
 ```
 
 ## Scenario Family Coverage
@@ -133,7 +146,7 @@ Feature: Native overlay primitives
 | Keyboard path | S1 | Android Modal owns hardware dismissal. |
 | Assistive-tech outcome | S2, S6 | |
 | Form participation | | None of these native views is a form control. |
-| Theming | S7, S8, S17 | |
+| Theming | S7, S8, S17, S18, S19 | |
 
 ## Constitution impact
 

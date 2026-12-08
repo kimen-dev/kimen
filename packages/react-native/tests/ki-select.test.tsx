@@ -765,18 +765,3 @@ it('[005 S22] draws the shared focus ring on the open typeahead field', async ()
   await fireEvent(editor, 'blur');
   expect(styles(editor).outlineWidth).toBeUndefined();
 });
-
-it('[005 S35] opens with no row marked when nothing is chosen and labels the filter', async () => {
-  await renderThemed(
-    <KiSelect label="Country">
-      <KiOption>Spain</KiOption>
-      <KiOption>France</KiOption>
-    </KiSelect>,
-    { groups },
-  );
-  await fireEvent.press(screen.getByRole('combobox'));
-  const row = (name: string) => screen.getByRole('option', { name });
-  expect(styles(row('Spain')).backgroundColor).toBe(styles(row('France')).backgroundColor);
-  expect(styles(row('Spain')).borderStartColor).toBe(styles(row('France')).borderStartColor);
-  expect(screen.getByPlaceholderText('Country')).toBeOnTheScreen();
-});

@@ -369,13 +369,6 @@ Feature: Dialog
     When the user tabs to a footer action
     Then the footer has 16 px of padding above and below the actions
     And the focused action's outline is fully visible
-
-  # S26
-  Scenario: A centred dialog keeps its corners and fills its confirm action
-    Given a centred dialog with a confirm action
-    When it opens
-    Then its header follows the dialog's rounded corners
-    And the confirm action is filled as the dialog's primary action
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -386,7 +379,7 @@ Feature: Dialog
 | Keyboard path | S6, S7, S8, S21, S22, S23, S24 | |
 | Assistive-tech outcome | S9, S10, S20 | |
 | Form participation | | N/A — ki-dialog is not a form control and carries no name/value; the charter's form-associated set for this batch is input, textarea, select, checkbox, radio-group and switch. Forms compose inside the dialog's slots and keep their native behavior untouched. |
-| Theming | S11, S12, S13, S14, S18, S26 | |
+| Theming | S11, S12, S13, S14, S18 | |
 
 ## Requirements *(mandatory)*
 

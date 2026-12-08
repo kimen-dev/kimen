@@ -17,7 +17,6 @@ import {
   scrim,
   styles,
 } from './overlay-support.js';
-import { themeGroups } from './theme-support.js';
 
 const { expectProfilePaint, overlayTheme, renderOverlay } = overlayTests('ki-dialog');
 
@@ -247,26 +246,4 @@ it('S2 S15 ignores a queued Send funds activation from the dismissed opening', a
   );
   expect(confirm).not.toHaveBeenCalled();
   expect(close).not.toHaveBeenCalled();
-});
-
-it("S26 keeps a centred dialog's rounded header and fills its confirm action", async () => {
-  await renderOverlay(
-    <KiDialog open heading={heading} confirmLabel="Confirm" fullscreen="never" />,
-  );
-  const dialog = first(themeGroups('onmars', 'ki-dialog')).select({});
-  const button = first(themeGroups('onmars', 'ki-button')).select({});
-  const rounded = modalContainer().queryAll(
-    (node) => styles(node).borderTopStartRadius !== undefined,
-  );
-  expect(rounded.length).toBeGreaterThan(0);
-  for (const node of rounded) {
-    expect(styles(node).borderTopStartRadius).toBeLessThanOrEqual(dialog['ki-dialog-radius']);
-    expect(styles(node).borderTopStartRadius).toBeGreaterThan(0);
-    expect(styles(node).borderTopEndRadius).toBe(styles(node).borderTopStartRadius);
-  }
-  const confirm = screen.getByRole('button', { name: 'Confirm' });
-  expect(styles(confirm).backgroundColor).toBe(button['ki-button-primary-neutral-rest-bg']);
-  expect(screen.getByText('Confirm')).toHaveStyle({
-    color: button['ki-button-primary-neutral-rest-fg'],
-  });
 });

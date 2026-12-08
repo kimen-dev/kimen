@@ -171,10 +171,3 @@ Feature: Dialog
     When the user tabs to a footer action
     Then the footer has 16 px of padding above and below the actions
     And the focused action's outline is fully visible
-
-  # S26
-  Scenario: A centred dialog keeps its corners and fills its confirm action
-    Given a centred dialog with a confirm action
-    When it opens
-    Then its header follows the dialog's rounded corners
-    And the confirm action is filled as the dialog's primary action

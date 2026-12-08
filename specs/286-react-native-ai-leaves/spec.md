@@ -16,7 +16,7 @@
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9 | |
 | Keyboard path | | Reuses the web activation and traversal scenarios with the platform adaptations below. |
 | Assistive-tech outcome | S3, S6, S7 | |
 | Form participation | | These views do not collect form values. |
@@ -78,6 +78,13 @@ Feature: Native AI views use application-owned capabilities
     When the reader closes the details window
     Then the details window is dismissed and the disclosure is collapsed
     And the draft is available when the disclosure is reopened
+
+  # S9
+  Scenario: An opened tool call frames each payload once
+    Given a completed tool call whose input is a code block
+    When the reader opens the call
+    Then the code block sits in the body without a second frame
+    And the status shows as a badge when the app supplies the badge group
 ```
 
 ## Native applicability
@@ -203,7 +210,6 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S19 | Applies | A failed passive call discloses its error message. |
 | S20 | Applies | A failed passive call discloses the native Retry button even without a payload. |
 | S21 | Not applicable | The native row wraps whole items with flex wrapping, so a short status moves as one line instead of splitting. A web grid resolves its status column against a content-sized row. |
-| S22 | Applies | A code block payload sits in the body without the tool call's code frame, and the status shows as a small badge when the app supplies the badge group. |
 
 ### ki-plan
 

@@ -454,20 +454,13 @@ Feature: Select
     Given an empty select with a custom minimum width in a content-sized row
     When the row renders
     Then the select uses the themed minimum width
-
-  # S35
-  Scenario: Opening with nothing chosen marks no option
-    Given a select "Country" with no option chosen
-    When the user opens its options
-    Then no option looks chosen or active
-    And the filter shows the field's label as its hint
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S20, S25, S28, S32, S35 | |
+| Core behavior | S1, S2, S3, S4, S5, S20, S25, S28, S32 | |
 | Keyboard path | S6, S7, S8, S9, S10, S21, S22, S23, S27 | |
 | Assistive-tech outcome | S11, S12, S33 | |
 | Form participation | S13, S14, S15, S16, S24, S34 | |

@@ -8,7 +8,7 @@
 
 | Family | Scenarios | Notes |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S7, S13, S14, S15, S16, S17, S18, S19, S20, S22 | Payload visibility, failure, approval and guarded retry |
+| Core behavior | S1, S2, S3, S7, S13, S14, S15, S16, S17, S18, S19, S20 | Payload visibility, failure, approval and guarded retry |
 | Keyboard path | S4, S16, S18 | Native disclosure activation with either key |
 | Assistive-tech outcome | S5, S6 | Native summary state, visible status text and one conversation log entry |
 | Form participation | N/A | ToolCall has no submitted value or validation. Its retry control is a non-submit action. |
@@ -162,11 +162,4 @@ Feature: ki-tool-call lets people inspect an assistant tool call
     Given an interactive and a passive completed call whose rows fit their content
     When the reader views the calls
     Then each status label stays on one line
-
-  # S22
-  Scenario: An opened call frames each payload once and shows its status as a badge
-    Given a completed call whose input is a code block
-    When the reader opens the call
-    Then the code block sits in the body without a second frame
-    And the status shows as a badge
 ```

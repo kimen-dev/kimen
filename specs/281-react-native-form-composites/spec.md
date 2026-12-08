@@ -88,13 +88,20 @@ Feature: Native form composites expose mobile actions
     Given a person picked up the Owner chip with its grip
     When the person taps the Priority grip
     Then Owner precedes Priority and the group reports the move once
+
+  # S13
+  Scenario: Opening a select with nothing chosen marks no option
+    Given a select "Country" with no option chosen
+    When the user opens its options
+    Then no option looks chosen or active
+    And the filter shows the field's label as its hint
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3, S4, S5, S7, S9, S10, S12 | Native reorder, adjustment, dismissal, and selection. |
+| Core behavior | S1, S3, S4, S5, S7, S9, S10, S12, S13 | Native reorder, adjustment, dismissal, and selection. |
 | Keyboard path | S2, S5 | The platform owns hardware traversal and the dismissal path. |
 | Assistive-tech outcome | S1, S2, S3, S4, S5, S7, S8 | Native focus and actions expose equivalent outcomes. |
 | Form participation | S6, S11 | Portable entries survive collection and disabled groups preserve their fields. |
@@ -378,6 +385,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S22 | Not applicable | This scenario covers browser keydown repetition across suggestion selection and HTML form submission. |
 | S23 | Adapted | The native callbacks receive one notification each for the committed selection, with no notification for a query. |
 | S24 | Adapted | The selected option remains tinted while another row has focus. |
+| S25 | Not applicable | Native combobox rows already mark each chosen option with a trailing check and show focus with the ring; the web side bar this scenario replaces never existed natively. |
 
 ### ki-search
 

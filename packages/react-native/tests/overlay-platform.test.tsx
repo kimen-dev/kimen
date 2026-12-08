@@ -215,7 +215,7 @@ it('S4 S14 applies updated host safe-area insets above and below a centred iOS d
   const { rerender } = await renderOverlay(dialog, {
     safeAreaInsets: { top: 24, bottom: 34, start: 5, end: 9 },
   });
-  const padding = first(themeGroups('onmars', 'ki-dialog')).select({})['ki-dialog-padding'];
+  const padding = Number(first(themeGroups('onmars', 'ki-dialog')).select({})['ki-dialog-padding']);
   // The view that centres the dialog holds it and carries its padding.
   const frame = () =>
     first(
@@ -226,7 +226,6 @@ it('S4 S14 applies updated host safe-area insets above and below a centred iOS d
       ),
     );
   const area = frame();
-  if (!area) throw new Error('Missing dialog frame');
   // A centred dialog centres in the window, so only the block edges add to its padding.
   expect(styles(area)).toMatchObject({ paddingTop: padding + 24, paddingBottom: padding + 34 });
   expect(styles(area).paddingStart).toBeUndefined();
@@ -780,4 +779,41 @@ it.each(['light', 'dark'] as const)('S17 darkens the page behind a %s modal', as
   // Black at some opacity darkens whatever page lies behind it.
   expect(Math.max(scrim.r, scrim.g, scrim.b)).toBeLessThan(40);
   expect(scrim.a).toBeGreaterThan(0.3);
+});
+
+it("S18 keeps a centred dialog's rounded header and fills its confirm action", async () => {
+  await renderOverlay(
+    <KiDialog open heading="Delete account" confirmLabel="Confirm" fullscreen="never" />,
+  );
+  const dialog = first(themeGroups('onmars', 'ki-dialog')).select({});
+  const button = first(themeGroups('onmars', 'ki-button')).select({});
+  const rounded = modalContainer().queryAll(
+    (node) => styles(node).borderTopStartRadius !== undefined,
+  );
+  expect(rounded.length).toBeGreaterThan(0);
+  for (const node of rounded) {
+    expect(styles(node).borderTopStartRadius).toBeLessThanOrEqual(
+      Number(dialog['ki-dialog-radius']),
+    );
+    expect(styles(node).borderTopStartRadius).toBeGreaterThan(0);
+    expect(styles(node).borderTopEndRadius).toBe(styles(node).borderTopStartRadius);
+  }
+  const confirm = screen.getByRole('button', { name: 'Confirm' });
+  expect(styles(confirm).backgroundColor).toBe(button['ki-button-primary-neutral-rest-bg']);
+  expect(screen.getByText('Confirm')).toHaveStyle({
+    color: button['ki-button-primary-neutral-rest-fg'],
+  });
+});
+
+it('S19 puts close, title and confirm in one bar on a phone-width screen', async () => {
+  const { renderOverlay: renderDialog } = overlayTests('ki-dialog');
+  jest.spyOn(Dimensions, 'get').mockReturnValue({
+    ...Dimensions.get('window'),
+    width: 320,
+    fontScale: 1,
+  });
+  await renderDialog(<KiDialog open heading="New event" fullscreen="always" confirmLabel="Save" />);
+  const header = screen.getByRole('header', { name: 'New event' }).parent;
+  if (!header) throw new Error('Missing dialog header');
+  expect(styles(header).flexDirection).toBe('row');
 });
