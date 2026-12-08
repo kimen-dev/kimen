@@ -343,3 +343,37 @@ test('S1 S6: a scheme helper cannot directly redefine a preference token', async
     /dark.*app\.ink.*ki\.contrast-more\.text\.supporting.*outside this layer/u,
   );
 });
+
+test('S8 S9: warns about a half-changed ramp and explains the contrast it breaks', async (t) => {
+  const fixture = await project(t, { ki: { color: { brand: { 500: value('#1d4fb8') } } } });
+  const result = fixture.build();
+  assert.match(
+    result.stderr,
+    /warning: field-notes sets 1 of 11 brand tones \(500\) in both schemes\..*Supply the complete ki\.color\.brand ramp\./u,
+  );
+  failed(
+    result,
+    /--ki-button-ghost-neutral-hover-fg on --ki-button-ghost-neutral-hover-bg over --ki-surface-s4: 4\.41\d* \(min 4\.5\)\. --ki-button-ghost-neutral-hover-fg is #[0-9a-f]{6} from ki\.text\.[a-z-]+; the background paints #[0-9a-f]{6} from ki\.color\.brand\.[\w-]+\. Darken ki\.text\.[a-z-]+ to #[0-9a-f]{6} or change the background\./u,
+  );
+});
+
+test('S8: a complete ramp, or none, builds without a warning', async (t) => {
+  const seeded = await project(t);
+  const plain = seeded.build();
+  passed(plain);
+  assert.doesNotMatch(plain.stderr, /warning:/u);
+  const { profiles } = JSON.parse(await seeded.read('out/theme.json'));
+  const light = profiles['light/default/default'];
+  const steps = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
+  const gray = Object.fromEntries(
+    steps.map((step) => {
+      const { type, value: color } = light[`ki-color-gray-${step}`];
+      return [step, value(color, type)];
+    }),
+  );
+  const complete = await project(t, {}, { light: ['light.tokens.json'] });
+  await complete.write('light.tokens.json', { ki: { color: { gray } } });
+  const result = complete.build();
+  passed(result);
+  assert.doesNotMatch(result.stderr, /warning:/u);
+});
