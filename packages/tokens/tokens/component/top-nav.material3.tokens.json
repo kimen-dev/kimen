@@ -22,6 +22,10 @@
         "$value": "{ki.layout.spacing.zero}",
         "$description": "Start inset that balances the sticky bar border."
       },
+      "divider-width": {
+        "$value": "{ki.space.zero}",
+        "$description": "Material 3 draws a divider only under a sticky bar."
+      },
       "bg": {
         "$value": "{ki.surface.s0}",
         "$description": "Application header fill.",

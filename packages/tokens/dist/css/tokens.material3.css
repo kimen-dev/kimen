@@ -1033,6 +1033,7 @@
   --ki-top-nav-height:var(--ki-layout-spacing-18xl);
   --ki-top-nav-height-compact:var(--ki-layout-spacing-16xl);
   --ki-top-nav-bg:var(--ki-surface-s0);
+  --ki-top-nav-divider-width:var(--ki-space-zero);
   --ki-top-nav-menu-radius:var(--ki-layout-menu-radius-sm);
   --ki-top-nav-trigger-radius:var(--ki-layout-menu-radius-sm);
   --ki-top-nav-sticky-padding-block-start:var(--ki-layout-spacing-zero);

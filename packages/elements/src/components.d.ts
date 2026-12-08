@@ -8316,7 +8316,7 @@ export namespace Components {
          */
         "size": TopNavSize;
         /**
-          * Keep the bar at the block start of the scroll container and draw a bottom border.
+          * Keep the bar at the block start of its scroll container. The divider under the bar then follows `--ki-top-nav-sticky-divider-width` instead of `--ki-top-nav-divider-width`.
           * @default false
          */
         "sticky": boolean;
@@ -21488,7 +21488,7 @@ declare namespace LocalJSX {
          */
         "size"?: TopNavSize;
         /**
-          * Keep the bar at the block start of the scroll container and draw a bottom border.
+          * Keep the bar at the block start of its scroll container. The divider under the bar then follows `--ki-top-nav-sticky-divider-width` instead of `--ki-top-nav-divider-width`.
           * @default false
          */
         "sticky"?: boolean;

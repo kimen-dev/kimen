@@ -3690,6 +3690,8 @@
   --ki-top-nav-bg-image:var(--ki-surface-image-none);
   --ki-top-nav-backdrop-filter:var(--ki-effect-no-backdrop-filter);
   --ki-top-nav-border:var(--ki-outline-low-em);
+  --ki-top-nav-divider-width:var(--ki-outline-hairline-width);
+  --ki-top-nav-sticky-divider-width:var(--ki-layout-border-width);
   --ki-top-nav-padding-inline:var(--ki-layout-spacing-3xl);
   --ki-top-nav-wrap-padding-block-end:var(--ki-layout-spacing-md);
   --ki-top-nav-links-gap:var(--ki-layout-spacing-zero);

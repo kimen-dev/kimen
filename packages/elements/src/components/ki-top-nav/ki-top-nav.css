@@ -2,7 +2,7 @@
   --_ki-top-nav-title-fit: 1;
   --_ki-top-nav-bar-border: var(
     --_ki-top-nav-divider-width,
-    var(--_ki-onmars, var(--ki-outline-hairline-width)) var(--_ki-material3, 0px)
+    var(--ki-top-nav-divider-width, var(--ki-outline-hairline-width))
   );
   --_ki-top-nav-title-font-family: var(--ki-app-bar-title-font-family);
   --_ki-top-nav-title-size: var(--ki-app-bar-lg-title-size);
@@ -26,7 +26,10 @@
 }
 
 :host([sticky]) {
-  --_ki-top-nav-bar-border: var(--_ki-top-nav-divider-width, var(--ki-layout-border-width));
+  --_ki-top-nav-bar-border: var(
+    --_ki-top-nav-divider-width,
+    var(--ki-top-nav-sticky-divider-width, var(--ki-layout-border-width))
+  );
 
   position: sticky;
   inset-block-start: 0;
