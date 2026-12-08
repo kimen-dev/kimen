@@ -9,9 +9,40 @@ are generated through [the release pull request](./docs/releasing.md).
 
 ## [Unreleased]
 
+### Added
+
+- **react-native:** first release of `@kimen/react-native`, native components for Expo and bare React Native on the New Architecture. Its automated tests run without a device, and the review on iOS and Android is still open
+- **elements, react:** render components on the server. `@kimen/elements/hydrate` returns HTML with declarative shadow roots and lists the token sheets it needs, and `@kimen/react/next` has wrappers for Next Server Components. See [the guide](https://github.com/kimen-dev/kimen/blob/main/docs/guides/web-ssr.md) ([#791](https://github.com/kimen-dev/kimen/pull/791), [#794](https://github.com/kimen-dev/kimen/pull/794))
+- **tokens:** style native fields, checkboxes, radios, switches, chips and submit buttons before any script runs, with `data-ki-*` attributes on plain HTML ([#791](https://github.com/kimen-dev/kimen/pull/791), [#794](https://github.com/kimen-dev/kimen/pull/794))
+- **tokens, react-native:** build your own theme from DTCG tokens. `kimen-tokens build-theme` writes it for web and React Native, and `check-theme --contrast` applies the contrast policy Kimen uses ([#796](https://github.com/kimen-dev/kimen/pull/796))
+- **mcp-server, emitter, adapter-mcp-apps, react-native:** offer your own catalog to agents. `createKimenServer` derives discovery, schema and guidance from it, `formatCatalogMarkdown` writes it for agent docs, and MCP Apps and native surfaces render the components you register ([#794](https://github.com/kimen-dev/kimen/pull/794), [#795](https://github.com/kimen-dev/kimen/pull/795))
+- **catalog:** check a live batch with `preflightLiveBatch` and validate a serialized catalog with `restoreCatalog` ([#794](https://github.com/kimen-dev/kimen/pull/794))
+- **elements, react-native:** dialog `description` and an ID for each opening, a hard character limit for textarea, destinations and metadata in conversation history, and image Blob thumbnails in file cards ([#791](https://github.com/kimen-dev/kimen/pull/791), [#794](https://github.com/kimen-dev/kimen/pull/794))
+- **elements:** code input, color picker, combobox, date picker and file upload dispatch native `input` and `change` events once per user edit. Color picker and file upload accept `custom-error` ([#803](https://github.com/kimen-dev/kimen/pull/803))
+
+### Changed
+
+- **Visible changes in the default theme.** No component, attribute, event, slot or token was removed, but these defaults look different in onmars ([#803](https://github.com/kimen-dev/kimen/pull/803), [#795](https://github.com/kimen-dev/kimen/pull/795)):
+  - Reading text uses weight 500, and more panels use the card surface with a hairline.
+  - Buttons darken on hover so that their label stays legible.
+  - Checked rows in menus and comboboxes take the selection tint.
+  - Ranked bars and funnels use `--ki-chart-1` when nothing is highlighted, and neutral marks are grey.
+  - File upload labels are transparent. Set `--ki-file-upload-row-bg` to color the rows.
+- **Charts:** a scatter plot reads a size channel only when it names a quantitative field ([#803](https://github.com/kimen-dev/kimen/pull/803))
+- **Material 3:** workflow nodes use the card shape, and their ports no longer cover the labels ([#791](https://github.com/kimen-dev/kimen/pull/791))
+- **tokens:** a per-tag sheet carries only the tokens it reads from other families. If you load sheets by tag, include one for each component you use ([#803](https://github.com/kimen-dev/kimen/pull/803))
+
+### Removed
+
+- **tokens:** the `orbit` theme listed under Added was removed before this release. No published version includes it ([#773](https://github.com/kimen-dev/kimen/pull/773))
+
 ### Fixed
 
 - **animation:** `list_scenes` reports the canonical families `things-and-quantities` and `ideas-and-language`. The previous filter values `things` and `ideas` remain accepted as deprecated aliases, respectively.
+- **elements, react, react-native:** Select keeps its list aligned without CSS anchor positioning, respects an explicit empty value and settles its state before it notifies listeners ([#791](https://github.com/kimen-dev/kimen/pull/791), [#794](https://github.com/kimen-dev/kimen/pull/794))
+- **elements:** Enter in a single-line field follows the form's default submit button, and a held key acts once ([#794](https://github.com/kimen-dev/kimen/pull/794))
+- **elements:** date picker and calendar start the week on the day of the locale's region ([#791](https://github.com/kimen-dev/kimen/pull/791), [#794](https://github.com/kimen-dev/kimen/pull/794))
+- **elements:** Tab order in dialogs that hold media players and image maps, returning to a used video in WebKit, and Select's error ring without JavaScript ([#805](https://github.com/kimen-dev/kimen/pull/805))
 
 ## [0.9.0] - 2026-12-02
 
