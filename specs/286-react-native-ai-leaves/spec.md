@@ -203,6 +203,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S19 | Applies | A failed passive call discloses its error message. |
 | S20 | Applies | A failed passive call discloses the native Retry button even without a payload. |
 | S21 | Not applicable | The native row wraps whole items with flex wrapping, so a short status moves as one line instead of splitting. A web grid resolves its status column against a content-sized row. |
+| S22 | Applies | A code block payload sits in the body without the tool call's code frame, and the status shows as a small badge when the app supplies the badge group. |
 
 ### ki-plan
 

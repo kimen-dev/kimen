@@ -912,7 +912,7 @@ it('S3 doubles the page header and description font sizes and line heights', asy
   expect(metrics()).toEqual(original.map((pair) => pair.map((value) => value * 2)));
 });
 
-it.each(themes)('S3 doubles the search field font size and line height in $id', async ({ id }) => {
+it.each(themes)('S3 doubles the search field font size in $id', async ({ id }) => {
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
   await render(<Gallery />);
   await openComponent('ki-search');
@@ -925,9 +925,10 @@ it.each(themes)('S3 doubles the search field font size and line height in $id', 
   };
   const { fontSize, lineHeight, minHeight } = metrics();
   expect(fontSize).toBeGreaterThan(0);
-  expect(lineHeight).toBeGreaterThan(0);
+  // UIKit sizes a single-line field's line box itself, so it grows with the text.
+  expect(lineHeight).toBeUndefined();
   await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
-  expect(metrics()).toEqual({ fontSize: fontSize * 2, lineHeight: lineHeight * 2, minHeight });
+  expect(metrics()).toEqual({ fontSize: fontSize * 2, lineHeight, minHeight });
 });
 
 it('S1 keeps edits in the composed dialog title after blur', async () => {
