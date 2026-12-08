@@ -60,6 +60,13 @@ export function renderConsumerStylesheet(declarations, levels) {
   return renderBaseStylesheet(declarations, stylesheetOptions(declarations, levels));
 }
 
+// Only the compiler's output can be checked: Kimen's own sheets carry several
+// themes and component layers, and are checked before each release.
+const formatHelp =
+  'check-theme --contrast reads the CSS that kimen-tokens build-theme writes, before ' +
+  "bundling or minifying. To start from Kimen's default theme, compile your theme " +
+  'with "base": "onmars".';
+
 function block(css, selector) {
   const start = css.indexOf(`${selector} {\n`);
   if (start === -1) return [];
@@ -70,7 +77,9 @@ function block(css, selector) {
   return text.split('\n').map((line) => {
     const match = declaration.exec(line);
     if (!match)
-      throw new Error(`Unsupported theme stylesheet format at ${selector.trim()}: ${line}`);
+      throw new Error(
+        `Unsupported theme stylesheet format at ${selector.replaceAll(/\s+/gu, ' ').trim()}. ${formatHelp}`,
+      );
     return match.slice(1);
   });
 }
@@ -160,7 +169,7 @@ export function checkConsumerStylesheet(css, file, verifyProfile) {
   const options = stylesheetOptions(declarations, levels);
   const rendered = renderBaseStylesheet(declarations, options);
   if (rendered.trimEnd() !== css.trimEnd()) {
-    throw new Error('Unsupported theme stylesheet format. Check the CSS emitted by build-theme.');
+    throw new Error(`Unsupported theme stylesheet format. ${formatHelp}`);
   }
   const findings = checkTheme(css, { file }).filter(({ severity }) => severity === 'error');
   if (findings.length) return findings;

@@ -309,6 +309,8 @@ For example, the following region pins dark mode and sets compact density.
 
 The build and `check-theme --contrast` run the same checks. Verification
 requires complete public token coverage and the compiler's rule format.
+Kimen's own stylesheets are checked before each release and are not in that
+format: to start from them, compile with `"base": "onmars"`.
 It checks both schemes with default preferences, reduced transparency and
 more contrast. Keep token aliases acyclic across schemes and preferences.
 For example, if one token refers to another in light mode, the second

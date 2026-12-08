@@ -44,3 +44,9 @@ Feature: Build and verify an application-owned theme
     When the browser renders the theme with the chosen scheme, preference and density
     Then computed text and graphical contrasts meet their role floors
     And nested regions retain the selected density
+
+  # S8
+  Scenario: The contrast check explains which stylesheets it reads
+    Given a stylesheet that the theme compiler did not write
+    When the author checks its contrast
+    Then the check fails and says to compile the theme, starting from the onmars base

@@ -343,3 +343,13 @@ test('S1 S6: a scheme helper cannot directly redefine a preference token', async
     /dark.*app\.ink.*ki\.contrast-more\.text\.supporting.*outside this layer/u,
   );
 });
+
+test("S8: explains how to check a theme based on Kimen's own stylesheet", async (t) => {
+  const fixture = await project(t);
+  const shipped = fileURLToPath(new URL('../dist/css/tokens.css', import.meta.url));
+  const result = fixture.run('check-theme', '--contrast', shipped);
+  failed(result, /stylesheet format/u);
+  assert.match(result.stdout, /kimen-tokens build-theme/u);
+  assert.match(result.stdout, /"base": "onmars"/u);
+  assert.doesNotMatch(result.stdout, /--ki-color-gray-50/u);
+});
