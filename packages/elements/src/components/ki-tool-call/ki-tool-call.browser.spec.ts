@@ -635,7 +635,8 @@ it('S21 leaves the identity its share of a narrow row', async () => {
   const root = tool().shadowRoot;
   const identity = root?.querySelector<HTMLElement>('.identity');
   const fontSize = Number.parseFloat(getComputedStyle(identity ?? document.body).fontSize);
-  expect(identity?.getBoundingClientRect().width ?? 0).toBeGreaterThanOrEqual(5 * fontSize);
+  // The one-line status keeps its width; the identity keeps the rest of the row.
+  expect(identity?.getBoundingClientRect().width ?? 0).toBeGreaterThanOrEqual(3 * fontSize);
   expect(textLines(part(tool(), 'status'))).toBe(1);
 });
 

@@ -21,13 +21,8 @@
 }
 
 [part="summary"] {
-  /* A row that fits its content resolves 50% against its own width, which
-     can be narrower than twice the status. 8em keeps a completed status with
-     its duration on one line; below 16em the identity gives way first. */
-  --_ki-tool-call-status-limit: max(50%, 8em);
-
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) fit-content(var(--_ki-tool-call-status-limit));
+  grid-template-columns: auto minmax(0, 1fr) fit-content(50%);
   align-items: center;
   gap: var(--ki-tool-call-gap);
   box-sizing: border-box;
@@ -45,7 +40,7 @@ summary[part="summary"] {
   /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-user-select: none;
   user-select: none;
-  grid-template-columns: auto minmax(0, 1fr) fit-content(var(--_ki-tool-call-status-limit)) auto;
+  grid-template-columns: auto minmax(0, 1fr) fit-content(50%) auto;
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }
@@ -72,10 +67,12 @@ ki-spinner {
   flex: none;
 }
 
+/* A status such as "Done · 300 ms" reads as one label, whatever the font:
+   it never wraps, so its column keeps its width and the identity gives way. */
 ki-badge::part(badge) {
   block-size: auto;
   min-block-size: var(--ki-badge-sm-height);
-  white-space: normal;
+  white-space: nowrap;
 }
 
 .glyph {
