@@ -3,11 +3,39 @@ import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { anchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
+import { useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
+import type { Frame } from './overlay-anchor.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { useComponentTheme } from './theme-context.js';
+
+/**
+ * Below the field when the panel fits, above it otherwise, kept inside the
+ * area. Coordinates are relative to the area, start measured in the reading
+ * direction. A small local rule keeps the picker out of the shared overlay
+ * resolver, which would push the initial bundles past their ceiling.
+ */
+function besideField(
+  field: Frame,
+  panel: { width: number; height: number },
+  area: Frame,
+  gap: number,
+  direction: 'ltr' | 'rtl',
+): { top: number; start: number } {
+  const below = field.y + field.height + gap;
+  const above = field.y - gap - panel.height;
+  const bottom = area.y + area.height;
+  const y =
+    below + panel.height <= bottom || above < area.y
+      ? Math.max(area.y, Math.min(below, bottom - panel.height))
+      : above;
+  const left = Math.max(area.x, Math.min(field.x, area.x + area.width - panel.width));
+  return {
+    top: y - area.y,
+    start: direction === 'rtl' ? area.x + area.width - left - panel.width : left - area.x,
+  };
+}
 
 interface PickerModalProps {
   readonly open: boolean;
@@ -58,13 +86,12 @@ export function PickerModal({
   const width = anchor && area ? Math.min(anchor.width, area.width) : undefined;
   const position =
     anchor && area && measuredPanel && width !== undefined
-      ? anchorPosition(
+      ? besideField(
           anchor,
           { width, height: Math.min(measuredPanel.height, area.height) },
           area,
-          'bottom-start',
-          direction,
           tokens['ki-anchored-surface-gap'],
+          direction,
         )
       : undefined;
   const anchored = width !== undefined;
@@ -109,7 +136,7 @@ export function PickerModal({
                       width,
                       maxHeight: area?.height,
                       start: position?.start ?? tokens['ki-layout-spacing-zero'],
-                      top: position?.y ?? tokens['ki-layout-spacing-zero'],
+                      top: position?.top ?? tokens['ki-layout-spacing-zero'],
                       // Measured before it is placed, so it never flashes at the corner.
                       opacity: position ? undefined : tokens['ki-layout-spacing-zero'],
                     }
