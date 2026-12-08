@@ -622,6 +622,20 @@ export function generatedModulesWithoutMaps(rules, paths) {
   ];
 }
 
+// The Nx project, build scripts and development dependencies only matter in
+// this repository (scripts/release/stage-package.mjs removes them).
+function repositoryManifestFields(bytes) {
+  if (bytes === undefined) return [];
+  let manifest;
+  try {
+    manifest = JSON.parse(text(bytes));
+  } catch {
+    return [];
+  }
+  if (manifest === null || typeof manifest !== 'object') return [];
+  return ['devDependencies', 'nx', 'scripts'].filter((field) => Object.hasOwn(manifest, field));
+}
+
 /**
  * Yield the rules a packed tarball breaks in diagnostic order.
  * `entries` are the parsed tar entries (names under `package/`), `packedSize`
@@ -640,6 +654,11 @@ export function* packageContentViolations(name, entries, packedSize) {
     }
   }
   const paths = [...files.keys()].sort();
+
+  const repositoryFields = repositoryManifestFields(files.get('package.json'));
+  if (repositoryFields.length > 0) {
+    yield `${name} package.json carries repository fields ${repositoryFields.join(', ')}; stage the release manifest without them`;
+  }
 
   for (const [label, test, remedy] of FORBIDDEN_PATHS) {
     const found = paths.filter(test);

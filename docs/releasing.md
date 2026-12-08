@@ -49,7 +49,8 @@ through `workspace:*`. `npm pack`, unlike `pnpm publish`, does not rewrite
 - Such a package is packed from a staged copy
   (`scripts/release/stage-package.mjs`): what its `files` lists plus
   `LICENSE` and `README.md`, with each `workspace:*` set to the exact
-  candidate version and `devDependencies` removed. A glob, an
+  candidate version and the repository fields removed: `devDependencies`,
+  `nx` and `scripts`. A glob, an
   out-of-package path or a symbolic link stops the build.
 - `@kimen/angular` is an Angular Package Format library: `ng-packagr`
   writes the publishable package, with its own `package.json`, to
@@ -58,9 +59,11 @@ through `workspace:*`. `npm pack`, unlike `pnpm publish`, does not rewrite
   name, version, `private`, licence, repository and runtime dependency
   fields must equal the source manifest's, so a stale build stops the
   release. The `workspace:*` range is rewritten as above.
-- A package without such a range (elements, tokens, the catalog, React
-  Native) is packed straight from its directory, so its bytes are what
-  `npm pack` produces there. The MCP server keeps its own staging.
+- A package without such a range (elements, tokens, the catalog, Animation,
+  React Native) is staged from the files `npm pack` lists in its directory,
+  with their modes, so it ships exactly those files. Only its manifest
+  differs: the same release manifest without repository fields. The MCP
+  server keeps its own staging.
 - After packing, the builder and every independent verifier re-read each
   packed manifest: no runtime field may hold a `workspace:` string, and
   every `@kimen/*` runtime dependency must be a package of the candidate at
@@ -69,6 +72,7 @@ through `workspace:*`. `npm pack`, unlike `pnpm publish`, does not rewrite
 - A tarball holds what a consumer uses, and the builder and every verifier
   refuse it otherwise (`scripts/lib/package-contents.mjs`). The package
   must not contain any of these:
+  - a `package.json` that carries `devDependencies`, `nx` or `scripts`
   - TypeScript build info (`*.tsbuildinfo`)
   - Stencil's `.stencil` cache
   - stories, tests, fixtures, galleries or size-limit entries
