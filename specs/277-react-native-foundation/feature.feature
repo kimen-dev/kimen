@@ -51,3 +51,10 @@ Feature: Kimen React Native foundation
     Given an existing helper has a native consumer
     When a browser dependency enters that helper's import graph
     Then the shared-logic check fails
+
+  # S10
+  Scenario: A button needs the loading theme only while it loads
+    Given an app supplies the button theme without the loading indicator theme
+    When the app shows a button that is not loading
+    Then the button renders
+    And a loading button still names the missing loading theme

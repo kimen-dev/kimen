@@ -10,7 +10,7 @@ In an Expo app, run `npx expo install react-native-svg` so that Expo picks the v
 
 Browse every native component and review its device checklist in the [Expo Go gallery](https://github.com/kimen-dev/kimen/blob/main/tools/react-native-gallery/README.md).
 
-Choose one native theme and the token groups your screen uses. This example uses a text button and its loading ring.
+Choose one native theme and the token groups your screen uses. This example uses a text button. Its loading ring paints with `ki-spinner`, which a screen needs only while a button is `loading`.
 
 ```tsx
 import { KiButton } from '@kimen/react-native/ki-button';
@@ -434,7 +434,7 @@ Import each view from its own entry. Add the following groups from your selected
 | `KiMeter` | `ki-meter`, `ki-icon` |
 | `KiSparkline` | `ki-sparkline` |
 | `KiTimeline`, `KiTimelineItem` | `ki-timeline`. Details use `ki-button` and `ki-spinner`. Icon markers also use `ki-icon` and a registered glyph. |
-| `KiPagination` | `ki-pagination`, `ki-button`, `ki-spinner`, `ki-icon` |
+| `KiPagination` | `ki-pagination`, `ki-button`, `ki-icon` |
 | `KiCalendar`, `KiCalendarEvent` | `ki-calendar`, `ki-button`, `ki-spinner` |
 
 Formatting text can sit inside the app's `Text` and inherit its typography. Pass an explicit date locale when the app language differs from the device.

@@ -68,6 +68,13 @@ Feature: Kimen React Native foundation
     Given an existing helper has a native consumer
     When a browser dependency enters that helper's import graph
     Then the shared-logic check fails
+
+  # S10
+  Scenario: A button needs the loading theme only while it loads
+    Given an app supplies the button theme without the loading indicator theme
+    When the app shows a button that is not loading
+    Then the button renders
+    And a loading button still names the missing loading theme
 ```
 
 ## Scenario Family Coverage
@@ -78,7 +85,7 @@ Feature: Kimen React Native foundation
 | Keyboard path | | The pilot matrices cover button activation. Directional traversal belongs to the first group lot. |
 | Assistive-tech outcome | S5, S6 | |
 | Form participation | | The foundation has no form owner. Native form integration belongs to the forms lot. |
-| Theming | S3, S4, S5 | |
+| Theming | S3, S4, S5, S10 | |
 
 ## Constitution impact
 

@@ -149,7 +149,7 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
     nextLabel,
     onKiPageChange,
   } = resolved;
-  const theme = useComponentTheme('ki-pagination', 'ki-button', 'ki-spinner');
+  const theme = useComponentTheme('ki-pagination', 'ki-button');
   const context = useThemeContext();
   const inheritedControl = use(GroupedControl);
   const { tokens, typography, direction, boldText } = theme;
