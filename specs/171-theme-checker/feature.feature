@@ -97,6 +97,7 @@ Feature: Check Kimen theme CSS
     Given the shipped onmars stylesheet and the documented exceptions
     When the maintainer audits its component tokens
     Then each violation has a matching exception with a written reason
+    And the published checker reports none of them while the shipped value is kept
 
   # S17
   Scenario: Reference families are outside the onmars component rules

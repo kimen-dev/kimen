@@ -19,8 +19,19 @@ import { useComponentTheme } from './theme-context.js';
 export type { KiMenuItemProps } from './generated/ki-menu-item.js';
 
 export function KiMenuItem(props: KiMenuItemProps) {
-  const { checked, children, disabled, onClick, provided, shortcut, start, tone, type, value } =
-    resolveKiMenuItemProps(props);
+  const {
+    checked,
+    children,
+    disabled,
+    onClick,
+    provided,
+    shortcut,
+    start,
+    tone,
+    type,
+    value,
+    testID,
+  } = resolveKiMenuItemProps(props);
   const { tokens } = useComponentTheme('ki-menu');
   const report = use(MenuActions);
   const row = use(MenuRow);
@@ -53,6 +64,7 @@ export function KiMenuItem(props: KiMenuItemProps) {
   const presentation = menuItemPresentation(tokens, tone);
   return (
     <CompositeAction
+      testID={testID}
       label={inlineLabel(children).trim() || value}
       {...focusOrder}
       accessibilityRole={role}

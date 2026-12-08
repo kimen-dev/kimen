@@ -105,3 +105,4 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S18 | Adapted | Native sort and selection surfaces have a minimum 44 dp target. |
 | S19 | Adapted | Typed JSX booleans take the same defaults and can change on an existing instance. |
 | S20 | Adapted | Generated native tokens paint resting metadata and numeric cells. |
+| S21 | Not applicable | A native table is not a focusable scroll area with a keyboard focus ring, so no ring needs to stay above its header. |

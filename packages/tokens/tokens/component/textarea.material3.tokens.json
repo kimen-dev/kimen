@@ -3,7 +3,7 @@
     "textarea": {
       "font-size-touch": {
         "$value": "{ki.typography.size.body-2}",
-        "$description": "Material 3 dimension used by the textarea component for the text a person types under a coarse primary pointer: body-large, 16px (spec 048)."
+        "$description": "Material 3 dimension used by the textarea component for the text a person types under a coarse primary pointer: body-large, 16px."
       },
       "radius": {
         "$value": "{ki.radius.component.xs}",
@@ -136,25 +136,25 @@
       "xs": {
         "radius": {
           "$value": "{ki.radius.component.xs}",
-          "$description": "dimension used by the textarea component for xs radius in material3: material3 keeps its own field shape at every size (spec 050 D8), as it does for ki-button."
+          "$description": "dimension used by the textarea component for xs radius in material3: material3 keeps its own field shape at every size, as it does for ki-button."
         }
       },
       "sm": {
         "radius": {
           "$value": "{ki.radius.component.xs}",
-          "$description": "dimension used by the textarea component for sm radius in material3: material3 keeps its own field shape at every size (spec 050 D8), as it does for ki-button."
+          "$description": "dimension used by the textarea component for sm radius in material3: material3 keeps its own field shape at every size, as it does for ki-button."
         }
       },
       "lg": {
         "radius": {
           "$value": "{ki.radius.component.xs}",
-          "$description": "dimension used by the textarea component for lg radius in material3: material3 keeps its own field shape at every size (spec 050 D8), as it does for ki-button."
+          "$description": "dimension used by the textarea component for lg radius in material3: material3 keeps its own field shape at every size, as it does for ki-button."
         }
       },
       "xl": {
         "radius": {
           "$value": "{ki.radius.component.xs}",
-          "$description": "dimension used by the textarea component for xl radius in material3: material3 keeps its own field shape at every size (spec 050 D8), as it does for ki-button."
+          "$description": "dimension used by the textarea component for xl radius in material3: material3 keeps its own field shape at every size, as it does for ki-button."
         }
       }
     }

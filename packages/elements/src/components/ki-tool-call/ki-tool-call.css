@@ -67,10 +67,12 @@ ki-spinner {
   flex: none;
 }
 
+/* A status such as "Done · 300 ms" reads as one label, whatever the font:
+   it never wraps, so its column keeps its width and the identity gives way. */
 ki-badge::part(badge) {
   block-size: auto;
   min-block-size: var(--ki-badge-sm-height);
-  white-space: normal;
+  white-space: nowrap;
 }
 
 .glyph {

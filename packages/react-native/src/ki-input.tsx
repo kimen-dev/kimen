@@ -23,6 +23,7 @@ export function KiInput(props: KiInputProps): ReactElement {
     type === 'email' || type === 'tel' || type === 'url' ? keyboards[type] : 'default';
   return (
     <TextField
+      testID={options.testID}
       {...field}
       valueProvided={provided.value}
       tag="ki-input"

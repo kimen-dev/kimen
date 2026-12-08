@@ -16,7 +16,7 @@
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9 | |
 | Keyboard path | | Reuses the web activation and traversal scenarios with the platform adaptations below. |
 | Assistive-tech outcome | S3, S6, S7 | |
 | Form participation | | These views do not collect form values. |
@@ -78,6 +78,13 @@ Feature: Native AI views use application-owned capabilities
     When the reader closes the details window
     Then the details window is dismissed and the disclosure is collapsed
     And the draft is available when the disclosure is reopened
+
+  # S9
+  Scenario: An opened tool call frames each payload once
+    Given a completed tool call whose input is a code block
+    When the reader opens the call
+    Then the code block sits in the body without a second frame
+    And the status shows as a badge when the app supplies the badge group
 ```
 
 ## Native applicability
@@ -147,6 +154,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S21 | Adapted | With native pointer delivery enabled, the code copy control and quaternary button match foreground, fill, border and shadow at rest and on hover. Material 3 copy actions stay flat on Android API 24–27. A stock host retains quaternary rest and press paint. |
 | S22 | Applies | The generated `writeClipboard` prop receives the original source through the native copy control. |
 | S23 | Adapted | A rejected application write announces the failure and calls `onKiCopyError` without a platform fallback. |
+| S24 | Not applicable | Native code areas are not keyboard Tab stops; platform focus traversal follows the native scroll view. |
 
 ### ki-context-meter
 
@@ -201,6 +209,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S18 | Applies | The passive row remains readable, with an actionable native summary only while eligible content is present. |
 | S19 | Applies | A failed passive call discloses its error message. |
 | S20 | Applies | A failed passive call discloses the native Retry button even without a payload. |
+| S21 | Not applicable | The native row wraps whole items with flex wrapping, so a short status moves as one line instead of splitting. A web grid resolves its status column against a content-sized row. |
 
 ### ki-plan
 

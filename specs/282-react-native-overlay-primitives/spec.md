@@ -99,17 +99,54 @@ Feature: Native overlay primitives
     When the application changes its inset snapshot
     Then the modal keeps its initial window mode and the input keeps its draft and focus
     And only an edge-to-edge window applies the host snapshot
+
+  # S14
+  Scenario: A centred dialog centres in the window
+    Given a device whose safe area leaves an inset on one side
+    When the user opens a centred dialog
+    Then the dialog centres in the window and keeps clear of the top and bottom insets
+
+  # S15
+  Scenario: A full-screen overlay fills the window
+    Given a device with safe-area insets on its edges
+    When a full-screen dialog opens
+    Then its surface reaches every edge of the window and its content stays inside the safe area
+
+  # S16
+  Scenario: A picker opens against the field that opened it
+    Given a select field on the screen
+    When the user opens it
+    Then the options panel opens below the field at the field's width, or above it when there is no room below
+
+  # S17
+  Scenario: A modal scrim darkens the page in both schemes
+    Given a page in the dark scheme
+    When a modal dialog opens
+    Then the scrim darkens the page behind it, as the web dialog's backdrop does
+
+  # S18
+  Scenario: A centred dialog keeps its corners and fills its confirm action
+    Given a centred dialog with a confirm action
+    When it opens
+    Then its header follows the dialog's rounded corners
+    And the confirm action is filled as the dialog's primary action
+
+  # S19
+  Scenario: A full-screen dialog holds close, title and confirm in one bar
+    Given a phone-width screen
+    When a full-screen dialog opens
+    Then the close action, the heading and the confirm action share one row
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3, S4, S5, S9, S10, S11, S12, S13 | |
+| Core behavior | S1, S3, S4, S5, S9, S10, S11, S12, S13, S14, S15, S16 | |
 | Keyboard path | S1 | Android Modal owns hardware dismissal. |
 | Assistive-tech outcome | S2, S6 | |
 | Form participation | | None of these native views is a form control. |
-| Theming | S7, S8 | |
+| Theming | S7, S8, S17, S18, S19 | |
 
 ## Constitution impact
 

@@ -16,7 +16,9 @@ import {
 import { KiDialog } from '@kimen/react-native/ki-dialog';
 import { KiDrawer } from '@kimen/react-native/ki-drawer';
 import type { KiDrawerProps } from '@kimen/react-native/ki-drawer';
+import { KiOption } from '@kimen/react-native/ki-option';
 import { KiPopover } from '@kimen/react-native/ki-popover';
+import { KiSelect } from '@kimen/react-native/ki-select';
 import { KiToast } from '@kimen/react-native/ki-toast';
 import { KiToaster } from '@kimen/react-native/ki-toaster';
 import { KiTooltip } from '@kimen/react-native/ki-tooltip';
@@ -35,6 +37,7 @@ import {
   styles,
 } from './overlay-support.js';
 import { measureYoga, yogaNode } from './yoga-bounds.js';
+import { themeGroups } from './theme-support.js';
 
 const modalContent = () =>
   first(
@@ -205,25 +208,77 @@ it('S8 lets a long heading wrap at 200 percent while the body stays in a scroll 
   expect(screen.getByText('Access history')).toBeOnTheScreen();
 });
 
-it('S4 applies updated host safe-area insets to the iOS modal content view', async () => {
+it('S4 S14 applies updated host safe-area insets above and below a centred iOS dialog', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const dialog = <KiDialog heading="Archive report" open />;
   const { overlayTheme } = overlayTests('ki-dialog');
   const { rerender } = await renderOverlay(dialog, {
     safeAreaInsets: { top: 24, bottom: 34, start: 5, end: 9 },
   });
-  const area = modalContent();
-  expect(styles(area)).toMatchObject({
+  const padding = Number(first(themeGroups('onmars', 'ki-dialog')).select({})['ki-dialog-padding']);
+  // The view that centres the dialog holds it and carries its padding.
+  const frame = () =>
+    first(
+      modalContainer().queryAll(
+        (node) =>
+          styles(node).justifyContent === 'center' &&
+          node.queryAll(({ props }) => props.role === 'dialog').length > 0,
+      ),
+    );
+  const area = frame();
+  // A centred dialog centres in the window, so only the block edges add to its padding.
+  expect(styles(area)).toMatchObject({ paddingTop: padding + 24, paddingBottom: padding + 34 });
+  expect(styles(area).paddingStart).toBeUndefined();
+  expect(styles(area).paddingEnd).toBeUndefined();
+  await rerender(
+    overlayTheme(dialog, { safeAreaInsets: { top: 0, bottom: 20, start: 48, end: 30 } }),
+  );
+  expect(frame()).toBe(area);
+  expect(styles(area)).toMatchObject({ paddingTop: padding, paddingBottom: padding + 20 });
+});
+
+it('S15 fills the window behind a full-screen dialog and keeps its content in the safe area', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  await renderOverlay(<KiDialog heading="New event" open fullscreen="always" />, {
+    safeAreaInsets: { top: 24, bottom: 34, start: 5, end: 9 },
+  });
+  const frame = first(modalContainer().queryAll((node) => styles(node).paddingStart === 5));
+  expect(frame.queryAll(({ props }) => props.role === 'dialog')).not.toHaveLength(0);
+  expect(styles(frame)).toMatchObject({
     paddingTop: 24,
     paddingBottom: 34,
     paddingStart: 5,
     paddingEnd: 9,
   });
-  await rerender(
-    overlayTheme(dialog, { safeAreaInsets: { top: 0, bottom: 20, start: 48, end: 30 } }),
+  const backdrop = frame.queryAll(
+    ({ props }) => props.pointerEvents === 'none' && styles({ props }).position === 'absolute',
   );
-  expect(modalContent()).toBe(area);
-  expect(styles(area)).toMatchObject({ paddingTop: 0, paddingStart: 48, paddingEnd: 30 });
+  expect(backdrop.length).toBeGreaterThan(0);
+  expect(styles(first(backdrop))).toMatchObject({ top: 0, bottom: 0, start: 0, end: 0 });
+});
+
+it("S16 opens a picker panel below the field that opened it, at the field's width", async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const { renderOverlay: renderSelect } = overlayTests('ki-select');
+  await renderSelect(
+    <KiSelect label="Country">
+      <KiOption value="es">Spain</KiOption>
+      <KiOption value="fr">France</KiOption>
+    </KiSelect>,
+    { safeAreaInsets: { top: 0, bottom: 0, start: 0, end: 0 } },
+  );
+  // The field, then the overlay area, in window coordinates.
+  measureFrames([24, 120, 300, 48], [0, 0, 390, 700], [0, 0, 390, 700]);
+  await fireEvent.press(screen.getByRole('combobox', { name: 'Country' }));
+  const placed = modalContainer().queryAll(
+    ({ props }) =>
+      typeof props.onLayout === 'function' && styles({ props }).position === 'absolute',
+  );
+  const sheet = first(placed);
+  await fireEvent(sheet, 'layout', layout(300, 160));
+  expect(styles(sheet)).toMatchObject({ width: 300, start: 24 });
+  expect(styles(sheet).opacity).toBeUndefined();
+  expect(styles(sheet).top).toBeGreaterThanOrEqual(168);
 });
 
 it('S12 places the first iOS drawer frame inside the native safe area', async () => {
@@ -711,3 +766,54 @@ if (probe) {
     },
   );
 }
+
+it.each(['light', 'dark'] as const)('S17 darkens the page behind a %s modal', async (scheme) => {
+  await renderOverlay(<KiDialog heading="Archive report" open />, { scheme });
+  const channels = (color: unknown) => {
+    const match = /rgba?\(([^)]+)\)/u.exec(String(color));
+    if (!match?.[1]) throw new Error(`Unsupported colour ${String(color)}`);
+    const [r = 0, g = 0, b = 0, a = 1] = match[1].split(',').map(Number);
+    return { r, g, b, a };
+  };
+  const scrim = channels(styles(modalContainer()).backgroundColor);
+  // Black at some opacity darkens whatever page lies behind it.
+  expect(Math.max(scrim.r, scrim.g, scrim.b)).toBeLessThan(40);
+  expect(scrim.a).toBeGreaterThan(0.3);
+});
+
+it("S18 keeps a centred dialog's rounded header and fills its confirm action", async () => {
+  await renderOverlay(
+    <KiDialog open heading="Delete account" confirmLabel="Confirm" fullscreen="never" />,
+  );
+  const dialog = first(themeGroups('onmars', 'ki-dialog')).select({});
+  const button = first(themeGroups('onmars', 'ki-button')).select({});
+  const rounded = modalContainer().queryAll(
+    (node) => styles(node).borderTopStartRadius !== undefined,
+  );
+  expect(rounded.length).toBeGreaterThan(0);
+  for (const node of rounded) {
+    expect(styles(node).borderTopStartRadius).toBeLessThanOrEqual(
+      Number(dialog['ki-dialog-radius']),
+    );
+    expect(styles(node).borderTopStartRadius).toBeGreaterThan(0);
+    expect(styles(node).borderTopEndRadius).toBe(styles(node).borderTopStartRadius);
+  }
+  const confirm = screen.getByRole('button', { name: 'Confirm' });
+  expect(styles(confirm).backgroundColor).toBe(button['ki-button-primary-neutral-rest-bg']);
+  expect(screen.getByText('Confirm')).toHaveStyle({
+    color: button['ki-button-primary-neutral-rest-fg'],
+  });
+});
+
+it('S19 puts close, title and confirm in one bar on a phone-width screen', async () => {
+  const { renderOverlay: renderDialog } = overlayTests('ki-dialog');
+  jest.spyOn(Dimensions, 'get').mockReturnValue({
+    ...Dimensions.get('window'),
+    width: 320,
+    fontScale: 1,
+  });
+  await renderDialog(<KiDialog open heading="New event" fullscreen="always" confirmLabel="Save" />);
+  const header = screen.getByRole('header', { name: 'New event' }).parent;
+  if (!header) throw new Error('Missing dialog header');
+  expect(styles(header).flexDirection).toBe('row');
+});

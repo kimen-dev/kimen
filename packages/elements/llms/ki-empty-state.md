@@ -68,6 +68,10 @@ Put a decorative illustration in `media` to replace the icon.
 - `surface` ("card" | "none", default 'none'): Use card for a standalone view. Use none inside a list, table or panel.
 - `tone` ("danger" | "info" | "neutral" | "primary" | "primary-light" | "success" | "warning", default 'neutral'): FeatureIcon tone. Unrecognized tones use the neutral tile.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Localized supporting text with a reason or recovery advice.

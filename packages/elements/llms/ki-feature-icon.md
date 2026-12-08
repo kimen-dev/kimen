@@ -83,6 +83,10 @@ default slot. The host imports the glyph before rendering the surface.
 - `size` ("lg" | "md" | "sm" | "xl" | "xs", default 'md'): Tile size. At a 16px root, the steps are 24, 32, 40, 48 and 64px. Unknown values use md.
 - `tone` ("danger" | "info" | "neutral" | "primary" | "primary-light" | "success" | "warning", default 'neutral'): Colour pair for the tile and its glyph. Unknown values use neutral.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): One Lucide glyph. Supply an inline SVG using currentColor or a ki-icon with inherited size. Guarded surfaces use a registered ki-icon.

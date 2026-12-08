@@ -64,7 +64,11 @@ export function KiRadioGroup(props: KiRadioGroupProps): ReactElement {
   }
 
   return (
-    <View onLayout={field.onLayout} style={{ direction, gap: tokens['ki-radio-group-gap'] }}>
+    <View
+      testID={options.testID}
+      onLayout={field.onLayout}
+      style={{ direction, gap: tokens['ki-radio-group-gap'] }}
+    >
       <FieldGroupLabel
         target={target}
         role="radiogroup"

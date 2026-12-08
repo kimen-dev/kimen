@@ -60,6 +60,7 @@ export function KiStepper(props: KiStepperProps): ReactElement {
   };
   return (
     <View
+      testID={resolved.testID}
       style={{ direction, gap: tokens['ki-layout-spacing-md'] }}
       onLayout={({ nativeEvent }) => {
         setWidth(nativeEvent.layout.width);

@@ -10,6 +10,7 @@ import {
   stat,
   writeFile,
 } from 'node:fs/promises';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -869,18 +870,38 @@ describe('release candidate workspace rewrite mutation boundary', { timeout: 30_
     );
   });
 
-  it('S7 packs elements, tokens and the catalog from their directories, byte for byte', async () => {
+  it("S7 packs elements, tokens and the catalog with npm's files and a release manifest", async () => {
     const fixture = await createRepositoryFixture();
     const candidate = await buildFixture(fixture);
     const { directory } = await extractCandidate(candidate.archivePath);
+    // Path, mode and bytes of every entry but the manifest.
+    const entries = (bytes) => {
+      const root = mkdtempSync(join(tmpdir(), 'kimen-release-candidate-entries-'));
+      onTestFinished(() => rmSync(root, { force: true, recursive: true }));
+      writeFileSync(join(root, 'package.tgz'), bytes);
+      run('tar', ['-xzf', 'package.tgz'], root);
+      return readdirSync(join(root, 'package'), { recursive: true })
+        .filter((path) => path !== 'package.json' && statSync(join(root, 'package', path)).isFile())
+        .sort()
+        .map((path) => [
+          path,
+          statSync(join(root, 'package', path)).mode & 0o777,
+          readFileSync(join(root, 'package', path)).toString('base64'),
+        ]);
+    };
 
     for (const name of ['@kimen/elements', '@kimen/tokens', '@kimen/catalog']) {
-      expect(
-        (await readFile(join(directory, fileOf(name)))).equals(
-          await npmPack(fixture.packages[name]),
-        ),
-      ).toBe(true);
+      const packed = await readFile(join(directory, fileOf(name)));
+      expect(entries(packed)).toEqual(entries(await npmPack(fixture.packages[name])));
+      const manifest = packedManifest(directory, fileOf(name));
+      for (const field of ['devDependencies', 'nx', 'scripts']) {
+        expect(Object.hasOwn(manifest, field), `${name} ${field}`).toBe(false);
+      }
     }
+    expect(
+      JSON.parse(readFileSync(join(fixture.packages['@kimen/elements'], 'package.json'), 'utf8'))
+        .devDependencies,
+    ).toBeDefined();
     expect(packedManifest(directory, fileOf('@kimen/catalog')).dependencies).toEqual({
       zod: '4.6.7',
     });
@@ -966,6 +987,12 @@ describe('release candidate workspace rewrite mutation boundary', { timeout: 30_
     const fixture = await createRepositoryFixture();
     const built = await buildFixture(fixture);
     const { directory } = await extractCandidate(built.archivePath);
+    // Without development dependencies, the unstaged adapter differs from the
+    // release only by its workspace range.
+    const adapterManifest = join(fixture.packages['@kimen/adapter-mcp-apps'], 'package.json');
+    const { devDependencies, ...runtime } = JSON.parse(await readFile(adapterManifest, 'utf8'));
+    expect(devDependencies).toBeDefined();
+    await writeFile(adapterManifest, `${JSON.stringify(runtime, null, 2)}\n`);
     const unstaged = await npmPack(fixture.packages['@kimen/adapter-mcp-apps']);
     const files = new Map();
     for (const { name, file } of built.manifest.packages) {

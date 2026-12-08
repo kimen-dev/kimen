@@ -3,7 +3,12 @@ export function dispatchFormChange(host: HTMLElement): void {
   host.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
 }
 
-export function dispatchFormCommit(host: HTMLElement): void {
+/** Report a value the host's property already holds while the user is still editing. */
+export function dispatchFormInput(host: HTMLElement): void {
   host.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+}
+
+export function dispatchFormCommit(host: HTMLElement): void {
+  dispatchFormInput(host);
   dispatchFormChange(host);
 }

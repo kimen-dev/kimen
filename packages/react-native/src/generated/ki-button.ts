@@ -144,6 +144,12 @@ export interface KiButtonProps {
    * Adapt the React host accessibility description to native accessibility.
    */
   accessibilityHint?: string;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiButtonDefaults = {

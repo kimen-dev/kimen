@@ -116,11 +116,11 @@ it.each(['./ki-avatar', './ki-qr'])(
 
 // Pin the reviewed gzip cap and check raw bytes here so the test is independent of zlib.
 it.each([
-  ['./ki-avatar', 3_746, 1_675],
-  ['./ki-indicator', 2_637, 1_200],
-  ['./ki-status', 2_682, 1_300],
+  ['./ki-avatar', 3_746, 1_743],
+  ['./ki-indicator', 2_637, 1_271],
+  ['./ki-status', 2_682, 1_374],
   ['./ki-checkbox', 8_347, 3_502],
-  ['./ki-number-input', 11_799, 4_989],
+  ['./ki-number-input', 11_887, 4_989],
   ['./ki-radio-group', 10_075, 4_116],
   ['./ki-switch', 8_543, 3_573],
   ['./ki-description', 4_595, 2_021],

@@ -42,6 +42,10 @@ Supply an `event-id`, `heading`, and `start`. The optional `end` is exclusive. E
 - `heading` (string, required, default ''): Event title.
 - `start` (string, required, default ''): A Gregorian ISO date or timestamp.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

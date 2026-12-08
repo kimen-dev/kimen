@@ -4,7 +4,7 @@
       "max": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Visible cap for the member stack. When the member count exceeds it, the\nfirst `max` members render followed by a \"+N\" counter accounting exactly\nfor the hidden rest. Without it — or when it is not a positive whole\nnumber — every member renders and no counter appears; malformed\nagent-generated markup never breaks the page (FR-009, S14, S15).",
+        "description": "Visible cap for the member stack. When the member count exceeds it, the\nfirst `max` members render followed by a \"+N\" counter accounting exactly\nfor the hidden rest. Without it — or when it is not a positive whole\nnumber — every member renders and no counter appears; malformed\nagent-generated markup never breaks the page.",
         "replacement": null,
         "required": false,
         "type": "number | undefined"
@@ -12,7 +12,7 @@
       "size": {
         "default": "'md'",
         "deprecatedSince": null,
-        "description": "Size step governing the metrics of every visible member and the counter\n(avatar vocabulary, FR-010). Member-declared sizes are overridden inside\na group so the stack stays uniform (S6). An unrecognized value matches\nno style selector, so the group keeps the default medium metrics\n(FR-007).",
+        "description": "Size step governing the metrics of every visible member and the counter\n(avatar vocabulary). Member-declared sizes are overridden inside\na group so the stack stays uniform. An unrecognized value matches\nno style selector, so the group keeps the default medium metrics\n.",
         "replacement": null,
         "required": false,
         "type": "\"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\" | \"xxs\""
@@ -134,7 +134,7 @@
       "--ki-avatar-group-ring-color": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the avatar group component for the separating ring: transparent while the onmars ring width is zero (FR-008; a future theme may resolve both).",
+        "description": "color used by the avatar group component for the separating ring: transparent while the onmars ring width is zero (a future theme may resolve both).",
         "replacement": null,
         "required": false,
         "type": null
@@ -142,7 +142,7 @@
       "--ki-avatar-group-ring-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the avatar group component for the separating ring around stacked members: NO Avatar_group frame draws a ring (verified across all five sizes), so onmars resolves the capability to zero — the ring stays a theme decision, never an attribute (FR-008).",
+        "description": "dimension used by the avatar group component for the separating ring around stacked members: NO Avatar_group frame draws a ring (verified across all five sizes), so onmars resolves the capability to zero — the ring stays a theme decision, never an attribute.",
         "replacement": null,
         "required": false,
         "type": null
@@ -461,7 +461,7 @@
       "max": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Visible cap for the member stack. When the member count exceeds it, the\nfirst `max` members render followed by a \"+N\" counter accounting exactly\nfor the hidden rest. Without it — or when it is not a positive whole\nnumber — every member renders and no counter appears; malformed\nagent-generated markup never breaks the page (FR-009, S14, S15).",
+        "description": "Visible cap for the member stack. When the member count exceeds it, the\nfirst `max` members render followed by a \"+N\" counter accounting exactly\nfor the hidden rest. Without it — or when it is not a positive whole\nnumber — every member renders and no counter appears; malformed\nagent-generated markup never breaks the page.",
         "replacement": null,
         "required": false,
         "type": "number | undefined"
@@ -469,7 +469,7 @@
       "size": {
         "default": "'md'",
         "deprecatedSince": null,
-        "description": "Size step governing the metrics of every visible member and the counter\n(avatar vocabulary, FR-010). Member-declared sizes are overridden inside\na group so the stack stays uniform (S6). An unrecognized value matches\nno style selector, so the group keeps the default medium metrics\n(FR-007).",
+        "description": "Size step governing the metrics of every visible member and the counter\n(avatar vocabulary). Member-declared sizes are overridden inside\na group so the stack stays uniform. An unrecognized value matches\nno style selector, so the group keeps the default medium metrics\n.",
         "replacement": null,
         "required": false,
         "type": "\"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\" | \"xxs\""

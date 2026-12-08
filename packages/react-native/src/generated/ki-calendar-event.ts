@@ -32,6 +32,12 @@ export interface KiCalendarEventProps {
    * @defaultValue ''
    */
   start?: string;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiCalendarEventDefaults = {

@@ -31,6 +31,12 @@ export interface KiSourcesProps {
    * Direct `ki-source` definitions for this answer.
    */
   children?: ReactNode;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiSourcesDefaults = {

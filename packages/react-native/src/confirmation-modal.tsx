@@ -10,8 +10,10 @@ import { useOverlayDismissal, usePresentedProps } from './overlay-dismissal.js';
 import { KeyedOverlayModal } from './overlay-keyed-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useComponentTheme } from './theme-context.js';
+import { EdgeLayer } from './overlay-layer-insets.js';
 
 interface ConfirmationModalProps {
+  testID?: string | undefined;
   heading: string;
   closeLabel: string;
   requested: boolean;
@@ -48,6 +50,7 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
 
   return (
     <KeyedOverlayModal
+      testID={props.testID}
       present={present}
       presentationId={attempt.id}
       onShow={() => {
@@ -60,71 +63,96 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
       focusReady={open && requested}
       onEscape={() => undefined}
       label={heading}
+      // The surface reaches every edge of the window; its content stays in the safe area.
+      layer={EdgeLayer}
     >
-      {(entry, panel) => (
+      {(entry, panel, insets) => (
         <OverlayClosing.Provider value={closing}>
           <Animated.View
-            ref={panel}
-            collapsable={false}
-            role="dialog"
-            accessibilityLabel={heading}
+            pointerEvents="none"
             style={{
+              position: 'absolute',
+              top: tokens['ki-layout-spacing-zero'],
+              bottom: tokens['ki-layout-spacing-zero'],
+              start: tokens['ki-layout-spacing-zero'],
+              end: tokens['ki-layout-spacing-zero'],
               opacity: exitOpacity,
-              direction,
-              flex: 1,
               backgroundColor,
-              borderColor: tokens['ki-dialog-border']?.color,
-              borderWidth: tokens['ki-dialog-border']?.width,
-              transform: reducedMotion
-                ? undefined
-                : [
-                    {
-                      translateY: opacity.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [
-                          tokens['ki-motion-distance-md'],
-                          tokens['ki-layout-spacing-zero'],
-                        ],
-                      }),
-                    },
-                  ],
+            }}
+          />
+          <View
+            pointerEvents="box-none"
+            style={{
+              flex: 1,
+              paddingTop: insets?.top,
+              paddingBottom: insets?.bottom,
+              paddingStart: insets?.start,
+              paddingEnd: insets?.end,
             }}
           >
-            <DialogScrollBody
-              backgroundColor={backgroundColor}
-              header={(onLayout) => (
-                <View
-                  onLayout={onLayout}
-                  style={{
-                    flexDirection: stacked ? 'column-reverse' : 'row',
-                    alignItems: stacked ? 'stretch' : 'center',
-                    gap: tokens['ki-dialog-gap'],
-                    paddingHorizontal: headerPadding,
-                    paddingTop: tokens['ki-dialog-heading-padding-block-start'],
-                    paddingBottom: tokens['ki-dialog-heading-padding-block-end'],
-                  }}
-                >
-                  <OverlayAction
-                    label={closeLabel}
-                    color={ink}
-                    maxWidth={stacked ? undefined : (width - 2 * headerPadding) / 3}
-                    onPress={() => {
-                      if (!closing.current) close(undefined);
-                    }}
-                  />
-                  <DialogHeading
-                    entry={entry}
-                    heading={heading}
-                    color={ink}
-                    fontFamily={tokens['ki-confirmation-heading-font-family']}
-                    grow={!stacked}
-                  />
-                </View>
-              )}
+            <Animated.View
+              ref={panel}
+              collapsable={false}
+              role="dialog"
+              accessibilityLabel={heading}
+              style={{
+                opacity: exitOpacity,
+                direction,
+                flex: 1,
+                backgroundColor,
+                borderColor: tokens['ki-dialog-border']?.color,
+                borderWidth: tokens['ki-dialog-border']?.width,
+                transform: reducedMotion
+                  ? undefined
+                  : [
+                      {
+                        translateY: opacity.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [
+                            tokens['ki-motion-distance-md'],
+                            tokens['ki-layout-spacing-zero'],
+                          ],
+                        }),
+                      },
+                    ],
+              }}
             >
-              {children(closing)}
-            </DialogScrollBody>
-          </Animated.View>
+              <DialogScrollBody
+                backgroundColor={backgroundColor}
+                header={(onLayout) => (
+                  <View
+                    onLayout={onLayout}
+                    style={{
+                      flexDirection: stacked ? 'column-reverse' : 'row',
+                      alignItems: stacked ? 'stretch' : 'center',
+                      gap: tokens['ki-dialog-gap'],
+                      paddingHorizontal: headerPadding,
+                      paddingTop: tokens['ki-dialog-heading-padding-block-start'],
+                      paddingBottom: tokens['ki-dialog-heading-padding-block-end'],
+                    }}
+                  >
+                    <OverlayAction
+                      label={closeLabel}
+                      color={ink}
+                      maxWidth={stacked ? undefined : (width - 2 * headerPadding) / 3}
+                      onPress={() => {
+                        if (!closing.current) close(undefined);
+                      }}
+                    />
+                    <DialogHeading
+                      entry={entry}
+                      heading={heading}
+                      color={ink}
+                      fontFamily={tokens['ki-confirmation-heading-font-family']}
+                      grow={!stacked}
+                    />
+                  </View>
+                )}
+              >
+                {children(closing)}
+              </DialogScrollBody>
+            </Animated.View>
+          </View>
         </OverlayClosing.Provider>
       )}
     </KeyedOverlayModal>

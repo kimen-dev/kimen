@@ -227,9 +227,9 @@ it('S1 preserves code lines, highlights, indentation and literal markup', async 
   await render(<Gallery />);
   await openComponent('ki-code-block');
   expect(screen.getByText('const size = load(3);')).toBeVisible();
-  expect(screen.getByLabelText('TypeScript · main.ts').props['accessibilityHint']).toMatch(/: 3$/u);
+  expect(screen.getByLabelText('main.ts, TypeScript').props['accessibilityHint']).toMatch(/: 3$/u);
   await fireEvent.press(screen.getByRole('button', { name: copy.next }));
-  expect(screen.getByLabelText('json · settings.json').props['accessibilityValue'].text).toContain(
+  expect(screen.getByLabelText('settings.json, JSON').props['accessibilityValue'].text).toContain(
     '\n  "enabled": true\n',
   );
   await fireEvent.press(screen.getByRole('button', { name: copy.next }));
@@ -912,7 +912,7 @@ it('S3 doubles the page header and description font sizes and line heights', asy
   expect(metrics()).toEqual(original.map((pair) => pair.map((value) => value * 2)));
 });
 
-it.each(themes)('S3 doubles the search field font size and line height in $id', async ({ id }) => {
+it.each(themes)('S3 doubles the search field font size in $id', async ({ id }) => {
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
   await render(<Gallery />);
   await openComponent('ki-search');
@@ -925,9 +925,10 @@ it.each(themes)('S3 doubles the search field font size and line height in $id', 
   };
   const { fontSize, lineHeight, minHeight } = metrics();
   expect(fontSize).toBeGreaterThan(0);
-  expect(lineHeight).toBeGreaterThan(0);
+  // UIKit sizes a single-line field's line box itself, so it grows with the text.
+  expect(lineHeight).toBeUndefined();
   await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
-  expect(metrics()).toEqual({ fontSize: fontSize * 2, lineHeight: lineHeight * 2, minHeight });
+  expect(metrics()).toEqual({ fontSize: fontSize * 2, lineHeight, minHeight });
 });
 
 it('S1 keeps edits in the composed dialog title after blur', async () => {
@@ -1404,3 +1405,13 @@ it.each([false, true])(
     else expect(launch).toBeVisible();
   },
 );
+
+it('S6 names what sets a state apart and themes the search keyboard', async () => {
+  await render(<Gallery />);
+  const search = screen.getByLabelText(copy.search);
+  expect(search.props['keyboardAppearance']).toBe('light');
+  expect(search.props['selectionColor']).toEqual(expect.any(String));
+  await openComponent('ki-button');
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  expect(screen.getByText(/variant secondary/u)).toBeOnTheScreen();
+});

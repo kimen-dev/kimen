@@ -156,7 +156,7 @@
       "value": {
         "default": "''",
         "deprecatedSince": null,
-        "description": "Live text value. The attribute declares the initial default; the property\nis the current value and programmatic assignments are silent.\nDeviation from native (deliberate, research D2): assigning the ATTRIBUTE\nprogrammatically also replaces the displayed value, silently — native\ninputs would keep the user's dirty value. Form reset restores the\nattribute's current value.\nListen to the native composed `input` event for live edits and the host's\ncomposed `change` event for commits. To simulate typing on the inner input\nin a test, dispatch `input` with `bubbles: true` and `composed: true`.",
+        "description": "Live text value. The attribute declares the initial default; the property\nis the current value and programmatic assignments are silent.\nDeviation from native (deliberate): assigning the ATTRIBUTE\nprogrammatically also replaces the displayed value, silently — native\ninputs would keep the user's dirty value. Form reset restores the\nattribute's current value.\nListen to the native composed `input` event for live edits and the host's\ncomposed `change` event for commits. To simulate typing on the inner input\nin a test, dispatch `input` with `bubbles: true` and `composed: true`.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -174,7 +174,7 @@
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
         "replacement": null,
         "required": false,
         "type": null
@@ -494,7 +494,7 @@
       "--ki-input-font-size-touch": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+        "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step.",
         "replacement": null,
         "required": false,
         "type": null
@@ -694,7 +694,7 @@
       "--ki-input-lg-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for lg height (Input-cell 8016:286 lg: 48px; consumed as min-block-size, spec 050).",
+        "description": "dimension used by the input component for lg height (Input-cell 8016:286 lg: 48px; consumed as min-block-size).",
         "replacement": null,
         "required": false,
         "type": null
@@ -710,7 +710,7 @@
       "--ki-input-lg-label-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4).",
+        "description": "dimension used by the input component for the lg label font size: the Input-label 12021:6068 lg step, body-2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -718,7 +718,7 @@
       "--ki-input-lg-label-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for the lg label line height (body-2, Input-label lg; spec 050 D4).",
+        "description": "dimension used by the input component for the lg label line height (body-2, Input-label lg).",
         "replacement": null,
         "required": false,
         "type": null
@@ -934,7 +934,7 @@
       "--ki-input-sm-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size, spec 050).",
+        "description": "dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size).",
         "replacement": null,
         "required": false,
         "type": null
@@ -950,7 +950,7 @@
       "--ki-input-sm-label-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4).",
+        "description": "dimension used by the input component for the sm label font size: the Input-label 12021:6068 sm step, caption-2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -958,7 +958,7 @@
       "--ki-input-sm-label-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for the sm label line height (caption-2, Input-label sm; spec 050 D4).",
+        "description": "dimension used by the input component for the sm label line height (caption-2, Input-label sm).",
         "replacement": null,
         "required": false,
         "type": null
@@ -1022,7 +1022,7 @@
       "--ki-input-xl-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for xl height (Input-cell 8016:286 xl: 56px; consumed as min-block-size, spec 050).",
+        "description": "dimension used by the input component for xl height (Input-cell 8016:286 xl: 56px; consumed as min-block-size).",
         "replacement": null,
         "required": false,
         "type": null
@@ -1038,7 +1038,7 @@
       "--ki-input-xl-label-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4).",
+        "description": "dimension used by the input component for the xl label font size: the Input-label 12021:6068 lg step, body-2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1046,7 +1046,7 @@
       "--ki-input-xl-label-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for the xl label line height (body-2, Input-label lg; spec 050 D4).",
+        "description": "dimension used by the input component for the xl label line height (body-2, Input-label lg).",
         "replacement": null,
         "required": false,
         "type": null
@@ -1110,7 +1110,7 @@
       "--ki-input-xs-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for xs height (Input-cell 8016:286 xs: 24px; consumed as min-block-size, spec 050).",
+        "description": "dimension used by the input component for xs height (Input-cell 8016:286 xs: 24px; consumed as min-block-size).",
         "replacement": null,
         "required": false,
         "type": null
@@ -1126,7 +1126,7 @@
       "--ki-input-xs-label-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4).",
+        "description": "dimension used by the input component for the xs label font size: the Input-label 12021:6068 sm step, caption-2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1134,7 +1134,7 @@
       "--ki-input-xs-label-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for the xs label line height (caption-2, Input-label sm; spec 050 D4).",
+        "description": "dimension used by the input component for the xs label line height (caption-2, Input-label sm).",
         "replacement": null,
         "required": false,
         "type": null
@@ -1510,7 +1510,7 @@
       "value": {
         "default": "''",
         "deprecatedSince": null,
-        "description": "Live text value. The attribute declares the initial default; the property\nis the current value and programmatic assignments are silent.\nDeviation from native (deliberate, research D2): assigning the ATTRIBUTE\nprogrammatically also replaces the displayed value, silently — native\ninputs would keep the user's dirty value. Form reset restores the\nattribute's current value.\nListen to the native composed `input` event for live edits and the host's\ncomposed `change` event for commits. To simulate typing on the inner input\nin a test, dispatch `input` with `bubbles: true` and `composed: true`.",
+        "description": "Live text value. The attribute declares the initial default; the property\nis the current value and programmatic assignments are silent.\nDeviation from native (deliberate): assigning the ATTRIBUTE\nprogrammatically also replaces the displayed value, silently — native\ninputs would keep the user's dirty value. Form reset restores the\nattribute's current value.\nListen to the native composed `input` event for live edits and the host's\ncomposed `change` event for commits. To simulate typing on the inner input\nin a test, dispatch `input` with `bubbles: true` and `composed: true`.",
         "replacement": null,
         "required": false,
         "type": "string"

@@ -43,6 +43,10 @@ Pass a new `steps` array when progress changes, or update individual `ki-plan-st
 - `steps` (string | undefined): JSON array of ordered steps for HTML and declarative surfaces.
 - `updates-label` (string, default 'Plan updates'): Accessible name of the live status.
 
+## JavaScript properties
+
+- `steps` (readonly KiPlanStepData[]): Steps to render in order. When omitted, supply ki-plan-step children.
+
 ## Slots
 
 - (default): Ordered ki-plan-step children. The steps property takes precedence.

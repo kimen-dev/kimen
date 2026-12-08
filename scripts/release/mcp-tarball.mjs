@@ -81,9 +81,7 @@ export function validateMcpPackage(manifest, { packed = false } = {}) {
 
 export async function stageMcpPackage(source, staging, manifest) {
   validateMcpPackage(manifest);
-  const publishable = { ...manifest };
-  delete publishable.nx;
-  return stageReleasePackage(source, staging, publishable, manifest.version);
+  return stageReleasePackage(source, staging, manifest, manifest.version);
 }
 
 export function verifyMcpBundleNotices(bundle, notice) {

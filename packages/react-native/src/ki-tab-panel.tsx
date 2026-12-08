@@ -16,7 +16,7 @@ import { useComponentTheme } from './theme-context.js';
 export type { KiTabPanelProps } from './generated/ki-tab-panel.js';
 
 export function KiTabPanel(props: KiTabPanelProps): ReactElement {
-  const { children } = resolveKiTabPanelProps(props);
+  const { children, testID } = resolveKiTabPanelProps(props);
   const panel = use(TabPanelContext);
   const { tokens, direction } = useComponentTheme('ki-tab-panel');
   const visible = panel?.visible ?? true;
@@ -24,6 +24,7 @@ export function KiTabPanel(props: KiTabPanelProps): ReactElement {
   const { focused, focusEvents } = useNativeFocus(focusProxy);
   return (
     <View
+      testID={testID}
       accessibilityElementsHidden={!visible}
       importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
       style={{

@@ -110,7 +110,7 @@
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
         "replacement": null,
         "required": false,
         "type": null
@@ -598,7 +598,7 @@
       "--ki-select-lg-label-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the select component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4).",
+        "description": "dimension used by the select component for the lg label font size: the Input-label 12021:6068 lg step, body-2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -606,7 +606,7 @@
       "--ki-select-lg-label-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the select component for the lg label line height (body-2, Input-label lg; spec 050 D4).",
+        "description": "dimension used by the select component for the lg label line height (body-2, Input-label lg).",
         "replacement": null,
         "required": false,
         "type": null
@@ -806,7 +806,7 @@
       "--ki-select-sm-label-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the select component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4).",
+        "description": "dimension used by the select component for the sm label font size: the Input-label 12021:6068 sm step, caption-2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -814,7 +814,7 @@
       "--ki-select-sm-label-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the select component for the sm label line height (caption-2, Input-label sm; spec 050 D4).",
+        "description": "dimension used by the select component for the sm label line height (caption-2, Input-label sm).",
         "replacement": null,
         "required": false,
         "type": null
@@ -870,7 +870,7 @@
       "--ki-select-xl-label-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the select component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4).",
+        "description": "dimension used by the select component for the xl label font size: the Input-label 12021:6068 lg step, body-2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -878,7 +878,7 @@
       "--ki-select-xl-label-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the select component for the xl label line height (body-2, Input-label lg; spec 050 D4).",
+        "description": "dimension used by the select component for the xl label line height (body-2, Input-label lg).",
         "replacement": null,
         "required": false,
         "type": null
@@ -934,7 +934,7 @@
       "--ki-select-xs-label-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the select component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4).",
+        "description": "dimension used by the select component for the xs label font size: the Input-label 12021:6068 sm step, caption-2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -942,7 +942,7 @@
       "--ki-select-xs-label-line-height": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the select component for the xs label line height (caption-2, Input-label sm; spec 050 D4).",
+        "description": "dimension used by the select component for the xs label line height (caption-2, Input-label sm).",
         "replacement": null,
         "required": false,
         "type": null

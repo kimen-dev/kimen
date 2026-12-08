@@ -12,12 +12,13 @@ import { useComponentTheme } from './theme-context.js';
 export type { KiCarouselItemProps } from './generated/ki-carousel-item.js';
 
 export function KiCarouselItem(props: KiCarouselItemProps) {
-  const { children } = resolveKiCarouselItemProps(props);
+  const { children, testID } = resolveKiCarouselItemProps(props);
   const slide = use(CarouselItemContext);
   const { tokens } = useComponentTheme('ki-carousel', 'ki-carousel-item');
   const hidden = slide?.visible === false;
   return (
     <View
+      testID={testID}
       accessibilityElementsHidden={hidden}
       importantForAccessibility={hidden ? 'no-hide-descendants' : undefined}
       pointerEvents={hidden ? 'none' : undefined}

@@ -41,6 +41,7 @@ export function KiWizardStep(props: KiWizardStepProps) {
     schema,
     stepId,
     wizardStepRef,
+    testID,
   } = resolveKiWizardStepProps(props);
   const { direction, tokens, typography } = useComponentTheme('ki-wizard-step');
   const owner = use(WizardPosition);
@@ -72,6 +73,7 @@ export function KiWizardStep(props: KiWizardStepProps) {
   const android = Platform.OS === 'android';
   return (
     <View
+      testID={testID}
       role={android ? undefined : 'region'}
       accessibilityLabel={label}
       accessible={false}

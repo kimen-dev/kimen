@@ -136,7 +136,7 @@ function orderRows(children: ReactNode, order: NonNullable<KiTimelineProps['orde
 
 /** Presents the authored feed and announces new activity in batches. */
 export function KiTimeline(props: KiTimelineProps): ReactElement {
-  const { children, label, order } = resolveKiTimelineProps(props);
+  const { children, label, order, testID } = resolveKiTimelineProps(props);
   const { direction } = useComponentTheme('ki-timeline');
   const rows = useRef(new Set<TimelineItemInstance>());
   const pending = useRef<AnnouncementBatch | undefined>(undefined);
@@ -210,7 +210,12 @@ export function KiTimeline(props: KiTimelineProps): ReactElement {
   }, [flush]);
 
   return (
-    <View accessibilityRole="list" accessibilityLabel={label?.trim()} style={{ direction }}>
+    <View
+      testID={testID}
+      accessibilityRole="list"
+      accessibilityLabel={label?.trim()}
+      style={{ direction }}
+    >
       <TimelineContext.Provider value={{ last, register, place }}>
         {orderRows(children, order)}
       </TimelineContext.Provider>

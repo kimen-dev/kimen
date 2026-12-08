@@ -55,7 +55,7 @@ function Dot({ position }: { readonly position: number }): ReactElement {
 
 /** Shows an indeterminate wait and announces its accessible label. */
 export function KiSpinner(props: KiSpinnerProps): ReactElement {
-  const { label, showLabel, size, variant } = resolveKiSpinnerProps(props);
+  const { label, showLabel, size, variant, testID } = resolveKiSpinnerProps(props);
   const { direction, reducedMotion, boldText, tokens } = useComponentTheme('ki-spinner');
   useAnnouncement(label);
   const sizes: Partial<Record<string, number>> = {
@@ -66,6 +66,7 @@ export function KiSpinner(props: KiSpinnerProps): ReactElement {
 
   return (
     <View
+      testID={testID}
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label}

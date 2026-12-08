@@ -44,6 +44,10 @@ the value is a timestamp. Set `lang` on the surrounding document or section.
 - `time-style` ("full" | "long" | "medium" | "short" | undefined): Time detail. Omit to show the date alone.
 - `time-zone` (string | undefined): IANA time zone for a timestamp. A calendar date keeps its day in every zone.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

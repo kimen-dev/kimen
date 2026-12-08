@@ -89,6 +89,7 @@ export function KiToast(props: KiToastProps) {
     onKiDismiss,
     queued,
     tone: requestedTone,
+    testID,
   } = resolveKiToastProps(props);
   const { direction, increasedContrast, reducedMotion, reducedTransparency, tokens } =
     useComponentTheme('ki-toast');
@@ -166,6 +167,7 @@ export function KiToast(props: KiToastProps) {
   const iconSize = tokens['ki-toast-icon-size'];
   return (
     <Animated.View
+      testID={testID}
       pointerEvents={active ? 'auto' : 'none'}
       accessibilityElementsHidden={!active}
       importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}

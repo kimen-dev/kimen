@@ -59,6 +59,10 @@ The first panel with a given `value` owns it — duplicate or orphan panels stay
 
 - `value` (string, default ''): Pairing identifier shared with a `ki-tab`. The first panel with a value owns it; duplicate or orphan panels stay hidden.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Panel content.

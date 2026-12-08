@@ -21,6 +21,7 @@ import { focusOverlayField } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
 import { useComponentTheme } from './theme-context.js';
+import { singleLineInput } from './single-line-input.js';
 
 export type {
   KiFilterBarProps,
@@ -236,6 +237,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
 
   return (
     <View
+      testID={options.testID}
       role="region"
       accessibilityLabel={options.label}
       style={{
@@ -291,6 +293,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
               outlineColor: focused === 'search' ? tokens['ki-focus-ring-color'] : undefined,
               outlineWidth: focused === 'search' ? tokens['ki-focus-ring-width'] : undefined,
               outlineOffset: focused === 'search' ? tokens['ki-focus-ring-offset'] : undefined,
+              ...singleLineInput(),
             }}
           />
         </View>

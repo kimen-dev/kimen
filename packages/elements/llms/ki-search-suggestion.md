@@ -38,6 +38,10 @@ query. Use `recent` for a removable history item.
 - `recent` (boolean, default false): Display in the removable recent-search group.
 - `value` (string | undefined): Query to run. When omitted, the trimmed title is used.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Plain text title displayed in the owning search view.

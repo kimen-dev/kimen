@@ -516,6 +516,13 @@ function generateComponent(tag, definition, stencil, entry) {
     ]);
     if (initial !== undefined) defaults.set(field, initial);
   }
+  // Every component accepts the identifier that Detox, Maestro and Expo
+  // automation use to find a view.
+  add('testID', 'string | undefined', false, [
+    'Identifier for UI automation tools such as Detox, Maestro and Expo.',
+    '',
+    "Set on the component's outermost native view.",
+  ]);
   const result = [...fields.values()].join('\n');
   const viewRef = hostMembersUsed.includes('openerRef') || hostMembersUsed.includes('anchorRef');
   const reactTypes = [
@@ -660,6 +667,8 @@ export function generateContract(cem, docs, manifest) {
   );
 }
 
+// `default` rather than `import`: Jest with the React Native preset resolves
+// with `require` and `react-native` conditions, and `default` serves both.
 export function nativeExports(manifest) {
   return Object.fromEntries(
     Object.entries(manifest)
@@ -667,10 +676,10 @@ export function nativeExports(manifest) {
       .map(([tag, { status }]) => [
         `./${tag}`,
         status === 'landed'
-          ? { types: `./dist/types/react-native/src/${tag}.d.ts`, import: `./dist/${tag}.js` }
+          ? { types: `./dist/types/react-native/src/${tag}.d.ts`, default: `./dist/${tag}.js` }
           : {
               types: `./dist/types/react-native/src/generated/${tag}.d.ts`,
-              import: `./dist/contracts/${tag}.js`,
+              default: `./dist/contracts/${tag}.js`,
             },
       ]),
   );

@@ -115,6 +115,7 @@ export function KiTranscript(props: KiTranscriptProps) {
 
   return (
     <View
+      testID={resolved.testID}
       style={{
         direction,
         backgroundColor: tokens['ki-transcript-panel-bg'],

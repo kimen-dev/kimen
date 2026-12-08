@@ -209,6 +209,14 @@ h2 {
   display: none;
 }
 
+/* A month cell narrower than 12rem cut the title to a few letters behind the
+   time: show the title alone. The time stays in the accessible name. */
+@container (inline-size < 12rem) {
+  .time {
+    display: none;
+  }
+}
+
 /* Once a cell cannot show the time next to its dot, keep the mark and count. */
 @container (inline-size < 3.5rem) {
   .action:has(> .compact-label) {

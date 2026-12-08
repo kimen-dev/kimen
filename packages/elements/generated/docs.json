@@ -688,7 +688,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -1332,7 +1332,7 @@
         },
         {
           "name": "--ki-alert-neutral-border",
-          "description": "color used by the alert component for the neutral card edge. onmars v2 draws it as the outline.low-em hairline of any flat card (spec 011 A2).",
+          "description": "color used by the alert component for the neutral card edge. onmars v2 draws it as the outline.low-em hairline of any flat card.",
           "default": "var(--ki-outline-low-em)",
           "material3Default": "var(--ki-outline-med-em)"
         },
@@ -1454,7 +1454,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -2000,7 +2000,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -3040,7 +3040,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -3965,7 +3965,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -4125,7 +4125,7 @@
           "mutable": false,
           "attr": "initials",
           "reflectToAttr": false,
-          "docs": "Initials rendered verbatim as the second fallback step — never derived\nfrom the label, never truncated (FR-003). Catalog guidance: one to two\ncharacters. With a label present the initials are presentational;\nassistive technology receives the label alone.",
+          "docs": "Initials rendered verbatim as the second fallback step — never derived\nfrom the label, never truncated. Catalog guidance: one to two\ncharacters. With a label present the initials are presentational;\nassistive technology receives the label alone.",
           "docsTags": [
             {
               "name": "default",
@@ -4156,7 +4156,7 @@
           "mutable": false,
           "attr": "label",
           "reflectToAttr": false,
-          "docs": "Accessible name for the identity (\"Ana García\"). With a label the avatar\nis exposed as a named non-interactive image (role `img`) in every content\nmode — the portrait never carries a second alternative text of its own.\nWithout a label the avatar is decorative and contributes nothing to the\naccessibility tree; the identity must then live in adjacent visible text\n(FR-002).",
+          "docs": "Accessible name for the identity (\"Ana García\"). With a label the avatar\nis exposed as a named non-interactive image (role `img`) in every content\nmode — the portrait never carries a second alternative text of its own.\nWithout a label the avatar is decorative and contributes nothing to the\naccessibility tree; the identity must then live in adjacent visible text\n.",
           "docsTags": [
             {
               "name": "default",
@@ -4193,7 +4193,7 @@
           "mutable": false,
           "attr": "size",
           "reflectToAttr": true,
-          "docs": "Size step over the shared scale; per-size metrics (box, initials font,\nfigure glyph) are per-theme component tokens, never hardcoded (FR-004).\nAn unrecognized value matches no style selector, so the avatar keeps the\ndefault medium metrics (fallback by CSS construction, FR-007).",
+          "docs": "Size step over the shared scale; per-size metrics (box, initials font,\nfigure glyph) are per-theme component tokens, never hardcoded.\nAn unrecognized value matches no style selector, so the avatar keeps the\ndefault medium metrics (fallback by CSS construction).",
           "docsTags": [
             {
               "name": "default",
@@ -4243,7 +4243,7 @@
           "mutable": false,
           "attr": "src",
           "reflectToAttr": false,
-          "docs": "Portrait URL, the first step of the fallback chain. When it fails to\nload — initially or at runtime — the avatar silently falls back to the\ninitials (or the generic figure) with no error, no layout change and no\nevent (FR-001). Loading policy follows the platform image defaults.",
+          "docs": "Portrait URL, the first step of the fallback chain. When it fails to\nload — initially or at runtime — the avatar silently falls back to the\ninitials (or the generic figure) with no error, no layout change and no\nevent. Loading policy follows the platform image defaults.",
           "docsTags": [
             {
               "name": "format",
@@ -4518,7 +4518,7 @@
           "mutable": false,
           "attr": "max",
           "reflectToAttr": false,
-          "docs": "Visible cap for the member stack. When the member count exceeds it, the\nfirst `max` members render followed by a \"+N\" counter accounting exactly\nfor the hidden rest. Without it — or when it is not a positive whole\nnumber — every member renders and no counter appears; malformed\nagent-generated markup never breaks the page (FR-009, S14, S15).",
+          "docs": "Visible cap for the member stack. When the member count exceeds it, the\nfirst `max` members render followed by a \"+N\" counter accounting exactly\nfor the hidden rest. Without it — or when it is not a positive whole\nnumber — every member renders and no counter appears; malformed\nagent-generated markup never breaks the page.",
           "docsTags": [
             {
               "name": "default",
@@ -4556,7 +4556,7 @@
           "mutable": false,
           "attr": "size",
           "reflectToAttr": true,
-          "docs": "Size step governing the metrics of every visible member and the counter\n(avatar vocabulary, FR-010). Member-declared sizes are overridden inside\na group so the stack stays uniform (S6). An unrecognized value matches\nno style selector, so the group keeps the default medium metrics\n(FR-007).",
+          "docs": "Size step governing the metrics of every visible member and the counter\n(avatar vocabulary). Member-declared sizes are overridden inside\na group so the stack stays uniform. An unrecognized value matches\nno style selector, so the group keeps the default medium metrics\n.",
           "docsTags": [
             {
               "name": "default",
@@ -4695,12 +4695,12 @@
         },
         {
           "name": "--ki-avatar-group-ring-color",
-          "description": "color used by the avatar group component for the separating ring: transparent while the onmars ring width is zero (FR-008; a future theme may resolve both).",
+          "description": "color used by the avatar group component for the separating ring: transparent while the onmars ring width is zero (a future theme may resolve both).",
           "default": "var(--ki-outline-none)"
         },
         {
           "name": "--ki-avatar-group-ring-width",
-          "description": "dimension used by the avatar group component for the separating ring around stacked members: NO Avatar_group frame draws a ring (verified across all five sizes), so onmars resolves the capability to zero — the ring stays a theme decision, never an attribute (FR-008).",
+          "description": "dimension used by the avatar group component for the separating ring around stacked members: NO Avatar_group frame draws a ring (verified across all five sizes), so onmars resolves the capability to zero — the ring stays a theme decision, never an attribute.",
           "default": "var(--ki-space-zero)"
         },
         {
@@ -6005,7 +6005,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -6544,7 +6544,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -6920,7 +6920,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -7150,7 +7150,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -9258,12 +9258,12 @@
         },
         {
           "name": "--ki-button-spinner-duration",
-          "description": "duration used by the button and icon button components for one turn of the loading spinner (spec 046 D5: the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference.",
+          "description": "duration used by the button and icon button components for one turn of the loading spinner (the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference.",
           "default": "1600ms"
         },
         {
           "name": "--ki-button-spinner-stroke-width",
-          "description": "dimension used by the button and icon button components for the loading spinner stroke (spec 046 D5: the circular ki-progress ring, drawn with a non-scaling stroke of this width).",
+          "description": "dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a non-scaling stroke of this width).",
           "default": "var(--ki-space-xxs)"
         },
         {
@@ -9646,7 +9646,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -11536,7 +11536,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -12219,7 +12219,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -13173,7 +13173,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -15314,7 +15314,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -16298,7 +16298,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -18063,7 +18063,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -18443,7 +18443,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         }
       ]
@@ -18671,7 +18671,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -19340,7 +19340,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -19917,7 +19917,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -20050,11 +20050,11 @@
         },
         {
           "name": "event",
-          "text": "input - Composed input when the user commits a changed colour."
+          "text": "input - Composed input as the colour changes: at most once per frame while the area\nor a slider is dragged, and for each valid colour typed in the field."
         },
         {
           "name": "event",
-          "text": "change - Composed change after that commit."
+          "text": "change - Composed change when the person confirms a changed colour."
         },
         {
           "name": "part",
@@ -20770,7 +20770,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -21818,7 +21818,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -22773,7 +22773,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -22810,7 +22810,7 @@
         },
         {
           "name": "--ki-input-font-size-touch",
-          "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+          "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step.",
           "default": "var(--ki-space-3xl)",
           "material3Default": "var(--ki-typography-size-body-2)"
         },
@@ -23713,7 +23713,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -24384,7 +24384,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -25568,7 +25568,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -27062,12 +27062,12 @@
         },
         {
           "name": "--ki-button-spinner-duration",
-          "description": "duration used by the button and icon button components for one turn of the loading spinner (spec 046 D5: the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference.",
+          "description": "duration used by the button and icon button components for one turn of the loading spinner (the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference.",
           "default": "1600ms"
         },
         {
           "name": "--ki-button-spinner-stroke-width",
-          "description": "dimension used by the button and icon button components for the loading spinner stroke (spec 046 D5: the circular ki-progress ring, drawn with a non-scaling stroke of this width).",
+          "description": "dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a non-scaling stroke of this width).",
           "default": "var(--ki-space-xxs)"
         },
         {
@@ -27386,7 +27386,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -29394,7 +29394,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -30536,7 +30536,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -31184,7 +31184,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -32586,7 +32586,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -34416,7 +34416,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -35535,7 +35535,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -36285,7 +36285,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -36797,7 +36797,7 @@
       "cssProperties": [
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -39649,7 +39649,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -40388,7 +40388,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -44024,12 +44024,12 @@
         },
         {
           "name": "--ki-button-spinner-duration",
-          "description": "duration used by the button and icon button components for one turn of the loading spinner (spec 046 D5: the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference.",
+          "description": "duration used by the button and icon button components for one turn of the loading spinner (the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference.",
           "default": "1600ms"
         },
         {
           "name": "--ki-button-spinner-stroke-width",
-          "description": "dimension used by the button and icon button components for the loading spinner stroke (spec 046 D5: the circular ki-progress ring, drawn with a non-scaling stroke of this width).",
+          "description": "dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a non-scaling stroke of this width).",
           "default": "var(--ki-space-xxs)"
         },
         {
@@ -44307,7 +44307,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -44343,7 +44343,7 @@
         },
         {
           "name": "--ki-icon-button-lg-spinner-size",
-          "description": "dimension used by the icon button component for the lg loading spinner box (24px, the lg icon size; spec 046 D5: the spinner takes the place of the icon).",
+          "description": "dimension used by the icon button component for the lg loading spinner box (24px, the lg icon size: the spinner takes the place of the icon).",
           "default": "var(--ki-space-7xl)"
         },
         {
@@ -44358,7 +44358,7 @@
         },
         {
           "name": "--ki-icon-button-md-spinner-size",
-          "description": "dimension used by the icon button component for the md loading spinner box (20px, the md icon size; spec 046 D5: the spinner takes the place of the icon).",
+          "description": "dimension used by the icon button component for the md loading spinner box (20px, the md icon size: the spinner takes the place of the icon).",
           "default": "var(--ki-space-5xl)"
         },
         {
@@ -44449,7 +44449,7 @@
         },
         {
           "name": "--ki-icon-button-sm-spinner-size",
-          "description": "dimension used by the icon button component for the sm loading spinner box (18px, the sm icon size; spec 046 D5: the spinner takes the place of the icon).",
+          "description": "dimension used by the icon button component for the sm loading spinner box (18px, the sm icon size: the spinner takes the place of the icon).",
           "default": "var(--ki-space-4xl)"
         },
         {
@@ -44479,7 +44479,7 @@
         },
         {
           "name": "--ki-icon-button-xl-spinner-size",
-          "description": "dimension used by the icon button component for the xl loading spinner box (28px, the xl icon size; spec 046 D5: the spinner takes the place of the icon).",
+          "description": "dimension used by the icon button component for the xl loading spinner box (28px, the xl icon size: the spinner takes the place of the icon).",
           "default": "var(--ki-space-9xl)"
         },
         {
@@ -44494,7 +44494,7 @@
         },
         {
           "name": "--ki-icon-button-xs-spinner-size",
-          "description": "dimension used by the icon button component for the xs loading spinner box (16px, the xs icon size; spec 046 D5: the spinner takes the place of the icon).",
+          "description": "dimension used by the icon button component for the xs loading spinner box (16px, the xs icon size: the spinner takes the place of the icon).",
           "default": "var(--ki-space-3xl)"
         },
         {
@@ -45858,7 +45858,7 @@
       "cssProperties": [
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -46025,7 +46025,7 @@
           "mutable": false,
           "attr": "count",
           "reflectToAttr": false,
-          "docs": "Number of positions (non-negative integer): one dot renders per\nposition, in position order. A missing, non-numeric or negative value\nrenders zero dots — an authoring mistake by catalog guidance, never an\nerror state or a rendering failure (FR-002; empty ki-list precedent).\nAt most 20 positions render, and the catalog accepts no more: the\nindicator serves a short sequence of peer views, 20 dots are the longest\nrow that fits a 320 CSS px viewport (the WCAG reflow width) in both\nshipped themes, and one dot renders per position, so the bound also caps\nthe work a single node can demand. A larger value renders 20.",
+          "docs": "Number of positions (non-negative integer): one dot renders per\nposition, in position order. A missing, non-numeric or negative value\nrenders zero dots — an authoring mistake by catalog guidance, never an\nerror state or a rendering failure (empty ki-list precedent).\nAt most 20 positions render, and the catalog accepts no more: the\nindicator serves a short sequence of peer views, 20 dots are the longest\nrow that fits a 320 CSS px viewport (the WCAG reflow width) in both\nshipped themes, and one dot renders per position, so the bound also caps\nthe work a single node can demand. A larger value renders 20.",
           "docsTags": [
             {
               "name": "default",
@@ -46064,7 +46064,7 @@
           "mutable": false,
           "attr": "current",
           "reflectToAttr": false,
-          "docs": "The current position, 1-based to match the exposed position text\n(\"2 / 5\"). Exactly one dot presents the current appearance whenever\n`count` >= 1: values above `count` clamp to the last position, values\nbelow 1 and non-numeric values fall back to the first (FR-003). Updates\nre-render in place — the highlight and the exposed text follow\nimmediately, re-applying the normalization (FR-004). The catalog accepts\n1 to 20, the positions a bounded `count` can have.",
+          "docs": "The current position, 1-based to match the exposed position text\n(\"2 / 5\"). Exactly one dot presents the current appearance whenever\n`count` >= 1: values above `count` clamp to the last position, values\nbelow 1 and non-numeric values fall back to the first. Updates\nre-render in place — the highlight and the exposed text follow\nimmediately, re-applying the normalization. The catalog accepts\n1 to 20, the positions a bounded `count` can have.",
           "docsTags": [
             {
               "name": "default",
@@ -46103,7 +46103,7 @@
           "mutable": false,
           "attr": "label",
           "reflectToAttr": false,
-          "docs": "Accessible name of the sequence (\"Slide position\"). The exposed name\ncombines it with the wordless numeric position —\n\"<label>, <current> / <count>\" — on a single non-interactive graphic;\nwithout a label the name degrades to the bare position text (documented\nas required authoring, FR-005). The label is never rendered visually\nand position changes are never announced (no live region, FR-006).",
+          "docs": "Accessible name of the sequence (\"Slide position\"). The exposed name\ncombines it with the wordless numeric position —\n\"<label>, <current> / <count>\" — on a single non-interactive graphic;\nwithout a label the name degrades to the bare position text (documented\nas required authoring). The label is never rendered visually\nand position changes are never announced (no live region).",
           "docsTags": [],
           "values": [
             {
@@ -46910,7 +46910,7 @@
           "mutable": true,
           "attr": "value",
           "reflectToAttr": false,
-          "docs": "Live text value. The attribute declares the initial default; the property\nis the current value and programmatic assignments are silent.\nDeviation from native (deliberate, research D2): assigning the ATTRIBUTE\nprogrammatically also replaces the displayed value, silently — native\ninputs would keep the user's dirty value. Form reset restores the\nattribute's current value.\nListen to the native composed `input` event for live edits and the host's\ncomposed `change` event for commits. To simulate typing on the inner input\nin a test, dispatch `input` with `bubbles: true` and `composed: true`.",
+          "docs": "Live text value. The attribute declares the initial default; the property\nis the current value and programmatic assignments are silent.\nDeviation from native (deliberate): assigning the ATTRIBUTE\nprogrammatically also replaces the displayed value, silently — native\ninputs would keep the user's dirty value. Form reset restores the\nattribute's current value.\nListen to the native composed `input` event for live edits and the host's\ncomposed `change` event for commits. To simulate typing on the inner input\nin a test, dispatch `input` with `bubbles: true` and `composed: true`.",
           "docsTags": [
             {
               "name": "default",
@@ -47025,7 +47025,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -47240,7 +47240,7 @@
         },
         {
           "name": "--ki-input-font-size-touch",
-          "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+          "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step.",
           "default": "var(--ki-space-3xl)",
           "material3Default": "var(--ki-typography-size-body-2)"
         },
@@ -47378,7 +47378,7 @@
         },
         {
           "name": "--ki-input-lg-height",
-          "description": "dimension used by the input component for lg height (Input-cell 8016:286 lg: 48px; consumed as min-block-size, spec 050).",
+          "description": "dimension used by the input component for lg height (Input-cell 8016:286 lg: 48px; consumed as min-block-size).",
           "default": "var(--ki-space-14xl)"
         },
         {
@@ -47388,12 +47388,12 @@
         },
         {
           "name": "--ki-input-lg-label-font-size",
-          "description": "dimension used by the input component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4).",
+          "description": "dimension used by the input component for the lg label font size: the Input-label 12021:6068 lg step, body-2.",
           "default": "var(--ki-typography-size-body-2)"
         },
         {
           "name": "--ki-input-lg-label-line-height",
-          "description": "dimension used by the input component for the lg label line height (body-2, Input-label lg; spec 050 D4).",
+          "description": "dimension used by the input component for the lg label line height (body-2, Input-label lg).",
           "default": "var(--ki-typography-line-height-body-2)"
         },
         {
@@ -47536,7 +47536,7 @@
         },
         {
           "name": "--ki-input-sm-height",
-          "description": "dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size, spec 050).",
+          "description": "dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size).",
           "default": "var(--ki-space-10xl)"
         },
         {
@@ -47546,12 +47546,12 @@
         },
         {
           "name": "--ki-input-sm-label-font-size",
-          "description": "dimension used by the input component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4).",
+          "description": "dimension used by the input component for the sm label font size: the Input-label 12021:6068 sm step, caption-2.",
           "default": "var(--ki-typography-size-caption-2)"
         },
         {
           "name": "--ki-input-sm-label-line-height",
-          "description": "dimension used by the input component for the sm label line height (caption-2, Input-label sm; spec 050 D4).",
+          "description": "dimension used by the input component for the sm label line height (caption-2, Input-label sm).",
           "default": "var(--ki-typography-line-height-caption-2)"
         },
         {
@@ -47594,7 +47594,7 @@
         },
         {
           "name": "--ki-input-xl-height",
-          "description": "dimension used by the input component for xl height (Input-cell 8016:286 xl: 56px; consumed as min-block-size, spec 050).",
+          "description": "dimension used by the input component for xl height (Input-cell 8016:286 xl: 56px; consumed as min-block-size).",
           "default": "var(--ki-space-16xl)"
         },
         {
@@ -47604,12 +47604,12 @@
         },
         {
           "name": "--ki-input-xl-label-font-size",
-          "description": "dimension used by the input component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4).",
+          "description": "dimension used by the input component for the xl label font size: the Input-label 12021:6068 lg step, body-2.",
           "default": "var(--ki-typography-size-body-2)"
         },
         {
           "name": "--ki-input-xl-label-line-height",
-          "description": "dimension used by the input component for the xl label line height (body-2, Input-label lg; spec 050 D4).",
+          "description": "dimension used by the input component for the xl label line height (body-2, Input-label lg).",
           "default": "var(--ki-typography-line-height-body-2)"
         },
         {
@@ -47652,7 +47652,7 @@
         },
         {
           "name": "--ki-input-xs-height",
-          "description": "dimension used by the input component for xs height (Input-cell 8016:286 xs: 24px; consumed as min-block-size, spec 050).",
+          "description": "dimension used by the input component for xs height (Input-cell 8016:286 xs: 24px; consumed as min-block-size).",
           "default": "var(--ki-space-7xl)"
         },
         {
@@ -47662,12 +47662,12 @@
         },
         {
           "name": "--ki-input-xs-label-font-size",
-          "description": "dimension used by the input component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4).",
+          "description": "dimension used by the input component for the xs label font size: the Input-label 12021:6068 sm step, caption-2.",
           "default": "var(--ki-typography-size-caption-2)"
         },
         {
           "name": "--ki-input-xs-label-line-height",
-          "description": "dimension used by the input component for the xs label line height (caption-2, Input-label sm; spec 050 D4).",
+          "description": "dimension used by the input component for the xs label line height (caption-2, Input-label sm).",
           "default": "var(--ki-typography-line-height-caption-2)"
         },
         {
@@ -48335,7 +48335,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -49395,7 +49395,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -49940,7 +49940,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -50728,7 +50728,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -51866,7 +51866,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -52087,7 +52087,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -52465,7 +52465,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -53181,7 +53181,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -54151,7 +54151,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -54479,7 +54479,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -56153,7 +56153,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -56983,7 +56983,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -58337,7 +58337,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -61544,7 +61544,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -61580,7 +61580,7 @@
         },
         {
           "name": "--ki-input-font-size-touch",
-          "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+          "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step.",
           "default": "var(--ki-space-3xl)",
           "material3Default": "var(--ki-typography-size-body-2)"
         },
@@ -61874,7 +61874,7 @@
           "mutable": false,
           "attr": "label",
           "reflectToAttr": false,
-          "docs": "Accessible name stating the code's purpose (\"Open onmars.dev on your\nphone\"). The component exposes exactly one non-interactive image named\nby it, falling back to the encoded value when absent (FR-005) — never\nan unnamed graphic. The label is never rendered visually, and naming\nthe purpose is what tells assistive-technology users to look for the\naccessible alternative carrying the same payload (documented catalog\nguidance, FR-013).",
+          "docs": "Accessible name stating the code's purpose (\"Open onmars.dev on your\nphone\"). The component exposes exactly one non-interactive image named\nby it, falling back to the encoded value when absent — never\nan unnamed graphic. The label is never rendered visually, and naming\nthe purpose is what tells assistive-technology users to look for the\naccessible alternative carrying the same payload (documented catalog\nguidance).",
           "docsTags": [
             {
               "name": "default",
@@ -61905,7 +61905,7 @@
           "mutable": false,
           "attr": "value",
           "reflectToAttr": false,
-          "docs": "The exact text the code encodes — the single source of the content,\nencoded locally as one UTF-8 byte segment at error-correction level M\n(non-ASCII text additionally carries the UTF-8 ECI designator, so real\nscanners decode the declared string rather than an ISO-8859-1\nmisreading), so an independent decoder recovers it byte-for-byte,\nincluding non-ASCII text (FR-001), and no network request is ever made — the value is\ndata, never behavior: the component never interprets, resolves,\nnavigates to or fetches it (FR-002). Changes re-encode in place. When\nabsent, empty or beyond the capacity of the densest symbol (~2,331\nbytes at level M), nothing renders and nothing errors (FR-003).",
+          "docs": "The exact text the code encodes — the single source of the content,\nencoded locally as one UTF-8 byte segment at error-correction level M\n(non-ASCII text additionally carries the UTF-8 ECI designator, so real\nscanners decode the declared string rather than an ISO-8859-1\nmisreading), so an independent decoder recovers it byte-for-byte,\nincluding non-ASCII text, and no network request is ever made — the value is\ndata, never behavior: the component never interprets, resolves,\nnavigates to or fetches it. Changes re-encode in place. When\nabsent, empty or beyond the capacity of the densest symbol (~2,331\nbytes at level M), nothing renders and nothing errors.",
           "docsTags": [
             {
               "name": "default",
@@ -61988,7 +61988,7 @@
         },
         {
           "name": "--ki-qr-quiet-zone",
-          "description": "dimension used by the qr component for the light quiet zone around the modules: the 8px band measured on both 128px variants (about two modules of the sample matrices), painted as tile padding and preserved at any token-driven size (FR-008).",
+          "description": "dimension used by the qr component for the light quiet zone around the modules: the 8px band measured on both 128px variants (about two modules of the sample matrices), painted as tile padding and preserved at any token-driven size.",
           "default": "var(--ki-space-md)",
           "material3Default": "var(--ki-space-3xl)"
         },
@@ -62142,7 +62142,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -63605,7 +63605,7 @@
       "cssProperties": [
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -64078,7 +64078,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -65621,7 +65621,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -65663,7 +65663,7 @@
         },
         {
           "name": "--ki-input-font-size-touch",
-          "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+          "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step.",
           "default": "var(--ki-space-3xl)",
           "material3Default": "var(--ki-typography-size-body-2)"
         },
@@ -65895,7 +65895,7 @@
         },
         {
           "name": "--ki-textarea-font-size-touch",
-          "description": "dimension used by the textarea component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+          "description": "dimension used by the textarea component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step.",
           "default": "var(--ki-space-3xl)",
           "material3Default": "var(--ki-typography-size-body-2)"
         },
@@ -66078,7 +66078,7 @@
           "mutable": false,
           "attr": "label",
           "reflectToAttr": false,
-          "docs": "Accessible name of the scroll region (\"Release notes\", \"Chat\nmessages\"). Assistive technology receives a `region` with this name\nwhose slotted content keeps its own semantics (FR-006). Documented as\nrequired: a scroller without a label renders but exposes no accessible\nname and fails the accessibility audit (015-ki-progress precedent).\nThe label is never rendered visually.",
+          "docs": "Accessible name of the scroll region (\"Release notes\", \"Chat\nmessages\"). Assistive technology receives a `region` with this name\nwhose slotted content keeps its own semantics. Documented as\nrequired: a scroller without a label renders but exposes no accessible\nname and fails the accessibility audit (015-ki-progress precedent).\nThe label is never rendered visually.",
           "docsTags": [],
           "values": [
             {
@@ -66107,7 +66107,7 @@
           "mutable": false,
           "attr": "orientation",
           "reflectToAttr": true,
-          "docs": "Declared scroll axis, mapping the design source's `Type` axis:\n`vertical` (default) scrolls the block axis, `horizontal` the inline\naxis. One axis per instance; the cross axis clips. A structural axis,\nnever appearance — thickness, shape and colors of the indicator are\nper-theme `--ki-scroller-*` tokens. An unrecognized value matches no\nstyle selector and no `horizontal` code path, so the scroller keeps\nthe default vertical behavior (fallback by CSS construction plus a\nsingle strict comparison — no validation code, FR-002/FR-009).",
+          "docs": "Declared scroll axis, mapping the design source's `Type` axis:\n`vertical` (default) scrolls the block axis, `horizontal` the inline\naxis. One axis per instance; the cross axis clips. A structural axis,\nnever appearance — thickness, shape and colors of the indicator are\nper-theme `--ki-scroller-*` tokens. An unrecognized value matches no\nstyle selector and no `horizontal` code path, so the scroller keeps\nthe default vertical behavior (fallback by CSS construction plus a\nsingle strict comparison — no validation code).",
           "docsTags": [
             {
               "name": "default",
@@ -66166,7 +66166,7 @@
         },
         {
           "name": "--ki-scroller-focus-ring-color",
-          "description": "color used by the scroller component for the viewport focus ring: the keyboard-focusable scroll region (FR-005) adopts the ki-dialog focus-ring pair verbatim.",
+          "description": "color used by the scroller component for the viewport focus ring: the keyboard-focusable scroll region adopts the ki-dialog focus-ring pair verbatim.",
           "default": "var(--ki-focus-ring-color)"
         },
         {
@@ -66194,7 +66194,7 @@
         },
         {
           "name": "--ki-scroller-surface",
-          "description": "color used by the scroller component for the viewport surface: transparent in onmars — the scroller shows the consumer's own surface; a theme may resolve a proper surface here (FR-007).",
+          "description": "color used by the scroller component for the viewport surface: transparent in onmars — the scroller shows the consumer's own surface; a theme may resolve a proper surface here.",
           "default": "var(--ki-transparent-inverse)"
         },
         {
@@ -66941,7 +66941,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -67653,7 +67653,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -68557,7 +68557,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -68889,12 +68889,12 @@
         },
         {
           "name": "--ki-select-lg-label-font-size",
-          "description": "dimension used by the select component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4).",
+          "description": "dimension used by the select component for the lg label font size: the Input-label 12021:6068 lg step, body-2.",
           "default": "var(--ki-typography-size-body-2)"
         },
         {
           "name": "--ki-select-lg-label-line-height",
-          "description": "dimension used by the select component for the lg label line height (body-2, Input-label lg; spec 050 D4).",
+          "description": "dimension used by the select component for the lg label line height (body-2, Input-label lg).",
           "default": "var(--ki-typography-line-height-body-2)"
         },
         {
@@ -69026,12 +69026,12 @@
         },
         {
           "name": "--ki-select-sm-label-font-size",
-          "description": "dimension used by the select component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4).",
+          "description": "dimension used by the select component for the sm label font size: the Input-label 12021:6068 sm step, caption-2.",
           "default": "var(--ki-typography-size-caption-2)"
         },
         {
           "name": "--ki-select-sm-label-line-height",
-          "description": "dimension used by the select component for the sm label line height (caption-2, Input-label sm; spec 050 D4).",
+          "description": "dimension used by the select component for the sm label line height (caption-2, Input-label sm).",
           "default": "var(--ki-typography-line-height-caption-2)"
         },
         {
@@ -69067,12 +69067,12 @@
         },
         {
           "name": "--ki-select-xl-label-font-size",
-          "description": "dimension used by the select component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4).",
+          "description": "dimension used by the select component for the xl label font size: the Input-label 12021:6068 lg step, body-2.",
           "default": "var(--ki-typography-size-body-2)"
         },
         {
           "name": "--ki-select-xl-label-line-height",
-          "description": "dimension used by the select component for the xl label line height (body-2, Input-label lg; spec 050 D4).",
+          "description": "dimension used by the select component for the xl label line height (body-2, Input-label lg).",
           "default": "var(--ki-typography-line-height-body-2)"
         },
         {
@@ -69108,12 +69108,12 @@
         },
         {
           "name": "--ki-select-xs-label-font-size",
-          "description": "dimension used by the select component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4).",
+          "description": "dimension used by the select component for the xs label font size: the Input-label 12021:6068 sm step, caption-2.",
           "default": "var(--ki-typography-size-caption-2)"
         },
         {
           "name": "--ki-select-xs-label-line-height",
-          "description": "dimension used by the select component for the xs label line height (caption-2, Input-label sm; spec 050 D4).",
+          "description": "dimension used by the select component for the xs label line height (caption-2, Input-label sm).",
           "default": "var(--ki-typography-line-height-caption-2)"
         },
         {
@@ -69687,7 +69687,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -70047,7 +70047,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -70631,7 +70631,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -71706,7 +71706,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -72321,7 +72321,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -73912,7 +73912,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -74775,7 +74775,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -75414,7 +75414,7 @@
           "mutable": false,
           "attr": "label",
           "reflectToAttr": false,
-          "docs": "Accessible name for the state (\"Online\", \"Build failing\"). With a\nlabel the dot is exposed to assistive technology as a named\nnon-interactive image (role `img`); without one it is decorative and\ncontributes nothing to the accessibility tree — the meaning must then\nlive in adjacent visible text (FR-003, FR-008). The label is never\nrendered visually: visible status text belongs to ki-badge. Runtime\nchanges are not announced (no live region, FR-005).",
+          "docs": "Accessible name for the state (\"Online\", \"Build failing\"). With a\nlabel the dot is exposed to assistive technology as a named\nnon-interactive image (role `img`); without one it is decorative and\ncontributes nothing to the accessibility tree — the meaning must then\nlive in adjacent visible text. The label is never\nrendered visually: visible status text belongs to ki-badge. Runtime\nchanges are not announced (no live region).",
           "docsTags": [
             {
               "name": "default",
@@ -75480,7 +75480,7 @@
           "mutable": false,
           "attr": "tone",
           "reflectToAttr": true,
-          "docs": "Semantic intent, never appearance: each tone resolves its fill from\nthe per-theme `--ki-status-{tone}-color` tokens. An unrecognized value\nmatches no style selector, so the dot keeps the neutral appearance\n(fallback by CSS construction — no validation code, FR-007).",
+          "docs": "Semantic intent, never appearance: each tone resolves its fill from\nthe per-theme `--ki-status-{tone}-color` tokens. An unrecognized value\nmatches no style selector, so the dot keeps the neutral appearance\n(fallback by CSS construction — no validation code).",
           "docsTags": [
             {
               "name": "default",
@@ -75577,7 +75577,7 @@
         },
         {
           "name": "--ki-status-ring-width",
-          "description": "dimension used by the status component for the separating ring: the 2px stroke on every Outline=True Status variant (FR-002).",
+          "description": "dimension used by the status component for the separating ring: the 2px stroke on every Outline=True Status variant.",
           "default": "var(--ki-space-xxs)"
         },
         {
@@ -75770,7 +75770,7 @@
       "cssProperties": [
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -76298,7 +76298,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -76621,7 +76621,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -77417,7 +77417,7 @@
       "cssProperties": [
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -78255,7 +78255,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -79013,7 +79013,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -79244,7 +79244,7 @@
         },
         {
           "name": "managedSlot",
-          "text": "tab - The group stamps `slot=\"tab\"` on its `ki-tab` children so\nthe tablist owns them; coordination, not authoring surface (spec 014)."
+          "text": "tab - The group stamps `slot=\"tab\"` on its `ki-tab` children so\nthe tablist owns them; coordination, not authoring surface."
         },
         {
           "name": "part",
@@ -81232,7 +81232,7 @@
         }
       ],
       "usage": {
-        "examples": "A labeled multiline field in a form (`label` is mandatory — the visible label and accessible name); `rows` sets the stable visible line count (default `2`, no auto-grow in v1):\n\n```html\n<form>\n  <ki-textarea label=\"Comments\" name=\"comments\" rows=\"4\"></ki-textarea>\n  <ki-button variant=\"primary\">Send</ki-button>\n</form>\n```\n\nInitial text is declared through the `value` attribute — element text content is ignored — and Enter inserts a line break, never submitting the enclosing form:\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Web components enthusiast.\"></ki-textarea>\n```\n\n`required` blocks submission while empty, and an `autocomplete` purpose such as `street-address` exposes the entry's meaning to autofill:\n\n```html\n<ki-textarea\n  label=\"Shipping address\"\n  name=\"address\"\n  rows=\"3\"\n  autocomplete=\"street-address\"\n  required\n></ki-textarea>\n```\n\nRead-only and disabled are distinct states — `readonly` stays focusable, selectable, submitted and validation-exempt; `disabled` is none of those:\n\n```html\n<ki-textarea label=\"Accepted policy\" value=\"Version 2.1, accepted 2026-05-02.\" readonly></ki-textarea>\n<ki-textarea label=\"Legacy notes\" value=\"Migrated from v1.\" disabled></ki-textarea>\n```\n\n## Appearance and character limits\n\nSet `appearance` to `outlined` for a full border or `filled` for a\ntinted surface. Onmars draws a hairline on all four sides of filled fields.\nMaterial 3 draws a bottom indicator. Both appearances keep the label above the field.\nThe default appearance follows the theme.\n\n`minlength` uses native minimum-length validation. The textarea keeps edits\npast `maxlength` and blocks submission until the value fits. With a maximum,\n`show-count` adds the current length to the field description and announces\nwhen the user reaches or exceeds the limit. Use `maxlength-error-text` to\nlocalize the default length error.\n\n```html\n<ki-textarea label=\"Bio\" appearance=\"outlined\" minlength=\"3\" maxlength=\"24\" show-count help-text=\"Keep it short\" value=\"Designer and front-end developer\"></ki-textarea>\n<ki-textarea label=\"Short bio\" appearance=\"filled\" maxlength=\"12\" show-count help-text=\"Keep it short\" value=\"Designs generative interfaces.\"></ki-textarea>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted text,\nsuch as a moderation check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next keystroke withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Call me at 555-0100\" custom-error=\"Remove the phone number from your bio.\"></ki-textarea>\n```\n"
+        "examples": "A labeled multiline field in a form (`label` is mandatory — the visible label and accessible name); `rows` sets the stable visible line count (default `2`, no auto-grow in v1):\n\n```html\n<form>\n  <ki-textarea label=\"Comments\" name=\"comments\" rows=\"4\"></ki-textarea>\n  <ki-button variant=\"primary\">Send</ki-button>\n</form>\n```\n\nInitial text is declared through the `value` attribute — element text content is ignored — and Enter inserts a line break, never submitting the enclosing form:\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Web components enthusiast.\"></ki-textarea>\n```\n\n`required` blocks submission while empty, and an `autocomplete` purpose such as `street-address` exposes the entry's meaning to autofill:\n\n```html\n<ki-textarea\n  label=\"Shipping address\"\n  name=\"address\"\n  rows=\"3\"\n  autocomplete=\"street-address\"\n  required\n></ki-textarea>\n```\n\nRead-only and disabled are distinct states — `readonly` stays focusable, selectable, submitted and validation-exempt; `disabled` is none of those:\n\n```html\n<ki-textarea label=\"Accepted policy\" value=\"Version 2.1, accepted 2026-05-02.\" readonly></ki-textarea>\n<ki-textarea label=\"Legacy notes\" value=\"Migrated from v1.\" disabled></ki-textarea>\n```\n\n## Appearance and character limits\n\nSet `appearance` to `outlined` for a full border or `filled` for a\ntinted surface. Onmars draws a hairline on all four sides of filled fields.\nMaterial 3 draws a bottom indicator. Both appearances keep the label above the field.\nThe default appearance follows the theme.\n\n`minlength` uses native minimum-length validation. The textarea keeps edits\npast `maxlength` and blocks submission until the value fits. With a maximum,\n`show-count` adds the current length to the field description and announces\nwhen the user reaches or exceeds the limit. Use `maxlength-error-text` to\nlocalize the default length error; `{max}` stands for the maximum.\n\nThe built-in validation messages exist in English and Spanish. On a page in\nany other language they are in English, and a soft maximum has no browser\nmessage to fall back on: set `maxlength-error-text` for that language.\n\n```html\n<ki-textarea lang=\"fr\" label=\"Bio\" maxlength=\"140\" maxlength-error-text=\"Raccourcissez le texte à {max} caractères.\"></ki-textarea>\n```\n\n```html\n<ki-textarea label=\"Bio\" appearance=\"outlined\" minlength=\"3\" maxlength=\"24\" show-count help-text=\"Keep it short\" value=\"Designer and front-end developer\"></ki-textarea>\n<ki-textarea label=\"Short bio\" appearance=\"filled\" maxlength=\"12\" show-count help-text=\"Keep it short\" value=\"Designs generative interfaces.\"></ki-textarea>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted text,\nsuch as a moderation check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next keystroke withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Call me at 555-0100\" custom-error=\"Remove the phone number from your bio.\"></ki-textarea>\n```\n"
       },
       "props": [
         {
@@ -81504,7 +81504,7 @@
           "mutable": false,
           "attr": "maxlength-error-text",
           "reflectToAttr": true,
-          "docs": "Localized message for an over-limit value. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the soft maximum message for the page language.",
+          "docs": "Localized message for an over-limit value. `{max}` is replaced by the\nmaximum. `error-text` and `setCustomValidity()` take precedence.\nBuilt-in validation messages exist in English and Spanish only: on a\npage in any other language they are in English.\nWhen to use: translate the soft maximum message for the page language.",
           "docsTags": [
             {
               "name": "attributeReflects",
@@ -81922,7 +81922,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -82226,7 +82226,7 @@
         },
         {
           "name": "--ki-textarea-font-size-touch",
-          "description": "dimension used by the textarea component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+          "description": "dimension used by the textarea component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step.",
           "default": "var(--ki-space-3xl)",
           "material3Default": "var(--ki-typography-size-body-2)"
         },
@@ -82338,12 +82338,12 @@
         },
         {
           "name": "--ki-textarea-lg-label-font-size",
-          "description": "dimension used by the textarea component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4).",
+          "description": "dimension used by the textarea component for the lg label font size: the Input-label 12021:6068 lg step, body-2.",
           "default": "var(--ki-typography-size-body-2)"
         },
         {
           "name": "--ki-textarea-lg-label-line-height",
-          "description": "dimension used by the textarea component for the lg label line height (body-2, Input-label lg; spec 050 D4).",
+          "description": "dimension used by the textarea component for the lg label line height (body-2, Input-label lg).",
           "default": "var(--ki-typography-line-height-body-2)"
         },
         {
@@ -82452,12 +82452,12 @@
         },
         {
           "name": "--ki-textarea-sm-label-font-size",
-          "description": "dimension used by the textarea component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4).",
+          "description": "dimension used by the textarea component for the sm label font size: the Input-label 12021:6068 sm step, caption-2.",
           "default": "var(--ki-typography-size-caption-2)"
         },
         {
           "name": "--ki-textarea-sm-label-line-height",
-          "description": "dimension used by the textarea component for the sm label line height (caption-2, Input-label sm; spec 050 D4).",
+          "description": "dimension used by the textarea component for the sm label line height (caption-2, Input-label sm).",
           "default": "var(--ki-typography-line-height-caption-2)"
         },
         {
@@ -82488,12 +82488,12 @@
         },
         {
           "name": "--ki-textarea-xl-label-font-size",
-          "description": "dimension used by the textarea component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4).",
+          "description": "dimension used by the textarea component for the xl label font size: the Input-label 12021:6068 lg step, body-2.",
           "default": "var(--ki-typography-size-body-2)"
         },
         {
           "name": "--ki-textarea-xl-label-line-height",
-          "description": "dimension used by the textarea component for the xl label line height (body-2, Input-label lg; spec 050 D4).",
+          "description": "dimension used by the textarea component for the xl label line height (body-2, Input-label lg).",
           "default": "var(--ki-typography-line-height-body-2)"
         },
         {
@@ -82524,12 +82524,12 @@
         },
         {
           "name": "--ki-textarea-xs-label-font-size",
-          "description": "dimension used by the textarea component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4).",
+          "description": "dimension used by the textarea component for the xs label font size: the Input-label 12021:6068 sm step, caption-2.",
           "default": "var(--ki-typography-size-caption-2)"
         },
         {
           "name": "--ki-textarea-xs-label-line-height",
-          "description": "dimension used by the textarea component for the xs label line height (caption-2, Input-label sm; spec 050 D4).",
+          "description": "dimension used by the textarea component for the xs label line height (caption-2, Input-label sm).",
           "default": "var(--ki-typography-line-height-caption-2)"
         },
         {
@@ -83252,7 +83252,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -83365,7 +83365,7 @@
         },
         {
           "name": "--ki-input-font-size-touch",
-          "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+          "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step.",
           "default": "var(--ki-space-3xl)",
           "material3Default": "var(--ki-typography-size-body-2)"
         },
@@ -84427,7 +84427,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -85056,7 +85056,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -85975,17 +85975,17 @@
         },
         {
           "name": "--ki-toaster-gap",
-          "description": "dimension used by the toaster component for the gap between stacked toasts (spec 049 FR-014).",
+          "description": "dimension used by the toaster component for the gap between stacked toasts.",
           "default": "var(--ki-space-xl)"
         },
         {
           "name": "--ki-toaster-inset-block",
-          "description": "dimension used by the toaster component for the distance between the stack and the top or bottom edge of the viewport (spec 049 FR-014).",
+          "description": "dimension used by the toaster component for the distance between the stack and the top or bottom edge of the viewport.",
           "default": "var(--ki-space-3xl)"
         },
         {
           "name": "--ki-toaster-inset-inline",
-          "description": "dimension used by the toaster component for the distance between the stack and the end edge of the viewport (spec 049 FR-014).",
+          "description": "dimension used by the toaster component for the distance between the stack and the end edge of the viewport.",
           "default": "var(--ki-space-3xl)"
         },
         {
@@ -86157,7 +86157,7 @@
       "cssProperties": [
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -87038,7 +87038,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -87418,7 +87418,7 @@
       "cssProperties": [
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -88683,7 +88683,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -90244,7 +90244,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -90997,7 +90997,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -91768,7 +91768,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -91928,11 +91928,11 @@
       "docsTags": [
         {
           "name": "whenToUse",
-          "text": "playable content the person deliberately chooses to watch —\nproduct tours, talks, tutorials, announcements — presented as a poster\nwith one play control. Slot exactly one native `<video>` carrying its own\n`poster`, sources and `<track>` captions, omit `controls` (the component\nenables the native chrome the moment the facade yields, FR-002), and give\nthe control a `label` (required: the accessible name of the play button)."
+          "text": "playable content the person deliberately chooses to watch —\nproduct tours, talks, tutorials, announcements — presented as a poster\nwith one play control. Slot exactly one native `<video>` carrying its own\n`poster`, sources and `<track>` captions, omit `controls` (the component\nenables the native chrome the moment the facade yields), and give\nthe control a `label` (required: the accessible name of the play button)."
         },
         {
           "name": "whenNotToUse",
-          "text": "decorative background or ambient loops (plain CSS and\n`<video>` are the tool), audio-only recordings (use ki-audio),\nembeds from streaming platforms that ship their own player chrome (use\ntheir embed), or static imagery (use an image, not a video). `autoplay`\non the slotted media is unsupported: the facade's contract is that\nplayback begins only by explicit user activation — never on scroll,\nhover or visibility — so preexisting `autoplay` and `controls` on the\nslotted media are cleared when it arrives, and any playback already\nrunning is paused (FR-003; the native chrome returns at activation)."
+          "text": "decorative background or ambient loops (plain CSS and\n`<video>` are the tool), audio-only recordings (use ki-audio),\nembeds from streaming platforms that ship their own player chrome (use\ntheir embed), or static imagery (use an image, not a video). `autoplay`\non the slotted media is unsupported: the facade's contract is that\nplayback begins only by explicit user activation — never on scroll,\nhover or visibility — so preexisting `autoplay` and `controls` on the\nslotted media are cleared when it arrives, and any playback already\nrunning is paused (the native chrome returns at activation)."
         },
         {
           "name": "slot",
@@ -91962,7 +91962,7 @@
           "mutable": false,
           "attr": "label",
           "reflectToAttr": false,
-          "docs": "Accessible name of the play control (\"Play the product tour\"). The\ncontrol is a real button exposing role button with exactly this name;\nthe frame contributes no role, name or state of its own (FR-004,\nFR-005). Documented as required: no default human-language string is\nbaked in, and an unlabeled control renders but fails the accessibility\naudit (015-ki-progress precedent). The label is never rendered visually.",
+          "docs": "Accessible name of the play control (\"Play the product tour\"). The\ncontrol is a real button exposing role button with exactly this name;\nthe frame contributes no role, name or state of its own. Documented as\nrequired: no default human-language string is baked in, and an unlabeled\ncontrol renders but fails the accessibility audit. The label is never\nrendered visually.",
           "docsTags": [],
           "values": [
             {
@@ -92059,7 +92059,7 @@
         },
         {
           "name": "--ki-video-focus-ring-color",
-          "description": "color used by the video component for the play control focus ring: the keyboard-reachable facade control (FR-004, S6) adopts the ki-dialog/ki-icon-button focus-ring pair verbatim.",
+          "description": "color used by the video component for the play control focus ring: the keyboard-reachable facade control adopts the ki-dialog/ki-icon-button focus-ring pair verbatim.",
           "default": "var(--ki-focus-ring-color)"
         },
         {
@@ -95413,7 +95413,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {
@@ -96208,7 +96208,7 @@
         },
         {
           "name": "--ki-density-target-min",
-          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+          "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
         },
         {

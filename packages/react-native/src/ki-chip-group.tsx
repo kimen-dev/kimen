@@ -199,7 +199,11 @@ export function KiChipGroup(props: KiChipGroupProps): ReactElement {
   }
 
   return (
-    <View role={options.type === 'input' ? 'list' : undefined} style={{ direction }}>
+    <View
+      testID={options.testID}
+      role={options.type === 'input' ? 'list' : undefined}
+      style={{ direction }}
+    >
       {options.label !== '' && (
         <FieldGroupLabel
           role="group"

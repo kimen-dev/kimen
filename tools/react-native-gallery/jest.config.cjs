@@ -3,7 +3,6 @@ const {
   moduleNameMapper,
   transformIgnorePatterns,
 } = require('../../packages/react-native/jest.config.cjs');
-const nativeDist = join(__dirname, '../../packages/react-native/dist');
 const appNative = dirname(require.resolve('react-native/package.json'));
 
 module.exports = {
@@ -15,10 +14,9 @@ module.exports = {
   ],
   testMatch: ['<rootDir>/tests/**/*.test.tsx'],
   moduleNameMapper: {
-    // Gallery imports resolve to the built package. Source aliases are local
-    // to the library's tests and must keep that project's root directory.
+    // Gallery imports resolve to the built package through its exports, as
+    // in an application. Source aliases are local to the library's tests.
     '^@babel/runtime/(.+)$': moduleNameMapper['^@babel/runtime/(.+)$'],
-    '^@kimen/react-native/(.*)$': join(nativeDist, '$1.js'),
     '^react$': require.resolve('react'),
     '^react/(.*)$': join(__dirname, 'node_modules/react/$1'),
     // Keep the preset's native mock targets in the same peer installation as

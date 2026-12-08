@@ -11,6 +11,7 @@ import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 interface ChoiceRowProps {
+  testID?: string | undefined;
   readonly label?: string | undefined;
   readonly description?: string | undefined;
   readonly leading?: ReactNode;
@@ -44,6 +45,7 @@ export function ChoiceRow({
   selectedInk,
   target,
   onActivate,
+  testID,
 }: ChoiceRowProps): ReactElement {
   const { tokens, typography, direction, boldText } = useComponentTheme();
   const [focused, setFocused] = useState(false);
@@ -77,6 +79,7 @@ export function ChoiceRow({
 
   return (
     <Pressable
+      testID={testID}
       ref={target}
       accessible={Platform.OS !== 'android' || !disabled}
       screenReaderFocusable={disabled && Platform.OS === 'android'}

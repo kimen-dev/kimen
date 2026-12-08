@@ -55,6 +55,72 @@ export function resolveColour(name, declarations) {
   return parseColor(resolveCustomProperty(name, declarations));
 }
 
+/** The token whose own value a reference chain ends at, such as a ramp step. */
+function tokenOrigin(name, declarations) {
+  const seen = new Set();
+  let current = name;
+  while (!seen.has(current)) {
+    seen.add(current);
+    const reference = declarations.get(current)?.match(/^var\((--ki-[\w-]+)\)$/u);
+    if (!reference) return current;
+    current = reference[1];
+  }
+  return current;
+}
+
+const hexChannel = (channel) => Math.round(channel).toString(16).padStart(2, '0');
+const hexColor = ({ r, g, b }) => `#${hexChannel(r)}${hexChannel(g)}${hexChannel(b)}`;
+
+/**
+ * The opaque colour nearest to `ink` that reaches `min` against `surface`,
+ * moving toward black or white, whichever can reach it.
+ */
+function nearestPassing(ink, surface, min) {
+  const extremes = [
+    { direction: 'darken', color: { r: 0, g: 0, b: 0, a: 1 } },
+    { direction: 'lighten', color: { r: 255, g: 255, b: 255, a: 1 } },
+  ].filter(({ color }) => contrastRatio(color, surface) >= min);
+  const mix = (target, amount) => ({
+    r: Math.round(ink.r + (target.r - ink.r) * amount),
+    g: Math.round(ink.g + (target.g - ink.g) * amount),
+    b: Math.round(ink.b + (target.b - ink.b) * amount),
+    a: 1,
+  });
+  const options = extremes.map(({ direction, color }) => {
+    let low = 0;
+    let high = 1;
+    for (let step = 0; step < 24; step += 1) {
+      const middle = (low + high) / 2;
+      if (contrastRatio(mix(color, middle), surface) >= min) high = middle;
+      else low = middle;
+    }
+    return { direction, amount: high, color: mix(color, high) };
+  });
+  return options.sort((a, b) => a.amount - b.amount)[0];
+}
+
+/**
+ * A contrast failure with the values, their source tokens and a remedy.
+ * `sourceOf` names the authored token a public token reads, when the caller
+ * knows the theme's aliases; the stylesheet's own references are the fallback.
+ */
+function explainPair(failure, { pair, text, surface, min }, declarations, sourceOf) {
+  const ink = text.a < 1 ? compositeOver(text, surface) : text;
+  const trace = (name) => sourceOf?.(name) ?? tokenOrigin(name, declarations);
+  const origin = trace(pair.text);
+  const background = trace(pair.surface);
+  const source = (name, from) => (from === name ? '' : ` from ${from}`);
+  const facts = [
+    `${pair.text} is ${hexColor(ink)}${source(pair.text, origin)}`,
+    `the background paints ${hexColor(surface)}${source(pair.surface, background)}`,
+  ];
+  const fix = text.a < 1 ? undefined : nearestPassing(text, surface, min);
+  const remedy = fix
+    ? `${fix.direction === 'darken' ? 'Darken' : 'Lighten'} ${origin} to ${hexColor(fix.color)} or change the background.`
+    : `Change ${origin} or the background.`;
+  return `${failure}. ${facts.join('; ')}. ${remedy}`;
+}
+
 const PAGE_BASE = '--ki-surface-base';
 const PAGE = '--ki-surface-s0';
 
@@ -928,7 +994,7 @@ function sweepChartMarks(profile, declarations, mode, skipChartMark) {
   return failures;
 }
 
-function evaluateContext(profile, declarations, scheme, mode, exceptions) {
+function evaluateContext(profile, declarations, scheme, mode, exceptions, explain, origin) {
   const failures = [];
   const swept = componentPairs(declarations);
   failures.push(...sweepButtonEdges(profile, declarations, swept));
@@ -982,7 +1048,12 @@ function evaluateContext(profile, declarations, scheme, mode, exceptions) {
     const min = pair.minRatio ?? MIN_RATIO;
     const ratio = contrastRatio(text, surface);
     if (ratio < min) {
-      failures.push(`${profile} ${label}: ${formatRatio(ratio)} (min ${min})`);
+      const failure = `${profile} ${label}: ${formatRatio(ratio)} (min ${min})`;
+      failures.push(
+        explain
+          ? explainPair(failure, { pair, text, surface, min }, declarations, origin)
+          : failure,
+      );
     }
   }
 
@@ -1077,8 +1148,18 @@ export function evaluateContrastProfile({
   scheme,
   mode,
   exceptions = {},
+  explain = false,
+  origin,
 }) {
-  const failures = evaluateContext(profile, declarations, scheme, mode, exceptions);
+  const failures = evaluateContext(
+    profile,
+    declarations,
+    scheme,
+    mode,
+    exceptions,
+    explain,
+    origin,
+  );
   failures.push(...sweepScenePaint(profile, declarations, mode));
   if (mode !== 'standard') {
     failures.push(...sweepOpaqueSurfaces(profile, declarations));

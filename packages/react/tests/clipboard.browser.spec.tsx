@@ -84,7 +84,7 @@ it('S22 S23 CodeBlock hydrates its source writer and reports rejection from its 
     </KiCodeBlock>
   );
   const view = await hydrate(fixture(source, write), 'Copy code');
-  const code = page.getByRole('region');
+  const code = page.getByRole('group', { name: 'JavaScript' });
   await expect.element(code).toMatchTextContent(/return value;/u);
 
   await view.button.click();

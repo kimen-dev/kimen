@@ -20,9 +20,9 @@ export interface KiStatusProps {
    * label the dot is exposed to assistive technology as a named
    * non-interactive image (role `img`); without one it is decorative and
    * contributes nothing to the accessibility tree — the meaning must then
-   * live in adjacent visible text (FR-003, FR-008). The label is never
+   * live in adjacent visible text. The label is never
    * rendered visually: visible status text belongs to ki-badge. Runtime
-   * changes are not announced (no live region, FR-005).
+   * changes are not announced (no live region).
    */
   label?: string | undefined;
   /**
@@ -37,11 +37,17 @@ export interface KiStatusProps {
    * Semantic intent, never appearance: each tone resolves its fill from
    * the per-theme `--ki-status-{tone}-color` tokens. An unrecognized value
    * matches no style selector, so the dot keeps the neutral appearance
-   * (fallback by CSS construction — no validation code, FR-007).
+   * (fallback by CSS construction — no validation code).
    *
    * @defaultValue 'neutral'
    */
   tone?: "danger" | "info" | "neutral" | "success" | "warning";
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiStatusDefaults = {

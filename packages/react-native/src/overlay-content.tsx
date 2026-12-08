@@ -30,6 +30,8 @@ interface OverlayActionProps {
   maxWidth?: number | undefined;
   style?: ViewStyle;
   pressOutline?: string;
+  /** A filled appearance, such as a dialog's primary action. */
+  fill?: { rest: string; pressed: string; radius: number; padding: number } | undefined;
   children?: ReactNode;
 }
 
@@ -43,6 +45,7 @@ export function OverlayAction({
   maxWidth,
   style,
   pressOutline,
+  fill,
   children,
 }: OverlayActionProps) {
   const { tokens } = useThemeContext().value;
@@ -67,11 +70,15 @@ export function OverlayAction({
         minWidth: target,
         maxWidth,
         minHeight: target,
-        paddingHorizontal: tokens['ki-layout-spacing-xs'],
+        paddingHorizontal: fill?.padding ?? tokens['ki-layout-spacing-xs'],
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: pressed ? tokens['ki-state-layer-pressed'] : undefined,
-        borderRadius: tokens['ki-control-radius-item'],
+        backgroundColor: fill
+          ? fill[pressed ? 'pressed' : 'rest']
+          : pressed
+            ? tokens['ki-state-layer-pressed']
+            : undefined,
+        borderRadius: fill?.radius ?? tokens['ki-control-radius-item'],
         ...style,
       })}
     >

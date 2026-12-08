@@ -37,17 +37,17 @@ export class KiAvatarGroup {
    * first `max` members render followed by a "+N" counter accounting exactly
    * for the hidden rest. Without it — or when it is not a positive whole
    * number — every member renders and no counter appears; malformed
-   * agent-generated markup never breaks the page (FR-009, S14, S15).
+   * agent-generated markup never breaks the page.
    * @default undefined
    */
   @Prop() max?: number;
 
   /**
    * Size step governing the metrics of every visible member and the counter
-   * (avatar vocabulary, FR-010). Member-declared sizes are overridden inside
-   * a group so the stack stays uniform (S6). An unrecognized value matches
+   * (avatar vocabulary). Member-declared sizes are overridden inside
+   * a group so the stack stays uniform. An unrecognized value matches
    * no style selector, so the group keeps the default medium metrics
-   * (FR-007).
+   *.
    * @default 'md'
    */
   @Prop({ reflect: true }) size: KiAvatarSize = 'md';

@@ -106224,7 +106224,7 @@
           "--ki-alert-neutral-border": {
             "default": "rgba(24, 22, 19, 0.1)",
             "deprecatedSince": null,
-            "description": "color used by the alert component for the neutral card edge. onmars v2 draws it as the outline.low-em hairline of any flat card (spec 011 A2).",
+            "description": "color used by the alert component for the neutral card edge. onmars v2 draws it as the outline.low-em hairline of any flat card.",
             "replacement": null,
             "required": false,
             "type": null
@@ -106968,7 +106968,7 @@
           "--ki-avatar-group-ring-color": {
             "default": "#ffffff00",
             "deprecatedSince": null,
-            "description": "color used by the avatar group component for the separating ring: transparent while the onmars ring width is zero (FR-008; a future theme may resolve both).",
+            "description": "color used by the avatar group component for the separating ring: transparent while the onmars ring width is zero (a future theme may resolve both).",
             "replacement": null,
             "required": false,
             "type": null
@@ -106976,7 +106976,7 @@
           "--ki-avatar-group-ring-width": {
             "default": "0rem",
             "deprecatedSince": null,
-            "description": "dimension used by the avatar group component for the separating ring around stacked members: NO Avatar_group frame draws a ring (verified across all five sizes), so onmars resolves the capability to zero — the ring stays a theme decision, never an attribute (FR-008).",
+            "description": "dimension used by the avatar group component for the separating ring around stacked members: NO Avatar_group frame draws a ring (verified across all five sizes), so onmars resolves the capability to zero — the ring stays a theme decision, never an attribute.",
             "replacement": null,
             "required": false,
             "type": null
@@ -109740,7 +109740,7 @@
           "--ki-button-spinner-duration": {
             "default": "1600ms",
             "deprecatedSince": null,
-            "description": "duration used by the button and icon button components for one turn of the loading spinner (spec 046 D5: the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference.",
+            "description": "duration used by the button and icon button components for one turn of the loading spinner (the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference.",
             "replacement": null,
             "required": false,
             "type": "duration"
@@ -109748,7 +109748,7 @@
           "--ki-button-spinner-stroke-width": {
             "default": "0.125rem",
             "deprecatedSince": null,
-            "description": "dimension used by the button and icon button components for the loading spinner stroke (spec 046 D5: the circular ki-progress ring, drawn with a non-scaling stroke of this width).",
+            "description": "dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a non-scaling stroke of this width).",
             "replacement": null,
             "required": false,
             "type": null
@@ -114392,7 +114392,7 @@
           "--ki-density-target-min": {
             "default": "24px",
             "deprecatedSince": null,
-            "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+            "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
             "replacement": null,
             "required": false,
             "type": "dimension"
@@ -117739,7 +117739,7 @@
           "--ki-icon-button-lg-spinner-size": {
             "default": "1.5rem",
             "deprecatedSince": null,
-            "description": "dimension used by the icon button component for the lg loading spinner box (24px, the lg icon size; spec 046 D5: the spinner takes the place of the icon).",
+            "description": "dimension used by the icon button component for the lg loading spinner box (24px, the lg icon size: the spinner takes the place of the icon).",
             "replacement": null,
             "required": false,
             "type": null
@@ -117763,7 +117763,7 @@
           "--ki-icon-button-md-spinner-size": {
             "default": "1.25rem",
             "deprecatedSince": null,
-            "description": "dimension used by the icon button component for the md loading spinner box (20px, the md icon size; spec 046 D5: the spinner takes the place of the icon).",
+            "description": "dimension used by the icon button component for the md loading spinner box (20px, the md icon size: the spinner takes the place of the icon).",
             "replacement": null,
             "required": false,
             "type": null
@@ -117907,7 +117907,7 @@
           "--ki-icon-button-sm-spinner-size": {
             "default": "1.125rem",
             "deprecatedSince": null,
-            "description": "dimension used by the icon button component for the sm loading spinner box (18px, the sm icon size; spec 046 D5: the spinner takes the place of the icon).",
+            "description": "dimension used by the icon button component for the sm loading spinner box (18px, the sm icon size: the spinner takes the place of the icon).",
             "replacement": null,
             "required": false,
             "type": null
@@ -117955,7 +117955,7 @@
           "--ki-icon-button-xl-spinner-size": {
             "default": "1.75rem",
             "deprecatedSince": null,
-            "description": "dimension used by the icon button component for the xl loading spinner box (28px, the xl icon size; spec 046 D5: the spinner takes the place of the icon).",
+            "description": "dimension used by the icon button component for the xl loading spinner box (28px, the xl icon size: the spinner takes the place of the icon).",
             "replacement": null,
             "required": false,
             "type": null
@@ -117979,7 +117979,7 @@
           "--ki-icon-button-xs-spinner-size": {
             "default": "1rem",
             "deprecatedSince": null,
-            "description": "dimension used by the icon button component for the xs loading spinner box (16px, the xs icon size; spec 046 D5: the spinner takes the place of the icon).",
+            "description": "dimension used by the icon button component for the xs loading spinner box (16px, the xs icon size: the spinner takes the place of the icon).",
             "replacement": null,
             "required": false,
             "type": null
@@ -118550,7 +118550,7 @@
           "--ki-input-font-size-touch": {
             "default": "1rem",
             "deprecatedSince": null,
-            "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+            "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step.",
             "replacement": null,
             "required": false,
             "type": null
@@ -118756,7 +118756,7 @@
           "--ki-input-lg-height": {
             "default": "3rem",
             "deprecatedSince": null,
-            "description": "dimension used by the input component for lg height (Input-cell 8016:286 lg: 48px; consumed as min-block-size, spec 050).",
+            "description": "dimension used by the input component for lg height (Input-cell 8016:286 lg: 48px; consumed as min-block-size).",
             "replacement": null,
             "required": false,
             "type": null
@@ -118772,7 +118772,7 @@
           "--ki-input-lg-label-font-size": {
             "default": "0.9375rem",
             "deprecatedSince": null,
-            "description": "dimension used by the input component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4).",
+            "description": "dimension used by the input component for the lg label font size: the Input-label 12021:6068 lg step, body-2.",
             "replacement": null,
             "required": false,
             "type": null
@@ -118780,7 +118780,7 @@
           "--ki-input-lg-label-line-height": {
             "default": "1.5rem",
             "deprecatedSince": null,
-            "description": "dimension used by the input component for the lg label line height (body-2, Input-label lg; spec 050 D4).",
+            "description": "dimension used by the input component for the lg label line height (body-2, Input-label lg).",
             "replacement": null,
             "required": false,
             "type": null
@@ -118996,7 +118996,7 @@
           "--ki-input-sm-height": {
             "default": "2rem",
             "deprecatedSince": null,
-            "description": "dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size, spec 050).",
+            "description": "dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size).",
             "replacement": null,
             "required": false,
             "type": null
@@ -119012,7 +119012,7 @@
           "--ki-input-sm-label-font-size": {
             "default": "0.75rem",
             "deprecatedSince": null,
-            "description": "dimension used by the input component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4).",
+            "description": "dimension used by the input component for the sm label font size: the Input-label 12021:6068 sm step, caption-2.",
             "replacement": null,
             "required": false,
             "type": null
@@ -119020,7 +119020,7 @@
           "--ki-input-sm-label-line-height": {
             "default": "1rem",
             "deprecatedSince": null,
-            "description": "dimension used by the input component for the sm label line height (caption-2, Input-label sm; spec 050 D4).",
+            "description": "dimension used by the input component for the sm label line height (caption-2, Input-label sm).",
             "replacement": null,
             "required": false,
             "type": null
@@ -119084,7 +119084,7 @@
           "--ki-input-xl-height": {
             "default": "3.5rem",
             "deprecatedSince": null,
-            "description": "dimension used by the input component for xl height (Input-cell 8016:286 xl: 56px; consumed as min-block-size, spec 050).",
+            "description": "dimension used by the input component for xl height (Input-cell 8016:286 xl: 56px; consumed as min-block-size).",
             "replacement": null,
             "required": false,
             "type": null
@@ -119100,7 +119100,7 @@
           "--ki-input-xl-label-font-size": {
             "default": "0.9375rem",
             "deprecatedSince": null,
-            "description": "dimension used by the input component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4).",
+            "description": "dimension used by the input component for the xl label font size: the Input-label 12021:6068 lg step, body-2.",
             "replacement": null,
             "required": false,
             "type": null
@@ -119108,7 +119108,7 @@
           "--ki-input-xl-label-line-height": {
             "default": "1.5rem",
             "deprecatedSince": null,
-            "description": "dimension used by the input component for the xl label line height (body-2, Input-label lg; spec 050 D4).",
+            "description": "dimension used by the input component for the xl label line height (body-2, Input-label lg).",
             "replacement": null,
             "required": false,
             "type": null
@@ -119172,7 +119172,7 @@
           "--ki-input-xs-height": {
             "default": "1.5rem",
             "deprecatedSince": null,
-            "description": "dimension used by the input component for xs height (Input-cell 8016:286 xs: 24px; consumed as min-block-size, spec 050).",
+            "description": "dimension used by the input component for xs height (Input-cell 8016:286 xs: 24px; consumed as min-block-size).",
             "replacement": null,
             "required": false,
             "type": null
@@ -119188,7 +119188,7 @@
           "--ki-input-xs-label-font-size": {
             "default": "0.75rem",
             "deprecatedSince": null,
-            "description": "dimension used by the input component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4).",
+            "description": "dimension used by the input component for the xs label font size: the Input-label 12021:6068 sm step, caption-2.",
             "replacement": null,
             "required": false,
             "type": null
@@ -119196,7 +119196,7 @@
           "--ki-input-xs-label-line-height": {
             "default": "1rem",
             "deprecatedSince": null,
-            "description": "dimension used by the input component for the xs label line height (caption-2, Input-label sm; spec 050 D4).",
+            "description": "dimension used by the input component for the xs label line height (caption-2, Input-label sm).",
             "replacement": null,
             "required": false,
             "type": null
@@ -124112,7 +124112,7 @@
           "--ki-qr-quiet-zone": {
             "default": "0.5rem",
             "deprecatedSince": null,
-            "description": "dimension used by the qr component for the light quiet zone around the modules: the 8px band measured on both 128px variants (about two modules of the sample matrices), painted as tile padding and preserved at any token-driven size (FR-008).",
+            "description": "dimension used by the qr component for the light quiet zone around the modules: the 8px band measured on both 128px variants (about two modules of the sample matrices), painted as tile padding and preserved at any token-driven size.",
             "replacement": null,
             "required": false,
             "type": null
@@ -125386,7 +125386,7 @@
           "--ki-scroller-focus-ring-color": {
             "default": "#bb4e2a",
             "deprecatedSince": null,
-            "description": "color used by the scroller component for the viewport focus ring: the keyboard-focusable scroll region (FR-005) adopts the ki-dialog focus-ring pair verbatim.",
+            "description": "color used by the scroller component for the viewport focus ring: the keyboard-focusable scroll region adopts the ki-dialog focus-ring pair verbatim.",
             "replacement": null,
             "required": false,
             "type": null
@@ -125426,7 +125426,7 @@
           "--ki-scroller-surface": {
             "default": "#ffffff00",
             "deprecatedSince": null,
-            "description": "color used by the scroller component for the viewport surface: transparent in onmars — the scroller shows the consumer's own surface; a theme may resolve a proper surface here (FR-007).",
+            "description": "color used by the scroller component for the viewport surface: transparent in onmars — the scroller shows the consumer's own surface; a theme may resolve a proper surface here.",
             "replacement": null,
             "required": false,
             "type": null
@@ -126532,7 +126532,7 @@
           "--ki-select-lg-label-font-size": {
             "default": "0.9375rem",
             "deprecatedSince": null,
-            "description": "dimension used by the select component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4).",
+            "description": "dimension used by the select component for the lg label font size: the Input-label 12021:6068 lg step, body-2.",
             "replacement": null,
             "required": false,
             "type": null
@@ -126540,7 +126540,7 @@
           "--ki-select-lg-label-line-height": {
             "default": "1.5rem",
             "deprecatedSince": null,
-            "description": "dimension used by the select component for the lg label line height (body-2, Input-label lg; spec 050 D4).",
+            "description": "dimension used by the select component for the lg label line height (body-2, Input-label lg).",
             "replacement": null,
             "required": false,
             "type": null
@@ -126770,7 +126770,7 @@
           "--ki-select-sm-label-font-size": {
             "default": "0.75rem",
             "deprecatedSince": null,
-            "description": "dimension used by the select component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4).",
+            "description": "dimension used by the select component for the sm label font size: the Input-label 12021:6068 sm step, caption-2.",
             "replacement": null,
             "required": false,
             "type": null
@@ -126778,7 +126778,7 @@
           "--ki-select-sm-label-line-height": {
             "default": "1rem",
             "deprecatedSince": null,
-            "description": "dimension used by the select component for the sm label line height (caption-2, Input-label sm; spec 050 D4).",
+            "description": "dimension used by the select component for the sm label line height (caption-2, Input-label sm).",
             "replacement": null,
             "required": false,
             "type": null
@@ -126834,7 +126834,7 @@
           "--ki-select-xl-label-font-size": {
             "default": "0.9375rem",
             "deprecatedSince": null,
-            "description": "dimension used by the select component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4).",
+            "description": "dimension used by the select component for the xl label font size: the Input-label 12021:6068 lg step, body-2.",
             "replacement": null,
             "required": false,
             "type": null
@@ -126842,7 +126842,7 @@
           "--ki-select-xl-label-line-height": {
             "default": "1.5rem",
             "deprecatedSince": null,
-            "description": "dimension used by the select component for the xl label line height (body-2, Input-label lg; spec 050 D4).",
+            "description": "dimension used by the select component for the xl label line height (body-2, Input-label lg).",
             "replacement": null,
             "required": false,
             "type": null
@@ -126898,7 +126898,7 @@
           "--ki-select-xs-label-font-size": {
             "default": "0.75rem",
             "deprecatedSince": null,
-            "description": "dimension used by the select component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4).",
+            "description": "dimension used by the select component for the xs label font size: the Input-label 12021:6068 sm step, caption-2.",
             "replacement": null,
             "required": false,
             "type": null
@@ -126906,7 +126906,7 @@
           "--ki-select-xs-label-line-height": {
             "default": "1rem",
             "deprecatedSince": null,
-            "description": "dimension used by the select component for the xs label line height (caption-2, Input-label sm; spec 050 D4).",
+            "description": "dimension used by the select component for the xs label line height (caption-2, Input-label sm).",
             "replacement": null,
             "required": false,
             "type": null
@@ -128771,7 +128771,7 @@
           "--ki-status-ring-width": {
             "default": "0.125rem",
             "deprecatedSince": null,
-            "description": "dimension used by the status component for the separating ring: the 2px stroke on every Outline=True Status variant (FR-002).",
+            "description": "dimension used by the status component for the separating ring: the 2px stroke on every Outline=True Status variant.",
             "replacement": null,
             "required": false,
             "type": null
@@ -129411,7 +129411,7 @@
           "--ki-surface-danger-tint": {
             "default": "#ffebeb",
             "deprecatedSince": null,
-            "description": "A danger tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent danger-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent (spec 044 D1).",
+            "description": "A danger tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent danger-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent.",
             "replacement": null,
             "required": false,
             "type": "color"
@@ -129571,7 +129571,7 @@
           "--ki-surface-info-tint": {
             "default": "#e6f1fb",
             "deprecatedSince": null,
-            "description": "A info tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent info-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent (spec 044 D1).",
+            "description": "A info tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent info-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent.",
             "replacement": null,
             "required": false,
             "type": "color"
@@ -129667,7 +129667,7 @@
           "--ki-surface-primary-tint": {
             "default": "#ffebe5",
             "deprecatedSince": null,
-            "description": "A primary tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent primary-low-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent (spec 044 D1).",
+            "description": "A primary tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent primary-low-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent.",
             "replacement": null,
             "required": false,
             "type": "color"
@@ -129947,7 +129947,7 @@
           "--ki-surface-success-tint": {
             "default": "#e4f4ea",
             "deprecatedSince": null,
-            "description": "A success tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent success-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent (spec 044 D1).",
+            "description": "A success tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent success-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent.",
             "replacement": null,
             "required": false,
             "type": "color"
@@ -130043,7 +130043,7 @@
           "--ki-surface-warning-tint": {
             "default": "#fcf0dc",
             "deprecatedSince": null,
-            "description": "A warning tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent warning-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent (spec 044 D1).",
+            "description": "A warning tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent warning-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent.",
             "replacement": null,
             "required": false,
             "type": "color"
@@ -132227,7 +132227,7 @@
           "--ki-textarea-font-size-touch": {
             "default": "1rem",
             "deprecatedSince": null,
-            "description": "dimension used by the textarea component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+            "description": "dimension used by the textarea component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step.",
             "replacement": null,
             "required": false,
             "type": null
@@ -132401,7 +132401,7 @@
           "--ki-textarea-lg-label-font-size": {
             "default": "0.9375rem",
             "deprecatedSince": null,
-            "description": "dimension used by the textarea component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4).",
+            "description": "dimension used by the textarea component for the lg label font size: the Input-label 12021:6068 lg step, body-2.",
             "replacement": null,
             "required": false,
             "type": null
@@ -132409,7 +132409,7 @@
           "--ki-textarea-lg-label-line-height": {
             "default": "1.5rem",
             "deprecatedSince": null,
-            "description": "dimension used by the textarea component for the lg label line height (body-2, Input-label lg; spec 050 D4).",
+            "description": "dimension used by the textarea component for the lg label line height (body-2, Input-label lg).",
             "replacement": null,
             "required": false,
             "type": null
@@ -132577,7 +132577,7 @@
           "--ki-textarea-sm-label-font-size": {
             "default": "0.75rem",
             "deprecatedSince": null,
-            "description": "dimension used by the textarea component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4).",
+            "description": "dimension used by the textarea component for the sm label font size: the Input-label 12021:6068 sm step, caption-2.",
             "replacement": null,
             "required": false,
             "type": null
@@ -132585,7 +132585,7 @@
           "--ki-textarea-sm-label-line-height": {
             "default": "1rem",
             "deprecatedSince": null,
-            "description": "dimension used by the textarea component for the sm label line height (caption-2, Input-label sm; spec 050 D4).",
+            "description": "dimension used by the textarea component for the sm label line height (caption-2, Input-label sm).",
             "replacement": null,
             "required": false,
             "type": null
@@ -132633,7 +132633,7 @@
           "--ki-textarea-xl-label-font-size": {
             "default": "0.9375rem",
             "deprecatedSince": null,
-            "description": "dimension used by the textarea component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4).",
+            "description": "dimension used by the textarea component for the xl label font size: the Input-label 12021:6068 lg step, body-2.",
             "replacement": null,
             "required": false,
             "type": null
@@ -132641,7 +132641,7 @@
           "--ki-textarea-xl-label-line-height": {
             "default": "1.5rem",
             "deprecatedSince": null,
-            "description": "dimension used by the textarea component for the xl label line height (body-2, Input-label lg; spec 050 D4).",
+            "description": "dimension used by the textarea component for the xl label line height (body-2, Input-label lg).",
             "replacement": null,
             "required": false,
             "type": null
@@ -132689,7 +132689,7 @@
           "--ki-textarea-xs-label-font-size": {
             "default": "0.75rem",
             "deprecatedSince": null,
-            "description": "dimension used by the textarea component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4).",
+            "description": "dimension used by the textarea component for the xs label font size: the Input-label 12021:6068 sm step, caption-2.",
             "replacement": null,
             "required": false,
             "type": null
@@ -132697,7 +132697,7 @@
           "--ki-textarea-xs-label-line-height": {
             "default": "1rem",
             "deprecatedSince": null,
-            "description": "dimension used by the textarea component for the xs label line height (caption-2, Input-label sm; spec 050 D4).",
+            "description": "dimension used by the textarea component for the xs label line height (caption-2, Input-label sm).",
             "replacement": null,
             "required": false,
             "type": null
@@ -133277,7 +133277,7 @@
           "--ki-toaster-gap": {
             "default": "0.75rem",
             "deprecatedSince": null,
-            "description": "dimension used by the toaster component for the gap between stacked toasts (spec 049 FR-014).",
+            "description": "dimension used by the toaster component for the gap between stacked toasts.",
             "replacement": null,
             "required": false,
             "type": null
@@ -133285,7 +133285,7 @@
           "--ki-toaster-inset-block": {
             "default": "1rem",
             "deprecatedSince": null,
-            "description": "dimension used by the toaster component for the distance between the stack and the top or bottom edge of the viewport (spec 049 FR-014).",
+            "description": "dimension used by the toaster component for the distance between the stack and the top or bottom edge of the viewport.",
             "replacement": null,
             "required": false,
             "type": null
@@ -133293,7 +133293,7 @@
           "--ki-toaster-inset-inline": {
             "default": "1rem",
             "deprecatedSince": null,
-            "description": "dimension used by the toaster component for the distance between the stack and the end edge of the viewport (spec 049 FR-014).",
+            "description": "dimension used by the toaster component for the distance between the stack and the end edge of the viewport.",
             "replacement": null,
             "required": false,
             "type": null
@@ -135198,7 +135198,7 @@
           "--ki-video-focus-ring-color": {
             "default": "#bb4e2a",
             "deprecatedSince": null,
-            "description": "color used by the video component for the play control focus ring: the keyboard-reachable facade control (FR-004, S6) adopts the ki-dialog/ki-icon-button focus-ring pair verbatim.",
+            "description": "color used by the video component for the play control focus ring: the keyboard-reachable facade control adopts the ki-dialog/ki-icon-button focus-ring pair verbatim.",
             "replacement": null,
             "required": false,
             "type": null
@@ -135732,5 +135732,5 @@
       }
     }
   },
-  "surfaceSha256": "6010d51e9f569dda2f747cd9db3d04d60e0bd676db7265b48f2d6708e28271fc"
+  "surfaceSha256": "abe0839a6d00441ac7fe361e4d2a1454e3b8c136a7d2240f312624ed665e5a6f"
 }

@@ -12,7 +12,7 @@ import { useComponentTheme, useThemeContext } from './theme-context.js';
 export type { KiMobileNavProps } from './generated/ki-mobile-nav.js';
 
 export function KiMobileNav(props: KiMobileNavProps) {
-  const { children, label, onDestinationSelect, safeAreaInsets, variant } =
+  const { children, label, onDestinationSelect, safeAreaInsets, variant, testID } =
     resolveKiMobileNavProps(props);
   const { direction, tokens } = useComponentTheme('ki-mobile-nav');
   const { route } = useThemeContext();
@@ -36,6 +36,7 @@ export function KiMobileNav(props: KiMobileNavProps) {
   const inset = floating ? tokens['ki-mobile-nav-floating-inset'] : zero;
   return (
     <View
+      testID={testID}
       style={{
         direction,
         paddingInlineStart: (safeAreaInsets?.start ?? zero) + inset,

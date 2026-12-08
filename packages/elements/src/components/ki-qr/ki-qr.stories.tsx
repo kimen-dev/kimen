@@ -47,7 +47,7 @@ export const Shapes: Story = {
   ),
 };
 
-/** On a tinted surface the owned white tile boundary is visible (FR-010). */
+/** On a tinted surface the owned white tile boundary is visible. */
 export const OnTintedSurface: Story = {
   render: (args) => (
     <div

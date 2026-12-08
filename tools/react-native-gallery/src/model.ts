@@ -94,6 +94,8 @@ interface DeviceExercise {
 interface FixtureState {
   readonly id: string;
   readonly title: string;
+  /** What sets a generated state apart, shown under its position. */
+  readonly description?: string;
   readonly demo?:
     | 'loading'
     | 'routing'

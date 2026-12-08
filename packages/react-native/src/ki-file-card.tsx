@@ -131,6 +131,7 @@ export function KiFileCard(props: KiFileCardProps) {
   );
   return (
     <View
+      testID={resolved.testID}
       style={{
         direction,
         flexDirection: 'row',

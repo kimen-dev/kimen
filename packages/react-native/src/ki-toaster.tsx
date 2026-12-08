@@ -16,7 +16,7 @@ import { ToastStack } from './toast-stack.js';
 export type { KiToasterProps } from './generated/ki-toaster.js';
 
 export function KiToaster(props: KiToasterProps) {
-  const { children, label, max, onDismissFocus, placement } = resolveKiToasterProps(props);
+  const { children, label, max, onDismissFocus, placement, testID } = resolveKiToasterProps(props);
   const { direction, tokens } = useComponentTheme('ki-toaster');
   const {
     window: { width },
@@ -75,6 +75,7 @@ export function KiToaster(props: KiToasterProps) {
 
   return (
     <OverlaySafeArea
+      testID={testID}
       insets={insets}
       pointerEvents="box-none"
       style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero, direction }}

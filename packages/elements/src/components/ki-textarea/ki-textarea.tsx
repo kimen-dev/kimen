@@ -132,8 +132,10 @@ export class KiTextarea {
   @Prop({ reflect: true }) showCount?: boolean = false;
 
   /**
-   * Localized message for an over-limit value. `error-text` and
-   * `setCustomValidity()` take precedence.
+   * Localized message for an over-limit value. `{max}` is replaced by the
+   * maximum. `error-text` and `setCustomValidity()` take precedence.
+   * Built-in validation messages exist in English and Spanish only: on a
+   * page in any other language they are in English.
    * When to use: translate the soft maximum message for the page language.
    *
    * @attributeReflects Supplied values
@@ -659,7 +661,10 @@ export class KiTextarea {
       );
       const strings = textareaValidationMessages(language);
       if (tooLong) {
-        message = authoredValidationMessage(this.authoredMaximumMessage) ?? strings.tooLong;
+        const authored = authoredValidationMessage(this.authoredMaximumMessage);
+        message =
+          authored?.replaceAll('{max}', String(normalizeLengthLimit(this.maxlength) ?? '')) ??
+          strings.tooLong;
       } else if (
         language ||
         !nativeMessage ||

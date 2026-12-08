@@ -92,8 +92,10 @@ export interface KiTextareaProps {
    */
   maxlength?: number | undefined;
   /**
-   * Localized message for an over-limit value. `error-text` and
-   * `setCustomValidity()` take precedence.
+   * Localized message for an over-limit value. `{max}` is replaced by the
+   * maximum. `error-text` and `setCustomValidity()` take precedence.
+   * Built-in validation messages exist in English and Spanish only: on a
+   * page in any other language they are in English.
    * When to use: translate the soft maximum message for the page language.
    *
    * @defaultValue 'Shorten the text to fit the character limit.'
@@ -189,6 +191,12 @@ export interface KiTextareaProps {
    * Seed an uncontrolled native field and restore that value on reset.
    */
   defaultValue?: string;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiTextareaDefaults = {

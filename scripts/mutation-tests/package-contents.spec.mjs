@@ -54,6 +54,19 @@ describe('package content rules', () => {
     expect(check(aPackage())).toBeUndefined();
   });
 
+  it('S7 refuses a README link to a file the tarball does not ship', () => {
+    const readme = (text) => ({ 'README.md': text });
+    expect(check(aPackage(readme('[Spec](../../specs/1/spec.md) and [docs](docs/a.md)')))).toBe(
+      '@kimen/tokens README.md links to files the tarball does not ship: ../../specs/1/spec.md, docs/a.md; use absolute repository URLs',
+    );
+    for (const text of [
+      '[Home](https://kimen.dev/) [Top](#usage) [Mail](mailto:x@example.com) [Notice](NOTICE)',
+      '[Entry](./dist/index.js#main) [Licence](LICENSE)',
+    ]) {
+      expect(check(aPackage(readme(text)))).toBeUndefined();
+    }
+  });
+
   it('S7 refuses a package without rules or without a readable manifest', () => {
     expect(check(aPackage(), { name: '@kimen/unknown' })).toBe(
       '@kimen/unknown has no package content rules',

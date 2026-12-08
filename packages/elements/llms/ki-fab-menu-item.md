@@ -56,6 +56,10 @@ Put native link attributes such as `target`, `rel` and `download` on the anchor 
 - `value` (string | undefined): Stable selection identifier. When omitted, the menu reports the trimmed visible label.
 - `variant` ("primary" | "secondary" | "surface", default 'secondary'): Color variant of this action. The default uses the theme's menu action palette.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): The visible action label or a direct native anchor.
@@ -75,7 +79,7 @@ None.
 
 ## Other CSS custom properties
 
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.
 - `--ki-fab-coarse-min-size`: Minimum FAB and action target with a coarse pointer. Default: `var(--ki-layout-floating-action-md)`.
 - `--ki-fab-forced-colors-border-width`: Boundary width for the FAB in forced colors. Default: `var(--ki-typography-visually-hidden-size)`.
 - `--ki-fab-menu-item-backdrop-filter`: Complete optional filter behind the action. Default: `var(--ki-effect-component-no-backdrop-filter)`.

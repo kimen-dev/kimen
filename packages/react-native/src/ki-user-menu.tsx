@@ -51,6 +51,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
     themeLabel,
     triggerLabel,
     workspace,
+    testID,
   } = resolveKiUserMenuProps(props);
   const { tokens } = useComponentTheme('ki-user-menu', 'ki-avatar', 'ki-menu');
   const nativeTheme = useThemeContext();
@@ -104,6 +105,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
               portal,
               anchor: (
                 <MenuAnchor
+                  testID={testID}
                   accessibilityLabel={initials ? `${triggerName}, ${initials}` : triggerName}
                   fill={tokens['ki-surface-s0']}
                   ink={tokens['ki-text-high-em']}

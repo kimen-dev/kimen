@@ -257,12 +257,12 @@
       "spinner": {
         "stroke-width": {
           "$value": "{ki.space.xxs}",
-          "$description": "dimension used by the button and icon button components for the loading spinner stroke (spec 046 D5: the circular ki-progress ring, drawn with a non-scaling stroke of this width)."
+          "$description": "dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a non-scaling stroke of this width)."
         },
         "duration": {
           "$type": "duration",
           "$value": "{ki.foundation.migrated.component-progress.progress.indeterminate.duration}",
-          "$description": "duration used by the button and icon button components for one turn of the loading spinner (spec 046 D5: the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference."
+          "$description": "duration used by the button and icon button components for one turn of the loading spinner (the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference."
         }
       },
       "primary": {

@@ -18,7 +18,7 @@ interface Paint {
 
 /** Paints an optional named presence dot with a theme-controlled separator. */
 export function KiStatus(props: KiStatusProps): ReactElement {
-  const { label, ring, tone } = resolveKiStatusProps(props);
+  const { label, ring, tone, testID } = resolveKiStatusProps(props);
   const { tokens, reducedMotion } = useComponentTheme('ki-status');
   const appearance = ['danger', 'info', 'success', 'warning'].includes(tone) ? tone : 'neutral';
   const zero = tokens['ki-layout-spacing-zero'];
@@ -71,6 +71,7 @@ export function KiStatus(props: KiStatusProps): ReactElement {
 
   return (
     <View
+      testID={testID}
       {...accessibleGraphic(label)}
       pointerEvents="none"
       style={{

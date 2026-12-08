@@ -10,6 +10,8 @@ const fixedHeaderFraction = 0.4;
 interface DialogScrollBodyProps {
   fullscreen?: boolean;
   backgroundColor: string;
+  /** Inner corner radius of a rounded surface, so the header does not square it. */
+  radius?: number | undefined;
   header: (onLayout: ViewProps['onLayout']) => ReactNode;
   children: ReactNode;
   afterScroll?: (scrollingHeader: Animated.Value | undefined) => ReactNode;
@@ -19,6 +21,7 @@ interface DialogScrollBodyProps {
 export function DialogScrollBody({
   fullscreen = true,
   backgroundColor,
+  radius,
   header,
   children,
   afterScroll,
@@ -51,6 +54,8 @@ export function DialogScrollBody({
         <Animated.View
           style={{
             backgroundColor,
+            borderTopStartRadius: radius,
+            borderTopEndRadius: radius,
             zIndex: Number(!scrollHeader),
             transform: scrollHeader ? undefined : [{ translateY: pinnedOffset }],
           }}

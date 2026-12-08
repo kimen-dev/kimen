@@ -41,6 +41,10 @@ Place this element directly in `ki-notification-center` with a stable `value` an
 - `time` (string, default ''): Optional time label, such as Yesterday.
 - `value` (string, required, default ''): Stable identifier reported when this notification is activated.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Plain text supporting content.

@@ -51,6 +51,10 @@ label and add `href` to link to an ancestor page. A level without
 - `current` (boolean, default false): Explicitly marks the final level as current. The owning breadcrumb treats its final level as current by position, including when this marker is omitted.
 - `href` (string | undefined, URL): Native destination for an ancestor level. Leaves the label as text when omitted. The final text-label level is presented as the current page.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): A native destination or a text label for the breadcrumb.
@@ -77,7 +81,7 @@ None.
 - `--ki-breadcrumb-padding-block`: Block inset of a level label. Default: `var(--ki-layout-spacing-xxs)`.
 - `--ki-breadcrumb-padding-inline`: Inline inset of a level label. Default: `var(--ki-layout-spacing-xs)`.
 - `--ki-breadcrumb-radius`: Radius of the overflow trigger and level focus outlines. Default: `var(--ki-corner-inline)`.
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.

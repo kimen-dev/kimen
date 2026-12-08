@@ -25,7 +25,7 @@ function DecisionButton({
   disabled: boolean;
   onActivate: () => void;
 }) {
-  const theme = useComponentTheme('ki-button', 'ki-spinner');
+  const theme = useComponentTheme('ki-button');
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);
   return (
     <Control

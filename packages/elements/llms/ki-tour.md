@@ -57,6 +57,10 @@ A named non-modal dialog highlights its target, and Back and Next move to availa
 - `skip-label` (string, default 'Skip tour'): Accessible name of the skip button.
 - `value` (string, default ''): ID selected by the last navigation, or the reason the tour last ended.
 
+## JavaScript properties
+
+- `steps` (readonly KiTourEntry[]): Application-provided steps. Omit to use direct ki-tour-step children.
+
 ## Slots
 
 - (default): ki-tour-step declarations when the steps property is omitted.

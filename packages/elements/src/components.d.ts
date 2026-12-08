@@ -631,22 +631,22 @@ export namespace Components {
      */
     interface KiAvatar {
         /**
-          * Initials rendered verbatim as the second fallback step — never derived from the label, never truncated (FR-003). Catalog guidance: one to two characters. With a label present the initials are presentational; assistive technology receives the label alone.
+          * Initials rendered verbatim as the second fallback step — never derived from the label, never truncated. Catalog guidance: one to two characters. With a label present the initials are presentational; assistive technology receives the label alone.
           * @default undefined
          */
         "initials"?: string;
         /**
-          * Accessible name for the identity ("Ana García"). With a label the avatar is exposed as a named non-interactive image (role `img`) in every content mode — the portrait never carries a second alternative text of its own. Without a label the avatar is decorative and contributes nothing to the accessibility tree; the identity must then live in adjacent visible text (FR-002).
+          * Accessible name for the identity ("Ana García"). With a label the avatar is exposed as a named non-interactive image (role `img`) in every content mode — the portrait never carries a second alternative text of its own. Without a label the avatar is decorative and contributes nothing to the accessibility tree; the identity must then live in adjacent visible text .
           * @default undefined
          */
         "label"?: string;
         /**
-          * Size step over the shared scale; per-size metrics (box, initials font, figure glyph) are per-theme component tokens, never hardcoded (FR-004). An unrecognized value matches no style selector, so the avatar keeps the default medium metrics (fallback by CSS construction, FR-007).
+          * Size step over the shared scale; per-size metrics (box, initials font, figure glyph) are per-theme component tokens, never hardcoded. An unrecognized value matches no style selector, so the avatar keeps the default medium metrics (fallback by CSS construction).
           * @default 'md'
          */
         "size": KiAvatarSize;
         /**
-          * Portrait URL, the first step of the fallback chain. When it fails to load — initially or at runtime — the avatar silently falls back to the initials (or the generic figure) with no error, no layout change and no event (FR-001). Loading policy follows the platform image defaults.
+          * Portrait URL, the first step of the fallback chain. When it fails to load — initially or at runtime — the avatar silently falls back to the initials (or the generic figure) with no error, no layout change and no event. Loading policy follows the platform image defaults.
           * @format url
           * @default undefined
          */
@@ -666,12 +666,12 @@ export namespace Components {
      */
     interface KiAvatarGroup {
         /**
-          * Visible cap for the member stack. When the member count exceeds it, the first `max` members render followed by a "+N" counter accounting exactly for the hidden rest. Without it — or when it is not a positive whole number — every member renders and no counter appears; malformed agent-generated markup never breaks the page (FR-009, S14, S15).
+          * Visible cap for the member stack. When the member count exceeds it, the first `max` members render followed by a "+N" counter accounting exactly for the hidden rest. Without it — or when it is not a positive whole number — every member renders and no counter appears; malformed agent-generated markup never breaks the page.
           * @default undefined
          */
         "max"?: number;
         /**
-          * Size step governing the metrics of every visible member and the counter (avatar vocabulary, FR-010). Member-declared sizes are overridden inside a group so the stack stays uniform (S6). An unrecognized value matches no style selector, so the group keeps the default medium metrics (FR-007).
+          * Size step governing the metrics of every visible member and the counter (avatar vocabulary). Member-declared sizes are overridden inside a group so the stack stays uniform. An unrecognized value matches no style selector, so the group keeps the default medium metrics .
           * @default 'md'
          */
         "size": KiAvatarSize1;
@@ -1957,8 +1957,9 @@ export namespace Components {
      * @whenToUse Choose an accent or series colour with an optional preset palette.
      * @whenNotToUse Use a choice control for a list of named options.
      * @catalogAction ki-change
-     * @event input - Composed input when the user commits a changed colour.
-     * @event change - Composed change after that commit.
+     * @event input - Composed input as the colour changes: at most once per frame while the area
+     * or a slider is dragged, and for each valid colour typed in the field.
+     * @event change - Composed change when the person confirms a changed colour.
      * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
      */
     interface KiColorPicker {
@@ -4312,21 +4313,21 @@ export namespace Components {
      */
     interface KiIndicator {
         /**
-          * Number of positions (non-negative integer): one dot renders per position, in position order. A missing, non-numeric or negative value renders zero dots — an authoring mistake by catalog guidance, never an error state or a rendering failure (FR-002; empty ki-list precedent). At most 20 positions render, and the catalog accepts no more: the indicator serves a short sequence of peer views, 20 dots are the longest row that fits a 320 CSS px viewport (the WCAG reflow width) in both shipped themes, and one dot renders per position, so the bound also caps the work a single node can demand. A larger value renders 20.
+          * Number of positions (non-negative integer): one dot renders per position, in position order. A missing, non-numeric or negative value renders zero dots — an authoring mistake by catalog guidance, never an error state or a rendering failure (empty ki-list precedent). At most 20 positions render, and the catalog accepts no more: the indicator serves a short sequence of peer views, 20 dots are the longest row that fits a 320 CSS px viewport (the WCAG reflow width) in both shipped themes, and one dot renders per position, so the bound also caps the work a single node can demand. A larger value renders 20.
           * @default undefined
           * @minimum 0
           * @maximum 20
          */
         "count"?: number;
         /**
-          * The current position, 1-based to match the exposed position text ("2 / 5"). Exactly one dot presents the current appearance whenever `count` >= 1: values above `count` clamp to the last position, values below 1 and non-numeric values fall back to the first (FR-003). Updates re-render in place — the highlight and the exposed text follow immediately, re-applying the normalization (FR-004). The catalog accepts 1 to 20, the positions a bounded `count` can have.
+          * The current position, 1-based to match the exposed position text ("2 / 5"). Exactly one dot presents the current appearance whenever `count` >= 1: values above `count` clamp to the last position, values below 1 and non-numeric values fall back to the first. Updates re-render in place — the highlight and the exposed text follow immediately, re-applying the normalization. The catalog accepts 1 to 20, the positions a bounded `count` can have.
           * @default undefined
           * @minimum 1
           * @maximum 20
          */
         "current"?: number;
         /**
-          * Accessible name of the sequence ("Slide position"). The exposed name combines it with the wordless numeric position — "<label>, <current> / <count>" — on a single non-interactive graphic; without a label the name degrades to the bare position text (documented as required authoring, FR-005). The label is never rendered visually and position changes are never announced (no live region, FR-006).
+          * Accessible name of the sequence ("Slide position"). The exposed name combines it with the wordless numeric position — "<label>, <current> / <count>" — on a single non-interactive graphic; without a label the name degrades to the bare position text (documented as required authoring). The label is never rendered visually and position changes are never announced (no live region).
          */
         "label": string;
     }
@@ -4435,7 +4436,7 @@ export namespace Components {
          */
         "type": KiInputType;
         /**
-          * Live text value. The attribute declares the initial default; the property is the current value and programmatic assignments are silent. Deviation from native (deliberate, research D2): assigning the ATTRIBUTE programmatically also replaces the displayed value, silently — native inputs would keep the user's dirty value. Form reset restores the attribute's current value. Listen to the native composed `input` event for live edits and the host's composed `change` event for commits. To simulate typing on the inner input in a test, dispatch `input` with `bubbles: true` and `composed: true`.
+          * Live text value. The attribute declares the initial default; the property is the current value and programmatic assignments are silent. Deviation from native (deliberate): assigning the ATTRIBUTE programmatically also replaces the displayed value, silently — native inputs would keep the user's dirty value. Form reset restores the attribute's current value. Listen to the native composed `input` event for live edits and the host's composed `change` event for commits. To simulate typing on the inner input in a test, dispatch `input` with `bubbles: true` and `composed: true`.
           * @default ''
          */
         "value": string;
@@ -5835,12 +5836,12 @@ export namespace Components {
      */
     interface KiQr {
         /**
-          * Accessible name stating the code's purpose ("Open onmars.dev on your phone"). The component exposes exactly one non-interactive image named by it, falling back to the encoded value when absent (FR-005) — never an unnamed graphic. The label is never rendered visually, and naming the purpose is what tells assistive-technology users to look for the accessible alternative carrying the same payload (documented catalog guidance, FR-013).
+          * Accessible name stating the code's purpose ("Open onmars.dev on your phone"). The component exposes exactly one non-interactive image named by it, falling back to the encoded value when absent — never an unnamed graphic. The label is never rendered visually, and naming the purpose is what tells assistive-technology users to look for the accessible alternative carrying the same payload (documented catalog guidance).
           * @default undefined
          */
         "label"?: string;
         /**
-          * The exact text the code encodes — the single source of the content, encoded locally as one UTF-8 byte segment at error-correction level M (non-ASCII text additionally carries the UTF-8 ECI designator, so real scanners decode the declared string rather than an ISO-8859-1 misreading), so an independent decoder recovers it byte-for-byte, including non-ASCII text (FR-001), and no network request is ever made — the value is data, never behavior: the component never interprets, resolves, navigates to or fetches it (FR-002). Changes re-encode in place. When absent, empty or beyond the capacity of the densest symbol (~2,331 bytes at level M), nothing renders and nothing errors (FR-003).
+          * The exact text the code encodes — the single source of the content, encoded locally as one UTF-8 byte segment at error-correction level M (non-ASCII text additionally carries the UTF-8 ECI designator, so real scanners decode the declared string rather than an ISO-8859-1 misreading), so an independent decoder recovers it byte-for-byte, including non-ASCII text, and no network request is ever made — the value is data, never behavior: the component never interprets, resolves, navigates to or fetches it. Changes re-encode in place. When absent, empty or beyond the capacity of the densest symbol (~2,331 bytes at level M), nothing renders and nothing errors.
           * @default undefined
          */
         "value"?: string;
@@ -6292,11 +6293,11 @@ export namespace Components {
      */
     interface KiScroller {
         /**
-          * Accessible name of the scroll region ("Release notes", "Chat messages"). Assistive technology receives a `region` with this name whose slotted content keeps its own semantics (FR-006). Documented as required: a scroller without a label renders but exposes no accessible name and fails the accessibility audit (015-ki-progress precedent). The label is never rendered visually.
+          * Accessible name of the scroll region ("Release notes", "Chat messages"). Assistive technology receives a `region` with this name whose slotted content keeps its own semantics. Documented as required: a scroller without a label renders but exposes no accessible name and fails the accessibility audit (015-ki-progress precedent). The label is never rendered visually.
          */
         "label": string;
         /**
-          * Declared scroll axis, mapping the design source's `Type` axis: `vertical` (default) scrolls the block axis, `horizontal` the inline axis. One axis per instance; the cross axis clips. A structural axis, never appearance — thickness, shape and colors of the indicator are per-theme `--ki-scroller-*` tokens. An unrecognized value matches no style selector and no `horizontal` code path, so the scroller keeps the default vertical behavior (fallback by CSS construction plus a single strict comparison — no validation code, FR-002/FR-009).
+          * Declared scroll axis, mapping the design source's `Type` axis: `vertical` (default) scrolls the block axis, `horizontal` the inline axis. One axis per instance; the cross axis clips. A structural axis, never appearance — thickness, shape and colors of the indicator are per-theme `--ki-scroller-*` tokens. An unrecognized value matches no style selector and no `horizontal` code path, so the scroller keeps the default vertical behavior (fallback by CSS construction plus a single strict comparison — no validation code).
           * @default 'vertical'
          */
         "orientation": KiScrollerOrientation;
@@ -7153,7 +7154,7 @@ export namespace Components {
      */
     interface KiStatus {
         /**
-          * Accessible name for the state ("Online", "Build failing"). With a label the dot is exposed to assistive technology as a named non-interactive image (role `img`); without one it is decorative and contributes nothing to the accessibility tree — the meaning must then live in adjacent visible text (FR-003, FR-008). The label is never rendered visually: visible status text belongs to ki-badge. Runtime changes are not announced (no live region, FR-005).
+          * Accessible name for the state ("Online", "Build failing"). With a label the dot is exposed to assistive technology as a named non-interactive image (role `img`); without one it is decorative and contributes nothing to the accessibility tree — the meaning must then live in adjacent visible text. The label is never rendered visually: visible status text belongs to ki-badge. Runtime changes are not announced (no live region).
           * @default undefined
          */
         "label"?: string;
@@ -7163,7 +7164,7 @@ export namespace Components {
          */
         "ring": boolean;
         /**
-          * Semantic intent, never appearance: each tone resolves its fill from the per-theme `--ki-status-{tone}-color` tokens. An unrecognized value matches no style selector, so the dot keeps the neutral appearance (fallback by CSS construction — no validation code, FR-007).
+          * Semantic intent, never appearance: each tone resolves its fill from the per-theme `--ki-status-{tone}-color` tokens. An unrecognized value matches no style selector, so the dot keeps the neutral appearance (fallback by CSS construction — no validation code).
           * @default 'neutral'
          */
         "tone": KiStatusTone;
@@ -7439,7 +7440,7 @@ export namespace Components {
      * (use `ki-radio-group`), page navigation (use links), step flows, or
      * standalone `ki-tab` / `ki-tab-panel` children outside this group.
      * @managedSlot tab - The group stamps `slot="tab"` on its `ki-tab` children so
-     * the tablist owns them; coordination, not authoring surface (spec 014).
+     * the tablist owns them; coordination, not authoring surface.
      */
     interface KiTabs {
         /**
@@ -7716,7 +7717,7 @@ export namespace Components {
          */
         "maxlength"?: number;
         /**
-          * Localized message for an over-limit value. `error-text` and `setCustomValidity()` take precedence. When to use: translate the soft maximum message for the page language.
+          * Localized message for an over-limit value. `{max}` is replaced by the maximum. `error-text` and `setCustomValidity()` take precedence. Built-in validation messages exist in English and Spanish only: on a page in any other language they are in English. When to use: translate the soft maximum message for the page language.
           * @attributeReflects Supplied values
           * @default 'Shorten the text to fit the character limit.'
          */
@@ -8657,7 +8658,7 @@ export namespace Components {
      * product tours, talks, tutorials, announcements — presented as a poster
      * with one play control. Slot exactly one native `<video>` carrying its own
      * `poster`, sources and `<track>` captions, omit `controls` (the component
-     * enables the native chrome the moment the facade yields, FR-002), and give
+     * enables the native chrome the moment the facade yields), and give
      * the control a `label` (required: the accessible name of the play button).
      * @whenNotToUse decorative background or ambient loops (plain CSS and
      * `<video>` are the tool), audio-only recordings (use ki-audio),
@@ -8667,11 +8668,11 @@ export namespace Components {
      * playback begins only by explicit user activation — never on scroll,
      * hover or visibility — so preexisting `autoplay` and `controls` on the
      * slotted media are cleared when it arrives, and any playback already
-     * running is paused (FR-003; the native chrome returns at activation).
+     * running is paused (the native chrome returns at activation).
      */
     interface KiVideo {
         /**
-          * Accessible name of the play control ("Play the product tour"). The control is a real button exposing role button with exactly this name; the frame contributes no role, name or state of its own (FR-004, FR-005). Documented as required: no default human-language string is baked in, and an unlabeled control renders but fails the accessibility audit (015-ki-progress precedent). The label is never rendered visually.
+          * Accessible name of the play control ("Play the product tour"). The control is a real button exposing role button with exactly this name; the frame contributes no role, name or state of its own. Documented as required: no default human-language string is baked in, and an unlabeled control renders but fails the accessibility audit. The label is never rendered visually.
          */
         "label": string;
     }
@@ -10276,8 +10277,9 @@ declare global {
      * @whenToUse Choose an accent or series colour with an optional preset palette.
      * @whenNotToUse Use a choice control for a list of named options.
      * @catalogAction ki-change
-     * @event input - Composed input when the user commits a changed colour.
-     * @event change - Composed change after that commit.
+     * @event input - Composed input as the colour changes: at most once per frame while the area
+     * or a slider is dragged, and for each valid colour typed in the field.
+     * @event change - Composed change when the person confirms a changed colour.
      * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
      */
     interface HTMLKiColorPickerElement extends Components.KiColorPicker, HTMLStencilElement {
@@ -12179,7 +12181,7 @@ declare global {
      * (use `ki-radio-group`), page navigation (use links), step flows, or
      * standalone `ki-tab` / `ki-tab-panel` children outside this group.
      * @managedSlot tab - The group stamps `slot="tab"` on its `ki-tab` children so
-     * the tablist owns them; coordination, not authoring surface (spec 014).
+     * the tablist owns them; coordination, not authoring surface.
      */
     interface HTMLKiTabsElement extends Components.KiTabs, HTMLStencilElement {
         addEventListener<K extends keyof HTMLKiTabsElementEventMap>(type: K, listener: (this: HTMLKiTabsElement, ev: KiTabsCustomEvent<HTMLKiTabsElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -12621,7 +12623,7 @@ declare global {
      * product tours, talks, tutorials, announcements — presented as a poster
      * with one play control. Slot exactly one native `<video>` carrying its own
      * `poster`, sources and `<track>` captions, omit `controls` (the component
-     * enables the native chrome the moment the facade yields, FR-002), and give
+     * enables the native chrome the moment the facade yields), and give
      * the control a `label` (required: the accessible name of the play button).
      * @whenNotToUse decorative background or ambient loops (plain CSS and
      * `<video>` are the tool), audio-only recordings (use ki-audio),
@@ -12631,7 +12633,7 @@ declare global {
      * playback begins only by explicit user activation — never on scroll,
      * hover or visibility — so preexisting `autoplay` and `controls` on the
      * slotted media are cleared when it arrives, and any playback already
-     * running is paused (FR-003; the native chrome returns at activation).
+     * running is paused (the native chrome returns at activation).
      */
     interface HTMLKiVideoElement extends Components.KiVideo, HTMLStencilElement {
     }
@@ -13352,22 +13354,22 @@ declare namespace LocalJSX {
      */
     interface KiAvatar {
         /**
-          * Initials rendered verbatim as the second fallback step — never derived from the label, never truncated (FR-003). Catalog guidance: one to two characters. With a label present the initials are presentational; assistive technology receives the label alone.
+          * Initials rendered verbatim as the second fallback step — never derived from the label, never truncated. Catalog guidance: one to two characters. With a label present the initials are presentational; assistive technology receives the label alone.
           * @default undefined
          */
         "initials"?: string;
         /**
-          * Accessible name for the identity ("Ana García"). With a label the avatar is exposed as a named non-interactive image (role `img`) in every content mode — the portrait never carries a second alternative text of its own. Without a label the avatar is decorative and contributes nothing to the accessibility tree; the identity must then live in adjacent visible text (FR-002).
+          * Accessible name for the identity ("Ana García"). With a label the avatar is exposed as a named non-interactive image (role `img`) in every content mode — the portrait never carries a second alternative text of its own. Without a label the avatar is decorative and contributes nothing to the accessibility tree; the identity must then live in adjacent visible text .
           * @default undefined
          */
         "label"?: string;
         /**
-          * Size step over the shared scale; per-size metrics (box, initials font, figure glyph) are per-theme component tokens, never hardcoded (FR-004). An unrecognized value matches no style selector, so the avatar keeps the default medium metrics (fallback by CSS construction, FR-007).
+          * Size step over the shared scale; per-size metrics (box, initials font, figure glyph) are per-theme component tokens, never hardcoded. An unrecognized value matches no style selector, so the avatar keeps the default medium metrics (fallback by CSS construction).
           * @default 'md'
          */
         "size"?: KiAvatarSize;
         /**
-          * Portrait URL, the first step of the fallback chain. When it fails to load — initially or at runtime — the avatar silently falls back to the initials (or the generic figure) with no error, no layout change and no event (FR-001). Loading policy follows the platform image defaults.
+          * Portrait URL, the first step of the fallback chain. When it fails to load — initially or at runtime — the avatar silently falls back to the initials (or the generic figure) with no error, no layout change and no event. Loading policy follows the platform image defaults.
           * @format url
           * @default undefined
          */
@@ -13387,12 +13389,12 @@ declare namespace LocalJSX {
      */
     interface KiAvatarGroup {
         /**
-          * Visible cap for the member stack. When the member count exceeds it, the first `max` members render followed by a "+N" counter accounting exactly for the hidden rest. Without it — or when it is not a positive whole number — every member renders and no counter appears; malformed agent-generated markup never breaks the page (FR-009, S14, S15).
+          * Visible cap for the member stack. When the member count exceeds it, the first `max` members render followed by a "+N" counter accounting exactly for the hidden rest. Without it — or when it is not a positive whole number — every member renders and no counter appears; malformed agent-generated markup never breaks the page.
           * @default undefined
          */
         "max"?: number;
         /**
-          * Size step governing the metrics of every visible member and the counter (avatar vocabulary, FR-010). Member-declared sizes are overridden inside a group so the stack stays uniform (S6). An unrecognized value matches no style selector, so the group keeps the default medium metrics (FR-007).
+          * Size step governing the metrics of every visible member and the counter (avatar vocabulary). Member-declared sizes are overridden inside a group so the stack stays uniform. An unrecognized value matches no style selector, so the group keeps the default medium metrics .
           * @default 'md'
          */
         "size"?: KiAvatarSize1;
@@ -14771,8 +14773,9 @@ declare namespace LocalJSX {
      * @whenToUse Choose an accent or series colour with an optional preset palette.
      * @whenNotToUse Use a choice control for a list of named options.
      * @catalogAction ki-change
-     * @event input - Composed input when the user commits a changed colour.
-     * @event change - Composed change after that commit.
+     * @event input - Composed input as the colour changes: at most once per frame while the area
+     * or a slider is dragged, and for each valid colour typed in the field.
+     * @event change - Composed change when the person confirms a changed colour.
      * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
      */
     interface KiColorPicker {
@@ -17270,21 +17273,21 @@ declare namespace LocalJSX {
      */
     interface KiIndicator {
         /**
-          * Number of positions (non-negative integer): one dot renders per position, in position order. A missing, non-numeric or negative value renders zero dots — an authoring mistake by catalog guidance, never an error state or a rendering failure (FR-002; empty ki-list precedent). At most 20 positions render, and the catalog accepts no more: the indicator serves a short sequence of peer views, 20 dots are the longest row that fits a 320 CSS px viewport (the WCAG reflow width) in both shipped themes, and one dot renders per position, so the bound also caps the work a single node can demand. A larger value renders 20.
+          * Number of positions (non-negative integer): one dot renders per position, in position order. A missing, non-numeric or negative value renders zero dots — an authoring mistake by catalog guidance, never an error state or a rendering failure (empty ki-list precedent). At most 20 positions render, and the catalog accepts no more: the indicator serves a short sequence of peer views, 20 dots are the longest row that fits a 320 CSS px viewport (the WCAG reflow width) in both shipped themes, and one dot renders per position, so the bound also caps the work a single node can demand. A larger value renders 20.
           * @default undefined
           * @minimum 0
           * @maximum 20
          */
         "count"?: number;
         /**
-          * The current position, 1-based to match the exposed position text ("2 / 5"). Exactly one dot presents the current appearance whenever `count` >= 1: values above `count` clamp to the last position, values below 1 and non-numeric values fall back to the first (FR-003). Updates re-render in place — the highlight and the exposed text follow immediately, re-applying the normalization (FR-004). The catalog accepts 1 to 20, the positions a bounded `count` can have.
+          * The current position, 1-based to match the exposed position text ("2 / 5"). Exactly one dot presents the current appearance whenever `count` >= 1: values above `count` clamp to the last position, values below 1 and non-numeric values fall back to the first. Updates re-render in place — the highlight and the exposed text follow immediately, re-applying the normalization. The catalog accepts 1 to 20, the positions a bounded `count` can have.
           * @default undefined
           * @minimum 1
           * @maximum 20
          */
         "current"?: number;
         /**
-          * Accessible name of the sequence ("Slide position"). The exposed name combines it with the wordless numeric position — "<label>, <current> / <count>" — on a single non-interactive graphic; without a label the name degrades to the bare position text (documented as required authoring, FR-005). The label is never rendered visually and position changes are never announced (no live region, FR-006).
+          * Accessible name of the sequence ("Slide position"). The exposed name combines it with the wordless numeric position — "<label>, <current> / <count>" — on a single non-interactive graphic; without a label the name degrades to the bare position text (documented as required authoring). The label is never rendered visually and position changes are never announced (no live region).
          */
         "label": string;
     }
@@ -17397,7 +17400,7 @@ declare namespace LocalJSX {
          */
         "type"?: KiInputType;
         /**
-          * Live text value. The attribute declares the initial default; the property is the current value and programmatic assignments are silent. Deviation from native (deliberate, research D2): assigning the ATTRIBUTE programmatically also replaces the displayed value, silently — native inputs would keep the user's dirty value. Form reset restores the attribute's current value. Listen to the native composed `input` event for live edits and the host's composed `change` event for commits. To simulate typing on the inner input in a test, dispatch `input` with `bubbles: true` and `composed: true`.
+          * Live text value. The attribute declares the initial default; the property is the current value and programmatic assignments are silent. Deviation from native (deliberate): assigning the ATTRIBUTE programmatically also replaces the displayed value, silently — native inputs would keep the user's dirty value. Form reset restores the attribute's current value. Listen to the native composed `input` event for live edits and the host's composed `change` event for commits. To simulate typing on the inner input in a test, dispatch `input` with `bubbles: true` and `composed: true`.
           * @default ''
          */
         "value"?: string;
@@ -18875,12 +18878,12 @@ declare namespace LocalJSX {
      */
     interface KiQr {
         /**
-          * Accessible name stating the code's purpose ("Open onmars.dev on your phone"). The component exposes exactly one non-interactive image named by it, falling back to the encoded value when absent (FR-005) — never an unnamed graphic. The label is never rendered visually, and naming the purpose is what tells assistive-technology users to look for the accessible alternative carrying the same payload (documented catalog guidance, FR-013).
+          * Accessible name stating the code's purpose ("Open onmars.dev on your phone"). The component exposes exactly one non-interactive image named by it, falling back to the encoded value when absent — never an unnamed graphic. The label is never rendered visually, and naming the purpose is what tells assistive-technology users to look for the accessible alternative carrying the same payload (documented catalog guidance).
           * @default undefined
          */
         "label"?: string;
         /**
-          * The exact text the code encodes — the single source of the content, encoded locally as one UTF-8 byte segment at error-correction level M (non-ASCII text additionally carries the UTF-8 ECI designator, so real scanners decode the declared string rather than an ISO-8859-1 misreading), so an independent decoder recovers it byte-for-byte, including non-ASCII text (FR-001), and no network request is ever made — the value is data, never behavior: the component never interprets, resolves, navigates to or fetches it (FR-002). Changes re-encode in place. When absent, empty or beyond the capacity of the densest symbol (~2,331 bytes at level M), nothing renders and nothing errors (FR-003).
+          * The exact text the code encodes — the single source of the content, encoded locally as one UTF-8 byte segment at error-correction level M (non-ASCII text additionally carries the UTF-8 ECI designator, so real scanners decode the declared string rather than an ISO-8859-1 misreading), so an independent decoder recovers it byte-for-byte, including non-ASCII text, and no network request is ever made — the value is data, never behavior: the component never interprets, resolves, navigates to or fetches it. Changes re-encode in place. When absent, empty or beyond the capacity of the densest symbol (~2,331 bytes at level M), nothing renders and nothing errors.
           * @default undefined
          */
         "value"?: string;
@@ -19356,11 +19359,11 @@ declare namespace LocalJSX {
      */
     interface KiScroller {
         /**
-          * Accessible name of the scroll region ("Release notes", "Chat messages"). Assistive technology receives a `region` with this name whose slotted content keeps its own semantics (FR-006). Documented as required: a scroller without a label renders but exposes no accessible name and fails the accessibility audit (015-ki-progress precedent). The label is never rendered visually.
+          * Accessible name of the scroll region ("Release notes", "Chat messages"). Assistive technology receives a `region` with this name whose slotted content keeps its own semantics. Documented as required: a scroller without a label renders but exposes no accessible name and fails the accessibility audit (015-ki-progress precedent). The label is never rendered visually.
          */
         "label": string;
         /**
-          * Declared scroll axis, mapping the design source's `Type` axis: `vertical` (default) scrolls the block axis, `horizontal` the inline axis. One axis per instance; the cross axis clips. A structural axis, never appearance — thickness, shape and colors of the indicator are per-theme `--ki-scroller-*` tokens. An unrecognized value matches no style selector and no `horizontal` code path, so the scroller keeps the default vertical behavior (fallback by CSS construction plus a single strict comparison — no validation code, FR-002/FR-009).
+          * Declared scroll axis, mapping the design source's `Type` axis: `vertical` (default) scrolls the block axis, `horizontal` the inline axis. One axis per instance; the cross axis clips. A structural axis, never appearance — thickness, shape and colors of the indicator are per-theme `--ki-scroller-*` tokens. An unrecognized value matches no style selector and no `horizontal` code path, so the scroller keeps the default vertical behavior (fallback by CSS construction plus a single strict comparison — no validation code).
           * @default 'vertical'
          */
         "orientation"?: KiScrollerOrientation;
@@ -20265,7 +20268,7 @@ declare namespace LocalJSX {
      */
     interface KiStatus {
         /**
-          * Accessible name for the state ("Online", "Build failing"). With a label the dot is exposed to assistive technology as a named non-interactive image (role `img`); without one it is decorative and contributes nothing to the accessibility tree — the meaning must then live in adjacent visible text (FR-003, FR-008). The label is never rendered visually: visible status text belongs to ki-badge. Runtime changes are not announced (no live region, FR-005).
+          * Accessible name for the state ("Online", "Build failing"). With a label the dot is exposed to assistive technology as a named non-interactive image (role `img`); without one it is decorative and contributes nothing to the accessibility tree — the meaning must then live in adjacent visible text. The label is never rendered visually: visible status text belongs to ki-badge. Runtime changes are not announced (no live region).
           * @default undefined
          */
         "label"?: string;
@@ -20275,7 +20278,7 @@ declare namespace LocalJSX {
          */
         "ring"?: boolean;
         /**
-          * Semantic intent, never appearance: each tone resolves its fill from the per-theme `--ki-status-{tone}-color` tokens. An unrecognized value matches no style selector, so the dot keeps the neutral appearance (fallback by CSS construction — no validation code, FR-007).
+          * Semantic intent, never appearance: each tone resolves its fill from the per-theme `--ki-status-{tone}-color` tokens. An unrecognized value matches no style selector, so the dot keeps the neutral appearance (fallback by CSS construction — no validation code).
           * @default 'neutral'
          */
         "tone"?: KiStatusTone;
@@ -20567,7 +20570,7 @@ declare namespace LocalJSX {
      * (use `ki-radio-group`), page navigation (use links), step flows, or
      * standalone `ki-tab` / `ki-tab-panel` children outside this group.
      * @managedSlot tab - The group stamps `slot="tab"` on its `ki-tab` children so
-     * the tablist owns them; coordination, not authoring surface (spec 014).
+     * the tablist owns them; coordination, not authoring surface.
      */
     interface KiTabs {
         /**
@@ -20856,7 +20859,7 @@ declare namespace LocalJSX {
          */
         "maxlength"?: number;
         /**
-          * Localized message for an over-limit value. `error-text` and `setCustomValidity()` take precedence. When to use: translate the soft maximum message for the page language.
+          * Localized message for an over-limit value. `{max}` is replaced by the maximum. `error-text` and `setCustomValidity()` take precedence. Built-in validation messages exist in English and Spanish only: on a page in any other language they are in English. When to use: translate the soft maximum message for the page language.
           * @attributeReflects Supplied values
           * @default 'Shorten the text to fit the character limit.'
          */
@@ -21861,7 +21864,7 @@ declare namespace LocalJSX {
      * product tours, talks, tutorials, announcements — presented as a poster
      * with one play control. Slot exactly one native `<video>` carrying its own
      * `poster`, sources and `<track>` captions, omit `controls` (the component
-     * enables the native chrome the moment the facade yields, FR-002), and give
+     * enables the native chrome the moment the facade yields), and give
      * the control a `label` (required: the accessible name of the play button).
      * @whenNotToUse decorative background or ambient loops (plain CSS and
      * `<video>` are the tool), audio-only recordings (use ki-audio),
@@ -21871,11 +21874,11 @@ declare namespace LocalJSX {
      * playback begins only by explicit user activation — never on scroll,
      * hover or visibility — so preexisting `autoplay` and `controls` on the
      * slotted media are cleared when it arrives, and any playback already
-     * running is paused (FR-003; the native chrome returns at activation).
+     * running is paused (the native chrome returns at activation).
      */
     interface KiVideo {
         /**
-          * Accessible name of the play control ("Play the product tour"). The control is a real button exposing role button with exactly this name; the frame contributes no role, name or state of its own (FR-004, FR-005). Documented as required: no default human-language string is baked in, and an unlabeled control renders but fails the accessibility audit (015-ki-progress precedent). The label is never rendered visually.
+          * Accessible name of the play control ("Play the product tour"). The control is a real button exposing role button with exactly this name; the frame contributes no role, name or state of its own. Documented as required: no default human-language string is baked in, and an unlabeled control renders but fails the accessibility audit. The label is never rendered visually.
          */
         "label": string;
     }
@@ -24773,8 +24776,9 @@ declare module "@stencil/core" {
              * @whenToUse Choose an accent or series colour with an optional preset palette.
              * @whenNotToUse Use a choice control for a list of named options.
              * @catalogAction ki-change
-             * @event input - Composed input when the user commits a changed colour.
-             * @event change - Composed change after that commit.
+             * @event input - Composed input as the colour changes: at most once per frame while the area
+             * or a slider is dragged, and for each valid colour typed in the field.
+             * @event change - Composed change when the person confirms a changed colour.
              * @cssprop --ki-color-picker-trigger-border - Outline of the trigger.
              */
             "ki-color-picker": LocalJSX.IntrinsicElements["ki-color-picker"] & JSXBase.HTMLAttributes<HTMLKiColorPickerElement>;
@@ -25698,7 +25702,7 @@ declare module "@stencil/core" {
              * (use `ki-radio-group`), page navigation (use links), step flows, or
              * standalone `ki-tab` / `ki-tab-panel` children outside this group.
              * @managedSlot tab - The group stamps `slot="tab"` on its `ki-tab` children so
-             * the tablist owns them; coordination, not authoring surface (spec 014).
+             * the tablist owns them; coordination, not authoring surface.
              */
             "ki-tabs": LocalJSX.IntrinsicElements["ki-tabs"] & JSXBase.HTMLAttributes<HTMLKiTabsElement>;
             /**
@@ -25911,7 +25915,7 @@ declare module "@stencil/core" {
              * product tours, talks, tutorials, announcements — presented as a poster
              * with one play control. Slot exactly one native `<video>` carrying its own
              * `poster`, sources and `<track>` captions, omit `controls` (the component
-             * enables the native chrome the moment the facade yields, FR-002), and give
+             * enables the native chrome the moment the facade yields), and give
              * the control a `label` (required: the accessible name of the play button).
              * @whenNotToUse decorative background or ambient loops (plain CSS and
              * `<video>` are the tool), audio-only recordings (use ki-audio),
@@ -25921,7 +25925,7 @@ declare module "@stencil/core" {
              * playback begins only by explicit user activation — never on scroll,
              * hover or visibility — so preexisting `autoplay` and `controls` on the
              * slotted media are cleared when it arrives, and any playback already
-             * running is paused (FR-003; the native chrome returns at activation).
+             * running is paused (the native chrome returns at activation).
              */
             "ki-video": LocalJSX.IntrinsicElements["ki-video"] & JSXBase.HTMLAttributes<HTMLKiVideoElement>;
             /**

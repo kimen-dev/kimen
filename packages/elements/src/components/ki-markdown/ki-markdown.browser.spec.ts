@@ -186,7 +186,7 @@ it('S3 keeps only absolute links and images from the guarded origin', async () =
 it('S4 keeps the same open code block and preserves an earlier focused link', async () => {
   const { host, text } = mount('[Details](#details)\n\n```ts\nconst count', true);
   await expect.element(page.getByRole('link', { name: 'Details' })).toBeVisible();
-  await expect.element(page.getByRole('region', { name: 'ts' })).toBeVisible();
+  await expect.element(page.getByRole('group', { name: 'TypeScript' })).toBeVisible();
   const code = required(host.shadowRoot?.querySelector('ki-code-block'), 'CodeBlock');
   const link = required(host.shadowRoot?.querySelector('ki-link'), 'Link');
   const anchor = required(link.shadowRoot?.querySelector('a'), 'native link');
@@ -236,7 +236,9 @@ it('S6 loads only opted-in, allowed images and preserves alternative text for al
 
 it('S7 reaches the native link, copy control and code region in order with visible focus', async () => {
   const start = keyboardStart();
-  const { host } = mount('[Details](#details)\n\n```ts\nconst count = 3;\n```');
+  // A sample wider than the answer scrolls, so its code area is a Tab stop.
+  const wide = `const count = [${Array.from({ length: 40 }, (_, index) => String(index)).join(', ')}];`;
+  const { host } = mount(`[Details](#details)\n\n\`\`\`ts\n${wide}\n\`\`\``);
   await expect.element(page.getByRole('link', { name: 'Details' })).toBeVisible();
   await expect.element(page.getByRole('button', { name: 'Copy code' })).toBeVisible();
   const link = required(host.shadowRoot?.querySelector('ki-link'), 'Link');
@@ -245,6 +247,7 @@ it('S7 reaches the native link, copy control and code region in order with visib
   const copy = required(code.shadowRoot?.querySelector('ki-copy-button'), 'CopyButton');
   const button = required(copy.shadowRoot?.querySelector('button'), 'native copy button');
   const region = required(code.shadowRoot?.querySelector('pre'), 'native code region');
+  await expect.poll(() => region.getAttribute('tabindex')).toBe('0');
   makeTabbableInMacWebKit(anchor);
   makeTabbableInMacWebKit(button);
 
@@ -285,13 +288,13 @@ it('S8 exposes headings, list state, table headers and accessible names and pass
   const code = required(host.shadowRoot?.querySelector('ki-code-block'), 'CodeBlock');
   await expect
     .poll(() => code.shadowRoot?.querySelector('figure')?.getAttribute('aria-label'))
-    .toBe('ts');
+    .toBe('TypeScript');
   const figure = required(code.shadowRoot?.querySelector('figure'), 'code figure');
   const region = required(code.shadowRoot?.querySelector('pre'), 'native code region');
-  expect(region.getAttribute('aria-label')).toBe('ts');
+  expect(region.getAttribute('aria-label')).toBe('TypeScript');
   expect(figure.hasAttribute('aria-labelledby')).toBe(false);
   expect(region.hasAttribute('aria-labelledby')).toBe(false);
-  await expect.element(page.getByRole('region', { name: 'ts' })).toBeVisible();
+  await expect.element(page.getByRole('group', { name: 'TypeScript' })).toBeVisible();
   const link = required(host.shadowRoot?.querySelector('ki-link'), 'external Link');
   const anchor = required(link.shadowRoot?.querySelector('a'), 'native external link');
   expect(anchor.target).toBe('_blank');
@@ -299,7 +302,7 @@ it('S8 exposes headings, list state, table headers and accessible names and pass
   const tree = await browser.ariaSnapshot('main');
   expect(tree).toContain('heading "Workspace" [level=3]');
   expect(tree).toContain('columnheader "Control"');
-  expect(tree).toContain('figure "ts"');
+  expect(tree).toContain('figure "TypeScript"');
   await expectAccessible(fixture);
 });
 

@@ -462,6 +462,27 @@ it('S24 retains the selected tint while a different option is active', async () 
   );
 });
 
+it('S25 marks chosen options with a trailing check and the active one with the ring', async () => {
+  const { combo } = await mount(`multiple value='["ana"]'`);
+  await combo.click();
+  const chosen = page.getByRole('option', { name: /Ana Ruiz/u });
+  await expect.element(chosen).toHaveAttribute('aria-selected', 'true');
+  await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+  const active = page.getByRole('option', { name: 'Juan Antón' });
+  await expect.element(combo).toHaveAttribute('aria-activedescendant', active.element().id);
+  const mark = (option: Element) => getComputedStyle(option, '::after');
+  expect(mark(chosen.element()).content).not.toBe('none');
+  expect(Number.parseFloat(mark(chosen.element()).borderBlockEndWidth)).toBeGreaterThan(0);
+  expect(mark(active.element()).content).toBe('none');
+  expect(getComputedStyle(chosen.element()).outlineStyle).toBe('none');
+  expect(getComputedStyle(active.element()).outlineStyle).toBe('solid');
+  const label = chosen.element().querySelector('.choice-text')?.getBoundingClientRect();
+  const check = chosen.element().getBoundingClientRect();
+  if (!label) throw new Error('Missing option label');
+  // The check trails the label in the reading direction.
+  expect(check.right - label.right).toBeGreaterThan(0);
+});
+
 it('uses the Input surface and focus treatment for the editable field', async () => {
   const { host } = await mount();
   const field = host.shadowRoot?.querySelector('[part="field"]');

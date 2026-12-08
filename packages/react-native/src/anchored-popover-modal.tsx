@@ -5,8 +5,10 @@ import type { LayoutChangeEvent, ViewStyle } from 'react-native';
 import { OverlayAction } from './overlay-content.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
+import { EdgeLayer } from './overlay-layer-insets.js';
 
 interface AnchoredPopoverModalProps {
+  testID?: string | undefined;
   present: boolean;
   usablePosition: boolean;
   close: () => void;
@@ -51,9 +53,12 @@ export function AnchoredPopoverModal({
   ink,
   arrow,
   children,
+  testID,
 }: AnchoredPopoverModalProps) {
   return (
     <OverlayModal
+      // The popover lines up with its trigger in window coordinates.
+      layer={EdgeLayer}
       present={present}
       scrim={false}
       onScrim={close}
@@ -66,42 +71,49 @@ export function AnchoredPopoverModal({
       onClosed={onClosed}
       onDismissed={onDismissed}
     >
-      {(entry, surface) => (
+      {(entry, surface, insets) => (
+        // The window layer leaves the top and bottom insets to the popover.
         <View
-          ref={viewport.ref}
-          onLayout={viewport.measure}
-          collapsable={false}
           pointerEvents="box-none"
-          style={{ flex: 1 }}
+          style={{ flex: 1, paddingTop: insets?.top, paddingBottom: insets?.bottom }}
         >
-          <Animated.View
-            ref={surface}
+          <View
+            ref={viewport.ref}
+            onLayout={viewport.measure}
             collapsable={false}
-            onLayout={onLayout}
-            pointerEvents={usablePosition ? 'auto' : 'none'}
-            accessibilityElementsHidden={!usablePosition}
-            importantForAccessibility={usablePosition ? 'auto' : 'no-hide-descendants'}
-            style={surfaceStyle}
+            pointerEvents="box-none"
+            style={{ flex: 1 }}
           >
-            {arrow}
-            <ScrollView
-              contentContainerStyle={{ paddingHorizontal, paddingVertical }}
-              keyboardShouldPersistTaps="handled"
-              style={{ flexShrink: 1 }}
+            <Animated.View
+              ref={surface}
+              testID={testID}
+              collapsable={false}
+              onLayout={onLayout}
+              pointerEvents={usablePosition ? 'auto' : 'none'}
+              accessibilityElementsHidden={!usablePosition}
+              importantForAccessibility={usablePosition ? 'auto' : 'no-hide-descendants'}
+              style={surfaceStyle}
             >
-              <View role="dialog" accessibilityLabel={label}>
-                {children}
+              {arrow}
+              <ScrollView
+                contentContainerStyle={{ paddingHorizontal, paddingVertical }}
+                keyboardShouldPersistTaps="handled"
+                style={{ flexShrink: 1 }}
+              >
+                <View role="dialog" accessibilityLabel={label}>
+                  {children}
+                </View>
+              </ScrollView>
+              <View style={{ alignSelf: 'flex-end', paddingHorizontal }}>
+                <OverlayAction
+                  controlRef={closeRef ?? entry}
+                  label={closeLabel}
+                  color={ink}
+                  onPress={close}
+                />
               </View>
-            </ScrollView>
-            <View style={{ alignSelf: 'flex-end', paddingHorizontal }}>
-              <OverlayAction
-                controlRef={closeRef ?? entry}
-                label={closeLabel}
-                color={ink}
-                onPress={close}
-              />
-            </View>
-          </Animated.View>
+            </Animated.View>
+          </View>
         </View>
       )}
     </OverlayModal>

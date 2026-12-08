@@ -115,7 +115,11 @@ again while it is still set shows nothing.
 - `show-count` (boolean | undefined, default false): Shows the current count and maximum next to the help or error text and announces reaching or exceeding the limit. Requires `maxlength`. When to use: give people feedback while writing to a limit.
 - `size` ("lg" | "md" | "sm" | "xl" | "xs", default 'md'): Token-backed field size (`--ki-input-{size}-*` tokens): the field box is 24, 32, 40, 48 or 56px tall in onmars, with its padding, radius, text and icon box; the label and help text follow in three steps. An unrecognized value matches no style rule and keeps the medium metrics. When to use: match the size of the buttons and fields around it. When NOT to use: do not pick a smaller size to fit a dense region or a larger one for touch; declare `data-ki-density` on the region instead, which composes with every size.
 - `type` ("email" | "password" | "search" | "tel" | "text" | "url", default 'text'): Entry kind with native single-line input semantics. Unknown runtime values fall back to `text`; `number` is not a v1 input kind. When NOT to use: use future numeric controls for locale-aware number entry.
-- `value` (string, default ''): Live text value. The attribute declares the initial default; the property is the current value and programmatic assignments are silent. Deviation from native (deliberate, research D2): assigning the ATTRIBUTE programmatically also replaces the displayed value, silently — native inputs would keep the user's dirty value. Form reset restores the attribute's current value. Listen to the native composed `input` event for live edits and the host's composed `change` event for commits. To simulate typing on the inner input in a test, dispatch `input` with `bubbles: true` and `composed: true`.
+- `value` (string, default ''): Live text value. The attribute declares the initial default; the property is the current value and programmatic assignments are silent. Deviation from native (deliberate): assigning the ATTRIBUTE programmatically also replaces the displayed value, silently — native inputs would keep the user's dirty value. Form reset restores the attribute's current value. Listen to the native composed `input` event for live edits and the host's composed `change` event for commits. To simulate typing on the inner input in a test, dispatch `input` with `bubbles: true` and `composed: true`.
+
+## JavaScript properties
+
+None.
 
 ## Slots
 
@@ -144,7 +148,7 @@ None.
 ## Other CSS custom properties
 
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.
 - `--ki-input-action-gap`: Gap between the input action and the preceding control or adornment. Default: `var(--ki-space-xs)`.
 - `--ki-input-action-padding-end`: Inline-end inset between the input action and the inside edge of the field border. Default: `var(--ki-space-xs)`.
 - `--ki-input-appearance-border-width`: Default border width of explicit text fields. Default: `var(--ki-control-border-width)`.
@@ -171,7 +175,7 @@ None.
 - `--ki-input-filled-placeholder-fg`: Placeholder on a filled field. Default: `var(--ki-text-supporting)`.
 - `--ki-input-filled-radius`: Block-start corner radius of a medium filled field. Default: onmars `var(--ki-input-radius)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-input-font-size`: dimension used by the input component for font size. Default: `var(--ki-typography-size-body-1)`.
-- `--ki-input-font-size-touch`: dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-typography-size-body-2)`.
+- `--ki-input-font-size-touch`: dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-typography-size-body-2)`.
 - `--ki-input-font-weight`: font weight used by the input component for font weight. Default: `var(--ki-typography-weight-body-normal)`.
 - `--ki-input-gap`: dimension used by the input component for gap. Default: onmars `var(--ki-space-xs)`, material3 `var(--ki-space-sm)`.
 - `--ki-input-height`: Minimum height of the medium input (40px). The field can grow with the text. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-space-14xl)`.
@@ -185,10 +189,10 @@ None.
 - `--ki-input-label-padding-inline`: 2px inline label inset, aligning the text with the field edge. Default: `var(--ki-space-xxs)`.
 - `--ki-input-lg-filled-radius`: Block-start radius of a lg filled field. Default: onmars `var(--ki-input-lg-radius)`, material3 `var(--ki-input-filled-radius)`.
 - `--ki-input-lg-font-size`: dimension used by the input component for lg font size: body-2 (Input-cell 8016:286 lg). Default: `var(--ki-typography-size-body-2)`.
-- `--ki-input-lg-height`: dimension used by the input component for lg height (Input-cell 8016:286 lg: 48px; consumed as min-block-size, spec 050). Default: `var(--ki-space-14xl)`.
+- `--ki-input-lg-height`: dimension used by the input component for lg height (Input-cell 8016:286 lg: 48px; consumed as min-block-size). Default: `var(--ki-space-14xl)`.
 - `--ki-input-lg-icon-size`: dimension used by the input component for the lg icon box (Input-cell 8016:286 lg icon 20px). Default: `var(--ki-space-5xl)`.
-- `--ki-input-lg-label-font-size`: dimension used by the input component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). Default: `var(--ki-typography-size-body-2)`.
-- `--ki-input-lg-label-line-height`: dimension used by the input component for the lg label line height (body-2, Input-label lg; spec 050 D4). Default: `var(--ki-typography-line-height-body-2)`.
+- `--ki-input-lg-label-font-size`: dimension used by the input component for the lg label font size: the Input-label 12021:6068 lg step, body-2. Default: `var(--ki-typography-size-body-2)`.
+- `--ki-input-lg-label-line-height`: dimension used by the input component for the lg label line height (body-2, Input-label lg). Default: `var(--ki-typography-line-height-body-2)`.
 - `--ki-input-lg-line-height`: dimension used by the input component for lg line height (body-2, Input-cell 8016:286 lg). Default: `var(--ki-typography-line-height-body-2)`.
 - `--ki-input-lg-outlined-radius`: Corner radius of a lg outlined field. Default: onmars `var(--ki-input-lg-radius)`, material3 `var(--ki-input-outlined-radius)`.
 - `--ki-input-lg-padding-inline`: Inline padding at size lg (12px). Default: `var(--ki-space-xl)`.
@@ -205,10 +209,10 @@ None.
 - `--ki-input-radius`: Medium field corner radius (10px), linked to the component radius scale. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-input-sm-filled-radius`: Block-start radius of a sm filled field. Default: onmars `var(--ki-input-sm-radius)`, material3 `var(--ki-input-filled-radius)`.
 - `--ki-input-sm-font-size`: dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm). Default: `var(--ki-typography-size-caption-2)`.
-- `--ki-input-sm-height`: dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size, spec 050). Default: `var(--ki-space-10xl)`.
+- `--ki-input-sm-height`: dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size). Default: `var(--ki-space-10xl)`.
 - `--ki-input-sm-icon-size`: dimension used by the input component for the sm icon box (Input-cell 8016:286 sm icon 16px). Default: `var(--ki-space-3xl)`.
-- `--ki-input-sm-label-font-size`: dimension used by the input component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). Default: `var(--ki-typography-size-caption-2)`.
-- `--ki-input-sm-label-line-height`: dimension used by the input component for the sm label line height (caption-2, Input-label sm; spec 050 D4). Default: `var(--ki-typography-line-height-caption-2)`.
+- `--ki-input-sm-label-font-size`: dimension used by the input component for the sm label font size: the Input-label 12021:6068 sm step, caption-2. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-input-sm-label-line-height`: dimension used by the input component for the sm label line height (caption-2, Input-label sm). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-input-sm-line-height`: dimension used by the input component for sm line height (caption-2, Input-cell 8016:286 sm). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-input-sm-outlined-radius`: Corner radius of a sm outlined field. Default: onmars `var(--ki-input-sm-radius)`, material3 `var(--ki-input-outlined-radius)`.
 - `--ki-input-sm-padding-inline`: Inline padding at size sm (8px). Default: `var(--ki-space-md)`.
@@ -216,10 +220,10 @@ None.
 - `--ki-input-sm-text-padding-inline`: Inline padding of the native control at size sm (4px). The medium size uses the field gap token. Default: `var(--ki-space-xs)`.
 - `--ki-input-xl-filled-radius`: Block-start radius of a xl filled field. Default: onmars `var(--ki-input-xl-radius)`, material3 `var(--ki-input-filled-radius)`.
 - `--ki-input-xl-font-size`: dimension used by the input component for xl font size: title-2 (Input-cell 8016:286 xl). Default: `var(--ki-typography-size-title-2)`.
-- `--ki-input-xl-height`: dimension used by the input component for xl height (Input-cell 8016:286 xl: 56px; consumed as min-block-size, spec 050). Default: `var(--ki-space-16xl)`.
+- `--ki-input-xl-height`: dimension used by the input component for xl height (Input-cell 8016:286 xl: 56px; consumed as min-block-size). Default: `var(--ki-space-16xl)`.
 - `--ki-input-xl-icon-size`: dimension used by the input component for the xl icon box (Input-cell 8016:286 xl icon 24px). Default: `var(--ki-space-7xl)`.
-- `--ki-input-xl-label-font-size`: dimension used by the input component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). Default: `var(--ki-typography-size-body-2)`.
-- `--ki-input-xl-label-line-height`: dimension used by the input component for the xl label line height (body-2, Input-label lg; spec 050 D4). Default: `var(--ki-typography-line-height-body-2)`.
+- `--ki-input-xl-label-font-size`: dimension used by the input component for the xl label font size: the Input-label 12021:6068 lg step, body-2. Default: `var(--ki-typography-size-body-2)`.
+- `--ki-input-xl-label-line-height`: dimension used by the input component for the xl label line height (body-2, Input-label lg). Default: `var(--ki-typography-line-height-body-2)`.
 - `--ki-input-xl-line-height`: dimension used by the input component for xl line height (title-2, Input-cell 8016:286 xl). Default: `var(--ki-typography-line-height-title-2)`.
 - `--ki-input-xl-outlined-radius`: Corner radius of a xl outlined field. Default: onmars `var(--ki-input-xl-radius)`, material3 `var(--ki-input-outlined-radius)`.
 - `--ki-input-xl-padding-inline`: dimension used by the input component for xl padding inline (Input-cell 8016:286 xl binds Space/2xl, 14px). Default: `var(--ki-space-2xl)`.
@@ -227,10 +231,10 @@ None.
 - `--ki-input-xl-text-padding-inline`: Inline padding of the native control at size xl (6px). The medium size uses the field gap token. Default: `var(--ki-space-sm)`.
 - `--ki-input-xs-filled-radius`: Block-start radius of a xs filled field. Default: onmars `var(--ki-input-xs-radius)`, material3 `var(--ki-input-filled-radius)`.
 - `--ki-input-xs-font-size`: 12px text for the extra-small size. Default: `var(--ki-typography-size-caption-2)`.
-- `--ki-input-xs-height`: dimension used by the input component for xs height (Input-cell 8016:286 xs: 24px; consumed as min-block-size, spec 050). Default: `var(--ki-space-7xl)`.
+- `--ki-input-xs-height`: dimension used by the input component for xs height (Input-cell 8016:286 xs: 24px; consumed as min-block-size). Default: `var(--ki-space-7xl)`.
 - `--ki-input-xs-icon-size`: dimension used by the input component for the xs icon box (Input-cell 8016:286 xs icon 14px). Default: `var(--ki-space-2xl)`.
-- `--ki-input-xs-label-font-size`: dimension used by the input component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). Default: `var(--ki-typography-size-caption-2)`.
-- `--ki-input-xs-label-line-height`: dimension used by the input component for the xs label line height (caption-2, Input-label sm; spec 050 D4). Default: `var(--ki-typography-line-height-caption-2)`.
+- `--ki-input-xs-label-font-size`: dimension used by the input component for the xs label font size: the Input-label 12021:6068 sm step, caption-2. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-input-xs-label-line-height`: dimension used by the input component for the xs label line height (caption-2, Input-label sm). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-input-xs-line-height`: dimension used by the input component for xs line height (caption-2, Input-cell 8016:286 xs). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-input-xs-outlined-radius`: Corner radius of a xs outlined field. Default: onmars `var(--ki-input-xs-radius)`, material3 `var(--ki-input-outlined-radius)`.
 - `--ki-input-xs-padding-inline`: Inline padding at size xs (6px). Default: `var(--ki-space-sm)`.

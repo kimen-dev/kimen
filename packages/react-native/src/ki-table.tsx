@@ -373,6 +373,7 @@ export function KiTable(props: KiTableProps): ReactElement | null {
 
   return (
     <View
+      testID={options.testID}
       role="table"
       accessibilityLabel={caption}
       accessibilityState={{ busy: options.loading }}

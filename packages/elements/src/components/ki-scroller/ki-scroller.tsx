@@ -39,7 +39,7 @@ export class KiScroller {
    * per-theme `--ki-scroller-*` tokens. An unrecognized value matches no
    * style selector and no `horizontal` code path, so the scroller keeps
    * the default vertical behavior (fallback by CSS construction plus a
-   * single strict comparison — no validation code, FR-002/FR-009).
+   * single strict comparison — no validation code).
    * @default 'vertical'
    */
   @Prop({ reflect: true }) orientation: KiScrollerOrientation = 'vertical';
@@ -47,7 +47,7 @@ export class KiScroller {
   /**
    * Accessible name of the scroll region ("Release notes", "Chat
    * messages"). Assistive technology receives a `region` with this name
-   * whose slotted content keeps its own semantics (FR-006). Documented as
+   * whose slotted content keeps its own semantics. Documented as
    * required: a scroller without a label renders but exposes no accessible
    * name and fails the accessibility audit (015-ki-progress precedent).
    * The label is never rendered visually.
@@ -55,7 +55,7 @@ export class KiScroller {
   @Prop() label!: string;
 
   /**
-   * Overflow state (FR-003, FR-005): the indicator and the viewport's Tab
+   * Overflow state: the indicator and the viewport's Tab
    * stop exist only while content actually overflows the declared axis.
    * Tracked at runtime via ResizeObserver (viewport and slotted elements)
    * plus slotchange, so S13/S14 transitions follow content and bounds

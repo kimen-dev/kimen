@@ -31,7 +31,7 @@ function groupAction(child: ReactNode) {
 }
 
 export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
-  const { attached, children, label, size, toolbar } = resolveKiButtonGroupProps(props);
+  const { attached, children, label, size, toolbar, testID } = resolveKiButtonGroupProps(props);
   const { tokens, direction } = useComponentTheme('ki-button-group');
   const inherited = use(GroupedControl);
   const items = Children.toArray(children).flatMap((child) =>
@@ -49,6 +49,7 @@ export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
       : tokens['ki-button-group-gap'];
   return (
     <View
+      testID={testID}
       style={{
         direction,
         gap,

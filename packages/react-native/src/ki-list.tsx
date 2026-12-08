@@ -185,7 +185,7 @@ function useListRowKeys(elements: readonly ReactElement<KiListItemProps>[], mode
 
 /** Composes native rows and applies selection only when an option activates. */
 export function KiList(props: KiListProps): ReactElement {
-  const { children, label, name, onKiChange, provided, required, selection, value } =
+  const { children, label, name, onKiChange, provided, required, selection, value, testID } =
     resolveKiListProps(props);
   const { tokens, direction, theme } = useComponentTheme('ki-list');
   const mode = normalizeListSelection(selection);
@@ -349,6 +349,7 @@ export function KiList(props: KiListProps): ReactElement {
 
   return (
     <View
+      testID={testID}
       ref={layoutTarget}
       onLayout={field.onLayout}
       accessibilityHint={field.error}

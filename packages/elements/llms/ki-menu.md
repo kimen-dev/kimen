@@ -94,6 +94,10 @@ the event detail.
 - `open` (boolean, default false): Whether the popup is open. Reflected when the user opens or dismisses it.
 - `placement` ("bottom-end" | "bottom-start" | "top-end" | "top-start", default 'bottom-start'): Preferred side and logical alignment. Flips when the opposite side has more room.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Place ki-menu-item, ki-menu-group, and ki-divider here.
@@ -118,7 +122,7 @@ None.
 ## CSS custom properties
 
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.
 - `--ki-menu-backdrop-filter`: Complete backdrop filter applied to the popup. Default: `var(--ki-effect-component-menu-backdrop-filter)`.
 - `--ki-menu-bg`: Base fill of the popup surface. Default: `var(--ki-surface-raised)`.
 - `--ki-menu-bg-image`: Optional image composited over the popup fill. Default: `var(--ki-surface-image-menu)`.

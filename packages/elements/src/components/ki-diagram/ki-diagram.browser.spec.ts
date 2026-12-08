@@ -227,7 +227,7 @@ it('S5: ArrowRight selects source when the drawing choice has focus', async () =
   await expect.element(page.getByRole('button', { name: 'Copy source' })).toBeVisible();
 });
 
-it('S6: names and describes each image and gives each source its own landmark', async () => {
+it('S6: names and describes each image and gives each source its own named group', async () => {
   const order = mount();
   const archive = mount(state, {
     heading: 'Archive lifecycle',
@@ -242,11 +242,9 @@ it('S6: names and describes each image and gives each source its own landmark', 
 
   order.view = 'source';
   archive.view = 'source';
+  await expect.element(page.getByRole('group', { name: 'Source · Order lifecycle' })).toBeVisible();
   await expect
-    .element(page.getByRole('region', { name: 'Source · Order lifecycle' }))
-    .toBeVisible();
-  await expect
-    .element(page.getByRole('region', { name: 'Source · Archive lifecycle' }))
+    .element(page.getByRole('group', { name: 'Source · Archive lifecycle' }))
     .toBeVisible();
   await expectAccessible(fixture);
 });

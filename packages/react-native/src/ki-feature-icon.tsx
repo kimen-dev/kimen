@@ -11,7 +11,7 @@ export type { KiFeatureIconProps } from './generated/ki-feature-icon.js';
 
 /** Centers a decorative glyph in a themed tile beside a heading. */
 export function KiFeatureIcon(props: KiFeatureIconProps): ReactElement {
-  const { children, shape, size, tone } = resolveKiFeatureIconProps(props);
+  const { children, shape, size, tone, testID } = resolveKiFeatureIconProps(props);
   const { direction, increasedContrast, tokens } = useComponentTheme('ki-feature-icon');
   const step =
     ['xs', 'sm', 'lg', 'xl'].includes(size) && size !== 'md' ? (`${size}-` as const) : '';
@@ -25,6 +25,7 @@ export function KiFeatureIcon(props: KiFeatureIconProps): ReactElement {
 
   return (
     <View
+      testID={testID}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       focusable={false}

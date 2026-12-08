@@ -1,6 +1,6 @@
 // @spec:286-react-native-ai-leaves
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 import { KiCheckpoint } from '@kimen/react-native/ki-checkpoint';
 import { KiCodeBlock } from '@kimen/react-native/ki-code-block';
@@ -18,7 +18,11 @@ import { tokens as step } from '@kimen/react-native/theme/onmars/ki-plan-step';
 import { tokens as source } from '@kimen/react-native/theme/onmars/ki-source';
 import { tokens as sources } from '@kimen/react-native/theme/onmars/ki-sources';
 import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
-import { renderThemed } from './support.js';
+import { first, hosts, renderThemed, styles } from './support.js';
+import { KiToolCall } from '@kimen/react-native/ki-tool-call';
+import { tokens as badge } from '@kimen/react-native/theme/onmars/ki-badge';
+import { tokens as iconButton } from '@kimen/react-native/theme/onmars/ki-icon-button';
+import { tokens as toolCall } from '@kimen/react-native/theme/onmars/ki-tool-call';
 
 const base = [button, icon, spinner];
 
@@ -97,4 +101,33 @@ it('S6 exposes a plan step’s detail only after native disclosure', async () =>
   await fireEvent(button, 'accessibilityAction', { nativeEvent: { actionName: 'expand' } });
   expect(button.props.accessibilityState).toMatchObject({ expanded: true });
   expect(screen.getByText('Check the inputs')).toBeOnTheScreen();
+});
+
+it('S9 frames a code block payload once and shows the status as a badge', async () => {
+  await renderThemed(
+    <KiToolCall
+      name="search_docs"
+      status="done"
+      open
+      input={
+        <KiCodeBlock language="json" copyable={false}>
+          {'{"query": "Validation"}'}
+        </KiCodeBlock>
+      }
+      output="[]"
+    />,
+    { groups: [button, icon, iconButton, spinner, toolCall, badge, code] },
+  );
+  const tool = toolCall.select({});
+  const badgeTheme = badge.select({});
+  const frames = hosts('View').filter(
+    (node) => styles(node).backgroundColor === tool['ki-tool-call-code-bg'],
+  );
+  // Only the plain-text output gets the tool call's code frame.
+  expect(frames).toHaveLength(1);
+  expect(within(first(frames)).getByText('[]')).toBeOnTheScreen();
+  const pill = hosts('View').filter(
+    (node) => styles(node).backgroundColor === badgeTheme['ki-badge-success-bg'],
+  );
+  expect(pill).toHaveLength(1);
 });

@@ -48,7 +48,7 @@ export function KiContextMeter(props: KiContextMeterProps): ReactElement {
   const track = tokens['ki-context-meter-track-color'];
   const gap = tokens['ki-layout-spacing-xs'];
   return (
-    <View style={{ direction, gap }}>
+    <View testID={resolved.testID} style={{ direction, gap }}>
       <View
         {...passiveAccessibility()}
         accessibilityRole="progressbar"

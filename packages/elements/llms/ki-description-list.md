@@ -37,6 +37,10 @@ Name the list with the record heading. Add a direct `ki-description` for each fi
 - `label` (string, required, default ''): Accessible name for the list. Use the same text as the visible record heading.
 - `layout` ("columns" | "rows", default 'rows'): Rows align field names. Columns stack each name above its value.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct ki-description children, in reading order.

@@ -81,6 +81,10 @@ description. Keep the original in application state and restore it on
 - `size` ("md" | "sm", default 'sm'): Size of the painted mark. Unknown values use the small metrics.
 - `trigger-label` (string, default 'AI-generated: about this content'): Accessible name of the disclosure button. Include the visible label.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.
@@ -128,7 +132,7 @@ None.
 - `--ki-ai-label-sm-height`: Minimum painted block size of the small AI mark. Default: onmars `var(--ki-layout-spacing-7xl)`, material3 `var(--ki-layout-spacing-5xl)`.
 - `--ki-ai-label-sm-icon-size`: Sparkles icon size in the small AI mark. Default: `var(--ki-layout-spacing-xl)`.
 - `--ki-ai-label-sm-padding-inline`: Inline inset of the small AI mark. Default: `var(--ki-layout-spacing-sm)`.
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.
 - `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.

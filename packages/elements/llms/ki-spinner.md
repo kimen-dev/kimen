@@ -56,6 +56,10 @@ defineCustomElement();
 - `size` ("lg" | "md" | "sm", default 'md'): Diameter of the ring. Choose the size that fits the surrounding content. Dots use a fixed size. Unrecognized values draw the medium ring.
 - `variant` ("dots" | "ring", default 'ring'): Use a ring for general inline activity and dots for assistant typing or thinking. Unrecognized values draw a ring.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

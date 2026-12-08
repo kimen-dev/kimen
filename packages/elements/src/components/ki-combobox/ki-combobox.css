@@ -122,7 +122,23 @@
 [part="option"][aria-selected="true"] {
   background-color: var(--ki-combobox-option-selected-bg);
   color: var(--ki-combobox-option-selected-fg);
-  border-inline-start: var(--ki-focus-ring-width) solid currentcolor;
+}
+
+/* Selected mark: the trailing check ki-select and ki-menu-item draw, so a
+   chosen option, single or multiple, never rests on the tint alone (WCAG
+   1.4.1) and the active option keeps the ring alone. Decorative:
+   aria-selected carries the state. `direction: ltr` keeps the strokes from
+   mirroring in RTL, and the lift centres the rotated glyph on the label. */
+[part="option"][aria-selected="true"]::after {
+  content: "";
+  block-size: var(--ki-combobox-icon-size);
+  inline-size: calc(var(--ki-combobox-icon-size) / 2);
+  border-block-end: var(--ki-outline-hairline-width) solid currentcolor;
+  border-inline-end: var(--ki-outline-hairline-width) solid currentcolor;
+  direction: ltr;
+  flex: none;
+  margin-inline: calc(var(--ki-combobox-icon-size) / 4);
+  transform: translateY(-18%) rotate(45deg);
 }
 
 [part="option"][data-active] {

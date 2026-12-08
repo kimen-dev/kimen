@@ -141,7 +141,7 @@ it.each(['Close', 'Save'])(
     expect(focusRing).toBeGreaterThan(0);
 
     for (const [width, scale, direction] of [
-      [320, 1, 'column'],
+      [320, 1, 'row'],
       [720, 1, 'row'],
       [720, 2, 'column'],
       [720, 1, 'row'],

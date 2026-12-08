@@ -60,6 +60,12 @@ export interface KiEmptyStateProps {
    * an image with empty alt text or a decorative SVG. Keep this slot free of controls.
    */
   media?: ReactNode;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiEmptyStateDefaults = {

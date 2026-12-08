@@ -204,3 +204,17 @@ it('S15 inherits disabled fieldset state and contributes no form entry', async (
   await form.submit();
   expect(form.submitted).toHaveBeenCalledWith({ values: {} });
 });
+
+it('S29 replaces {max} in the soft maximum message', async () => {
+  await renderFields(
+    <KiTextarea
+      label="Notes"
+      maxlength={3}
+      maxlengthErrorText="Raccourcissez le texte à {max} caractères."
+    />,
+    [tokens],
+  );
+  const editor = () => screen.getByLabelText('Notes');
+  await fireEvent.changeText(editor(), 'ABCD');
+  expect(editor()).toHaveProp('accessibilityHint', 'Raccourcissez le texte à 3 caractères.');
+});

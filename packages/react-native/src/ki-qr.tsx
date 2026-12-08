@@ -23,7 +23,7 @@ const quietModules = 4;
 
 /** Draws an encoded value locally. The host can offer a link or share action beside it. */
 export function KiQr(props: KiQrProps): ReactElement | null {
-  const { label, value } = resolveKiQrProps(props);
+  const { label, value, testID } = resolveKiQrProps(props);
   const { tokens } = useComponentTheme('ki-qr');
   const matrix = useMemo(() => (value ? encodeQr(qrBytes(value)) : null), [value]);
   if (!matrix) return null;
@@ -72,6 +72,7 @@ export function KiQr(props: KiQrProps): ReactElement | null {
 
   return (
     <View
+      testID={testID}
       {...accessibleGraphic(label === '' ? value : (label ?? value))}
       pointerEvents="none"
       style={{

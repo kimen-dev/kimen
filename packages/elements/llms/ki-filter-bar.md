@@ -67,6 +67,12 @@ Five or fewer time ranges use a segmented track. Use the same options format for
 - `time-ranges` (string | undefined): JSON array of time-range choices with value and label.
 - `value` (string | undefined): Initial or programmatic filter state as a JSON object.
 
+## JavaScript properties
+
+- `filters` (readonly KiFilterDefinition[]): Menu definitions supplied as a JavaScript property.
+- `timeRanges` (readonly KiFilterOption[]): Time choices. Up to five use a segmented track. The first is the unfiltered range.
+- `value` (KiFilterValue | undefined): Applied search, timeRange and menu values. Reads resolve against the latest choices.
+
 ## Slots
 
 None.
@@ -90,7 +96,7 @@ None.
 
 - `--ki-button-md-height`: dimension used by the button component for md height. Default: `var(--ki-space-12xl)`.
 - `--ki-chip-radius`: Corners of an unselected, input or assist chip. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-control-compact-pill-radius)`.
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.
 - `--ki-filter-bar-bg`: Filter surface. Default: `var(--ki-card-bg)`.
 - `--ki-filter-bar-divider-color`: Row divider. Default: `var(--ki-card-border-color)`.
 - `--ki-filter-bar-fg`: Supporting text. Default: `var(--ki-text-med-em)`.

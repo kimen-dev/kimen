@@ -18,7 +18,8 @@ import { useComponentTheme, useThemeContext } from './theme-context.js';
 export type { KiFabMenuItemProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu-item.js';
 
 export function KiFabMenuItem(props: KiFabMenuItemProps) {
-  const { children, href, iconName, onKiSelect, value, variant } = resolveKiFabMenuItemProps(props);
+  const { children, href, iconName, onKiSelect, value, variant, testID } =
+    resolveKiFabMenuItemProps(props);
   const { increasedContrast, reducedMotion, tokens } = useComponentTheme('ki-fab-menu-item');
   const { route } = useThemeContext();
   const report = use(FabMenuSelection);
@@ -32,6 +33,7 @@ export function KiFabMenuItem(props: KiFabMenuItemProps) {
   const outlined = increasedContrast || (Platform.OS === 'android' && Platform.Version < 28);
   return (
     <CompositeAction
+      testID={testID}
       {...focusOrder}
       accessibilityRole={destination ? 'link' : 'menuitem'}
       label={spoken.length ? spoken : (value ?? '')}

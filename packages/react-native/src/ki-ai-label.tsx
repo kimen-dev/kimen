@@ -47,9 +47,11 @@ export function KiAiLabel(props: KiAiLabelProps) {
   const transform = tokens['ki-ai-label-active-transform'];
   const detail = { ...typography['body-1'], color: tokens['ki-popover-fg'] };
 
+  // The visible mark carries the identifier whether or not it opens an explanation.
   function mark(pressed = false, hover = false) {
     return (
       <View
+        testID={resolved.testID}
         style={{
           direction,
           alignSelf: 'flex-start',

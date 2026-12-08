@@ -13,6 +13,7 @@ import { useComponentTheme } from './theme-context.js';
 import { useSheetEntryFocus } from './sheet-entry-focus.js';
 
 export interface MenuSurfaceProps {
+  testID?: string | undefined;
   anchor: ReactNode;
   triggerName?: string | undefined;
   Trigger?: typeof OverlayTrigger | undefined;
@@ -33,6 +34,7 @@ export interface MenuSurfaceProps {
 }
 
 export function MenuSurface({
+  testID,
   anchor,
   triggerName,
   Trigger,
@@ -60,6 +62,7 @@ export function MenuSurface({
 
   return (
     <CompositeSheet
+      testID={testID}
       label={
         label ??
         triggerName ??

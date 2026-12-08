@@ -155,6 +155,12 @@ export interface KiSearchProps {
    * Associates async suggestion children with their native request so late batches can be discarded.
    */
   suggestionsRequestId?: number;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiSearchDefaults = {

@@ -390,6 +390,26 @@ it('S5 S6 localizes native-paste and assigned-draft errors in a Spanish form', (
   );
 });
 
+it('S29 replaces {max} in a maximum message for a language Kimen does not ship', () => {
+  const { field, handlers, host, control, internals } = textareaFixture();
+  host.matches.mockImplementation((selector) => selector === ':lang(fr)');
+  field.maxlength = 3;
+  field.value = 'ABCD';
+  handlers.valueChanged();
+  expect(internals.setValidity).toHaveBeenLastCalledWith(
+    expect.objectContaining({ tooLong: true }),
+    'Shorten the text to fit the character limit.',
+    control,
+  );
+  field.maxlengthErrorText = 'Raccourcissez le texte à {max} caractères ({max} max).';
+  handlers.valueChanged();
+  expect(internals.setValidity).toHaveBeenLastCalledWith(
+    expect.objectContaining({ tooLong: true }),
+    'Raccourcissez le texte à 3 caractères (3 max).',
+    control,
+  );
+});
+
 it('S5 keeps an explicit maximum message verbatim in a Spanish form', () => {
   const { field, handlers, host, control, internals } = textareaFixture();
   host.matches.mockImplementation((selector) => selector === ':lang(es)');

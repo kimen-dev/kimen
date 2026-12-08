@@ -215,7 +215,7 @@ export class KiCheckbox {
   private earlyDefaultChecked: boolean | undefined;
   private releaseHostClick: (() => void) | undefined;
 
-  /** Whether the default slot holds label content (S27). */
+  /** Whether the default slot holds label content. */
   @State() private hasLabel = false;
 
   private releaseLabel: (() => void) | undefined;

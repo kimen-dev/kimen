@@ -44,7 +44,7 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
   }
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'stretch' }}>
+    <View testID={options.testID} style={{ flexDirection: 'row', alignItems: 'stretch' }}>
       <View style={{ flex: 1 }}>
         <ChoiceRow
           label={name}

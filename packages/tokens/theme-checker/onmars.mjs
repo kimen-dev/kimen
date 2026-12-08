@@ -1,3 +1,5 @@
+import exceptions from './onmars-exceptions.json' with { type: 'json' };
+
 // Component roles and control pairs come from the generated inventory. This
 // checker only resolves values local to the rule and shipped onmars defaults.
 const CONTROL_CORNERS = new Map([
@@ -25,6 +27,9 @@ const ROUND_PART =
   /(?:^|-)(?:avatar|dot|spinner|radio(?!-group))(?:-|$)|^(?:status-radius|progress-(?:linear|track|fill)-radius|slider-(?:track-|fill-)?radius)$/u;
 const ROUND_STATE = /^(?:.*(?:toggle|chip)-)(?:.*-)?selected(?:-|$)/u;
 const LEGACY_NO_SHADOW = /^00(?:rgba\(0,0,0,0\)|#0000|#00000000|transparent)$/iu;
+// Deviations the founder reviewed for the onmars theme itself. A theme that
+// keeps the shipped value gets no warning; any other value is checked.
+const APPROVED = new Set(exceptions.map(({ code, token, value }) => `${code} ${token} ${value}`));
 
 function pixels(value) {
   const match = LENGTH.exec(value);
@@ -98,7 +103,10 @@ export function checkOnmars(
   for (const [name, { text, offset }] of rule) {
     if (!(tokens.get(name) & 8)) continue;
     const part = name.slice(5);
-    const add = (code, fix) => report(name, offset, code, fix, 'warning');
+    const add = (code, fix) => {
+      if (!APPROVED.has(`${code} ${name} ${text.trim()}`))
+        report(name, offset, code, fix, 'warning');
+    };
     const source = actions.get(name);
     if (
       source &&

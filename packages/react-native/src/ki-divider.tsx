@@ -9,7 +9,7 @@ export type { KiDividerProps } from './generated/ki-divider.js';
 
 /** Draws a decorative rule across the available cross axis. */
 export function KiDivider(props: KiDividerProps): ReactElement {
-  const { orientation } = resolveKiDividerProps(props);
+  const { orientation, testID } = resolveKiDividerProps(props);
   const { tokens } = useComponentTheme('ki-divider');
   const thickness = tokens['ki-divider-thickness'];
   const margin =
@@ -17,6 +17,7 @@ export function KiDivider(props: KiDividerProps): ReactElement {
   const vertical = orientation === 'vertical';
   return (
     <View
+      testID={testID}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       focusable={false}

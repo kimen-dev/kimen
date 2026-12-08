@@ -45,6 +45,10 @@ manages visibility and focuses the heading when this step becomes active.
 - `min-length-label` (string, default 'Enter at least {limit} characters.'): Error for a schema answer shorter than the {limit} character minimum.
 - `step-id` (string | undefined): Stable identifier used by ki-wizard.current. An HTML id is also accepted.
 
+## JavaScript properties
+
+- `schema` (KiFormSchema): Optional schema to use in place of authored fields.
+
 ## Slots
 
 - (default): Authored fields in this step.

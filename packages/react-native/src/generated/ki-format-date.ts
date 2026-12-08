@@ -28,6 +28,12 @@ export interface KiFormatDateProps {
    * IANA time zone for a timestamp. A calendar date keeps its day in every zone.
    */
   timeZone?: string | undefined;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiFormatDateDefaults = {

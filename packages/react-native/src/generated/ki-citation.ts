@@ -40,6 +40,12 @@ export interface KiCitationProps {
    * Supply reference IDs in reading order, including repeated mentions, so native markers use the same numbering as the sources model.
    */
   citationOrder?: readonly string[];
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiCitationDefaults = {

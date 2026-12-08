@@ -55,6 +55,12 @@ export interface KiToasterProps {
    * The screen owns keyboard focus after a focused toast leaves, even when another dismiss action remains.
    */
   onDismissFocus?: () => void;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiToasterDefaults = {

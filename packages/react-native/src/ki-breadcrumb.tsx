@@ -85,7 +85,8 @@ function BreadcrumbAction({
 }
 
 export function KiBreadcrumb(props: KiBreadcrumbProps) {
-  const { children, closeLabel, label, maxItems, moreLabel } = resolveKiBreadcrumbProps(props);
+  const { children, closeLabel, label, maxItems, moreLabel, testID } =
+    resolveKiBreadcrumbProps(props);
   const { direction, tokens } = useComponentTheme('ki-breadcrumb');
   const items = Children.toArray(children).filter(
     (child): child is ReactElement<KiBreadcrumbItemProps> =>
@@ -131,7 +132,7 @@ export function KiBreadcrumb(props: KiBreadcrumbProps) {
 
   if (open && !overflow) setOpen(false);
   return (
-    <View style={{ direction, backgroundColor: tokens['ki-breadcrumb-bg'] }}>
+    <View testID={testID} style={{ direction, backgroundColor: tokens['ki-breadcrumb-bg'] }}>
       <NavigationName label={label} role="group" />
       <View
         style={{

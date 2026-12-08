@@ -60,7 +60,7 @@ Feature: Agent surfaces
   Scenario: Every published component has its own contract document
     Given the elements package with the ki-indicator component
     When the machine surfaces are generated
-    Then a ki-indicator document carries its guidance verbatim with its attributes, slots, parts, events, methods, styling tokens and examples
+    Then a ki-indicator document carries its guidance verbatim with its attributes, JavaScript properties, slots, parts, events, methods, styling tokens and examples
     And the document marks each attribute the contract declares required, numerically bounded or a URL
 
   # S10
@@ -88,3 +88,9 @@ Feature: Agent surfaces
     When the machine surfaces are generated
     Then every llms.txt links a generated theming guide
     And the repository llms.txt also links one generated guide per GenUI package carrying its usage guidance and entry points
+
+  # S14
+  Scenario: Public descriptions carry no internal references
+    Given the descriptions of every published component, property and token
+    When the machine surfaces are generated
+    Then none of them cites an internal specification, requirement or research note

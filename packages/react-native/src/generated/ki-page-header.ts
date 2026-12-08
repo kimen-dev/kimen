@@ -41,6 +41,12 @@ export interface KiPageHeaderProps {
    * Optional ki-tabs or other authored section navigation.
    */
   tabs?: ReactNode;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiPageHeaderDefaults = {

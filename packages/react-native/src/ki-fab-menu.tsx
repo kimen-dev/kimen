@@ -49,6 +49,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
     provided,
     scrim,
     variant,
+    testID,
   } = resolveKiFabMenuProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-fab-menu', 'ki-fab');
   const theme = useThemeContext();
@@ -58,7 +59,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
       ...theme,
       value: {
         ...theme.value,
-        tokens: { ...theme.value.tokens, 'ki-overlay-med-em': scrimColor },
+        tokens: { ...theme.value.tokens, 'ki-overlay-high-em': scrimColor },
       },
     }),
     [theme, scrimColor],
@@ -211,6 +212,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
           style={{ alignSelf: 'flex-start', opacity: present ? zero : undefined }}
         >
           <FabControl
+            testID={testID}
             controlRef={openerRef}
             label={label}
             iconName={iconName}

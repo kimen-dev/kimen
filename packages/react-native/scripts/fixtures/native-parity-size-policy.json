@@ -3,16 +3,24 @@
     "main": 200379,
     "train": {
       "mergedCap": 236054,
-      "bundled": 228523,
-      "pinned": 237053
+      "bundled": 230885,
+      "pinned": 239664
     }
   },
   "genui:ten-tag-app": {
     "main": 119152,
     "train": {
       "mergedCap": 128500,
-      "bundled": 124702,
-      "pinned": 128576
+      "bundled": 126056,
+      "pinned": 130006
+    }
+  },
+  "./ki-avatar": {
+    "main": 1675,
+    "train": {
+      "mergedCap": 1675,
+      "bundled": 1671,
+      "pinned": 1679
     }
   },
   "./ki-badge": {
@@ -22,8 +30,8 @@
     "main": 6287,
     "train": {
       "mergedCap": 6798,
-      "bundled": 7352,
-      "pinned": 7512
+      "bundled": 7552,
+      "pinned": 7711
     }
   },
   "./ki-copy-button": {
@@ -62,8 +70,8 @@
     ],
     "train": {
       "mergedCap": 7699,
-      "bundled": 9180,
-      "pinned": 9509
+      "bundled": 9237,
+      "pinned": 9569
     }
   },
   "./ki-fab-menu-item": {
@@ -94,8 +102,8 @@
     ],
     "train": {
       "mergedCap": 11110,
-      "bundled": 11461,
-      "pinned": 11917
+      "bundled": 11902,
+      "pinned": 12390
     }
   },
   "./ki-menu-item": {
@@ -145,8 +153,8 @@
     ],
     "train": {
       "mergedCap": 8282,
-      "bundled": 9326,
-      "pinned": 9679
+      "bundled": 10477,
+      "pinned": 10894
     }
   },
   "./ki-combobox": {
@@ -165,8 +173,8 @@
     ],
     "train": {
       "mergedCap": 10847,
-      "bundled": 10985,
-      "pinned": 11402
+      "bundled": 12190,
+      "pinned": 12676
     }
   },
   "./ki-search": {
@@ -181,8 +189,8 @@
     ],
     "train": {
       "mergedCap": 8315,
-      "bundled": 8895,
-      "pinned": 9174
+      "bundled": 9008,
+      "pinned": 9311
     }
   },
   "./ki-search-suggestion": {
@@ -224,8 +232,8 @@
     "main": 6586,
     "train": {
       "mergedCap": 7652,
-      "bundled": 8106,
-      "pinned": 8340
+      "bundled": 8215,
+      "pinned": 8454
     }
   },
   "./ki-timeline-item": {
@@ -259,8 +267,8 @@
     "main": 10307,
     "train": {
       "mergedCap": 11124,
-      "bundled": 10890,
-      "pinned": 11252
+      "bundled": 12003,
+      "pinned": 12442
     }
   },
   "./ki-toolbar": {
@@ -275,8 +283,8 @@
     ],
     "train": {
       "mergedCap": 13973,
-      "bundled": 13396,
-      "pinned": 14006
+      "bundled": 13485,
+      "pinned": 14088
     }
   },
   "./ki-user-menu": {
@@ -291,8 +299,8 @@
     ],
     "train": {
       "mergedCap": 13245,
-      "bundled": 12925,
-      "pinned": 13437
+      "bundled": 13022,
+      "pinned": 13548
     }
   },
   "./genui": {
@@ -327,12 +335,28 @@
       "pinned": 4640
     }
   },
+  "./ki-indicator": {
+    "main": 1200,
+    "train": {
+      "mergedCap": 1200,
+      "bundled": 1207,
+      "pinned": 1204
+    }
+  },
   "./ki-link": {
     "main": 2447,
     "train": {
       "mergedCap": 2447,
       "bundled": 2510,
       "pinned": 2528
+    }
+  },
+  "./ki-status": {
+    "main": 1300,
+    "train": {
+      "mergedCap": 1300,
+      "bundled": 1309,
+      "pinned": 1310
     }
   },
   "./theme": {
@@ -435,8 +459,8 @@
     "main": 4531,
     "train": {
       "mergedCap": 5202,
-      "bundled": 5317,
-      "pinned": 5462
+      "bundled": 5378,
+      "pinned": 5530
     }
   },
   "./theme/onmars/ki-input": {
@@ -523,8 +547,8 @@
     "main": 6744,
     "train": {
       "mergedCap": 7778,
-      "bundled": 8304,
-      "pinned": 8563
+      "bundled": 8772,
+      "pinned": 9049
     }
   },
   "./theme/onmars/ki-sources": {
@@ -563,8 +587,8 @@
     "main": 3300,
     "train": {
       "mergedCap": 3658,
-      "bundled": 3518,
-      "pinned": 3594
+      "bundled": 3602,
+      "pinned": 3686
     }
   },
   "./ki-details": {
@@ -619,40 +643,40 @@
     "main": 3150,
     "train": {
       "mergedCap": 3150,
-      "bundled": 3146,
-      "pinned": 3195
+      "bundled": 3207,
+      "pinned": 3260
     }
   },
   "./ki-dialog": {
     "main": 5626,
     "train": {
       "mergedCap": 5969,
-      "bundled": 6664,
-      "pinned": 6830
+      "bundled": 7304,
+      "pinned": 7475
     }
   },
   "./ki-drawer": {
     "main": 4953,
     "train": {
       "mergedCap": 5044,
-      "bundled": 6467,
-      "pinned": 6613
+      "bundled": 6560,
+      "pinned": 6709
     }
   },
   "./ki-popover": {
     "main": 6326,
     "train": {
       "mergedCap": 8430,
-      "bundled": 8581,
-      "pinned": 8901
+      "bundled": 9042,
+      "pinned": 9366
     }
   },
   "./ki-toast": {
     "main": 7556,
     "train": {
       "mergedCap": 8490,
-      "bundled": 9441,
-      "pinned": 9775
+      "bundled": 9504,
+      "pinned": 9846
     }
   },
   "./ki-toaster": {
@@ -675,8 +699,8 @@
     "main": 10756,
     "train": {
       "mergedCap": 12199,
-      "bundled": 12222,
-      "pinned": 12726
+      "bundled": 12788,
+      "pinned": 13324
     }
   },
   "./ki-notification": {
@@ -691,8 +715,8 @@
     "main": 9234,
     "train": {
       "mergedCap": 10873,
-      "bundled": 11288,
-      "pinned": 11704
+      "bundled": 11771,
+      "pinned": 12214
     }
   },
   "./ki-show-more": {
@@ -755,8 +779,8 @@
     "main": 12723,
     "train": {
       "mergedCap": 13472,
-      "bundled": 14296,
-      "pinned": 14875
+      "bundled": 15490,
+      "pinned": 16113
     }
   },
   "./theme/onmars/ki-select": {
@@ -803,8 +827,8 @@
     "main": 11493,
     "train": {
       "mergedCap": 12657,
-      "bundled": 12530,
-      "pinned": 12743
+      "bundled": 12661,
+      "pinned": 12849
     }
   },
   "./ki-format-number": {
@@ -827,8 +851,8 @@
     "main": 3783,
     "train": {
       "mergedCap": 4481,
-      "bundled": 4312,
-      "pinned": 4413
+      "bundled": 4430,
+      "pinned": 4522
     }
   },
   "./ki-breadcrumb-item": {
@@ -843,16 +867,16 @@
     "main": 13996,
     "train": {
       "mergedCap": 14963,
-      "bundled": 14645,
-      "pinned": 15062
+      "bundled": 15751,
+      "pinned": 16176
     }
   },
   "./ki-time-input": {
     "main": 7993,
     "train": {
       "mergedCap": 8836,
-      "bundled": 8619,
-      "pinned": 8919
+      "bundled": 9717,
+      "pinned": 10039
     }
   },
   "./ki-table": {
@@ -875,32 +899,32 @@
     "main": 12482,
     "train": {
       "mergedCap": 16049,
-      "bundled": 15678,
-      "pinned": 16283
+      "bundled": 15749,
+      "pinned": 16371
     }
   },
   "./ki-wizard": {
     "main": 16138,
     "train": {
       "mergedCap": 16932,
-      "bundled": 17887,
-      "pinned": 18590
+      "bundled": 19090,
+      "pinned": 19869
     }
   },
   "./ki-wizard-step": {
     "main": 13314,
     "train": {
       "mergedCap": 14030,
-      "bundled": 14823,
-      "pinned": 15412
+      "bundled": 16032,
+      "pinned": 16688
     }
   },
   "./ki-ai-label": {
     "main": 7612,
     "train": {
       "mergedCap": 9752,
-      "bundled": 10009,
-      "pinned": 10372
+      "bundled": 10460,
+      "pinned": 10835
     }
   },
   "./ki-citation": {
@@ -931,8 +955,8 @@
     "main": 10553,
     "train": {
       "mergedCap": 13410,
-      "bundled": 13348,
-      "pinned": 13811
+      "bundled": 13438,
+      "pinned": 13918
     }
   }
 }

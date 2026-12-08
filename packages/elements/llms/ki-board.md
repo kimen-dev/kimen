@@ -53,6 +53,11 @@ Handle `ki-card-move` and update the underlying data after accepting the request
 - `pickup-label` (string, default 'Picked up {card}'): Localized pickup announcement.
 - `request-label` (string, default 'Move requested: {card} to {column}, position {position}'): Localized move request announcement.
 
+## JavaScript properties
+
+- `cards` (KiBoardCardData[]): Card data in insertion order. Use stable IDs within the board.
+- `columns` (KiBoardColumnData[]): Lane data. Takes precedence over slotted columns when supplied.
+
 ## Slots
 
 - (default): Direct ki-board-column children with direct ki-board-card children.

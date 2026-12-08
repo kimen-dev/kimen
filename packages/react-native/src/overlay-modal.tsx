@@ -8,14 +8,18 @@ import { OverlayEscape, useOverlayEscape } from './overlay-escape.js';
 import type { OverlayFocusTarget, OverlayOpenerRef } from './overlay-focus.js';
 import { useSingleOverlayFocus } from './overlay-single-focus.js';
 import { estimateAndroidInsets, useOverlayInsets } from './overlay-insets.js';
+import type { OverlayLayer } from './overlay-layer-insets.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
 import { Theme, useThemeContext } from './theme-context.js';
+import type { NativeSafeAreaInsets } from './theme-context.js';
 
 // UIKit intersects the modal's mask with the application's supported orientations.
 const iosOrientations = ['portrait', 'portrait-upside-down', 'landscape'] as const;
 
 export interface OverlayModalProps {
   present: boolean;
+  /** Identifier for UI automation, set on the overlay's outermost view. */
+  testID?: string | undefined;
   presentation?: Pick<ModalProps, 'supportedOrientations'>;
   interactive?: boolean;
   onEscape: () => void;
@@ -31,9 +35,17 @@ export interface OverlayModalProps {
   initialFocus?: (() => void) | undefined;
   restoreFocus?: (() => void) | undefined;
   portal?: ((content: ReactNode) => ReactNode) | undefined;
+  /**
+   * Lays out the content in place of the default, which keeps the whole
+   * overlay inside the safe area. EdgeLayer is edge to edge and hands the
+   * content the insets to apply.
+   */
+  layer?: OverlayLayer | undefined;
   children: (
     entry: RefObject<OverlayFocusTarget | null>,
     panel: Ref<OverlayFocusTarget>,
+    /** The layer's insets as numbers; only a custom `layer` supplies them. */
+    insets?: NativeSafeAreaInsets,
   ) => ReactNode;
 }
 
@@ -104,6 +116,8 @@ export function OverlayModalWindow({
   portal,
   translucent: configuredTranslucency,
   children,
+  testID,
+  layer: Layer,
 }: ModalWindowProps) {
   const theme = useThemeContext();
   const { direction, tokens } = theme.value;
@@ -118,6 +132,7 @@ export function OverlayModalWindow({
       : needsEstimate
         ? estimateAndroidInsets(window)
         : insets;
+  const provided = portal ? insets : modalInsets;
   useEffect(() => {
     if (__DEV__ && visible && (estimated || needsEstimate)) {
       console.warn(
@@ -164,9 +179,15 @@ export function OverlayModalWindow({
     });
   }
 
+  const body = (insets?: NativeSafeAreaInsets) => (
+    <OverlayEscape.Provider value={nestedDismissals}>
+      {children?.(entry, panel, insets)}
+    </OverlayEscape.Provider>
+  );
   const content = (
     <View
       ref={root}
+      testID={testID}
       collapsable={false}
       accessibilityViewIsModal={!portal}
       accessibilityLabel={portal ? undefined : label}
@@ -178,7 +199,8 @@ export function OverlayModalWindow({
         flex: 1,
         ...(portal ? StyleSheet.absoluteFill : undefined),
         direction,
-        backgroundColor: scrim ? tokens['ki-overlay-med-em'] : undefined,
+        // The web dialog's backdrop: it darkens the page in both schemes.
+        backgroundColor: scrim ? tokens['ki-overlay-high-em'] : undefined,
       }}
     >
       {onScrim && (
@@ -191,15 +213,13 @@ export function OverlayModalWindow({
           style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}
         />
       )}
-      <OverlaySafeArea
-        insets={portal ? insets : modalInsets}
-        pointerEvents="box-none"
-        style={{ flex: 1 }}
-      >
-        <OverlayEscape.Provider value={nestedDismissals}>
-          {children?.(entry, panel)}
-        </OverlayEscape.Provider>
-      </OverlaySafeArea>
+      {Layer ? (
+        <Layer provided={provided} portal={!!portal} render={body} />
+      ) : (
+        <OverlaySafeArea insets={provided} pointerEvents="box-none" style={{ flex: 1 }}>
+          {body()}
+        </OverlaySafeArea>
+      )}
     </View>
   );
   if (portal) {

@@ -141,6 +141,10 @@ within those limits when binding guarded actions.
 - `total` (number | undefined, minimum 0): Total matching records in server mode, across all pages.
 - `trend-label` (string, default 'Trend: {values}'): Text alternative for a trend with {values} replaced by the localized values.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - `toolbar`: Application actions alongside the search and filters.
@@ -178,7 +182,7 @@ None.
 - `--ki-data-table-trend-block-size`: Height of a trend cell's line. Default: `var(--ki-layout-spacing-6xl)`.
 - `--ki-data-table-trend-inline-size`: Width of a trend cell's line. Default: `var(--ki-layout-spacing-19xl)`.
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.
 - `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-surface-transparent`: Transparent surface backing for a background image that carries its own opacity. Default: `var(--ki-color-transparent-black)`.

@@ -56,6 +56,7 @@ export function KiMessage(props: KiMessageProps) {
     previousBranchLabel,
     showActionsLabel,
     streaming,
+    testID,
   } = resolveKiMessageProps(props);
   const { direction, increasedContrast, reducedTransparency, tokens } =
     useComponentTheme('ki-conversation');
@@ -152,7 +153,8 @@ export function KiMessage(props: KiMessageProps) {
   return (
     <View
       testID={
-        user ? 'kimen-message-user' : event ? 'kimen-message-event' : 'kimen-message-assistant'
+        testID ??
+        (user ? 'kimen-message-user' : event ? 'kimen-message-event' : 'kimen-message-assistant')
       }
       role="article"
       {...(earlier && assistant ? pointer : undefined)}

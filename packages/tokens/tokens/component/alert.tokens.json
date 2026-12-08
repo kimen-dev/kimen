@@ -72,7 +72,7 @@
         },
         "border": {
           "$value": "{ki.outline.none}",
-          "$description": "color used by the alert component for the neutral card edge. onmars v2 draws it as the outline.low-em hairline of any flat card (spec 011 A2)."
+          "$description": "color used by the alert component for the neutral card edge. onmars v2 draws it as the outline.low-em hairline of any flat card."
         },
         "icon-bg": {
           "$value": "{ki.surface.primary-base-em-alpha}",

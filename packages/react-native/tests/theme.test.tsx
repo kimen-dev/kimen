@@ -159,6 +159,35 @@ it('S8 the public glyph entry registers a named image and preserves unknown-name
   expect(screen.queryByRole('image', { name: 'Missing' })).toBeNull();
 });
 
+it('S10 a button needs the loading theme only while it loads', async () => {
+  const onmars = themeSelector('onmars');
+  const groups = themeGroups('onmars', 'ki-button');
+  await render(themed(<KiButton>Save</KiButton>, { theme: onmars, groups }));
+  expect(screen.getByRole('button', { name: 'Save' })).toBeOnTheScreen();
+
+  const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  try {
+    await expect(
+      render(themed(<KiButton loading>Save</KiButton>, { theme: onmars, groups })),
+    ).rejects.toThrow('Missing onmars theme tokens for ki-spinner');
+  } finally {
+    error.mockRestore();
+  }
+});
+
 it('leaves group navigation to the first component that can move focus', () => {
   expect(nativeTheme).not.toHaveProperty('useKimenDirectionalNavigation');
+});
+
+it('S11 sets a testID on the outermost native view of a component', async () => {
+  await render(
+    themed(
+      <>
+        <KiButton testID="save">Save</KiButton>
+        <KiIcon testID="close-glyph" name="x" label="Close" />
+      </>,
+    ),
+  );
+  expect(screen.getByTestId('save')).toBe(screen.getByRole('button', { name: 'Save' }));
+  expect(screen.getByTestId('close-glyph', { includeHiddenElements: true })).toBeOnTheScreen();
 });

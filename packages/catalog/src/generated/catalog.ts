@@ -658,21 +658,21 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly props: {
         readonly initials: {
           readonly type: "string";
-          readonly description: "Initials rendered verbatim as the second fallback step — never derived\nfrom the label, never truncated (FR-003). Catalog guidance: one to two\ncharacters. With a label present the initials are presentational;\nassistive technology receives the label alone.";
+          readonly description: "Initials rendered verbatim as the second fallback step — never derived\nfrom the label, never truncated. Catalog guidance: one to two\ncharacters. With a label present the initials are presentational;\nassistive technology receives the label alone.";
         };
         readonly label: {
           readonly type: "string";
-          readonly description: "Accessible name for the identity (\"Ana García\"). With a label the avatar\nis exposed as a named non-interactive image (role `img`) in every content\nmode — the portrait never carries a second alternative text of its own.\nWithout a label the avatar is decorative and contributes nothing to the\naccessibility tree; the identity must then live in adjacent visible text\n(FR-002).";
+          readonly description: "Accessible name for the identity (\"Ana García\"). With a label the avatar\nis exposed as a named non-interactive image (role `img`) in every content\nmode — the portrait never carries a second alternative text of its own.\nWithout a label the avatar is decorative and contributes nothing to the\naccessibility tree; the identity must then live in adjacent visible text\n.";
         };
         readonly size: {
           readonly type: "enum";
           readonly values: readonly ["lg", "md", "sm", "xl", "xs", "xxs"];
-          readonly description: "Size step over the shared scale; per-size metrics (box, initials font,\nfigure glyph) are per-theme component tokens, never hardcoded (FR-004).\nAn unrecognized value matches no style selector, so the avatar keeps the\ndefault medium metrics (fallback by CSS construction, FR-007).";
+          readonly description: "Size step over the shared scale; per-size metrics (box, initials font,\nfigure glyph) are per-theme component tokens, never hardcoded.\nAn unrecognized value matches no style selector, so the avatar keeps the\ndefault medium metrics (fallback by CSS construction).";
           readonly default: "md";
         };
         readonly src: {
           readonly type: "string";
-          readonly description: "Portrait URL, the first step of the fallback chain. When it fails to\nload — initially or at runtime — the avatar silently falls back to the\ninitials (or the generic figure) with no error, no layout change and no\nevent (FR-001). Loading policy follows the platform image defaults.";
+          readonly description: "Portrait URL, the first step of the fallback chain. When it fails to\nload — initially or at runtime — the avatar silently falls back to the\ninitials (or the generic figure) with no error, no layout change and no\nevent. Loading policy follows the platform image defaults.";
           readonly format: "url";
         };
       };
@@ -690,12 +690,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly props: {
         readonly max: {
           readonly type: "number";
-          readonly description: "Visible cap for the member stack. When the member count exceeds it, the\nfirst `max` members render followed by a \"+N\" counter accounting exactly\nfor the hidden rest. Without it — or when it is not a positive whole\nnumber — every member renders and no counter appears; malformed\nagent-generated markup never breaks the page (FR-009, S14, S15).";
+          readonly description: "Visible cap for the member stack. When the member count exceeds it, the\nfirst `max` members render followed by a \"+N\" counter accounting exactly\nfor the hidden rest. Without it — or when it is not a positive whole\nnumber — every member renders and no counter appears; malformed\nagent-generated markup never breaks the page.";
         };
         readonly size: {
           readonly type: "enum";
           readonly values: readonly ["lg", "md", "sm", "xl", "xs", "xxs"];
-          readonly description: "Size step governing the metrics of every visible member and the counter\n(avatar vocabulary, FR-010). Member-declared sizes are overridden inside\na group so the stack stays uniform (S6). An unrecognized value matches\nno style selector, so the group keeps the default medium metrics\n(FR-007).";
+          readonly description: "Size step governing the metrics of every visible member and the counter\n(avatar vocabulary). Member-declared sizes are overridden inside\na group so the stack stays uniform. An unrecognized value matches\nno style selector, so the group keeps the default medium metrics\n.";
           readonly default: "md";
         };
       };
@@ -4606,19 +4606,19 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly props: {
         readonly count: {
           readonly type: "number";
-          readonly description: "Number of positions (non-negative integer): one dot renders per\nposition, in position order. A missing, non-numeric or negative value\nrenders zero dots — an authoring mistake by catalog guidance, never an\nerror state or a rendering failure (FR-002; empty ki-list precedent).\nAt most 20 positions render, and the catalog accepts no more: the\nindicator serves a short sequence of peer views, 20 dots are the longest\nrow that fits a 320 CSS px viewport (the WCAG reflow width) in both\nshipped themes, and one dot renders per position, so the bound also caps\nthe work a single node can demand. A larger value renders 20.";
+          readonly description: "Number of positions (non-negative integer): one dot renders per\nposition, in position order. A missing, non-numeric or negative value\nrenders zero dots — an authoring mistake by catalog guidance, never an\nerror state or a rendering failure (empty ki-list precedent).\nAt most 20 positions render, and the catalog accepts no more: the\nindicator serves a short sequence of peer views, 20 dots are the longest\nrow that fits a 320 CSS px viewport (the WCAG reflow width) in both\nshipped themes, and one dot renders per position, so the bound also caps\nthe work a single node can demand. A larger value renders 20.";
           readonly minimum: 0;
           readonly maximum: 20;
         };
         readonly current: {
           readonly type: "number";
-          readonly description: "The current position, 1-based to match the exposed position text\n(\"2 / 5\"). Exactly one dot presents the current appearance whenever\n`count` >= 1: values above `count` clamp to the last position, values\nbelow 1 and non-numeric values fall back to the first (FR-003). Updates\nre-render in place — the highlight and the exposed text follow\nimmediately, re-applying the normalization (FR-004). The catalog accepts\n1 to 20, the positions a bounded `count` can have.";
+          readonly description: "The current position, 1-based to match the exposed position text\n(\"2 / 5\"). Exactly one dot presents the current appearance whenever\n`count` >= 1: values above `count` clamp to the last position, values\nbelow 1 and non-numeric values fall back to the first. Updates\nre-render in place — the highlight and the exposed text follow\nimmediately, re-applying the normalization. The catalog accepts\n1 to 20, the positions a bounded `count` can have.";
           readonly minimum: 1;
           readonly maximum: 20;
         };
         readonly label: {
           readonly type: "string";
-          readonly description: "Accessible name of the sequence (\"Slide position\"). The exposed name\ncombines it with the wordless numeric position —\n\"<label>, <current> / <count>\" — on a single non-interactive graphic;\nwithout a label the name degrades to the bare position text (documented\nas required authoring, FR-005). The label is never rendered visually\nand position changes are never announced (no live region, FR-006).";
+          readonly description: "Accessible name of the sequence (\"Slide position\"). The exposed name\ncombines it with the wordless numeric position —\n\"<label>, <current> / <count>\" — on a single non-interactive graphic;\nwithout a label the name degrades to the bare position text (documented\nas required authoring). The label is never rendered visually\nand position changes are never announced (no live region).";
           readonly required: true;
         };
       };
@@ -4728,7 +4728,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly value: {
           readonly type: "string";
-          readonly description: "Live text value. The attribute declares the initial default; the property\nis the current value and programmatic assignments are silent.\nDeviation from native (deliberate, research D2): assigning the ATTRIBUTE\nprogrammatically also replaces the displayed value, silently — native\ninputs would keep the user's dirty value. Form reset restores the\nattribute's current value.\nListen to the native composed `input` event for live edits and the host's\ncomposed `change` event for commits. To simulate typing on the inner input\nin a test, dispatch `input` with `bubbles: true` and `composed: true`.";
+          readonly description: "Live text value. The attribute declares the initial default; the property\nis the current value and programmatic assignments are silent.\nDeviation from native (deliberate): assigning the ATTRIBUTE\nprogrammatically also replaces the displayed value, silently — native\ninputs would keep the user's dirty value. Form reset restores the\nattribute's current value.\nListen to the native composed `input` event for live edits and the host's\ncomposed `change` event for commits. To simulate typing on the inner input\nin a test, dispatch `input` with `bubbles: true` and `composed: true`.";
           readonly default: "";
         };
       };
@@ -6257,11 +6257,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly props: {
         readonly label: {
           readonly type: "string";
-          readonly description: "Accessible name stating the code's purpose (\"Open onmars.dev on your\nphone\"). The component exposes exactly one non-interactive image named\nby it, falling back to the encoded value when absent (FR-005) — never\nan unnamed graphic. The label is never rendered visually, and naming\nthe purpose is what tells assistive-technology users to look for the\naccessible alternative carrying the same payload (documented catalog\nguidance, FR-013).";
+          readonly description: "Accessible name stating the code's purpose (\"Open onmars.dev on your\nphone\"). The component exposes exactly one non-interactive image named\nby it, falling back to the encoded value when absent — never\nan unnamed graphic. The label is never rendered visually, and naming\nthe purpose is what tells assistive-technology users to look for the\naccessible alternative carrying the same payload (documented catalog\nguidance).";
         };
         readonly value: {
           readonly type: "string";
-          readonly description: "The exact text the code encodes — the single source of the content,\nencoded locally as one UTF-8 byte segment at error-correction level M\n(non-ASCII text additionally carries the UTF-8 ECI designator, so real\nscanners decode the declared string rather than an ISO-8859-1\nmisreading), so an independent decoder recovers it byte-for-byte,\nincluding non-ASCII text (FR-001), and no network request is ever made — the value is\ndata, never behavior: the component never interprets, resolves,\nnavigates to or fetches it (FR-002). Changes re-encode in place. When\nabsent, empty or beyond the capacity of the densest symbol (~2,331\nbytes at level M), nothing renders and nothing errors (FR-003).";
+          readonly description: "The exact text the code encodes — the single source of the content,\nencoded locally as one UTF-8 byte segment at error-correction level M\n(non-ASCII text additionally carries the UTF-8 ECI designator, so real\nscanners decode the declared string rather than an ISO-8859-1\nmisreading), so an independent decoder recovers it byte-for-byte,\nincluding non-ASCII text, and no network request is ever made — the value is\ndata, never behavior: the component never interprets, resolves,\nnavigates to or fetches it. Changes re-encode in place. When\nabsent, empty or beyond the capacity of the densest symbol (~2,331\nbytes at level M), nothing renders and nothing errors.";
         };
       };
       readonly slots: {};
@@ -6718,13 +6718,13 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly props: {
         readonly label: {
           readonly type: "string";
-          readonly description: "Accessible name of the scroll region (\"Release notes\", \"Chat\nmessages\"). Assistive technology receives a `region` with this name\nwhose slotted content keeps its own semantics (FR-006). Documented as\nrequired: a scroller without a label renders but exposes no accessible\nname and fails the accessibility audit (015-ki-progress precedent).\nThe label is never rendered visually.";
+          readonly description: "Accessible name of the scroll region (\"Release notes\", \"Chat\nmessages\"). Assistive technology receives a `region` with this name\nwhose slotted content keeps its own semantics. Documented as\nrequired: a scroller without a label renders but exposes no accessible\nname and fails the accessibility audit (015-ki-progress precedent).\nThe label is never rendered visually.";
           readonly required: true;
         };
         readonly orientation: {
           readonly type: "enum";
           readonly values: readonly ["horizontal", "vertical"];
-          readonly description: "Declared scroll axis, mapping the design source's `Type` axis:\n`vertical` (default) scrolls the block axis, `horizontal` the inline\naxis. One axis per instance; the cross axis clips. A structural axis,\nnever appearance — thickness, shape and colors of the indicator are\nper-theme `--ki-scroller-*` tokens. An unrecognized value matches no\nstyle selector and no `horizontal` code path, so the scroller keeps\nthe default vertical behavior (fallback by CSS construction plus a\nsingle strict comparison — no validation code, FR-002/FR-009).";
+          readonly description: "Declared scroll axis, mapping the design source's `Type` axis:\n`vertical` (default) scrolls the block axis, `horizontal` the inline\naxis. One axis per instance; the cross axis clips. A structural axis,\nnever appearance — thickness, shape and colors of the indicator are\nper-theme `--ki-scroller-*` tokens. An unrecognized value matches no\nstyle selector and no `horizontal` code path, so the scroller keeps\nthe default vertical behavior (fallback by CSS construction plus a\nsingle strict comparison — no validation code).";
           readonly default: "vertical";
         };
       };
@@ -7649,7 +7649,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly props: {
         readonly label: {
           readonly type: "string";
-          readonly description: "Accessible name for the state (\"Online\", \"Build failing\"). With a\nlabel the dot is exposed to assistive technology as a named\nnon-interactive image (role `img`); without one it is decorative and\ncontributes nothing to the accessibility tree — the meaning must then\nlive in adjacent visible text (FR-003, FR-008). The label is never\nrendered visually: visible status text belongs to ki-badge. Runtime\nchanges are not announced (no live region, FR-005).";
+          readonly description: "Accessible name for the state (\"Online\", \"Build failing\"). With a\nlabel the dot is exposed to assistive technology as a named\nnon-interactive image (role `img`); without one it is decorative and\ncontributes nothing to the accessibility tree — the meaning must then\nlive in adjacent visible text. The label is never\nrendered visually: visible status text belongs to ki-badge. Runtime\nchanges are not announced (no live region).";
         };
         readonly ring: {
           readonly type: "boolean";
@@ -7659,7 +7659,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly tone: {
           readonly type: "enum";
           readonly values: readonly ["danger", "info", "neutral", "success", "warning"];
-          readonly description: "Semantic intent, never appearance: each tone resolves its fill from\nthe per-theme `--ki-status-{tone}-color` tokens. An unrecognized value\nmatches no style selector, so the dot keeps the neutral appearance\n(fallback by CSS construction — no validation code, FR-007).";
+          readonly description: "Semantic intent, never appearance: each tone resolves its fill from\nthe per-theme `--ki-status-{tone}-color` tokens. An unrecognized value\nmatches no style selector, so the dot keeps the neutral appearance\n(fallback by CSS construction — no validation code).";
           readonly default: "neutral";
         };
       };
@@ -8212,7 +8212,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "maxlength-error-text": {
           readonly type: "string";
-          readonly description: "Localized message for an over-limit value. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the soft maximum message for the page language.";
+          readonly description: "Localized message for an over-limit value. `{max}` is replaced by the\nmaximum. `error-text` and `setCustomValidity()` take precedence.\nBuilt-in validation messages exist in English and Spanish only: on a\npage in any other language they are in English.\nWhen to use: translate the soft maximum message for the page language.";
           readonly default: "Shorten the text to fit the character limit.";
         };
         readonly "maxlength-mode": {
@@ -9215,7 +9215,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly props: {
         readonly label: {
           readonly type: "string";
-          readonly description: "Accessible name of the play control (\"Play the product tour\"). The\ncontrol is a real button exposing role button with exactly this name;\nthe frame contributes no role, name or state of its own (FR-004,\nFR-005). Documented as required: no default human-language string is\nbaked in, and an unlabeled control renders but fails the accessibility\naudit (015-ki-progress precedent). The label is never rendered visually.";
+          readonly description: "Accessible name of the play control (\"Play the product tour\"). The\ncontrol is a real button exposing role button with exactly this name;\nthe frame contributes no role, name or state of its own. Documented as\nrequired: no default human-language string is baked in, and an unlabeled\ncontrol renders but fails the accessibility audit. The label is never\nrendered visually.";
           readonly required: true;
         };
       };
@@ -9223,8 +9223,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "": "Exactly one native `<video>` element carrying its own poster, sources and `<track>` captions.";
       };
       readonly tag: "ki-video";
-      readonly whenNotToUse: "decorative background or ambient loops (plain CSS and\n`<video>` are the tool), audio-only recordings (use ki-audio),\nembeds from streaming platforms that ship their own player chrome (use\ntheir embed), or static imagery (use an image, not a video). `autoplay`\non the slotted media is unsupported: the facade's contract is that\nplayback begins only by explicit user activation — never on scroll,\nhover or visibility — so preexisting `autoplay` and `controls` on the\nslotted media are cleared when it arrives, and any playback already\nrunning is paused (FR-003; the native chrome returns at activation).";
-      readonly whenToUse: "playable content the person deliberately chooses to watch —\nproduct tours, talks, tutorials, announcements — presented as a poster\nwith one play control. Slot exactly one native `<video>` carrying its own\n`poster`, sources and `<track>` captions, omit `controls` (the component\nenables the native chrome the moment the facade yields, FR-002), and give\nthe control a `label` (required: the accessible name of the play button).";
+      readonly whenNotToUse: "decorative background or ambient loops (plain CSS and\n`<video>` are the tool), audio-only recordings (use ki-audio),\nembeds from streaming platforms that ship their own player chrome (use\ntheir embed), or static imagery (use an image, not a video). `autoplay`\non the slotted media is unsupported: the facade's contract is that\nplayback begins only by explicit user activation — never on scroll,\nhover or visibility — so preexisting `autoplay` and `controls` on the\nslotted media are cleared when it arrives, and any playback already\nrunning is paused (the native chrome returns at activation).";
+      readonly whenToUse: "playable content the person deliberately chooses to watch —\nproduct tours, talks, tutorials, announcements — presented as a poster\nwith one play control. Slot exactly one native `<video>` carrying its own\n`poster`, sources and `<track>` captions, omit `controls` (the component\nenables the native chrome the moment the facade yields), and give\nthe control a `label` (required: the accessible name of the play button).";
     };
     readonly "ki-voice-input": {
       readonly actionDetails: {

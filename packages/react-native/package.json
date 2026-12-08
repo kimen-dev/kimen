@@ -18,515 +18,515 @@
   "exports": {
     "./genui": {
       "types": "./dist/types/react-native/src/genui.d.ts",
-      "import": "./dist/genui.js"
+      "default": "./dist/genui.js"
     },
     "./genui-offer": {
       "types": "./dist/types/react-native/src/genui-offer.d.ts",
-      "import": "./dist/genui-offer.js"
+      "default": "./dist/genui-offer.js"
     },
     "./genui/all": {
       "types": "./dist/types/react-native/src/generated/genui-all.d.ts",
-      "import": "./dist/genui/all.js"
+      "default": "./dist/genui/all.js"
     },
     "./genui-inventory": {
       "types": "./dist/types/react-native/src/generated/genui-inventory.d.ts",
-      "import": "./dist/genui-inventory.js"
+      "default": "./dist/genui-inventory.js"
     },
     "./locale-subdivisions": {
       "types": "./dist/types/react-native/src/locale-subdivisions.d.ts",
-      "import": "./dist/locale-subdivisions.js"
+      "default": "./dist/locale-subdivisions.js"
     },
     "./ki-accordion": {
       "types": "./dist/types/react-native/src/ki-accordion.d.ts",
-      "import": "./dist/ki-accordion.js"
+      "default": "./dist/ki-accordion.js"
     },
     "./ki-ai-label": {
       "types": "./dist/types/react-native/src/ki-ai-label.d.ts",
-      "import": "./dist/ki-ai-label.js"
+      "default": "./dist/ki-ai-label.js"
     },
     "./ki-alert": {
       "types": "./dist/types/react-native/src/ki-alert.d.ts",
-      "import": "./dist/ki-alert.js"
+      "default": "./dist/ki-alert.js"
     },
     "./ki-avatar": {
       "types": "./dist/types/react-native/src/ki-avatar.d.ts",
-      "import": "./dist/ki-avatar.js"
+      "default": "./dist/ki-avatar.js"
     },
     "./ki-avatar-group": {
       "types": "./dist/types/react-native/src/ki-avatar-group.d.ts",
-      "import": "./dist/ki-avatar-group.js"
+      "default": "./dist/ki-avatar-group.js"
     },
     "./ki-badge": {
       "types": "./dist/types/react-native/src/ki-badge.d.ts",
-      "import": "./dist/ki-badge.js"
+      "default": "./dist/ki-badge.js"
     },
     "./ki-breadcrumb": {
       "types": "./dist/types/react-native/src/ki-breadcrumb.d.ts",
-      "import": "./dist/ki-breadcrumb.js"
+      "default": "./dist/ki-breadcrumb.js"
     },
     "./ki-breadcrumb-item": {
       "types": "./dist/types/react-native/src/ki-breadcrumb-item.d.ts",
-      "import": "./dist/ki-breadcrumb-item.js"
+      "default": "./dist/ki-breadcrumb-item.js"
     },
     "./ki-button": {
       "types": "./dist/types/react-native/src/ki-button.d.ts",
-      "import": "./dist/ki-button.js"
+      "default": "./dist/ki-button.js"
     },
     "./ki-button-group": {
       "types": "./dist/types/react-native/src/ki-button-group.d.ts",
-      "import": "./dist/ki-button-group.js"
+      "default": "./dist/ki-button-group.js"
     },
     "./ki-calendar": {
       "types": "./dist/types/react-native/src/ki-calendar.d.ts",
-      "import": "./dist/ki-calendar.js"
+      "default": "./dist/ki-calendar.js"
     },
     "./ki-calendar-event": {
       "types": "./dist/types/react-native/src/ki-calendar-event.d.ts",
-      "import": "./dist/ki-calendar-event.js"
+      "default": "./dist/ki-calendar-event.js"
     },
     "./ki-card": {
       "types": "./dist/types/react-native/src/ki-card.d.ts",
-      "import": "./dist/ki-card.js"
+      "default": "./dist/ki-card.js"
     },
     "./ki-carousel": {
       "types": "./dist/types/react-native/src/ki-carousel.d.ts",
-      "import": "./dist/ki-carousel.js"
+      "default": "./dist/ki-carousel.js"
     },
     "./ki-carousel-item": {
       "types": "./dist/types/react-native/src/ki-carousel-item.d.ts",
-      "import": "./dist/ki-carousel-item.js"
+      "default": "./dist/ki-carousel-item.js"
     },
     "./ki-chart": {
       "types": "./dist/types/react-native/src/ki-chart.d.ts",
-      "import": "./dist/ki-chart.js"
+      "default": "./dist/ki-chart.js"
     },
     "./ki-checkbox": {
       "types": "./dist/types/react-native/src/ki-checkbox.d.ts",
-      "import": "./dist/ki-checkbox.js"
+      "default": "./dist/ki-checkbox.js"
     },
     "./ki-checkbox-group": {
       "types": "./dist/types/react-native/src/ki-checkbox-group.d.ts",
-      "import": "./dist/ki-checkbox-group.js"
+      "default": "./dist/ki-checkbox-group.js"
     },
     "./ki-checkpoint": {
       "types": "./dist/types/react-native/src/ki-checkpoint.d.ts",
-      "import": "./dist/ki-checkpoint.js"
+      "default": "./dist/ki-checkpoint.js"
     },
     "./ki-chip": {
       "types": "./dist/types/react-native/src/ki-chip.d.ts",
-      "import": "./dist/ki-chip.js"
+      "default": "./dist/ki-chip.js"
     },
     "./ki-chip-group": {
       "types": "./dist/types/react-native/src/ki-chip-group.d.ts",
-      "import": "./dist/ki-chip-group.js"
+      "default": "./dist/ki-chip-group.js"
     },
     "./ki-citation": {
       "types": "./dist/types/react-native/src/ki-citation.d.ts",
-      "import": "./dist/ki-citation.js"
+      "default": "./dist/ki-citation.js"
     },
     "./ki-code-block": {
       "types": "./dist/types/react-native/src/ki-code-block.d.ts",
-      "import": "./dist/ki-code-block.js"
+      "default": "./dist/ki-code-block.js"
     },
     "./ki-combobox": {
       "types": "./dist/types/react-native/src/ki-combobox.d.ts",
-      "import": "./dist/ki-combobox.js"
+      "default": "./dist/ki-combobox.js"
     },
     "./ki-confirmation": {
       "types": "./dist/types/react-native/src/ki-confirmation.d.ts",
-      "import": "./dist/ki-confirmation.js"
+      "default": "./dist/ki-confirmation.js"
     },
     "./ki-context-meter": {
       "types": "./dist/types/react-native/src/ki-context-meter.d.ts",
-      "import": "./dist/ki-context-meter.js"
+      "default": "./dist/ki-context-meter.js"
     },
     "./ki-conversation": {
       "types": "./dist/types/react-native/src/ki-conversation.d.ts",
-      "import": "./dist/ki-conversation.js"
+      "default": "./dist/ki-conversation.js"
     },
     "./ki-conversation-list": {
       "types": "./dist/types/react-native/src/ki-conversation-list.d.ts",
-      "import": "./dist/ki-conversation-list.js"
+      "default": "./dist/ki-conversation-list.js"
     },
     "./ki-copy-button": {
       "types": "./dist/types/react-native/src/ki-copy-button.d.ts",
-      "import": "./dist/ki-copy-button.js"
+      "default": "./dist/ki-copy-button.js"
     },
     "./ki-counter": {
       "types": "./dist/types/react-native/src/ki-counter.d.ts",
-      "import": "./dist/ki-counter.js"
+      "default": "./dist/ki-counter.js"
     },
     "./ki-date-picker": {
       "types": "./dist/types/react-native/src/ki-date-picker.d.ts",
-      "import": "./dist/ki-date-picker.js"
+      "default": "./dist/ki-date-picker.js"
     },
     "./ki-description": {
       "types": "./dist/types/react-native/src/ki-description.d.ts",
-      "import": "./dist/ki-description.js"
+      "default": "./dist/ki-description.js"
     },
     "./ki-description-list": {
       "types": "./dist/types/react-native/src/ki-description-list.d.ts",
-      "import": "./dist/ki-description-list.js"
+      "default": "./dist/ki-description-list.js"
     },
     "./ki-details": {
       "types": "./dist/types/react-native/src/ki-details.d.ts",
-      "import": "./dist/ki-details.js"
+      "default": "./dist/ki-details.js"
     },
     "./ki-dialog": {
       "types": "./dist/types/react-native/src/ki-dialog.d.ts",
-      "import": "./dist/ki-dialog.js"
+      "default": "./dist/ki-dialog.js"
     },
     "./ki-divider": {
       "types": "./dist/types/react-native/src/ki-divider.d.ts",
-      "import": "./dist/ki-divider.js"
+      "default": "./dist/ki-divider.js"
     },
     "./ki-drawer": {
       "types": "./dist/types/react-native/src/ki-drawer.d.ts",
-      "import": "./dist/ki-drawer.js"
+      "default": "./dist/ki-drawer.js"
     },
     "./ki-empty-state": {
       "types": "./dist/types/react-native/src/ki-empty-state.d.ts",
-      "import": "./dist/ki-empty-state.js"
+      "default": "./dist/ki-empty-state.js"
     },
     "./ki-fab": {
       "types": "./dist/types/react-native/src/ki-fab.d.ts",
-      "import": "./dist/ki-fab.js"
+      "default": "./dist/ki-fab.js"
     },
     "./ki-fab-menu": {
       "types": "./dist/types/react-native/src/ki-fab-menu.d.ts",
-      "import": "./dist/ki-fab-menu.js"
+      "default": "./dist/ki-fab-menu.js"
     },
     "./ki-fab-menu-item": {
       "types": "./dist/types/react-native/src/ki-fab-menu-item.d.ts",
-      "import": "./dist/ki-fab-menu-item.js"
+      "default": "./dist/ki-fab-menu-item.js"
     },
     "./ki-feature-icon": {
       "types": "./dist/types/react-native/src/ki-feature-icon.d.ts",
-      "import": "./dist/ki-feature-icon.js"
+      "default": "./dist/ki-feature-icon.js"
     },
     "./ki-file-card": {
       "types": "./dist/types/react-native/src/ki-file-card.d.ts",
-      "import": "./dist/ki-file-card.js"
+      "default": "./dist/ki-file-card.js"
     },
     "./ki-filter-bar": {
       "types": "./dist/types/react-native/src/ki-filter-bar.d.ts",
-      "import": "./dist/ki-filter-bar.js"
+      "default": "./dist/ki-filter-bar.js"
     },
     "./ki-form": {
       "types": "./dist/types/react-native/src/ki-form.d.ts",
-      "import": "./dist/ki-form.js"
+      "default": "./dist/ki-form.js"
     },
     "./ki-format-date": {
       "types": "./dist/types/react-native/src/ki-format-date.d.ts",
-      "import": "./dist/ki-format-date.js"
+      "default": "./dist/ki-format-date.js"
     },
     "./ki-format-number": {
       "types": "./dist/types/react-native/src/ki-format-number.d.ts",
-      "import": "./dist/ki-format-number.js"
+      "default": "./dist/ki-format-number.js"
     },
     "./ki-grid": {
       "types": "./dist/types/react-native/src/ki-grid.d.ts",
-      "import": "./dist/ki-grid.js"
+      "default": "./dist/ki-grid.js"
     },
     "./ki-icon": {
       "types": "./dist/types/react-native/src/ki-icon.d.ts",
-      "import": "./dist/ki-icon.js"
+      "default": "./dist/ki-icon.js"
     },
     "./ki-icon-button": {
       "types": "./dist/types/react-native/src/ki-icon-button.d.ts",
-      "import": "./dist/ki-icon-button.js"
+      "default": "./dist/ki-icon-button.js"
     },
     "./ki-image": {
       "types": "./dist/types/react-native/src/ki-image.d.ts",
-      "import": "./dist/ki-image.js"
+      "default": "./dist/ki-image.js"
     },
     "./ki-indicator": {
       "types": "./dist/types/react-native/src/ki-indicator.d.ts",
-      "import": "./dist/ki-indicator.js"
+      "default": "./dist/ki-indicator.js"
     },
     "./ki-input": {
       "types": "./dist/types/react-native/src/ki-input.d.ts",
-      "import": "./dist/ki-input.js"
+      "default": "./dist/ki-input.js"
     },
     "./ki-link": {
       "types": "./dist/types/react-native/src/ki-link.d.ts",
-      "import": "./dist/ki-link.js"
+      "default": "./dist/ki-link.js"
     },
     "./ki-list": {
       "types": "./dist/types/react-native/src/ki-list.d.ts",
-      "import": "./dist/ki-list.js"
+      "default": "./dist/ki-list.js"
     },
     "./ki-list-item": {
       "types": "./dist/types/react-native/src/ki-list-item.d.ts",
-      "import": "./dist/ki-list-item.js"
+      "default": "./dist/ki-list-item.js"
     },
     "./ki-markdown": {
       "types": "./dist/types/react-native/src/ki-markdown.d.ts",
-      "import": "./dist/ki-markdown.js"
+      "default": "./dist/ki-markdown.js"
     },
     "./ki-menu": {
       "types": "./dist/types/react-native/src/ki-menu.d.ts",
-      "import": "./dist/ki-menu.js"
+      "default": "./dist/ki-menu.js"
     },
     "./ki-menu-group": {
       "types": "./dist/types/react-native/src/ki-menu-group.d.ts",
-      "import": "./dist/ki-menu-group.js"
+      "default": "./dist/ki-menu-group.js"
     },
     "./ki-menu-item": {
       "types": "./dist/types/react-native/src/ki-menu-item.d.ts",
-      "import": "./dist/ki-menu-item.js"
+      "default": "./dist/ki-menu-item.js"
     },
     "./ki-message": {
       "types": "./dist/types/react-native/src/ki-message.d.ts",
-      "import": "./dist/ki-message.js"
+      "default": "./dist/ki-message.js"
     },
     "./ki-meter": {
       "types": "./dist/types/react-native/src/ki-meter.d.ts",
-      "import": "./dist/ki-meter.js"
+      "default": "./dist/ki-meter.js"
     },
     "./ki-mobile-nav": {
       "types": "./dist/types/react-native/src/ki-mobile-nav.d.ts",
-      "import": "./dist/ki-mobile-nav.js"
+      "default": "./dist/ki-mobile-nav.js"
     },
     "./ki-mobile-nav-item": {
       "types": "./dist/types/react-native/src/ki-mobile-nav-item.d.ts",
-      "import": "./dist/ki-mobile-nav-item.js"
+      "default": "./dist/ki-mobile-nav-item.js"
     },
     "./ki-note": {
       "types": "./dist/types/react-native/src/ki-note.d.ts",
-      "import": "./dist/ki-note.js"
+      "default": "./dist/ki-note.js"
     },
     "./ki-notification": {
       "types": "./dist/types/react-native/src/ki-notification.d.ts",
-      "import": "./dist/ki-notification.js"
+      "default": "./dist/ki-notification.js"
     },
     "./ki-notification-center": {
       "types": "./dist/types/react-native/src/ki-notification-center.d.ts",
-      "import": "./dist/ki-notification-center.js"
+      "default": "./dist/ki-notification-center.js"
     },
     "./ki-number-input": {
       "types": "./dist/types/react-native/src/ki-number-input.d.ts",
-      "import": "./dist/ki-number-input.js"
+      "default": "./dist/ki-number-input.js"
     },
     "./ki-option": {
       "types": "./dist/types/react-native/src/ki-option.d.ts",
-      "import": "./dist/ki-option.js"
+      "default": "./dist/ki-option.js"
     },
     "./ki-page-header": {
       "types": "./dist/types/react-native/src/ki-page-header.d.ts",
-      "import": "./dist/ki-page-header.js"
+      "default": "./dist/ki-page-header.js"
     },
     "./ki-pagination": {
       "types": "./dist/types/react-native/src/ki-pagination.d.ts",
-      "import": "./dist/ki-pagination.js"
+      "default": "./dist/ki-pagination.js"
     },
     "./ki-plan": {
       "types": "./dist/types/react-native/src/ki-plan.d.ts",
-      "import": "./dist/ki-plan.js"
+      "default": "./dist/ki-plan.js"
     },
     "./ki-plan-step": {
       "types": "./dist/types/react-native/src/ki-plan-step.d.ts",
-      "import": "./dist/ki-plan-step.js"
+      "default": "./dist/ki-plan-step.js"
     },
     "./ki-popover": {
       "types": "./dist/types/react-native/src/ki-popover.d.ts",
-      "import": "./dist/ki-popover.js"
+      "default": "./dist/ki-popover.js"
     },
     "./ki-progress": {
       "types": "./dist/types/react-native/src/ki-progress.d.ts",
-      "import": "./dist/ki-progress.js"
+      "default": "./dist/ki-progress.js"
     },
     "./ki-prompt-input": {
       "types": "./dist/types/react-native/src/ki-prompt-input.d.ts",
-      "import": "./dist/ki-prompt-input.js"
+      "default": "./dist/ki-prompt-input.js"
     },
     "./ki-qr": {
       "types": "./dist/types/react-native/src/ki-qr.d.ts",
-      "import": "./dist/ki-qr.js"
+      "default": "./dist/ki-qr.js"
     },
     "./ki-radio": {
       "types": "./dist/types/react-native/src/ki-radio.d.ts",
-      "import": "./dist/ki-radio.js"
+      "default": "./dist/ki-radio.js"
     },
     "./ki-radio-group": {
       "types": "./dist/types/react-native/src/ki-radio-group.d.ts",
-      "import": "./dist/ki-radio-group.js"
+      "default": "./dist/ki-radio-group.js"
     },
     "./ki-rating": {
       "types": "./dist/types/react-native/src/ki-rating.d.ts",
-      "import": "./dist/ki-rating.js"
+      "default": "./dist/ki-rating.js"
     },
     "./ki-reasoning": {
       "types": "./dist/types/react-native/src/ki-reasoning.d.ts",
-      "import": "./dist/ki-reasoning.js"
+      "default": "./dist/ki-reasoning.js"
     },
     "./ki-relative-time": {
       "types": "./dist/types/react-native/src/ki-relative-time.d.ts",
-      "import": "./dist/ki-relative-time.js"
+      "default": "./dist/ki-relative-time.js"
     },
     "./ki-search": {
       "types": "./dist/types/react-native/src/ki-search.d.ts",
-      "import": "./dist/ki-search.js"
+      "default": "./dist/ki-search.js"
     },
     "./ki-search-suggestion": {
       "types": "./dist/types/react-native/src/ki-search-suggestion.d.ts",
-      "import": "./dist/ki-search-suggestion.js"
+      "default": "./dist/ki-search-suggestion.js"
     },
     "./ki-segment": {
       "types": "./dist/types/react-native/src/ki-segment.d.ts",
-      "import": "./dist/ki-segment.js"
+      "default": "./dist/ki-segment.js"
     },
     "./ki-segmented-control": {
       "types": "./dist/types/react-native/src/ki-segmented-control.d.ts",
-      "import": "./dist/ki-segmented-control.js"
+      "default": "./dist/ki-segmented-control.js"
     },
     "./ki-select": {
       "types": "./dist/types/react-native/src/ki-select.d.ts",
-      "import": "./dist/ki-select.js"
+      "default": "./dist/ki-select.js"
     },
     "./ki-show-more": {
       "types": "./dist/types/react-native/src/ki-show-more.d.ts",
-      "import": "./dist/ki-show-more.js"
+      "default": "./dist/ki-show-more.js"
     },
     "./ki-skeleton": {
       "types": "./dist/types/react-native/src/ki-skeleton.d.ts",
-      "import": "./dist/ki-skeleton.js"
+      "default": "./dist/ki-skeleton.js"
     },
     "./ki-slider": {
       "types": "./dist/types/react-native/src/ki-slider.d.ts",
-      "import": "./dist/ki-slider.js"
+      "default": "./dist/ki-slider.js"
     },
     "./ki-source": {
       "types": "./dist/types/react-native/src/ki-source.d.ts",
-      "import": "./dist/ki-source.js"
+      "default": "./dist/ki-source.js"
     },
     "./ki-sources": {
       "types": "./dist/types/react-native/src/ki-sources.d.ts",
-      "import": "./dist/ki-sources.js"
+      "default": "./dist/ki-sources.js"
     },
     "./ki-sparkline": {
       "types": "./dist/types/react-native/src/ki-sparkline.d.ts",
-      "import": "./dist/ki-sparkline.js"
+      "default": "./dist/ki-sparkline.js"
     },
     "./ki-spinner": {
       "types": "./dist/types/react-native/src/ki-spinner.d.ts",
-      "import": "./dist/ki-spinner.js"
+      "default": "./dist/ki-spinner.js"
     },
     "./ki-stack": {
       "types": "./dist/types/react-native/src/ki-stack.d.ts",
-      "import": "./dist/ki-stack.js"
+      "default": "./dist/ki-stack.js"
     },
     "./ki-stat": {
       "types": "./dist/types/react-native/src/ki-stat.d.ts",
-      "import": "./dist/ki-stat.js"
+      "default": "./dist/ki-stat.js"
     },
     "./ki-status": {
       "types": "./dist/types/react-native/src/ki-status.d.ts",
-      "import": "./dist/ki-status.js"
+      "default": "./dist/ki-status.js"
     },
     "./ki-step": {
       "types": "./dist/types/react-native/src/ki-step.d.ts",
-      "import": "./dist/ki-step.js"
+      "default": "./dist/ki-step.js"
     },
     "./ki-stepper": {
       "types": "./dist/types/react-native/src/ki-stepper.d.ts",
-      "import": "./dist/ki-stepper.js"
+      "default": "./dist/ki-stepper.js"
     },
     "./ki-suggestion": {
       "types": "./dist/types/react-native/src/ki-suggestion.d.ts",
-      "import": "./dist/ki-suggestion.js"
+      "default": "./dist/ki-suggestion.js"
     },
     "./ki-suggestions": {
       "types": "./dist/types/react-native/src/ki-suggestions.d.ts",
-      "import": "./dist/ki-suggestions.js"
+      "default": "./dist/ki-suggestions.js"
     },
     "./ki-switch": {
       "types": "./dist/types/react-native/src/ki-switch.d.ts",
-      "import": "./dist/ki-switch.js"
+      "default": "./dist/ki-switch.js"
     },
     "./ki-tab": {
       "types": "./dist/types/react-native/src/ki-tab.d.ts",
-      "import": "./dist/ki-tab.js"
+      "default": "./dist/ki-tab.js"
     },
     "./ki-tab-panel": {
       "types": "./dist/types/react-native/src/ki-tab-panel.d.ts",
-      "import": "./dist/ki-tab-panel.js"
+      "default": "./dist/ki-tab-panel.js"
     },
     "./ki-table": {
       "types": "./dist/types/react-native/src/ki-table.d.ts",
-      "import": "./dist/ki-table.js"
+      "default": "./dist/ki-table.js"
     },
     "./ki-tabs": {
       "types": "./dist/types/react-native/src/ki-tabs.d.ts",
-      "import": "./dist/ki-tabs.js"
+      "default": "./dist/ki-tabs.js"
     },
     "./ki-textarea": {
       "types": "./dist/types/react-native/src/ki-textarea.d.ts",
-      "import": "./dist/ki-textarea.js"
+      "default": "./dist/ki-textarea.js"
     },
     "./ki-time-input": {
       "types": "./dist/types/react-native/src/ki-time-input.d.ts",
-      "import": "./dist/ki-time-input.js"
+      "default": "./dist/ki-time-input.js"
     },
     "./ki-time-slot-picker": {
       "types": "./dist/types/react-native/src/ki-time-slot-picker.d.ts",
-      "import": "./dist/ki-time-slot-picker.js"
+      "default": "./dist/ki-time-slot-picker.js"
     },
     "./ki-timeline": {
       "types": "./dist/types/react-native/src/ki-timeline.d.ts",
-      "import": "./dist/ki-timeline.js"
+      "default": "./dist/ki-timeline.js"
     },
     "./ki-timeline-item": {
       "types": "./dist/types/react-native/src/ki-timeline-item.d.ts",
-      "import": "./dist/ki-timeline-item.js"
+      "default": "./dist/ki-timeline-item.js"
     },
     "./ki-toast": {
       "types": "./dist/types/react-native/src/ki-toast.d.ts",
-      "import": "./dist/ki-toast.js"
+      "default": "./dist/ki-toast.js"
     },
     "./ki-toaster": {
       "types": "./dist/types/react-native/src/ki-toaster.d.ts",
-      "import": "./dist/ki-toaster.js"
+      "default": "./dist/ki-toaster.js"
     },
     "./ki-tool-call": {
       "types": "./dist/types/react-native/src/ki-tool-call.d.ts",
-      "import": "./dist/ki-tool-call.js"
+      "default": "./dist/ki-tool-call.js"
     },
     "./ki-toolbar": {
       "types": "./dist/types/react-native/src/ki-toolbar.d.ts",
-      "import": "./dist/ki-toolbar.js"
+      "default": "./dist/ki-toolbar.js"
     },
     "./ki-tooltip": {
       "types": "./dist/types/react-native/src/ki-tooltip.d.ts",
-      "import": "./dist/ki-tooltip.js"
+      "default": "./dist/ki-tooltip.js"
     },
     "./ki-transcript": {
       "types": "./dist/types/react-native/src/ki-transcript.d.ts",
-      "import": "./dist/ki-transcript.js"
+      "default": "./dist/ki-transcript.js"
     },
     "./ki-tree": {
       "types": "./dist/types/react-native/src/ki-tree.d.ts",
-      "import": "./dist/ki-tree.js"
+      "default": "./dist/ki-tree.js"
     },
     "./ki-tree-item": {
       "types": "./dist/types/react-native/src/ki-tree-item.d.ts",
-      "import": "./dist/ki-tree-item.js"
+      "default": "./dist/ki-tree-item.js"
     },
     "./ki-user-menu": {
       "types": "./dist/types/react-native/src/ki-user-menu.d.ts",
-      "import": "./dist/ki-user-menu.js"
+      "default": "./dist/ki-user-menu.js"
     },
     "./ki-wizard": {
       "types": "./dist/types/react-native/src/ki-wizard.d.ts",
-      "import": "./dist/ki-wizard.js"
+      "default": "./dist/ki-wizard.js"
     },
     "./ki-wizard-step": {
       "types": "./dist/types/react-native/src/ki-wizard-step.d.ts",
-      "import": "./dist/ki-wizard-step.js"
+      "default": "./dist/ki-wizard-step.js"
     },
     "./theme": {
       "types": "./dist/types/react-native/src/theme.d.ts",
-      "import": "./dist/theme.js"
+      "default": "./dist/theme.js"
     },
     "./build-theme": {
       "types": "./dist/native-theme-builder.d.mts",
@@ -534,991 +534,991 @@
     },
     "./icons/*": {
       "types": "./dist/icons/_glyph.d.ts",
-      "import": "./dist/icons/*.js"
+      "default": "./dist/icons/*.js"
     },
     "./theme/onmars": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars.d.ts",
-      "import": "./dist/theme/onmars.js"
+      "default": "./dist/theme/onmars.js"
     },
     "./theme/onmars/ki-accordion": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-accordion.d.ts",
-      "import": "./dist/theme/onmars/ki-accordion.js"
+      "default": "./dist/theme/onmars/ki-accordion.js"
     },
     "./theme/onmars/ki-alert": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-alert.d.ts",
-      "import": "./dist/theme/onmars/ki-alert.js"
+      "default": "./dist/theme/onmars/ki-alert.js"
     },
     "./theme/onmars/ki-avatar": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-avatar.d.ts",
-      "import": "./dist/theme/onmars/ki-avatar.js"
+      "default": "./dist/theme/onmars/ki-avatar.js"
     },
     "./theme/onmars/ki-avatar-group": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-avatar-group.d.ts",
-      "import": "./dist/theme/onmars/ki-avatar-group.js"
+      "default": "./dist/theme/onmars/ki-avatar-group.js"
     },
     "./theme/onmars/ki-badge": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-badge.d.ts",
-      "import": "./dist/theme/onmars/ki-badge.js"
+      "default": "./dist/theme/onmars/ki-badge.js"
     },
     "./theme/onmars/ki-breadcrumb": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-breadcrumb.d.ts",
-      "import": "./dist/theme/onmars/ki-breadcrumb.js"
+      "default": "./dist/theme/onmars/ki-breadcrumb.js"
     },
     "./theme/onmars/ki-breadcrumb-item": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-breadcrumb-item.d.ts",
-      "import": "./dist/theme/onmars/ki-breadcrumb-item.js"
+      "default": "./dist/theme/onmars/ki-breadcrumb-item.js"
     },
     "./theme/onmars/ki-button": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-button.d.ts",
-      "import": "./dist/theme/onmars/ki-button.js"
+      "default": "./dist/theme/onmars/ki-button.js"
     },
     "./theme/onmars/ki-button-group": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-button-group.d.ts",
-      "import": "./dist/theme/onmars/ki-button-group.js"
+      "default": "./dist/theme/onmars/ki-button-group.js"
     },
     "./theme/onmars/ki-calendar": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-calendar.d.ts",
-      "import": "./dist/theme/onmars/ki-calendar.js"
+      "default": "./dist/theme/onmars/ki-calendar.js"
     },
     "./theme/onmars/ki-calendar-event": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-calendar-event.d.ts",
-      "import": "./dist/theme/onmars/ki-calendar-event.js"
+      "default": "./dist/theme/onmars/ki-calendar-event.js"
     },
     "./theme/onmars/ki-card": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-card.d.ts",
-      "import": "./dist/theme/onmars/ki-card.js"
+      "default": "./dist/theme/onmars/ki-card.js"
     },
     "./theme/onmars/ki-carousel": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-carousel.d.ts",
-      "import": "./dist/theme/onmars/ki-carousel.js"
+      "default": "./dist/theme/onmars/ki-carousel.js"
     },
     "./theme/onmars/ki-carousel-item": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-carousel-item.d.ts",
-      "import": "./dist/theme/onmars/ki-carousel-item.js"
+      "default": "./dist/theme/onmars/ki-carousel-item.js"
     },
     "./theme/onmars/ki-chart": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-chart.d.ts",
-      "import": "./dist/theme/onmars/ki-chart.js"
+      "default": "./dist/theme/onmars/ki-chart.js"
     },
     "./theme/onmars/ki-checkbox": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-checkbox.d.ts",
-      "import": "./dist/theme/onmars/ki-checkbox.js"
+      "default": "./dist/theme/onmars/ki-checkbox.js"
     },
     "./theme/onmars/ki-checkbox-group": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-checkbox-group.d.ts",
-      "import": "./dist/theme/onmars/ki-checkbox-group.js"
+      "default": "./dist/theme/onmars/ki-checkbox-group.js"
     },
     "./theme/onmars/ki-checkpoint": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-checkpoint.d.ts",
-      "import": "./dist/theme/onmars/ki-checkpoint.js"
+      "default": "./dist/theme/onmars/ki-checkpoint.js"
     },
     "./theme/onmars/ki-chip": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-chip.d.ts",
-      "import": "./dist/theme/onmars/ki-chip.js"
+      "default": "./dist/theme/onmars/ki-chip.js"
     },
     "./theme/onmars/ki-chip-group": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-chip-group.d.ts",
-      "import": "./dist/theme/onmars/ki-chip-group.js"
+      "default": "./dist/theme/onmars/ki-chip-group.js"
     },
     "./theme/onmars/ki-code-block": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-code-block.d.ts",
-      "import": "./dist/theme/onmars/ki-code-block.js"
+      "default": "./dist/theme/onmars/ki-code-block.js"
     },
     "./theme/onmars/ki-combobox": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-combobox.d.ts",
-      "import": "./dist/theme/onmars/ki-combobox.js"
+      "default": "./dist/theme/onmars/ki-combobox.js"
     },
     "./theme/onmars/ki-confirmation": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-confirmation.d.ts",
-      "import": "./dist/theme/onmars/ki-confirmation.js"
+      "default": "./dist/theme/onmars/ki-confirmation.js"
     },
     "./theme/onmars/ki-context-meter": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-context-meter.d.ts",
-      "import": "./dist/theme/onmars/ki-context-meter.js"
+      "default": "./dist/theme/onmars/ki-context-meter.js"
     },
     "./theme/onmars/ki-conversation": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-conversation.d.ts",
-      "import": "./dist/theme/onmars/ki-conversation.js"
+      "default": "./dist/theme/onmars/ki-conversation.js"
     },
     "./theme/onmars/ki-conversation-list": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-conversation-list.d.ts",
-      "import": "./dist/theme/onmars/ki-conversation-list.js"
+      "default": "./dist/theme/onmars/ki-conversation-list.js"
     },
     "./theme/onmars/ki-copy-button": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-copy-button.d.ts",
-      "import": "./dist/theme/onmars/ki-copy-button.js"
+      "default": "./dist/theme/onmars/ki-copy-button.js"
     },
     "./theme/onmars/ki-counter": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-counter.d.ts",
-      "import": "./dist/theme/onmars/ki-counter.js"
+      "default": "./dist/theme/onmars/ki-counter.js"
     },
     "./theme/onmars/ki-description": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-description.d.ts",
-      "import": "./dist/theme/onmars/ki-description.js"
+      "default": "./dist/theme/onmars/ki-description.js"
     },
     "./theme/onmars/ki-description-list": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-description-list.d.ts",
-      "import": "./dist/theme/onmars/ki-description-list.js"
+      "default": "./dist/theme/onmars/ki-description-list.js"
     },
     "./theme/onmars/ki-details": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-details.d.ts",
-      "import": "./dist/theme/onmars/ki-details.js"
+      "default": "./dist/theme/onmars/ki-details.js"
     },
     "./theme/onmars/ki-dialog": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-dialog.d.ts",
-      "import": "./dist/theme/onmars/ki-dialog.js"
+      "default": "./dist/theme/onmars/ki-dialog.js"
     },
     "./theme/onmars/ki-divider": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-divider.d.ts",
-      "import": "./dist/theme/onmars/ki-divider.js"
+      "default": "./dist/theme/onmars/ki-divider.js"
     },
     "./theme/onmars/ki-drawer": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-drawer.d.ts",
-      "import": "./dist/theme/onmars/ki-drawer.js"
+      "default": "./dist/theme/onmars/ki-drawer.js"
     },
     "./theme/onmars/ki-empty-state": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-empty-state.d.ts",
-      "import": "./dist/theme/onmars/ki-empty-state.js"
+      "default": "./dist/theme/onmars/ki-empty-state.js"
     },
     "./theme/onmars/ki-fab": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-fab.d.ts",
-      "import": "./dist/theme/onmars/ki-fab.js"
+      "default": "./dist/theme/onmars/ki-fab.js"
     },
     "./theme/onmars/ki-fab-menu": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-fab-menu.d.ts",
-      "import": "./dist/theme/onmars/ki-fab-menu.js"
+      "default": "./dist/theme/onmars/ki-fab-menu.js"
     },
     "./theme/onmars/ki-fab-menu-item": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-fab-menu-item.d.ts",
-      "import": "./dist/theme/onmars/ki-fab-menu-item.js"
+      "default": "./dist/theme/onmars/ki-fab-menu-item.js"
     },
     "./theme/onmars/ki-feature-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-feature-icon.d.ts",
-      "import": "./dist/theme/onmars/ki-feature-icon.js"
+      "default": "./dist/theme/onmars/ki-feature-icon.js"
     },
     "./theme/onmars/ki-filter-bar": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-filter-bar.d.ts",
-      "import": "./dist/theme/onmars/ki-filter-bar.js"
+      "default": "./dist/theme/onmars/ki-filter-bar.js"
     },
     "./theme/onmars/ki-form": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-form.d.ts",
-      "import": "./dist/theme/onmars/ki-form.js"
+      "default": "./dist/theme/onmars/ki-form.js"
     },
     "./theme/onmars/ki-format-date": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-format-date.d.ts",
-      "import": "./dist/theme/onmars/ki-format-date.js"
+      "default": "./dist/theme/onmars/ki-format-date.js"
     },
     "./theme/onmars/ki-format-number": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-format-number.d.ts",
-      "import": "./dist/theme/onmars/ki-format-number.js"
+      "default": "./dist/theme/onmars/ki-format-number.js"
     },
     "./theme/onmars/ki-grid": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-grid.d.ts",
-      "import": "./dist/theme/onmars/ki-grid.js"
+      "default": "./dist/theme/onmars/ki-grid.js"
     },
     "./theme/onmars/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon.d.ts",
-      "import": "./dist/theme/onmars/ki-icon.js"
+      "default": "./dist/theme/onmars/ki-icon.js"
     },
     "./theme/onmars/ki-icon-button": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-icon-button.d.ts",
-      "import": "./dist/theme/onmars/ki-icon-button.js"
+      "default": "./dist/theme/onmars/ki-icon-button.js"
     },
     "./theme/onmars/ki-image": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-image.d.ts",
-      "import": "./dist/theme/onmars/ki-image.js"
+      "default": "./dist/theme/onmars/ki-image.js"
     },
     "./theme/onmars/ki-indicator": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-indicator.d.ts",
-      "import": "./dist/theme/onmars/ki-indicator.js"
+      "default": "./dist/theme/onmars/ki-indicator.js"
     },
     "./theme/onmars/ki-input": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-input.d.ts",
-      "import": "./dist/theme/onmars/ki-input.js"
+      "default": "./dist/theme/onmars/ki-input.js"
     },
     "./theme/onmars/ki-link": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-link.d.ts",
-      "import": "./dist/theme/onmars/ki-link.js"
+      "default": "./dist/theme/onmars/ki-link.js"
     },
     "./theme/onmars/ki-list": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-list.d.ts",
-      "import": "./dist/theme/onmars/ki-list.js"
+      "default": "./dist/theme/onmars/ki-list.js"
     },
     "./theme/onmars/ki-list-item": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-list-item.d.ts",
-      "import": "./dist/theme/onmars/ki-list-item.js"
+      "default": "./dist/theme/onmars/ki-list-item.js"
     },
     "./theme/onmars/ki-menu": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-menu.d.ts",
-      "import": "./dist/theme/onmars/ki-menu.js"
+      "default": "./dist/theme/onmars/ki-menu.js"
     },
     "./theme/onmars/ki-menu-group": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-menu-group.d.ts",
-      "import": "./dist/theme/onmars/ki-menu-group.js"
+      "default": "./dist/theme/onmars/ki-menu-group.js"
     },
     "./theme/onmars/ki-menu-item": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-menu-item.d.ts",
-      "import": "./dist/theme/onmars/ki-menu-item.js"
+      "default": "./dist/theme/onmars/ki-menu-item.js"
     },
     "./theme/onmars/ki-message": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-message.d.ts",
-      "import": "./dist/theme/onmars/ki-message.js"
+      "default": "./dist/theme/onmars/ki-message.js"
     },
     "./theme/onmars/ki-meter": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-meter.d.ts",
-      "import": "./dist/theme/onmars/ki-meter.js"
+      "default": "./dist/theme/onmars/ki-meter.js"
     },
     "./theme/onmars/ki-mobile-nav": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-mobile-nav.d.ts",
-      "import": "./dist/theme/onmars/ki-mobile-nav.js"
+      "default": "./dist/theme/onmars/ki-mobile-nav.js"
     },
     "./theme/onmars/ki-mobile-nav-item": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-mobile-nav-item.d.ts",
-      "import": "./dist/theme/onmars/ki-mobile-nav-item.js"
+      "default": "./dist/theme/onmars/ki-mobile-nav-item.js"
     },
     "./theme/onmars/ki-note": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-note.d.ts",
-      "import": "./dist/theme/onmars/ki-note.js"
+      "default": "./dist/theme/onmars/ki-note.js"
     },
     "./theme/onmars/ki-notification": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-notification.d.ts",
-      "import": "./dist/theme/onmars/ki-notification.js"
+      "default": "./dist/theme/onmars/ki-notification.js"
     },
     "./theme/onmars/ki-notification-center": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-notification-center.d.ts",
-      "import": "./dist/theme/onmars/ki-notification-center.js"
+      "default": "./dist/theme/onmars/ki-notification-center.js"
     },
     "./theme/onmars/ki-number-input": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-number-input.d.ts",
-      "import": "./dist/theme/onmars/ki-number-input.js"
+      "default": "./dist/theme/onmars/ki-number-input.js"
     },
     "./theme/onmars/ki-option": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-option.d.ts",
-      "import": "./dist/theme/onmars/ki-option.js"
+      "default": "./dist/theme/onmars/ki-option.js"
     },
     "./theme/onmars/ki-page-header": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-page-header.d.ts",
-      "import": "./dist/theme/onmars/ki-page-header.js"
+      "default": "./dist/theme/onmars/ki-page-header.js"
     },
     "./theme/onmars/ki-pagination": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-pagination.d.ts",
-      "import": "./dist/theme/onmars/ki-pagination.js"
+      "default": "./dist/theme/onmars/ki-pagination.js"
     },
     "./theme/onmars/ki-plan": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-plan.d.ts",
-      "import": "./dist/theme/onmars/ki-plan.js"
+      "default": "./dist/theme/onmars/ki-plan.js"
     },
     "./theme/onmars/ki-plan-step": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-plan-step.d.ts",
-      "import": "./dist/theme/onmars/ki-plan-step.js"
+      "default": "./dist/theme/onmars/ki-plan-step.js"
     },
     "./theme/onmars/ki-popover": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-popover.d.ts",
-      "import": "./dist/theme/onmars/ki-popover.js"
+      "default": "./dist/theme/onmars/ki-popover.js"
     },
     "./theme/onmars/ki-progress": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-progress.d.ts",
-      "import": "./dist/theme/onmars/ki-progress.js"
+      "default": "./dist/theme/onmars/ki-progress.js"
     },
     "./theme/onmars/ki-prompt-input": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-prompt-input.d.ts",
-      "import": "./dist/theme/onmars/ki-prompt-input.js"
+      "default": "./dist/theme/onmars/ki-prompt-input.js"
     },
     "./theme/onmars/ki-qr": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-qr.d.ts",
-      "import": "./dist/theme/onmars/ki-qr.js"
+      "default": "./dist/theme/onmars/ki-qr.js"
     },
     "./theme/onmars/ki-radio": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-radio.d.ts",
-      "import": "./dist/theme/onmars/ki-radio.js"
+      "default": "./dist/theme/onmars/ki-radio.js"
     },
     "./theme/onmars/ki-radio-group": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-radio-group.d.ts",
-      "import": "./dist/theme/onmars/ki-radio-group.js"
+      "default": "./dist/theme/onmars/ki-radio-group.js"
     },
     "./theme/onmars/ki-rating": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-rating.d.ts",
-      "import": "./dist/theme/onmars/ki-rating.js"
+      "default": "./dist/theme/onmars/ki-rating.js"
     },
     "./theme/onmars/ki-reasoning": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-reasoning.d.ts",
-      "import": "./dist/theme/onmars/ki-reasoning.js"
+      "default": "./dist/theme/onmars/ki-reasoning.js"
     },
     "./theme/onmars/ki-relative-time": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-relative-time.d.ts",
-      "import": "./dist/theme/onmars/ki-relative-time.js"
+      "default": "./dist/theme/onmars/ki-relative-time.js"
     },
     "./theme/onmars/ki-search": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-search.d.ts",
-      "import": "./dist/theme/onmars/ki-search.js"
+      "default": "./dist/theme/onmars/ki-search.js"
     },
     "./theme/onmars/ki-search-suggestion": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-search-suggestion.d.ts",
-      "import": "./dist/theme/onmars/ki-search-suggestion.js"
+      "default": "./dist/theme/onmars/ki-search-suggestion.js"
     },
     "./theme/onmars/ki-segment": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-segment.d.ts",
-      "import": "./dist/theme/onmars/ki-segment.js"
+      "default": "./dist/theme/onmars/ki-segment.js"
     },
     "./theme/onmars/ki-segmented-control": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-segmented-control.d.ts",
-      "import": "./dist/theme/onmars/ki-segmented-control.js"
+      "default": "./dist/theme/onmars/ki-segmented-control.js"
     },
     "./theme/onmars/ki-select": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-select.d.ts",
-      "import": "./dist/theme/onmars/ki-select.js"
+      "default": "./dist/theme/onmars/ki-select.js"
     },
     "./theme/onmars/ki-show-more": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-show-more.d.ts",
-      "import": "./dist/theme/onmars/ki-show-more.js"
+      "default": "./dist/theme/onmars/ki-show-more.js"
     },
     "./theme/onmars/ki-skeleton": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-skeleton.d.ts",
-      "import": "./dist/theme/onmars/ki-skeleton.js"
+      "default": "./dist/theme/onmars/ki-skeleton.js"
     },
     "./theme/onmars/ki-slider": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-slider.d.ts",
-      "import": "./dist/theme/onmars/ki-slider.js"
+      "default": "./dist/theme/onmars/ki-slider.js"
     },
     "./theme/onmars/ki-source": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-source.d.ts",
-      "import": "./dist/theme/onmars/ki-source.js"
+      "default": "./dist/theme/onmars/ki-source.js"
     },
     "./theme/onmars/ki-sources": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-sources.d.ts",
-      "import": "./dist/theme/onmars/ki-sources.js"
+      "default": "./dist/theme/onmars/ki-sources.js"
     },
     "./theme/onmars/ki-sparkline": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-sparkline.d.ts",
-      "import": "./dist/theme/onmars/ki-sparkline.js"
+      "default": "./dist/theme/onmars/ki-sparkline.js"
     },
     "./theme/onmars/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-spinner.d.ts",
-      "import": "./dist/theme/onmars/ki-spinner.js"
+      "default": "./dist/theme/onmars/ki-spinner.js"
     },
     "./theme/onmars/ki-stack": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-stack.d.ts",
-      "import": "./dist/theme/onmars/ki-stack.js"
+      "default": "./dist/theme/onmars/ki-stack.js"
     },
     "./theme/onmars/ki-stat": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-stat.d.ts",
-      "import": "./dist/theme/onmars/ki-stat.js"
+      "default": "./dist/theme/onmars/ki-stat.js"
     },
     "./theme/onmars/ki-status": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-status.d.ts",
-      "import": "./dist/theme/onmars/ki-status.js"
+      "default": "./dist/theme/onmars/ki-status.js"
     },
     "./theme/onmars/ki-step": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-step.d.ts",
-      "import": "./dist/theme/onmars/ki-step.js"
+      "default": "./dist/theme/onmars/ki-step.js"
     },
     "./theme/onmars/ki-stepper": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-stepper.d.ts",
-      "import": "./dist/theme/onmars/ki-stepper.js"
+      "default": "./dist/theme/onmars/ki-stepper.js"
     },
     "./theme/onmars/ki-suggestion": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-suggestion.d.ts",
-      "import": "./dist/theme/onmars/ki-suggestion.js"
+      "default": "./dist/theme/onmars/ki-suggestion.js"
     },
     "./theme/onmars/ki-suggestions": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-suggestions.d.ts",
-      "import": "./dist/theme/onmars/ki-suggestions.js"
+      "default": "./dist/theme/onmars/ki-suggestions.js"
     },
     "./theme/onmars/ki-switch": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-switch.d.ts",
-      "import": "./dist/theme/onmars/ki-switch.js"
+      "default": "./dist/theme/onmars/ki-switch.js"
     },
     "./theme/onmars/ki-tab": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tab.d.ts",
-      "import": "./dist/theme/onmars/ki-tab.js"
+      "default": "./dist/theme/onmars/ki-tab.js"
     },
     "./theme/onmars/ki-tab-panel": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tab-panel.d.ts",
-      "import": "./dist/theme/onmars/ki-tab-panel.js"
+      "default": "./dist/theme/onmars/ki-tab-panel.js"
     },
     "./theme/onmars/ki-table": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-table.d.ts",
-      "import": "./dist/theme/onmars/ki-table.js"
+      "default": "./dist/theme/onmars/ki-table.js"
     },
     "./theme/onmars/ki-tabs": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tabs.d.ts",
-      "import": "./dist/theme/onmars/ki-tabs.js"
+      "default": "./dist/theme/onmars/ki-tabs.js"
     },
     "./theme/onmars/ki-textarea": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-textarea.d.ts",
-      "import": "./dist/theme/onmars/ki-textarea.js"
+      "default": "./dist/theme/onmars/ki-textarea.js"
     },
     "./theme/onmars/ki-timeline": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-timeline.d.ts",
-      "import": "./dist/theme/onmars/ki-timeline.js"
+      "default": "./dist/theme/onmars/ki-timeline.js"
     },
     "./theme/onmars/ki-timeline-item": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-timeline-item.d.ts",
-      "import": "./dist/theme/onmars/ki-timeline-item.js"
+      "default": "./dist/theme/onmars/ki-timeline-item.js"
     },
     "./theme/onmars/ki-toast": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-toast.d.ts",
-      "import": "./dist/theme/onmars/ki-toast.js"
+      "default": "./dist/theme/onmars/ki-toast.js"
     },
     "./theme/onmars/ki-toaster": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-toaster.d.ts",
-      "import": "./dist/theme/onmars/ki-toaster.js"
+      "default": "./dist/theme/onmars/ki-toaster.js"
     },
     "./theme/onmars/ki-tool-call": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tool-call.d.ts",
-      "import": "./dist/theme/onmars/ki-tool-call.js"
+      "default": "./dist/theme/onmars/ki-tool-call.js"
     },
     "./theme/onmars/ki-toolbar": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-toolbar.d.ts",
-      "import": "./dist/theme/onmars/ki-toolbar.js"
+      "default": "./dist/theme/onmars/ki-toolbar.js"
     },
     "./theme/onmars/ki-tooltip": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tooltip.d.ts",
-      "import": "./dist/theme/onmars/ki-tooltip.js"
+      "default": "./dist/theme/onmars/ki-tooltip.js"
     },
     "./theme/onmars/ki-tree": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tree.d.ts",
-      "import": "./dist/theme/onmars/ki-tree.js"
+      "default": "./dist/theme/onmars/ki-tree.js"
     },
     "./theme/onmars/ki-tree-item": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-tree-item.d.ts",
-      "import": "./dist/theme/onmars/ki-tree-item.js"
+      "default": "./dist/theme/onmars/ki-tree-item.js"
     },
     "./theme/onmars/ki-date-picker": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-date-picker.d.ts",
-      "import": "./dist/theme/onmars/ki-date-picker.js"
+      "default": "./dist/theme/onmars/ki-date-picker.js"
     },
     "./theme/onmars/ki-time-input": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-time-input.d.ts",
-      "import": "./dist/theme/onmars/ki-time-input.js"
+      "default": "./dist/theme/onmars/ki-time-input.js"
     },
     "./theme/onmars/ki-time-slot-picker": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-time-slot-picker.d.ts",
-      "import": "./dist/theme/onmars/ki-time-slot-picker.js"
+      "default": "./dist/theme/onmars/ki-time-slot-picker.js"
     },
     "./theme/onmars/ki-user-menu": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-user-menu.d.ts",
-      "import": "./dist/theme/onmars/ki-user-menu.js"
+      "default": "./dist/theme/onmars/ki-user-menu.js"
     },
     "./theme/onmars/ki-wizard": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-wizard.d.ts",
-      "import": "./dist/theme/onmars/ki-wizard.js"
+      "default": "./dist/theme/onmars/ki-wizard.js"
     },
     "./theme/onmars/ki-wizard-step": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-wizard-step.d.ts",
-      "import": "./dist/theme/onmars/ki-wizard-step.js"
+      "default": "./dist/theme/onmars/ki-wizard-step.js"
     },
     "./theme/onmars/ki-ai-label": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-ai-label.d.ts",
-      "import": "./dist/theme/onmars/ki-ai-label.js"
+      "default": "./dist/theme/onmars/ki-ai-label.js"
     },
     "./theme/onmars/ki-citation": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-citation.d.ts",
-      "import": "./dist/theme/onmars/ki-citation.js"
+      "default": "./dist/theme/onmars/ki-citation.js"
     },
     "./theme/onmars/ki-file-card": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-file-card.d.ts",
-      "import": "./dist/theme/onmars/ki-file-card.js"
+      "default": "./dist/theme/onmars/ki-file-card.js"
     },
     "./theme/onmars/ki-markdown": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-markdown.d.ts",
-      "import": "./dist/theme/onmars/ki-markdown.js"
+      "default": "./dist/theme/onmars/ki-markdown.js"
     },
     "./theme/onmars/ki-transcript": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-transcript.d.ts",
-      "import": "./dist/theme/onmars/ki-transcript.js"
+      "default": "./dist/theme/onmars/ki-transcript.js"
     },
     "./theme/material3": {
       "types": "./dist/types/react-native/src/generated/tokens/material3.d.ts",
-      "import": "./dist/theme/material3.js"
+      "default": "./dist/theme/material3.js"
     },
     "./theme/material3/ki-accordion": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-accordion.d.ts",
-      "import": "./dist/theme/material3/ki-accordion.js"
+      "default": "./dist/theme/material3/ki-accordion.js"
     },
     "./theme/material3/ki-alert": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-alert.d.ts",
-      "import": "./dist/theme/material3/ki-alert.js"
+      "default": "./dist/theme/material3/ki-alert.js"
     },
     "./theme/material3/ki-avatar": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-avatar.d.ts",
-      "import": "./dist/theme/material3/ki-avatar.js"
+      "default": "./dist/theme/material3/ki-avatar.js"
     },
     "./theme/material3/ki-avatar-group": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-avatar-group.d.ts",
-      "import": "./dist/theme/material3/ki-avatar-group.js"
+      "default": "./dist/theme/material3/ki-avatar-group.js"
     },
     "./theme/material3/ki-badge": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-badge.d.ts",
-      "import": "./dist/theme/material3/ki-badge.js"
+      "default": "./dist/theme/material3/ki-badge.js"
     },
     "./theme/material3/ki-breadcrumb": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-breadcrumb.d.ts",
-      "import": "./dist/theme/material3/ki-breadcrumb.js"
+      "default": "./dist/theme/material3/ki-breadcrumb.js"
     },
     "./theme/material3/ki-breadcrumb-item": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-breadcrumb-item.d.ts",
-      "import": "./dist/theme/material3/ki-breadcrumb-item.js"
+      "default": "./dist/theme/material3/ki-breadcrumb-item.js"
     },
     "./theme/material3/ki-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-button.d.ts",
-      "import": "./dist/theme/material3/ki-button.js"
+      "default": "./dist/theme/material3/ki-button.js"
     },
     "./theme/material3/ki-button-group": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-button-group.d.ts",
-      "import": "./dist/theme/material3/ki-button-group.js"
+      "default": "./dist/theme/material3/ki-button-group.js"
     },
     "./theme/material3/ki-calendar": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-calendar.d.ts",
-      "import": "./dist/theme/material3/ki-calendar.js"
+      "default": "./dist/theme/material3/ki-calendar.js"
     },
     "./theme/material3/ki-calendar-event": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-calendar-event.d.ts",
-      "import": "./dist/theme/material3/ki-calendar-event.js"
+      "default": "./dist/theme/material3/ki-calendar-event.js"
     },
     "./theme/material3/ki-card": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-card.d.ts",
-      "import": "./dist/theme/material3/ki-card.js"
+      "default": "./dist/theme/material3/ki-card.js"
     },
     "./theme/material3/ki-carousel": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-carousel.d.ts",
-      "import": "./dist/theme/material3/ki-carousel.js"
+      "default": "./dist/theme/material3/ki-carousel.js"
     },
     "./theme/material3/ki-carousel-item": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-carousel-item.d.ts",
-      "import": "./dist/theme/material3/ki-carousel-item.js"
+      "default": "./dist/theme/material3/ki-carousel-item.js"
     },
     "./theme/material3/ki-chart": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-chart.d.ts",
-      "import": "./dist/theme/material3/ki-chart.js"
+      "default": "./dist/theme/material3/ki-chart.js"
     },
     "./theme/material3/ki-checkbox": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-checkbox.d.ts",
-      "import": "./dist/theme/material3/ki-checkbox.js"
+      "default": "./dist/theme/material3/ki-checkbox.js"
     },
     "./theme/material3/ki-checkbox-group": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-checkbox-group.d.ts",
-      "import": "./dist/theme/material3/ki-checkbox-group.js"
+      "default": "./dist/theme/material3/ki-checkbox-group.js"
     },
     "./theme/material3/ki-checkpoint": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-checkpoint.d.ts",
-      "import": "./dist/theme/material3/ki-checkpoint.js"
+      "default": "./dist/theme/material3/ki-checkpoint.js"
     },
     "./theme/material3/ki-chip": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-chip.d.ts",
-      "import": "./dist/theme/material3/ki-chip.js"
+      "default": "./dist/theme/material3/ki-chip.js"
     },
     "./theme/material3/ki-chip-group": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-chip-group.d.ts",
-      "import": "./dist/theme/material3/ki-chip-group.js"
+      "default": "./dist/theme/material3/ki-chip-group.js"
     },
     "./theme/material3/ki-code-block": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-code-block.d.ts",
-      "import": "./dist/theme/material3/ki-code-block.js"
+      "default": "./dist/theme/material3/ki-code-block.js"
     },
     "./theme/material3/ki-combobox": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-combobox.d.ts",
-      "import": "./dist/theme/material3/ki-combobox.js"
+      "default": "./dist/theme/material3/ki-combobox.js"
     },
     "./theme/material3/ki-confirmation": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-confirmation.d.ts",
-      "import": "./dist/theme/material3/ki-confirmation.js"
+      "default": "./dist/theme/material3/ki-confirmation.js"
     },
     "./theme/material3/ki-context-meter": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-context-meter.d.ts",
-      "import": "./dist/theme/material3/ki-context-meter.js"
+      "default": "./dist/theme/material3/ki-context-meter.js"
     },
     "./theme/material3/ki-conversation": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-conversation.d.ts",
-      "import": "./dist/theme/material3/ki-conversation.js"
+      "default": "./dist/theme/material3/ki-conversation.js"
     },
     "./theme/material3/ki-conversation-list": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-conversation-list.d.ts",
-      "import": "./dist/theme/material3/ki-conversation-list.js"
+      "default": "./dist/theme/material3/ki-conversation-list.js"
     },
     "./theme/material3/ki-copy-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-copy-button.d.ts",
-      "import": "./dist/theme/material3/ki-copy-button.js"
+      "default": "./dist/theme/material3/ki-copy-button.js"
     },
     "./theme/material3/ki-counter": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-counter.d.ts",
-      "import": "./dist/theme/material3/ki-counter.js"
+      "default": "./dist/theme/material3/ki-counter.js"
     },
     "./theme/material3/ki-description": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-description.d.ts",
-      "import": "./dist/theme/material3/ki-description.js"
+      "default": "./dist/theme/material3/ki-description.js"
     },
     "./theme/material3/ki-description-list": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-description-list.d.ts",
-      "import": "./dist/theme/material3/ki-description-list.js"
+      "default": "./dist/theme/material3/ki-description-list.js"
     },
     "./theme/material3/ki-details": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-details.d.ts",
-      "import": "./dist/theme/material3/ki-details.js"
+      "default": "./dist/theme/material3/ki-details.js"
     },
     "./theme/material3/ki-dialog": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-dialog.d.ts",
-      "import": "./dist/theme/material3/ki-dialog.js"
+      "default": "./dist/theme/material3/ki-dialog.js"
     },
     "./theme/material3/ki-divider": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-divider.d.ts",
-      "import": "./dist/theme/material3/ki-divider.js"
+      "default": "./dist/theme/material3/ki-divider.js"
     },
     "./theme/material3/ki-drawer": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-drawer.d.ts",
-      "import": "./dist/theme/material3/ki-drawer.js"
+      "default": "./dist/theme/material3/ki-drawer.js"
     },
     "./theme/material3/ki-empty-state": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-empty-state.d.ts",
-      "import": "./dist/theme/material3/ki-empty-state.js"
+      "default": "./dist/theme/material3/ki-empty-state.js"
     },
     "./theme/material3/ki-fab": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-fab.d.ts",
-      "import": "./dist/theme/material3/ki-fab.js"
+      "default": "./dist/theme/material3/ki-fab.js"
     },
     "./theme/material3/ki-fab-menu": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-fab-menu.d.ts",
-      "import": "./dist/theme/material3/ki-fab-menu.js"
+      "default": "./dist/theme/material3/ki-fab-menu.js"
     },
     "./theme/material3/ki-fab-menu-item": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-fab-menu-item.d.ts",
-      "import": "./dist/theme/material3/ki-fab-menu-item.js"
+      "default": "./dist/theme/material3/ki-fab-menu-item.js"
     },
     "./theme/material3/ki-feature-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-feature-icon.d.ts",
-      "import": "./dist/theme/material3/ki-feature-icon.js"
+      "default": "./dist/theme/material3/ki-feature-icon.js"
     },
     "./theme/material3/ki-filter-bar": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-filter-bar.d.ts",
-      "import": "./dist/theme/material3/ki-filter-bar.js"
+      "default": "./dist/theme/material3/ki-filter-bar.js"
     },
     "./theme/material3/ki-form": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-form.d.ts",
-      "import": "./dist/theme/material3/ki-form.js"
+      "default": "./dist/theme/material3/ki-form.js"
     },
     "./theme/material3/ki-format-date": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-format-date.d.ts",
-      "import": "./dist/theme/material3/ki-format-date.js"
+      "default": "./dist/theme/material3/ki-format-date.js"
     },
     "./theme/material3/ki-format-number": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-format-number.d.ts",
-      "import": "./dist/theme/material3/ki-format-number.js"
+      "default": "./dist/theme/material3/ki-format-number.js"
     },
     "./theme/material3/ki-grid": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-grid.d.ts",
-      "import": "./dist/theme/material3/ki-grid.js"
+      "default": "./dist/theme/material3/ki-grid.js"
     },
     "./theme/material3/ki-icon": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon.d.ts",
-      "import": "./dist/theme/material3/ki-icon.js"
+      "default": "./dist/theme/material3/ki-icon.js"
     },
     "./theme/material3/ki-icon-button": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-icon-button.d.ts",
-      "import": "./dist/theme/material3/ki-icon-button.js"
+      "default": "./dist/theme/material3/ki-icon-button.js"
     },
     "./theme/material3/ki-image": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-image.d.ts",
-      "import": "./dist/theme/material3/ki-image.js"
+      "default": "./dist/theme/material3/ki-image.js"
     },
     "./theme/material3/ki-indicator": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-indicator.d.ts",
-      "import": "./dist/theme/material3/ki-indicator.js"
+      "default": "./dist/theme/material3/ki-indicator.js"
     },
     "./theme/material3/ki-input": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-input.d.ts",
-      "import": "./dist/theme/material3/ki-input.js"
+      "default": "./dist/theme/material3/ki-input.js"
     },
     "./theme/material3/ki-link": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-link.d.ts",
-      "import": "./dist/theme/material3/ki-link.js"
+      "default": "./dist/theme/material3/ki-link.js"
     },
     "./theme/material3/ki-list": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-list.d.ts",
-      "import": "./dist/theme/material3/ki-list.js"
+      "default": "./dist/theme/material3/ki-list.js"
     },
     "./theme/material3/ki-list-item": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-list-item.d.ts",
-      "import": "./dist/theme/material3/ki-list-item.js"
+      "default": "./dist/theme/material3/ki-list-item.js"
     },
     "./theme/material3/ki-menu": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-menu.d.ts",
-      "import": "./dist/theme/material3/ki-menu.js"
+      "default": "./dist/theme/material3/ki-menu.js"
     },
     "./theme/material3/ki-menu-group": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-menu-group.d.ts",
-      "import": "./dist/theme/material3/ki-menu-group.js"
+      "default": "./dist/theme/material3/ki-menu-group.js"
     },
     "./theme/material3/ki-menu-item": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-menu-item.d.ts",
-      "import": "./dist/theme/material3/ki-menu-item.js"
+      "default": "./dist/theme/material3/ki-menu-item.js"
     },
     "./theme/material3/ki-message": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-message.d.ts",
-      "import": "./dist/theme/material3/ki-message.js"
+      "default": "./dist/theme/material3/ki-message.js"
     },
     "./theme/material3/ki-meter": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-meter.d.ts",
-      "import": "./dist/theme/material3/ki-meter.js"
+      "default": "./dist/theme/material3/ki-meter.js"
     },
     "./theme/material3/ki-mobile-nav": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-mobile-nav.d.ts",
-      "import": "./dist/theme/material3/ki-mobile-nav.js"
+      "default": "./dist/theme/material3/ki-mobile-nav.js"
     },
     "./theme/material3/ki-mobile-nav-item": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-mobile-nav-item.d.ts",
-      "import": "./dist/theme/material3/ki-mobile-nav-item.js"
+      "default": "./dist/theme/material3/ki-mobile-nav-item.js"
     },
     "./theme/material3/ki-note": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-note.d.ts",
-      "import": "./dist/theme/material3/ki-note.js"
+      "default": "./dist/theme/material3/ki-note.js"
     },
     "./theme/material3/ki-notification": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-notification.d.ts",
-      "import": "./dist/theme/material3/ki-notification.js"
+      "default": "./dist/theme/material3/ki-notification.js"
     },
     "./theme/material3/ki-notification-center": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-notification-center.d.ts",
-      "import": "./dist/theme/material3/ki-notification-center.js"
+      "default": "./dist/theme/material3/ki-notification-center.js"
     },
     "./theme/material3/ki-number-input": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-number-input.d.ts",
-      "import": "./dist/theme/material3/ki-number-input.js"
+      "default": "./dist/theme/material3/ki-number-input.js"
     },
     "./theme/material3/ki-option": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-option.d.ts",
-      "import": "./dist/theme/material3/ki-option.js"
+      "default": "./dist/theme/material3/ki-option.js"
     },
     "./theme/material3/ki-page-header": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-page-header.d.ts",
-      "import": "./dist/theme/material3/ki-page-header.js"
+      "default": "./dist/theme/material3/ki-page-header.js"
     },
     "./theme/material3/ki-pagination": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-pagination.d.ts",
-      "import": "./dist/theme/material3/ki-pagination.js"
+      "default": "./dist/theme/material3/ki-pagination.js"
     },
     "./theme/material3/ki-plan": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-plan.d.ts",
-      "import": "./dist/theme/material3/ki-plan.js"
+      "default": "./dist/theme/material3/ki-plan.js"
     },
     "./theme/material3/ki-plan-step": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-plan-step.d.ts",
-      "import": "./dist/theme/material3/ki-plan-step.js"
+      "default": "./dist/theme/material3/ki-plan-step.js"
     },
     "./theme/material3/ki-popover": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-popover.d.ts",
-      "import": "./dist/theme/material3/ki-popover.js"
+      "default": "./dist/theme/material3/ki-popover.js"
     },
     "./theme/material3/ki-progress": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-progress.d.ts",
-      "import": "./dist/theme/material3/ki-progress.js"
+      "default": "./dist/theme/material3/ki-progress.js"
     },
     "./theme/material3/ki-prompt-input": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-prompt-input.d.ts",
-      "import": "./dist/theme/material3/ki-prompt-input.js"
+      "default": "./dist/theme/material3/ki-prompt-input.js"
     },
     "./theme/material3/ki-qr": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-qr.d.ts",
-      "import": "./dist/theme/material3/ki-qr.js"
+      "default": "./dist/theme/material3/ki-qr.js"
     },
     "./theme/material3/ki-radio": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-radio.d.ts",
-      "import": "./dist/theme/material3/ki-radio.js"
+      "default": "./dist/theme/material3/ki-radio.js"
     },
     "./theme/material3/ki-radio-group": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-radio-group.d.ts",
-      "import": "./dist/theme/material3/ki-radio-group.js"
+      "default": "./dist/theme/material3/ki-radio-group.js"
     },
     "./theme/material3/ki-rating": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-rating.d.ts",
-      "import": "./dist/theme/material3/ki-rating.js"
+      "default": "./dist/theme/material3/ki-rating.js"
     },
     "./theme/material3/ki-reasoning": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-reasoning.d.ts",
-      "import": "./dist/theme/material3/ki-reasoning.js"
+      "default": "./dist/theme/material3/ki-reasoning.js"
     },
     "./theme/material3/ki-relative-time": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-relative-time.d.ts",
-      "import": "./dist/theme/material3/ki-relative-time.js"
+      "default": "./dist/theme/material3/ki-relative-time.js"
     },
     "./theme/material3/ki-search": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-search.d.ts",
-      "import": "./dist/theme/material3/ki-search.js"
+      "default": "./dist/theme/material3/ki-search.js"
     },
     "./theme/material3/ki-search-suggestion": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-search-suggestion.d.ts",
-      "import": "./dist/theme/material3/ki-search-suggestion.js"
+      "default": "./dist/theme/material3/ki-search-suggestion.js"
     },
     "./theme/material3/ki-segment": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-segment.d.ts",
-      "import": "./dist/theme/material3/ki-segment.js"
+      "default": "./dist/theme/material3/ki-segment.js"
     },
     "./theme/material3/ki-segmented-control": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-segmented-control.d.ts",
-      "import": "./dist/theme/material3/ki-segmented-control.js"
+      "default": "./dist/theme/material3/ki-segmented-control.js"
     },
     "./theme/material3/ki-select": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-select.d.ts",
-      "import": "./dist/theme/material3/ki-select.js"
+      "default": "./dist/theme/material3/ki-select.js"
     },
     "./theme/material3/ki-show-more": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-show-more.d.ts",
-      "import": "./dist/theme/material3/ki-show-more.js"
+      "default": "./dist/theme/material3/ki-show-more.js"
     },
     "./theme/material3/ki-skeleton": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-skeleton.d.ts",
-      "import": "./dist/theme/material3/ki-skeleton.js"
+      "default": "./dist/theme/material3/ki-skeleton.js"
     },
     "./theme/material3/ki-slider": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-slider.d.ts",
-      "import": "./dist/theme/material3/ki-slider.js"
+      "default": "./dist/theme/material3/ki-slider.js"
     },
     "./theme/material3/ki-source": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-source.d.ts",
-      "import": "./dist/theme/material3/ki-source.js"
+      "default": "./dist/theme/material3/ki-source.js"
     },
     "./theme/material3/ki-sources": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-sources.d.ts",
-      "import": "./dist/theme/material3/ki-sources.js"
+      "default": "./dist/theme/material3/ki-sources.js"
     },
     "./theme/material3/ki-sparkline": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-sparkline.d.ts",
-      "import": "./dist/theme/material3/ki-sparkline.js"
+      "default": "./dist/theme/material3/ki-sparkline.js"
     },
     "./theme/material3/ki-spinner": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-spinner.d.ts",
-      "import": "./dist/theme/material3/ki-spinner.js"
+      "default": "./dist/theme/material3/ki-spinner.js"
     },
     "./theme/material3/ki-stack": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-stack.d.ts",
-      "import": "./dist/theme/material3/ki-stack.js"
+      "default": "./dist/theme/material3/ki-stack.js"
     },
     "./theme/material3/ki-stat": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-stat.d.ts",
-      "import": "./dist/theme/material3/ki-stat.js"
+      "default": "./dist/theme/material3/ki-stat.js"
     },
     "./theme/material3/ki-status": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-status.d.ts",
-      "import": "./dist/theme/material3/ki-status.js"
+      "default": "./dist/theme/material3/ki-status.js"
     },
     "./theme/material3/ki-step": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-step.d.ts",
-      "import": "./dist/theme/material3/ki-step.js"
+      "default": "./dist/theme/material3/ki-step.js"
     },
     "./theme/material3/ki-stepper": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-stepper.d.ts",
-      "import": "./dist/theme/material3/ki-stepper.js"
+      "default": "./dist/theme/material3/ki-stepper.js"
     },
     "./theme/material3/ki-suggestion": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-suggestion.d.ts",
-      "import": "./dist/theme/material3/ki-suggestion.js"
+      "default": "./dist/theme/material3/ki-suggestion.js"
     },
     "./theme/material3/ki-suggestions": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-suggestions.d.ts",
-      "import": "./dist/theme/material3/ki-suggestions.js"
+      "default": "./dist/theme/material3/ki-suggestions.js"
     },
     "./theme/material3/ki-switch": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-switch.d.ts",
-      "import": "./dist/theme/material3/ki-switch.js"
+      "default": "./dist/theme/material3/ki-switch.js"
     },
     "./theme/material3/ki-tab": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tab.d.ts",
-      "import": "./dist/theme/material3/ki-tab.js"
+      "default": "./dist/theme/material3/ki-tab.js"
     },
     "./theme/material3/ki-tab-panel": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tab-panel.d.ts",
-      "import": "./dist/theme/material3/ki-tab-panel.js"
+      "default": "./dist/theme/material3/ki-tab-panel.js"
     },
     "./theme/material3/ki-table": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-table.d.ts",
-      "import": "./dist/theme/material3/ki-table.js"
+      "default": "./dist/theme/material3/ki-table.js"
     },
     "./theme/material3/ki-tabs": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tabs.d.ts",
-      "import": "./dist/theme/material3/ki-tabs.js"
+      "default": "./dist/theme/material3/ki-tabs.js"
     },
     "./theme/material3/ki-textarea": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-textarea.d.ts",
-      "import": "./dist/theme/material3/ki-textarea.js"
+      "default": "./dist/theme/material3/ki-textarea.js"
     },
     "./theme/material3/ki-timeline": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-timeline.d.ts",
-      "import": "./dist/theme/material3/ki-timeline.js"
+      "default": "./dist/theme/material3/ki-timeline.js"
     },
     "./theme/material3/ki-timeline-item": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-timeline-item.d.ts",
-      "import": "./dist/theme/material3/ki-timeline-item.js"
+      "default": "./dist/theme/material3/ki-timeline-item.js"
     },
     "./theme/material3/ki-toast": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-toast.d.ts",
-      "import": "./dist/theme/material3/ki-toast.js"
+      "default": "./dist/theme/material3/ki-toast.js"
     },
     "./theme/material3/ki-toaster": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-toaster.d.ts",
-      "import": "./dist/theme/material3/ki-toaster.js"
+      "default": "./dist/theme/material3/ki-toaster.js"
     },
     "./theme/material3/ki-tool-call": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tool-call.d.ts",
-      "import": "./dist/theme/material3/ki-tool-call.js"
+      "default": "./dist/theme/material3/ki-tool-call.js"
     },
     "./theme/material3/ki-toolbar": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-toolbar.d.ts",
-      "import": "./dist/theme/material3/ki-toolbar.js"
+      "default": "./dist/theme/material3/ki-toolbar.js"
     },
     "./theme/material3/ki-tooltip": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tooltip.d.ts",
-      "import": "./dist/theme/material3/ki-tooltip.js"
+      "default": "./dist/theme/material3/ki-tooltip.js"
     },
     "./theme/material3/ki-tree": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tree.d.ts",
-      "import": "./dist/theme/material3/ki-tree.js"
+      "default": "./dist/theme/material3/ki-tree.js"
     },
     "./theme/material3/ki-tree-item": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-tree-item.d.ts",
-      "import": "./dist/theme/material3/ki-tree-item.js"
+      "default": "./dist/theme/material3/ki-tree-item.js"
     },
     "./theme/material3/ki-date-picker": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-date-picker.d.ts",
-      "import": "./dist/theme/material3/ki-date-picker.js"
+      "default": "./dist/theme/material3/ki-date-picker.js"
     },
     "./theme/material3/ki-time-input": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-time-input.d.ts",
-      "import": "./dist/theme/material3/ki-time-input.js"
+      "default": "./dist/theme/material3/ki-time-input.js"
     },
     "./theme/material3/ki-time-slot-picker": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-time-slot-picker.d.ts",
-      "import": "./dist/theme/material3/ki-time-slot-picker.js"
+      "default": "./dist/theme/material3/ki-time-slot-picker.js"
     },
     "./theme/material3/ki-user-menu": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-user-menu.d.ts",
-      "import": "./dist/theme/material3/ki-user-menu.js"
+      "default": "./dist/theme/material3/ki-user-menu.js"
     },
     "./theme/material3/ki-wizard": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-wizard.d.ts",
-      "import": "./dist/theme/material3/ki-wizard.js"
+      "default": "./dist/theme/material3/ki-wizard.js"
     },
     "./theme/material3/ki-wizard-step": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-wizard-step.d.ts",
-      "import": "./dist/theme/material3/ki-wizard-step.js"
+      "default": "./dist/theme/material3/ki-wizard-step.js"
     },
     "./theme/material3/ki-ai-label": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-ai-label.d.ts",
-      "import": "./dist/theme/material3/ki-ai-label.js"
+      "default": "./dist/theme/material3/ki-ai-label.js"
     },
     "./theme/material3/ki-citation": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-citation.d.ts",
-      "import": "./dist/theme/material3/ki-citation.js"
+      "default": "./dist/theme/material3/ki-citation.js"
     },
     "./theme/material3/ki-file-card": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-file-card.d.ts",
-      "import": "./dist/theme/material3/ki-file-card.js"
+      "default": "./dist/theme/material3/ki-file-card.js"
     },
     "./theme/material3/ki-markdown": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-markdown.d.ts",
-      "import": "./dist/theme/material3/ki-markdown.js"
+      "default": "./dist/theme/material3/ki-markdown.js"
     },
     "./theme/material3/ki-transcript": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-transcript.d.ts",
-      "import": "./dist/theme/material3/ki-transcript.js"
+      "default": "./dist/theme/material3/ki-transcript.js"
     }
   },
   "sideEffects": [

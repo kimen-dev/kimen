@@ -77,6 +77,10 @@ content noninteractive.
 - `size` ("md" | "sm" | "xs", default 'md'): Track size. The default heights are 28, 32 and 40 CSS px respectively; surrounding density settings can increase or decrease targets.
 - `value` (string, default ''): Resolved selected value. Set it to choose an option programmatically. Omit it to select the first available option. The value is empty when there are no available options. Programmatic changes are silent.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Two to five direct ki-segment children with distinct nonempty values.

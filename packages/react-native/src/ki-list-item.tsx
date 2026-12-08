@@ -130,7 +130,7 @@ function authoredRowActions(children: ReactNode, linked: boolean, rowLabel?: str
 
 /** Composes a passive, navigational or selectable native list row. */
 export function KiListItem(props: KiListItemProps): ReactElement {
-  const { children, disabled, end, href, secondary, selected, size, start, value } =
+  const { children, disabled, end, href, secondary, selected, size, start, value, testID } =
     resolveKiListItemProps(props);
   const { tokens, direction, boldText } = useComponentTheme('ki-list');
   const { route } = useThemeContext();
@@ -437,7 +437,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
 
   if (!target)
     return (
-      <View accessible={false} focusable={false} role="listitem" style={rowStyle}>
+      <View testID={testID} accessible={false} focusable={false} role="listitem" style={rowStyle}>
         {content}
       </View>
     );
@@ -447,6 +447,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   // The row receives passive touches after any descendant responder.
   return (
     <Pressable
+      testID={testID}
       accessible={false}
       focusable={false}
       importantForAccessibility="no"
