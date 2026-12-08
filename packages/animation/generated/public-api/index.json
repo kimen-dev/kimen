@@ -286,9 +286,9 @@
           }
         },
         "rootSymbols": {},
-        "version": "0.10.0"
+        "version": "0.10.1"
       }
     }
   },
-  "surfaceSha256": "41c25cfacc1ae4f61fc5bad66d403ac1226cf9ded4f6d36603e9f827e1bbe4a2"
+  "surfaceSha256": "113ec5f90608e7d3ce7ccfb576054eb83d0ea928b7c1152b8f0156de88561631"
 }

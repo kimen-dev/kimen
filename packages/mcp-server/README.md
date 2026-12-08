@@ -18,7 +18,7 @@ With Node.js 22 or later, use this command to install and start the stdio
 server:
 
 ```bash
-npx -y -p @kimen/mcp-server@0.10.0 kimen-mcp
+npx -y -p @kimen/mcp-server@0.10.1 kimen-mcp
 ```
 
 ## Run from the repository

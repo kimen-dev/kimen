@@ -7,6 +7,12 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
+## [0.10.1] - 2026-12-08
+
+### Fixed
+
+- 0.10.0 review fixes and design decisions for 0.10.1 ([#820](https://github.com/kimen-dev/kimen/pull/820), [#814](https://github.com/kimen-dev/kimen/issues/814), [#812](https://github.com/kimen-dev/kimen/issues/812), [#813](https://github.com/kimen-dev/kimen/issues/813), [#818](https://github.com/kimen-dev/kimen/issues/818), [#816](https://github.com/kimen-dev/kimen/issues/816), [#817](https://github.com/kimen-dev/kimen/issues/817), [#811](https://github.com/kimen-dev/kimen/issues/811), [#819](https://github.com/kimen-dev/kimen/issues/819), [#815](https://github.com/kimen-dev/kimen/issues/815), [#824](https://github.com/kimen-dev/kimen/issues/824), [#832](https://github.com/kimen-dev/kimen/issues/832), [#831](https://github.com/kimen-dev/kimen/issues/831), [#830](https://github.com/kimen-dev/kimen/issues/830), [#829](https://github.com/kimen-dev/kimen/issues/829), [#825](https://github.com/kimen-dev/kimen/issues/825), [#821](https://github.com/kimen-dev/kimen/issues/821), [#823](https://github.com/kimen-dev/kimen/issues/823), [#826](https://github.com/kimen-dev/kimen/issues/826), [#836](https://github.com/kimen-dev/kimen/issues/836), [#835](https://github.com/kimen-dev/kimen/issues/835), [#837](https://github.com/kimen-dev/kimen/issues/837), [#839](https://github.com/kimen-dev/kimen/issues/839), [#840](https://github.com/kimen-dev/kimen/issues/840))
+
 ## [0.10.0] - 2026-12-08
 
 ### Added
