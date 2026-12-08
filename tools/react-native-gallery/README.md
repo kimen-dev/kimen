@@ -1,6 +1,6 @@
 # React Native component gallery
 
-This private Nx project lives in `tools/`, the workspace location for internal tooling. It builds from the workspace's `@kimen/react-native` package and launches in Expo Go on iOS and Android.
+This private Nx project lives in `tools/`, the workspace location for internal tooling. It builds from the workspace's `@kimen/react-native` package and launches in Expo Go on iOS and Android. It is linked to the `kimen` project on Expo (EAS) through `extra.eas.projectId` in `app.config.js`.
 
 ## Open on a phone
 
