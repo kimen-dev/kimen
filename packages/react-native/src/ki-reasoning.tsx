@@ -40,7 +40,10 @@ export function KiReasoning(props: KiReasoningProps): ReactElement {
 
   const ink = tokens['ki-reasoning-fg'];
   return (
-    <View style={{ direction, alignItems: 'flex-start', gap: tokens['ki-reasoning-body-gap'] }}>
+    <View
+      testID={resolved.testID}
+      style={{ direction, alignItems: 'flex-start', gap: tokens['ki-reasoning-body-gap'] }}
+    >
       <DisclosureAction
         label={label}
         expanded={open}

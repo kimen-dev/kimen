@@ -279,6 +279,7 @@ export function KiWizard(props: KiWizardProps) {
 
   return (
     <View
+      testID={options.testID}
       style={{
         direction,
         backgroundColor: paint,

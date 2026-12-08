@@ -56,6 +56,12 @@ export interface KiAvatarProps {
    * KiStatus at the lower trailing edge with an independent accessible name.
    */
   status?: ReactNode;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiAvatarDefaults = {

@@ -43,6 +43,12 @@ export interface KiRadioProps {
    * Supports a label for icon-only or custom React children, in place of the browser host aria-label.
    */
   accessibilityLabel?: string;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiRadioDefaults = {

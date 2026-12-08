@@ -1,0 +1,22 @@
+{
+  "baselineSha256": "47bee0526ffc5168c5cebcc6dff85a38ca12b7a1ce981c13074d72bf7f422d3d",
+  "baselineVersions": {
+    "@kimen/elements": "0.10.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-color-picker/events/change/description": {
+      "after": "83310715e1e3b5122981698e28ce25715d6b79a4301548a32650df88a59566c2",
+      "before": "a7a8ee4d94e833ddf0f8fe8d54ddbd76192db4527951785336d5052f84b5d1e2"
+    },
+    "/packages/@kimen~1elements/components/ki-color-picker/events/input/description": {
+      "after": "06df5fd3a68d48a1a3e87ab96c4ee2ca08c7eb1d2e6099c66d618e4b5d4a7390",
+      "before": "df0ee35aa4a0a2ad62b3ad888214ecacd5c03ec502e269e64f4d0b6ef7e3f6a2"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "ki-color-picker dispatches input while the colour is dragged or typed, and change only on confirmation, as the native colour input does.",
+  "release": "patch",
+  "schemaVersion": 3
+}

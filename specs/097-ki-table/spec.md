@@ -13,7 +13,7 @@ The author supplies a native table with a caption, column headers and a row head
 | Family | S-IDs | N/A justification |
 |---|---|---|
 | Core behavior | S1–S8 (S1, S2, S3, S4, S5, S6, S7, S8), S19 | |
-| Keyboard path | S9, S10, S11 | |
+| Keyboard path | S9, S10, S11, S21 | |
 | Assistive-tech outcome | S12, S13 | |
 | Form participation | | N/A. The table is a data display. Its unnamed selection checkboxes represent table state and contribute no form entries. |
 | Theming | S14, S15, S16, S17, S18, S20 | |
@@ -194,4 +194,11 @@ Feature: Table
     Given a table with a custom resting background for metadata and numeric cells
     When the page renders
     Then the secondary values show their themed background
+
+  # S21
+  Scenario: A scrolling table keeps its whole focus ring above a sticky header
+    Given a scrolling table with a sticky header, scrolled down
+    When the reader moves focus to the table with the keyboard
+    Then one ring is drawn inside the table's edge without a glow
+    And the header repeats the ring's edges so the ring stays visible above it
 ```

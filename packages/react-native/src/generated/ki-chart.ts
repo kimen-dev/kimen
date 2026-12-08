@@ -328,6 +328,12 @@ export interface KiChartProps {
    * The application can set the locale used for chart values and ticks.
    */
   lang?: string;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiChartDefaults = {

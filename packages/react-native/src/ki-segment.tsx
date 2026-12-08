@@ -51,6 +51,7 @@ export function KiSegment(props: KiSegmentProps): ReactElement {
 
   return (
     <Pressable
+      testID={options.testID}
       accessible={Platform.OS !== 'android' || !disabled}
       screenReaderFocusable={disabled && Platform.OS === 'android'}
       importantForAccessibility="yes"

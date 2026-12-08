@@ -119,3 +119,30 @@ export function resolveHighlights(value: string | undefined, count: number): Lin
   }
   return merged;
 }
+
+const languageNames: [RegExp, string][] = [
+  [/^(?:ts|tsx|typescript)$/iu, 'TypeScript'],
+  [/^(?:js|jsx|javascript)$/iu, 'JavaScript'],
+  [/^json$/iu, 'JSON'],
+  [/^(?:gherkin|feature)$/iu, 'Gherkin'],
+];
+
+/**
+ * The accessible name of a snippet: its file name, then the language as it
+ * is read aloud ("main.ts, TypeScript"), or the label when it has neither.
+ */
+export function codeBlockName(
+  language: string | undefined,
+  filename: string | undefined,
+  label: string | undefined,
+  fallback: string,
+): string {
+  const code = language?.trim();
+  const spoken = code ? (languageNames.find(([pattern]) => pattern.test(code))?.[1] ?? code) : '';
+  const named = [filename?.trim(), spoken].filter(Boolean).join(', ');
+  if (named) return named;
+  // An empty label falls back too, so this is not a nullish default.
+  const labelled = label?.trim();
+  if (labelled) return labelled;
+  return fallback;
+}

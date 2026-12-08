@@ -21,7 +21,7 @@ and has no `@property` rules.
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6 | Build and verification outcomes through the CLI. |
+| Core behavior | S1, S2, S3, S4, S5, S6, S8, S9, S10 | Build and verification outcomes through the CLI. |
 | Keyboard path | | A stylesheet compiler adds no keyboard interaction. |
 | Assistive-tech outcome | | The compiler adds no controls or accessibility-tree nodes. |
 | Form participation | | The compiler adds no form behavior. |
@@ -82,6 +82,19 @@ Feature: Build and verify an application-owned theme
     Given a stylesheet that the theme compiler did not write
     When the author checks its contrast
     Then the check fails and says to compile the theme, starting from the onmars base
+
+  # S9
+  Scenario: The build warns about a ramp changed only in part
+    Given a theme seeded from onmars sets one of the eleven brand tones
+    When the application builds the theme
+    Then the build warns which tones of the brand ramp it set and asks for the complete ramp
+
+  # S10
+  Scenario: A contrast failure explains what to change
+    Given a theme whose button hover text falls below its minimum on a surface
+    When the application builds the theme
+    Then the failure names both tokens with their colours, the ratio and the minimum
+    And it names the public token each colour comes from and a value that would pass
 ```
 
 ## Compiled profile contract for X3

@@ -12,6 +12,7 @@ import { OverlayTrigger } from './overlay-trigger.js';
 import { useThemeContext } from './theme-context.js';
 
 export interface CompositeSheetProps {
+  testID?: string | undefined;
   open: boolean;
   setOpen: (open: boolean) => void;
   role: 'menu' | 'dialog';

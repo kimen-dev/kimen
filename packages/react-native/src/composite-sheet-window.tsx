@@ -57,6 +57,7 @@ export function CompositeSheetWindow({
   useLayoutEffect(onMount, [onMount]);
   return (
     <OverlayModal
+      testID={options.testID}
       present={present}
       interactive={open}
       focusReady={open && content === 'positioned'}

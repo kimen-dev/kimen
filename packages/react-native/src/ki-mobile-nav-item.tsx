@@ -27,6 +27,7 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
     href,
     iconName,
     onDestinationSelect,
+    testID,
   } = resolveKiMobileNavItemProps(props);
   const { route } = useThemeContext();
   const onSelect = use(MobileNavRoute) ?? onDestinationSelect ?? route;
@@ -73,6 +74,7 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
   }
   return (
     <View
+      testID={testID}
       style={{
         flexGrow: 1,
         flexBasis: target,

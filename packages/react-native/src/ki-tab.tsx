@@ -63,6 +63,7 @@ export function KiTab(props: KiTabProps): ReactElement | null {
 
   return (
     <Pressable
+      testID={resolved.testID}
       ref={recordTarget && Platform.OS === 'android' ? bindTarget : undefined}
       {...presentation?.navigation}
       accessibilityRole="tab"

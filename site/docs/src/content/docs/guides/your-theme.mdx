@@ -269,6 +269,13 @@ pnpm exec kimen-tokens build-theme kimen-theme.json
 pnpm exec kimen-tokens check-theme --contrast dist/theme.css
 ```
 
+Change a colour ramp whole. Hover, pressed and tinted states read
+neighbouring tones, so a theme that sets only `ki.color.brand.500` mixes its
+blue with the onmars rust in those states and can fail contrast. Set all
+eleven tones of `ki.color.brand` (50 to 950), and the same for `gray`, `info`,
+`success`, `warning`, `danger` and `dark` when you change them. The build
+warns when a seeded theme sets only some tones of a ramp.
+
 All paths are relative to the config. The JSON config has version `1` and
 requires all the fields shown. Use empty arrays for layers you leave at their
 defaults. Pick a lowercase, hyphen-separated name for the compiled theme.
@@ -318,6 +325,10 @@ token cannot refer back to the first in dark mode. The policy includes
 4.5:1 for text and 3:1 for graphical
 roles, chart series and control boundaries. More contrast raises the
 minimum to 7:1 for neutral text and 4.5:1 for neutral control boundaries.
+A contrast failure names the pair, the colours it paints, the ratio and the
+minimum. The build also names the public token each colour comes from, such
+as a ramp tone, and a value of that token that would pass, for example
+`Darken ki.text.primary-on-primary-light to #983615 or change the background`.
 The checker verifies `--ki-surface-base` opacity independently. The build
 also checks the stylesheet against the compiled data for every profile
 before writing either output. Run the checker before bundling or minifying

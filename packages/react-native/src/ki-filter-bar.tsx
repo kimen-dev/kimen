@@ -236,6 +236,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
 
   return (
     <View
+      testID={options.testID}
       role="region"
       accessibilityLabel={options.label}
       style={{

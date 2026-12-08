@@ -159,6 +159,42 @@ ki-table:focus-visible,
   outline-offset: var(--ki-table-focus-ring-offset);
 }
 
+/* A scrolling table draws the single inner ring of a focusable scroll area
+   (component rules). Header cells repeat its edges, so a sticky header that
+   covers the table's outline still shows the ring. */
+ki-table:focus-visible {
+  outline-offset: calc(-1 * var(--ki-table-focus-ring-width));
+}
+
+ki-table:focus-visible thead :is(th, td) {
+  --_ki-table-ring: var(--ki-table-focus-ring-width) var(--ki-table-focus-ring-color);
+  --_ki-table-ring-top: inset 0 0 transparent;
+  --_ki-table-ring-start: inset 0 0 transparent;
+  --_ki-table-ring-end: inset 0 0 transparent;
+  --_ki-table-ring-edges: var(--_ki-table-ring-top), var(--_ki-table-ring-start),
+    var(--_ki-table-ring-end);
+
+  box-shadow: var(--_ki-table-ring-edges);
+}
+
+ki-table:focus-visible thead tr:first-child > * {
+  --_ki-table-ring-top: inset 0 var(--_ki-table-ring);
+}
+
+ki-table:focus-visible thead tr > :first-child {
+  --_ki-table-ring-start: inset var(--_ki-table-ring-x, var(--ki-table-focus-ring-width)) 0
+    var(--ki-table-focus-ring-color);
+}
+
+ki-table:focus-visible thead tr > :last-child {
+  --_ki-table-ring-end: inset calc(-1 * var(--_ki-table-ring-x, var(--ki-table-focus-ring-width)))
+    0 var(--ki-table-focus-ring-color);
+}
+
+ki-table:focus-visible:dir(rtl) thead tr > * {
+  --_ki-table-ring-x: calc(-1 * var(--ki-table-focus-ring-width));
+}
+
 :is(ki-table, :where(.ki-table-frame))
   > table
   > :is(thead, tbody, tfoot)

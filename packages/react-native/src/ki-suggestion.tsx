@@ -29,6 +29,7 @@ export function KiSuggestion(props: KiSuggestionProps): ReactElement | null {
 
   return (
     <DisclosureAction
+      testID={resolved.testID}
       label={title}
       hint={description === '' ? undefined : description}
       onActivate={() => select?.(title)}

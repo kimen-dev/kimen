@@ -20,7 +20,7 @@ export function KiSuggestions(props: KiSuggestionsProps): ReactElement {
 
   return (
     <SuggestionContext.Provider value={{ variant: resolved.variant, select }}>
-      <View style={{ direction, gap: tokens['ki-suggestions-gap'] }}>
+      <View testID={resolved.testID} style={{ direction, gap: tokens['ki-suggestions-gap'] }}>
         <Text
           accessibilityRole="header"
           style={{ ...typography['body-1'], color: tokens['ki-text-high-em'] }}

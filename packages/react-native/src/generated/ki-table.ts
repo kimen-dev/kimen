@@ -74,6 +74,12 @@ export interface KiTableProps {
    * One KiTableContent child supplies caption, columns and rows. Its record dataKey corresponds to the web data-key.
    */
   children?: ReactNode;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiTableDefaults = {

@@ -82,6 +82,12 @@ export interface KiFabMenuProps {
    * Provide the bottom safe-area inset in dp when the parent does not already consume it.
    */
   bottomInset?: number;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiFabMenuDefaults = {

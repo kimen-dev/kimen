@@ -29,7 +29,7 @@ an exact value can resolve the query when no label matches.
 
 | Family | Scenarios |
 | --- | --- |
-| Core behavior | S1–S4, S18, S19, S24 |
+| Core behavior | S1–S4, S18, S19, S24, S25 |
 | Keyboard path | S5–S7, S22 |
 | Assistive-tech outcome | S8–S9 |
 | Form participation | S10–S12, S20–S23 |
@@ -227,4 +227,11 @@ Feature: Searchable single and multiple choice
     Given a multiple combobox with Ana Ruiz selected
     When the user highlights Juan Antón
     Then the chosen row for Ana Ruiz remains visibly selected
+
+  # S25
+  Scenario: Chosen options carry a check and the active option a ring
+    Given a multiple combobox with Ana Ruiz selected
+    When the user highlights Juan Antón
+    Then Ana Ruiz shows a check at the end of its row and Juan Antón shows the focus ring
+    And neither state depends on colour alone
 ```

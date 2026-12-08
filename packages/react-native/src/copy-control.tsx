@@ -53,6 +53,7 @@ export function CopyControl({
   return (
     <Theme.Provider value={controlTheme}>
       <Control
+        testID={resolved.testID}
         variant={controlVariant(resolved.variant, 'ki-copy-button', theme)}
         tone="neutral"
         size={size}

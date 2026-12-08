@@ -70,6 +70,7 @@ export function KiCarousel(props: KiCarouselProps) {
     slideRoleDescription,
     slidesPerMove,
     slidesPerView,
+    testID,
   } = resolveKiCarouselProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-carousel', 'ki-carousel-item');
   const zero = tokens['ki-layout-spacing-zero'];
@@ -317,6 +318,7 @@ export function KiCarousel(props: KiCarouselProps) {
   };
   return (
     <View
+      testID={testID}
       onPointerEnter={({ nativeEvent }) => {
         if (nativeEvent.pointerType === 'mouse') setHovered(true);
       }}

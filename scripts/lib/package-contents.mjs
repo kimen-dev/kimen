@@ -636,6 +636,23 @@ function repositoryManifestFields(bytes) {
   return ['devDependencies', 'nx', 'scripts'].filter((field) => Object.hasOwn(manifest, field));
 }
 
+// npm shows the README on the package page: a relative link that names a file
+// outside the tarball is broken there.
+function readmeLinksOutsidePackage(files) {
+  const readme = files.get('README.md');
+  if (readme === undefined) return [];
+  const links = [...text(readme).matchAll(/\]\(([^)\s]+)\)/gu)].map(([, href]) => href);
+  return [
+    ...new Set(
+      links.filter((href) => {
+        if (/^(?:[A-Za-z][A-Za-z0-9+.-]*:|#|\/)/u.test(href)) return false;
+        const target = posix.normalize(href.replace(/[?#].*$/su, ''));
+        return !files.has(target);
+      }),
+    ),
+  ];
+}
+
 /**
  * Yield the rules a packed tarball breaks in diagnostic order.
  * `entries` are the parsed tar entries (names under `package/`), `packedSize`
@@ -658,6 +675,11 @@ export function* packageContentViolations(name, entries, packedSize) {
   const repositoryFields = repositoryManifestFields(files.get('package.json'));
   if (repositoryFields.length > 0) {
     yield `${name} package.json carries repository fields ${repositoryFields.join(', ')}; stage the release manifest without them`;
+  }
+
+  const unpackedLinks = readmeLinksOutsidePackage(files);
+  if (unpackedLinks.length > 0) {
+    yield `${name} README.md links to files the tarball does not ship: ${unpackedLinks.slice(0, 5).join(', ')}; use absolute repository URLs`;
   }
 
   for (const [label, test, remedy] of FORBIDDEN_PATHS) {

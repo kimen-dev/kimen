@@ -246,6 +246,7 @@ export function KiChart(props: KiChartProps): ReactElement {
 
   return (
     <View
+      testID={options.testID}
       style={{
         direction,
         minWidth: tokens['ki-layout-spacing-zero'],

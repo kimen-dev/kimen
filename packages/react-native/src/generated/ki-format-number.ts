@@ -36,6 +36,12 @@ export interface KiFormatNumberProps {
    * Raw finite number. A percent uses a ratio, so 0.49 displays as 49%.
    */
   value?: number | undefined;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiFormatNumberDefaults = {

@@ -26,7 +26,7 @@ async function installPackedNative(cwd, archive) {
   const manifest = JSON.parse(await readFile(join(installation, 'package.json'), 'utf8'));
   assert.deepEqual(manifest.exports['./theme'], {
     types: './dist/types/react-native/src/theme.d.ts',
-    import: './dist/theme.js',
+    default: './dist/theme.js',
   });
   for (const name of [
     'react',

@@ -231,6 +231,7 @@ export function useMenuView(
     <>
       {actions.owners}
       <MenuSurface
+        testID={resolved.testID}
         label={label?.trim() ? label : accessibilityLabel}
         Trigger={Trigger}
         triggerName={triggerName}

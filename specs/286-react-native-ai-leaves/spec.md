@@ -147,6 +147,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S21 | Adapted | With native pointer delivery enabled, the code copy control and quaternary button match foreground, fill, border and shadow at rest and on hover. Material 3 copy actions stay flat on Android API 24–27. A stock host retains quaternary rest and press paint. |
 | S22 | Applies | The generated `writeClipboard` prop receives the original source through the native copy control. |
 | S23 | Adapted | A rejected application write announces the failure and calls `onKiCopyError` without a platform fallback. |
+| S24 | Not applicable | Native code areas are not keyboard Tab stops; platform focus traversal follows the native scroll view. |
 
 ### ki-context-meter
 

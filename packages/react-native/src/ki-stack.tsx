@@ -11,10 +11,11 @@ export type { KiStackProps } from './generated/ki-stack.js';
 const edges = { start: 'flex-start', end: 'flex-end' } as const;
 
 export function KiStack(props: KiStackProps): ReactElement {
-  const { align, children, direction, gap, justify, wrap } = resolveKiStackProps(props);
+  const { align, children, direction, gap, justify, wrap, testID } = resolveKiStackProps(props);
   const theme = useComponentTheme();
   return (
     <View
+      testID={testID}
       style={{
         direction: theme.direction,
         flexDirection: direction,

@@ -235,7 +235,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
   const unit = options.unit?.trim();
 
   return (
-    <View style={{ direction, gap: tokens['ki-number-input-label-gap'] }}>
+    <View testID={options.testID} style={{ direction, gap: tokens['ki-number-input-label-gap'] }}>
       <Text
         accessibilityState={disabled ? { disabled } : undefined}
         style={{

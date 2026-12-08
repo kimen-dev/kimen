@@ -175,6 +175,7 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
 
   return (
     <View
+      testID={resolved.testID}
       style={{
         direction,
         backgroundColor: tokens['ki-tool-call-bg'],

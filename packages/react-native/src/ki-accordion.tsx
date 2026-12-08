@@ -13,7 +13,7 @@ import { useComponentTheme } from './theme-context.js';
 export type { KiAccordionProps } from './generated/ki-accordion.js';
 
 export function KiAccordion(props: KiAccordionProps): ReactElement {
-  const { children, exclusive } = resolveKiAccordionProps(props);
+  const { children, exclusive, testID } = resolveKiAccordionProps(props);
   const { direction, theme, tokens } = useComponentTheme('ki-accordion', 'ki-details');
   const [members] = useState(() => new Map<string, DisclosureState>());
   const previousExclusive = useRef<boolean | undefined>(undefined);
@@ -34,6 +34,7 @@ export function KiAccordion(props: KiAccordionProps): ReactElement {
   let directCount = 0;
   return (
     <View
+      testID={testID}
       style={{
         direction,
         overflow: 'hidden',

@@ -23,7 +23,7 @@ function minimumWidth(value: string, fallback: number): number {
 }
 
 export function KiGrid(props: KiGridProps): ReactElement {
-  const { children, columns, gap, minColumn } = resolveKiGridProps(props);
+  const { children, columns, gap, minColumn, testID } = resolveKiGridProps(props);
   const { tokens, direction } = useComponentTheme();
   const [width, setWidth] = useState(0);
   const spacing = resolveLayoutGap(tokens, gap, 'xl');
@@ -40,6 +40,7 @@ export function KiGrid(props: KiGridProps): ReactElement {
 
   return (
     <View
+      testID={testID}
       onLayout={({ nativeEvent }) => {
         setWidth(nativeEvent.layout.width);
       }}

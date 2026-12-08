@@ -58,6 +58,7 @@ export function KiPlan(props: KiPlanProps): ReactElement {
 
   return (
     <View
+      testID={resolved.testID}
       style={{
         direction,
         gap,

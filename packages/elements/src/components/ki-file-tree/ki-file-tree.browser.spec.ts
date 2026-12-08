@@ -94,7 +94,7 @@ it('S5 updates the numbered preview after a selection', async () => {
   await expect.poll(source).toEqual(['const seed = 1;']);
 
   await page.getByRole('treeitem', { name: /^main\.ts M\s*, Modified$/u }).click();
-  await expect.element(page.getByRole('region', { name: /src\/main.ts/u })).toBeVisible();
+  await expect.element(page.getByRole('group', { name: /src\/main.ts/u })).toBeVisible();
   await expect.poll(source).toEqual(['const main = 2;', 'export { main };']);
   expect(
     Array.from(preview()?.querySelectorAll('.line-number') ?? [], (line) => line.textContent),

@@ -15,7 +15,7 @@ import {
 
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { fieldText } from '../../utils/field-message';
-import { dispatchFormCommit } from '../../utils/native-form-events';
+import { dispatchFormChange, dispatchFormInput } from '../../utils/native-form-events';
 
 import {
   endKeyboardPress,
@@ -41,8 +41,9 @@ const HUE_STOPS = [0, 60, 120, 180, 240, 300, 360]
  * @whenToUse Choose an accent or series colour with an optional preset palette.
  * @whenNotToUse Use a choice control for a list of named options.
  * @catalogAction ki-change
- * @event input - Composed input when the user commits a changed colour.
- * @event change - Composed change after that commit.
+ * @event input - Composed input as the colour changes: at most once per frame while the area
+ *   or a slider is dragged, and for each valid colour typed in the field.
+ * @event change - Composed change when the person confirms a changed colour.
  * @part trigger - Button that opens the colour editor.
  * @part area - Pointer area for saturation and brightness.
  * @part swatch - One palette button.
@@ -116,6 +117,11 @@ export class KiColorPicker {
   private trigger: HTMLButtonElement | undefined;
   private drag: { pointer: number; value: string } | undefined;
   private sliderStart: string | undefined;
+  private textStart: string | undefined;
+  private typing = false;
+  /** The value the last `input` event reported, so each value is reported once. */
+  private reported: string | undefined;
+  private inputFrame: number | undefined;
   private saturationSlider: HTMLKiSliderElement | undefined;
   private editor: HTMLKiInputElement | undefined;
 
@@ -128,6 +134,11 @@ export class KiColorPicker {
     this.syncForm();
   }
 
+  disconnectedCallback(): void {
+    if (this.inputFrame !== undefined) cancelAnimationFrame(this.inputFrame);
+    this.inputFrame = undefined;
+  }
+
   @Watch('value')
   syncValue(next: string | null | undefined = this.value): void {
     const value = next ?? '';
@@ -135,9 +146,12 @@ export class KiColorPicker {
     const parsed = parseColor(value);
     if (!parsed || value !== formatColor(this.color, this.format))
       this.color = parsed ?? INITIAL_COLOR;
-    this.draft = undefined;
-    this.invalidText = false;
-    if (this.editor && this.editor.value !== value) this.editor.value = value;
+    // While the person types, the field keeps their text and its caret.
+    if (!this.typing) {
+      this.draft = undefined;
+      this.invalidText = false;
+      if (this.editor && this.editor.value !== value) this.editor.value = value;
+    }
     this.syncForm();
   }
 
@@ -212,12 +226,41 @@ export class KiColorPicker {
     this.syncForm();
   }
 
+  /** Start an interaction whose intermediate values `input` reports. */
+  private begin(): void {
+    this.reported ??= this.value;
+  }
+
+  /** Report the current value with `input` in the next frame at most once. */
+  private reportInput(): void {
+    if (this.inputFrame !== undefined) return;
+    this.inputFrame = requestAnimationFrame(() => {
+      this.inputFrame = undefined;
+      this.flushInput();
+    });
+  }
+
+  private flushInput(): void {
+    if (this.inputFrame !== undefined) cancelAnimationFrame(this.inputFrame);
+    this.inputFrame = undefined;
+    if (this.unavailable || this.value === this.reported) return;
+    this.reported = this.value;
+    dispatchFormInput(this.host);
+  }
+
   private emitIfChanged(before: string): void {
     const value = this.value;
+    if (!this.unavailable && value !== before) {
+      this.customErrorWithdrawn = true;
+      this.syncForm();
+    }
+    // A pending frame reports the last value before the confirmation, and a
+    // discrete choice reports against the value it replaced.
+    this.reported ??= before;
+    this.flushInput();
+    this.reported = undefined;
     if (this.unavailable || value === before) return;
-    this.customErrorWithdrawn = true;
-    this.syncForm();
-    dispatchFormCommit(this.host);
+    dispatchFormChange(this.host);
     this.kiChange.emit({ value });
   }
 
@@ -238,12 +281,14 @@ export class KiColorPicker {
       saturation: unit(this.area.matches(':dir(rtl)') ? 1 - offset : offset),
       brightness: unit(1 - (event.clientY - bounds.top) / bounds.height),
     });
+    this.reportInput();
   };
 
   private start = (event: PointerEvent): void => {
     if (this.unavailable || !event.isPrimary || event.button !== 0 || !this.area) return;
     this.area.setPointerCapture(event.pointerId);
     this.drag = { pointer: event.pointerId, value: this.value };
+    this.begin();
     this.point(event);
   };
 
@@ -251,8 +296,8 @@ export class KiColorPicker {
     if (this.drag?.pointer !== event.pointerId) return;
     const before = this.drag.value;
     this.drag = undefined;
-    if (event.type === 'pointerup') this.emitIfChanged(before);
-    else this.value = before;
+    if (event.type !== 'pointerup') this.value = before;
+    this.emitIfChanged(before);
   };
 
   private sliderInput(event: Event, axis: keyof Hsv): void {
@@ -261,7 +306,9 @@ export class KiColorPicker {
     const value = (event.currentTarget as HTMLKiSliderElement).value;
     if (typeof value !== 'number') return;
     this.sliderStart ??= this.value;
+    this.begin();
     this.update({ ...this.color, [axis]: axis === 'hue' ? value : value / 100 });
+    this.reportInput();
   }
 
   private sliderChange = (event: Event): void => {
@@ -272,27 +319,45 @@ export class KiColorPicker {
 
   private textInput = (event: Event): void => {
     event.stopPropagation();
-    this.draft = (event.currentTarget as HTMLKiInputElement).value;
-    this.invalidText = this.draft.trim() !== '' && !parseColor(this.draft);
+    const draft = (event.currentTarget as HTMLKiInputElement).value;
+    const parsed = parseColor(draft);
+    this.textStart ??= this.value;
+    this.begin();
+    this.draft = draft;
+    this.invalidText = draft.trim() !== '' && !parsed;
+    // A valid colour applies as it is typed; the field keeps the typed text.
+    if (parsed && !this.unavailable) {
+      this.typing = true;
+      this.color = parsed;
+      this.value = formatColor(parsed, this.format);
+      this.typing = false;
+    }
     this.syncForm();
+    if (parsed) this.flushInput();
   };
 
   private commitText = (event: Event): void => {
     event.stopPropagation();
     if (this.unavailable) return;
+    const before = this.textStart ?? this.value;
+    this.textStart = undefined;
     const text = (event.currentTarget as HTMLKiInputElement).value.trim();
-    if (text === this.value) {
+    if (text === before) {
       this.syncValue();
+      this.emitIfChanged(before);
       return;
     }
     const parsed = parseColor(text);
-    if (parsed) this.choose(parsed);
-    else if (text === '') {
-      const before = this.value;
+    if (parsed) {
+      this.update(parsed);
+      this.emitIfChanged(before);
+    } else if (text === '') {
       this.value = '';
       this.syncValue();
       this.emitIfChanged(before);
     } else {
+      // The next valid text still confirms against the colour before editing.
+      this.textStart = before;
       this.invalidText = true;
       this.showError = true;
       this.syncForm();

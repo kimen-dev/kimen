@@ -299,6 +299,7 @@ Feature: Native form controls participate in mobile accessibility
 | S26 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S27 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S28 | Adapted | An authored error uses the field danger tokens. |
+| S29 | Applies | The soft maximum message replaces `{max}` with the maximum. |
 
 ### ki-textarea length modes
 

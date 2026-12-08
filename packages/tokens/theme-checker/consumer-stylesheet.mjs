@@ -157,7 +157,7 @@ function resolveProfile(declarations, scheme, profile) {
 }
 
 /** Verify the exact selectors, cascade, and roles that the compiler emits. */
-export function checkConsumerStylesheet(css, file, verifyProfile) {
+export function checkConsumerStylesheet(css, file, verifyProfile, originOf) {
   const { inherited } = contract();
   const contextual = block(css, ':root,\n:where([data-ki-theme])');
   const document = block(css, '\n:root');
@@ -229,6 +229,8 @@ export function checkConsumerStylesheet(css, file, verifyProfile) {
         standard: standardPolicy,
         scheme,
         mode: mode?.name ?? 'standard',
+        explain: true,
+        origin: originOf?.(scheme),
       }))
         report('theme-contrast', failure);
       if (verifyProfile) checked.push({ scheme, modeName, effective });

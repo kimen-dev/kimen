@@ -14,7 +14,7 @@ import { useComponentTheme, useThemeContext } from './theme-context.js';
 export type { KiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';
 
 export function KiBreadcrumbItem(props: KiBreadcrumbItemProps) {
-  const { accessibilityLabel, children, current, currentLabel, href, onClick } =
+  const { accessibilityLabel, children, current, currentLabel, href, onClick, testID } =
     resolveKiBreadcrumbItemProps(props);
   const context = use(BreadcrumbItemContext);
   const { tokens } = useComponentTheme('ki-breadcrumb');
@@ -47,6 +47,7 @@ export function KiBreadcrumbItem(props: KiBreadcrumbItemProps) {
   if (here || (href === undefined && !onClick)) {
     return (
       <View
+        testID={testID}
         {...(here || accessibilityLabel ? passiveAccessibility() : undefined)}
         accessibilityLabel={accessibilityLabel}
         accessibilityValue={here ? { text: currentPage } : undefined}
@@ -65,6 +66,7 @@ export function KiBreadcrumbItem(props: KiBreadcrumbItemProps) {
 
   return (
     <Pressable
+      testID={testID}
       ref={context?.entry}
       accessibilityRole="link"
       accessibilityLabel={accessibilityLabel}

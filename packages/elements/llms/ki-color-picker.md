@@ -75,8 +75,8 @@ None.
 ## Events
 
 - `ki-change` (CustomEvent<{ value: string }>): A user committed a new colour.
-- `input` (Event): Composed input when the user commits a changed colour.
-- `change` (Event): Composed change after that commit.
+- `input` (Event): Composed input as the colour changes: at most once per frame while the area or a slider is dragged, and for each valid colour typed in the field.
+- `change` (Event): Composed change when the person confirms a changed colour.
 
 ## Methods
 

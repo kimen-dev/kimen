@@ -65,7 +65,7 @@ function CounterAnchor({
 
 /** Draws a decorative count or presence dot. Give its meaning to the host. */
 export function KiCounter(props: KiCounterProps): ReactElement | null {
-  const { anchorRef, dot, max, tone, value } = resolveKiCounterProps(props);
+  const { anchorRef, dot, max, tone, value, testID } = resolveKiCounterProps(props);
   const { tokens, boldText, direction } = useComponentTheme('ki-counter');
   const count = dot ? undefined : formatCount(value, max);
   if (!dot && count === undefined) return null;
@@ -86,6 +86,7 @@ export function KiCounter(props: KiCounterProps): ReactElement | null {
 
   const counter = (
     <View
+      testID={testID}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       focusable={false}

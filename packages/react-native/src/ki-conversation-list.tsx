@@ -65,7 +65,7 @@ export function KiConversationList(props: KiConversationListProps) {
 
   return (
     <View
-      testID="kimen-conversation-history"
+      testID={options.testID ?? 'kimen-conversation-history'}
       role="navigation"
       style={{
         direction,

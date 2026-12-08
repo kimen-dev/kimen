@@ -184,6 +184,20 @@ it('S5 S6 uses the device language for default maximum and minimum error message
   }
 });
 
+it('S29 replaces {max} in the soft maximum message', async () => {
+  await renderFields(
+    <KiTextarea
+      label="Notes"
+      maxlength={3}
+      maxlengthErrorText="Raccourcissez le texte à {max} caractères."
+    />,
+    [tokens],
+  );
+  const editor = () => screen.getByLabelText('Notes');
+  await fireEvent.changeText(editor(), 'ABCD');
+  expect(editor()).toHaveProp('accessibilityHint', 'Raccourcissez le texte à 3 caractères.');
+});
+
 it.each(['android', 'ios'] as const)(
   'S9 S10 normalizes CRLF after the platform applies the hard limit on %s',
   async (os) => {

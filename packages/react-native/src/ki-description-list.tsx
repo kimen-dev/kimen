@@ -12,7 +12,7 @@ export type { KiDescriptionListProps } from './generated/ki-description-list.js'
 
 /** Lays out the named fields of a single record in native reading order. */
 export function KiDescriptionList(props: KiDescriptionListProps): ReactElement {
-  const { children, density, label, layout } = resolveKiDescriptionListProps(props);
+  const { children, density, label, layout, testID } = resolveKiDescriptionListProps(props);
   const { tokens, direction, fontScale } = useComponentTheme('ki-description-list');
   const window = useWindowDimensions();
   const [measuredWidth, setWidth] = useState<number>();
@@ -30,6 +30,7 @@ export function KiDescriptionList(props: KiDescriptionListProps): ReactElement {
 
   return (
     <View
+      testID={testID}
       accessible={false}
       accessibilityRole="list"
       accessibilityLabel={label.trim() ? label.trim() : undefined}

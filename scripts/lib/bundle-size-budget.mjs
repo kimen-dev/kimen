@@ -1312,6 +1312,18 @@ const REVIEW_FIX_SHARED_DELTAS = {
   mcpServer: { gzip: 356, brotli: 310 },
 };
 
+// 0.10.1 design review (#828): the code block's group name and its overflow
+// Tab stop, the colour picker's input events, the combobox's selected check and
+// the build-theme diagnostics reach the MCP server's embedded descriptions and
+// theme checker; the table's inner focus ring reaches the ten-component page.
+// Measured with the CI zlib together with the review fixes (#820), plus 16 B
+// gzip for build variance, and approved by the founder.
+const DESIGN_REVIEW_0101_SHARED_DELTAS = {
+  mcpServer: { gzip: 848, brotli: 434 },
+  pages: { tenComponents: 97 },
+  fullSheetPages: { tenComponents: 97 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1448,6 +1460,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     ENGINE_FIX_SHARED_DELTAS,
     REVIEW_FIX_SHARED_DELTAS,
     RELEASE_VERSION_SHARED_DELTAS,
+    DESIGN_REVIEW_0101_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

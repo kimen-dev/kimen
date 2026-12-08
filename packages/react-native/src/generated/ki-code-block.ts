@@ -93,6 +93,12 @@ export interface KiCodeBlockProps {
    * Plain source text. Pass a string or adjacent text fragments.
    */
   children?: ReactNode;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 export const KiCodeBlockDefaults = {

@@ -143,7 +143,7 @@ function SummaryContent({ children, style }: { children: ReactNode; style: TextS
 
 /** Presents a dated timeline entry with an optional details disclosure. */
 export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
-  const { datetime, tone, iconName, start, children, details, detailsLabel } =
+  const { datetime, tone, iconName, start, children, details, detailsLabel, testID } =
     resolveKiTimelineItemProps(props);
   const { tokens, direction, typography, increasedContrast, boldText } =
     useComponentTheme('ki-timeline');
@@ -194,6 +194,7 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
   const detailName = detailsLabel?.trim() || resolveKiTimelineItemProps({}).detailsLabel;
   return (
     <View
+      testID={testID}
       role="listitem"
       onLayout={
         timeline

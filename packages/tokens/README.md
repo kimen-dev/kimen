@@ -535,6 +535,11 @@ base. It reads only the compiler's output: to start from Kimen's default
 theme, compile with `"base": "onmars"` instead of copying `tokens.css`. Use
 the plain checker for partial CSS overrides.
 
+Set every tone of a colour ramp you change: the build warns when a theme seeded
+from onmars sets only some of them. A contrast failure names both colours, the
+ratio and the minimum, the public token each colour comes from and a value
+that would pass.
+
 ### Turning off shadows
 
 In token source files, any `$type: "shadow"` token can have a `$value` of

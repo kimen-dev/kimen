@@ -10,6 +10,7 @@ import type { OverlayFocusTarget } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
 
 interface ChoiceProps {
+  testID?: string | undefined;
   readonly target?: RefObject<ComponentRef<typeof View> | null> | undefined;
   readonly onLayout?: (() => void) | undefined;
   readonly role: 'checkbox' | 'radio' | 'switch';
@@ -49,6 +50,7 @@ export function FieldChoice({
   controlRef,
   navigation,
   indicator,
+  testID,
 }: ChoiceProps): ReactElement {
   const { tokens, direction } = useComponentTheme();
   const { focused, focusEvents } = useNativeFocus(!disabled);
@@ -66,6 +68,7 @@ export function FieldChoice({
   const control = (
     <Pressable
       ref={bindTarget}
+      testID={copyAction ? undefined : testID}
       {...navigation}
       onLayout={onLayout}
       accessible
@@ -108,7 +111,7 @@ export function FieldChoice({
     </Pressable>
   );
   return copyAction ? (
-    <View style={{ flexDirection: 'row', direction, alignItems: 'center', gap }}>
+    <View testID={testID} style={{ flexDirection: 'row', direction, alignItems: 'center', gap }}>
       {control}
       {copyAction}
     </View>

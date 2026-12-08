@@ -43,7 +43,15 @@ The default appearance follows the theme.
 past `maxlength` and blocks submission until the value fits. With a maximum,
 `show-count` adds the current length to the field description and announces
 when the user reaches or exceeds the limit. Use `maxlength-error-text` to
-localize the default length error.
+localize the default length error; `{max}` stands for the maximum.
+
+The built-in validation messages exist in English and Spanish. On a page in
+any other language they are in English, and a soft maximum has no browser
+message to fall back on: set `maxlength-error-text` for that language.
+
+```html
+<ki-textarea lang="fr" label="Bio" maxlength="140" maxlength-error-text="Raccourcissez le texte à {max} caractères."></ki-textarea>
+```
 
 ```html
 <ki-textarea label="Bio" appearance="outlined" minlength="3" maxlength="24" show-count help-text="Keep it short" value="Designer and front-end developer"></ki-textarea>

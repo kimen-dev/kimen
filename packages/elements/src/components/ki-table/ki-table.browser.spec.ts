@@ -233,6 +233,38 @@ it('S7: sticks the column headers to the frame during vertical scroll', async ()
     .toBe(true);
 });
 
+/** Assert the single inner ring of a focusable scroll area (component rules). */
+function expectInnerRing(element: Element) {
+  const style = getComputedStyle(element);
+  const width = Number.parseFloat(style.outlineWidth);
+  expect(style.outlineStyle).toBe('solid');
+  expect(width).toBeGreaterThan(0);
+  expect(Number.parseFloat(style.outlineOffset)).toBeCloseTo(-width, 1);
+  expect(style.boxShadow).toBe('none');
+}
+
+it('S21: keeps the whole focus ring of a scrolling table above its sticky header', async () => {
+  fixture.innerHTML = `<input aria-label="Before" />${services(
+    'sticky-header style="max-block-size: 8rem"',
+    billing + search + web,
+  )}`;
+  const frame = find('ki-table');
+  await expect.poll(() => frame.tabIndex).toBe(0);
+  frame.scrollTop = frame.scrollHeight;
+  find('input').focus();
+  await userEvent.tab();
+  await expect.poll(() => document.activeElement).toBe(frame);
+  expectInnerRing(frame);
+  const cells = Array.from(find('thead tr').children);
+  const ring = getComputedStyle(frame).outlineColor;
+  for (const cell of cells) expect(getComputedStyle(cell).boxShadow).toContain(ring);
+  // The top edge on every cell, and the side edges on the first and last.
+  const edges = (cell: Element | undefined) =>
+    cell ? getComputedStyle(cell).boxShadow.split(ring).length - 1 : 0;
+  expect(edges(cells[0])).toBe(2);
+  expect(edges(cells.at(-1))).toBe(2);
+});
+
 it('S8: removes the selection cells and owned row state when selection is turned off', async () => {
   fixture.innerHTML = services('selectable');
   await checkbox('Select Billing API').click();

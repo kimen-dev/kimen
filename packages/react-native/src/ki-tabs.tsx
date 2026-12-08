@@ -32,7 +32,7 @@ function isPanel(child: ReactNode): child is ReactElement<KiTabPanelProps> {
 }
 
 export function KiTabs(props: KiTabsProps): ReactElement {
-  const { children, iconLayout, label, onKiChange, provided, size, value, variant } =
+  const { children, iconLayout, label, onKiChange, provided, size, value, variant, testID } =
     resolveKiTabsProps(props);
   const { direction, tokens } = useComponentTheme('ki-tabs', 'ki-tab', 'ki-tab-panel');
   const [selection, setSelection] = useState({
@@ -109,7 +109,7 @@ export function KiTabs(props: KiTabsProps): ReactElement {
   const tabGap = size === 'md' ? tokens['ki-tabs-gap'] : tokens[`ki-tabs-${size}-gap`];
 
   return (
-    <View style={{ direction }}>
+    <View testID={testID} style={{ direction }}>
       <View
         role="tablist"
         accessibilityLabel={label}

@@ -17,6 +17,7 @@ export function KiOption(props: KiOptionProps): ReactElement | null {
   const { captionFallback, ...presentation } = owner;
   return (
     <ChoiceRow
+      testID={options.testID}
       description={options.description}
       leading={options.start}
       disabled={options.disabled}

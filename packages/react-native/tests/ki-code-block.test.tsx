@@ -85,7 +85,9 @@ it('S1 S8 S18 paints TypeScript runs with a hidden header and keeps the original
   expect(hosts('View').some((node) => styles(node).backgroundColor === '#220022')).toBe(true);
   await fireEvent.press(screen.getByRole('button', { name: 'Copy code' }));
   expect(writeClipboard.mock.calls).toEqual([[source]]);
-  expect(screen.getByLabelText('ts · test.ts').props.accessibilityValue).toEqual({ text: source });
+  expect(screen.getByLabelText('test.ts, TypeScript').props.accessibilityValue).toEqual({
+    text: source,
+  });
 });
 
 it('S13 S14 S16 S20 paints English and Spanish Gherkin and inherits prose weight', async () => {
@@ -143,7 +145,7 @@ it('S1 S2 S7 S8 S9 S10 S15 shows literal, named source with a decorative gutter 
       tokens: { 'ki-code-highlight-bg': '#220022' },
     },
   );
-  const area = screen.getByLabelText('txt · main.txt');
+  const area = screen.getByLabelText('main.txt, txt');
   expect(area.props.accessibilityHint).toBe('Highlighted lines: 2');
   expect(screen.getByText('literal <tag>')).toBeOnTheScreen();
   expect(screen.getByText('second')).toBeOnTheScreen();
@@ -167,7 +169,7 @@ it('S3 S6 S11 S17 S19 S21 S22 copies updated text through the stable action with
   );
   const button = screen.getByRole('button', { name: 'Copy code' });
   expect(styles(button)).toMatchObject({ minWidth: 44, minHeight: 44 });
-  expect(screen.getByRole('text', { name: 'ts · main.ts' })).toBeOnTheScreen();
+  expect(screen.getByRole('text', { name: 'main.ts, TypeScript' })).toBeOnTheScreen();
   await fireEvent(button, 'accessibilityTap');
   expect(writeClipboard).toHaveBeenCalledTimes(1);
   expect(writeClipboard).toHaveBeenCalledWith('  new\n');

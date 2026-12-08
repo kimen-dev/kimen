@@ -14,7 +14,7 @@ export type { KiAvatarGroupProps } from './generated/ki-avatar-group.js';
 
 /** Stacks a capped roster of avatars with an accessible count of the remainder. */
 export function KiAvatarGroup(props: KiAvatarGroupProps): ReactElement {
-  const { children, max, size } = resolveKiAvatarGroupProps(props);
+  const { children, max, size, testID } = resolveKiAvatarGroupProps(props);
   const { boldText, direction, tokens } = useComponentTheme('ki-avatar-group', 'ki-avatar');
   const members = Children.toArray(children).filter(
     (child): child is ReactElement<KiAvatarProps> =>
@@ -32,7 +32,11 @@ export function KiAvatarGroup(props: KiAvatarGroupProps): ReactElement {
     : tokens['ki-avatar-font-weight'];
 
   return (
-    <View focusable={false} style={{ direction, flexDirection: 'row', alignItems: 'center' }}>
+    <View
+      testID={testID}
+      focusable={false}
+      style={{ direction, flexDirection: 'row', alignItems: 'center' }}
+    >
       {members.slice(0, visible).map((member, index) => (
         <View
           key={member.key}

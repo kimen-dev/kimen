@@ -433,6 +433,7 @@ export function KiForm(props: KiFormProps): ReactElement {
       }}
     >
       <View
+        testID={options.testID}
         ref={root}
         collapsable={false}
         onLayout={refreshLayout}

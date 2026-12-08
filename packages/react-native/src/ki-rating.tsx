@@ -160,7 +160,7 @@ export function KiRating(props: KiRatingProps): ReactElement {
       };
 
   return (
-    <View style={{ direction, gap: tokens['ki-rating-label-gap'] }}>
+    <View testID={options.testID} style={{ direction, gap: tokens['ki-rating-label-gap'] }}>
       {!options.readonly && (
         <Text
           accessible={false}

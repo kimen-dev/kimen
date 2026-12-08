@@ -1,6 +1,6 @@
 import { Component, Element, type EventEmitter, Event, h, Prop, State } from '@stencil/core';
 
-import { resolveHighlights, tokenizeCode } from './ki-code-block.behavior';
+import { codeBlockName, resolveHighlights, tokenizeCode } from './ki-code-block.behavior';
 
 const DEFAULT_LABEL = 'Code';
 
@@ -79,7 +79,12 @@ export class KiCodeBlock {
   kiCopyError!: EventEmitter<void>;
 
   @State() private source = '';
+  // Without layout (server rendering, before the first measure) the area
+  // stays reachable, so a long snippet is never stranded.
+  @State() private scrollable = true;
   private sourceObserver: MutationObserver | undefined;
+  private scrollArea: HTMLElement | undefined;
+  private scrollObserver: ResizeObserver | undefined;
 
   connectedCallback(): void {
     this.readSource();
@@ -90,7 +95,29 @@ export class KiCodeBlock {
   disconnectedCallback(): void {
     this.sourceObserver?.disconnect();
     this.sourceObserver = undefined;
+    this.scrollObserver?.disconnect();
+    this.scrollObserver = undefined;
+    this.scrollArea = undefined;
   }
+
+  // The scroll area is a Tab stop only while its content overflows: a short
+  // snippet has nothing to scroll, and a page of them had a stop for each.
+  private readonly connectScrollArea = (area?: HTMLElement): void => {
+    if (area === this.scrollArea) return;
+    this.scrollObserver?.disconnect();
+    this.scrollArea = area;
+    if (!area || typeof ResizeObserver === 'undefined') return;
+    this.scrollObserver = new ResizeObserver(this.measureScrollArea);
+    this.scrollObserver.observe(area);
+    if (area.firstElementChild) this.scrollObserver.observe(area.firstElementChild);
+  };
+
+  private readonly measureScrollArea = (): void => {
+    const area = this.scrollArea;
+    if (!area) return;
+    const scrollable = area.scrollWidth > area.clientWidth || area.scrollHeight > area.clientHeight;
+    if (scrollable !== this.scrollable) this.scrollable = scrollable;
+  };
 
   private readonly readSource = (): void => {
     this.source = this.host.textContent || '';
@@ -108,6 +135,7 @@ export class KiCodeBlock {
     const metadata = [this.language?.trim(), this.filename?.trim()].filter(Boolean);
     const fallback = this.label?.trim() ?? '';
     const caption = metadata.join(' · ') || fallback || DEFAULT_LABEL;
+    const name = codeBlockName(this.language, this.filename, this.label, DEFAULT_LABEL);
     const Header = this.headerHidden ? 'div' : 'figcaption';
     const lines = tokenizeCode(this.source, this.language);
     const gutterWidth = `${String(String(lines.length).length)}ch`;
@@ -115,14 +143,14 @@ export class KiCodeBlock {
     const description = highlights.map(({ start, end }) =>
       start === end ? String(start) : [start, end].join('–'),
     );
-    // The native scrollable region must be reachable by Tab.
-    const focusability = { tabindex: '0' };
+    // A scroll area with something to scroll must be reachable by Tab.
+    const focusability = this.scrollable ? { tabindex: '0' } : {};
     let rangeIndex = 0;
     let range = highlights[rangeIndex];
 
     // Direct names avoid Gecko's cached ariaLabelledByElements reflection.
     return (
-      <figure key="figure" part="figure" aria-label={caption}>
+      <figure key="figure" part="figure" aria-label={name}>
         {(!this.headerHidden || this.copyable) && (
           <Header
             key="header"
@@ -148,8 +176,9 @@ export class KiCodeBlock {
         <pre
           key="scroll"
           part="scroll"
-          role="region"
-          aria-label={caption}
+          role="group"
+          aria-label={name}
+          ref={this.connectScrollArea}
           aria-describedby={description.length ? 'highlights' : undefined}
           {...focusability}
           dir="ltr"

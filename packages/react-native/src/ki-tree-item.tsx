@@ -34,6 +34,7 @@ export function KiTreeItem(props: KiTreeItemProps) {
     levelLabel,
     loadingLabel,
     selectLabel,
+    testID,
   } = resolveKiTreeItemProps(props);
   const row = use(TreeItemContext);
   const { route } = useThemeContext();
@@ -88,7 +89,7 @@ export function KiTreeItem(props: KiTreeItemProps) {
   }
 
   return (
-    <View style={{ direction, marginStart: indentation }}>
+    <View testID={testID} style={{ direction, marginStart: indentation }}>
       <View
         style={{
           direction,

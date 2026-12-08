@@ -251,6 +251,7 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
 
   return (
     <KeyedOverlayModal
+      testID={props.testID}
       present={present}
       presentationId={attempt.id}
       onShow={announce}

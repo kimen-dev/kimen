@@ -184,3 +184,10 @@ Feature: Textarea
     When an application error marks each field invalid
     Then each field displays the default field's danger border on all four sides
     And each field displays the default field's danger ring
+
+  # S29
+  Scenario: Localize the soft maximum message with the limit in it
+    Given a textarea with a soft maximum of 140 characters on a French page
+    And a maximum message that names the limit with a placeholder
+    When the person types past the maximum
+    Then the error shows the localized message with 140 in place of the placeholder

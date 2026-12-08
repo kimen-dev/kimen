@@ -147,7 +147,13 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
   }
 
   return (
-    <View ref={target} collapsable={false} onLayout={onLayout} style={{ direction, gap }}>
+    <View
+      testID={options.testID}
+      ref={target}
+      collapsable={false}
+      onLayout={onLayout}
+      style={{ direction, gap }}
+    >
       <Text accessibilityRole="header" style={text}>
         {options.label}
       </Text>

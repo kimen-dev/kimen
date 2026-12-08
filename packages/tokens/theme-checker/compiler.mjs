@@ -171,6 +171,29 @@ async function sourceLayer(files, known, publicPaths, target) {
 
 const seedLayer = (entries) => new Map(entries.map(([path, value, type]) => [path, [value, type]]));
 
+const RAMP_STEP = /^ki\.color\.([a-z-]+)\.(\d+)$/u;
+
+/** Tonal ramps (50 to 950) and their published steps. */
+function tonalRamps(publicPaths) {
+  const ramps = new Map();
+  for (const path of publicPaths) {
+    const [, ramp, step] = RAMP_STEP.exec(path) ?? [];
+    if (ramp) ramps.set(ramp, [...(ramps.get(ramp) ?? []), step]);
+  }
+  return new Map([...ramps].filter(([, steps]) => steps.includes('50') && steps.includes('950')));
+}
+
+/**
+ * Ramps a seeded theme changes only in part. The steps it leaves keep the
+ * seed's values, so states that read them mix two ramps.
+ */
+function partialRamps(ramps, ownPaths) {
+  return [...ramps].flatMap(([ramp, steps]) => {
+    const own = steps.filter((step) => ownPaths.has(`ki.color.${ramp}.${step}`));
+    return own.length > 0 && own.length < steps.length ? [{ ramp, own, total: steps.length }] : [];
+  });
+}
+
 function groupTokens(tokens) {
   const root = Object.create(null);
   for (const [path, [value, type]] of tokens) {
@@ -375,6 +398,10 @@ export async function buildTheme(configFile) {
       densities.map(async (level) => [level, await layer(paths.density[level], isDensity)]),
     ),
   );
+  const ramps = tonalRamps(data.publicPaths);
+  const pathByName = new Map(data.publicPaths.map((path) => [`--${cssName(path)}`, path]));
+  const inputs = {};
+  const partial = new Map();
   const compositions = {};
   const levelCompositions = { light: {}, dark: {} };
   const dictionaries = { light: {}, dark: {} };
@@ -391,9 +418,22 @@ export async function buildTheme(configFile) {
         return { entries: await layer(files, accepts), accepts, label: `${scheme}/${mode}` };
       }),
     );
+    const schemeEntries = await layer(paths.schemes[scheme], isScheme);
+    if (config.base !== null) {
+      const own = new Set([...shared.keys(), ...schemeEntries.keys()]);
+      for (const { ramp, own: steps, total } of partialRamps(ramps, own)) {
+        const key = `${ramp}:${steps.join(',')}`;
+        partial.set(key, {
+          ramp,
+          steps,
+          total,
+          schemes: [...(partial.get(key)?.schemes ?? []), scheme],
+        });
+      }
+    }
     const restricted = [
       {
-        entries: await layer(paths.schemes[scheme], isScheme),
+        entries: schemeEntries,
         accepts: isScheme,
         label: scheme,
         stopAtPublic: true,
@@ -402,6 +442,7 @@ export async function buildTheme(configFile) {
       { entries: densityLayers.get('default'), accepts: isDensity, label: 'density default' },
     ];
     const input = combineLayers(base, seed, shared, ...restricted.map(({ entries }) => entries));
+    inputs[scheme] = input;
     const missing = data.publicPaths.filter((path) => !input.has(path));
     if (missing.length) {
       throw new Error(
@@ -434,6 +475,15 @@ export async function buildTheme(configFile) {
     }
   }
 
+  for (const { ramp, steps, total, schemes } of partial.values()) {
+    const where = schemes.length === SCHEMES.length ? 'both schemes' : `the ${schemes[0]} scheme`;
+    console.warn(
+      `warning: ${config.name} sets ${steps.length} of ${total} ${ramp} tones (${steps.join(', ')}) in ${where}. ` +
+        `The other tones keep the ${config.base} values, so states that read them mix two ramps and can fail contrast. ` +
+        `Supply the complete ki.color.${ramp} ramp.`,
+    );
+  }
+
   const declarations = combineSchemes(compositions);
   const levels = DENSITIES.map((level) => ({
     level,
@@ -448,17 +498,38 @@ export async function buildTheme(configFile) {
     for (const density of densities)
       nativeProfiles(profiles, dictionaries[scheme][density], known, scheme, density);
   }
-  const failures = checkConsumerStylesheet(css, paths.css, (profile, values) => {
-    for (const [name, actual] of values) {
-      const token = profiles[profile][name.slice(2)];
-      const projected = projectCssValue(token.type, token.value);
-      if (projected !== actual && comparableCss(projected) !== comparableCss(actual)) {
-        throw new Error(
-          `${profile}: ${name} differs between the stylesheet (${actual}) and compiled profile (${projected})`,
-        );
-      }
+  // A contrast failure names the last public token each colour reads: the
+  // one a theme can set, such as a ramp tone.
+  const originOf = (scheme) => (name) => {
+    let path = pathByName.get(name);
+    if (!path) return undefined;
+    let origin = path;
+    for (const seen = new Set(); !seen.has(path); ) {
+      seen.add(path);
+      if (publicPaths.has(path)) origin = path;
+      const [value] = inputs[scheme].get(path) ?? [];
+      const alias = typeof value === 'string' ? /^\{([^{}]+)\}$/u.exec(value) : null;
+      if (!alias) break;
+      path = alias[1];
     }
-  });
+    return origin;
+  };
+  const failures = checkConsumerStylesheet(
+    css,
+    paths.css,
+    (profile, values) => {
+      for (const [name, actual] of values) {
+        const token = profiles[profile][name.slice(2)];
+        const projected = projectCssValue(token.type, token.value);
+        if (projected !== actual && comparableCss(projected) !== comparableCss(actual)) {
+          throw new Error(
+            `${profile}: ${name} differs between the stylesheet (${actual}) and compiled profile (${projected})`,
+          );
+        }
+      }
+    },
+    originOf,
+  );
   if (failures.length) {
     throw new Error(
       failures.map(({ token, fix }) => (token ? `${token}: ${fix}` : fix)).join('\n'),

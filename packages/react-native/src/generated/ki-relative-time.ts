@@ -29,6 +29,12 @@ export interface KiRelativeTimeProps {
    * Omit to keep relative wording at any distance.
    */
   threshold?: number | undefined;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiRelativeTimeDefaults = {

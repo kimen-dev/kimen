@@ -62,6 +62,12 @@ export interface KiShowMoreProps {
    * Noninteractive prose or literal plain text for the code variant.
    */
   children?: ReactNode;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiShowMoreDefaults = {
