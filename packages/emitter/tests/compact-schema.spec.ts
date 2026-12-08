@@ -194,11 +194,11 @@ describe('compact UI spec schemas', () => {
     for (const [result, hash] of [
       [
         uiSpecJsonSchema(catalogData),
-        'cbc331c7d34ace58edefd40368c8e7f18742479303aaae109ef00b71e3b6bc0f',
+        '23c18bbe3f4855d2a6796a766c53206bf6958e2a21dbb9f724cf0a68d7ace407',
       ],
       [
         uiSpecJsonSchema(catalogData, { target: 'openai-strict' }),
-        'c7ed4a193c7937bf1f4043163c5ee7e57d1e2e4795a30031f5824189deb087b3',
+        'a3877e984da6bd79578a2d170e38df971cf43cec1ab85bebd5e0b47d36eda978',
       ],
     ] as const) {
       expect(

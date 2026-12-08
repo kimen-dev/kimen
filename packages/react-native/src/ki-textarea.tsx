@@ -24,8 +24,9 @@ export function KiTextarea(props: KiTextareaProps): ReactElement {
       value={normalizeKiTextareaNewlines(field.value)}
       valueProvided={provided.value}
       maxlengthErrorText={
-        (provided.maxlengthErrorText ? fieldHint(field.maxlengthErrorText) : undefined) ??
-        strings.tooLong
+        (provided.maxlengthErrorText
+          ? fieldHint(field.maxlengthErrorText)?.replaceAll('{max}', String(field.maxlength ?? ''))
+          : undefined) ?? strings.tooLong
       }
       validationMessages={strings}
       tag="ki-textarea"

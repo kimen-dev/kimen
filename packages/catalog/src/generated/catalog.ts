@@ -8212,7 +8212,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "maxlength-error-text": {
           readonly type: "string";
-          readonly description: "Localized message for an over-limit value. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the soft maximum message for the page language.";
+          readonly description: "Localized message for an over-limit value. `{max}` is replaced by the\nmaximum. `error-text` and `setCustomValidity()` take precedence.\nBuilt-in validation messages exist in English and Spanish only: on a\npage in any other language they are in English.\nWhen to use: translate the soft maximum message for the page language.";
           readonly default: "Shorten the text to fit the character limit.";
         };
         readonly "maxlength-mode": {

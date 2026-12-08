@@ -63622,7 +63622,7 @@
                 "text": "string | undefined"
               },
               "default": "'Shorten the text to fit the character limit.'",
-              "description": "Localized message for an over-limit value. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the soft maximum message for the page language."
+              "description": "Localized message for an over-limit value. `{max}` is replaced by the\nmaximum. `error-text` and `setCustomValidity()` take precedence.\nBuilt-in validation messages exist in English and Spanish only: on a\npage in any other language they are in English.\nWhen to use: translate the soft maximum message for the page language."
             },
             {
               "name": "maxlength-mode",
@@ -63827,7 +63827,7 @@
                 "text": "string | undefined"
               },
               "default": "'Shorten the text to fit the character limit.'",
-              "description": "Localized message for an over-limit value. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the soft maximum message for the page language.",
+              "description": "Localized message for an over-limit value. `{max}` is replaced by the\nmaximum. `error-text` and `setCustomValidity()` take precedence.\nBuilt-in validation messages exist in English and Spanish only: on a\npage in any other language they are in English.\nWhen to use: translate the soft maximum message for the page language.",
               "attribute": "maxlength-error-text",
               "reflects": true
             },

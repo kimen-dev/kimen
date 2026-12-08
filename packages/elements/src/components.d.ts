@@ -7716,7 +7716,7 @@ export namespace Components {
          */
         "maxlength"?: number;
         /**
-          * Localized message for an over-limit value. `error-text` and `setCustomValidity()` take precedence. When to use: translate the soft maximum message for the page language.
+          * Localized message for an over-limit value. `{max}` is replaced by the maximum. `error-text` and `setCustomValidity()` take precedence. Built-in validation messages exist in English and Spanish only: on a page in any other language they are in English. When to use: translate the soft maximum message for the page language.
           * @attributeReflects Supplied values
           * @default 'Shorten the text to fit the character limit.'
          */
@@ -20856,7 +20856,7 @@ declare namespace LocalJSX {
          */
         "maxlength"?: number;
         /**
-          * Localized message for an over-limit value. `error-text` and `setCustomValidity()` take precedence. When to use: translate the soft maximum message for the page language.
+          * Localized message for an over-limit value. `{max}` is replaced by the maximum. `error-text` and `setCustomValidity()` take precedence. Built-in validation messages exist in English and Spanish only: on a page in any other language they are in English. When to use: translate the soft maximum message for the page language.
           * @attributeReflects Supplied values
           * @default 'Shorten the text to fit the character limit.'
          */

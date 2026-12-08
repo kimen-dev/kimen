@@ -5009,7 +5009,7 @@
       },
       "props.maxlength-error-text": {
         "0": "value",
-        "1": "custom-error error-text help-text maxlength-error-text"
+        "2": "custom-error error-text help-text maxlength-error-text"
       },
       "props.name": {
         "1": "error-text help-text maxlength-error-text"

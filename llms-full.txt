@@ -15194,7 +15194,15 @@ The default appearance follows the theme.
 past `maxlength` and blocks submission until the value fits. With a maximum,
 `show-count` adds the current length to the field description and announces
 when the user reaches or exceeds the limit. Use `maxlength-error-text` to
-localize the default length error.
+localize the default length error; `{max}` stands for the maximum.
+
+The built-in validation messages exist in English and Spanish. On a page in
+any other language they are in English, and a soft maximum has no browser
+message to fall back on: set `maxlength-error-text` for that language.
+
+```html
+<ki-textarea lang="fr" label="Bio" maxlength="140" maxlength-error-text="Raccourcissez le texte à {max} caractères."></ki-textarea>
+```
 
 ```html
 <ki-textarea label="Bio" appearance="outlined" minlength="3" maxlength="24" show-count help-text="Keep it short" value="Designer and front-end developer"></ki-textarea>
@@ -15223,7 +15231,7 @@ Attributes:
 - `label` (string, required): Visible label rendered by the component and used as the accessible name. When to use: always provide a concise label for the requested long-form text. When NOT to use: do not substitute placeholder text for the label.
 - `label-hint` (string | undefined): Short text shown after the label and read with it as part of the field's name, so people know before submitting whether to answer: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions or length limits in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
 - `maxlength` (number | undefined, minimum 0, maximum 2147483647): Maximum length in UTF-16 code units. In soft mode, longer edits are kept and fail form validation with `validity.tooLong`. Assigned values are preserved and validated in both modes.
-- `maxlength-error-text` (string | undefined, default 'Shorten the text to fit the character limit.'): Localized message for an over-limit value. `error-text` and `setCustomValidity()` take precedence. When to use: translate the soft maximum message for the page language.
+- `maxlength-error-text` (string | undefined, default 'Shorten the text to fit the character limit.'): Localized message for an over-limit value. `{max}` is replaced by the maximum. `error-text` and `setCustomValidity()` take precedence. Built-in validation messages exist in English and Spanish only: on a page in any other language they are in English. When to use: translate the soft maximum message for the page language.
 - `maxlength-mode` ("hard" | "soft" | undefined, default 'soft'): Controls how the maximum applies to user edits. Use `hard` to cap typing and pasting, or `soft` to let users revise longer text.
 - `minlength` (number | undefined, minimum 0, maximum 2147483647): Minimum length in UTF-16 code units for nonempty normalized text, including values assigned by the host. When to use: require a minimum number of characters in an answer.
 - `name` (string | undefined): Form-data key used when the textarea submits with a form. When to use: provide for fields whose text must be included in FormData. When NOT to use: omit for display-only or client-only fields.

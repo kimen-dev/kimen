@@ -157,11 +157,11 @@ describe('host guidance', () => {
     for (const [result, hash] of [
       [
         catalogPrompt(catalogData),
-        '4c930e5c36d64a83fc4dad7b7ca9e7631e1147d9ba2620dd3fc6d1ef5f958059',
+        'f800eaeabea8bf2fa29cd2c5eaf56b1a0622ce1da7dea136631762607b5b430a',
       ],
       [
         catalogPrompt(catalogData, { verbosity: 'compact' }),
-        'fcb94033e8d33b950917f7ec2cee264bbc7b393024c3d417ced30d8330345bed',
+        '0cb2521b06f1392a2c5d38a86507be916cde47b17ee57fee69a41dfc7e8e5d47',
       ],
     ] as const) {
       expect(
