@@ -82,26 +82,18 @@ export function checkNativePackaging({ workspaceRoot, execute = run }) {
   const root = resolve(workspaceRoot);
   const directory = 'packages/react-native';
   const { exports } = JSON.parse(readFileSync(resolve(root, directory, 'package.json'), 'utf8'));
-  const themeEntrypoints = Object.keys(exports).filter(
-    (entry) => entry === './theme' || entry.startsWith('./theme/'),
+  // Every glyph shares one declaration: one icon stands for the pattern.
+  const entrypoints = Object.keys(exports).map((entry) =>
+    entry === './icons/*' ? './icons/circle-check' : entry,
   );
   execute('node', ['scripts/gates/check-native-package-size.mjs'], root);
   execute('pnpm', ['exec', 'publint', directory], root);
   execute(
     'pnpm',
-    [
-      'exec',
-      'attw',
-      '--pack',
-      directory,
-      '--profile',
-      'esm-only',
-      '--entrypoints',
-      ...themeEntrypoints,
-    ],
+    ['exec', 'attw', '--pack', directory, '--profile', 'esm-only', '--entrypoints', ...entrypoints],
     root,
   );
-  return { themeEntrypoints };
+  return { entrypoints };
 }
 
 export async function checkPackaging({
@@ -243,9 +235,7 @@ export async function runPackagingCli({
 } = {}) {
   if (nativeOnly) {
     const plan = checkNativePackaging({ workspaceRoot, ...dependencies });
-    stdout.write(
-      `GATE packaging: PASS (${plan.themeEntrypoints.length} native theme entrypoints)\n`,
-    );
+    stdout.write(`GATE packaging: PASS (${plan.entrypoints.length} native entrypoints)\n`);
     return plan;
   }
   const check = animationOnly ? checkAnimationPackaging : checkPackaging;

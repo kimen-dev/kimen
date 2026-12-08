@@ -55,7 +55,8 @@
       "@kimen/adapter-mcp-apps",
       "@kimen/react",
       "@kimen/vue",
-      "@kimen/angular"
+      "@kimen/angular",
+      "@kimen/react-native"
     ],
     "projectsRelationship": "fixed",
     "conventionalCommits": {

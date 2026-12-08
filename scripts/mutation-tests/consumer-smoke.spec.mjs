@@ -384,6 +384,7 @@ it('S7 each wrapper consumer pins its framework to the wrapper development versi
     '@kimen/react',
     '@kimen/vue',
     '@kimen/angular',
+    '@kimen/react-native',
   ]);
   const versions = {};
   for (const consumer of WRAPPER_CONSUMERS) {
@@ -401,9 +402,11 @@ it('S7 each wrapper consumer pins its framework to the wrapper development versi
   expect(versions['@kimen/vue']).toEqual([expect.stringMatching(/^vue@\d+\.\d+\.\d+$/u)]);
   expect(WRAPPER_CONSUMERS[0].absent).toEqual(['@stencil/react-output-target', 'ts-morph']);
   expect(WRAPPER_CONSUMERS[1].absent).toEqual(['vue-router']);
-  expect(WRAPPER_CONSUMERS.map(({ nodeImport }) => nodeImport)).toEqual([true, true, false]);
+  expect(WRAPPER_CONSUMERS.map(({ nodeImport }) => nodeImport)).toEqual([true, true, false, false]);
+  expect(WRAPPER_CONSUMERS[3].siblings).toEqual([]);
+  expect(WRAPPER_CONSUMERS[3].external).toEqual(['react-native', 'react-native-svg']);
   for (const consumer of WRAPPER_CONSUMERS) {
-    expect(consumer.source).toContain(`from '${consumer.name}'`);
+    expect(consumer.source).toMatch(new RegExp(`from '${consumer.name}[/']`, 'u'));
     expect(consumer.source).toContain('// @ts-expect-error');
   }
 });

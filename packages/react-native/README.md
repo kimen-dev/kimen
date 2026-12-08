@@ -2,6 +2,12 @@
 
 Native React components for Expo Go and bare React Native on the New Architecture. Each component has its own entry and uses the same generated contract and token sources as Kimen for web.
 
+```sh
+npm install @kimen/react-native react-native-svg
+```
+
+In an Expo app, run `npx expo install react-native-svg` so that Expo picks the version for its SDK.
+
 Browse every native component and review its device checklist in the [Expo Go gallery](../../tools/react-native-gallery/README.md).
 
 Choose one native theme and the token groups your screen uses. This example uses a text button and its loading ring.
@@ -86,7 +92,7 @@ Give list rows a stable `key`. In an unkeyed array, identity follows React's rec
 
 [Navigation and structure](navigation.md) covers the layouts, disclosures, tabs and stepper.
 
-The package is private during device review. [Foundation spec](../../specs/277-react-native-foundation/spec.md) · [Component recipe](../../specs/277-react-native-foundation/plan.md#recipe-for-native-components)
+[Foundation spec](../../specs/277-react-native-foundation/spec.md) · [Component recipe](../../specs/277-react-native-foundation/plan.md#recipe-for-native-components)
 
 
 For runtime JSON surfaces, see the [native GenUI guide](../../docs/guides/react-native-genui.md).

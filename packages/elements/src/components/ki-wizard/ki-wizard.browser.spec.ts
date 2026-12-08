@@ -88,6 +88,8 @@ it('S2: Enter on Back restores the previous step and its edits', async () => {
   const wizard = mount();
   await page.getByRole('textbox', { name: /Workspace name/ }).fill('Studio B');
   await next();
+  // The wizard focuses the new heading first. Focusing Back earlier loses it.
+  await expectFocused(page.getByRole('heading', { name: 'Review' }));
   const back = page.getByRole('button', { name: 'Back' });
   await expect.element(back).toBeEnabled();
   (back.element() as HTMLElement).focus();

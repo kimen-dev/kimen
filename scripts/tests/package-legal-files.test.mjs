@@ -196,6 +196,7 @@ for (const [name, directory] of [
   ['@kimen/react', 'packages/react'],
   ['@kimen/vue', 'packages/vue'],
   ['@kimen/angular', 'packages/angular'],
+  ['@kimen/react-native', 'packages/react-native'],
 ]) {
   test(`${name} carries the repository licence byte for byte`, async () => {
     const [rootLicence, packageLicence] = await Promise.all([

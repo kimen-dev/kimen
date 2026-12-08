@@ -117,6 +117,7 @@ it('names exactly the sections each published package answers for', () => {
     {
       '@kimen/elements': bundleNotices,
       '@kimen/tokens': ['onmars theme fonts (SIL OFL 1.1)'],
+      '@kimen/animation': ['@stencil/core (MIT)'],
       '@kimen/catalog': [],
       '@kimen/emitter': [],
       '@kimen/adapter-a2ui': [],
@@ -125,6 +126,10 @@ it('names exactly the sections each published package answers for', () => {
       '@kimen/react': ['@stencil/react-output-target (MIT)'],
       '@kimen/vue': [],
       '@kimen/angular': ['@stencil/angular-output-target (MIT)'],
+      '@kimen/react-native': [
+        'Lucide 1.63.0 and Feather icons (ISC and MIT)',
+        'Unicode 17.0.0 IDNA data (Unicode-3.0)',
+      ],
     },
   );
   assert.equal(Object.isFrozen(PACKAGE_NOTICE_SECTIONS), true);
@@ -249,6 +254,12 @@ const repositoryNotice = [
   '',
   'React runtime body.',
   '',
+  RULE,
+  'Third-party notices: Unicode 17.0.0 IDNA data (Unicode-3.0)',
+  RULE,
+  '',
+  'Unicode body.',
+  '',
 ].join('\n');
 
 async function repositoryFixture(notice) {
@@ -270,6 +281,7 @@ it('writes a byte copy of the licence and the derived notice into each published
     {
       '@kimen/elements': 'packages/elements',
       '@kimen/tokens': 'packages/tokens',
+      '@kimen/animation': 'packages/animation',
       '@kimen/catalog': 'packages/catalog',
       '@kimen/emitter': 'packages/emitter',
       '@kimen/adapter-a2ui': 'packages/adapter-a2ui',
@@ -278,6 +290,7 @@ it('writes a byte copy of the licence and the derived notice into each published
       '@kimen/react': 'packages/react',
       '@kimen/vue': 'packages/vue',
       '@kimen/angular': 'packages/angular',
+      '@kimen/react-native': 'packages/react-native',
     },
   );
   assert.equal(Object.isFrozen(PACKAGE_DIRECTORIES), true);
@@ -288,6 +301,7 @@ it('writes a byte copy of the licence and the derived notice into each published
   assert.deepEqual(written, [
     { name: '@kimen/elements', directory: 'packages/elements' },
     { name: '@kimen/tokens', directory: 'packages/tokens' },
+    { name: '@kimen/animation', directory: 'packages/animation' },
     { name: '@kimen/catalog', directory: 'packages/catalog' },
     { name: '@kimen/emitter', directory: 'packages/emitter' },
     { name: '@kimen/adapter-a2ui', directory: 'packages/adapter-a2ui' },
@@ -296,6 +310,7 @@ it('writes a byte copy of the licence and the derived notice into each published
     { name: '@kimen/react', directory: 'packages/react' },
     { name: '@kimen/vue', directory: 'packages/vue' },
     { name: '@kimen/angular', directory: 'packages/angular' },
+    { name: '@kimen/react-native', directory: 'packages/react-native' },
   ]);
   for (const directory of Object.values(PACKAGE_DIRECTORIES)) {
     assert.equal(

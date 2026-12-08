@@ -28,6 +28,8 @@ const SECTION_START = new RegExp(`^${RULE}\\nThird-party notices: (.+)\\n${RULE}
 //   header alone.
 // - @kimen/angular bundles the component helpers and value accessors the
 //   Angular output target copies into its sources.
+// - @kimen/react-native ships the Lucide icon modules and the Unicode data its
+//   host names are checked against.
 const ELEMENT_BUNDLE_NOTICES = Object.freeze([
   'QR Code generator library (MIT)',
   '@stencil/core (MIT)',
@@ -53,6 +55,10 @@ export const PACKAGE_NOTICE_SECTIONS = Object.freeze({
   '@kimen/react': Object.freeze(['@stencil/react-output-target (MIT)']),
   '@kimen/vue': NO_THIRD_PARTY_NOTICES,
   '@kimen/angular': Object.freeze(['@stencil/angular-output-target (MIT)']),
+  '@kimen/react-native': Object.freeze([
+    'Lucide 1.63.0 and Feather icons (ISC and MIT)',
+    'Unicode 17.0.0 IDNA data (Unicode-3.0)',
+  ]),
 });
 
 // A notice applies across upgrades that keep the same licence.

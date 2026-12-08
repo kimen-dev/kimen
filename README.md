@@ -134,6 +134,7 @@ and the guarded renderer stay the only enforcement points.
 | --- | --- | --- |
 | [`@kimen/elements`](./packages/elements) | Published on npm | `<ki-*>` Stencil web components |
 | [`@kimen/tokens`](./packages/tokens) | Published on npm | Design tokens (DTCG), primitive → theme → semantic → component |
+| [`@kimen/animation`](./packages/animation) | Published on npm | Narrated SVG scenes with theme tokens and keyboard playback controls |
 | [`@kimen/mcp-server`](./packages/mcp-server) | Published on npm | MCP server over stdio: agents list the catalog, validate specs and render them as MCP Apps surfaces |
 | [`@kimen/catalog`](./packages/catalog) | Published on npm | Neutral catalog schema + guarded renderer (`validateUiSpec`, `renderUiSpec`, streaming) |
 | [`@kimen/emitter`](./packages/emitter) | Published on npm | Emitter kit: prompt, provider-lowered JSON Schema and tool definition from any catalog, plus normalize + single-round repair |
@@ -142,9 +143,10 @@ and the guarded renderer stay the only enforcement points.
 | [`@kimen/react`](./packages/react) | Published on npm | Generated React bindings: typed props, event callbacks, controlled forms |
 | [`@kimen/vue`](./packages/vue) | Published on npm | Generated Vue 3 bindings with v-model on the form components |
 | [`@kimen/angular`](./packages/angular) | Published on npm | Generated Angular standalone components + ControlValueAccessors (APF, Angular ^22) |
+| [`@kimen/react-native`](./packages/react-native) | On npm from `0.10.0` | Native React components for Expo and bare React Native on the New Architecture |
 | [`kimen`](./packages/kimen) | Placeholder, private | Future CLI / meta package; npm refuses the unscoped name |
 
-The ten `@kimen/*` packages publish together at one fixed version, and their
+The twelve `@kimen/*` packages publish together at one fixed version, and their
 dependencies on each other are exact: the emitter and both adapters depend
 on `@kimen/catalog` of their own version, and the framework wrappers on
 `@kimen/elements`. Install every `@kimen/*` package an application uses at

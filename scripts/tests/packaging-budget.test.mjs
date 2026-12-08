@@ -127,8 +127,8 @@ test('S1: packaging invokes publint once per publishable package and checks ever
   assert.ok(nativeAttw);
   assert.deepEqual(
     nativeAttw.args.slice(nativeAttw.args.indexOf('--entrypoints') + 1),
-    Object.keys(native.exports).filter(
-      (entry) => entry === './theme' || entry.startsWith('./theme/'),
+    Object.keys(native.exports).map((entry) =>
+      entry === './icons/*' ? './icons/circle-check' : entry,
     ),
   );
   const animationAttw = calls.filter(

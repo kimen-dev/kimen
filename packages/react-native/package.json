@@ -1,7 +1,7 @@
 {
   "name": "@kimen/react-native",
   "version": "0.9.0",
-  "private": true,
+  "private": false,
   "license": "Apache-2.0",
   "description": "Native React components with the generated Kimen contract and theme.",
   "type": "module",
@@ -12,6 +12,7 @@
   },
   "files": [
     "dist",
+    "!dist/shared",
     "NOTICE"
   ],
   "exports": {
@@ -1567,11 +1568,13 @@
           "{workspaceRoot}/packages/catalog/src/**/*",
           "{workspaceRoot}/packages/tokens/tokens/**/*",
           "{workspaceRoot}/packages/tokens/style-dictionary.config.mjs",
-          "{workspaceRoot}/packages/elements/vendor/lucide-1.63.0.json"
+          "{workspaceRoot}/packages/elements/vendor/lucide-1.63.0.json",
+          "{workspaceRoot}/packages/animation/scripts/scene-budgets.mjs",
+          "{workspaceRoot}/scripts/lib/package-contents.mjs",
+          "{workspaceRoot}/scripts/lib/size-budget-values.mjs"
         ],
         "outputs": [
-          "{projectRoot}/dist",
-          "{projectRoot}/tsconfig.tsbuildinfo"
+          "{projectRoot}/dist"
         ]
       },
       "test": {

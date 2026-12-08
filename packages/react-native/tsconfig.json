@@ -2,14 +2,14 @@
   "extends": ["../../tsconfig.base.json", "./src/generated/shared-paths.json"],
   "compilerOptions": {
     "composite": false,
+    "incremental": false,
     "lib": ["es2022"],
     "types": [],
     "typeRoots": ["./node_modules/@types"],
     "jsx": "react-jsx",
     "rootDir": "..",
     "outDir": "dist/types",
-    "emitDeclarationOnly": true,
-    "tsBuildInfoFile": "tsconfig.tsbuildinfo"
+    "emitDeclarationOnly": true
   },
   "include": ["src", "scripts/shared-platform.d.ts"]
 }

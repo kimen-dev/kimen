@@ -59,7 +59,7 @@ const notes =
   '### Added\n\n- Hand-written feature.\n- Add search.\n\n### Fixed\n\n- Correct focus.';
 const proposal = {
   title: 'chore(release): v0.2.0',
-  body: `Release \`@kimen/elements\`, \`@kimen/tokens\`, \`@kimen/mcp-server\`, \`@kimen/catalog\`, \`@kimen/emitter\`, \`@kimen/adapter-a2ui\`, \`@kimen/adapter-mcp-apps\`, \`@kimen/react\`, \`@kimen/vue\` and \`@kimen/angular\` at \`0.2.0\`. Merging this pull request starts tag creation and candidate validation.\n\n${notes}`,
+  body: `Release \`@kimen/elements\`, \`@kimen/tokens\`, \`@kimen/animation\`, \`@kimen/catalog\`, \`@kimen/mcp-server\`, \`@kimen/emitter\`, \`@kimen/adapter-a2ui\`, \`@kimen/adapter-mcp-apps\`, \`@kimen/react\`, \`@kimen/vue\`, \`@kimen/angular\` and \`@kimen/react-native\` at \`0.2.0\`. Merging this pull request starts tag creation and candidate validation.\n\n${notes}`,
 };
 const releasePull = {
   title: 'chore(release): v0.2.0',
@@ -186,6 +186,7 @@ describe('release commit and pull request helpers', () => {
       'packages/react/package.json',
       'packages/vue/package.json',
       'packages/angular/package.json',
+      'packages/react-native/package.json',
       'packages/mcp-server/server.json',
       'packages/mcp-server/README.md',
       'plugins/kimen/README.md',
@@ -201,6 +202,10 @@ describe('release commit and pull request helpers', () => {
       'packages/adapter-mcp-apps/COMPAT.md',
       'packages/adapter-mcp-apps/src/bridge.ts',
       'packages/elements/generated/public-api/index.json',
+      'packages/animation/generated/public-api/index.json',
+      'changes/api/packages/adapter-a2ui.json',
+      'changes/api/packages/animation.json',
+      'changes/api/packages/catalog.json',
       'packages/catalog/src/generated/catalog.ts',
     ]);
   });

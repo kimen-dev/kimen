@@ -67,9 +67,10 @@ and a single founder merges.
 - `/scripts/gates/`: the deterministic gate suite (Art. X)
 - `packages/`: `tokens`, `elements`, `animation`, `catalog`, `emitter`, `adapter-a2ui`,
   `adapter-mcp-apps`, `mcp-server` (the `kimen-mcp` stdio binary), the
-  generated framework wrappers `react`, `vue` and `angular`, and `kimen`
-  (private placeholder; npm refuses the unscoped name). The first eleven publish
-  to npm at one shared version through `release.yml`
+  generated framework wrappers `react`, `vue` and `angular`, the native
+  components in `react-native`, and `kimen` (private placeholder; npm refuses
+  the unscoped name). The first twelve publish to npm at one shared version
+  through `release.yml`
 - `/DESIGN.md`: the visual rules of the default onmars v2 theme (accent roles,
   surfaces and hairlines, type scale, contrast floors); the tokens are the
   source of truth

@@ -264,6 +264,14 @@ export const packageContentRules = Object.freeze({
     // Use pinned gzip for the train's release archive measurements.
     budget: Object.freeze({ packed: 91_521, unpacked: 1_003_058 }),
   }),
+  '@kimen/react-native': Object.freeze({
+    mapsEveryModule: false,
+    unmappedModules: Object.freeze([]),
+    assets: Object.freeze([]),
+    // The caps the founder approved for the native pack
+    // (scripts/gates/check-native-package-size.mjs), measured on the same bytes.
+    budget: Object.freeze({ packed: 1_040_761, unpacked: 4_544_640 }),
+  }),
 });
 
 for (const [name, { budget }] of Object.entries(packageContentRules)) {

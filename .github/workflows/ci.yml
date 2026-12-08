@@ -249,8 +249,7 @@ jobs:
         run: |
           case "$SCOPE" in
             workflows|sandbox)
-              # The packaging gate also checks the built Native theme exports.
-              projects="$(node --input-type=module -e 'import { releasePackages } from "./scripts/release/release-plan.mjs"; process.stdout.write([...releasePackages.keys(), "@kimen/react-native"].join(","))')"
+              projects="$(node --input-type=module -e 'import { releasePackages } from "./scripts/release/release-plan.mjs"; process.stdout.write([...releasePackages.keys()].join(","))')"
               pnpm exec nx run-many -t build --projects="$projects"
               ;;
             full|affected) tar -xzf "$RUNNER_TEMP/workspace-build/core-build.tar.gz" ;;

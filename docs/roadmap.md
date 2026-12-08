@@ -88,9 +88,10 @@ documented.
 
 ## 8. Publication (shipped, pre-v1)
 
-All ten packages are on npm: `@kimen/elements`, `@kimen/tokens`,
-`@kimen/mcp-server`, the catalog, the emitter, both protocol adapters and
-the three framework wrappers, at one fixed version, published by the
+Twelve packages publish to npm: `@kimen/elements`, `@kimen/tokens`,
+`@kimen/animation`, `@kimen/mcp-server`, the catalog, the emitter, both
+protocol adapters, the three framework wrappers and, from `0.10.0`,
+`@kimen/react-native`, at one fixed version, published by the
 release workflow through npm trusted publishing with Sigstore provenance —
 see [releasing.md](./releasing.md). Before 1.0.0 a breaking change raises
 the minor version.

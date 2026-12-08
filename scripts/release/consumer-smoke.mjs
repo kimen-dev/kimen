@@ -6,7 +6,9 @@
 //   cheap call in Node;
 // - each framework wrapper, with elements and the framework at the exact
 //   versions this workspace develops against, type-checks and bundles a
-//   one-component consumer, and imports in Node where it can without a DOM.
+//   one-component consumer, and imports in Node where it can without a DOM;
+// - the React Native package does the same without elements, leaving React
+//   Native itself to the application's Metro.
 //
 // The browser consumer contract (scripts/consumer-contract.mjs) keeps
 // covering elements and tokens in every engine; this smoke proves the
@@ -367,7 +369,34 @@ export const wrongTone: KiButton['tone'] = 'loud';
 `,
     nodeImport: false,
   }),
+  Object.freeze({
+    name: '@kimen/react-native',
+    // The native views stand alone, without the web elements.
+    siblings: Object.freeze([]),
+    frameworks: Object.freeze(['react', 'react-native', 'react-native-svg', '@types/react']),
+    // Metro compiles these: React Native publishes Flow sources.
+    external: Object.freeze(['react-native', 'react-native-svg']),
+    entry: 'consumer.tsx',
+    source: `import { KiButton } from '@kimen/react-native/ki-button';
+import { KimenThemeProvider } from '@kimen/react-native/theme';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { tokens as button } from '@kimen/react-native/theme/onmars/ki-button';
+import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
+
+export const saveButton = (
+  <KimenThemeProvider theme={selectNativeTheme} groups={[button, spinner]}>
+    <KiButton tone="danger" size="lg">Save</KiButton>
+  </KimenThemeProvider>
+);
+// @ts-expect-error the view types each prop from the component contract
+export const wrongTone = <KiButton tone="loud">Save</KiButton>;
+`,
+    nodeImport: false,
+  }),
 ]);
+
+// The Kimen packages a wrapper consumer installs beside the wrapper.
+const consumerSiblings = ({ siblings = ['@kimen/elements'] }) => siblings;
 
 // The compiler options of a bundled application consumer.
 const consumerTsconfig = (entry) =>
@@ -438,6 +467,7 @@ export async function probeWrapperConsumer(root, consumer, repositoryRoot = REPO
       absWorkingDir: root,
       bundle: true,
       entryPoints: [consumer.entry],
+      external: [...(consumer.external ?? [])],
       format: 'esm',
       jsx: 'automatic',
       logLevel: 'silent',
@@ -449,7 +479,7 @@ export async function probeWrapperConsumer(root, consumer, repositoryRoot = REPO
     fail(`esbuild could not bundle the ${consumer.name} consumer: ${error.message}`);
   }
   const inputs = Object.keys(bundle.metafile.inputs);
-  for (const name of [consumer.name, '@kimen/elements']) {
+  for (const name of [consumer.name, ...consumerSiblings(consumer)]) {
     if (!inputs.some((input) => input.startsWith(`node_modules/${name}/`))) {
       fail(`the ${consumer.name} consumer bundle does not resolve ${name} from node_modules`);
     }
@@ -485,7 +515,7 @@ export async function smokeWrapperConsumer({
   return withConsumer(
     {
       label: consumer.name.slice('@kimen/'.length),
-      kimen: [consumer.name, '@kimen/elements'],
+      kimen: [consumer.name, ...consumerSiblings(consumer)],
       frameworks,
       tarballs,
       version,

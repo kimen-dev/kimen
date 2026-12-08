@@ -1,9 +1,10 @@
 import { expect } from 'vitest';
-import { commands, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { parkPointer } from './axe';
 
 const browser = commands as unknown as {
   emulateReducedMotion: (motion: 'reduce' | 'no-preference' | null) => Promise<void>;
+  setMousePressed: (selector: string | null) => Promise<void>;
 };
 
 function paint(control: HTMLElement) {
@@ -30,20 +31,10 @@ function expectState(control: HTMLElement, stem: string, state: 'hover' | 'activ
   expect(backgroundImage).toContain(`linear-gradient(${overlay}, ${overlay})`);
 }
 
-/** Read the native control during a real mouse press, before the click releases it. */
+/** Read the native control during a real mouse press, which lasts until every read is done. */
 async function expectHeld(control: HTMLElement, stem: string, motion: 'reduce' | 'no-preference') {
-  const down = new Promise<void>((resolve) => {
-    control.addEventListener(
-      'pointerdown',
-      () => {
-        resolve();
-      },
-      { once: true },
-    );
-  });
-  const release = userEvent.click(control, { delay: 500 }).then(() => undefined);
+  await browser.setMousePressed(page.elementLocator(control).selector);
   try {
-    await Promise.race([down, release]);
     await expect.poll(() => control.matches(':active')).toBe(true);
     await expect
       .poll(() => paint(control).backgroundColor)
@@ -53,7 +44,7 @@ async function expectHeld(control: HTMLElement, stem: string, motion: 'reduce' |
       .poll(() => paint(control).transform)
       .toBe(motion === 'reduce' ? 'none' : 'matrix(0.98, 0, 0, 0.98, 0, 0)');
   } finally {
-    await release;
+    await browser.setMousePressed(null);
   }
 }
 
