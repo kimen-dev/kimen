@@ -517,7 +517,7 @@ test('S18: a shadow that aliases a focus ring is a focus halo, not an onmars ele
 test('S18: a focus name alone does not exempt a shadow from the onmars rule', () => {
   const css = `:root {
     --ki-search-bar-focus-shadow: 0 2px 5px #333;
-    --ki-toolbar-shadow: var(--ki-elevation-e3);
+    --ki-toolbar-shadow: var(--ki-elevation-e2);
   }`;
   assert.deepEqual(onmarsCodes(css), [
     ['onmars-shadow', '--ki-search-bar-focus-shadow'],

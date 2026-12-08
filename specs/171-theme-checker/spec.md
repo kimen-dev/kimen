@@ -210,9 +210,10 @@ reference design. It follows component token aliases, checks paired control
 heights and corners, and warns when a component's host or main part is a button
 and the shipped token inventory provides neither hover nor active feedback.
 The repository test compares the shipped theme to the
-[exceptions file](../../packages/tokens/scripts/onmars-approved-exceptions.json).
-Each entry records the finding, token, shipped value and reason. The checker
-reports the advisory so authors can still see these deviations.
+[exceptions file](../../packages/tokens/theme-checker/onmars-exceptions.json).
+Each entry records the finding, token, shipped value and reason. The published
+checker reads the same file: a theme that keeps the shipped value gets no
+warning, and any other value is checked as usual.
 
 A shadow that aliases a focus ring shadow (`--ki-*-focus-ring-shadow`) or a
 `--ki-focus-*` token is a focus halo, not elevation, so the onmars shadow rule

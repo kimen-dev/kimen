@@ -5,31 +5,31 @@ import test from 'node:test';
 
 import { checkTheme } from '../theme-checker/checker.mjs';
 
-test('S16: every shipped onmars violation has a matching reviewed exception', () => {
+test('S16: the shipped onmars theme checks clean, and every exception keeps its reason', () => {
   const css = readFileSync(new URL('../dist/css/tokens.css', import.meta.url), 'utf8');
   const exceptions = JSON.parse(
-    readFileSync(new URL('./onmars-approved-exceptions.json', import.meta.url), 'utf8'),
+    readFileSync(new URL('../theme-checker/onmars-exceptions.json', import.meta.url), 'utf8'),
   );
-  const lines = css.split('\n');
-  const key = ({ code, token, value, fix }) => `${code} ${token}: ${value} | ${fix}`;
-  const warnings = checkTheme(css, { theme: 'onmars' });
-  assert.deepEqual(
-    warnings.filter(({ code }) => !code.startsWith('onmars-')),
-    [],
+  assert.deepEqual(checkTheme(css, { theme: 'onmars' }), []);
+  const declared = new Map(
+    [...css.matchAll(/^\s*(--ki-[\w-]+):\s*([^;]+);/gmu)].map(([, name, value]) => [
+      name,
+      value.trim(),
+    ]),
   );
-  const findings = warnings.map(({ code, token, line, fix }) => {
-    const value = lines[line - 1]
-      .trim()
-      .slice(token.length + 1)
-      .split(';', 1)[0]
-      .trim();
-    return key({ code, token, value, fix });
-  });
-
-  for (const { reason, token } of exceptions) {
+  for (const { reason, token, value } of exceptions) {
     assert.ok(reason.trim(), `Missing exception reason for ${token}`);
+    // An exception that no longer matches the shipped value is stale.
+    assert.equal(declared.get(token), value, `${token} no longer ships ${value}`);
   }
-  // Equality also tells the maintainer when a component lot removes an
-  // existing exception. A change to its value or missing states needs review.
-  assert.deepEqual(findings.sort(), exceptions.map(key).sort());
+});
+
+test('S16: an approved exception covers only its shipped value', () => {
+  const warnings = checkTheme(':root { --ki-toolbar-shadow: var(--ki-elevation-e2); }', {
+    theme: 'onmars',
+  });
+  assert.deepEqual(
+    warnings.map(({ code, token }) => `${code} ${token}`),
+    ['onmars-shadow --ki-toolbar-shadow'],
+  );
 });
