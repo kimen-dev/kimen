@@ -390,7 +390,7 @@ describe('language-model index and documents', () => {
         'ki-file-card',
         '- `thumbnailBlob` (Blob | undefined): Image Blob supplied by the application.',
       ],
-    ]) {
+    ] as const) {
       const document = await readFile(new URL(`../llms/${tag}.md`, import.meta.url), 'utf8');
       const section = document.split('## JavaScript properties\n\n')[1]?.split('\n\n## ')[0] ?? '';
       expect(
