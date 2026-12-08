@@ -59,7 +59,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
       ...theme,
       value: {
         ...theme.value,
-        tokens: { ...theme.value.tokens, 'ki-overlay-med-em': scrimColor },
+        tokens: { ...theme.value.tokens, 'ki-overlay-high-em': scrimColor },
       },
     }),
     [theme, scrimColor],

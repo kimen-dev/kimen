@@ -755,3 +755,17 @@ if (probe) {
     },
   );
 }
+
+it.each(['light', 'dark'] as const)('S17 darkens the page behind a %s modal', async (scheme) => {
+  await renderOverlay(<KiDialog heading="Archive report" open />, { scheme });
+  const channels = (color: unknown) => {
+    const match = /rgba?\(([^)]+)\)/u.exec(String(color));
+    if (!match?.[1]) throw new Error(`Unsupported colour ${String(color)}`);
+    const [r = 0, g = 0, b = 0, a = 1] = match[1].split(',').map(Number);
+    return { r, g, b, a };
+  };
+  const scrim = channels(styles(modalContainer()).backgroundColor);
+  // Black at some opacity darkens whatever page lies behind it.
+  expect(Math.max(scrim.r, scrim.g, scrim.b)).toBeLessThan(40);
+  expect(scrim.a).toBeGreaterThan(0.3);
+});

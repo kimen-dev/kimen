@@ -117,6 +117,12 @@ Feature: Native overlay primitives
     Given a select field on the screen
     When the user opens it
     Then the options panel opens below the field at the field's width, or above it when there is no room below
+
+  # S17
+  Scenario: A modal scrim darkens the page in both schemes
+    Given a page in the dark scheme
+    When a modal dialog opens
+    Then the scrim darkens the page behind it, as the web dialog's backdrop does
 ```
 
 ## Scenario Family Coverage
@@ -127,7 +133,7 @@ Feature: Native overlay primitives
 | Keyboard path | S1 | Android Modal owns hardware dismissal. |
 | Assistive-tech outcome | S2, S6 | |
 | Form participation | | None of these native views is a form control. |
-| Theming | S7, S8 | |
+| Theming | S7, S8, S17 | |
 
 ## Constitution impact
 

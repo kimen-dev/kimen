@@ -195,7 +195,8 @@ export function OverlayModalWindow({
         flex: 1,
         ...(portal ? StyleSheet.absoluteFill : undefined),
         direction,
-        backgroundColor: scrim ? tokens['ki-overlay-med-em'] : undefined,
+        // The web dialog's backdrop: it darkens the page in both schemes.
+        backgroundColor: scrim ? tokens['ki-overlay-high-em'] : undefined,
       }}
     >
       {onScrim && (

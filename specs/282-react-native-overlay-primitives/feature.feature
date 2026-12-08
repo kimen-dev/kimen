@@ -106,3 +106,9 @@ Feature: Native overlay primitives
     Given a select field on the screen
     When the user opens it
     Then the options panel opens below the field at the field's width, or above it when there is no room below
+
+  # S17
+  Scenario: A modal scrim darkens the page in both schemes
+    Given a page in the dark scheme
+    When a modal dialog opens
+    Then the scrim darkens the page behind it, as the web dialog's backdrop does
