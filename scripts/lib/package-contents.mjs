@@ -238,7 +238,11 @@ export const packageContentRules = Object.freeze({
     // The train measures 755,837 B packed and 2,990,753 B unpacked.
     // Leave 256 B packed and retain the existing unpacked cap.
     // The spec 312 round 3 tarball unpacks to 3,059,813 B with bundled zlib.
-    budget: Object.freeze({ packed: 771_712, unpacked: 3_132_387 }),
+    // The 0.10.1 review CI measures 772,368 B packed and 3,136,013 B unpacked
+    // (the combobox, table and tool-call rules reach every document). The
+    // founder lets size caps rise as needed (2026-12-08); the headroom covers
+    // the release commit.
+    budget: Object.freeze({ packed: 774_000, unpacked: 3_145_000 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
