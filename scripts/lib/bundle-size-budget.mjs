@@ -1303,6 +1303,15 @@ const ENGINE_FIX_SHARED_DELTAS = {
   mcpServer: { gzip: 101 },
 };
 
+// Founder-approved on 2026-12-08 for the 0.10.0 review fixes (#820): the
+// agent docs list JavaScript-only properties. Measured with CI's zlib, plus
+// 64 B: MCP Apps document 2,101,705 B raw, kimen-mcp startup 1,085,885 B gzip
+// and 783,093 B Brotli.
+const REVIEW_FIX_SHARED_DELTAS = {
+  mcpApps: { raw: 223 },
+  mcpServer: { gzip: 356, brotli: 310 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1437,6 +1446,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     BUTTON_SURFACE_CONTRAST_SHARED_DELTAS,
     DESIGN_TRAIN_SHARED_DELTAS,
     ENGINE_FIX_SHARED_DELTAS,
+    REVIEW_FIX_SHARED_DELTAS,
     RELEASE_VERSION_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
