@@ -69,6 +69,8 @@ export function CompositeSheetWindow({
       scrim={scrim}
       onScrim={lightDismiss ? close : undefined}
       onEscape={close}
+      // An anchored panel lines up with its field in window coordinates.
+      edges={external ? 'block' : 'all'}
       onShow={() => {
         if (external) setShown(true);
       }}

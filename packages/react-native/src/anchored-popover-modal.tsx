@@ -56,6 +56,8 @@ export function AnchoredPopoverModal({
 }: AnchoredPopoverModalProps) {
   return (
     <OverlayModal
+      // The popover lines up with its trigger in window coordinates.
+      edges="block"
       present={present}
       scrim={false}
       onScrim={close}

@@ -252,6 +252,8 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
   return (
     <KeyedOverlayModal
       testID={props.testID}
+      // A centred dialog centres in the window; a full-screen one fills it.
+      edges={full ? 'none' : 'block'}
       present={present}
       presentationId={attempt.id}
       onShow={announce}
@@ -274,7 +276,7 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
       initialFocus={initialFocus}
       restoration={restoration}
     >
-      {(entry, panel) => {
+      {(entry, panel, insets) => {
         const header = (onLayout: ViewProps['onLayout']) => (
           <View
             onLayout={onLayout}
@@ -302,8 +304,33 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
           <OverlayClosing.Provider value={closing}>
             <View
               pointerEvents="box-none"
-              style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding }}
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+                padding,
+                // Full screen, the content stays in the safe area and the
+                // surface behind it reaches every edge of the window.
+                paddingTop: full ? insets.top : undefined,
+                paddingBottom: full ? insets.bottom : undefined,
+                paddingStart: full ? insets.start : undefined,
+                paddingEnd: full ? insets.end : undefined,
+              }}
             >
+              {full && (
+                <Animated.View
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    top: zero,
+                    bottom: zero,
+                    start: zero,
+                    end: zero,
+                    opacity: exitOpacity,
+                    backgroundColor,
+                  }}
+                />
+              )}
               <Animated.View
                 ref={panel}
                 collapsable={false}

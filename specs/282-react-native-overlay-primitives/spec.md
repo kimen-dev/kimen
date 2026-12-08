@@ -99,13 +99,31 @@ Feature: Native overlay primitives
     When the application changes its inset snapshot
     Then the modal keeps its initial window mode and the input keeps its draft and focus
     And only an edge-to-edge window applies the host snapshot
+
+  # S14
+  Scenario: A centred dialog centres in the window
+    Given a device whose safe area leaves an inset on one side
+    When the user opens a centred dialog
+    Then the dialog centres in the window and keeps clear of the top and bottom insets
+
+  # S15
+  Scenario: A full-screen overlay fills the window
+    Given a device with safe-area insets on its edges
+    When a full-screen dialog opens
+    Then its surface reaches every edge of the window and its content stays inside the safe area
+
+  # S16
+  Scenario: A picker opens against the field that opened it
+    Given a select field on the screen
+    When the user opens it
+    Then the options panel opens below the field at the field's width, or above it when there is no room below
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3, S4, S5, S9, S10, S11, S12, S13 | |
+| Core behavior | S1, S3, S4, S5, S9, S10, S11, S12, S13, S14, S15, S16 | |
 | Keyboard path | S1 | Android Modal owns hardware dismissal. |
 | Assistive-tech outcome | S2, S6 | |
 | Form participation | | None of these native views is a form control. |

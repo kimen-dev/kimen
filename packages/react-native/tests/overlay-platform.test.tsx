@@ -16,7 +16,9 @@ import {
 import { KiDialog } from '@kimen/react-native/ki-dialog';
 import { KiDrawer } from '@kimen/react-native/ki-drawer';
 import type { KiDrawerProps } from '@kimen/react-native/ki-drawer';
+import { KiOption } from '@kimen/react-native/ki-option';
 import { KiPopover } from '@kimen/react-native/ki-popover';
+import { KiSelect } from '@kimen/react-native/ki-select';
 import { KiToast } from '@kimen/react-native/ki-toast';
 import { KiToaster } from '@kimen/react-native/ki-toaster';
 import { KiTooltip } from '@kimen/react-native/ki-tooltip';
@@ -205,7 +207,7 @@ it('S8 lets a long heading wrap at 200 percent while the body stays in a scroll 
   expect(screen.getByText('Access history')).toBeOnTheScreen();
 });
 
-it('S4 applies updated host safe-area insets to the iOS modal content view', async () => {
+it('S4 S14 applies updated host safe-area insets above and below a centred iOS dialog', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const dialog = <KiDialog heading="Archive report" open />;
   const { overlayTheme } = overlayTests('ki-dialog');
@@ -213,17 +215,59 @@ it('S4 applies updated host safe-area insets to the iOS modal content view', asy
     safeAreaInsets: { top: 24, bottom: 34, start: 5, end: 9 },
   });
   const area = modalContent();
-  expect(styles(area)).toMatchObject({
+  // A centred dialog centres in the window, so only the block edges pad it.
+  expect(styles(area)).toMatchObject({ paddingTop: 24, paddingBottom: 34 });
+  expect(styles(area).paddingStart).toBeUndefined();
+  expect(styles(area).paddingEnd).toBeUndefined();
+  await rerender(
+    overlayTheme(dialog, { safeAreaInsets: { top: 0, bottom: 20, start: 48, end: 30 } }),
+  );
+  expect(modalContent()).toBe(area);
+  expect(styles(area)).toMatchObject({ paddingTop: 0, paddingBottom: 20 });
+});
+
+it('S15 fills the window behind a full-screen dialog and keeps its content in the safe area', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  await renderOverlay(<KiDialog heading="New event" open fullscreen="always" />, {
+    safeAreaInsets: { top: 24, bottom: 34, start: 5, end: 9 },
+  });
+  const frame = first(modalContainer().queryAll((node) => styles(node).paddingStart === 5));
+  expect(frame.queryAll(({ props }) => props.role === 'dialog')).not.toHaveLength(0);
+  expect(styles(frame)).toMatchObject({
     paddingTop: 24,
     paddingBottom: 34,
     paddingStart: 5,
     paddingEnd: 9,
   });
-  await rerender(
-    overlayTheme(dialog, { safeAreaInsets: { top: 0, bottom: 20, start: 48, end: 30 } }),
+  const backdrop = frame.queryAll(
+    ({ props }) => props.pointerEvents === 'none' && styles({ props }).position === 'absolute',
   );
-  expect(modalContent()).toBe(area);
-  expect(styles(area)).toMatchObject({ paddingTop: 0, paddingStart: 48, paddingEnd: 30 });
+  expect(backdrop.length).toBeGreaterThan(0);
+  expect(styles(first(backdrop))).toMatchObject({ top: 0, bottom: 0, start: 0, end: 0 });
+});
+
+it("S16 opens a picker panel below the field that opened it, at the field's width", async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const { renderOverlay: renderSelect } = overlayTests('ki-select');
+  await renderSelect(
+    <KiSelect label="Country">
+      <KiOption value="es">Spain</KiOption>
+      <KiOption value="fr">France</KiOption>
+    </KiSelect>,
+    { safeAreaInsets: { top: 0, bottom: 0, start: 0, end: 0 } },
+  );
+  // The field, then the overlay area, in window coordinates.
+  measureFrames([24, 120, 300, 48], [0, 0, 390, 700], [0, 0, 390, 700]);
+  await fireEvent.press(screen.getByRole('combobox', { name: 'Country' }));
+  const placed = modalContainer().queryAll(
+    ({ props }) =>
+      typeof props.onLayout === 'function' && styles({ props }).position === 'absolute',
+  );
+  const sheet = first(placed);
+  await fireEvent(sheet, 'layout', layout(300, 160));
+  expect(styles(sheet)).toMatchObject({ width: 300, start: 24 });
+  expect(styles(sheet).opacity).toBeUndefined();
+  expect(styles(sheet).top).toBeGreaterThanOrEqual(168);
 });
 
 it('S12 places the first iOS drawer frame inside the native safe area', async () => {
