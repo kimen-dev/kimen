@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { build } from 'esbuild';
-import parse5 from 'parse5';
+import { parseFragment } from 'parse5';
 import ts from 'typescript';
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Reuse the Elements fixture registry during gallery generation.
 import { componentRegistrationPlugin } from '../../../packages/elements/scripts/component-registration-plugin.mjs';
@@ -163,7 +163,7 @@ function markdownText(blocks, plainText) {
 }
 
 function compileFragment(html, subject, contracts, manifest, chartData) {
-  const fragment = parse5.parseFragment(html);
+  const fragment = parseFragment(html);
   const cases = [];
   const tags = new Set(Object.keys(contracts));
   const contains = (node) => node.tagName === subject || children(node).some(contains);
