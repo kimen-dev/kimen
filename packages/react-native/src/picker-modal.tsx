@@ -102,6 +102,13 @@ export function PickerModal({
         )
       : undefined;
   const anchored = width !== undefined;
+  // A list taller than the area gets the area's height: maxHeight alone does not
+  // make an absolutely placed panel shrink its list on iOS, so the panel ran past
+  // both edges of the screen.
+  const height =
+    anchored && area && measuredPanel && measuredPanel.height >= area.height
+      ? area.height
+      : undefined;
   return (
     <OverlayModal
       present={open}
@@ -147,6 +154,7 @@ export function PickerModal({
                       position: 'absolute',
                       width,
                       maxHeight: area?.height,
+                      height,
                       start: position?.start ?? tokens['ki-layout-spacing-zero'],
                       top: position?.top ?? tokens['ki-layout-spacing-zero'],
                       // Measured before it is placed, so it never flashes at the corner.

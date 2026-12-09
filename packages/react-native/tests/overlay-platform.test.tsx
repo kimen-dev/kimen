@@ -319,6 +319,31 @@ it.each([
   },
 );
 
+it('S20 keeps a time list taller than the screen inside the screen', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const { renderOverlay: renderPicker } = overlayTests('ki-time-input', 'ki-input');
+  await renderPicker(<KiTimeInput label="Time" lang="en-GB" />, {
+    safeAreaInsets: { top: 0, bottom: 0, start: 0, end: 0 },
+  });
+  measureFramesBy((props) =>
+    props.accessibilityRole === 'button'
+      ? [300, 120, 44, 44]
+      : typeof props.onLayout === 'function'
+        ? [0, 0, 390, 700]
+        : [24, 120, 320, 44],
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Choose time' }));
+  const sheet = first(
+    modalContainer().queryAll(
+      ({ props }) =>
+        typeof props.onLayout === 'function' && styles({ props }).position === 'absolute',
+    ),
+  );
+  // Every half hour of the day: far taller than the 700 pt area.
+  await fireEvent(sheet, 'layout', layout(320, 2200));
+  expect(styles(sheet)).toMatchObject({ top: 0, height: 700, maxHeight: 700 });
+});
+
 it('S20 keeps the whole calendar when the date field is narrower than it', async () => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   const { renderOverlay: renderPicker } = overlayTests('ki-date-picker', 'ki-input');
