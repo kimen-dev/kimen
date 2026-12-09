@@ -7,6 +7,28 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
+## [Unreleased]
+
+### Added
+
+- **tokens, elements:** `--ki-top-nav-divider-width` and `--ki-top-nav-sticky-divider-width` set the divider under the top nav at rest and when sticky; Material 3 hides it at rest ([#841](https://github.com/kimen-dev/kimen/issues/841))
+- **elements:** `llms.txt` and the agent index open with the Elements version and component count they describe ([#843](https://github.com/kimen-dev/kimen/issues/843))
+- **docs:** the Angular guide recommends `@kimen/angular`, explains what `CUSTOM_ELEMENTS_SCHEMA` stops checking and how the angular-eslint template rules treat `ki-*` elements; the install guide covers pnpm 11's one-day release age; the agent plugin checks that its skill matches the installed packages ([#842](https://github.com/kimen-dev/kimen/issues/842), [#844](https://github.com/kimen-dev/kimen/issues/844), [#846](https://github.com/kimen-dev/kimen/issues/846), [#848](https://github.com/kimen-dev/kimen/issues/848))
+
+### Changed
+
+- **elements, react-native:** Textarea writes its own messages in English on every page and device: Spanish pages no longer get Spanish text by default. Set `maxlength-error-text` (with `{max}`) or `error-text` to word them in the page's language. Without `error-text`, a missing or short answer shows the browser's own message where it has one ([#822](https://github.com/kimen-dev/kimen/issues/822))
+- **tokens, elements, react-native:** In dark, the off switch thumb takes `text-low-em` and reaches 3:1 against its track at rest and on hover; light is unchanged ([#838](https://github.com/kimen-dev/kimen/issues/838))
+- **angular:** the wrappers compile to `__decorate`, so an app's build drops the wrappers it does not import: an app with three wrappers went from 1.92 MB to 323 kB of `main.js` ([#850](https://github.com/kimen-dev/kimen/issues/850))
+- **all packages:** no package publishes source maps; `@kimen/elements` packs to 2.33 MB instead of 3.69 MB ([#827](https://github.com/kimen-dev/kimen/issues/827))
+- **elements:** the diagram's scrolling drawing draws the single inner focus ring the other scroll areas use ([#823](https://github.com/kimen-dev/kimen/issues/823))
+
+### Fixed
+
+- **react-native:** Date picker and time input panels open against the whole field at its width, keep the calendar whole on a narrow field and stay inside the screen when their list is taller than it ([#856](https://github.com/kimen-dev/kimen/issues/856))
+- **elements:** the top nav's `sticky` description says what it changes ([#841](https://github.com/kimen-dev/kimen/issues/841)); the code block's `scroll` part is described as a Tab stop only when its code overflows ([#853](https://github.com/kimen-dev/kimen/issues/853))
+- **all packages:** published descriptions, READMEs and type declarations carry no internal references ([#854](https://github.com/kimen-dev/kimen/issues/854))
+
 ## [0.10.1] - 2026-12-08
 
 ### Changed
