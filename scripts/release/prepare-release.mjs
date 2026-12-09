@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { releaseChangelog, releaseVersion } from 'nx/release';
+import { checkPublicApi } from '../gates/check-public-api.mjs';
 import {
   buildChangelog,
   prepareManifest,
@@ -70,7 +71,22 @@ async function prepareRelease() {
   ) {
     throw new Error('Nx resolved a release baseline different from the versions on main');
   }
-  const version = selectReleaseVersion(currentVersion, preview.workspaceVersion);
+  // The public API gate's verdict against the published release: the level its
+  // declarations record sets the floor of the version (patch, minor or major).
+  const api = await checkPublicApi({
+    arguments_: [
+      '--baseline',
+      'published',
+      '--candidate',
+      'packages/elements/generated/public-api',
+      '--declarations',
+      'changes/api',
+    ],
+  });
+  if (api.decision === 'blocked') {
+    throw new Error(`The public API gate blocks the release: ${api.reasons.join('; ')}`);
+  }
+  const version = selectReleaseVersion(currentVersion, preview.workspaceVersion, api.release);
   if (version === null) {
     console.log('No release-worthy changes in the publication scope');
     return;

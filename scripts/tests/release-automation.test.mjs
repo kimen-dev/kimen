@@ -86,6 +86,13 @@ test('S2 conventional commits keep feature and fix bumps and cap pre-1.0 breakin
   assert.equal(selectReleaseVersion('0.1.3', '0.1.4'), '0.1.4');
   assert.equal(selectReleaseVersion('0.1.3', '1.0.0'), '0.2.0');
   assert.equal(selectReleaseVersion('1.2.3', '2.0.0'), '2.0.0');
+  // Declared public API changes set the floor: a train titled fix: still ships
+  // its declared breaking token change as the next minor before 1.0.
+  assert.equal(selectReleaseVersion('0.10.1', '0.10.2', 'major'), '0.11.0');
+  assert.equal(selectReleaseVersion('0.10.1', '0.10.2', 'minor'), '0.11.0');
+  assert.equal(selectReleaseVersion('0.10.1', '0.10.2', 'patch'), '0.10.2');
+  assert.equal(selectReleaseVersion('1.2.3', '1.2.4', 'major'), '2.0.0');
+  assert.equal(selectReleaseVersion('0.10.1', null, 'major'), null);
 });
 
 test('S2 the dated entry folds in Unreleased notes and keeps previous versions', () => {

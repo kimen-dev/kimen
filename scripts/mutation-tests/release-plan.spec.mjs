@@ -148,6 +148,21 @@ describe('release version selection', () => {
     expect(selectReleaseVersion('1.2.3', '1.3.0')).toBe('1.3.0');
   });
 
+  it('S2 declared public API changes raise the version to their level', () => {
+    expect(selectReleaseVersion('0.10.1', '0.10.2', 'major')).toBe('0.11.0');
+    expect(selectReleaseVersion('0.10.1', '0.10.2', 'minor')).toBe('0.11.0');
+    expect(selectReleaseVersion('0.10.1', '0.10.2', 'patch')).toBe('0.10.2');
+    expect(selectReleaseVersion('0.10.1', '0.11.0', 'patch')).toBe('0.11.0');
+    expect(selectReleaseVersion('0.10.1', '1.0.0', 'major')).toBe('0.11.0');
+    expect(selectReleaseVersion('1.2.3', '1.2.4', 'major')).toBe('2.0.0');
+    expect(selectReleaseVersion('1.2.3', '1.2.4', 'minor')).toBe('1.3.0');
+    expect(selectReleaseVersion('1.2.3', '1.3.0', 'minor')).toBe('1.3.0');
+    expect(selectReleaseVersion('0.10.1', null, 'major')).toBeNull();
+    expect(() => selectReleaseVersion('0.10.1', '0.10.2', 'breaking')).toThrow(
+      'Unknown declared public API release: breaking',
+    );
+  });
+
   it('S2 an unstable or malformed version fails closed', () => {
     for (const [current, suggested] of [
       ['0.1', '0.2.0'],

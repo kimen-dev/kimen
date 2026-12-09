@@ -37,18 +37,44 @@ const categoryNames = new Map([
 ]);
 const categoryOrder = ['Added', 'Changed', 'Deprecated', 'Removed', 'Fixed', 'Security'];
 
-export function selectReleaseVersion(currentVersion, suggestedVersion) {
+const declaredReleases = new Set(['patch', 'minor', 'major']);
+
+function releaseFloor([, major, minor, patch], declaredRelease) {
+  const [M, m, p] = [major, minor, patch].map(Number);
+  // Before 1.0 a breaking change moves the minor version, as Nx's result does.
+  if (declaredRelease === 'major') return M === 0 ? `0.${m + 1}.0` : `${M + 1}.0.0`;
+  if (declaredRelease === 'minor') return `${M}.${m + 1}.0`;
+  return `${M}.${m}.${p + 1}`;
+}
+
+function compareVersions(left, right) {
+  const [a, b] = [left, right].map((version) => version.split('.').map(Number));
+  return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+}
+
+/**
+ * The release version: Nx's conventional-commit result, raised to at least
+ * the level the public API declarations ask for. Nx only reads commits that
+ * touch a package, so a squashed train titled `fix:` or `chore:` hides the
+ * minor or major changes its API declarations record.
+ */
+export function selectReleaseVersion(currentVersion, suggestedVersion, declaredRelease = 'patch') {
   if (suggestedVersion === null) return null;
   const current = releaseVersionPattern.exec(currentVersion);
   if (!current || !releaseVersionPattern.test(suggestedVersion)) {
     throw new Error('Nx must resolve one fixed, stable release version');
   }
+  if (!declaredReleases.has(declaredRelease)) {
+    throw new Error(`Unknown declared public API release: ${declaredRelease}`);
+  }
   // Nx's default zero-major adjustment would also turn features into patches.
   // Keep its conventional-commit result and cap only the pre-1.0 major bump.
-  if (current[1] === '0' && suggestedVersion === '1.0.0') {
-    return `0.${Number(current[2]) + 1}.0`;
-  }
-  return suggestedVersion;
+  const suggested =
+    current[1] === '0' && suggestedVersion === '1.0.0'
+      ? `0.${Number(current[2]) + 1}.0`
+      : suggestedVersion;
+  const floor = releaseFloor(current, declaredRelease);
+  return compareVersions(floor, suggested) > 0 ? floor : suggested;
 }
 
 function sections(content, heading) {

@@ -53,6 +53,10 @@ vi.mock('nx/release', () => ({
   releaseChangelog: nx.releaseChangelog,
 }));
 
+vi.mock('../gates/check-public-api.mjs', () => ({
+  checkPublicApi: async () => ({ decision: 'passed', release: 'patch', reasons: [] }),
+}));
+
 const names = [...releasePackages.keys()];
 const manifestPaths = [...releasePackages.values()];
 const noGitWrites = { stageChanges: false, gitCommit: false, gitTag: false, gitPush: false };
