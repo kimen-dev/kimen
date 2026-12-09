@@ -14932,7 +14932,7 @@
             },
             {
               "name": "scroll",
-              "description": "Focusable native code scroll area."
+              "description": "Native scroll area of the code; a Tab stop only when the code overflows."
             }
           ],
           "cssProperties": [

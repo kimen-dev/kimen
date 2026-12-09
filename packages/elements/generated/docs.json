@@ -18740,7 +18740,7 @@
         },
         {
           "name": "part",
-          "text": "scroll - Focusable native code scroll area."
+          "text": "scroll - Native scroll area of the code; a Tab stop only when the code overflows."
         },
         {
           "name": "part",
@@ -19181,7 +19181,7 @@
         },
         {
           "name": "scroll",
-          "docs": "Focusable native code scroll area."
+          "docs": "Native scroll area of the code; a Tab stop only when the code overflows."
         }
       ],
       "states": [],
