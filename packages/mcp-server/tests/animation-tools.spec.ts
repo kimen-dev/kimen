@@ -37,7 +37,7 @@ describe('Animation tools on an installation without the optional peer', () => {
     if (!connection) throw new Error('The server did not start.');
     const result = await connection.client.callTool(request);
     expect(result.isError).toBe(true);
-    expect(textOf(result)).toMatch(/install.*playwright-core@1\.65\.1/iu);
+    expect(textOf(result)).toMatch(/install.*playwright-core@1\.65\.2/iu);
     expect(textOf(result)).toContain('KIMEN_CHROMIUM_PATH');
   });
 

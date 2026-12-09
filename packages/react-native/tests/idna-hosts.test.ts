@@ -24,36 +24,12 @@ function nativeResult(input: string) {
   ];
 }
 
-// WPT takes precedence for the named ASCII A-label cases in the pinned
-// toascii.json and urltestdata.json fixtures (see fixtures/wpt/README.md).
-const wptAsciiOverrides = new Set([
-  'https://xn--a/x',
-  'https://xn--a.xn--zca/x',
-  'https://xn--ls8h=/x',
-  'https://xn--1ug.example/x',
-  'https://xn--a-yoc/x',
-  'https://xn--zn7c.com/x',
-  'https://xn--0.com/x',
-  'http://a.b.c.xn--pokxncvks',
-  'http://10.0.0.xn--pokxncvks',
-  'http://a.b.c.XN--pokxncvks',
-  'http://a.b.c.Xn--pokxncvks',
-  'http://10.0.0.XN--pokxncvks',
-  'http://10.0.0.xN--pokxncvks',
-  'https://xn--/',
-]);
-
 it.each(idnaUrls)(
   'S2 S4 matches Node and the pinned WPT host, destination, and origin for %s',
   (input, host, href, origin) => {
     const node = nodeResult(input);
-    const wpt = [host, href, origin];
-    if (node[0] === null && wptAsciiOverrides.has(input)) {
-      expect(nativeResult(input)).toEqual(wpt);
-    } else {
-      expect(node).toEqual(wpt);
-      expect(nativeResult(input)).toEqual(node);
-    }
+    expect(node).toEqual([host, href, origin]);
+    expect(nativeResult(input)).toEqual(node);
   },
 );
 

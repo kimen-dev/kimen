@@ -41,13 +41,22 @@ it('defers the IDNA chunk in a relocated package', () => {
   }
 });
 
+// A host the URL parser rejects has no origin, so the policy must allow nothing for it.
+function whatwgOrigin(input) {
+  try {
+    return new URL(input).origin;
+  } catch {
+    return null;
+  }
+}
+
 it('matches the WHATWG oracle through the packaged GenUI origin policy', async () => {
   const { absoluteHttpOrigin } = await import('../dist/shared/url-scheme.js');
   for (const [input, , , origin] of idnaUrls) {
     expect(absoluteHttpOrigin(input), input).toBe(origin);
   }
   for (const input of additionalIdnaUrls) {
-    expect(absoluteHttpOrigin(input), input).toBe(new URL(input).origin);
+    expect(absoluteHttpOrigin(input), input).toBe(whatwgOrigin(input));
   }
 });
 
