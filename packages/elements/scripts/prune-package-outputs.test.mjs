@@ -11,16 +11,25 @@ const workspaceRoot = fileURLToPath(new URL('../../..', import.meta.url));
 const map = (sources) =>
   JSON.stringify({ version: 3, sources, sourcesContent: sources.map(() => ''), mappings: '' });
 
-const fixture = {
-  'package.json': JSON.stringify({
+const manifest = (files) =>
+  JSON.stringify({
     name: '@kimen/elements',
-    files: ['dist/index.js', 'dist/components', 'dist/types', '!dist/components/skip.js', 'NOTICE'],
+    files,
     types: 'dist/types/index.d.ts',
     exports: {
       '.': { types: './dist/types/index.d.ts', import: './dist/index.js' },
       './components/*.js': { types: './dist/components/*.d.ts', import: './dist/components/*.js' },
     },
-  }),
+  });
+
+const fixture = {
+  'package.json': manifest([
+    'dist/index.js',
+    'dist/components',
+    'dist/types',
+    '!dist/components/skip.js',
+    'NOTICE',
+  ]),
   NOTICE: 'notices\n',
   'dist/index.js': "export * from './components/index.js';\n",
   // A re-export module: its map names no source.
@@ -46,10 +55,25 @@ const fixture = {
   'dist/cjs/unpublished.js.map': JSON.stringify({ version: 3, sources: [], mappings: '' }),
 };
 
-async function writeFixture(t) {
+// The package leaves the component maps out, but not a map one directory down.
+const unpublishedMaps = {
+  ...fixture,
+  'package.json': manifest([
+    'dist/index.js',
+    'dist/components',
+    '!dist/components/*.map',
+    'dist/types',
+    '!dist/components/skip.js',
+    'NOTICE',
+  ]),
+  'dist/components/chunks/b.js': 'export const b = 2;\n//# sourceMappingURL=b.js.map\n',
+  'dist/components/chunks/b.js.map': map(['../../../src/b.ts']),
+};
+
+async function writeFixture(t, files = fixture) {
   const packageRoot = await mkdtemp(join(tmpdir(), 'kimen-prune-outputs-'));
   t.after(() => rm(packageRoot, { force: true, recursive: true }));
-  for (const [path, contents] of Object.entries(fixture)) {
+  for (const [path, contents] of Object.entries(files)) {
     await mkdir(dirname(join(packageRoot, path)), { recursive: true });
     await writeFile(join(packageRoot, path), contents);
   }
@@ -67,7 +91,7 @@ test('removes the declarations no public declaration reaches and the maps that m
 
   const report = await prunePackageOutputs({ packageRoot, workspaceRoot });
 
-  assert.deepEqual(report, { declarations: 2, maps: 1, published: 10 });
+  assert.deepEqual(report, { declarations: 2, links: 0, maps: 1, published: 10 });
   for (const path of [
     'dist/types/components/a/helper-unused.d.ts',
     'dist/types/utils',
@@ -102,7 +126,39 @@ test('a second pass removes nothing', async (t) => {
 
   assert.deepEqual(await prunePackageOutputs({ packageRoot, workspaceRoot }), {
     declarations: 0,
+    links: 0,
     maps: 0,
     published: 10,
+  });
+});
+
+test('keeps the maps the package leaves out and drops every published link to them', async (t) => {
+  const packageRoot = await writeFixture(t, unpublishedMaps);
+
+  const report = await prunePackageOutputs({ packageRoot, workspaceRoot });
+
+  assert.deepEqual(report, { declarations: 2, links: 2, maps: 0, published: 11 });
+  // The repository's tools still read each map beside its module.
+  for (const path of ['dist/components/index.js.map', 'dist/components/a.js.map']) {
+    assert.equal(await exists(join(packageRoot, path)), true, `${path} must stay`);
+  }
+  assert.equal(
+    await readFile(join(packageRoot, 'dist/components/index.js'), 'utf8'),
+    "export * from './a.js';\n",
+  );
+  assert.equal(
+    await readFile(join(packageRoot, 'dist/components/a.js'), 'utf8'),
+    'export const a = 1;\n',
+  );
+  // `*` stays within one path segment: the nested map ships with its link.
+  assert.match(
+    await readFile(join(packageRoot, 'dist/components/chunks/b.js'), 'utf8'),
+    /sourceMappingURL=b\.js\.map/u,
+  );
+  assert.deepEqual(await prunePackageOutputs({ packageRoot, workspaceRoot }), {
+    declarations: 0,
+    links: 0,
+    maps: 0,
+    published: 11,
   });
 });

@@ -111,8 +111,14 @@ through `workspace:*`. `npm pack`, unlike `pnpm publish`, does not rewrite
   `dist/components/stencil-client.js`, so the package declares no runtime
   dependency: `@stencil/core` is a build tool. After the build,
   `packages/elements/scripts/prune-package-outputs.mjs` removes the
-  declarations of internal helpers, which no public declaration imports, and
-  the source maps that map no source.
+  declarations of internal helpers, which no public declaration imports.
+  The package leaves out the source maps of the per-component modules
+  (`!dist/components/*.map` in `files`): no consumer reads them, and they
+  made up 4.6 MB of the unpacked package. The build still writes them beside
+  the modules, where this repository's coverage and the MCP bundle's notice
+  inventory read them, and the same pass drops each module's
+  `sourceMappingURL` link, so a consumer's devtools never request a map the
+  package does not ship.
 - The build of `@kimen/react-native` does the same with its declarations
   (`packages/react-native/scripts/published-declarations.mjs`). It also
   bundles the shared logic on its own in `dist/shared`, which the tests of

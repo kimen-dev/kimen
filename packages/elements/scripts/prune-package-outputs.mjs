@@ -9,9 +9,12 @@
 // - a source map for every output module, including the re-export modules,
 //   whose map names no source at all.
 // This pass removes both from the published directories, and the link to
-// each removed map. It never touches a module: a module the entry points
-// fail to reach stops the release instead. It runs after the declaration
-// specifiers are named, and it is idempotent.
+// each removed map. A map that package.json `files` leaves out stays beside
+// its module for the repository's own tools, and the pass removes the
+// module's link to it: a consumer's devtools would request a map the
+// package does not ship. Apart from those links it never touches a module:
+// a module the entry points fail to reach stops the release instead. It
+// runs after the declaration specifiers are named, and it is idempotent.
 import { readdir, readFile, rm, rmdir, stat, writeFile } from 'node:fs/promises';
 import { join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -26,13 +29,27 @@ async function walk(root, directory, files) {
   }
 }
 
-/** The files npm packs from `packageRoot` for `manifest.files` (plain paths and `!` exclusions). */
+const escapeRegExp = (text) => text.replaceAll(/[$()*+.?[\\\]^{|}]/gu, '\\$&');
+
+// An exclusion names a path, or a directory and everything in it; a `*`
+// matches any characters within one path segment, as npm reads it.
+function exclusionPattern(exclusion) {
+  const segments = exclusion
+    .split('/')
+    .map((segment) => segment.split('*').map(escapeRegExp).join('[^/]*'));
+  return new RegExp(`^${segments.join('/')}(?:/|$)`, 'u');
+}
+
+/**
+ * The files npm packs from `packageRoot` for `manifest.files` (plain paths and
+ * `!` exclusions), and the files of those paths that an exclusion leaves out.
+ */
 async function packedFiles(packageRoot, manifest) {
   const files = new Map();
-  const excluded = [];
+  const exclusions = [];
   for (const entry of [...manifest.files, 'package.json', 'LICENSE', 'README.md']) {
     if (entry.startsWith('!')) {
-      excluded.push(entry.slice(1));
+      exclusions.push(exclusionPattern(entry.slice(1)));
       continue;
     }
     const absolute = join(packageRoot, entry);
@@ -46,12 +63,14 @@ async function packedFiles(packageRoot, manifest) {
     if (status.isDirectory()) await walk(packageRoot, entry, files);
     else files.set(entry, await readFile(absolute));
   }
-  for (const path of [...files.keys()]) {
-    if (excluded.some((exclusion) => path === exclusion || path.startsWith(`${exclusion}/`))) {
+  const excluded = new Map();
+  for (const [path, bytes] of files) {
+    if (exclusions.some((exclusion) => exclusion.test(path))) {
       files.delete(path);
+      excluded.set(path, bytes);
     }
   }
-  return files;
+  return { files, excluded };
 }
 
 function mapsNoSource(bytes) {
@@ -86,7 +105,22 @@ export async function prunePackageOutputs({ packageRoot, workspaceRoot }) {
     pathToFileURL(resolve(workspaceRoot, 'scripts/lib/generated-source-maps.mjs')).href
   );
   const manifest = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
-  const files = await packedFiles(packageRoot, manifest);
+  const { files, excluded } = await packedFiles(packageRoot, manifest);
+
+  // A link to a map the package leaves out: Stencil names each module's map
+  // after the module, beside it.
+  let links = 0;
+  for (const path of excluded.keys()) {
+    if (!path.endsWith('.map')) continue;
+    const module = path.slice(0, -'.map'.length);
+    const source = files.get(module)?.toString('utf8');
+    const unlinked =
+      source === undefined ? null : withoutSourceMapLink(source, posix.basename(path));
+    if (unlinked === null) continue;
+    await writeFile(join(packageRoot, module), unlinked);
+    files.set(module, Buffer.from(unlinked));
+    links += 1;
+  }
 
   let maps = 0;
   for (const [path, bytes] of files) {
@@ -113,7 +147,7 @@ export async function prunePackageOutputs({ packageRoot, workspaceRoot }) {
     }
   }
   await removeEmptyDirectories(packageRoot, DECLARATION_TREE.slice(0, -1));
-  return { declarations, maps, published: files.size - declarations };
+  return { declarations, links, maps, published: files.size - declarations };
 }
 
 async function main() {
@@ -121,7 +155,7 @@ async function main() {
   const workspaceRoot = fileURLToPath(new URL('../../..', import.meta.url));
   const report = await prunePackageOutputs({ packageRoot, workspaceRoot });
   process.stdout.write(
-    `PRUNE published outputs: PASS (${String(report.declarations)} unreachable declarations and ${String(report.maps)} empty source maps removed; ${String(report.published)} files published from ${relative(workspaceRoot, packageRoot)})\n`,
+    `PRUNE published outputs: PASS (${String(report.declarations)} unreachable declarations and ${String(report.maps)} empty source maps removed, ${String(report.links)} links to unpublished source maps dropped; ${String(report.published)} files published from ${relative(workspaceRoot, packageRoot)})\n`,
   );
 }
 
