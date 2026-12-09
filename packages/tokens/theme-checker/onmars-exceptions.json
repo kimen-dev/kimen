@@ -5,7 +5,7 @@
     "value": "var(--ki-elevation-e3)",
     "fix": "Use no shadow on a surface that sits on the page.",
     "status": "permanent",
-    "reason": "Floating toolbar is a floating layer: e3 per the founder's onmars toolbar brief (2026-11-29)"
+    "reason": "Floating toolbar is a floating layer, so it takes the e3 elevation"
   },
   {
     "code": "onmars-shadow",
@@ -13,7 +13,7 @@
     "value": "var(--ki-elevation-e2)",
     "fix": "Use no shadow on a surface that sits on the page.",
     "status": "permanent",
-    "reason": "Floating jump-to-latest button is a floating layer over the transcript: e2 like the FAB (founder decision 2026-11-29)"
+    "reason": "Floating jump-to-latest button is a floating layer over the transcript, so it takes the FAB's e2 elevation"
   },
   {
     "code": "onmars-shadow",
@@ -21,7 +21,7 @@
     "value": "var(--ki-elevation-e1)",
     "fix": "Use no shadow on a surface that sits on the page.",
     "status": "permanent",
-    "reason": "The founder's slider brief (2026-11-29) gives the grip the ki-switch thumb's e1 shadow"
+    "reason": "The slider grip takes the ki-switch thumb's e1 shadow"
   },
   {
     "code": "onmars-status-tone",
@@ -29,7 +29,7 @@
     "value": "var(--ki-text-info-high-em)",
     "fix": "Use --ki-text-info-high-em only for status feedback.",
     "status": "permanent",
-    "reason": "The syntax palette gives function identifiers a distinct semantic color. Approved by the founder on 2026-11-29."
+    "reason": "The syntax palette gives function identifiers a distinct semantic color."
   },
   {
     "code": "onmars-status-tone",
@@ -37,7 +37,7 @@
     "value": "var(--ki-text-warning-high-em)",
     "fix": "Use --ki-text-warning-high-em only for status feedback.",
     "status": "permanent",
-    "reason": "The syntax palette gives numeric literals a distinct semantic color. Approved by the founder on 2026-11-29."
+    "reason": "The syntax palette gives numeric literals a distinct semantic color."
   },
   {
     "code": "onmars-status-tone",
@@ -45,7 +45,7 @@
     "value": "var(--ki-text-success-high-em)",
     "fix": "Use --ki-text-success-high-em only for status feedback.",
     "status": "permanent",
-    "reason": "The syntax palette gives string literals a distinct semantic color. Approved by the founder on 2026-11-29."
+    "reason": "The syntax palette gives string literals a distinct semantic color."
   },
   {
     "code": "onmars-status-tone",
@@ -53,7 +53,7 @@
     "value": "var(--ki-surface-danger-high-em)",
     "fix": "Use --ki-surface-danger-high-em only for status feedback.",
     "status": "permanent",
-    "reason": "The notification marker communicates unread or pending status and has matching accessible context on its host. Approved by the founder on 2026-11-29."
+    "reason": "The notification marker communicates unread or pending status and has matching accessible context on its host."
   },
   {
     "code": "onmars-round",
@@ -61,7 +61,7 @@
     "value": "var(--ki-notification-marker-radius)",
     "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
     "status": "permanent",
-    "reason": "A notification marker expands from a dot to a label that accommodates its count. Approved by the founder on 2026-11-29."
+    "reason": "A notification marker expands from a dot to a label that accommodates its count."
   },
   {
     "code": "onmars-round",
@@ -69,7 +69,7 @@
     "value": "var(--ki-corner-feature-tile-circle)",
     "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
     "status": "permanent",
-    "reason": "The public circle variant explicitly renders a circular icon tile. Approved by the founder on 2026-11-29."
+    "reason": "The public circle variant explicitly renders a circular icon tile."
   },
   {
     "code": "onmars-round",
@@ -77,6 +77,6 @@
     "value": "var(--ki-radius-round)",
     "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
     "status": "permanent",
-    "reason": "The loading placeholder is a neutral rounded skeleton stroke. Approved by the founder on 2026-11-29."
+    "reason": "The loading placeholder is a neutral rounded skeleton stroke."
   }
 ]
