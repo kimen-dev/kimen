@@ -7,7 +7,7 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
-## [Unreleased]
+## [0.11.0] - 2026-12-09
 
 ### Added
 
@@ -29,6 +29,8 @@ are generated through [the release pull request](./docs/releasing.md).
 - **react-native:** Date picker and time input panels open against the whole field at its width, keep the calendar whole on a narrow field and stay inside the screen when their list is taller than it ([#856](https://github.com/kimen-dev/kimen/issues/856))
 - **elements:** the top nav's `sticky` description says what it changes ([#841](https://github.com/kimen-dev/kimen/issues/841)); the code block's `scroll` part is described as a Tab stop only when its code overflows ([#853](https://github.com/kimen-dev/kimen/issues/853))
 - **all packages:** published descriptions, READMEs and type declarations carry no internal references ([#854](https://github.com/kimen-dev/kimen/issues/854))
+- integrator feedback for 0.11 — top-nav divider tokens, Angular tree-shaking, llms version line ([#851](https://github.com/kimen-dev/kimen/pull/851))
+- 0.11 review follow-up — changelog Changed section, code-block scroll part, no internal references in published packages ([#855](https://github.com/kimen-dev/kimen/pull/855), [#853](https://github.com/kimen-dev/kimen/issues/853), [#852](https://github.com/kimen-dev/kimen/issues/852), [#854](https://github.com/kimen-dev/kimen/issues/854), [#856](https://github.com/kimen-dev/kimen/issues/856))
 
 ## [0.10.1] - 2026-12-08
 
