@@ -29,15 +29,36 @@ async function walk(root, directory, files) {
   }
 }
 
-const escapeRegExp = (text) => text.replaceAll(/[$()*+.?[\\\]^{|}]/gu, '\\$&');
+// One path segment against one exclusion segment, where `*` matches any run of
+// characters inside the segment. Plain string checks keep package.json text out
+// of a regular expression.
+function segmentMatches(pattern, name) {
+  const parts = pattern.split('*');
+  if (parts.length === 1) return pattern === name;
+  const first = parts[0];
+  const last = parts.at(-1);
+  const end = name.length - last.length;
+  if (end < first.length || !name.startsWith(first) || !name.endsWith(last)) return false;
+  let index = first.length;
+  for (const part of parts.slice(1, -1)) {
+    const found = name.indexOf(part, index);
+    if (found === -1 || found + part.length > end) return false;
+    index = found + part.length;
+  }
+  return true;
+}
 
 // An exclusion names a path, or a directory and everything in it; a `*`
 // matches any characters within one path segment, as npm reads it.
-function exclusionPattern(exclusion) {
-  const segments = exclusion
-    .split('/')
-    .map((segment) => segment.split('*').map(escapeRegExp).join('[^/]*'));
-  return new RegExp(`^${segments.join('/')}(?:/|$)`, 'u');
+function exclusionMatcher(exclusion) {
+  const patterns = exclusion.split('/');
+  return (path) => {
+    const names = path.split('/');
+    return (
+      names.length >= patterns.length &&
+      patterns.every((pattern, index) => segmentMatches(pattern, names[index] ?? ''))
+    );
+  };
 }
 
 /**
@@ -49,7 +70,7 @@ async function packedFiles(packageRoot, manifest) {
   const exclusions = [];
   for (const entry of [...manifest.files, 'package.json', 'LICENSE', 'README.md']) {
     if (entry.startsWith('!')) {
-      exclusions.push(exclusionPattern(entry.slice(1)));
+      exclusions.push(exclusionMatcher(entry.slice(1)));
       continue;
     }
     const absolute = join(packageRoot, entry);
@@ -65,7 +86,7 @@ async function packedFiles(packageRoot, manifest) {
   }
   const excluded = new Map();
   for (const [path, bytes] of files) {
-    if (exclusions.some((exclusion) => exclusion.test(path))) {
+    if (exclusions.some((matches) => matches(path))) {
       files.delete(path);
       excluded.set(path, bytes);
     }
