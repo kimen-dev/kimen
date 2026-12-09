@@ -24,9 +24,9 @@ Issue #348 is in the branch base at `3f8c864`.
   and checked for excess length in both modes. The limit applies with the
   counter off. Existing `error-text` and `setCustomValidity` still
   override validation copy. A nonblank `maxlength-error-text` supplies the
-  author's exact wording in both modes. An omitted or blank override uses
-  the localized default. The visible error follows changes to the field's
-  local or inherited HTML language with no edit required.
+  author's exact wording in both modes, with `{max}` replaced by the
+  maximum. An omitted or blank override uses the English default whatever
+  the page language (#822).
 - The browser applies the hard limit to typing, paste and IME. It owns
   selection, `beforeinput` cancellation and undo. The field forwards native
   input events and uses the browser's LF-normalized textarea value.
