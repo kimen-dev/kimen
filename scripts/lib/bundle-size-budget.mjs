@@ -1330,9 +1330,11 @@ const DESIGN_REVIEW_0101_SHARED_DELTAS = {
 };
 
 // 0.11 feedback (#851): the top-nav divider tokens and the sticky description
-// reach the MCP server's embedded descriptions. With the CI zlib, startup
-// measures 1,086,881 B gzip. Keep 64 B above that measurement.
+// reach the MCP Apps document and the MCP server's embedded descriptions. The
+// Apps document measures 2,106,163 B raw and, with the CI zlib, startup
+// measures 1,086,881 B gzip. Keep 64 B above each measurement.
 const FEEDBACK_011_SHARED_DELTAS = {
+  mcpApps: { raw: 156 },
   mcpServer: { gzip: 148 },
 };
 
