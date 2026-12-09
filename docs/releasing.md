@@ -284,6 +284,11 @@ night blocks no pull request and no merge group.
    `nx.json` turns off Nx's `useCommitScope`, under which a scope that names
    no package (`feat(release)`) only raised the patch. A breaking change
    raises the minor version before `1.0.0` and the major version thereafter.
+   The public API gate then sets a floor: the level its `changes/api`
+   declarations record against the published release (`check-public-api.mjs
+   --baseline published`) raises the version to at least that level, with the
+   same pre-1.0 rule. A squashed integration train titled `fix:` or `chore:`
+   still ships its declared minor or breaking changes as a minor release.
 2. For a release-worthy change, the dedicated App opens or refreshes one
    pull request on `release/next`, titled `chore(release): vX.Y.Z`. The PR
    sets every release package version and flips `private: false` where needed.
