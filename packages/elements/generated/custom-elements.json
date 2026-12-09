@@ -69063,7 +69063,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Keep the bar at the block start of the scroll container and draw a bottom border."
+              "description": "Keep the bar at the block start of its scroll container. The divider under\nthe bar then follows `--ki-top-nav-sticky-divider-width` instead of\n`--ki-top-nav-divider-width`."
             },
             {
               "name": "subtitle",
@@ -69198,7 +69198,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Keep the bar at the block start of the scroll container and draw a bottom border.",
+              "description": "Keep the bar at the block start of its scroll container. The divider under\nthe bar then follows `--ki-top-nav-sticky-divider-width` instead of\n`--ki-top-nav-divider-width`.",
               "attribute": "sticky",
               "reflects": true
             },
@@ -69542,8 +69542,14 @@
             },
             {
               "name": "--ki-top-nav-border",
-              "description": "Edge color for sticky bars and menus.",
+              "description": "Color of the divider under the bar and of menu edges.",
               "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-top-nav-divider-width",
+              "description": "Width of the divider under the bar. Zero removes it.",
+              "default": "var(--ki-outline-hairline-width)",
+              "material3Default": "var(--ki-space-zero)"
             },
             {
               "name": "--ki-top-nav-fg",
@@ -69617,6 +69623,11 @@
               "name": "--ki-top-nav-padding-inline",
               "description": "Padding at the inline edges of both bars.",
               "default": "var(--ki-layout-spacing-3xl)"
+            },
+            {
+              "name": "--ki-top-nav-sticky-divider-width",
+              "description": "Width of the divider under a sticky bar. Zero removes it.",
+              "default": "var(--ki-layout-border-width)"
             },
             {
               "name": "--ki-top-nav-sticky-padding-block-start",

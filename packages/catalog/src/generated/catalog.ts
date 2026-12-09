@@ -8798,7 +8798,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly sticky: {
           readonly type: "boolean";
-          readonly description: "Keep the bar at the block start of the scroll container and draw a bottom border.";
+          readonly description: "Keep the bar at the block start of its scroll container. The divider under\nthe bar then follows `--ki-top-nav-sticky-divider-width` instead of\n`--ki-top-nav-divider-width`.";
           readonly default: false;
         };
         readonly subtitle: {
