@@ -169,9 +169,10 @@ jobs:
     needs: core-build
     if: ${{ !cancelled() && needs.core-build.result == 'success' }}
     runs-on: ubuntu-latest
-    # A dependency change runs its affected browser gate here, unsharded; the
-    # whole Chromium suite takes longer than the other scopes' ten minutes.
-    timeout-minutes: 90
+    # A dependency change runs its affected browser gates here, unsharded: the
+    # Elements suite alone takes about 52 minutes, then SSR, React and the
+    # rest follow. The other scopes finish in about ten.
+    timeout-minutes: 150
     permissions:
       contents: read
     outputs:
