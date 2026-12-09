@@ -24,16 +24,16 @@
     "rxjs": "^7.8.0"
   },
   "devDependencies": {
-    "@angular/common": "22.3.0",
-    "@angular/compiler": "22.3.0",
-    "@angular/compiler-cli": "22.3.0",
-    "@angular/core": "22.3.0",
-    "@angular/forms": "22.3.0",
-    "@angular/platform-browser": "22.3.0",
+    "@angular/common": "22.3.2",
+    "@angular/compiler": "22.3.2",
+    "@angular/compiler-cli": "22.3.2",
+    "@angular/core": "22.3.2",
+    "@angular/forms": "22.3.2",
+    "@angular/platform-browser": "22.3.2",
     "@types/node": "26.6.11",
     "@vitest/browser-playwright": "5.1.2",
     "ng-packagr": "22.3.0",
-    "playwright": "1.65.1",
+    "playwright": "1.65.2",
     "rxjs": "7.8.2",
     "vitest": "5.1.2"
   },

@@ -67,7 +67,7 @@
     "@stencil/core": "4.45.6",
     "@types/node": "26.6.11",
     "@vitest/browser-playwright": "5.1.2",
-    "playwright": "1.65.1",
+    "playwright": "1.65.2",
     "vitest": "5.1.2"
   },
   "nx": {
