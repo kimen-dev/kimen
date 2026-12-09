@@ -284,96 +284,21 @@ describe('package content rules', () => {
     }
   });
 
-  it('S7 maps every module exactly where the build maps every module', () => {
-    const mappedNames = Object.entries(packageContentRules)
-      .filter(([, rules]) => rules.mapsEveryModule)
-      .map(([name]) => name);
-    expect(mappedNames).toEqual([
-      '@kimen/catalog',
-      '@kimen/emitter',
-      '@kimen/adapter-a2ui',
-      '@kimen/adapter-mcp-apps',
-      '@kimen/react',
-      '@kimen/vue',
-      '@kimen/angular',
-    ]);
-    expect(
-      Object.fromEntries(
-        Object.entries(packageContentRules)
-          .filter(([, rules]) => rules.unmappedModules.length > 0)
-          .map(([name, rules]) => [name, [...rules.unmappedModules]]),
-      ),
-    ).toEqual({
-      '@kimen/catalog': [
-        'dist/generated/catalog-guidance.js',
-        'dist/generated/catalog-structure.js',
-        'dist/generated/catalog.js',
-        'dist/generated/chart-contract.js',
-        'dist/generated/scenes/explainer.js',
-        'dist/generated/scenes/prop-guidance.js',
-      ],
-      '@kimen/emitter': ['dist/generated/prop-guidance.js'],
-      '@kimen/adapter-mcp-apps': [
-        'dist/generated/surface-document.js',
-        'dist/generated/surface-profile-data.js',
-        'dist/generated/surface-profile-form.js',
-      ],
-      '@kimen/react': ['dist/components.js', 'dist/next.js'],
-    });
-  });
-
-  const mapped = (imports = []) => ({
-    'package.json': JSON.stringify({ name: '@kimen/catalog', exports: './dist/index.js' }),
-    LICENSE: 'licence\n',
-    NOTICE: 'notices\n',
-    'dist/index.js': `${imports.map((path) => `import './${path}';`).join('\n')}\n//# sourceMappingURL=index.js.map\n`,
-    'dist/index.js.map': embedded(['../src/index.ts']),
-  });
-  const inCatalog = (files) => check(files, { name: '@kimen/catalog' });
-
-  it('S7 accepts a mapped package whose every module ships its map', () => {
-    expect(inCatalog(mapped())).toBeUndefined();
-  });
-
-  it.each([['dist/plain.js'], ['dist/plain.mjs'], ['dist/plain.cjs']])(
-    'S7 refuses %s without its map where the build maps every module',
-    (path) => {
-      const files = { ...mapped([path.slice('dist/'.length)]), [path]: 'export {};\n' };
-      expect(inCatalog(files)).toBe(
-        `@kimen/catalog tarball ships modules without a source map package/${path}; publish every module with its map; only the generated modules in unmappedModules ship without one`,
-      );
-    },
-  );
-
-  it('S7 does not ask a declaration or a package that maps nothing for a map', () => {
-    expect(inCatalog({ ...mapped(), 'dist/index.d.ts': 'export {};\n' })).toBeUndefined();
-    expect(check(aPackage({ 'dist/plain.js': '' }, { imports: ['plain.js'] }))).toBeUndefined();
-  });
-
-  it('S7 publishes the named generated module without a map, and refuses it with one', () => {
-    const generated = {
-      ...mapped(['generated/catalog.js']),
+  it('S7 asks no package for a source map: no package publishes one (#827)', () => {
+    for (const rules of Object.values(packageContentRules)) {
+      expect(Object.keys(rules).sort()).toEqual(['assets', 'budget']);
+    }
+    const plain = {
+      'package.json': JSON.stringify({ name: '@kimen/catalog', exports: './dist/index.js' }),
+      LICENSE: 'licence\n',
+      NOTICE: 'notices\n',
+      'dist/index.js': "import './generated/catalog.js';\nexport {};\n",
+      'dist/index.d.ts': 'export {};\n',
       'dist/generated/catalog.js': 'export {};\n',
     };
-    expect(inCatalog(generated)).toBeUndefined();
-    const withMap = {
-      ...generated,
-      'dist/generated/catalog.js': 'export {};\n//# sourceMappingURL=catalog.js.map\n',
-      'dist/generated/catalog.js.map': embedded(['../../src/generated/catalog.ts']),
-    };
-    expect(inCatalog(withMap)).toBe(
-      '@kimen/catalog tarball ships a source map for the unmapped generated modules package/dist/generated/catalog.js; run scripts/lib/generated-source-maps.mjs after the build: these modules ship without a map or a link to one',
-    );
-    const unlinkedMap = { ...generated, 'dist/generated/catalog.js.map': embedded(['a.ts']) };
-    expect(inCatalog(unlinkedMap)).toContain('a source map for the unmapped generated modules');
-    // Another package's generated module of the same path is not exempt.
-    const elsewhere = {
-      ...generated,
-      'package.json': JSON.stringify({ name: '@kimen/emitter', exports: './dist/index.js' }),
-    };
-    expect(check(elsewhere, { name: '@kimen/emitter' })).toContain(
-      'modules without a source map package/dist/generated/catalog.js;',
-    );
+    for (const name of ['@kimen/catalog', '@kimen/emitter', '@kimen/react', '@kimen/angular']) {
+      expect(check(plain, { name })).toBeUndefined();
+    }
   });
 
   it.each([
@@ -383,7 +308,7 @@ describe('package content rules', () => {
   ])('S7 refuses %s linking a map the tarball does not ship', (_kind, path, contents) => {
     const files = aPackage({ [path]: contents }, { imports: ['a.css'] });
     expect(check(files)).toBe(
-      `@kimen/tokens tarball ships links to source maps it does not ship in package/${path}; publish the map, or drop the sourceMappingURL comment with it`,
+      `@kimen/tokens tarball ships links to source maps it does not ship in package/${path}; drop the sourceMappingURL comment: no package publishes a source map (#827)`,
     );
   });
 

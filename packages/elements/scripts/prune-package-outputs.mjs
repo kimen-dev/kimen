@@ -9,17 +9,21 @@
 // - a source map for every output module, including the re-export modules,
 //   whose map names no source at all.
 // This pass removes both from the published directories, and the link to
-// each removed map. A map that package.json `files` leaves out stays beside
-// its module for the repository's own tools, and the pass removes the
-// module's link to it: a consumer's devtools would request a map the
+// each removed map. No package publishes a source map (#827): a map that
+// package.json `files` leaves out, or does not list, stays beside its module
+// for the repository's own tools, and the pass removes the published
+// module's link to it, since a consumer's devtools would request a map the
 // package does not ship. Apart from those links it never touches a module:
 // a module the entry points fail to reach stops the release instead. It
-// runs after the declaration specifiers are named, and it is idempotent.
+// reads `files` as plain paths and `!` exclusions, and stops on any other
+// pattern rather than miss the modules it names. It runs after the
+// declaration specifiers are named, and it is idempotent.
 import { readdir, readFile, rm, rmdir, stat, writeFile } from 'node:fs/promises';
 import { join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const DECLARATION_TREE = 'dist/types/';
+const SCRIPT = /\.[cm]?js$/u;
 
 async function walk(root, directory, files) {
   for (const entry of await readdir(join(root, directory), { withFileTypes: true })) {
@@ -63,7 +67,7 @@ function exclusionMatcher(exclusion) {
 
 /**
  * The files npm packs from `packageRoot` for `manifest.files` (plain paths and
- * `!` exclusions), and the files of those paths that an exclusion leaves out.
+ * `!` exclusions).
  */
 async function packedFiles(packageRoot, manifest) {
   const files = new Map();
@@ -72,6 +76,11 @@ async function packedFiles(packageRoot, manifest) {
     if (entry.startsWith('!')) {
       exclusions.push(exclusionMatcher(entry.slice(1)));
       continue;
+    }
+    if (entry.includes('*')) {
+      throw new Error(
+        `${manifest.name} files entry ${entry} is a pattern; list its paths, or exclude with !`,
+      );
     }
     const absolute = join(packageRoot, entry);
     let status;
@@ -84,14 +93,10 @@ async function packedFiles(packageRoot, manifest) {
     if (status.isDirectory()) await walk(packageRoot, entry, files);
     else files.set(entry, await readFile(absolute));
   }
-  const excluded = new Map();
-  for (const [path, bytes] of files) {
-    if (exclusions.some((matches) => matches(path))) {
-      files.delete(path);
-      excluded.set(path, bytes);
-    }
+  for (const path of files.keys()) {
+    if (exclusions.some((matches) => matches(path))) files.delete(path);
   }
-  return { files, excluded };
+  return files;
 }
 
 function mapsNoSource(bytes) {
@@ -123,20 +128,17 @@ export async function prunePackageOutputs({ packageRoot, workspaceRoot }) {
     pathToFileURL(resolve(workspaceRoot, 'scripts/lib/package-contents.mjs')).href
   );
   const { withoutSourceMapLink } = await import(
-    pathToFileURL(resolve(workspaceRoot, 'scripts/lib/generated-source-maps.mjs')).href
+    pathToFileURL(resolve(workspaceRoot, 'scripts/lib/unpublished-source-maps.mjs')).href
   );
   const manifest = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
-  const { files, excluded } = await packedFiles(packageRoot, manifest);
+  const files = await packedFiles(packageRoot, manifest);
 
-  // A link to a map the package leaves out: Stencil names each module's map
-  // after the module, beside it.
+  // A link to a map the package does not ship: Stencil and tsc name each
+  // module's map after the module, beside it.
   let links = 0;
-  for (const path of excluded.keys()) {
-    if (!path.endsWith('.map')) continue;
-    const module = path.slice(0, -'.map'.length);
-    const source = files.get(module)?.toString('utf8');
-    const unlinked =
-      source === undefined ? null : withoutSourceMapLink(source, posix.basename(path));
+  for (const [module, bytes] of files) {
+    if (!SCRIPT.test(module) || files.has(`${module}.map`)) continue;
+    const unlinked = withoutSourceMapLink(bytes.toString('utf8'), `${posix.basename(module)}.map`);
     if (unlinked === null) continue;
     await writeFile(join(packageRoot, module), unlinked);
     files.set(module, Buffer.from(unlinked));

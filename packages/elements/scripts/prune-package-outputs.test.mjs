@@ -162,3 +162,38 @@ test('keeps the maps the package leaves out and drops every published link to th
     published: 11,
   });
 });
+
+// Animation lists some modules one by one, without their maps (#827).
+test('drops the link of a published module whose map the package does not list', async (t) => {
+  const packageRoot = await writeFixture(t, {
+    ...fixture,
+    'package.json': manifest([
+      'dist/index.js',
+      'dist/components/a.js',
+      'dist/components/a.d.ts',
+      'dist/types',
+      'NOTICE',
+    ]),
+  });
+
+  const report = await prunePackageOutputs({ packageRoot, workspaceRoot });
+
+  assert.equal(report.links, 1);
+  assert.equal(
+    await readFile(join(packageRoot, 'dist/components/a.js'), 'utf8'),
+    'export const a = 1;\n',
+  );
+  assert.equal(await exists(join(packageRoot, 'dist/components/a.js.map')), true);
+});
+
+test('stops on a files pattern rather than miss the modules it names', async (t) => {
+  const packageRoot = await writeFixture(t, {
+    ...fixture,
+    'package.json': manifest(['dist/index.js', 'dist/components/a.*', 'NOTICE']),
+  });
+
+  await assert.rejects(
+    prunePackageOutputs({ packageRoot, workspaceRoot }),
+    /files entry dist\/components\/a\.\* is a pattern/u,
+  );
+});

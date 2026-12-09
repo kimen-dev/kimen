@@ -40,7 +40,7 @@
     }
   },
   "scripts": {
-    "build": "node scripts/generate-surface.mjs && tsc -b --pretty false && node ../../scripts/lib/generated-source-maps.mjs",
+    "build": "node scripts/generate-surface.mjs && tsc -b --pretty false",
     "test": "vitest run",
     "test:consumer": "node scripts/check-consumer-example.mjs",
     "test-browser": "vitest run --config vitest.browser.config.ts"
@@ -119,8 +119,6 @@
           "!{projectRoot}/src/generated/**",
           "{workspaceRoot}/scripts/lib/bundled-package-inventory.mjs",
           "{workspaceRoot}/scripts/lib/stock-surface-icons.mjs",
-          "{workspaceRoot}/scripts/lib/generated-source-maps.mjs",
-          "{workspaceRoot}/scripts/lib/package-contents.mjs",
           "^default"
         ],
         "outputs": [

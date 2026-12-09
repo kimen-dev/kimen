@@ -54,13 +54,15 @@ test('the generated explainer data does not ship a duplicate copy in a source ma
   assert.match(await readFile(generated, 'utf8'), /export const entry/u);
   assert.doesNotMatch(await readFile(generated, 'utf8'), /sourceMappingURL/u);
   assert.equal(existsSync(`${generated}.map`), false);
-  assert.ok(packageContentRules['@kimen/catalog'].unmappedModules.includes(module));
 });
 
-test('the release guide points to the source-map rules and explains the explainer exception', async () => {
+test('the release guide says no package publishes a source map, and how each build leaves them out', async () => {
   const guide = await readFile(join(workspaceRoot, 'docs/releasing.md'), 'utf8');
-  assert.match(guide, /\[`unmappedModules`\]\(\.\.\/scripts\/lib\/package-contents\.mjs\)/u);
-  assert.match(guide, /explainer[^.]*map[^.]*duplicate/su);
+  assert.match(guide, /No package publishes a source map/u);
+  assert.match(
+    guide,
+    /\[`scripts\/lib\/unpublished-source-maps\.mjs`\]\(\.\.\/scripts\/lib\/unpublished-source-maps\.mjs\)/u,
+  );
 });
 
 test('the changelog attributes capability binding to Linux release CI', async () => {
@@ -378,11 +380,13 @@ test('no release package writes TypeScript build info into what it packs, and Nx
     const buildInfo = ts.getTsBuildInfoEmitOutputFilePath(parsed.options);
     if (buildInfo === undefined) continue;
     writers.push(name);
-    // The published maps carry their sources, which the package does not ship.
+    // No package publishes a source map (#827). Only Animation's build still
+    // writes maps, which this repository's tools read; its package.json
+    // `files` leaves them out (spec 151 S13).
     assert.equal(
-      parsed.options.sourceMap === true && parsed.options.inlineSources === true,
-      true,
-      `${name} must emit source maps with inlineSources`,
+      parsed.options.sourceMap === true,
+      name === '@kimen/animation',
+      `${name} must not emit source maps`,
     );
     const path = relative(directory, buildInfo);
     const manifest = JSON.parse(await readFile(join(workspaceRoot, manifestPath), 'utf8'));
@@ -453,10 +457,10 @@ test('each release package has positive tarball and unpacked size budgets', () =
 
 test('the published Stencil 4.45.6 output fits the unpacked caps with release metadata headroom', () => {
   const measured = [
-    // Without its component source maps (#827).
+    // Without their source maps (#827).
     ['@kimen/elements', 10_980_586],
-    ['@kimen/animation', 4_211_873],
-    ['@kimen/adapter-mcp-apps', 2_907_646],
+    ['@kimen/animation', 2_533_387],
+    ['@kimen/adapter-mcp-apps', 2_994_120],
   ];
   const overBudget = measured.filter(
     ([name, bytes]) => packageContentBudget(name).unpacked < bytes + 64,
@@ -465,7 +469,8 @@ test('the published Stencil 4.45.6 output fits the unpacked caps with release me
 });
 
 test('packed MCP Apps fits the refreshed bundled-zlib measurement plus metadata headroom', () => {
-  const measured = 702_121;
+  // Without its source maps (#827), with pinned gzip.
+  const measured = 730_298;
   assert.ok(packageContentBudget('@kimen/adapter-mcp-apps').packed >= measured + 64);
 });
 

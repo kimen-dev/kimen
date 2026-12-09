@@ -6,12 +6,11 @@
 // A tarball fails on the first rule it breaks:
 // 1. No packed path may be build cache, a test, story, gallery, fixture or
 //    size-limit artefact, or carry the build machine's absolute path.
-// 2. No declaration file or source map may name an absolute build path,
-//    and every source map must embed its sources (`sourcesContent`): the
-//    sources themselves are not published. A source-map link must name a
-//    shipped map. Where a package's build maps every module, every module
-//    ships its map, except the generated modules its rules name as unmapped,
-//    which ship neither a map nor a link to one.
+// 2. No declaration file or source map may name an absolute build path.
+//    No package publishes a source map (#827; spec 151 S13 packs every built
+//    package and finds none). Should one ship anyway, it must embed its
+//    sources (`sourcesContent`), which are not published, and a source-map
+//    link must name a shipped map.
 // 3. Every packed file must be reachable: from package.json, its legal files
 //    and README, the package's declared metadata assets, every path its
 //    manifest fields and exports name, and the chain of imports, URL
@@ -22,16 +21,11 @@ import { posix } from 'node:path';
 import { animationTarballBudget } from '../../packages/animation/scripts/scene-budgets.mjs';
 import { validateSizeBudget } from './size-budget-values.mjs';
 
-// Each package's source-map shape, metadata assets and size budget.
-// - mapsEveryModule: its build maps every module, so a module without a map
-//   is refused. Elements publishes no source map at all (#827): its
-//   package.json `files` leaves the component maps out, and the build drops
-//   each module's link to its map. So elements, like tokens and the MCP
-//   bundle, says no.
-// - unmappedModules: the generated modules that ship without a map or a link
-//   to one (founder decision of 2026-11-25). Their maps would embed a whole
-//   generated document or catalog, and a consumer debugs nothing in them.
-//   scripts/lib/generated-source-maps.mjs removes the maps after the build.
+// Each package's metadata assets and size budget. No package publishes a
+// source map (#827): the packages built only with `tsc -b` emit none, Elements
+// and Animation leave the maps their builds write out through package.json
+// `files` (their prune pass drops each module's link), and the Angular build
+// removes the map ng-packagr writes (scripts/lib/unpublished-source-maps.mjs).
 // - assets: files no import reaches that a consumer still reads: licences,
 //   agent docs, the custom-elements manifest.
 // - budget, in bytes: the tarball measured with pinned gzip and its unpacked
@@ -44,8 +38,6 @@ import { validateSizeBudget } from './size-budget-values.mjs';
 //   kept its base: 3 % over it would have raised the base.
 export const packageContentRules = Object.freeze({
   '@kimen/elements': Object.freeze({
-    mapsEveryModule: false,
-    unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json', 'llms.txt', 'llms/']),
     // The 0.6.0 batch measures +58,259 B packed and +618,552 B unpacked.
     // The subdivision retry module and its source map add 33,039 B unpacked.
@@ -74,8 +66,6 @@ export const packageContentRules = Object.freeze({
     budget: Object.freeze({ packed: 2_333_000, unpacked: 10_995_000 }),
   }),
   '@kimen/tokens': Object.freeze({
-    mapsEveryModule: false,
-    unmappedModules: Object.freeze([]),
     assets: Object.freeze(['fonts/InstrumentSans-OFL.txt', 'fonts/Newsreader-OFL.txt']),
     // Newsreader at weight 500 brings the package to 195,198 / 1,100,266 B
     // with 3 % packed and 0.1 % unpacked headroom.
@@ -90,8 +80,6 @@ export const packageContentRules = Object.freeze({
     budget: Object.freeze({ packed: 385_000, unpacked: 2_723_000 }),
   }),
   '@kimen/animation': Object.freeze({
-    mapsEveryModule: false,
-    unmappedModules: Object.freeze([]),
     assets: Object.freeze(['generated/custom-elements.json']),
     // Release candidate run 46758912266: the versioned foundation packs to 193,697 B
     // and unpacks to 773,339 B. After the Process allowance (10,000 / 67,000 B),
@@ -99,11 +87,13 @@ export const packageContentRules = Object.freeze({
     // The combined scene candidate unpacks to 3,097,015 B.
     // Scene allowances contribute 2,282,848 B unpacked, leaving 4,833 B of headroom.
     // Whole-train versioned pack measures 549_087 B packed and 4_182_689 B unpacked.
+    // Leaving the source maps out (#827) brings the staged tarball from
+    // 555,366 to 204,581 B packed with pinned gzip and from 4,211,577 to
+    // 2,533,387 B unpacked. The cap stays: it is this base plus each scene's
+    // tarball allowance, and those allowances still count the scene's maps.
     budget: Object.freeze({ packed: 200_747, unpacked: 968_553 }),
   }),
   '@kimen/mcp-server': Object.freeze({
-    mapsEveryModule: false,
-    unmappedModules: Object.freeze([]),
     assets: Object.freeze([
       'COMPAT.md',
       'dist/types/server.d.ts',
@@ -178,16 +168,6 @@ export const packageContentRules = Object.freeze({
     budget: Object.freeze({ packed: 1_434_186, unpacked: 5_636_728 }),
   }),
   '@kimen/catalog': Object.freeze({
-    mapsEveryModule: true,
-    unmappedModules: Object.freeze([
-      'dist/generated/catalog-guidance.js',
-      'dist/generated/catalog-structure.js',
-      'dist/generated/catalog.js',
-      // These generated data tables are already readable in the emitted JavaScript.
-      'dist/generated/chart-contract.js',
-      'dist/generated/scenes/explainer.js',
-      'dist/generated/scenes/prop-guidance.js',
-    ]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +91 B packed and +612 B unpacked.
     // Spec 263 adds 1,089 B packed for the shared guardrail entry points.
@@ -201,12 +181,13 @@ export const packageContentRules = Object.freeze({
     // to 4,888,072 B. The base limit plus scene allowances leaves 4,096 B of
     // unpacked headroom.
     // Use pinned gzip for the train's release archive measurements.
-    budget: Object.freeze({ packed: 568_536, unpacked: 2_876_357 }),
+    // Leaving the source maps out (#827) brings the staged tarball from
+    // 744,180 to 446,634 B packed with pinned gzip and from 4,565,384 to
+    // 2,841,329 B unpacked. The base drops by the same 297,546 and 1,724,055 B,
+    // rounded up to the next 1,000 B, so the headroom stays.
+    budget: Object.freeze({ packed: 271_000, unpacked: 1_153_000 }),
   }),
   '@kimen/emitter': Object.freeze({
-    mapsEveryModule: true,
-    // These generated sentence bindings are readable in the emitted JavaScript.
-    unmappedModules: Object.freeze(['dist/generated/prop-guidance.js']),
     assets: Object.freeze([]),
     // Raised for specs 168–170, approved by the founder on 2026-11-27.
     // Spec 301 adds the optional prompt and compact-schema entry points, which
@@ -217,25 +198,25 @@ export const packageContentRules = Object.freeze({
     // 1,024 B packed and 4,096 B unpacked for release variance.
     // formatCatalogMarkdown (spec 314) brings the unpacked size to 294,867 B in
     // CI. The founder approved that size plus 64 B on 2026-12-06.
-    budget: Object.freeze({ packed: 82_952, unpacked: 295_004 }),
+    // Leaving the source maps out (#827) brings the staged tarball from
+    // 80,512 to 37,902 B packed with pinned gzip and from 293,332 to
+    // 128,551 B unpacked. The caps drop by as much, rounded up to the next
+    // 1,000 B, so the headroom stays.
+    budget: Object.freeze({ packed: 41_000, unpacked: 131_000 }),
   }),
   '@kimen/adapter-a2ui': Object.freeze({
-    mapsEveryModule: true,
-    unmappedModules: Object.freeze([]),
     assets: Object.freeze([]),
     // Spec 263 adds 49,087 B packed and 349,541 B unpacked. The two
     // generated schemas are standalone exports, outside the JS bundle.
     // The two opt-in catalog files grow through scene-local allowances.
     // Whole-train versioned pack measures 215_009 B packed and 1_732_663 B unpacked.
-    budget: Object.freeze({ packed: 191_916, unpacked: 1_355_676 }),
+    // Leaving the source maps out (#827) brings the staged tarball from
+    // 214,377 to 144,528 B packed with pinned gzip and from 1,733,593 to
+    // 1,428,886 B unpacked. The base drops by the same 69,849 and 304,707 B,
+    // rounded up to the next 1,000 B, so the headroom stays.
+    budget: Object.freeze({ packed: 123_000, unpacked: 1_051_000 }),
   }),
   '@kimen/adapter-mcp-apps': Object.freeze({
-    mapsEveryModule: true,
-    unmappedModules: Object.freeze([
-      'dist/generated/surface-document.js',
-      'dist/generated/surface-profile-data.js',
-      'dist/generated/surface-profile-form.js',
-    ]),
     assets: Object.freeze([]),
     // Shared shadow styles bring this to 485,007 / 2,207,127 B, with
     // 3% packed and 0.1% unpacked headroom.
@@ -247,38 +228,45 @@ export const packageContentRules = Object.freeze({
     // (the combobox, table and tool-call rules reach every document). The
     // founder lets size caps rise as needed (2026-12-08); the headroom covers
     // the release commit.
-    budget: Object.freeze({ packed: 774_000, unpacked: 3_145_000 }),
+    // Leaving the source maps out (#827) brings the staged tarball from
+    // 768,667 to 730,298 B packed with pinned gzip and from 3,134,425 to
+    // 2,994,120 B unpacked. The caps drop by as much, rounded up to the next
+    // 1,000 B, so the headroom stays.
+    budget: Object.freeze({ packed: 736_000, unpacked: 3_005_000 }),
   }),
   '@kimen/react': Object.freeze({
-    mapsEveryModule: true,
-    unmappedModules: Object.freeze(['dist/components.js', 'dist/next.js']),
-    unmappedGeneratedWrappers: /^dist\/ki-[a-z0-9]+(?:-[a-z0-9]+)*\.js$/u,
     assets: Object.freeze([]),
     // The merged server slot URL policy brings the staged tarball to 68,571 B.
     // Reserve 64 B for compressed release metadata with the pinned compressor.
     // The merged reset metadata and SSR client slots measure 81,516 B packed.
     // Train 2 CI measures 84,175 B packed. The founder approved 525 B of headroom.
-    budget: Object.freeze({ packed: 85_689, unpacked: 495_840 }),
+    // Leaving the source maps out (#827) brings the staged tarball from
+    // 83,161 to 66,094 B packed with pinned gzip and from 436,274 to
+    // 371,193 B unpacked. The caps drop by as much, rounded up to the next
+    // 1,000 B, so the headroom stays.
+    budget: Object.freeze({ packed: 69_000, unpacked: 431_000 }),
   }),
   '@kimen/vue': Object.freeze({
-    mapsEveryModule: true,
-    unmappedModules: Object.freeze([]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +13 B packed and +49 B unpacked.
     // Use pinned gzip for the train's release archive measurements.
-    budget: Object.freeze({ packed: 56_919, unpacked: 360_985 }),
+    // Leaving the source maps out (#827) brings the staged tarball from
+    // 55,226 to 28,051 B packed with pinned gzip and from 360,364 to
+    // 150,087 B unpacked. The caps drop by as much, rounded up to the next
+    // 1,000 B, so the headroom stays.
+    budget: Object.freeze({ packed: 30_000, unpacked: 151_000 }),
   }),
   '@kimen/angular': Object.freeze({
-    mapsEveryModule: true,
-    unmappedModules: Object.freeze([]),
     assets: Object.freeze([]),
     // The 0.6.0 batch measures +46 B packed and +213 B unpacked.
     // Use pinned gzip for the train's release archive measurements.
-    budget: Object.freeze({ packed: 91_521, unpacked: 1_003_058 }),
+    // Removing the bundle's source map (#827) brings the staged tarball from
+    // 83,158 to 53,411 B packed with pinned gzip and from 853,442 to
+    // 533,803 B unpacked. The caps drop by as much, rounded up to the next
+    // 1,000 B, so the headroom stays.
+    budget: Object.freeze({ packed: 62_000, unpacked: 684_000 }),
   }),
   '@kimen/react-native': Object.freeze({
-    mapsEveryModule: false,
-    unmappedModules: Object.freeze([]),
     assets: Object.freeze([]),
     // The caps the founder approved for the native pack
     // (scripts/gates/check-native-package-size.mjs), measured on the same bytes.
@@ -626,14 +614,6 @@ export function reachablePaths(files, manifest, assets) {
   return reached;
 }
 
-/** Modules whose sources are entirely generated, so their maps repeat the shipped glue. */
-export function generatedModulesWithoutMaps(rules, paths) {
-  return [
-    ...rules.unmappedModules,
-    ...paths.filter((path) => rules.unmappedGeneratedWrappers?.test(path)),
-  ];
-}
-
 // The Nx project, build scripts and development dependencies only matter in
 // this repository (scripts/release/stage-package.mjs removes them).
 function repositoryManifestFields(bytes) {
@@ -740,37 +720,9 @@ export function* packageContentViolations(name, entries, packedSize) {
       name,
       'links to source maps it does not ship in',
       dangling,
-      'publish the map, or drop the sourceMappingURL comment with it',
+      'drop the sourceMappingURL comment: no package publishes a source map (#827)',
     );
   }
-  const unmapped = new Set(generatedModulesWithoutMaps(rules, paths));
-  const mappedAnyway = [...unmapped].filter(
-    (module) =>
-      files.has(`${module}.map`) ||
-      (files.has(module) && sourceMapTargets(module, files.get(module)).length > 0),
-  );
-  if (mappedAnyway.length > 0) {
-    yield describe(
-      name,
-      'a source map for the unmapped generated modules',
-      mappedAnyway,
-      'run scripts/lib/generated-source-maps.mjs after the build: these modules ship without a map or a link to one',
-    );
-  }
-  if (rules.mapsEveryModule) {
-    const unmappedScripts = paths.filter(
-      (path) => SCRIPT.test(path) && !unmapped.has(path) && !files.has(`${path}.map`),
-    );
-    if (unmappedScripts.length > 0) {
-      yield describe(
-        name,
-        'modules without a source map',
-        unmappedScripts,
-        'publish every module with its map; only the generated modules in unmappedModules ship without one',
-      );
-    }
-  }
-
   let manifest;
   try {
     manifest = JSON.parse(text(files.get('package.json') ?? Buffer.from('null')));
