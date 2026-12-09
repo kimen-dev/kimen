@@ -311,35 +311,31 @@ function validJoiners(points: readonly number[], flags: readonly number[]): bool
 }
 
 function validBidi(flags: readonly number[]): boolean {
-  let preceding = 0;
+  let directions = 0;
   let last = 0;
   for (const flag of flags) {
     const direction = flag & bidiMask;
-    if (direction === bidi.nonspacingMark) continue;
-    preceding |= last;
-    last = 1 << direction;
+    directions |= 1 << direction;
+    if (direction !== bidi.nonspacingMark) last = 1 << direction;
   }
-  const directions = preceding | last;
   const rtl = 1 << bidi.rtl;
   const an = 1 << bidi.arabicNumber;
   const en = 1 << bidi.europeanNumber;
   const other = 1 << bidi.other;
 
-  // Match Ada's URL label check. An RTL or Arabic-number character only
-  // triggers bidi validation within its own label. For LTR-leading labels,
-  // Ada tests the prefix before the last character whose bidi class is not NSM.
+  // Match the URL parser's label check (Ada 4): RFC 5893 applies to each label
+  // that holds an RTL or Arabic-number character. Such a label cannot be LTR
+  // (rule 5), so it must start RTL (rule 1) and satisfy rules 2 to 4.
   if (!(directions & (rtl | an))) return true;
-  if (((flags[0] ?? 0) & bidiMask) === bidi.ltr) {
-    return !(preceding & (rtl | an | other));
-  }
   return (
-    !(directions & (1 | other)) &&
+    ((flags[0] ?? 0) & bidiMask) === bidi.rtl &&
+    !(directions & ((1 << bidi.ltr) | other)) &&
     (directions & (an | en)) !== (an | en) &&
     Boolean(last & (rtl | an | en))
   );
 }
 
-/** Nontransitional UTS #46 for HTTP(S) hosts, with ContextJ and URL bidi checks. */
+/** Nontransitional UTS #46 for HTTP(S) hosts, with ContextJ and RFC 5893 bidi checks per label. */
 export function domainToAscii(input: string): string | undefined {
   const domain = mapDomain(input);
   if (!domain) return undefined;
