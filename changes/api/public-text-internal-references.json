@@ -1,0 +1,22 @@
+{
+  "baselineSha256": "e01bc32027c04c0d25a2070bf87bd761a6259d71f7b9fa4bbc0067bce2f606b6",
+  "baselineVersions": {
+    "@kimen/elements": "0.10.1"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-scroller/attributes/label/description": {
+      "after": "a2a600c9babd5781480c6cbc14a8077141c80fe35b0a5796487e674a093024bf",
+      "before": "e18618b3ba4972c21779b111ff3805d10e9ad8b6b21e81c58726ac459d53efa4"
+    },
+    "/packages/@kimen~1elements/components/ki-scroller/properties/label/description": {
+      "after": "a2a600c9babd5781480c6cbc14a8077141c80fe35b0a5796487e674a093024bf",
+      "before": "e18618b3ba4972c21779b111ff3805d10e9ad8b6b21e81c58726ac459d53efa4"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Published descriptions drop repository-internal spec citations (#854)",
+  "release": "patch",
+  "schemaVersion": 3
+}

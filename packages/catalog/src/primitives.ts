@@ -45,7 +45,7 @@ function applyLayout(element: Element, props: Readonly<Record<string, Scalar>>):
 }
 
 /**
- * What the renderer pins on a freshly created native element (D6): an image
+ * What the renderer pins on a freshly created native element: an image
  * is sent without a referrer and never overflows its container. The agent
  * cannot set or override any of it (none is a declared prop).
  */

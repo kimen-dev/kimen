@@ -84,16 +84,16 @@ import { useClassicZodDefaults } from './zod-defaults.js';
 
 type Scalar = boolean | number | string;
 
-/** The action event of a live surface (035 FR-008, D7). */
+/** The action event of a live surface. */
 export interface LiveActionEvent extends ActionEvent {
   /** The surface revision at the moment of the gesture. */
   readonly revision: number;
 }
 
 /**
- * Per-batch budgets (035 FR-003/FR-004): the number of ops and the
- * serialized size of one batch. The host paces batches; these bound the
- * work a single batch can demand.
+ * Per-batch budgets: the number of ops and the serialized size of one
+ * batch. The host paces batches; these bound the work a single batch can
+ * demand.
  */
 export interface LiveBatchBudgets {
   readonly maxOps: number;
@@ -106,8 +106,7 @@ export const DEFAULT_LIVE_BATCH_BUDGETS: LiveBatchBudgets = {
 };
 
 /**
- * Inserts a node at the top level, or into a parent's slot before a sibling
- * (035 D3).
+ * Inserts a node at the top level, or into a parent's slot before a sibling.
  */
 export interface LiveInsertOp {
   readonly op: 'insert';
@@ -126,7 +125,7 @@ export interface LiveSetOp {
   readonly op: 'set';
   readonly id: string;
   readonly props: Readonly<Record<string, boolean | number | string | null>>;
-  /** Overrides what the person changed, where the host allows it (035 D5). */
+  /** Overrides what the person changed, where the host allows it. */
   readonly force?: boolean | undefined;
 }
 
@@ -159,7 +158,7 @@ export interface LiveReplaceOp {
 
 /**
  * Returns a control to its spec value once what the user entered has left in
- * an action (155 D2). Needs no force and no host permission.
+ * an action. Needs no force and no host permission.
  */
 export interface LiveResetOp {
   readonly op: 'reset';
@@ -175,16 +174,16 @@ export type LiveOp =
   | LiveResetOp;
 
 /**
- * One atomic change of a live surface (035 D3). `apply` still takes it as
+ * One atomic change of a live surface. `apply` still takes it as
  * untrusted data: these types help a producer write it, they prove nothing.
  */
 export interface LiveBatch {
-  /** Rejects the batch unless the surface is at this revision (035 D6). */
+  /** Rejects the batch unless the surface is at this revision. */
   readonly ifRevision?: number | undefined;
   readonly ops: readonly LiveOp[];
   /**
    * The id of the node that receives keyboard focus if, once the batch has
-   * settled, focus is nowhere (155 D1). Focus that is somewhere never moves.
+   * settled, focus is nowhere. Focus that is somewhere never moves.
    */
   readonly focus?: string | undefined;
 }
@@ -196,9 +195,9 @@ export interface LiveSurfaceOptions {
   readonly surface: Element;
   /** The final parent when the live mount is staged detached before an atomic paint. */
   readonly mountParent?: Element;
-  /** The catalog in use, fixed for the surface's life (032 S16); default built-in. */
+  /** The catalog in use, fixed for the surface's life; default built-in. */
   readonly catalog?: Catalog;
-  /** Reject blocks and native primitives throughout the surface's life (spec 301). */
+  /** Reject blocks and native primitives throughout the surface's life. */
   readonly closedTree?: boolean;
   /**
    * The allowed origins of URL props and Markdown destinations, fixed for
@@ -225,13 +224,13 @@ export interface LiveSurfaceOptions {
   readonly isLocalAction?: (event: LiveActionEvent) => boolean;
   /**
    * Receives what goes wrong between batches: once, the first action the
-   * action-rate budget holds (spec 162). A rejected batch is reported in its
+   * action-rate budget holds. A rejected batch is reported in its
    * result, never here.
    */
   readonly onDiagnostic?: (diagnostic: RenderDiagnostic) => void;
   /**
-   * Whether an op marked `force: true` may overwrite state the user changed
-   * (D5). Default false: such an op is rejected.
+   * Whether an op marked `force: true` may overwrite state the user changed.
+   * Default false: such an op is rejected.
    */
   readonly allowUserStateOverride?: boolean;
 }
@@ -241,7 +240,7 @@ export interface LiveBatchResult extends RenderResult {
   readonly revision: number;
 }
 
-/** Frozen plain data of the current content (035 FR-007). */
+/** Frozen plain data of the current content. */
 export interface LiveSnapshot {
   readonly revision: number;
   readonly actions: readonly string[];
@@ -359,7 +358,7 @@ const batchSchema: z.ZodMiniType<ParsedBatch> = z.strictObject({
   ifRevision: z.optional(z.number().check(z.int(), z.nonnegative())),
   ops: z.array(opSchema),
 });
-/** The batch schema, typed loosely for tests/zod-parity.spec.ts alone; the entry does not export it. */
+/** The batch schema, typed loosely for the schema parity tests alone; the entry does not export it. */
 export const batchShape: { safeParse(data: unknown): unknown } = batchSchema;
 
 const BATCH_LABELS = { root: 'batch', surface: 'a live batch' };
@@ -1229,7 +1228,7 @@ export function preflightLiveBatch(
 }
 
 /**
- * Creates a live surface (spec 035). The catalog, the declared actions and
+ * Creates a live surface. The catalog, the declared actions and
  * the catalog-schema-version gate are fixed at creation; an unsupported
  * version leaves a surface that rejects every batch.
  */

@@ -372,7 +372,7 @@
       "scroll": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Focusable native code scroll area.",
+        "description": "Native scroll area of the code; a Tab stop only when the code overflows.",
         "replacement": null,
         "required": false,
         "type": null

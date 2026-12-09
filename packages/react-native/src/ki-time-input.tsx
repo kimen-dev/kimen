@@ -38,6 +38,7 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
   const locale = useMemo(() => createTimeLocale(options.lang), [options.lang]);
   const bounds = timeBounds(options.min, options.max);
   const opener = useRef<OverlayFocusTarget>(null);
+  const shell = useRef<OverlayFocusTarget>(null);
   const initial = useRef<OverlayFocusTarget>(null);
   const [open, setOpen] = useState(false);
   const [enabled, setEnabled] = useState(!options.disabled);
@@ -102,6 +103,7 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
         text={field.text}
         glyph="clock"
         opener={opener}
+        shell={shell}
         target={field.target}
         editor={field.editor}
         onLayout={field.onLayout}
@@ -122,6 +124,7 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
         label={options.listLabel}
         closeLabel={options.closeLabel}
         opener={opener}
+        anchor={shell}
         initialFocus={initial}
         focusInitial={(target, list) => {
           const content = list?.getInnerViewRef();

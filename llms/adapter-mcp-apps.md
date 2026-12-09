@@ -1,6 +1,6 @@
 # @kimen/adapter-mcp-apps
 
-> Kimen adapter for MCP Apps (SEP-1865): disposable by design (constitution Art. VIII). Exposes Kimen surfaces to MCP Apps hosts as predeclared, self-contained ui:// resources rendered only through the guarded renderer. Supported protocol versions live in COMPAT.md, versioned with the adapter.
+> Kimen adapter for MCP Apps (SEP-1865): disposable by design. Exposes Kimen surfaces to MCP Apps hosts as predeclared, self-contained ui:// resources rendered only through the guarded renderer. Supported protocol versions live in COMPAT.md, versioned with the adapter.
 
 ## When to use
 

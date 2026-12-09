@@ -1,5 +1,5 @@
 /**
- * Kimen emitter kit (spec 033): model-agnostic guidance artifacts and
+ * Kimen emitter kit: model-agnostic guidance artifacts and
  * emission ingest helpers, derived deterministically from a catalog value
  * (`@kimen/catalog` — the built-in catalog or one from `createCatalog`).
  *
@@ -7,7 +7,7 @@
  * tool definition improves a model's first-try validity, but authorizes
  * nothing — `validateUiSpec` and the guarded renderer remain the only
  * enforcement points (budgets, URL allowlist, purity wall are boundary
- * concerns, FR-011). No DOM, no network, no model calls, no protocol
+ * concerns). No DOM, no network, no model calls, no protocol
  * vocabulary.
  */
 export { formatCatalogMarkdown } from './catalog-markdown.js';

@@ -1,11 +1,11 @@
 /**
- * The A2UI adapter (specs 029 and 039): the disposable boundary where
- * untrusted A2UI 0.9.1 and 1.0 messages become neutral catalog specs and reach
- * the DOM through the guarded renderer ALONE (constitution Art. VIII). It owns
- * the protocol state of each surface — version family, catalog, component
- * map, data model, frozen action set — and hands every revision to the single
- * render point (`render-point.ts`), which is why S12/SC-006 can prove the
- * guarantee by substituting an instrumented renderer double.
+ * The A2UI adapter: the disposable boundary where untrusted A2UI 0.9.1 and
+ * 1.0 messages become neutral catalog specs and reach the DOM through the
+ * guarded renderer ALONE. It owns the protocol state of each surface —
+ * version family, catalog, component map, data model, frozen action set — and
+ * hands every revision to the single render point (`render-point.ts`), so a
+ * test can prove the guarantee by substituting an instrumented renderer
+ * double.
  *
  * Messages are untrusted runtime data (transport is caller-owned): the
  * envelope is validated against the shapes of the version it declares before
@@ -79,16 +79,16 @@ export interface A2uiAdapterOptions {
   readonly onError?: (error: A2uiErrorMessage) => void;
   /**
    * Receives the A2UI 1.0 `rendererFunctionResponse` refusing each
-   * `callRendererFunction` (`INVALID_FUNCTION_CALL`, spec 039 S21): no
-   * basic-catalog function may be called by the agent.
+   * `callRendererFunction` (`INVALID_FUNCTION_CALL`): no basic-catalog
+   * function may be called by the agent.
    */
   readonly onFunctionResponse?: (response: A2uiRendererFunctionResponse) => void;
-  /** Receives a report for each component that degraded to the declared fallback (S4). */
+  /** Receives a report for each component that degraded to the declared fallback. */
   readonly onDegradation?: (report: A2uiDegradationReport) => void;
   /**
-   * The declared action set (S8). When given, only these `action.event`
-   * names ever dispatch. When absent, the first successful render that binds
-   * at least one action freezes the set of a surface.
+   * The declared action set. When given, only these `action.event` names
+   * ever dispatch. When absent, the first successful render that binds at
+   * least one action freezes the set of a surface.
    */
   readonly actions?: readonly string[];
   /** Locale for `formatNumber`, `formatCurrency` and `pluralize`; defaults to the runtime's. */

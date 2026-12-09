@@ -1,6 +1,6 @@
 /**
- * A2UI 1.0 protocol vocabulary (spec 039; constitution Art. VIII: protocol
- * types live ONLY inside this disposable adapter).
+ * A2UI 1.0 protocol vocabulary. Protocol types live ONLY inside this
+ * disposable adapter.
  *
  * Source of truth: github.com/google/A2UI (served as a2ui-project/a2ui) at
  * commit 57f961f143da23f4212313e432a64b5843d978f9:
@@ -81,7 +81,7 @@ export interface A2uiV1DeleteSurface {
   readonly deleteSurface: { readonly surfaceId: string };
 }
 
-/** An agent request to run a renderer function; the adapter refuses every one (S21). */
+/** An agent request to run a renderer function; the adapter refuses every one. */
 export interface A2uiV1CallRendererFunction {
   readonly version: A2uiV1Version;
   readonly callRendererFunction: {

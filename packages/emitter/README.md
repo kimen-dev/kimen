@@ -1,9 +1,9 @@
 # @kimen/emitter
 
-The emitter kit of Kimen's GenUI layer (spec 033): model-agnostic guidance
+The emitter kit of Kimen's GenUI layer: model-agnostic guidance
 artifacts and emission ingest helpers, derived deterministically from a
 catalog value — the built-in generated catalog or one you registered with
-`createCatalog` (spec 032). One catalog in; a system prompt, a
+`createCatalog`. One catalog in; a system prompt, a
 catalog-specialized JSON Schema, a provider-neutral tool definition, and
 the two helpers that close the reliability loop out.
 
@@ -144,7 +144,7 @@ fails validation.
 The prompt and schema close icon props over `icons` when provided. Other
 props get their closed set from the catalog's `enum` constraint. In the built-in catalog that includes
 `ki-alert` and `ki-toast` `tone` and `ki-toaster` `placement`, whose elements
-accept any string in markup (spec 164). A consumer prop declared as an open
+accept any string in markup. A consumer prop declared as an open
 `string` with `documentedValues` reaches the model as a plain string; declare
 it an `enum` when the model must pick one of its values.
 

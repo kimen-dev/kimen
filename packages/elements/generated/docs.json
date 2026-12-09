@@ -4488,7 +4488,7 @@
         },
         {
           "name": "whenNotToUse",
-          "text": "as a member picker or expandable overflow (future interactive\ngrouping — the counter is static text, never a button), for a single\nidentity (use `ki-avatar` alone), or with children other than `ki-avatar`\n(foreign markup is unsupported and not repaired, 016 precedent)."
+          "text": "as a member picker or expandable overflow (future interactive\ngrouping — the counter is static text, never a button), for a single\nidentity (use `ki-avatar` alone), or with children other than `ki-avatar`\n(foreign markup is unsupported and not repaired)."
         },
         {
           "name": "slot",
@@ -18740,7 +18740,7 @@
         },
         {
           "name": "part",
-          "text": "scroll - Focusable native code scroll area."
+          "text": "scroll - Native scroll area of the code; a Tab stop only when the code overflows."
         },
         {
           "name": "part",
@@ -19181,7 +19181,7 @@
         },
         {
           "name": "scroll",
-          "docs": "Focusable native code scroll area."
+          "docs": "Native scroll area of the code; a Tab stop only when the code overflows."
         }
       ],
       "states": [],
@@ -66078,7 +66078,7 @@
           "mutable": false,
           "attr": "label",
           "reflectToAttr": false,
-          "docs": "Accessible name of the scroll region (\"Release notes\", \"Chat\nmessages\"). Assistive technology receives a `region` with this name\nwhose slotted content keeps its own semantics. Documented as\nrequired: a scroller without a label renders but exposes no accessible\nname and fails the accessibility audit (015-ki-progress precedent).\nThe label is never rendered visually.",
+          "docs": "Accessible name of the scroll region (\"Release notes\", \"Chat\nmessages\"). Assistive technology receives a `region` with this name\nwhose slotted content keeps its own semantics. Documented as\nrequired: a scroller without a label renders but exposes no accessible\nname and fails the accessibility audit.\nThe label is never rendered visually.",
           "docsTags": [],
           "values": [
             {
@@ -98397,7 +98397,7 @@
     },
     "src/components/ki-toaster/ki-toaster.show.ts::KiToastShowOptions": {
       "declaration": "export interface KiToastShowOptions {\n  /** One action, rendered as a ghost `ki-button size=\"sm\"`; its click calls `onClick`. */\n  action?: { label: string; onClick?: (event: MouseEvent) => void };\n  /** Shows the dismiss button; `true` by default. */\n  dismissible?: boolean;\n  /** Milliseconds before the toast leaves on its own; see `ki-toast`'s `duration`. */\n  duration?: number;\n  /** The message text. */\n  message: string;\n  /** The optional bold first line. */\n  title?: string;\n  /** `neutral` (default), `info`, `success`, `warning` or `danger`. */\n  tone?: string;\n}",
-      "docstring": "What `show()` turns into a toast (spec 049 FR-018).",
+      "docstring": "What `show()` turns into a toast.",
       "path": "src/components/ki-toaster/ki-toaster.show.ts"
     },
     "src/components/ki-toolbar/ki-toolbar.tsx::KiToolbarOrientation": {

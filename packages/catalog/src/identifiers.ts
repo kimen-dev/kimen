@@ -5,7 +5,7 @@ export const FORBIDDEN_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The node id grammar (spec 035 FR-001): lowercase ASCII letters and digits,
+ * The node id grammar: lowercase ASCII letters and digits,
  * then up to 63 of those, `-` or `_`. Narrow on purpose — ids are agent
  * data used for lookups in the neutral UI spec, never as DOM ids or selectors.
  */

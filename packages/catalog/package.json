@@ -3,7 +3,7 @@
   "version": "0.10.1",
   "private": false,
   "license": "Apache-2.0",
-  "description": "Kimen neutral catalog and guardrail boundary: schema-constrained specs rendered from a closed component catalog. The durable asset (constitution Art. VIII).",
+  "description": "Kimen neutral catalog and guardrail boundary: schema-constrained specs rendered from a closed component catalog. The durable layer that every protocol adapter builds on.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kimen-dev/kimen.git",

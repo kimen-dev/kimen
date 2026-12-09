@@ -100,7 +100,7 @@ The guarded catalog accepts source strings in the default slot.
 - `code`: The monospaced source and its optional gutter.
 - `figure`: Framed surface around the snippet.
 - `header`: Caption containing the language, filename and copy control.
-- `scroll`: Focusable native code scroll area.
+- `scroll`: Native scroll area of the code; a Tab stop only when the code overflows.
 
 ## Events
 

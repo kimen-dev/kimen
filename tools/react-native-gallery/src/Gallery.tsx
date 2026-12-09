@@ -292,7 +292,8 @@ function GalleryRoutes({
                   paddingInline: padding,
                   fontSize,
                   fontWeight,
-                  lineHeight,
+                  // UIKit pins a single-line value to the bottom edge when lineHeight is set.
+                  ...(Platform.OS !== 'ios' && { lineHeight }),
                   ...searchFocus.outline,
                 }}
                 value={query}

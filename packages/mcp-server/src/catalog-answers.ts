@@ -1,5 +1,5 @@
 /**
- * Catalog answers (spec 038 FR-002, FR-003, FR-004, S1-S4): everything comes
+ * Catalog answers: everything comes
  * from the generated artifacts — membership and contracts from
  * `@kimen/catalog`'s generated `catalogData`, theming hooks from the
  * committed component manifest (embedded at build time), guidance and
@@ -158,7 +158,7 @@ export function descriptionText(
   ].join('\n');
 }
 
-/** The refusal for a tag outside the catalog (S3). */
+/** The refusal for a tag outside the catalog. */
 export function unknownComponentText(tag: string): string {
   return `${JSON.stringify(tag)} is not in the Kimen catalog. Call kimen_list_components to see the components the catalog holds.`;
 }

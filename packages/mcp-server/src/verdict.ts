@@ -1,5 +1,5 @@
 /**
- * The server's verdict on an untrusted UI spec (spec 038 D3, D5, D7):
+ * The server's verdict on an untrusted UI spec:
  * `preflightUiSpec` — the guarded renderer's own preparation, without a DOM
  * — under the server's URL policy, so "valid" here means exactly "the
  * surface will paint it". The report is bounded before it reaches a model.

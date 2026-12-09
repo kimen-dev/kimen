@@ -5,13 +5,13 @@ import {
   isChartPlotField,
 } from '@kimen/catalog';
 /**
- * Catalog-specialized JSON Schema derivation (spec 033, FR-002/FR-003):
+ * Catalog-specialized JSON Schema derivation:
  * the neutral UI-spec format narrowed to exactly one catalog — one branch
  * per component, closed objects everywhere, enums closed over their
  * declared values — in the draft 2020-12 dialect by default, with one
  * provider-strict lowering. The schema is ADVISORY shape for a model;
  * `validateUiSpec` and the guarded renderer remain the only enforcement
- * points (FR-011).
+ * points.
  */
 import type { Catalog, CatalogEntry, CatalogPropConstraint } from '@kimen/catalog';
 import { COLLECT_MAX_ENTRIES, NATIVE_PRIMITIVE_TAGS, NODE_ID_GRAMMAR } from '@kimen/catalog';
@@ -30,21 +30,21 @@ import {
 } from './issues.js';
 
 /**
- * Schema lowering targets (research D2). `draft-2020-12` is the stable
- * default and the one to hand to any provider surface that takes a JSON
- * Schema as guidance (a regular, non-strict tool included). `openai-strict`
- * meets OpenAI's strict structured-outputs subset: closed all-required
- * objects, recursion kept via `$ref`, only the keywords that subset
- * documents, and its published size limits enforced.
+ * Schema lowering targets. `draft-2020-12` is the stable default and the
+ * one to hand to any provider surface that takes a JSON Schema as guidance
+ * (a regular, non-strict tool included). `openai-strict` meets OpenAI's
+ * strict structured-outputs subset: closed all-required objects, recursion
+ * kept via `$ref`, only the keywords that subset documents, and its
+ * published size limits enforced.
  *
  * There is deliberately no target for Anthropic's strict tools / structured
- * outputs (removed, research D2 amendment): that subset rejects recursive
- * schemas and allows 24 optional and 16 union-typed parameters per request,
- * which no catalog-specialized schema of a real catalog fits.
+ * outputs: that subset rejects recursive schemas and allows 24 optional and
+ * 16 union-typed parameters per request, which no catalog-specialized schema
+ * of a real catalog fits.
  */
 export type EmitterTarget = 'draft-2020-12' | 'openai-strict';
 
-/** Options shared by every artifact derivation (spec 033 Key Entities). */
+/** Options shared by every artifact derivation. */
 export interface DerivationOptions {
   /** Restrict the artifact to these tags; default: the whole catalog. */
   readonly components?: readonly string[];
@@ -573,9 +573,8 @@ function recursiveDefinitions(
 
 /**
  * Derives the catalog-specialized JSON Schema of the neutral UI-spec
- * format (S1–S5, S10–S12, S15–S20). Deterministic (S11), version-stamped
- * (S10), fail-closed on skew, bad subsets and provider limits — never a
- * silent truncation (FR-009).
+ * format. Deterministic, version-stamped, fail-closed on skew, bad subsets
+ * and provider limits — never a silent truncation.
  */
 export function uiSpecJsonSchema(
   catalog: Catalog,

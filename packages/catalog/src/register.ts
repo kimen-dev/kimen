@@ -32,7 +32,7 @@ import { captureCatalogBase, freezeCatalog } from './provenance.js';
 import { toPlainData, VALIDATION_MAX_BYTES } from './validate.js';
 import { useClassicZodDefaults } from './zod-defaults.js';
 
-/** Machine-readable registration rejection classes (spec 032 FR-002/FR-004). */
+/** Machine-readable registration rejection classes. */
 export type RegistrationIssueCode =
   | 'collision'
   | 'depth-budget'
@@ -61,7 +61,7 @@ export interface RegistrationIssue {
 
 /**
  * The consumer-authored, data-only JSON facade: one entry per component in
- * the exact shape the generated catalog uses (FR-001), keyed by tag.
+ * the exact shape the generated catalog uses, keyed by tag.
  */
 export interface CatalogDefinition {
   readonly components: Readonly<Record<string, CatalogEntry>>;
@@ -170,7 +170,7 @@ const definitionSchema = z.strictObject({
 const EXTEND_MAX_BYTES = 8 * 1_024 * 1_024;
 
 const baseSchema = z.record(z.string(), entrySchema);
-/** The two registration schemas, typed loosely for tests/zod-parity.spec.ts alone; the entry exports neither. */
+/** The two registration schemas, typed loosely for the schema parity tests alone; the entry exports neither. */
 export const definitionShape: { safeParse(data: unknown): unknown } = definitionSchema;
 export const baseShape: { safeParse(data: unknown): unknown } = baseSchema;
 
@@ -679,11 +679,11 @@ export function restoreCatalog(input: unknown): CatalogCreationResult {
 }
 
 /**
- * Creates an immutable catalog from a data-only definition (S1), optionally
- * extending a base catalog (S2). The definition is untrusted: it crosses
+ * Creates an immutable catalog from a data-only definition, optionally
+ * extending a base catalog. The definition is untrusted: it crosses
  * the purity wall (forbidden keys, non-data values, accessors, cycles,
  * byte/depth budgets) and a strict schema; every rejection names its
- * offender (S4–S9). The result is deeply frozen (S10) and interchangeable
+ * offender. The result is deeply frozen and interchangeable
  * with the built-in catalog at every boundary that accepts a `catalog`
  * option. Never throws on bad input.
  */

@@ -72,6 +72,7 @@ Feature: Review native component examples on a phone
     When the reviewer moves to a later state
     Then the page names what sets that state apart, such as its variant and tone
     And the search keyboard and caret follow the selected scheme
+    And the search value stays centred in its field
 ```
 
 ## Native applicability

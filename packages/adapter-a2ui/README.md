@@ -1,6 +1,6 @@
 # @kimen/adapter-a2ui
 
-The first Kimen protocol adapter (constitution Art. VIII, specs 029 and 039). It
+The first Kimen protocol adapter. It
 translates declarative [A2UI](https://a2ui.org/) messages into Kimen's neutral
 runtime catalog and renders every surface through the guarded renderer alone.
 The catalog and the `ki-*` elements are the durable assets; this adapter is
@@ -16,11 +16,11 @@ The adapter owns no rendering path of its own. It builds a neutral
 and hands it to `renderUiSpec` from `@kimen/catalog`; the guardrail's four
 invariants (only catalog components render, only declared actions dispatch,
 unknown props are rejected, no code path executes from message data) are
-enforced there, once (Art. I). Two complementary checks prove the adapter
+enforced there, once. Two complementary checks prove the adapter
 never opens a side channel: the static `scope:adapter` module boundary (no
 other rendering library is importable) and a runtime guarantee that every
 render call the adapter makes arrives at the guarded renderer — verified by
-substituting an instrumented double (S12).
+substituting an instrumented double.
 
 ## When to use
 
@@ -105,7 +105,7 @@ returns as an A2UI `action` event in the surface's version (`name`,
 `surfaceId`, `sourceComponentId`, `timestamp`, resolved `context`, and the
 1.0 `userMessage`), with the data-model metadata (`a2uiClientDataModel` or
 `a2uiRendererDataModel`) when the surface asked for `sendDataModel`. An
-action is a report, never the person's consent (spec 161): confirm a
+action is a report, never the person's consent: confirm a
 consequential effect outside the spec. `A2UI_RENDERER_CAPABILITIES` lists
 what to advertise per version, 1.0 first.
 

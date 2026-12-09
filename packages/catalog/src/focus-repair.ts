@@ -1,5 +1,5 @@
 /**
- * Focus repair for the live surface (spec 155 FR-003). A batch that removes
+ * Focus repair for the live surface. A batch that removes
  * or replaces the element holding keyboard focus leaves focus nowhere, and so
  * can a component reacting to the batch after it returns: a dialog that closes
  * hands focus to the page body a task later. Once the change has settled,

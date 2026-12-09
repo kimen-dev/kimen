@@ -9,13 +9,16 @@ are generated through [the release pull request](./docs/releasing.md).
 
 ## [0.10.1] - 2026-12-08
 
+### Changed
+
+- **elements:** Color picker now fires `input` while the thumb is dragged, at most once a frame, and `change` once the value is confirmed, as the native colour input does. Listeners that only handled `change` keep working ([#825](https://github.com/kimen-dev/kimen/issues/825))
+- **elements:** Code block is a named group instead of a region, and its scroll area is a Tab stop only when the code overflows ([#824](https://github.com/kimen-dev/kimen/issues/824))
+
 ### Fixed
 
 - **elements:** Combobox marks each chosen option with a trailing check, as Select and menu items do ([#821](https://github.com/kimen-dev/kimen/issues/821))
 - **elements:** Textarea accepts `{max}` in `maxlength-error-text`, and the English and Spanish messages are documented ([#822](https://github.com/kimen-dev/kimen/issues/822))
 - **elements:** Table repeats its inner focus ring along the sticky header ([#823](https://github.com/kimen-dev/kimen/issues/823))
-- **elements:** Code block is a named group and takes a Tab stop only when its code scrolls ([#824](https://github.com/kimen-dev/kimen/issues/824))
-- **elements:** Color picker fires `input` at most once a frame while dragging and `change` when the value is confirmed ([#825](https://github.com/kimen-dev/kimen/issues/825))
 - **elements:** Calendar shows only the event title in narrow month cells ([#815](https://github.com/kimen-dev/kimen/issues/815))
 - **elements:** Tool call status never wraps ([#814](https://github.com/kimen-dev/kimen/issues/814))
 - **tokens:** `build-theme` warns about partly changed colour ramps and explains each contrast failure with the token it comes from and the nearest passing value ([#826](https://github.com/kimen-dev/kimen/issues/826))
@@ -30,7 +33,8 @@ are generated through [the release pull request](./docs/releasing.md).
 - **react-native:** exports carry a `default` condition, so Jest resolves them ([#830](https://github.com/kimen-dev/kimen/issues/830))
 - **react-native:** a button needs spinner tokens only while it is loading ([#831](https://github.com/kimen-dev/kimen/issues/831))
 - **elements, react-native:** the agent docs list properties that have no attribute ([#813](https://github.com/kimen-dev/kimen/issues/813))
-- **all packages:** published manifests carry no build scripts or development dependencies, README links work on npm and public descriptions carry no internal references ([#819](https://github.com/kimen-dev/kimen/issues/819), [#832](https://github.com/kimen-dev/kimen/issues/832), [#818](https://github.com/kimen-dev/kimen/issues/818))
+- **all packages:** published manifests carry no build scripts or development dependencies, and README links work on npm ([#819](https://github.com/kimen-dev/kimen/issues/819), [#832](https://github.com/kimen-dev/kimen/issues/832))
+- **elements:** public API descriptions carry no internal spec references ([#818](https://github.com/kimen-dev/kimen/issues/818))
 
 The darker off thumb for the dark Switch ([#838](https://github.com/kimen-dev/kimen/issues/838)) moves to 0.11.
 

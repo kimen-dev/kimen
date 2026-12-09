@@ -1,6 +1,6 @@
 # @kimen/vue
 
-Generated Vue 3 bindings for the Kimen `ki-*` web components (spec 034):
+Generated Vue 3 bindings for the Kimen `ki-*` web components:
 every published component as an idiomatic, typed Vue component — props from
 the component contract, native event bindings, and **`v-model` on the form
 components** wired over their re-dispatched native events (no
@@ -45,7 +45,7 @@ const notify = ref(false);
 - **Client-side only**: SSR/DSD support is a deferred bet of the
   repository.
 - Generated from the same source of truth as every other Kimen artifact
-  and drift-gated in CI — never hand-edited (constitution Art. I).
+  and drift-gated in CI — never hand-edited.
   Per-component modules keep bundles minimal: importing a component's
   module registers exactly that element at import time; modules you never
   import tree-shake away.

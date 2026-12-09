@@ -116,7 +116,7 @@ export {
 } from './validate.js';
 
 /**
- * The catalog document format's own version (FR-010, Art. IX), read from the
+ * The catalog document format's own version, read from the
  * generated artifact so code and artifact can never disagree. The elements
  * version the catalog derives from travels in `catalogData.elementsVersion`.
  */

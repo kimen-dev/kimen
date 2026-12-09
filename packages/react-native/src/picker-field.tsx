@@ -20,6 +20,8 @@ interface PickerFieldProps {
   readonly text: string;
   readonly glyph: 'calendar' | 'clock';
   readonly opener: RefObject<ComponentRef<typeof View> | null>;
+  /** The bordered field row, which the picker panel opens against. */
+  readonly shell: RefObject<ComponentRef<typeof View> | null>;
   readonly target: RefObject<ComponentRef<typeof View> | null>;
   readonly editor: RefObject<ComponentRef<typeof TextInput> | null>;
   readonly onLayout?: (() => void) | undefined;
@@ -39,6 +41,7 @@ export function PickerField({
   text,
   glyph,
   opener,
+  shell,
   target,
   editor,
   onLayout,
@@ -84,6 +87,8 @@ export function PickerField({
         {label}
       </Text>
       <View
+        ref={shell}
+        collapsable={false}
         style={{
           flexDirection: 'row',
           alignItems: 'center',

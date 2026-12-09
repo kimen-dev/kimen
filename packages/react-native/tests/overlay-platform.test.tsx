@@ -13,12 +13,14 @@ import {
   TextInput,
 } from 'react-native';
 
+import { KiDatePicker } from '@kimen/react-native/ki-date-picker';
 import { KiDialog } from '@kimen/react-native/ki-dialog';
 import { KiDrawer } from '@kimen/react-native/ki-drawer';
 import type { KiDrawerProps } from '@kimen/react-native/ki-drawer';
 import { KiOption } from '@kimen/react-native/ki-option';
 import { KiPopover } from '@kimen/react-native/ki-popover';
 import { KiSelect } from '@kimen/react-native/ki-select';
+import { KiTimeInput } from '@kimen/react-native/ki-time-input';
 import { KiToast } from '@kimen/react-native/ki-toast';
 import { KiToaster } from '@kimen/react-native/ki-toaster';
 import { KiTooltip } from '@kimen/react-native/ki-tooltip';
@@ -30,6 +32,7 @@ import {
   hosts,
   layout,
   measureFrames,
+  measureFramesBy,
   modal,
   modalContainer,
   queuedSpeech,
@@ -279,6 +282,94 @@ it("S16 opens a picker panel below the field that opened it, at the field's widt
   expect(styles(sheet)).toMatchObject({ width: 300, start: 24 });
   expect(styles(sheet).opacity).toBeUndefined();
   expect(styles(sheet).top).toBeGreaterThanOrEqual(168);
+});
+
+it.each([
+  ['ki-date-picker', <KiDatePicker key="date" label="Departure" />, 'Choose date'],
+  [
+    'ki-time-input',
+    <KiTimeInput key="time" label="Time" lang="en-GB" min="09:00" max="10:00" />,
+    'Choose time',
+  ],
+] as const)(
+  "S20 opens the %s panel against its whole field, not its icon button, at the field's width",
+  async (tag, element, trigger) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const { renderOverlay: renderPicker } = overlayTests(tag, 'ki-input');
+    await renderPicker(element, { safeAreaInsets: { top: 0, bottom: 0, start: 0, end: 0 } });
+    // The icon button sits at the end of a 320 pt field; the overlay area,
+    // measured on layout, fills the window.
+    measureFramesBy((props) =>
+      props.accessibilityRole === 'button'
+        ? [300, 120, 44, 44]
+        : typeof props.onLayout === 'function'
+          ? [0, 0, 390, 700]
+          : [24, 120, 320, 44],
+    );
+    await fireEvent.press(screen.getByRole('button', { name: trigger }));
+    const placed = modalContainer().queryAll(
+      ({ props }) =>
+        typeof props.onLayout === 'function' && styles({ props }).position === 'absolute',
+    );
+    const sheet = first(placed);
+    await fireEvent(sheet, 'layout', layout(320, 300));
+    expect(styles(sheet)).toMatchObject({ start: 24, marginStart: 0, marginEnd: 0 });
+    expect(styles(sheet).width).toBeGreaterThanOrEqual(320);
+    expect(styles(sheet).top).toBeGreaterThanOrEqual(164);
+  },
+);
+
+it('S20 keeps a time list taller than the screen inside the screen', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const { renderOverlay: renderPicker } = overlayTests('ki-time-input', 'ki-input');
+  await renderPicker(<KiTimeInput label="Time" lang="en-GB" />, {
+    safeAreaInsets: { top: 0, bottom: 0, start: 0, end: 0 },
+  });
+  measureFramesBy((props) =>
+    props.accessibilityRole === 'button'
+      ? [300, 120, 44, 44]
+      : typeof props.onLayout === 'function'
+        ? [0, 0, 390, 700]
+        : [24, 120, 320, 44],
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Choose time' }));
+  const sheet = first(
+    modalContainer().queryAll(
+      ({ props }) =>
+        typeof props.onLayout === 'function' && styles({ props }).position === 'absolute',
+    ),
+  );
+  // Every half hour of the day: far taller than the 700 pt area.
+  await fireEvent(sheet, 'layout', layout(320, 2200));
+  expect(styles(sheet)).toMatchObject({ top: 0, height: 700, maxHeight: 700 });
+});
+
+it('S20 keeps the whole calendar when the date field is narrower than it', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const { renderOverlay: renderPicker } = overlayTests('ki-date-picker', 'ki-input');
+  await renderPicker(<KiDatePicker label="Departure" />, {
+    safeAreaInsets: { top: 0, bottom: 0, start: 0, end: 0 },
+  });
+  measureFramesBy((props) =>
+    props.accessibilityRole === 'button'
+      ? [180, 120, 44, 44]
+      : typeof props.onLayout === 'function'
+        ? [0, 0, 390, 700]
+        : [24, 120, 200, 44],
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Choose date' }));
+  const sheet = first(
+    modalContainer().queryAll(
+      ({ props }) =>
+        typeof props.onLayout === 'function' && styles({ props }).position === 'absolute',
+    ),
+  );
+  await fireEvent(sheet, 'layout', layout(360, 300));
+  const { start, width } = styles(sheet) as { start: number; width: number };
+  // Seven touch-size day columns, at least, and still inside the window.
+  expect(width).toBeGreaterThanOrEqual(7 * 44);
+  expect(start).toBeGreaterThanOrEqual(0);
+  expect(start + width).toBeLessThanOrEqual(390);
 });
 
 it('S12 places the first iOS drawer frame inside the native safe area', async () => {

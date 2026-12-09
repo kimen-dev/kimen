@@ -1,8 +1,7 @@
 /**
- * The action-rate budget of one rendered surface (spec 162, amending spec 028
- * FR-006): the surface delivers at most a burst of actions at once, then one
- * more per refill interval, whatever makes its components fire their bound
- * events. An action beyond the budget is held, not queued: each binding (a
+ * The action-rate budget of one rendered surface: the surface delivers at
+ * most a burst of actions at once, then one more per refill interval,
+ * whatever makes its components fire their bound events. An action beyond the budget is held, not queued: each binding (a
  * node and the action it reports) keeps only its latest report, and held
  * reports are delivered in the order their bindings were first held. A held
  * report whose node left the surface, or whose surface left the document, is

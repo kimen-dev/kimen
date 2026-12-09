@@ -83,6 +83,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
     (remaining - 2 * (margin + padding)) / 6,
   );
   const opener = useRef<OverlayFocusTarget>(null);
+  const shell = useRef<OverlayFocusTarget>(null);
   const initial = useRef<OverlayFocusTarget>(null);
   const grid = useRef<ComponentRef<typeof ScrollView>>(null);
   const [session, setSession] = useState<CalendarSession>();
@@ -151,6 +152,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
         text={field.text}
         glyph="calendar"
         opener={opener}
+        shell={shell}
         target={field.target}
         editor={field.editor}
         onLayout={field.onLayout}
@@ -167,6 +169,8 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
         label={options.chooseLabel}
         closeLabel={options.cancelLabel}
         opener={opener}
+        anchor={shell}
+        minWidth={7 * daySize + 6 * columnGap + 2 * padding}
         panelStyle={{
           marginStart: margin,
           marginEnd: margin,

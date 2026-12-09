@@ -1,6 +1,6 @@
 # @kimen/catalog
 
-> Kimen neutral catalog and guardrail boundary: schema-constrained specs rendered from a closed component catalog. The durable asset (constitution Art. VIII).
+> Kimen neutral catalog and guardrail boundary: schema-constrained specs rendered from a closed component catalog. The durable layer that every protocol adapter builds on.
 
 ## When to use
 
