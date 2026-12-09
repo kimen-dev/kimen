@@ -252,6 +252,12 @@ Feature: Framework wrappers
     Given an Angular component that binds a reactive control to ki-input and ngModel to ki-checkbox
     When the user edits each field and the application changes, disables and touches the controls
     Then each control and its element stay in step, and the disabled and touched states reach both
+
+  # S15
+  Scenario: An Angular app ships only the wrapped components it uses
+    Given an Angular app that imports three @kimen/angular wrappers
+    When the app is built for production
+    Then its bundle carries those components and leaves out the ones it does not import
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -263,7 +269,7 @@ specs (002–026) and are unchanged by wrapping.
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S8, S9, S10, S11, S12, S13 | |
+| Core behavior | S1, S2, S3, S4, S8, S9, S10, S11, S12, S13, S15 | |
 | Keyboard path | | N/A — wrappers add no interaction surface; the components' keyboard contracts are specs 002–026 |
 | Assistive-tech outcome | | N/A — the accessibility tree is produced by the wrapped components, unchanged |
 | Form participation | S5, S6, S7, S14 | |
