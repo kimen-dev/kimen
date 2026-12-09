@@ -1,6 +1,6 @@
 # @kimen/catalog
 
-The neutral runtime catalog of Kimen's GenUI layer (constitution Art. VIII):
+The neutral runtime catalog of Kimen's GenUI layer:
 the machine-readable schema of what agents may emit. It includes opted-in
 `ki-*` elements with typed props, slots, events and when-to-use guidance,
 plus the validation entry point that accepts or rejects agent-emitted UI
@@ -9,9 +9,9 @@ durable assets; protocol adapters (A2UI, MCP Apps) are deliberately
 disposable and live in their own packages.
 
 The catalog artifacts (`src/generated/`) derive component contracts
-from the committed Custom Elements Manifest of `@kimen/elements` (Art. I).
+from the committed Custom Elements Manifest of `@kimen/elements`.
 A component's `component.json` must declare `"catalog": true` to expose its
-contract to agents (Art. VIII). The `catalog-sync` gate fails any drift
+contract to agents. The `catalog-sync` gate fails any drift
 between the committed artifacts and a fresh regeneration. The catalog
 declares its own schema version (`catalogSchemaVersion`) and the elements
 version it derives from. Validation and rendering read only its structure;
@@ -88,7 +88,7 @@ A few element props accept any string in markup and fall back on an unknown
 value: `ki-alert` and `ki-toast` `tone`, `ki-toaster` `placement`. Their
 element types are open unions (`"danger" | … | (string & {})`). In the
 built-in catalog they are closed enums like every other `tone`, `variant`
-and `placement` (spec 164), so a spec with an undocumented value is rejected
+and `placement`, so a spec with an undocumented value is rejected
 as `invalid-prop-type` with the allowed values, and `repairPrompt` can ask
 the model for one of them. Hand-written markup keeps the open values. A
 consumer definition may still declare an open `string` with
@@ -143,7 +143,7 @@ elements, listed in `NATIVE_PRIMITIVE_TAGS`:
   as `var(--ki-space-<step>)`), `align`, `justify` and `wrap`. The layout
   is written through the CSSOM, never as a `style` attribute, so a page
   whose Content-Security-Policy forbids inline styles keeps working.
-- **Tables** (spec 158): `table`, `caption`, `thead`, `tbody`, `tr`, `th`
+- **Tables**: `table`, `caption`, `thead`, `tbody`, `tr`, `th`
   and `td`, for reading only. The one attribute is a `th`'s `scope`
   (`col` | `row`, optional). A `table` holds, in order, at most one
   `caption`, at most one `thead`, then any number of `tbody`; `thead` and
@@ -183,7 +183,7 @@ definition can never declare one, and the renderer renders a native tag
 only when the catalog in use carries exactly Kimen's definition of it.
 
 **Content-Security-Policy.** The renderer writes the `div` layout and the
-`img` sizing through the CSSOM (`style.setProperty`, spec 037 decision D4),
+`img` sizing through the CSSOM (`style.setProperty`),
 and a CSP without `'unsafe-inline'` does not block CSSOM writes:
 [`native-csp.browser.spec.ts`](https://github.com/kimen-dev/kimen/blob/main/packages/catalog/browser-tests/native-csp.browser.spec.ts)
 renders both under `style-src-attr 'none'` and records no violation. The
@@ -288,7 +288,7 @@ the guardrail.
 
 The v1 spec format exposes no styling surface: no CSS values, no per-spec
 token reassignment. Appearance stays at the consuming application's token
-layer (Art. VI).
+layer.
 
 ## Guarded renderer
 
@@ -314,7 +314,7 @@ the previous content intact.
 
 The renderer adds no schema of its own — catalog membership, prop types and
 limits, the URL policy, declared actions and the purity wall all come from
-the validation layer above (Art. I). Over that it enforces the safe-render
+the validation layer above. Over that it enforces the safe-render
 semantics: **no code path from spec data** (text is attached as inert text
 nodes, never parsed as markup; the catalog exposes no event-handler props;
 URL-typed props obey the URL policy above, `allowedUrlOrigins` included),
@@ -339,8 +339,8 @@ or a button inside a form; a binding by name on any other component declaring
 several events is rejected; no other callback exists). Every action event
 names its node's `id` when it has one.
 
-A binding may instead name an action per event (spec 154, catalog schema
-`1.8.0`): `"action": { "ki-approve": "tool.approved", "ki-deny":
+A binding may instead name an action per event (catalog schema `1.8.0`):
+`"action": { "ki-approve": "tool.approved", "ki-deny":
 "tool.denied" }` on a `ki-confirmation`. Each key must be an event the entry
 declares (`undeclared-event`) and each value a declared action
 (`undeclared-action`, at `<node>.action.<event>`); an empty object is
@@ -352,7 +352,7 @@ name do not apply, so a `ki-dialog` bound per event reports both its
 confirmation and every close. The click on the element is claimed and never
 cancelled.
 
-An action is a report, not consent (spec 161). It says that a bound
+An action is a report, not consent. It says that a bound
 component fired its event, whatever caused it: a person's gesture, a timer
 (`ki-toast`), a failed load (`ki-image`), autoplay (`ki-carousel`), a
 property the spec or a live update set (`ki-popover`, `ki-tree-item`,
@@ -362,8 +362,8 @@ writes a spec also writes the words on its controls, so not even a real click
 is the person's consent to what a host does with the action: confirm a
 consequential effect outside the spec, in the host or the server.
 
-A bound node may `collect` other fields by id (spec 153, catalog schema
-`1.7.0`): `"collect": { "title": "f-title", "quantity": "f-qty" }` on a
+A bound node may `collect` other fields by id (catalog schema `1.7.0`):
+`"collect": { "title": "f-title", "quantity": "f-qty" }` on a
 button bound to `add`. At the gesture every named field is asked for
 validity — `reportValidity()` when the element has it, otherwise its
 `:invalid` state — and an invalid one stops the action and takes the focus,
@@ -455,7 +455,7 @@ and send the expanded result.
 
 `createLiveSurface` keeps a long-lived surface current through atomic
 batches of `insert`, `set`, `text`, `remove`, `replace` and `reset` operations
-addressed by the optional node `id` (spec 035). Each batch is validated
+addressed by the optional node `id`. Each batch is validated
 against the state it would produce — purity wall, per-batch budgets,
 optional `ifRevision`, then the same catalog, guard and budget checks as a
 spec — before any DOM write. A rejected batch is the return value of
@@ -492,7 +492,7 @@ with the sentence's `field`, exact `text`, and `props` dependencies.
 Use `props: []` for independent prose and `closedSafe: true` to approve it
 for closed trees.
 
-`createCatalog` opens the same guardrail to your components (spec 032): you
+`createCatalog` opens the same guardrail to your components: you
 describe them behind a data-only JSON facade — the exact entry shape the
 generated catalog uses — and receive an immutable catalog that
 `validateUiSpec`, `renderUiSpec` and `createStreamingRenderer` accept
@@ -549,7 +549,7 @@ namespace, which would install executable inline code, and the reserved names
 `style`, `class`, `slot` and `id`, which spec data never writes onto a
 component (CSS injection and a `style-src-attr 'none'` CSP breach, coupling to
 the host page's stylesheets, the renderer's own slot assignment, and
-collisions with the host page's ids; 032 FR-015/S19). `createCatalog` never
+collisions with the host page's ids). `createCatalog` never
 throws on hostile input: it returns `{ ok: false, issues }`, and no partial
 catalog escapes.
 
@@ -557,10 +557,10 @@ catalog escapes.
 renderers a catalog value it built by hand. Both renderers therefore re-apply
 the same tag grammar to every node before creating any element: a hand-built
 entry for `script`, `iframe` or a reserved name is rejected fail-closed with
-an `invalid-tag` diagnostic and the surface stays untouched (032 FR-013/S17).
+an `invalid-tag` diagnostic and the surface stays untouched.
 They re-check every prop name the same way, on complete, streamed and live
 renders alike: an `on*` or reserved name (`style`, `class`, `slot`, `id`)
-is a `forbidden-prop-name` diagnostic and nothing attaches (032 S20).
+is a `forbidden-prop-name` diagnostic and nothing attaches.
 Always build catalogs with `createCatalog`; the re-check is defence in
 depth, not a substitute for registration.
 

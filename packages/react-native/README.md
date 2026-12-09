@@ -92,9 +92,6 @@ Give list rows a stable `key`. In an unkeyed array, identity follows React's rec
 
 [Navigation and structure](https://github.com/kimen-dev/kimen/blob/main/packages/react-native/navigation.md) covers the layouts, disclosures, tabs and stepper.
 
-[Foundation spec](https://github.com/kimen-dev/kimen/blob/main/specs/277-react-native-foundation/spec.md) · [Component recipe](https://github.com/kimen-dev/kimen/blob/main/specs/277-react-native-foundation/plan.md#recipe-for-native-components)
-
-
 For runtime JSON surfaces, see the [native GenUI guide](https://github.com/kimen-dev/kimen/blob/main/docs/guides/react-native-genui.md).
 An enabled `KiButton` or `KiIconButton` with `expanded` exposes the applicable
 disclosure action on Android. A composed button keeps the accessible name
@@ -191,8 +188,6 @@ The hint becomes part of the accessible name. Use `customError` for host validat
 its dark scheme and increased-contrast modes. The platform handles hardware
 Tab, Android D-pad, iOS Full Keyboard Access and screen-reader swipe traversal.
 
-[Forms behavior and applicability](https://github.com/kimen-dev/kimen/blob/main/specs/280-react-native-forms/spec.md)
-
 ## Form composites
 
 Select retains the choice on the reconciled React row. Unkeyed arrays
@@ -204,8 +199,6 @@ Both Select and Combobox use `KiOption label` for the displayed selection and ma
 A linked `KiListItem` reserves its trailing region for trailing actions. Tapping the region leaves the row's destination closed, including over passive content and disabled actions. For a composed action elsewhere inside the row, pass the same `disabled` value to the control and its `KiListItemAction` wrapper from `@kimen/react-native/ki-list-item`. The wrapper keeps the action mounted and consumes touches while disabled.
 
 For custom `KiChip` content, supply `label` or `accessibilityLabel` to name its actions. Use `removeAriaLabel` to supply the full removal action name.
-
-[Form composites and applicability](https://github.com/kimen-dev/kimen/blob/main/specs/281-react-native-form-composites/spec.md)
 
 ## AI leaf views
 
@@ -261,8 +254,6 @@ disclosure as well. Update `open` from `onKiToolToggle` in `KiToolCall` or
 Initialization, changes to the `open` prop, and automatic expansion on
 failure are silent.
 
-See [spec 286](https://github.com/kimen-dev/kimen/blob/main/specs/286-react-native-ai-leaves/spec.md) for native behavior
-and the inherited web scenarios.
 ## Conversation messages
 
 Compose Markdown explicitly, as on the web. Plain strings in a `KiMessage` body stay literal for every role. Supply `KiMarkdown` as a child to format a reply.
@@ -519,5 +510,3 @@ function NextResults({ onNext }: { onNext: () => void }) {
 Calendar emits the visible interval with an exclusive end. In month view, additional events expand in the day cell. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual actions. Selecting a day or page requires activation.
 
 For exact validation of weekday subdivision overrides on devices without locale week data, import `registerLocaleSubdivisions` from `@kimen/react-native/locale-subdivisions` and call it once before rendering Calendar. See [exact locale subdivisions](https://github.com/kimen-dev/kimen/blob/main/packages/react-native/docs/date-time-composites.md#exact-locale-subdivisions).
-
-[Native data and time contract](https://github.com/kimen-dev/kimen/blob/main/specs/288-react-native-data-leaf/spec.md)

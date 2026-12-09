@@ -89,7 +89,7 @@ the surface document is `ui://kimen/surface`.
   it rendered declared it. The server then asks the surface to relay it, and
   a host that advertises text messages receives one user message,
   `kimen-surface-action {"action":…,"data":…}`, a single line of at most
-  8192 bytes that the surface builds from what it sent (spec 040). The
+  8192 bytes that the surface builds from what it sent. The
   render tool's description tells the model how to read it.
 - **URL properties are refused.** The surface declares no network origin, so
   no URL could load or open there.

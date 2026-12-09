@@ -18284,7 +18284,7 @@ npm at the same version as @kimen/elements; install them at that version.
 
 ### @kimen/catalog
 
-Kimen neutral catalog and guardrail boundary: schema-constrained specs rendered from a closed component catalog. The durable asset (constitution Art. VIII).
+Kimen neutral catalog and guardrail boundary: schema-constrained specs rendered from a closed component catalog. The durable layer that every protocol adapter builds on.
 
 When to use: Any boundary where agent-emitted JSON must become Kimen UI: validate specs standalone, render them with the guardrail enforced, stream them progressively, or keep a long-lived surface current with id-addressed batches. Both protocol adapters and any custom transport build on it. Use the same catalog subset for validation and rendering. A host can call defineWithDependencies from @kimen/elements/register to define its selected Elements and their rendering dependencies. Those definitions leave the subset's rules for agent-emitted specs intact.
 When NOT to use: Hand-authored pages that never render agent output — use @kimen/elements directly.
@@ -18305,7 +18305,7 @@ Entry points:
 
 ### @kimen/emitter
 
-Kimen emitter kit: model-agnostic guidance artifacts (prompt, catalog-specialized JSON Schema with provider lowerings, tool definition) plus emission ingest helpers, derived deterministically from the neutral catalog. Advisory reliability tooling — validation and the guarded renderer remain the only enforcement points (spec 033).
+Kimen emitter kit: model-agnostic guidance artifacts (prompt, catalog-specialized JSON Schema with provider lowerings, tool definition) plus emission ingest helpers, derived deterministically from the neutral catalog. Advisory reliability tooling — validation and the guarded renderer remain the only enforcement points.
 
 When to use: Configure ANY LLM to emit valid Kimen UI specs: derive a system prompt, a catalog-specialized JSON Schema (with provider-strict lowerings) or a tool definition from the catalog in use — built-in or registered — and close the reliability loop with normalization and a single-round repair message.
 When NOT to use: Enforcement: the artifacts are advisory. Validation and rendering stay in @kimen/catalog; hosts that already emit valid specs need nothing from this package.
@@ -18320,7 +18320,7 @@ Entry points:
 
 ### @kimen/adapter-a2ui
 
-Kimen adapter for A2UI: disposable by design (constitution Art. VIII). Translates declarative A2UI messages into the neutral catalog and renders them only through the guarded renderer. Supported protocol versions live in COMPAT.md, versioned with the adapter.
+Kimen adapter for A2UI: disposable by design. Translates declarative A2UI messages into the neutral catalog and renders them only through the guarded renderer. Supported protocol versions live in COMPAT.md, versioned with the adapter.
 
 When to use: Your agent runtime speaks the A2UI protocol and its surfaces should render as Kimen components with the guardrail enforced.
 When NOT to use: The agent can emit neutral Kimen UI specs directly (use @kimen/catalog alone), or the host is an MCP Apps client (use @kimen/adapter-mcp-apps).
@@ -18335,7 +18335,7 @@ Entry points:
 
 ### @kimen/adapter-mcp-apps
 
-Kimen adapter for MCP Apps (SEP-1865): disposable by design (constitution Art. VIII). Exposes Kimen surfaces to MCP Apps hosts as predeclared, self-contained ui:// resources rendered only through the guarded renderer. Supported protocol versions live in COMPAT.md, versioned with the adapter.
+Kimen adapter for MCP Apps (SEP-1865): disposable by design. Exposes Kimen surfaces to MCP Apps hosts as predeclared, self-contained ui:// resources rendered only through the guarded renderer. Supported protocol versions live in COMPAT.md, versioned with the adapter.
 
 When to use: You ship an MCP server and want tool results to render as interactive Kimen surfaces in MCP Apps (SEP-1865) hosts.
 When NOT to use: The host is not an MCP Apps client, or you control the rendering surface directly — render neutral specs with @kimen/catalog instead.
