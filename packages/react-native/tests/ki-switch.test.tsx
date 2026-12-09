@@ -12,6 +12,7 @@ import { I18nManager, Platform, Pressable } from 'react-native';
 import { KiSwitch } from '@kimen/react-native/ki-switch';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-switch';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens as materialTokens } from '@kimen/react-native/theme/material3/ki-switch';
 import { fields, renderFields } from './fields-support.js';
 import { first, hosts, paint, state, styles } from './support.js';
@@ -267,4 +268,57 @@ it('[008 S14] omits a glyph whose resolved ink is fully transparent', async () =
   });
   expect(screen.getByRole('switch', { name: 'Notifications' })).toBeVisible();
   expect(hosts('RNSVGPath')).toHaveLength(0);
+});
+
+function rgba(brush: unknown): readonly [number, number, number, number] {
+  const packed = Number(paint(brush)) >>> 0;
+  return [(packed >>> 16) & 255, (packed >>> 8) & 255, packed & 255, (packed >>> 24) / 255];
+}
+
+function luminance(channels: readonly number[]): number {
+  const weights = [0.2126, 0.7152, 0.0722];
+  return weights.reduce((sum, weight, index) => {
+    const value = (channels[index] ?? 0) / 255;
+    const linear = value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    return sum + weight * linear;
+  }, 0);
+}
+
+/** The ratio between an opaque thumb and its translucent track laid on a page colour. */
+function thumbContrast(thumb: unknown, track: unknown, page: unknown): number {
+  const [red, green, blue, alpha] = rgba(track);
+  const [pageRed, pageGreen, pageBlue] = rgba(page);
+  const ground = [
+    red * alpha + pageRed * (1 - alpha),
+    green * alpha + pageGreen * (1 - alpha),
+    blue * alpha + pageBlue * (1 - alpha),
+  ];
+  const [front, back] = [luminance(rgba(thumb)), luminance(ground)];
+  return (Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05);
+}
+
+it('[008 S36] keeps the dark off thumb at 3:1 against its track on the page and dialog surfaces', async () => {
+  const off = <KiSwitch>Email notifications</KiSwitch>;
+  const thumb = () =>
+    styles(first(hosts('View').filter((node) => styles(node).boxShadow !== undefined)));
+  const track = () =>
+    styles(
+      first(
+        hosts('View').filter(
+          (node) => styles(node).paddingEnd !== undefined && styles(node).borderColor !== undefined,
+        ),
+      ),
+    );
+  const view = await renderFields(off, [tokens], { scheme: 'light' });
+  const light = selectNativeTheme({ scheme: 'light' }).tokens;
+  expect(paint(thumb().backgroundColor)).toBe(paint(light['ki-surface-s0']));
+
+  await view.rerender(fields(off, [tokens], { scheme: 'dark' }));
+  const dark = selectNativeTheme({ scheme: 'dark' }).tokens;
+  expect(paint(thumb().backgroundColor)).toBe(paint(dark['ki-text-low-em']));
+  for (const surface of ['ki-surface-s0', 'ki-surface-s1', 'ki-surface-s2'] as const) {
+    expect(
+      thumbContrast(thumb().backgroundColor, track().backgroundColor, dark[surface]),
+    ).toBeGreaterThanOrEqual(3);
+  }
 });

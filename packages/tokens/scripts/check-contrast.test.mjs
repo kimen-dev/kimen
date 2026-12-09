@@ -939,13 +939,43 @@ test('switch glyph contrast sweeps visible checked and unchecked glyphs against 
     failures.filter((failure) => failure.includes('onmars/light')),
     ['onmars/light --ki-switch-glyph-checked on --ki-switch-checked-active-thumb: 1 (min 3)'],
   );
+  // A white dash fails on the white light thumb and on the lighter dark thumb.
   assert.deepEqual(
     failures.filter((failure) => failure.includes('--ki-switch-glyph-unchecked')),
-    ['rest', 'hover', 'active'].map(
-      (state) =>
-        `onmars+reduced-transparency/light --ki-switch-glyph-unchecked on --ki-switch-unchecked-${state}-thumb: 1 (min 3)`,
+    [
+      ['light', 1],
+      ['dark', 2.6536],
+    ].flatMap(([scheme, ratio]) =>
+      ['rest', 'hover', 'active'].map(
+        (state) =>
+          `onmars+reduced-transparency/${scheme} --ki-switch-glyph-unchecked on --ki-switch-unchecked-${state}-thumb: ${ratio} (min 3)`,
+      ),
     ),
   );
+});
+
+test('the dark off switch thumb keeps 3:1 against its track on the page and dialog surfaces', () => {
+  for (const { name, activation } of CONTEXTS) {
+    const { light, dark } = collectSchemeDeclarations(built('tokens.css'), activation);
+    for (const state of ['rest', 'hover']) {
+      const thumb = resolveColour(`--ki-switch-unchecked-${state}-thumb`, dark);
+      assert.deepEqual(thumb, resolveColour('--ki-text-low-em', dark), `${name} ${state}`);
+      const track = resolveColour(`--ki-switch-unchecked-${state}-track`, dark);
+      for (const surface of ['s0', 's1', 's2']) {
+        const ratio = contrastRatio(
+          thumb,
+          compositeOver(track, resolveColour(`--ki-surface-${surface}`, dark)),
+        );
+        assert.ok(ratio >= 3, `${name} ${state} on ${surface}: ${ratio.toFixed(2)}:1`);
+      }
+      // Light keeps the page-surface thumb.
+      assert.deepEqual(
+        resolveColour(`--ki-switch-unchecked-${state}-thumb`, light),
+        resolveColour('--ki-surface-s0', light),
+        `${name} ${state} light`,
+      );
+    }
+  }
 });
 
 test('toggle button fills must distinguish both states on every page surface', () => {
