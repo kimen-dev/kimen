@@ -306,7 +306,7 @@ Feature: Native form controls participate in mobile accessibility
 | S26 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S27 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S28 | Adapted | An authored error uses the field danger tokens. |
-| S29 | Adapted | The device language stands in for the page language: the default stays English, and `maxlengthErrorText` takes its place with `{max}` replaced by the maximum. |
+| S29 | Adapted | The system language stands in for the page language: the default stays English, and `maxlengthErrorText` takes its place with `{max}` replaced by the maximum. |
 
 ### ki-textarea length modes
 
