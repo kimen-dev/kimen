@@ -453,7 +453,8 @@ test('each release package has positive tarball and unpacked size budgets', () =
 
 test('the published Stencil 4.45.6 output fits the unpacked caps with release metadata headroom', () => {
   const measured = [
-    ['@kimen/elements', 13_056_335],
+    // Without its component source maps (#827).
+    ['@kimen/elements', 10_980_586],
     ['@kimen/animation', 4_211_873],
     ['@kimen/adapter-mcp-apps', 2_907_646],
   ];

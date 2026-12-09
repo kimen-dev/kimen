@@ -24,8 +24,10 @@ import { validateSizeBudget } from './size-budget-values.mjs';
 
 // Each package's source-map shape, metadata assets and size budget.
 // - mapsEveryModule: its build maps every module, so a module without a map
-//   is refused. Stencil maps no re-export module and the elements icons and
-//   loader carry none, so elements, like tokens and the MCP bundle, says no.
+//   is refused. Elements publishes no source map at all (#827): its
+//   package.json `files` leaves the component maps out, and the build drops
+//   each module's link to its map. So elements, like tokens and the MCP
+//   bundle, says no.
 // - unmappedModules: the generated modules that ship without a map or a link
 //   to one (founder decision of 2026-11-25). Their maps would embed a whole
 //   generated document or catalog, and a consumer debugs nothing in them.
@@ -66,7 +68,10 @@ export const packageContentRules = Object.freeze({
     // The 0.10.1 review CI measures 3,692,777 B packed and 15,551,293 B
     // unpacked. The founder lets size caps rise as needed (2026-12-08); the
     // headroom covers the release commit's changelog and version strings.
-    budget: Object.freeze({ packed: 3_696_000, unpacked: 15_565_000 }),
+    // Leaving the 249 component source maps out (#827) brings the staged
+    // tarball from 3,692,793 to 2,329,762 B packed with pinned gzip and from
+    // 15,552,593 to 10,980,586 B unpacked. The caps keep the same headroom.
+    budget: Object.freeze({ packed: 2_333_000, unpacked: 10_995_000 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,

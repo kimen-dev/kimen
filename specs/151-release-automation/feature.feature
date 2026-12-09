@@ -80,3 +80,10 @@ Feature: Kimen prepares and tags releases through a pull request
     When the publisher publishes the release packages in order
     Then it waits until npm resolves each exact version before publishing the next
     And a retry treats a version that npm is still processing as published
+
+  # S13
+  Scenario: The published Elements package leaves its source maps out
+    Given the Elements build writes a source map beside each component module
+    When the Elements package is packed
+    Then the tarball contains no source map
+    And no packed module links to a source map
