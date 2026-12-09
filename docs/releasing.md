@@ -80,13 +80,6 @@ through `workspace:*`. `npm pack`, unlike `pnpm publish`, does not rewrite
     path (`/home/`, `/Users/`, `C:\`)
   - a source map that does not embed its sources (`sourcesContent`), or a
     `sourceMappingURL` that names a map the tarball does not ship
-  - in a package whose build maps every module (the six `tsc -b` packages
-    and Angular), a module without its map. The generated exceptions are
-    defined in [`unmappedModules`](../scripts/lib/package-contents.mjs).
-    The catalog explainer's map would duplicate the generated scene data
-    from `dist/generated/scenes/explainer.js`. The build removes its map and
-    `sourceMappingURL` through `scripts/lib/generated-source-maps.mjs`, which
-    reads the same rules as the packaging gate.
   - a file that nothing reaches. Reachable files are `package.json`, the
     licence, NOTICE and README, the package's declared metadata assets
     (such as the llms files and `custom-elements.json` of elements), every
@@ -97,6 +90,19 @@ through `workspace:*`. `npm pack`, unlike `pnpm publish`, does not rewrite
   size measured when it was set plus about 3 %. Raising a budget needs the
   founder's approval; `scripts/tests/packaging-budget.test.mjs` pins the
   numbers.
+- No package publishes a source map (#827): no consumer reads one, and the
+  sources they embed made up 4.6 MB of Elements, 1.7 MB of Animation and
+  1.7 MB of the catalog. The packages built only with `tsc -b` emit none.
+  The builds of Elements and Animation still write a map beside each module,
+  because this repository's coverage, the MCP bundle's notice inventory and
+  an Animation budget test read them, so their package.json `files` leaves
+  the maps out and their prune pass
+  (`packages/elements/scripts/prune-package-outputs.mjs`) drops each
+  published module's `sourceMappingURL` link. ng-packagr always writes the
+  Angular bundle's map; the Angular build then removes it and its link with
+  [`scripts/lib/unpublished-source-maps.mjs`](../scripts/lib/unpublished-source-maps.mjs).
+  `scripts/tests/published-source-maps.test.mjs` packs every built release
+  package and fails on a map or a link to one (spec 151 S13).
 - The packages built with `tsc -b` write their build info next to their
   `tsconfig.json`, outside what they pack, and Nx caches it with `dist`.
   Delete both together (`tsc -b --clean`): with the build info left behind,
@@ -111,8 +117,9 @@ through `workspace:*`. `npm pack`, unlike `pnpm publish`, does not rewrite
   `dist/components/stencil-client.js`, so the package declares no runtime
   dependency: `@stencil/core` is a build tool. After the build,
   `packages/elements/scripts/prune-package-outputs.mjs` removes the
-  declarations of internal helpers, which no public declaration imports, and
-  the source maps that map no source.
+  declarations of internal helpers, which no public declaration imports.
+  The package leaves out the source maps of the per-component modules
+  (`!dist/components/*.map` in `files`), as described above.
 - The build of `@kimen/react-native` does the same with its declarations
   (`packages/react-native/scripts/published-declarations.mjs`). It also
   bundles the shared logic on its own in `dist/shared`, which the tests of

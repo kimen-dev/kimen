@@ -34,7 +34,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -b --pretty false && node scripts/check-runtime-imports.mjs && node ../../scripts/lib/generated-source-maps.mjs",
+    "build": "tsc -b --pretty false && node scripts/check-runtime-imports.mjs",
     "test-next-browser": "node scripts/test-next-browser.mjs",
     "prepare-next-fixture": "node scripts/prepare-next-fixture.mjs",
     "test": "vitest run --project react-wrapper-node",

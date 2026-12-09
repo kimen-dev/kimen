@@ -95,3 +95,10 @@ Feature: ki-diagram presents diagrams from text
     When the page displays the diagram in light, dark or increased contrast
     Then the edge label has a surface-coloured outline that separates its text from the connector
     And the label has at least 4.5 to 1 contrast against the outline and surface, or 7 to 1 in increased contrast
+
+  # S16
+  Scenario: The scrolling drawing keeps its focus ring inside its edge
+    Given a diagram wider than its frame
+    When the reader moves focus to the drawing with the keyboard
+    Then one ring is drawn inside the drawing's edge without a glow
+    And the ring has at least 3 to 1 contrast against the drawing's surface

@@ -6,7 +6,7 @@
     "outDir": "dist",
     "rootDir": "src",
     "tsBuildInfoFile": "tsconfig.tsbuildinfo",
-    "inlineSources": true
+    "sourceMap": false
   },
   "include": ["src"]
 }

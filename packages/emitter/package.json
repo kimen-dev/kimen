@@ -32,7 +32,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -b --pretty false && node ../../scripts/lib/generated-source-maps.mjs",
+    "build": "tsc -b --pretty false",
     "test": "vitest run"
   },
   "dependencies": {
@@ -54,9 +54,7 @@
           "^build"
         ],
         "inputs": [
-          "{projectRoot}/**/*",
-          "{workspaceRoot}/scripts/lib/generated-source-maps.mjs",
-          "{workspaceRoot}/scripts/lib/package-contents.mjs"
+          "{projectRoot}/**/*"
         ],
         "outputs": [
           "{projectRoot}/dist",

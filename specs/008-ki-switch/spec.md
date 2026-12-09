@@ -441,6 +441,12 @@ Feature: Switch
     When visible label content is inserted and later removed
     Then the label and its spacing appear with the content and disappear when the slot becomes empty
 
+  # S36
+  Scenario: An off switch thumb stands out from its track in the dark scheme
+    Given a switch that is off under the onmars theme on a page or dialog surface
+    When the page forces the dark color scheme
+    Then the thumb keeps at least 3:1 contrast against its track
+
   # Family: core behavior
   # S35
   Scenario: A switch row measures its control height with a larger page font
@@ -457,7 +463,7 @@ Feature: Switch
 | Keyboard path | S5, S6, S20 | |
 | Assistive-tech outcome | S7, S8, S9, S29 | |
 | Form participation | S10, S11, S12, S13, S18, S21 | |
-| Theming | S14, S15, S16, S19, S23, S24, S26, S30, S33, S34 | |
+| Theming | S14, S15, S16, S19, S23, S24, S26, S30, S33, S34, S36 | |
 
 ## Requirements *(mandatory)*
 

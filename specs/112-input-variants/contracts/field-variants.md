@@ -7,7 +7,7 @@
 | `maxlength` | Nonnegative integer | Unbounded |
 | `maxlength-mode` (textarea) | `soft`, `hard` | `soft` |
 | `show-count` | Boolean | `false` |
-| `maxlength-error-text` (textarea) | Localized soft-limit message | English message |
+| `maxlength-error-text` (textarea) | Over-limit message; `{max}` stands for the maximum | English message |
 
 `ki-input` retains its existing start and end slots. Both controls keep
 their visible label above the field. For an enabled count, the `count` part

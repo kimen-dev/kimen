@@ -11,7 +11,7 @@
   },
   "sideEffects": false,
   "scripts": {
-    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json",
+    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json && node ../../scripts/lib/unpublished-source-maps.mjs dist",
     "test": "vitest run"
   },
   "dependencies": {
@@ -47,7 +47,8 @@
           "^build"
         ],
         "inputs": [
-          "{projectRoot}/**/*"
+          "{projectRoot}/**/*",
+          "{workspaceRoot}/scripts/lib/unpublished-source-maps.mjs"
         ],
         "outputs": [
           "{projectRoot}/dist"
