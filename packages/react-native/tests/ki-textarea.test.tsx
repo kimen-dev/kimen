@@ -205,16 +205,33 @@ it('S15 inherits disabled fieldset state and contributes no form entry', async (
   expect(form.submitted).toHaveBeenCalledWith({ values: {} });
 });
 
-it('S29 replaces {max} in the soft maximum message', async () => {
-  await renderFields(
-    <KiTextarea
-      label="Notes"
-      maxlength={3}
-      maxlengthErrorText="Raccourcissez le texte à {max} caractères."
-    />,
-    [tokens],
-  );
-  const editor = () => screen.getByLabelText('Notes');
-  await fireEvent.changeText(editor(), 'ABCD');
-  expect(editor()).toHaveProp('accessibilityHint', 'Raccourcissez le texte à 3 caractères.');
+it('S29 keeps the English maximum message on a Spanish device until one with {max} replaces it', async () => {
+  const defaults = new Intl.DateTimeFormat().resolvedOptions();
+  const locale = jest.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
+    ...defaults,
+    locale: 'es-ES',
+  });
+  try {
+    const view = await renderFields(<KiTextarea label="Notes" maxlength={3} />, [tokens]);
+    const editor = () => screen.getByLabelText('Notes');
+    await fireEvent.changeText(editor(), 'ABCD');
+    expect(editor()).toHaveProp(
+      'accessibilityHint',
+      'Shorten the text to fit the character limit.',
+    );
+    await view.rerender(
+      fields(
+        <KiTextarea
+          label="Notes"
+          maxlength={3}
+          maxlengthErrorText="Acorta el texto a {max} caracteres."
+          value="ABCD"
+        />,
+        [tokens],
+      ),
+    );
+    expect(editor()).toHaveProp('accessibilityHint', 'Acorta el texto a 3 caracteres.');
+  } finally {
+    locale.mockRestore();
+  }
 });

@@ -179,6 +179,11 @@ observe default rendering.
   `maxlength-mode="hard"` forwards the native `maxlength` to the inner
   textarea. The browser handles editing, composition, and undo. The field
   mirrors trusted native input events and validates script-assigned drafts.
+- Kimen's own validation text is English whatever the page language, as on
+  every other field (#822). `maxlength-error-text` replaces the maximum
+  message, with `{max}` standing for the maximum, and `error-text` replaces
+  the message of every constraint. A missing or short answer keeps the
+  browser's message where the browser has one.
 - Readonly vs disabled: a readonly textarea stays focusable, selectable and
   submits its value; a disabled one is skipped by focus and excluded from the
   submitted data.
@@ -385,11 +390,16 @@ Feature: Textarea
     And each field displays the default field's danger ring
 
   # S29
-  Scenario: Localize the soft maximum message with the limit in it
-    Given a textarea with a soft maximum of 140 characters on a French page
-    And a maximum message that names the limit with a placeholder
+  Scenario Outline: The soft maximum message stays English until the page supplies its own
+    Given a textarea with a soft maximum of 140 characters on a Spanish page
+    And <supplied>
     When the person types past the maximum
-    Then the error shows the localized message with 140 in place of the placeholder
+    Then the error reads "<shown>"
+
+    Examples:
+      | supplied                                                  | shown                                        |
+      | no maximum message                                        | Shorten the text to fit the character limit. |
+      | the maximum message "Acorta el texto a {max} caracteres." | Acorta el texto a 140 caracteres.            |
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
