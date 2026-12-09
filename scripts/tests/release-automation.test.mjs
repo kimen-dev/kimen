@@ -638,6 +638,10 @@ test('S10 the release pull request versions the plugin manifests along with the 
   for (const path of pluginManifestPaths) {
     assert.ok(releaseCommitFiles.includes(path), `${path} is committed with the release`);
   }
+  // The agent documents name the Elements version, so a release rewrites them.
+  for (const path of ['llms.txt', 'llms-full.txt', 'packages/elements/llms.txt']) {
+    assert.ok(releaseCommitFiles.includes(path), `${path} is committed with the release`);
+  }
   assert.equal(
     new Set(releaseCommitFiles).size,
     releaseCommitFiles.length,
