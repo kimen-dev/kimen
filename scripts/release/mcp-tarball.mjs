@@ -20,7 +20,7 @@ const exports = { '.': { types: `./${types}`, import: `./${MCP_BINARY}` } };
 const peers = {
   '@kimen/catalog': 'workspace:*',
   '@modelcontextprotocol/server': '^2.4.0',
-  'playwright-core': '1.65.1',
+  'playwright-core': '1.65.2',
 };
 const optionalPeers = Object.fromEntries(
   Object.keys(peers).map((name) => [name, { optional: true }]),

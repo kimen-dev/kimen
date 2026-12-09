@@ -139,7 +139,7 @@ opted-in scenes can record measured binary growth in
 Install the server and its optional browser peer in the same Node installation.
 
 ```sh
-npm install @kimen/mcp-server playwright-core@1.65.1
+npm install @kimen/mcp-server playwright-core@1.65.2
 export KIMEN_CHROMIUM_PATH=/path/to/chromium-or-chrome
 npx --no-install kimen-mcp
 ```
