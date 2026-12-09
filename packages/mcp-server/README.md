@@ -89,7 +89,7 @@ the surface document is `ui://kimen/surface`.
   it rendered declared it. The server then asks the surface to relay it, and
   a host that advertises text messages receives one user message,
   `kimen-surface-action {"action":…,"data":…}`, a single line of at most
-  8192 bytes that the surface builds from what it sent (spec 040). The
+  8192 bytes that the surface builds from what it sent. The
   render tool's description tells the model how to read it.
 - **URL properties are refused.** The surface declares no network origin, so
   no URL could load or open there.
@@ -139,7 +139,7 @@ opted-in scenes can record measured binary growth in
 Install the server and its optional browser peer in the same Node installation.
 
 ```sh
-npm install @kimen/mcp-server playwright-core@1.65.1
+npm install @kimen/mcp-server playwright-core@1.65.2
 export KIMEN_CHROMIUM_PATH=/path/to/chromium-or-chrome
 npx --no-install kimen-mcp
 ```

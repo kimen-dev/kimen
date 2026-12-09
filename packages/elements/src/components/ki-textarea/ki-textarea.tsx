@@ -27,7 +27,6 @@ import {
   defaultMaxlengthErrorText,
   normalizeKiTextareaNewlines,
   normalizeKiTextareaRows,
-  textareaValidationLanguages,
   textareaValidationMessages,
 } from './ki-textarea.form';
 
@@ -132,11 +131,10 @@ export class KiTextarea {
   @Prop({ reflect: true }) showCount?: boolean = false;
 
   /**
-   * Localized message for an over-limit value. `{max}` is replaced by the
-   * maximum. `error-text` and `setCustomValidity()` take precedence.
-   * Built-in validation messages exist in English and Spanish only: on a
-   * page in any other language they are in English.
-   * When to use: translate the soft maximum message for the page language.
+   * Message for an over-limit value; `{max}` is replaced by the maximum.
+   * Without it the message is the English default, whatever the page
+   * language. `error-text` and `setCustomValidity()` take precedence.
+   * When to use: translate the maximum message or name the limit in it.
    *
    * @attributeReflects Supplied values
    * @default 'Shorten the text to fit the character limit.'
@@ -144,9 +142,7 @@ export class KiTextarea {
   @Prop() get maxlengthErrorText(): string | undefined {
     // Stencil also replays accessors when connecting the host. A default
     // returned before that replay would be stored as an authored message.
-    return (
-      this.authoredMaximumMessage ?? (this.languageObserver ? defaultMaxlengthErrorText : undefined)
-    );
+    return this.authoredMaximumMessage ?? (this.connected ? defaultMaxlengthErrorText : undefined);
   }
 
   set maxlengthErrorText(message: string | undefined) {
@@ -294,11 +290,11 @@ export class KiTextarea {
   /**
    * Message shown in place of the help text once the person's answer fails a
    * constraint (`required` or a length limit), and the field's `validationMessage`.
-   * Say how to fix the answer. Without it, Kimen selects a message for the
-   * field's HTML language when supported, falling back to the browser message
-   * for missing or short answers when available and to English otherwise.
-   * An error set with `custom-error`
-   * or `setCustomValidity` outranks it.
+   * Say how to fix the answer. Without it, a missing or short answer shows
+   * the browser's message, or English text where the browser has none, and
+   * an answer over the maximum shows `maxlength-error-text`. Set it to word
+   * every constraint in the page's language. An error set with
+   * `custom-error` or `setCustomValidity` outranks it.
    * When NOT to use: do not use it for server-side or cross-field errors; set
    * `custom-error` or call `setCustomValidity` for those.
    */
@@ -330,7 +326,8 @@ export class KiTextarea {
 
   private controlId = `ki-textarea-${Math.random().toString(36).slice(2)}`;
   private textarea: HTMLTextAreaElement | undefined;
-  private languageObserver?: MutationObserver;
+  // Set on the first connection: the maxlengthErrorText default waits for it.
+  private connected = false;
   private text = '';
   private updatingFromInput = false;
   private commitBaseline = '';
@@ -406,7 +403,6 @@ export class KiTextarea {
    * application code.
    */
   get validationMessage(): string {
-    this.syncValidity();
     return this.internals.validationMessage;
   }
 
@@ -436,8 +432,6 @@ export class KiTextarea {
    * When NOT to use: do not call it on every keystroke; it interrupts the user.
    */
   reportValidity(): boolean {
-    // An inherited language change may still be queued for the observer.
-    this.syncValidity();
     return this.internals.reportValidity();
   }
 
@@ -455,26 +449,7 @@ export class KiTextarea {
   }
 
   private connectedCallback(): void {
-    if (!Build.isBrowser || typeof MutationObserver === 'undefined') return;
-    const refresh = (): void => {
-      observer.disconnect();
-      // Observe the inheritance chain up to the nearest explicit language.
-      // An intermediate element can start supplying its own language later.
-      for (let element: Element | null = this.host; element; ) {
-        observer.observe(element, { attributes: true, attributeFilter: ['lang'] });
-        if (element.hasAttribute('lang')) break;
-        const parent: ParentNode | null = element.parentNode;
-        element = element.parentElement ?? (parent instanceof ShadowRoot ? parent.host : null);
-      }
-      this.syncValidity();
-    };
-    const observer = new MutationObserver(refresh);
-    this.languageObserver = observer;
-    refresh();
-  }
-
-  private disconnectedCallback(): void {
-    this.languageObserver?.disconnect();
+    if (Build.isBrowser) this.connected = true;
   }
 
   private componentWillLoad(): void {
@@ -621,7 +596,6 @@ export class KiTextarea {
     this.internals.setFormValue(this.effectiveDisabled ? null : this.value);
   }
 
-  @Watch('lang')
   private syncValidity(): void {
     if (!Build.isBrowser) return;
     if (!this.textarea?.validity) {
@@ -655,24 +629,21 @@ export class KiTextarea {
       (length < minimum || (nativeValueMatches && nativeValidity.tooShort));
     const nativeMessage = this.textarea.validationMessage;
     let message = nativeMessage;
-    if (tooLong || tooShort || valueMissing) {
-      const language = textareaValidationLanguages.find((lang) =>
-        this.host.matches(`:lang(${lang})`),
-      );
-      const strings = textareaValidationMessages(language);
-      if (tooLong) {
-        const authored = authoredValidationMessage(this.authoredMaximumMessage);
-        message =
-          authored?.replaceAll('{max}', String(normalizeLengthLimit(this.maxlength) ?? '')) ??
-          strings.tooLong;
-      } else if (
-        language ||
-        !nativeMessage ||
+    if (tooLong) {
+      const authored = authoredValidationMessage(this.authoredMaximumMessage);
+      message =
+        authored?.replaceAll('{max}', String(normalizeLengthLimit(this.maxlength) ?? '')) ??
+        textareaValidationMessages.tooLong;
+    } else if (
+      (tooShort || valueMissing) &&
+      // Kimen's English text stands in where the browser has no message.
+      (!nativeMessage ||
         !nativeValueMatches ||
-        !(tooShort ? nativeValidity.tooShort : nativeValidity.valueMissing)
-      ) {
-        message = tooShort ? strings.tooShort(minimum) : strings.required;
-      }
+        !(tooShort ? nativeValidity.tooShort : nativeValidity.valueMissing))
+    ) {
+      message = tooShort
+        ? textareaValidationMessages.tooShort(minimum)
+        : textareaValidationMessages.required;
     }
 
     this.internals.setValidity(

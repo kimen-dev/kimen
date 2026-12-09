@@ -31,7 +31,7 @@ export async function launchLocalBrowser(signal?: AbortSignal, custom = false): 
     ({ chromium } = await import('playwright-core'));
   } catch {
     throw new Error(
-      `Install playwright-core@1.65.1 alongside @kimen/mcp-server (npm install playwright-core@1.65.1). ${setup}`,
+      `Install playwright-core@1.65.2 alongside @kimen/mcp-server (npm install playwright-core@1.65.2). ${setup}`,
     );
   }
   const configured = process.env['KIMEN_CHROMIUM_PATH'];

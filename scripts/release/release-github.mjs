@@ -28,6 +28,11 @@ const generatedFiles = [
   'changes/api/packages/animation.json',
   'changes/api/packages/catalog.json',
   'packages/catalog/src/generated/catalog.ts',
+  // The agent documents open with the Elements version they describe, so the
+  // regeneration after the version bump rewrites them.
+  'llms.txt',
+  'llms-full.txt',
+  'packages/elements/llms.txt',
 ];
 export const releaseCommitFiles = [
   ...new Set([

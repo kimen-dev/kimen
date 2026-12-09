@@ -892,6 +892,25 @@
         }
       }
     },
+    "switch": {
+      "unchecked": {
+        "rest": {
+          "thumb": {
+            "$value": "{ki.text.low-em}"
+          }
+        },
+        "hover": {
+          "thumb": {
+            "$value": "{ki.text.low-em}"
+          }
+        },
+        "active": {
+          "thumb": {
+            "$value": "{ki.text.low-em}"
+          }
+        }
+      }
+    },
     "contrast-more": {
       "select": {
         "placeholder-fg": {

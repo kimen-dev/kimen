@@ -3474,7 +3474,7 @@
           "tagName": "ki-avatar-group",
           "description": "A token-styled companion container that stacks `ki-avatar` children as one\noverlapping row with a configurable visible cap and a static \"+N\" overflow\ncounter.",
           "whenToUse": "a compact \"who is involved\" stack — the members of a shared\ndocument, project card or event row — where space deserves only the first\nfew identities and an exact \"+N\" counter accounts for the rest.",
-          "whenNotToUse": "as a member picker or expandable overflow (future interactive\ngrouping — the counter is static text, never a button), for a single\nidentity (use `ki-avatar` alone), or with children other than `ki-avatar`\n(foreign markup is unsupported and not repaired, 016 precedent).",
+          "whenNotToUse": "as a member picker or expandable overflow (future interactive\ngrouping — the counter is static text, never a button), for a single\nidentity (use `ki-avatar` alone), or with children other than `ki-avatar`\n(foreign markup is unsupported and not repaired).",
           "attributes": [
             {
               "name": "max",
@@ -14932,7 +14932,7 @@
             },
             {
               "name": "scroll",
-              "description": "Focusable native code scroll area."
+              "description": "Native scroll area of the code; a Tab stop only when the code overflows."
             }
           ],
           "cssProperties": [
@@ -51484,7 +51484,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Accessible name of the scroll region (\"Release notes\", \"Chat\nmessages\"). Assistive technology receives a `region` with this name\nwhose slotted content keeps its own semantics. Documented as\nrequired: a scroller without a label renders but exposes no accessible\nname and fails the accessibility audit (015-ki-progress precedent).\nThe label is never rendered visually.",
+              "description": "Accessible name of the scroll region (\"Release notes\", \"Chat\nmessages\"). Assistive technology receives a `region` with this name\nwhose slotted content keeps its own semantics. Documented as\nrequired: a scroller without a label renders but exposes no accessible\nname and fails the accessibility audit.\nThe label is never rendered visually.",
               "required": true
             },
             {
@@ -51505,7 +51505,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Accessible name of the scroll region (\"Release notes\", \"Chat\nmessages\"). Assistive technology receives a `region` with this name\nwhose slotted content keeps its own semantics. Documented as\nrequired: a scroller without a label renders but exposes no accessible\nname and fails the accessibility audit (015-ki-progress precedent).\nThe label is never rendered visually.",
+              "description": "Accessible name of the scroll region (\"Release notes\", \"Chat\nmessages\"). Assistive technology receives a `region` with this name\nwhose slotted content keeps its own semantics. Documented as\nrequired: a scroller without a label renders but exposes no accessible\nname and fails the accessibility audit.\nThe label is never rendered visually.",
               "attribute": "label",
               "reflects": false,
               "required": true
@@ -60764,7 +60764,7 @@
             {
               "name": "--ki-switch-unchecked-active-thumb",
               "description": "color used by the switch component for unchecked active thumb.",
-              "default": "var(--ki-surface-special-light-s0-dark-s4)",
+              "default": "light-dark(var(--ki-surface-special-light-s0-dark-s4),var(--ki-text-low-em))",
               "material3Default": "var(--ki-outline-high-em)"
             },
             {
@@ -60796,7 +60796,7 @@
             {
               "name": "--ki-switch-unchecked-hover-thumb",
               "description": "color used by the switch component for unchecked hover thumb.",
-              "default": "var(--ki-surface-special-light-s0-dark-s4)",
+              "default": "light-dark(var(--ki-surface-special-light-s0-dark-s4),var(--ki-text-low-em))",
               "material3Default": "var(--ki-outline-high-em)"
             },
             {
@@ -60813,7 +60813,7 @@
             {
               "name": "--ki-switch-unchecked-rest-thumb",
               "description": "color used by the switch component for unchecked rest thumb.",
-              "default": "var(--ki-surface-special-light-s0-dark-s4)",
+              "default": "light-dark(var(--ki-surface-special-light-s0-dark-s4),var(--ki-text-low-em))",
               "material3Default": "var(--ki-outline-high-em)"
             },
             {
@@ -63578,7 +63578,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, Kimen selects a message for the\nfield's HTML language when supported, falling back to the browser message\nfor missing or short answers when available and to English otherwise.\nAn error set with `custom-error`\nor `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those."
+              "description": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, a missing or short answer shows\nthe browser's message, or English text where the browser has none, and\nan answer over the maximum shows `maxlength-error-text`. Set it to word\nevery constraint in the page's language. An error set with\n`custom-error` or `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those."
             },
             {
               "name": "help-text",
@@ -63622,7 +63622,7 @@
                 "text": "string | undefined"
               },
               "default": "'Shorten the text to fit the character limit.'",
-              "description": "Localized message for an over-limit value. `{max}` is replaced by the\nmaximum. `error-text` and `setCustomValidity()` take precedence.\nBuilt-in validation messages exist in English and Spanish only: on a\npage in any other language they are in English.\nWhen to use: translate the soft maximum message for the page language."
+              "description": "Message for an over-limit value; `{max}` is replaced by the maximum.\nWithout it the message is the English default, whatever the page\nlanguage. `error-text` and `setCustomValidity()` take precedence.\nWhen to use: translate the maximum message or name the limit in it."
             },
             {
               "name": "maxlength-mode",
@@ -63768,7 +63768,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, Kimen selects a message for the\nfield's HTML language when supported, falling back to the browser message\nfor missing or short answers when available and to English otherwise.\nAn error set with `custom-error`\nor `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.",
+              "description": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, a missing or short answer shows\nthe browser's message, or English text where the browser has none, and\nan answer over the maximum shows `maxlength-error-text`. Set it to word\nevery constraint in the page's language. An error set with\n`custom-error` or `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.",
               "attribute": "error-text",
               "reflects": true
             },
@@ -63827,7 +63827,7 @@
                 "text": "string | undefined"
               },
               "default": "'Shorten the text to fit the character limit.'",
-              "description": "Localized message for an over-limit value. `{max}` is replaced by the\nmaximum. `error-text` and `setCustomValidity()` take precedence.\nBuilt-in validation messages exist in English and Spanish only: on a\npage in any other language they are in English.\nWhen to use: translate the soft maximum message for the page language.",
+              "description": "Message for an over-limit value; `{max}` is replaced by the maximum.\nWithout it the message is the English default, whatever the page\nlanguage. `error-text` and `setCustomValidity()` take precedence.\nWhen to use: translate the maximum message or name the limit in it.",
               "attribute": "maxlength-error-text",
               "reflects": true
             },

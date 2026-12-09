@@ -9,9 +9,9 @@ import { commands, page, userEvent } from 'vitest/browser';
 // what is asserted), never internals (Art. III). They live outside src/ so
 // Stencil never compiles them; the build gate runs before type-aware gates.
 import { defineCustomElement } from '../dist/components/ki-switch.js';
-import { expectAccessible, settleEntryMotion } from './axe';
+import { expectAccessible, parkPointer, settleEntryMotion } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
-import { paintContrast } from './contracts';
+import { contrast, paintContrast, parseColor } from './contracts';
 import { partDisplayAtFirstRender } from './first-render';
 import { moveToNewParent } from './reconnect';
 
@@ -171,6 +171,32 @@ const themeGlyphs = [
     color: 'rgb(32, 66, 37)',
   },
 ] as const;
+
+/** The colour `value` computes to in the page's current scheme. */
+function colorOf(value: string): string {
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  document.body.append(probe);
+  const { color } = getComputedStyle(probe);
+  probe.remove();
+  return color;
+}
+
+/** A translucent paint composited over an opaque page colour. */
+function laidOver(paint: string, page: string): ReturnType<typeof parseColor> {
+  const top = parseColor(paint);
+  const ground = parseColor(page);
+  const mix = (front: number, back: number): number => front * top.a + back * (1 - top.a);
+  return { a: 1, b: mix(top.b, ground.b), g: mix(top.g, ground.g), r: mix(top.r, ground.r) };
+}
+
+/** Forces a scheme and lets the track's colour cross-fade settle. */
+async function forceScheme(scheme: 'dark' | 'light'): Promise<void> {
+  document.documentElement.setAttribute('data-ki-color-scheme', scheme);
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  await settleEntryMotion();
+}
 
 /** Resolves a token to its computed value through a probe element. */
 function baseOf(el: KiSwitchElement): HTMLElement {
@@ -519,6 +545,41 @@ describe('ki-switch in a real browser', () => {
     const el = await mount();
 
     expect(await repaintedUnderForcedDark(el)).toEqual(expect.arrayContaining(['track', 'thumb']));
+  });
+
+  it('S36 the dark off thumb clears 3:1 against its track on the page and dialog surfaces', async () => {
+    const el = await mount();
+    await parkPointer();
+    await forceScheme('light');
+    expect(getComputedStyle(thumbPart(el)).backgroundColor).toBe(colorOf('var(--ki-surface-s0)'));
+
+    await forceScheme('dark');
+    const rest = {
+      thumb: getComputedStyle(thumbPart(el)).backgroundColor,
+      track: getComputedStyle(trackPart(el)).backgroundColor,
+    };
+    const hover = {
+      thumb: colorOf('var(--ki-switch-unchecked-hover-thumb)'),
+      track: colorOf('var(--ki-switch-unchecked-hover-track)'),
+    };
+    expect(rest.thumb).toBe(colorOf('var(--ki-text-low-em)'));
+    // Like the token sweep of the switch glyphs, the track is laid on the
+    // page or dialog surface; the decorative well under it is not counted.
+    for (const surface of ['s0', 's1', 's2']) {
+      const page = colorOf(`var(--ki-surface-${surface})`);
+      for (const [state, { thumb, track }] of Object.entries({ rest, hover })) {
+        expect(
+          contrast(parseColor(thumb), laidOver(track, page)),
+          `${state} thumb on surface ${surface}`,
+        ).toBeGreaterThanOrEqual(3);
+      }
+    }
+
+    const disabled = await mount('disabled');
+    await forceScheme('dark');
+    expect(getComputedStyle(thumbPart(disabled)).backgroundColor).toBe(
+      colorOf('var(--ki-surface-s4)'),
+    );
   });
 
   it('S14 material3 restyles the checked and unchecked tracks without markup changes', async () => {

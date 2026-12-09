@@ -19,18 +19,16 @@
   "customElements": "generated/custom-elements.json",
   "files": [
     "dist/index.js",
-    "dist/index.js.map",
     "dist/index.d.ts",
     "dist/engine",
+    "!dist/engine/*.map",
     "dist/contracts/scene-definition.d.ts",
     "dist/contracts/scene-definition.js",
-    "dist/contracts/scene-definition.js.map",
     "dist/contracts/step-end.js",
-    "dist/contracts/step-end.js.map",
     "dist/components",
     "!dist/components/index.js",
-    "!dist/components/index.js.map",
     "!dist/components/index.d.ts",
+    "!dist/components/*.map",
     "dist/types",
     "loader/index.js",
     "loader/index.d.ts",
@@ -38,9 +36,13 @@
     "generated/custom-elements.json",
     "NOTICE",
     "dist/custom",
-    "dist/contracts/scene-validation.*",
-    "dist/player/player-clock.*",
-    "dist/player/scene-theme.*"
+    "!dist/custom/*.map",
+    "dist/contracts/scene-validation.d.ts",
+    "dist/contracts/scene-validation.js",
+    "dist/player/player-clock.d.ts",
+    "dist/player/player-clock.js",
+    "dist/player/scene-theme.d.ts",
+    "dist/player/scene-theme.js"
   ],
   "exports": {
     ".": {

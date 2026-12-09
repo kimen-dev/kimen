@@ -525,5 +525,10 @@
     "ki-top-nav.css": "edbf56db2977eed810da9eacf86ba232c169af1dceb3e571be5b197c06c2d35e",
     "tokens.css": "9d7c312f86f5d1c3bd86743aa5a0b34d723c1528c82597ad8c61c5d1adf076af",
     "tokens.material3.css": "25477ebd86de0ad169631221db5710e449c9d4ce127624117928ba63c6fb9014"
+  },
+  "switchOffThumb": {
+    "ki-form.css": "70daf857b8864c18187673cf8db61712c2f5c2f1f4a7d9a47598b0d22a64f2b8",
+    "ki-switch.css": "38dd7942996eb3c1d7a29a4382b6589ad7eee67962ec7bd416b57dc611a9a32a",
+    "tokens.css": "cffb9e698beec37aefe85217c2a09cf9bbc2ed5fab82871f9f6260560ff679d4"
   }
 }

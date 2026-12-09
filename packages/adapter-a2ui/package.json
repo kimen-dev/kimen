@@ -3,7 +3,7 @@
   "version": "0.10.1",
   "private": false,
   "license": "Apache-2.0",
-  "description": "Kimen adapter for A2UI: disposable by design (constitution Art. VIII). Translates declarative A2UI messages into the neutral catalog and renders them only through the guarded renderer. Supported protocol versions live in COMPAT.md, versioned with the adapter.",
+  "description": "Kimen adapter for A2UI: disposable by design. Translates declarative A2UI messages into the neutral catalog and renders them only through the guarded renderer. Supported protocol versions live in COMPAT.md, versioned with the adapter.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kimen-dev/kimen.git",

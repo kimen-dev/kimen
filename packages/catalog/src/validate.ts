@@ -92,7 +92,7 @@ export interface CatalogPropConstraint {
    */
   readonly required?: boolean;
   /**
-   * A required string prop may be EXACTLY empty (spec 037): `""` is a
+   * A required string prop may be EXACTLY empty: `""` is a
    * deliberate value — `img`'s `alt` marks a decorative image — while white
    * space alone is still `missing-required-prop`. Valid only alongside
    * `required` on a `string` constraint. Absent means a blank value is
@@ -115,8 +115,8 @@ export interface CatalogPropConstraint {
    * `allowedUrlOrigins`). `'idref'` marks a `string` prop that names another
    * element: its value must be the `id` of a node of the same spec or live
    * surface (`invalid-reference`), and renderers write it as the DOM id they
-   * allocated for that node, never as a host page id (spec 152). `'text'`
-   * marks a `string` prop that is never a URL, whatever its name (spec 154):
+   * allocated for that node, never as a host page id. `'text'`
+   * marks a `string` prop that is never a URL, whatever its name:
    * `ki-confirmation`'s `action` is a tool identifier. Absent means opaque
    * text, except under a URL attribute name (`href`, `src`, `action`, …),
    * which the URL policy holds as a URL.
@@ -157,11 +157,11 @@ export interface CatalogEntry {
 }
 
 /**
- * The immutable catalog value every boundary resolves (spec 032): the
+ * The immutable catalog value every boundary resolves: the
  * built-in generated catalog satisfies it structurally, and
  * `createCatalog` produces deep-frozen instances of it. Validation and
  * rendering accept one explicitly; when absent they use the built-in
- * catalog, so the pre-032 behavior is the default path unchanged.
+ * catalog.
  */
 export interface Catalog {
   /** The catalog document format version the catalog was built under. */
@@ -184,7 +184,7 @@ export { FORBIDDEN_KEYS, NODE_ID_GRAMMAR };
 const builtInCatalog: Catalog = catalogStructure;
 
 /**
- * What a bound node fires (spec 154): one declared action name, or a map from
+ * What a bound node fires: one declared action name, or a map from
  * declared event names to declared action names.
  */
 export type ActionBinding = string | Readonly<Record<string, string>>;
@@ -192,7 +192,7 @@ export type ActionBinding = string | Readonly<Record<string, string>>;
 /** A node of the neutral UI-spec tree: one cataloged component instance. */
 export interface UiSpecNode {
   /**
-   * Optional stable identity (spec 035, D2): matches `NODE_ID_GRAMMAR`, is
+   * Optional stable identity: matches `NODE_ID_GRAMMAR`, is
    * unique within its document (and within a live surface), and is the only
    * address a live-surface operation can target. A dialog invoker may also
    * reference it using `commandfor`. The logical id stays in the spec.
@@ -201,14 +201,14 @@ export interface UiSpecNode {
   readonly component: string;
   readonly props?: Readonly<Record<string, boolean | number | string>> | undefined;
   /**
-   * The node's binding (dispatch is 028's job): the name of one of the spec's
-   * declared actions, fired on the event the catalog entry derives, or a map
-   * from events the entry declares to the declared action each fires
-   * (spec 154).
+   * The node's binding (dispatch is the renderer's job): the name of one of
+   * the spec's declared actions, fired on the event the catalog entry
+   * derives, or a map from events the entry declares to the declared action
+   * each fires.
    */
   readonly action?: ActionBinding | undefined;
   /**
-   * The other fields a bound node's action carries (spec 153): each key
+   * The other fields a bound node's action carries: each key
    * names an entry of the action data, each value is the id of a node of the
    * same spec whose live value fills it at the gesture. Every named field is
    * asked for validity first; an invalid one stops the action.
@@ -221,7 +221,7 @@ export interface UiSpecNode {
 /** The neutral, protocol-free UI-spec document agents emit (data, not code). */
 export interface UiSpec {
   readonly version: 1;
-  /** Every action a binding may reference MUST be declared here (FR-005). */
+  /** Every action a binding may reference MUST be declared here. */
   readonly actions?: readonly string[] | undefined;
   readonly root: UiSpecNode;
 }
@@ -271,19 +271,19 @@ export interface ValidationReport {
 }
 
 /**
- * The declared validation payload budget in UTF-8 bytes (FR-014): a spec
+ * The declared validation payload budget in UTF-8 bytes: a spec
  * beyond it is rejected before deep traversal, so validation time and memory
  * stay bounded for standalone consumers. A byte budget bounds depth and node
  * count by construction; the finer render-time budgets (depth, node count,
- * accumulated stream) are the guarded renderer's contract (028 FR-006).
+ * accumulated stream) are the guarded renderer's contract.
  */
 export const VALIDATION_MAX_BYTES = 262_144;
 
-/** The most fields one node may collect (spec 153 FR-002, `collect-budget`). */
+/** The most fields one node may collect (`collect-budget`). */
 export const COLLECT_MAX_ENTRIES = 32;
 
 /**
- * The prop whose live value a collected field contributes (spec 153 FR-004):
+ * The prop whose live value a collected field contributes:
  * the first of `checked`, `selected` and `value` its catalog entry declares.
  * A field whose entry declares none has nothing to collect.
  */
@@ -300,7 +300,7 @@ export function collectedValueProp(
 }
 
 /**
- * The declared validation depth budget (FR-014 hardening): a byte budget
+ * The declared validation depth budget: a byte budget
  * bounds total node count but not call-stack depth — a few kilobytes of
  * `[[[[…` would otherwise turn every recursive layer (walk, schema parse)
  * into a stack overflow instead of a report. 256 levels is far beyond any
@@ -314,10 +314,9 @@ interface Snapshot {
 }
 
 /**
- * Labels naming the surface a purity-wall crossing reports (spec 032): UI
- * specs by default; catalog definitions cross the SAME wall under their own
- * name so one wall serves both boundaries (Art. I) without ambiguous
- * diagnostics.
+ * Labels naming the surface a purity-wall crossing reports: UI specs by
+ * default; catalog definitions cross the SAME wall under their own name so
+ * one wall serves both boundaries without ambiguous diagnostics.
  */
 interface WallLabels {
   /** Root path segment and message subject (e.g. `spec`, `definition`). */
@@ -560,7 +559,7 @@ const uiSpecSchema = z.strictObject({
   actions: z.optional(z.array(z.string().check(z.minLength(1)))),
   root: uiSpecNodeSchema,
 });
-/** The UI-spec schema, typed loosely for tests/zod-parity.spec.ts alone; the entry does not export it. */
+/** The UI-spec schema, typed loosely for the schema parity tests alone; the entry does not export it. */
 export const uiSpecShape: { safeParse(data: unknown): unknown } = uiSpecSchema;
 
 /**
@@ -869,9 +868,9 @@ function checkId(
 export interface NodeValidationScope {
   readonly ids: Map<string, string>;
   readonly commandTargets: { readonly id: string; readonly path: string }[];
-  /** Every `idref` prop value of the scope, resolved after all nodes (spec 152). */
+  /** Every `idref` prop value of the scope, resolved after all nodes. */
   readonly references: { readonly id: string; readonly path: string }[];
-  /** Every `collect` target of the scope, resolved after all nodes (spec 153). */
+  /** Every `collect` target of the scope, resolved after all nodes. */
   readonly collects: { readonly id: string; readonly path: string }[];
   /** The ids of the scope's nodes whose entry declares a value to collect. */
   readonly collectable: Set<string>;
@@ -1237,7 +1236,7 @@ function checkDecisionTargets(
  * The value an untrusted name resolves to in a catalog record, by OWN
  * property only. Catalogs are plain objects: `in` or bare indexing would
  * resolve `toString`, `constructor` or `hasOwnProperty` through the
- * prototype chain and accept an undeclared component, prop or slot (028 S20).
+ * prototype chain and accept an undeclared component, prop or slot.
  * Internal: shared with the renderers, not part of the package's surface.
  */
 export function ownEntry<T>(
@@ -1643,7 +1642,7 @@ export function deepFreeze<T>(value: T): T {
  * (string input is parsed as JSON after a byte-budget pre-check; object input
  * is snapshotted without invoking foreign code). Returns the clone plus any
  * issues; on a non-empty `issues`, `data` is undefined. The guarded renderer
- * (spec 028) reuses this so both boundaries share one purity wall (Art. I).
+ * reuses this so both boundaries share one purity wall.
  */
 export function toPlainData(
   input: unknown,
@@ -1684,12 +1683,12 @@ export function toPlainData(
 export interface ValidationContext {
   /** Trusted synchronous lookup for named page-pattern datasets. Unknown names return undefined. */
   readonly resolveSource?: ((name: string) => unknown) | undefined;
-  /** The catalog in use (spec 032); absent, the built-in generated catalog. */
+  /** The catalog in use; absent, the built-in generated catalog. */
   readonly catalog?: Catalog | undefined;
-  /** Accept only literal catalog component nodes and slot text (spec 301). */
+  /** Accept only literal catalog component nodes and slot text. */
   readonly closedTree?: boolean | undefined;
   /**
-   * The allowed origins of URL props (FR-018). Absent, URL props are held to
+   * The allowed origins of URL props. Absent, URL props are held to
    * the scheme allowlist alone. Present — even empty — every URL prop value
    * must be an absolute http(s) URL whose origin is listed exactly as
    * `URL.origin` prints it (`https://cdn.example.com`); relative references
@@ -1704,12 +1703,12 @@ export interface ValidationContext {
  * Validates already-plain data (a `toPlainData` clone) against the catalog
  * in use: neutral-format shape, catalog membership, prop types, required
  * props, numeric bounds, the URL policy, declared actions and slots. Returns
- * the typed spec alongside the report so a caller that will render (spec
- * 028) never re-parses. Never touches untrusted input directly. A caller
+ * the typed spec alongside the report so a caller that will render never
+ * re-parses. Never touches untrusted input directly. A caller
  * providing a scope resolves its command references after validating all
  * participating roots. The report names the root by `rootPath`. A
  * `fragment` is a live op's node: its placement is checked where it lands,
- * on the batch's resulting state, never as a root of its own (spec 158 D4).
+ * on the batch's resulting state, never as a root of its own.
  * `propWrite` is the attribute-facing projection of a live node. Its whole
  * contract is validated separately on the resulting state.
  */
@@ -1790,9 +1789,9 @@ export function validatePlainData(
 }
 
 /**
- * Validates an agent-emitted UI spec against the generated catalog (FR-004).
+ * Validates an agent-emitted UI spec against the generated catalog.
  * Pure data processing over `input`: no spec content is ever executed —
- * string input is measured against the byte budget (FR-014) before parsing,
+ * string input is measured against the byte budget before parsing,
  * object input crosses the iterative snapshot wall (budgets enforced while
  * walking, foreign code never invoked, see `snapshotPlainData`) — nothing
  * outside the spec is ever mutated, every check runs on the plain-data

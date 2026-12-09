@@ -1,7 +1,7 @@
 /**
- * @kimen/adapter-mcp-apps (spec 030, constitution Art. VIII): the MCP Apps
- * (SEP-1865) protocol adapter. It exposes Kimen surfaces to MCP Apps hosts as
- * predeclared, self-contained `ui://` resources whose only render path is the
+ * @kimen/adapter-mcp-apps: the MCP Apps (SEP-1865) protocol adapter. It
+ * exposes Kimen surfaces to MCP Apps hosts as predeclared, self-contained
+ * `ui://` resources whose only render path is the
  * guarded renderer over the neutral catalog (@kimen/catalog), reached through
  * its live surface so a result can change only what it names — the durable
  * catalog and `ki-*` elements never learn the MCP Apps vocabulary. Disposable

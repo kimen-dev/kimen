@@ -54,10 +54,17 @@
   max-block-size: var(--ki-diagram-viewport-max-block-size);
 }
 
+/* The drawing scrolls, so it draws the single inner ring of a focusable
+ * scroll area (component rules): flush inside its edge, as wide as the ring
+ * and without the glow its edge would cut. The standard offset and glow stay
+ * as fallbacks because the published contract lists them as read here. */
 [part="viewport"]:focus-visible {
+  --_ki-diagram-ring-offset: calc(-1 * var(--ki-focus-ring-width));
+  --_ki-diagram-ring-glow: none;
+
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
-  outline-offset: var(--ki-focus-ring-offset);
-  box-shadow: var(--ki-focus-primary);
+  outline-offset: var(--_ki-diagram-ring-offset, var(--ki-focus-ring-offset));
+  box-shadow: var(--_ki-diagram-ring-glow, var(--ki-focus-primary));
 }
 
 [part="diagram"] {

@@ -1,4 +1,4 @@
-/** The five semantic tones of a toast (spec 049 FR-001). */
+/** The five semantic tones of a toast. */
 export type KiToastTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
 /** Why a toast left, carried by `ki-dismiss` (issue #353). */
@@ -15,7 +15,7 @@ export const KI_TOAST_DEFAULT_DURATION = 5000;
 
 /**
  * How long the toast stays before it leaves on its own, in milliseconds, or
- * `null` when it waits for the person (FR-003). A toast holding an action or
+ * `null` when it waits for the person. A toast holding an action or
  * in the danger tone always waits, whatever its `duration` (WCAG 2.2.1).
  * Otherwise an explicit finite duration of zero or more wins, zero meaning
  * "wait"; anything else counts as unset and gets the default.

@@ -66,9 +66,10 @@ Supply the form token group. In schema mode, the controller validates and reads 
 `maxlengthMode="hard"` to cap typing and pasting. Both modes validate
 host-supplied drafts and expose a length error when the draft exceeds the maximum.
 The maximum length error uses nonblank `errorText`, then nonblank
-`maxlengthErrorText`, then the shared default message. Default validation
-messages use the device language in English and Spanish. Supply `errorText`
-for other languages or application-specific wording.
+`maxlengthErrorText`, where `{max}` stands for the maximum, then the shared
+default message. Default validation messages are in English whatever the
+device language. Supply `errorText` for another language or
+application-specific wording.
 In hard mode, `TextInput.maxLength` handles typing, paste, selection, and IME.
 Kimen normalizes CRLF and CR to LF when it receives the edit. The platform can
 count the CR before normalization, so a three-unit limit can leave `A\n`

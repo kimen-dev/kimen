@@ -1,15 +1,15 @@
 /**
- * The guarded renderer (spec 028, Art. VIII): untrusted UI specs reach the
- * DOM only through the neutral catalog. Components, props and actions outside
+ * The guarded renderer: untrusted UI specs reach the DOM only through the
+ * neutral catalog. Components, props and actions outside
  * the catalog contract are rejected fail-closed with machine-readable
  * diagnostics; no code path executes from spec data; and declared budgets
  * bound every render, including the accumulated state of a stream.
  *
- * The renderer owns the SAFE-RENDER semantics over the neutral format of
- * spec 027 (budgets, inert attachment, streaming) and adds no schema of its
+ * The renderer owns the SAFE-RENDER semantics over the neutral UI spec
+ * format (budgets, inert attachment, streaming) and adds no schema of its
  * own: catalog membership, prop types and limits, the URL policy, declared
  * actions and the purity wall all come from `@kimen/catalog`'s validation
- * layer (Art. I, one source of truth). It is client-side (touches `document`);
+ * layer (one source of truth). It is client-side (touches `document`);
  * SSR/DSD is a deferred bet.
  */
 import { type ActionData, projectActionDetail, serializeFilterState } from './action-detail.js';
@@ -96,13 +96,13 @@ export interface RenderOptions {
   readonly onAction?: (event: ActionEvent) => void;
   /**
    * Receives what goes wrong after the render: once, the first action the
-   * action-rate budget holds (spec 162). A rejected render is reported in
+   * action-rate budget holds. A rejected render is reported in
    * its result, never here.
    */
   readonly onDiagnostic?: (diagnostic: RenderDiagnostic) => void;
   /**
    * Names the actions the host consumes itself and never sends on, such as
-   * the A2UI adapter's write-backs to its own data model (spec 162 S9). Such
+   * the A2UI adapter's write-backs to its own data model. Such
    * an action reaches `onAction` at once and spends nothing of the
    * action-rate budget. Decide by what the host bound, never by spec data
    * alone: a spec can choose any action name.
@@ -111,22 +111,22 @@ export interface RenderOptions {
   readonly budgets?: Partial<RenderBudgets>;
   /**
    * The catalog schema version the spec was authored against. When present
-   * and unsupported the render is rejected fail-closed (FR-012, S13); when
+   * and unsupported the render is rejected fail-closed; when
    * absent the render proceeds under the renderer's own catalog.
    */
   readonly catalogSchemaVersion?: string;
   /**
-   * The catalog to validate and render against (spec 032): a value from
-   * `createCatalog`, or absent for the built-in generated catalog — the
-   * default path, byte-for-byte the pre-032 behavior. Membership, prop
-   * constraints, `type`-prop pinning and the version-skew gate all read
-   * this catalog in use; it is never half-applied (032 FR-011).
+   * The catalog to validate and render against: a value from
+   * `createCatalog`, or absent for the built-in generated catalog (the
+   * default path). Membership, prop constraints, `type`-prop pinning and
+   * the version-skew gate all read this catalog in use; it is never
+   * half-applied.
    */
   readonly catalog?: Catalog;
-  /** Reject blocks and native primitives before rendering (spec 301). */
+  /** Reject blocks and native primitives before rendering. */
   readonly closedTree?: boolean;
   /**
-   * The allowed origins of URL props (FR-004, S23) and Markdown destinations.
+   * The allowed origins of URL props and Markdown destinations.
    * Absent, URLs are held to the scheme allowlist alone. Present — even empty —
    * each URL must be an absolute http(s) URL whose origin is listed
    * exactly as `URL.origin` prints it (`https://cdn.example.com`); relative
@@ -267,8 +267,8 @@ function firstInDocument(elements: readonly Element[]): Element | undefined {
 }
 
 /**
- * A bound node's dispatch extended with the fields it collects (spec 153
- * FR-003, FR-004). At the gesture every named field is resolved and asked
+ * A bound node's dispatch extended with the fields it collects. At the
+ * gesture every named field is resolved and asked
  * for validity, all of them so each invalid one shows its message; if any is
  * invalid nothing is dispatched and the first invalid field in document
  * order takes the focus and the browser's bubble. Otherwise each name
@@ -331,10 +331,10 @@ function claim(event: Event): boolean {
 }
 
 /**
- * Attaches one text child (FR-004): a text node in the default slot, or a
+ * Attaches one text child: a text node in the default slot, or a
  * `<span slot>` holder carrying a text node in a named slot. Returns the DOM
- * node that represents the child, so the live surface (spec 035) can later
- * update or detach exactly that node.
+ * node that represents the child, so the live surface can later update or
+ * detach exactly that node.
  */
 export function attachText(
   parent: Node,
@@ -357,7 +357,7 @@ export function attachText(
 /**
  * Writes one validated prop as an attribute. A neutral node id a prop names
  * (a dialog invoker's `commandfor`, or a prop the catalog in use marks
- * `format: "idref"`, spec 152) is written as the DOM id the renderer
+ * `format: "idref"`) is written as the DOM id the renderer
  * allocated for that node, never as the spec's value, so it cannot resolve
  * to an element of the host page.
  */
@@ -405,7 +405,7 @@ export function writeProp(
 
 /**
  * Creates the element of one validated, guarded node: a catalog component
- * or a native primitive (spec 037), the latter with what the renderer pins
+ * or a native primitive, the latter with what the renderer pins
  * on it (an image's referrer policy and container-fit sizing). Markdown
  * receives the host's scope before any source is attached.
  */
@@ -440,7 +440,7 @@ export function createNodeElement(
 
 /**
  * Writes the validated props of a node: a native layout element's props are
- * layout written through the CSSOM (spec 037 D4), every other prop is an
+ * layout written through the CSSOM, every other prop is an
  * attribute. Never a `style` or `class` attribute from spec data.
  */
 export function writeProps(
@@ -658,8 +658,8 @@ function wireEventActions(
 }
 
 /**
- * Wires a node's binding (FR-003): by name, the activation `wireActivation`
- * derives from the catalog entry; per event, each listed event (spec 154).
+ * Wires a node's binding: by name, the activation `wireActivation`
+ * derives from the catalog entry; per event, each listed event.
  * `dispatchOf` gives the dispatch of one action, or is undefined when there
  * is no action channel.
  */
@@ -804,8 +804,8 @@ export type PreflightOptions = Omit<
 };
 
 /**
- * The guarded renderer's verdict on an untrusted UI spec, without a DOM
- * (spec 038 FR-014): exactly the preparation `renderUiSpec` runs before its
+ * The guarded renderer's verdict on an untrusted UI spec, without a DOM:
+ * exactly the preparation `renderUiSpec` runs before its
  * first attach — purity wall, version gate, payload budget, catalog
  * validation, then the renderer-native depth, node-count, tag, activation,
  * icon availability and prop-name guards. Icon availability reflects the
@@ -831,7 +831,7 @@ export function preflightUiSpec(input: unknown, options: PreflightOptions = {}):
 
 /**
  * Renders a complete untrusted UI spec into `surface`, fail-closed and
- * atomic (FR-007): full validation precedes the first attach, so a rejected
+ * atomic: full validation precedes the first attach, so a rejected
  * spec touches the surface not at all. On success the validated tree is
  * built into a fragment and REPLACES the surface's content in one operation,
  * so a re-render swaps the previous tree (and its action listeners) rather

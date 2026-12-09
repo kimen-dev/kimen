@@ -1,13 +1,13 @@
 /**
- * The relay text of a declared action (spec 040 D4, D5): the one line a
- * surface sends the host as `ui/message` so the model learns that the person
- * activated a declared action. Built here, from the action and data the
- * surface itself dispatched, and from nothing else — no spec label, host
- * message or server field reaches it (FR-003).
+ * The relay text of a declared action: the one line a surface sends the
+ * host as `ui/message` so the model learns that the person activated a
+ * declared action. Built here, from the action and data the surface itself
+ * dispatched, and from nothing else — no spec label, host message or server
+ * field reaches it.
  *
  *   kimen-surface-action {"action":"add-to-cart","data":{"sku":"A-12"}}
  *
- * Language-neutral by construction (no prose, Art. IV): its meaning is taught
+ * Language-neutral by construction (no prose): its meaning is taught
  * to the model by the description of the tool that rendered the surface.
  */
 
@@ -16,7 +16,7 @@ import type { ActionData } from '@kimen/catalog';
 /** The fixed start of every relay text; the JSON of `{ action, data }` follows. */
 export const SURFACE_ACTION_RELAY_PREFIX = 'kimen-surface-action ';
 
-/** Largest relay text, in UTF-8 bytes (D5). A longer one is not sent, never cut. */
+/** Largest relay text, in UTF-8 bytes. A longer one is not sent, never cut. */
 export const RELAY_MAX_BYTES = 8192;
 
 /**
@@ -46,7 +46,7 @@ const unicodeEscape = (character: string): string =>
  * fresh `{ action, data }`. The line holds no line terminator and no
  * bidirectional formatting character unescaped, so data can neither start a
  * line of its own nor reorder what a host shows the person; stripping the
- * prefix and parsing the rest returns exactly `{ action, data }` (SC-002) —
+ * prefix and parsing the rest returns exactly `{ action, data }` —
  * for every value JSON can carry, which is every value the guarded renderer
  * dispatches (scalars, bounded arrays and declared fields in shallow objects).
  */

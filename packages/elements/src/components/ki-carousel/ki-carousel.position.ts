@@ -1,5 +1,5 @@
 /**
- * The shortest time between two automatic moves (spec 123 Amendment A1).
+ * The shortest time between two automatic moves.
  * Faster changes can flash more than three times a second (WCAG 2.2 SC 2.3.1)
  * and leave no time to read a slide.
  */

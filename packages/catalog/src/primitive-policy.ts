@@ -18,7 +18,7 @@
  */
 import { catalogStructure } from './generated/catalog-structure.js';
 
-/** The closed set of native elements (037 D1, 158 D1), in sorted order. */
+/** The closed set of native elements, in sorted order. */
 export const NATIVE_PRIMITIVE_TAGS: readonly string[] = Object.freeze([
   'article',
   'aside',
@@ -147,14 +147,14 @@ export function contentModelViolation(
   return null;
 }
 
-/** Whether `tag` is a table cell, below which no table sits (158 D3). */
+/** Whether `tag` is a table cell, below which no table sits. */
 export function isTableCell(tag: string): boolean {
   return TABLE_CELLS.has(tag);
 }
 
 /**
  * Why `child` may not sit below a table cell, at any depth (through a
- * `div` or a component's slot as well), or null when it may (158 D3).
+ * `div` or a component's slot as well), or null when it may.
  */
 export function belowCellViolation(child: string): string | null {
   return child === 'table'
@@ -162,7 +162,7 @@ export function belowCellViolation(child: string): string | null {
     : null;
 }
 
-/** Why `parent` may not hold text, or null when it may (158 D3). */
+/** Why `parent` may not hold text, or null when it may. */
 export function textViolation(parent: string): string | null {
   const parts = STRUCTURED_CHILDREN.get(parent);
   return parts === undefined
@@ -172,7 +172,7 @@ export function textViolation(parent: string): string | null {
 
 /**
  * Why `tag` may not be a root — of a spec, of a streamed chunk or among a
- * live surface's top-level nodes — or null when it may (158 D3).
+ * live surface's top-level nodes — or null when it may.
  */
 export function rootViolation(tag: string): string | null {
   const homes = STRUCTURAL_PARENTS.get(tag);
@@ -216,8 +216,8 @@ const canonicalEntries: Readonly<Record<string, unknown>> = catalogStructure.com
 
 /**
  * Why a native tag must not render with `entry`, or null when `tag` is a
- * native primitive whose entry is exactly Kimen's generated definition
- * (D9). A hand-built `Catalog` value can declare `script`, `h1` or a laxer
+ * native primitive whose entry is exactly Kimen's generated definition.
+ * A hand-built `Catalog` value can declare `script`, `h1` or a laxer
  * `img`; none of them reaches `createElement`.
  */
 export function nativeEntryViolation(tag: string, entry: unknown): string | null {

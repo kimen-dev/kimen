@@ -1,0 +1,74 @@
+{
+  "baselineSha256": "e01bc32027c04c0d25a2070bf87bd761a6259d71f7b9fa4bbc0067bce2f606b6",
+  "baselineVersions": {
+    "@kimen/tokens": "0.10.1"
+  },
+  "deltas": {
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-switch-unchecked-active-thumb": {
+      "after": "047ff70e252134c9da2698834f622d482578a9d2277c7d1f0af4652f4d36526f",
+      "before": "c01faf27665d10a109fc6b652c5cdf975f810e05d958a487da6272d5e61f9f2b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-switch-unchecked-hover-thumb": {
+      "after": "047ff70e252134c9da2698834f622d482578a9d2277c7d1f0af4652f4d36526f",
+      "before": "c01faf27665d10a109fc6b652c5cdf975f810e05d958a487da6272d5e61f9f2b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-switch-unchecked-rest-thumb": {
+      "after": "047ff70e252134c9da2698834f622d482578a9d2277c7d1f0af4652f4d36526f",
+      "before": "c01faf27665d10a109fc6b652c5cdf975f810e05d958a487da6272d5e61f9f2b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-switch-unchecked-active-thumb": {
+      "after": "047ff70e252134c9da2698834f622d482578a9d2277c7d1f0af4652f4d36526f",
+      "before": "c01faf27665d10a109fc6b652c5cdf975f810e05d958a487da6272d5e61f9f2b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-switch-unchecked-hover-thumb": {
+      "after": "047ff70e252134c9da2698834f622d482578a9d2277c7d1f0af4652f4d36526f",
+      "before": "c01faf27665d10a109fc6b652c5cdf975f810e05d958a487da6272d5e61f9f2b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-switch-unchecked-rest-thumb": {
+      "after": "047ff70e252134c9da2698834f622d482578a9d2277c7d1f0af4652f4d36526f",
+      "before": "c01faf27665d10a109fc6b652c5cdf975f810e05d958a487da6272d5e61f9f2b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-switch-unchecked-active-thumb": {
+      "after": "047ff70e252134c9da2698834f622d482578a9d2277c7d1f0af4652f4d36526f",
+      "before": "c01faf27665d10a109fc6b652c5cdf975f810e05d958a487da6272d5e61f9f2b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-switch-unchecked-hover-thumb": {
+      "after": "047ff70e252134c9da2698834f622d482578a9d2277c7d1f0af4652f4d36526f",
+      "before": "c01faf27665d10a109fc6b652c5cdf975f810e05d958a487da6272d5e61f9f2b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-switch-unchecked-rest-thumb": {
+      "after": "047ff70e252134c9da2698834f622d482578a9d2277c7d1f0af4652f4d36526f",
+      "before": "c01faf27665d10a109fc6b652c5cdf975f810e05d958a487da6272d5e61f9f2b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-switch-unchecked-active-thumb": {
+      "after": "047ff70e252134c9da2698834f622d482578a9d2277c7d1f0af4652f4d36526f",
+      "before": "c01faf27665d10a109fc6b652c5cdf975f810e05d958a487da6272d5e61f9f2b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-switch-unchecked-hover-thumb": {
+      "after": "047ff70e252134c9da2698834f622d482578a9d2277c7d1f0af4652f4d36526f",
+      "before": "c01faf27665d10a109fc6b652c5cdf975f810e05d958a487da6272d5e61f9f2b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-switch-unchecked-rest-thumb": {
+      "after": "047ff70e252134c9da2698834f622d482578a9d2277c7d1f0af4652f4d36526f",
+      "before": "c01faf27665d10a109fc6b652c5cdf975f810e05d958a487da6272d5e61f9f2b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-switch-unchecked-active-thumb": {
+      "after": "047ff70e252134c9da2698834f622d482578a9d2277c7d1f0af4652f4d36526f",
+      "before": "c01faf27665d10a109fc6b652c5cdf975f810e05d958a487da6272d5e61f9f2b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-switch-unchecked-hover-thumb": {
+      "after": "047ff70e252134c9da2698834f622d482578a9d2277c7d1f0af4652f4d36526f",
+      "before": "c01faf27665d10a109fc6b652c5cdf975f810e05d958a487da6272d5e61f9f2b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-switch-unchecked-rest-thumb": {
+      "after": "047ff70e252134c9da2698834f622d482578a9d2277c7d1f0af4652f4d36526f",
+      "before": "c01faf27665d10a109fc6b652c5cdf975f810e05d958a487da6272d5e61f9f2b"
+    }
+  },
+  "packages": [
+    "@kimen/tokens"
+  ],
+  "reason": "The dark off switch thumb is raised to 3:1 against its track (#838); light is unchanged.",
+  "release": "major",
+  "schemaVersion": 3
+}

@@ -1,4 +1,4 @@
-/** Platform-neutral preparation for complete specs and streams (spec 028). */
+/** Platform-neutral preparation for complete specs and streams. */
 import type { ActionData } from './action-detail.js';
 import { DEFAULT_ACTION_BURST, DEFAULT_ACTION_REFILL_MS } from './action-budget.js';
 import { DIALOG_TAG } from './dialog-policy.js';
@@ -42,9 +42,9 @@ export function selectSpecIcons(names: Iterable<string>): void {
 type Scalar = boolean | number | string;
 
 /**
- * A machine-readable rejection record (FR-007): the node path, the violated
+ * A machine-readable rejection record: the node path, the violated
  * rule and the offending value. Pure data — safe to display anywhere because
- * a host renders it as text, never markup (S16).
+ * a host renders it as text, never markup.
  */
 export interface RenderDiagnostic {
   readonly path: string;
@@ -61,7 +61,7 @@ export interface RenderResult {
 /** The data-only payload delivered on the renderer's single action channel. */
 export interface ActionEvent {
   readonly action: string;
-  /** The bound node's stable id, when it has one (spec 153 FR-006). */
+  /** The bound node's stable id, when it has one. */
   readonly id?: string | undefined;
   readonly path: string;
   readonly data: ActionData;
@@ -70,12 +70,12 @@ export interface ActionEvent {
 }
 
 /**
- * Declared render budgets (FR-006): nesting depth, node count and payload
- * size. A spec exactly at a budget passes (S14); one beyond it is rejected
- * before any node attaches (S9). The defaults are safe; a host may lower or
- * raise them, and the renderer never renders past the ones in force.
+ * Declared render budgets: nesting depth, node count and payload size. A
+ * spec exactly at a budget passes; one beyond it is rejected before any
+ * node attaches. The defaults are safe; a host may lower or raise them, and
+ * the renderer never renders past the ones in force.
  *
- * The action-rate budget (spec 162) bounds what a rendered surface sends:
+ * The action-rate budget bounds what a rendered surface sends:
  * at most `maxActionBurst` actions at once, then one more every
  * `actionRefillMs`. Beyond it an action is held, and each binding delivers
  * only its latest report.
@@ -84,9 +84,9 @@ export interface RenderBudgets {
   readonly maxDepth: number;
   readonly maxNodes: number;
   readonly maxBytes: number;
-  /** Actions a surface delivers at once before the refill interval applies (spec 162); default 10. */
+  /** Actions a surface delivers at once before the refill interval applies; default 10. */
   readonly maxActionBurst?: number;
-  /** Milliseconds per further action once the burst is spent (spec 162); default 500. */
+  /** Milliseconds per further action once the burst is spent; default 500. */
   readonly actionRefillMs?: number;
 }
 
@@ -112,22 +112,22 @@ export interface PreflightOptions {
   readonly budgets?: Partial<RenderBudgets>;
   /**
    * The catalog schema version the spec was authored against. When present
-   * and unsupported the render is rejected fail-closed (FR-012, S13); when
+   * and unsupported the render is rejected fail-closed; when
    * absent the render proceeds under the renderer's own catalog.
    */
   readonly catalogSchemaVersion?: string;
   /**
-   * The catalog to validate and render against (spec 032): a value from
-   * `createCatalog`, or absent for the built-in generated catalog — the
-   * default path, byte-for-byte the pre-032 behavior. Membership, prop
-   * constraints, `type`-prop pinning and the version-skew gate all read
-   * this catalog in use; it is never half-applied (032 FR-011).
+   * The catalog to validate and render against: a value from
+   * `createCatalog`, or absent for the built-in generated catalog (the
+   * default path). Membership, prop constraints, `type`-prop pinning and
+   * the version-skew gate all read this catalog in use; it is never
+   * half-applied.
    */
   readonly catalog?: Catalog;
-  /** Reject blocks and native primitives before rendering (spec 301). */
+  /** Reject blocks and native primitives before rendering. */
   readonly closedTree?: boolean;
   /**
-   * The allowed origins of URL props (FR-004, S23) and Markdown destinations.
+   * The allowed origins of URL props and Markdown destinations.
    * Absent, URLs are held to the scheme allowlist alone. Present — even empty —
    * each URL must be an absolute http(s) URL whose origin is listed
    * exactly as `URL.origin` prints it (`https://cdn.example.com`); relative
@@ -165,7 +165,7 @@ export const DEFAULT_ACTIVATION_EVENT = 'click';
  * The declared events of a catalog entry, in the entry's (sorted) order. A
  * bound node activates through a declared event or falls back to a platform
  * click. Multiple events need an explicit activation or a source-owned mode
- * discriminator on a validated prop (S19).
+ * discriminator on a validated prop.
  */
 export function declaredEvents(entry: CatalogEntry | undefined): readonly string[] {
   return Object.keys(entry?.events ?? {});
@@ -390,7 +390,7 @@ export function guardNode(
 }
 
 /**
- * Exact serialized byte length of a plain-data clone (FR-006 payload size).
+ * Exact serialized byte length of a plain-data clone (the payload size).
  * The clone carries no getters or `toJSON`, so `JSON.stringify` here invokes
  * no foreign code — the purity wall was crossed upstream.
  */
@@ -416,9 +416,9 @@ function contextFor(options: PreflightOptions): ValidationContext & { readonly c
 }
 
 /**
- * The fail-closed version-skew diagnostic (FR-012/S13), or null when the
- * declared version is compatible with the catalog in use (035 FR-002: same
- * major, minor not newer).
+ * The fail-closed version-skew diagnostic, or null when the declared
+ * version is compatible with the catalog in use (same major, minor not
+ * newer).
  */
 export function versionDiagnostic(
   declared: string | undefined,
@@ -517,11 +517,11 @@ export function toDiagnostic(issue: {
 export interface StreamingRenderer {
   /**
    * Validates and, on success, attaches one top-level node subtree to the
-   * surface (FR-008): a node attaches only after it fully validates; an
+   * surface: a node attaches only after it fully validates; an
    * invalid node fails closed (its subtree never attaches, the failure is
    * reported) while previously validated content remains. Once the
    * accumulated payload trips a budget the stream halts and every further
-   * push is rejected (S15).
+   * push is rejected.
    */
   push(node: unknown): RenderResult;
   /** Marks the stream complete; attached content is unaffected. */
@@ -529,9 +529,9 @@ export interface StreamingRenderer {
 }
 
 /**
- * A progressive renderer over a streamed spec (FR-008). The declared actions
- * and the catalog-schema-version gate are fixed at creation; each pushed
- * node is validated as a standalone subtree, and the FR-006 budgets bind the
+ * A progressive renderer over a streamed spec. The declared actions and
+ * the catalog-schema-version gate are fixed at creation; each pushed node
+ * is validated as a standalone subtree, and the render budgets bind the
  * ACCUMULATED stream state (attached node count and payload size), so a
  * stream that never closes still trips its budget and halts fail-closed.
  */

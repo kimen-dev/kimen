@@ -136,13 +136,19 @@ Feature: Native overlay primitives
     Given a phone-width screen
     When a full-screen dialog opens
     Then the close action, the heading and the confirm action share one row
+
+  # S20
+  Scenario: A date or time picker opens against its whole field
+    Given a date field whose calendar button sits at the end of the field
+    When the user opens the calendar
+    Then the panel opens against the whole field at its width, or wide enough for the calendar when the field is narrower, and stays on the screen
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S3, S4, S5, S9, S10, S11, S12, S13, S14, S15, S16 | |
+| Core behavior | S1, S3, S4, S5, S9, S10, S11, S12, S13, S14, S15, S16, S20 | |
 | Keyboard path | S1 | Android Modal owns hardware dismissal. |
 | Assistive-tech outcome | S2, S6 | |
 | Form participation | | None of these native views is a form control. |

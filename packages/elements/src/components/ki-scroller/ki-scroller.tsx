@@ -49,7 +49,7 @@ export class KiScroller {
    * messages"). Assistive technology receives a `region` with this name
    * whose slotted content keeps its own semantics. Documented as
    * required: a scroller without a label renders but exposes no accessible
-   * name and fails the accessibility audit (015-ki-progress precedent).
+   * name and fails the accessibility audit.
    * The label is never rendered visually.
    */
   @Prop() label!: string;
@@ -58,7 +58,7 @@ export class KiScroller {
    * Overflow state: the indicator and the viewport's Tab
    * stop exist only while content actually overflows the declared axis.
    * Tracked at runtime via ResizeObserver (viewport and slotted elements)
-   * plus slotchange, so S13/S14 transitions follow content and bounds
+   * plus slotchange, so overflow transitions follow content and bounds
    * changes without any polling.
    */
   @State() private overflowing = false;

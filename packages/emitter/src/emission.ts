@@ -1,5 +1,5 @@
 /**
- * Emission ingest helpers (spec 033, FR-005/FR-006): the reliability loop
+ * Emission ingest helpers: the reliability loop
  * after a model answers. `normalizeEmission` strips the placeholders
  * strict-mode all-required schemas force a model to emit; `repairPrompt`
  * turns a failed validation into ONE corrective message. Both are total
@@ -135,7 +135,7 @@ function normalizeTree(root: unknown): unknown {
 }
 
 /**
- * Strips strict-mode placeholders from an emission (S13): null-valued
+ * Strips strict-mode placeholders from an emission: null-valued
  * props, null action bindings, null events of a binding per event and null
  * node ids and null collection maps disappear, empty props containers are dropped, and a binding per
  * event left with no event goes, and everything else — including values a model got WRONG — is
@@ -156,8 +156,8 @@ export function normalizeEmission(value: unknown): unknown {
 
 /**
  * Formats a failed validation report into ONE corrective message naming
- * every issue's code, path and offender (S14), or null when the report is
- * ok. The single-round policy is fixed (Art. VII): the message itself
+ * every issue's code, path and offender, or null when the report is
+ * ok. The single-round policy is fixed: the message itself
  * tells the model this is the only repair opportunity; a host that
  * receives a second invalid emission fails closed.
  */

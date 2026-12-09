@@ -42,15 +42,16 @@ The default appearance follows the theme.
 `minlength` uses native minimum-length validation. The textarea keeps edits
 past `maxlength` and blocks submission until the value fits. With a maximum,
 `show-count` adds the current length to the field description and announces
-when the user reaches or exceeds the limit. Use `maxlength-error-text` to
-localize the default length error; `{max}` stands for the maximum.
+when the user reaches or exceeds the limit.
 
-The built-in validation messages exist in English and Spanish. On a page in
-any other language they are in English, and a soft maximum has no browser
-message to fall back on: set `maxlength-error-text` for that language.
+The length error is in English on every page: "Shorten the text to fit the
+character limit." Set `maxlength-error-text` to replace it; `{max}` stands
+for the maximum. A missing or short answer shows the browser's message, or
+English text where the browser has none. Set `error-text` to word every
+constraint in the page's language.
 
 ```html
-<ki-textarea lang="fr" label="Bio" maxlength="140" maxlength-error-text="Raccourcissez le texte à {max} caractères."></ki-textarea>
+<ki-textarea lang="es" label="Bio" maxlength="140" maxlength-error-text="Acorta el texto a {max} caracteres."></ki-textarea>
 ```
 
 ```html

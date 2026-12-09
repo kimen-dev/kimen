@@ -44,7 +44,7 @@ export function tagGrammarViolation(tag: string): string | null {
 
 /**
  * Why the renderer must not create an element for `tag` under `entry` (the
- * entry of the catalog in use), or null when it may (spec 037 FR-007): a
+ * entry of the catalog in use), or null when it may: a
  * custom element passes the tag grammar; a native tag passes only as a
  * native primitive whose entry is exactly Kimen's definition.
  */

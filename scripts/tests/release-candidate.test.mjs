@@ -162,7 +162,8 @@ const defaultLegalFiles = {
   NOTICE: 'Kimen fixture notices\n',
 };
 
-// Every published module ships with a map that embeds its source.
+// No real package publishes a source map (#827), but the rules still check
+// one that ships: each fixture module links a map that embeds its source.
 const mappedModule = (code, file) => `${code}\n//# sourceMappingURL=${file}.map\n`;
 
 async function writePackage(root, fixture) {
@@ -882,22 +883,6 @@ test('S7 a file an entry point imports, with a source map that embeds its source
   );
 });
 
-test('S7 refuses a module without its map where the build maps every module', async (t) => {
-  const fixture = await createRepositoryFixture(t);
-  await writeInPackage(
-    fixture,
-    '@kimen/emitter',
-    'dist/index.js',
-    mappedModule("export * from './plain.js';", 'index.js'),
-  );
-  await writeInPackage(fixture, '@kimen/emitter', 'dist/plain.js', 'export {};\n');
-
-  await assert.rejects(
-    buildFixture(t, fixture),
-    /@kimen\/emitter tarball ships modules without a source map package\/dist\/plain\.js;/u,
-  );
-});
-
 test('S7 refuses a link to a source map the tarball does not ship', async (t) => {
   const fixture = await createRepositoryFixture(t);
   await rm(join(fixture.packages['@kimen/tokens'], 'dist', 'index.js.map'));
@@ -905,41 +890,6 @@ test('S7 refuses a link to a source map the tarball does not ship', async (t) =>
   await assert.rejects(
     buildFixture(t, fixture),
     /@kimen\/tokens tarball ships links to source maps it does not ship in package\/dist\/index\.js;/u,
-  );
-});
-
-test('S7 publishes a named generated module without a map, and refuses one that keeps it', async (t) => {
-  const fixture = await createRepositoryFixture(t);
-  await writeInPackage(
-    fixture,
-    '@kimen/catalog',
-    'dist/index.js',
-    mappedModule("export * from './generated/catalog.js';", 'index.js'),
-  );
-  await writeInPackage(fixture, '@kimen/catalog', 'dist/generated/catalog.js', 'export {};\n');
-
-  const candidate = await buildFixture(t, fixture);
-  const { directory } = await extractCandidate(t, candidate.archivePath);
-  assert.equal(
-    packedFiles(directory, fileOf('@kimen/catalog')).includes('package/dist/generated/catalog.js'),
-    true,
-  );
-
-  await writeInPackage(
-    fixture,
-    '@kimen/catalog',
-    'dist/generated/catalog.js',
-    mappedModule('export {};', 'catalog.js'),
-  );
-  await writeInPackage(
-    fixture,
-    '@kimen/catalog',
-    'dist/generated/catalog.js.map',
-    embeddedSourceMap('catalog.js'),
-  );
-  await assert.rejects(
-    buildFixture(t, fixture),
-    /@kimen\/catalog tarball ships a source map for the unmapped generated modules package\/dist\/generated\/catalog\.js;/u,
   );
 });
 

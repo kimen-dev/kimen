@@ -1,5 +1,5 @@
 /**
- * The inbound stdio boundary (spec 038 FR-011, S17): MCP over stdio is
+ * The inbound stdio boundary: MCP over stdio is
  * newline-delimited JSON-RPC, so a message is a line. This stream sits
  * between `process.stdin` and the SDK transport and forwards only complete
  * lines of at most `maxBytes` bytes (the newline excluded). A longer line is

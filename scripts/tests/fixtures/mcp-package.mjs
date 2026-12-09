@@ -10,7 +10,7 @@ export const mcpFixtureFields = {
   peerDependencies: {
     '@kimen/catalog': 'workspace:*',
     '@modelcontextprotocol/server': '^2.4.0',
-    'playwright-core': '1.65.1',
+    'playwright-core': '1.65.2',
   },
   peerDependenciesMeta: {
     '@kimen/catalog': { optional: true },

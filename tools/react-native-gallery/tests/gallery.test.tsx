@@ -1406,6 +1406,20 @@ it.each([false, true])(
   },
 );
 
+it.each([
+  ['ios', undefined],
+  ['android', expect.any(Number)],
+] as const)(
+  'S6 keeps the search value centred: line height only off iOS (%s)',
+  async (os, lineHeight) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    await render(<Gallery />);
+    const style = StyleSheet.flatten(screen.getByLabelText(copy.search).props['style']);
+    // UIKit pins a single-line value to the bottom edge of a fixed line box.
+    expect(style.lineHeight).toEqual(lineHeight);
+  },
+);
+
 it('S6 names what sets a state apart and themes the search keyboard', async () => {
   await render(<Gallery />);
   const search = screen.getByLabelText(copy.search);

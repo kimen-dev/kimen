@@ -17,7 +17,6 @@ export type { KiTextareaProps } from './generated/ki-textarea.js';
 export function KiTextarea(props: KiTextareaProps): ReactElement {
   const options = resolveKiTextareaProps(props);
   const { rows, showCount, provided, maxlengthMode, ...field } = options;
-  const strings = textareaValidationMessages(new Intl.DateTimeFormat().resolvedOptions().locale);
   return (
     <TextField
       testID={options.testID}
@@ -27,9 +26,9 @@ export function KiTextarea(props: KiTextareaProps): ReactElement {
       maxlengthErrorText={
         (provided.maxlengthErrorText
           ? fieldHint(field.maxlengthErrorText)?.replaceAll('{max}', String(field.maxlength ?? ''))
-          : undefined) ?? strings.tooLong
+          : undefined) ?? textareaValidationMessages.tooLong
       }
-      validationMessages={strings}
+      validationMessages={textareaValidationMessages}
       tag="ki-textarea"
       showCount={showCount === true}
       rows={normalizeKiTextareaRows(rows)}

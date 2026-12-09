@@ -1,0 +1,30 @@
+{
+  "baselineSha256": "e01bc32027c04c0d25a2070bf87bd761a6259d71f7b9fa4bbc0067bce2f606b6",
+  "baselineVersions": {
+    "@kimen/elements": "0.10.1"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-textarea/attributes/error-text/description": {
+      "after": "1d40718de2430829abd616ac503dd3c46849a0b778a7905a708e233f440ec89d",
+      "before": "5cb08cd94d462bfe9f363661edf73af3965f5badbd9bb65384d0c32fa89f7dd3"
+    },
+    "/packages/@kimen~1elements/components/ki-textarea/attributes/maxlength-error-text/description": {
+      "after": "df772ff1dba2ae47f64600e20de376a9713844eb59f81077fc3287ecef6152f4",
+      "before": "47a9a215b90fb3024f099bf041ea4e121f96bb2c76f3e3decc95413a46a69113"
+    },
+    "/packages/@kimen~1elements/components/ki-textarea/properties/errorText/description": {
+      "after": "1d40718de2430829abd616ac503dd3c46849a0b778a7905a708e233f440ec89d",
+      "before": "5cb08cd94d462bfe9f363661edf73af3965f5badbd9bb65384d0c32fa89f7dd3"
+    },
+    "/packages/@kimen~1elements/components/ki-textarea/properties/maxlengthErrorText/description": {
+      "after": "df772ff1dba2ae47f64600e20de376a9713844eb59f81077fc3287ecef6152f4",
+      "before": "47a9a215b90fb3024f099bf041ea4e121f96bb2c76f3e3decc95413a46a69113"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "ki-textarea drops its Spanish validation messages (#822): maxlength-error-text and error-text now document English defaults on every page and how to replace them. Only descriptions change; no prop, default, event, part, slot or token is added, removed or renamed.",
+  "release": "patch",
+  "schemaVersion": 3
+}

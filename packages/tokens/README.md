@@ -259,7 +259,7 @@ surface with
 ### Preference modes
 
 Two modes reassign part of the token set on top of whatever theme and scheme
-are active (specs 043 and 044):
+are active:
 
 | Mode | Activated by | What changes |
 |---|---|---|
@@ -302,14 +302,13 @@ contrast. The public token surface publishes each mode as its own context
 
 `data-ki-density="compact"` on any element makes its region compact,
 `data-ki-density="touch"` gives it 44 × 44 pointer targets, and
-`data-ki-density="default"` restores the default inside it (spec 045 and its
-Amendment A1). Three tokens carry the level and are **inherited from the
-document**: declared once in their own `:root` rule, never redeclared on a
-theme root, and read by component CSS where a size is used — so the
-declaration reaches every component inside the element, in any theme, and
-the nearest declaration wins by plain inheritance. Every level's rule
-declares all three, so a level nested in another is that level through and
-through:
+`data-ki-density="default"` restores the default inside it. Three tokens
+carry the level and are **inherited from the document**: declared once in
+their own `:root` rule, never redeclared on a theme root, and read by
+component CSS where a size is used — so the declaration reaches every
+component inside the element, in any theme, and the nearest declaration wins
+by plain inheritance. Every level's rule declares all three, so a level
+nested in another is that level through and through:
 
 | Token | Default | Compact | Touch | Used for |
 |---|---|---|---|---|
@@ -487,8 +486,8 @@ loaded after the core (or the full sheet). Two declarations need care:
   light/dark toggle. A single-scheme theme declares its default at zero
   specificity: `:where([data-ki-theme='acme']) { color-scheme: dark; }`.
 
-The approved public contract for this feature is documented in the
-[theming contract](https://github.com/kimen-dev/kimen/blob/main/specs/001-tokens-theming/contracts/theming-contract.md).
+The [theming guide](https://kimen.dev/docs/guides/theming/) covers the whole
+contract.
 
 ### Check your theme
 

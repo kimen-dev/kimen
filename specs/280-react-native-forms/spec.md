@@ -233,6 +233,7 @@ Feature: Native form controls participate in mobile accessibility
 | S33 | Adapted | A nameless visual label adds no space beyond the touch target. |
 | S34 | Applies | Label spacing follows changes to the switch label slot. |
 | S35 | Adapted | The row can grow with scaled label text. |
+| S36 | Applies | In dark, the off thumb keeps 3:1 against its track on the page and dialog surfaces. |
 
 ### ki-input
 
@@ -305,7 +306,7 @@ Feature: Native form controls participate in mobile accessibility
 | S26 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S27 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S28 | Adapted | An authored error uses the field danger tokens. |
-| S29 | Applies | The soft maximum message replaces `{max}` with the maximum. |
+| S29 | Adapted | The system language stands in for the page language: the default stays English, and `maxlengthErrorText` takes its place with `{max}` replaced by the maximum. |
 
 ### ki-textarea length modes
 

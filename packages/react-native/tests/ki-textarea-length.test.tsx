@@ -151,7 +151,7 @@ it('S5 shows and announces the default length error for a blank override', async
   expect(speak).toHaveBeenCalledWith(message, { queue: true });
 });
 
-it('S5 S6 uses the device language for default maximum and minimum error messages', async () => {
+it('S5 S6 keeps English default maximum and minimum error messages on a Spanish device', async () => {
   const defaults = new Intl.DateTimeFormat().resolvedOptions();
   const locale = jest.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
     ...defaults,
@@ -165,20 +165,25 @@ it('S5 S6 uses the device language for default maximum and minimum error message
     await fireEvent.changeText(editor(), 'ABCD');
     expect(editor()).toHaveProp(
       'accessibilityHint',
-      'Acorta el texto para ajustarte al límite de caracteres.',
+      'Shorten the text to fit the character limit.',
     );
     await fireEvent.changeText(editor(), 'AB');
     await fireEvent(editor(), 'blur');
-    expect(editor()).toHaveProp('accessibilityHint', 'Escribe al menos 3 caracteres.');
+    expect(editor()).toHaveProp('accessibilityHint', 'Enter at least 3 characters.');
 
-    const customMessage = 'Shorten the text to fit the character limit.';
     await view.rerender(
       fields(
-        <KiTextarea label="Notes" maxlength={3} maxlengthErrorText={customMessage} value="ABCD" />,
+        <KiTextarea
+          label="Notes"
+          maxlength={3}
+          minlength={3}
+          errorText="Añade más texto."
+          value="AB"
+        />,
         [tokens],
       ),
     );
-    expect(editor()).toHaveProp('accessibilityHint', customMessage);
+    expect(editor()).toHaveProp('accessibilityHint', 'Añade más texto.');
   } finally {
     locale.mockRestore();
   }

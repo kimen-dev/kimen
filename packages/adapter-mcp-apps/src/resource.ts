@@ -22,7 +22,7 @@ import {
 /**
  * The surface's declared content policy (SEP-1865 `_meta.ui.csp`): empty
  * allowlists — the document performs no network I/O, so no external origin is
- * ever referenced (FR-002/FR-007, S2).
+ * ever referenced.
  */
 export interface SurfaceContentPolicy {
   readonly connectDomains: readonly string[];
@@ -39,21 +39,20 @@ export interface KimenSurfaceResource {
   readonly uri: string;
   readonly name: string;
   readonly mimeType: string;
-  /** The self-contained HTML document — all scripts and styles inline (S1/S2). */
+  /** The self-contained HTML document — all scripts and styles inline. */
   readonly text: string;
   readonly _meta: { readonly ui: { readonly csp: SurfaceContentPolicy } };
 }
 
 /**
  * Builds the predeclared surface resource. Deterministic: the same packaged
- * document every time, so a host's audit of a cached resource stays valid
- * (S2 edge case).
+ * document every time, so a host's audit of a cached resource stays valid.
  */
 export function createKimenSurfaceResource(name = 'surface'): KimenSurfaceResource {
   return surfaceResource(name, SURFACE_DOCUMENT);
 }
 
-/** The resource serving `document` under `name` (internal: a profile's document, spec 165). */
+/** The resource serving `document` under `name` (internal: a profile's document). */
 export function surfaceResource(name: string, document: string): KimenSurfaceResource {
   return {
     _meta: { ui: { csp: NO_NETWORK_POLICY } },
@@ -65,7 +64,7 @@ export function surfaceResource(name: string, document: string): KimenSurfaceRes
 }
 
 /**
- * The `_meta` fragment a tool sets to declare its Kimen surface (S1): the host
+ * The `_meta` fragment a tool sets to declare its Kimen surface: the host
  * resolves `ui.resourceUri` to the predeclared resource above.
  */
 export function declareToolSurface(name = 'surface'): {
@@ -91,13 +90,12 @@ function actionDataSchema(): KimenActionTool['inputSchema']['properties']['data'
 }
 
 /**
- * The app-only tool that receives every declared action of a Kimen surface
- * (spec 030 S6). Register it on the same MCP server as the surface tool and
- * validate `action` server-side: the surface only sends actions its rendered
- * spec declared, but the server is the authority. `id` (the bound node's
- * stable id) and `revision` (the page revision the person acted on) are
- * optional (spec 157): a server may ignore them, and a cached older document
- * does not send them.
+ * The app-only tool that receives every declared action of a Kimen surface.
+ * Register it on the same MCP server as the surface tool and validate
+ * `action` server-side: the surface only sends actions its rendered spec
+ * declared, but the server is the authority. `id` (the bound node's stable id)
+ * and `revision` (the page revision the person acted on) are optional: a
+ * server may ignore them, and a cached older document does not send them.
  */
 export interface KimenActionTool {
   readonly name: typeof KIMEN_ACTION_TOOL;
@@ -184,7 +182,7 @@ export interface SurfaceToolResult {
 }
 
 /**
- * Wraps a neutral UI spec as a tool result (FR-005). The spec travels in
+ * Wraps a neutral UI spec as a tool result. The spec travels in
  * `structuredContent` — "structured data optimized for UI rendering (not
  * added to model context)" (apps.mdx:1474) — and is what the surface renders
  * when the host forwards it as `ui/notifications/tool-result`; `content`
@@ -211,15 +209,14 @@ export function surfaceToolResult(
 /** Options of `acknowledgeSurfaceAction`. */
 export interface AcknowledgeSurfaceActionOptions {
   /**
-   * Ask the surface to relay this action to the model as one `ui/message`
-   * (spec 040 D2). Relay when the model needs to know; leave it
-   * off for a UI-only action the tool fully handles (a refresh). Default
-   * `false`.
+   * Ask the surface to relay this action to the model as one `ui/message`.
+   * Relay when the model needs to know; leave it off for a UI-only action the
+   * tool fully handles (a refresh). Default `false`.
    */
   readonly relay?: boolean;
 }
 
-/** The `CallToolResult` of an acknowledged surface action (spec 040 FR-008). */
+/** The `CallToolResult` of an acknowledged surface action. */
 export interface SurfaceActionAcknowledgment {
   readonly content: readonly { readonly type: 'text'; readonly text: string }[];
   readonly structuredContent: {

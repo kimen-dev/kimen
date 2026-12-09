@@ -1,8 +1,8 @@
 /**
- * The View-side MCP Apps bridge. It negotiates the lifecycle (spec 030)
- * and gives specs and atomic update batches to the guarded live renderer
- * (specs 035, 157 and 312). Declared actions use tools/call. Acknowledged
- * relay requests can send one ui/message while the View is ready (spec 040).
+ * The View-side MCP Apps bridge. It negotiates the lifecycle and gives specs
+ * and atomic update batches to the guarded live renderer. Declared actions
+ * use tools/call. Acknowledged relay requests can send one ui/message while
+ * the View is ready.
  */
 import type {
   ActionData,
@@ -69,7 +69,7 @@ interface PendingAction {
 
 /**
  * The surface's `appInfo` in `ui/initialize`. `version` is the adapter
- * version of the `COMPAT.md` row; `resource.spec.ts` (S9) fails on drift.
+ * version of the `COMPAT.md` row.
  */
 export const KIMEN_APP_INFO: Implementation = {
   name: 'kimen-surface',
@@ -86,7 +86,7 @@ export type SurfaceState = 'closed' | 'idle' | 'initializing' | 'ready' | 'refus
  */
 export type SurfaceColorScheme = 'dark' | 'light';
 
-/** A machine-readable, observable refusal (FR-003/FR-004): named, inert data. */
+/** A machine-readable, observable refusal: named, inert data. */
 export interface BridgeRefusal {
   readonly reason: string;
   readonly detail: string;
@@ -94,7 +94,7 @@ export interface BridgeRefusal {
 }
 
 export interface ReceiveResult {
-  /** False when the message was not protocol traffic (or not addressed to us) and was ignored (S7). */
+  /** False when the message was not protocol traffic (or not addressed to us) and was ignored. */
   readonly handled: boolean;
   readonly ok: boolean;
   readonly refusals: readonly BridgeRefusal[];
@@ -112,7 +112,7 @@ export interface SurfaceBridge {
   receive(message: unknown): ReceiveResult;
   /**
    * Attempts to send one action to the host, with the page revision; only
-   * declared actions leave, only once ready (S6).
+   * declared actions leave, only once ready.
    */
   dispatch(action: string, data?: ActionData): DispatchResult;
   /** Records the rendered size; sent as `ui/notifications/size-changed` once ready, on change. */
@@ -139,9 +139,9 @@ export interface SurfaceBridgeOptions {
   readonly onRefusal?: (refusal: BridgeRefusal) => void;
   /**
    * Receives the host's color scheme whenever the host announces one: with the
-   * handshake result and on every later theme change (S19). The surface
-   * document applies it to its root. Never called with a value the protocol
-   * does not define, nor outside a completed handshake (S20).
+   * handshake result and on every later theme change. The surface document
+   * applies it to its root. Never called with a value the protocol does not
+   * define, nor outside a completed handshake.
    */
   readonly onColorScheme?: (scheme: SurfaceColorScheme) => void;
   readonly supportedVersions?: readonly string[];
@@ -220,7 +220,7 @@ const INSERT_ENVELOPE_BYTES =
 
 /**
  * Negotiates a host-announced MCP Apps protocol version against the adapter's
- * matrix (S8): an undeclared version is refused, naming the supported set — no
+ * matrix: an undeclared version is refused, naming the supported set — no
  * surface renders under a version the adapter did not declare.
  */
 export function negotiateProtocolVersion(

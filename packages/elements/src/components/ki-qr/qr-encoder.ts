@@ -466,11 +466,10 @@ function getPenaltyScore(grid: Grid): number {
  * automatic mask selection intact. Non-ASCII data (any byte ≥ 0x80: the
  * caller encodes UTF-8) is preceded by the UTF-8 ECI designator
  * (assignment 26), so a spec-compliant reader decodes the declared string
- * instead of falling back to its ISO-8859-1/locale default (FR-001);
- * pure-ASCII data stays designator-free, reading identically under every
+ * instead of falling back to its ISO-8859-1/locale default; pure-ASCII
+ * data stays designator-free, reading identically under every
  * interpretation. Returns null when the data exceeds the capacity of the
- * densest symbol (version 40 at level M), instead of throwing (FR-003
- * fail-soft).
+ * densest symbol (version 40 at level M), instead of throwing.
  */
 export function encodeQr(data: Uint8Array): QrMatrix | null {
   const needsEci = data.some((byte) => byte >= 0x80);
