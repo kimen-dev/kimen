@@ -22,6 +22,7 @@ are generated through [the release pull request](./docs/releasing.md).
 - **angular:** the wrappers compile to `__decorate`, so an app's build drops the wrappers it does not import: an app with three wrappers went from 1.92 MB to 323 kB of `main.js` ([#850](https://github.com/kimen-dev/kimen/issues/850))
 - **all packages:** no package publishes source maps; `@kimen/elements` packs to 2.33 MB instead of 3.69 MB ([#827](https://github.com/kimen-dev/kimen/issues/827))
 - **elements:** the diagram's scrolling drawing draws the single inner focus ring the other scroll areas use ([#823](https://github.com/kimen-dev/kimen/issues/823))
+- **react-native:** link and origin checks (the GenUI origin policy, `KiSource` links and `KiInput type="url"`) reject hostnames that break the right-to-left rule, as the URL standard and browsers do ([#799](https://github.com/kimen-dev/kimen/pull/799))
 
 ### Fixed
 
