@@ -14,6 +14,9 @@
     "inlineSources": true,
     "importHelpers": true,
     "useDefineForClassFields": false,
+    // tslib __decorate, unlike the standard decorator emit, lets the Angular
+    // optimizer drop the wrappers an app does not import (#850).
+    "experimentalDecorators": true,
     "skipLibCheck": true,
     "types": []
   },

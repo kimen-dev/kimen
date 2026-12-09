@@ -120,7 +120,7 @@ the menu-specific S9 and S13, and S31 covers authored attributes.
 | Keyboard path          | S8, S10, S11, S21, S32                  |                                                                          |
 | Assistive-tech outcome | S12, S14, S22, S30                      |                                                                          |
 | Form participation     | N/A                                     | TopNav owns no value. Slotted controls participate on their own terms.    |
-| Theming                | S15, S16, S17, S18, S19, S26, S27, S28, S33, S34, S35, S36, S37, S38, S39, S40 |                                                                          |
+| Theming                | S15, S16, S17, S18, S19, S26, S27, S28, S33, S34, S35, S36, S37, S38, S39, S40, S45 |                                                                          |
 
 ## Gherkin contract
 
@@ -458,6 +458,17 @@ Feature: TopNav
     Given an onmars header with collapsed primary navigation
     When the user tabs to the navigation trigger
     Then the trigger shows an outer ring and glow on the card surface
+
+  # S45
+  Scenario Outline: An app removes the divider under the bar
+    Given a <state> onmars header
+    When the app sets both divider width tokens to zero
+    Then no divider shows under the bar
+
+    Examples:
+      | state   |
+      | resting |
+      | sticky  |
 ```
 
 ## Founder amendment (2026-11-29, X9)

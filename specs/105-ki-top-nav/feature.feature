@@ -331,3 +331,14 @@ Feature: TopNav
     Given an onmars header with collapsed primary navigation
     When the user tabs to the navigation trigger
     Then the trigger shows an outer ring and glow on the card surface
+
+  # S45
+  Scenario Outline: An app removes the divider under the bar
+    Given a <state> onmars header
+    When the app sets both divider width tokens to zero
+    Then no divider shows under the bar
+
+    Examples:
+      | state   |
+      | resting |
+      | sticky  |

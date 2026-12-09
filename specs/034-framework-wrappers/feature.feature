@@ -88,3 +88,15 @@ Feature: Framework wrappers
     Then the initial HTML already contains the class and presentation attributes
     And React reuses the hosts without hydration warnings
     And hydration and later updates preserve classes added by the component or the application
+
+  # S14
+  Scenario: Angular forms drive the wrapped fields through TestBed
+    Given an Angular component that binds a reactive control to ki-input and ngModel to ki-checkbox
+    When the user edits each field and the application changes, disables and touches the controls
+    Then each control and its element stay in step, and the disabled and touched states reach both
+
+  # S15
+  Scenario: An Angular app ships only the wrapped components it uses
+    Given an Angular app that imports three @kimen/angular wrappers
+    When the app is built for production
+    Then its bundle carries those components and leaves out the ones it does not import

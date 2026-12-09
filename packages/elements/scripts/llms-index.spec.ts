@@ -43,6 +43,7 @@ interface Docs {
 
 interface PackageJson {
   name: string;
+  version: string;
   description: string;
   customElements?: string;
   files?: string[];
@@ -131,6 +132,7 @@ const aComponent = (overrides: Partial<ComponentDocs> = {}): ComponentDocs => ({
 
 const fixturePackage: PackageJson = {
   name: '@kimen/elements',
+  version: '1.2.3',
   description: 'Fixture elements.',
   customElements: 'generated/custom-elements.json',
 };
@@ -229,6 +231,16 @@ const generateInto = async (directory: string, docs: Docs, preamble = fixturePre
 };
 
 describe('language-model index and documents', () => {
+  it('S15 names the package version and component count before the guidance', async () => {
+    const [docs, pkg, preamble] = await Promise.all([readDocs(), readPackage(), readPreamble()]);
+    const index = buildLlmsIndex(docs, pkg, preamble, { manifestHref: pkg.customElements });
+    const lines = proseLines(index);
+    const release = `Describes ${pkg.name} ${pkg.version}, with ${docs.components.length} components.`;
+
+    expect(pkg.version).toMatch(/^\d+\.\d+\.\d+/u);
+    expect(lines.slice(0, 6)).toContain(release);
+  });
+
   it('S8 the index follows the llms.txt layout: one H1, a summary, heading-free guidance, then H2 link lists', async () => {
     const [docs, pkg, preamble] = await Promise.all([readDocs(), readPackage(), readPreamble()]);
     const index = buildLlmsIndex(docs, pkg, preamble, { manifestHref: pkg.customElements });
