@@ -137,6 +137,19 @@ export function measureFrames(...frames: readonly (readonly [number, number, num
   return measure;
 }
 
+// Answers each measurement from the props of the view being measured, for
+// tests where two views measure in an order the test does not control.
+export function measureFramesBy(
+  frameOf: (props: Record<string, unknown>) => readonly [number, number, number, number],
+) {
+  const measure = jest.spyOn(viewMethods, 'measureInWindow');
+  // Drop frames an earlier test queued with measureFrames and never used.
+  measure.mockReset();
+  return measure.mockImplementation(function (this: { props?: Record<string, unknown> }, callback) {
+    callback(...frameOf(this.props ?? {}));
+  });
+}
+
 export function measurePanel(x: number, y: number, width: number, height: number) {
   jest.spyOn(viewMethods, 'measureLayout').mockImplementation((_root, callback) => {
     callback(x, y, width, height);

@@ -43,6 +43,10 @@ interface PickerModalProps {
   readonly label: string;
   readonly closeLabel: string;
   readonly opener?: OverlayOpenerRef | undefined;
+  /** The field the panel opens against when the opener is only part of it. */
+  readonly anchor?: OverlayOpenerRef | undefined;
+  /** The narrowest panel that fits its content, used when the field is narrower. */
+  readonly minWidth?: number | undefined;
   readonly restoreFocus?: (() => void) | undefined;
   readonly initialFocus?: OverlayOpenerRef | undefined;
   readonly focusInitial?: (
@@ -62,6 +66,8 @@ export function PickerModal({
   label,
   closeLabel,
   opener,
+  anchor: anchorRef,
+  minWidth = 0,
   restoreFocus,
   initialFocus,
   focusInitial,
@@ -79,12 +85,12 @@ export function PickerModal({
   // The panel opens against the field that opened it, below it when it fits
   // and above it otherwise, at the field's width. Without a measured field
   // it stays centred.
-  const field = useMeasuredFrame(open, undefined, opener, true);
+  const field = useMeasuredFrame(open, undefined, anchorRef ?? opener, true);
   const viewport = useMeasuredFrame(open);
   const { panel: measuredPanel, onLayout: layoutPanel } = usePanelLayout(open);
   const anchor = field.frame;
   const area = viewport.frame;
-  const width = anchor && area ? Math.min(anchor.width, area.width) : undefined;
+  const width = anchor && area ? Math.min(Math.max(anchor.width, minWidth), area.width) : undefined;
   const position =
     anchor && area && measuredPanel && width !== undefined
       ? besideField(
@@ -155,6 +161,11 @@ export function PickerModal({
                 backgroundColor: tokens['ki-surface-raised'],
                 borderRadius: tokens['ki-control-radius-track'],
                 ...panelStyle,
+                // Margins frame a centred panel; an anchored one is placed exactly.
+                ...(anchored && {
+                  marginStart: tokens['ki-layout-spacing-zero'],
+                  marginEnd: tokens['ki-layout-spacing-zero'],
+                }),
               }}
             >
               {header}
