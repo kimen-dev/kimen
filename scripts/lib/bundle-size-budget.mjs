@@ -1338,12 +1338,12 @@ const FEEDBACK_011_SHARED_DELTAS = {
   mcpServer: { gzip: 148 },
 };
 
-// 0.11 review follow-up: the code block's scroll part description and the
-// public text without internal references reach the MCP server's embedded
-// descriptions. With the CI zlib, startup measures 783,680 B Brotli. Keep 64 B
-// above that measurement.
+// 0.11 review follow-up: the code block's scroll part description, the public
+// text without internal references and the shorter theme exception reasons
+// reach the MCP server's embedded data. With the CI zlib, startup measures
+// 783,893 B Brotli. Keep 64 B above that measurement.
 const REVIEW_011_SHARED_DELTAS = {
-  mcpServer: { brotli: 153 },
+  mcpServer: { brotli: 366 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
