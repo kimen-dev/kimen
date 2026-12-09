@@ -14778,16 +14778,16 @@ Other CSS custom properties:
 | — | — | focus | `--ki-switch-focus-ring-shadow` | `var(--ki-focus-primary)` | 3px focus glow. Pair it with the opaque focus indicator. |
 | — | — | focus | `--ki-switch-focus-ring-width` | `var(--ki-focus-ring-width)` | dimension used by the switch component for focus ring width. |
 | — | — | unchecked-active | `--ki-switch-unchecked-active-border` | `var(--ki-outline-control-hover)` | color used by the switch component for unchecked active border. |
-| — | — | unchecked-active | `--ki-switch-unchecked-active-thumb` | onmars `var(--ki-surface-special-light-s0-dark-s4)`, material3 `var(--ki-outline-high-em)` | color used by the switch component for unchecked active thumb. |
+| — | — | unchecked-active | `--ki-switch-unchecked-active-thumb` | onmars `light-dark(var(--ki-surface-special-light-s0-dark-s4),var(--ki-text-low-em))`, material3 `var(--ki-outline-high-em)` | color used by the switch component for unchecked active thumb. |
 | — | — | unchecked-active | `--ki-switch-unchecked-active-track` | onmars `var(--ki-surface-disabled-high-em)`, material3 `var(--ki-surface-s5)` | Track fill of the unchecked switch while pressed. Keep it distinct from hover. |
 | — | — | unchecked-disabled | `--ki-switch-unchecked-disabled-border` | `var(--ki-surface-disabled-med-em)` | color used by the switch component for unchecked disabled border. |
 | — | — | unchecked-disabled | `--ki-switch-unchecked-disabled-thumb` | `var(--ki-surface-special-light-s0-dark-s4)` | Thumb fill of the disabled, unchecked switch. |
 | — | — | unchecked-disabled | `--ki-switch-unchecked-disabled-track` | `var(--ki-surface-disabled-med-em)` | Track fill of the disabled, unchecked switch. The disabled glyph signals the state. |
 | — | — | unchecked-hover | `--ki-switch-unchecked-hover-border` | `var(--ki-outline-control-hover)` | color used by the switch component for unchecked hover border. |
-| — | — | unchecked-hover | `--ki-switch-unchecked-hover-thumb` | onmars `var(--ki-surface-special-light-s0-dark-s4)`, material3 `var(--ki-outline-high-em)` | color used by the switch component for unchecked hover thumb. |
+| — | — | unchecked-hover | `--ki-switch-unchecked-hover-thumb` | onmars `light-dark(var(--ki-surface-special-light-s0-dark-s4),var(--ki-text-low-em))`, material3 `var(--ki-outline-high-em)` | color used by the switch component for unchecked hover thumb. |
 | — | — | unchecked-hover | `--ki-switch-unchecked-hover-track` | onmars `var(--ki-surface-s5)`, material3 `var(--ki-surface-s4)` | Track fill of the unchecked switch on hover. Keep it distinct from rest. |
 | — | — | unchecked-rest | `--ki-switch-unchecked-rest-border` | `var(--ki-outline-control)` | color used by the switch component for unchecked rest border. |
-| — | — | unchecked-rest | `--ki-switch-unchecked-rest-thumb` | onmars `var(--ki-surface-special-light-s0-dark-s4)`, material3 `var(--ki-outline-high-em)` | color used by the switch component for unchecked rest thumb. |
+| — | — | unchecked-rest | `--ki-switch-unchecked-rest-thumb` | onmars `light-dark(var(--ki-surface-special-light-s0-dark-s4),var(--ki-text-low-em))`, material3 `var(--ki-outline-high-em)` | color used by the switch component for unchecked rest thumb. |
 | — | — | unchecked-rest | `--ki-switch-unchecked-rest-track` | onmars `var(--ki-surface-disabled-med-em)`, material3 `var(--ki-surface-s3)` | Track fill of the unchecked switch at rest. |
 
 ### ki-tab

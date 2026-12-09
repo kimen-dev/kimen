@@ -60764,7 +60764,7 @@
             {
               "name": "--ki-switch-unchecked-active-thumb",
               "description": "color used by the switch component for unchecked active thumb.",
-              "default": "var(--ki-surface-special-light-s0-dark-s4)",
+              "default": "light-dark(var(--ki-surface-special-light-s0-dark-s4),var(--ki-text-low-em))",
               "material3Default": "var(--ki-outline-high-em)"
             },
             {
@@ -60796,7 +60796,7 @@
             {
               "name": "--ki-switch-unchecked-hover-thumb",
               "description": "color used by the switch component for unchecked hover thumb.",
-              "default": "var(--ki-surface-special-light-s0-dark-s4)",
+              "default": "light-dark(var(--ki-surface-special-light-s0-dark-s4),var(--ki-text-low-em))",
               "material3Default": "var(--ki-outline-high-em)"
             },
             {
@@ -60813,7 +60813,7 @@
             {
               "name": "--ki-switch-unchecked-rest-thumb",
               "description": "color used by the switch component for unchecked rest thumb.",
-              "default": "var(--ki-surface-special-light-s0-dark-s4)",
+              "default": "light-dark(var(--ki-surface-special-light-s0-dark-s4),var(--ki-text-low-em))",
               "material3Default": "var(--ki-outline-high-em)"
             },
             {

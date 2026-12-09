@@ -3271,13 +3271,10 @@
   --ki-switch-glyph-unchecked:var(--ki-text-none);
   --ki-switch-glyph-disabled:var(--ki-text-base-em);
   --ki-switch-unchecked-rest-track:var(--ki-surface-disabled-med-em);
-  --ki-switch-unchecked-rest-thumb:var(--ki-surface-special-light-s0-dark-s4);
   --ki-switch-unchecked-rest-border:var(--ki-outline-control);
   --ki-switch-unchecked-hover-track:var(--ki-surface-s5);
-  --ki-switch-unchecked-hover-thumb:var(--ki-surface-special-light-s0-dark-s4);
   --ki-switch-unchecked-hover-border:var(--ki-outline-control-hover);
   --ki-switch-unchecked-active-track:var(--ki-surface-disabled-high-em);
-  --ki-switch-unchecked-active-thumb:var(--ki-surface-special-light-s0-dark-s4);
   --ki-switch-unchecked-active-border:var(--ki-outline-control-hover);
   --ki-switch-unchecked-disabled-track:var(--ki-surface-disabled-med-em);
   --ki-switch-unchecked-disabled-thumb:var(--ki-surface-special-light-s0-dark-s4);
@@ -4046,6 +4043,9 @@
   --ki-button-ghost-success-hover-fg:light-dark(var(--ki-color-success-800),var(--ki-text-success-high-em));
   --ki-button-ghost-danger-hover-bg:light-dark(var(--ki-surface-danger-base-em-alpha),var(--ki-color-danger-500-alpha-1));
   --ki-button-ghost-danger-hover-fg:light-dark(var(--ki-color-danger-800),var(--ki-text-danger-high-em));
+  --ki-switch-unchecked-rest-thumb:light-dark(var(--ki-surface-special-light-s0-dark-s4),var(--ki-text-low-em));
+  --ki-switch-unchecked-hover-thumb:light-dark(var(--ki-surface-special-light-s0-dark-s4),var(--ki-text-low-em));
+  --ki-switch-unchecked-active-thumb:light-dark(var(--ki-surface-special-light-s0-dark-s4),var(--ki-text-low-em));
   --_ki-backdrop-filter-default: blur(var(--ki-effect-component-backdrop-blur));
   --_ki-listbox-backdrop-filter-default: blur(var(--ki-blur-48));
 }
