@@ -1,6 +1,6 @@
 # @kimen/react
 
-Generated React bindings for the Kimen `ki-*` web components (spec 034):
+Generated React bindings for the Kimen `ki-*` web components:
 every published component as an idiomatic, fully typed React component —
 props typed from the component contract (enum unions preserved), `ki-*`
 custom events as typed callback props, `ref` reaching the underlying
@@ -32,7 +32,7 @@ for working examples, the component contracts and a migration checklist.
   needs `moduleResolution: "bundler"` (or `nodenext`) per the Stencil React
   output target.
 - Generated from the same source of truth as every other Kimen artifact
-  and drift-gated in CI — never hand-edited (constitution Art. I). Direct
+  and drift-gated in CI — never hand-edited. Direct
   per-component imports (`@kimen/react` re-exports them) keep bundles
   minimal.
 

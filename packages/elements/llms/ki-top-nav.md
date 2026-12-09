@@ -101,7 +101,7 @@ navigation destinations in the consuming app.
 - `title` (string, default ''): Screen heading, set with the HTML title attribute or the screenTitle property.
 - `scroll-behavior` ("collapse" | "elevate" | "none", default 'elevate'): Tint on scroll with elevate, also shrink tall bars with collapse, or opt out with none.
 - `size` ("lg" | "md" | "sm" | "xl", default 'md'): Bar size. Only app-bar mode has large and extra-large two-row sizes.
-- `sticky` (boolean, default false): Keep the bar at the block start of the scroll container and draw a bottom border.
+- `sticky` (boolean, default false): Keep the bar at the block start of its scroll container. The divider under the bar then follows `--ki-top-nav-sticky-divider-width` instead of `--ki-top-nav-divider-width`.
 - `subtitle` (string, default ''): Supporting text below the heading. Expanded app bars grow as needed to keep it clear of the controls.
 - `title-align` ("center" | "start", default 'start'): Center a compact single-row title when the app bar has at most one action.
 - `variant` ("app-bar" | "header", default 'header'): Header for primary navigation, or app-bar for the current screen. Defaults to header.
@@ -185,7 +185,8 @@ None.
 - `--ki-top-nav-backdrop-filter`: Filter applied to the entire header backdrop. Default: `var(--ki-effect-no-backdrop-filter)`.
 - `--ki-top-nav-bg`: Application header fill. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s0)`.
 - `--ki-top-nav-bg-image`: Optional image above the header fill. Default: `var(--ki-surface-image-none)`.
-- `--ki-top-nav-border`: Edge color for sticky bars and menus. Default: `var(--ki-outline-low-em)`.
+- `--ki-top-nav-border`: Color of the divider under the bar and of menu edges. Default: `var(--ki-outline-low-em)`.
+- `--ki-top-nav-divider-width`: Width of the divider under the bar. Zero removes it. Default: onmars `var(--ki-outline-hairline-width)`, material3 `var(--ki-space-zero)`.
 - `--ki-top-nav-fg`: Application header brand and control ink. Default: `var(--ki-text-high-em)`.
 - `--ki-top-nav-height`: Height of a normal application header. Default: onmars `var(--ki-layout-spacing-16xl)`, material3 `var(--ki-layout-spacing-18xl)`.
 - `--ki-top-nav-height-compact`: Height of a small application header. Default: onmars `var(--ki-layout-spacing-14xl)`, material3 `var(--ki-layout-spacing-16xl)`.
@@ -200,6 +201,7 @@ None.
 - `--ki-top-nav-links-justify`: Inline link alignment. Use flex-end for trailing links. Default: `flex-start`.
 - `--ki-top-nav-menu-radius`: Corner radius of the navigation and overflow menus. Default: onmars `var(--ki-layout-menu-radius)`, material3 `var(--ki-layout-menu-radius-sm)`.
 - `--ki-top-nav-padding-inline`: Padding at the inline edges of both bars. Default: `var(--ki-layout-spacing-3xl)`.
+- `--ki-top-nav-sticky-divider-width`: Width of the divider under a sticky bar. Zero removes it. Default: `var(--ki-layout-border-width)`.
 - `--ki-top-nav-sticky-padding-block-start`: Start inset that balances the sticky bar border. Default: onmars `var(--ki-layout-border-width)`, material3 `var(--ki-layout-spacing-zero)`.
 - `--ki-top-nav-trigger-radius`: Corner radius of the navigation and overflow menu trigger. Default: onmars `var(--ki-corner-action-frame)`, material3 `var(--ki-layout-menu-radius-sm)`.
 - `--ki-top-nav-wrap-padding-block-end`: Padding below the wrapped links row. Default: `var(--ki-layout-spacing-md)`.

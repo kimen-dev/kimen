@@ -207,6 +207,9 @@ describe('release commit and pull request helpers', () => {
       'changes/api/packages/animation.json',
       'changes/api/packages/catalog.json',
       'packages/catalog/src/generated/catalog.ts',
+      'llms.txt',
+      'llms-full.txt',
+      'packages/elements/llms.txt',
     ]);
   });
 

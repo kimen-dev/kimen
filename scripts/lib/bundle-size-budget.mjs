@@ -1329,6 +1329,23 @@ const DESIGN_REVIEW_0101_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 97 },
 };
 
+// 0.11 feedback (#851): the top-nav divider tokens and the sticky description
+// reach the MCP Apps document and the MCP server's embedded descriptions. The
+// Apps document measures 2,106,163 B raw and, with the CI zlib, startup
+// measures 1,086,881 B gzip. Keep 64 B above each measurement.
+const FEEDBACK_011_SHARED_DELTAS = {
+  mcpApps: { raw: 156 },
+  mcpServer: { gzip: 148 },
+};
+
+// 0.11 review follow-up: the code block's scroll part description, the public
+// text without internal references and the shorter theme exception reasons
+// reach the MCP server's embedded data. With the CI zlib, startup measures
+// 783,893 B Brotli. Keep 64 B above that measurement.
+const REVIEW_011_SHARED_DELTAS = {
+  mcpServer: { brotli: 366 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1466,6 +1483,8 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     REVIEW_FIX_SHARED_DELTAS,
     RELEASE_VERSION_SHARED_DELTAS,
     DESIGN_REVIEW_0101_SHARED_DELTAS,
+    FEEDBACK_011_SHARED_DELTAS,
+    REVIEW_011_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

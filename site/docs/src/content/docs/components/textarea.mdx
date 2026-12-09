@@ -50,10 +50,11 @@ the web, `maxlength-mode="hard"` uses the browser's native textarea
 their length in UTF-16 code units after normalizing line endings to LF.
 With a maximum,
 `show-count` adds the current length to the field description and announces
-when the user reaches or exceeds the limit. Default validation messages
-follow the field's HTML language in English and Spanish. Use `error-text`
-to supply a message in any language. `maxlength-error-text` supplies a
-message specific to exceeding the maximum.
+when the user reaches or exceeds the limit. The length error is in English
+on every page. `maxlength-error-text` replaces it, with `{max}` standing for
+the maximum. A missing or short answer shows the browser's message, or
+English text where the browser has none. Use `error-text` to word every
+constraint in the page's language.
 
 <Demo
   layout="block"

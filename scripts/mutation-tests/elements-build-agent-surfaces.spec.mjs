@@ -357,6 +357,8 @@ describe('agent-surface pure mutation boundary', () => {
         '',
         '> Portable elements.',
         '',
+        'Describes @kimen/elements, with 1 component.',
+        '',
         'Install from exports.',
         '',
         '## Components',

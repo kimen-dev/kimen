@@ -27,6 +27,13 @@ contracts match the installed package version and take precedence over this
 skill, its examples, and remembered APIs. Follow the contract's **When to
 use** and **When not to use** guidance and verify names there.
 
+This skill ships in the Kimen plugin, which releases with the packages at one
+version. Compare `version` in `node_modules/@kimen/elements/package.json` with
+the plugin manifest two folders above this skill (`.claude-plugin/plugin.json`).
+When the package is newer, the skill may not know its newest components: tell
+the user to update the plugin (`claude plugin marketplace update kimen`, then
+`claude plugin update kimen@kimen`) and rely on the installed contracts.
+
 For structured data, read `node_modules/@kimen/elements/generated/custom-elements.json`.
 Before the package is installed, use the Kimen MCP tools
 `kimen_list_components` and `kimen_describe_component` or the
@@ -160,7 +167,9 @@ defineCustomElements();
   for types (the element interfaces are exported from each subpath).
 - **Vue 3**: set `compilerOptions.isCustomElement: (tag) => tag.startsWith('ki-')`
   in the Vue plugin, then bind with `:prop` and `@event` (`@ki-close`).
-- **Angular**: add `CUSTOM_ELEMENTS_SCHEMA`, bind `[prop]` and `(event)`.
+- **Angular**: prefer `@kimen/angular`, whose wrappers type every input and
+  output. Bare tags need `CUSTOM_ELEMENTS_SCHEMA`, which turns off property
+  checks even under `strictTemplates`; with it, bind `[prop]` and `(event)`.
 - Generated wrappers add typed props and each framework's form idiom, and
   importing a wrapper component registers its element. Install one with the
   tokens, for example `pnpm add @kimen/react @kimen/tokens`: `@kimen/react`

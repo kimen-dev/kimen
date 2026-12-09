@@ -27,6 +27,16 @@ so it can describe a change before that change is released.
 npm install @kimen/elements @kimen/tokens
 ```
 
+pnpm 11 and later install a version only once it is a day old
+(`minimumReleaseAge`), so a Kimen release cannot be installed on the day it
+ships. To take Kimen releases straight away, exclude the scope in
+`pnpm-workspace.yaml`:
+
+```yaml
+minimumReleaseAgeExclude:
+  - '@kimen/*'
+```
+
 ## Load a theme
 
 The default **onmars** theme comes in two parts: the token **core**

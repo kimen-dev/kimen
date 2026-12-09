@@ -24,7 +24,7 @@ export type DialogIdFor = (id: string) => string | undefined;
 
 /**
  * Writes the renderer-allocated DOM id of a node another node targets: a
- * dialog a command opens, or a node a reference prop names (spec 152). The
+ * dialog a command opens, or a node a reference prop names. The
  * allocator decides which nodes are targets; it yields nothing for the rest,
  * so a node no one references never carries an id.
  */

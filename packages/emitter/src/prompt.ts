@@ -1,8 +1,8 @@
 /**
- * Model-facing prompt derivation (spec 033, FR-001): judgment lives here —
- * usage guidance verbatim, composition rules, one example that validates
- * against the same catalog (S8) — while the JSON Schema carries shape
- * (research D3). Deterministic text (S11), version-stamped (S10).
+ * Model-facing prompt derivation: judgment lives here — usage guidance
+ * verbatim, composition rules, one example that validates against the same
+ * catalog — while the JSON Schema carries shape. Deterministic text,
+ * version-stamped.
  */
 import type {
   BlockDescription,
@@ -218,7 +218,7 @@ function exampleNode([tag, entry]: ResolvedEntry): UiSpecNode {
 
 /**
  * The deterministic example spec: the first entry, in sorted order, whose
- * example node validates on its own against the catalog in use (S8), so the
+ * example node validates on its own against the catalog in use, so the
  * example can never drift from the boundary. Structural elements such as list or table parts may
  * require another selected component. Such a subset only gets an example
  * if one of its nodes validates on its own.
@@ -238,7 +238,7 @@ export function exampleSpec(
 }
 
 /**
- * Derives the model-facing prompt for a catalog (S7, S8, S10, S11):
+ * Derives the model-facing prompt for a catalog:
  * format rules, per-component guidance verbatim, and a validated example.
  * Fail-closed on version skew and bad subsets, like every derivation.
  */

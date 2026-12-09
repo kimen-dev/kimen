@@ -4984,9 +4984,9 @@
       },
       "props.error-text": {
         "0": "error-text help-text maxlength-error-text required",
-        "2": "show-count",
-        "3": "custom-error error-text maxlength-error-text",
-        "4": "custom-error error-text maxlength-error-text"
+        "2": "error-text maxlength-error-text",
+        "4": "custom-error error-text maxlength-error-text",
+        "5": "custom-error error-text maxlength-error-text"
       },
       "props.help-text": {
         "0": "help-text",
@@ -9824,7 +9824,7 @@
       "props.appearance": [3],
       "props.autocomplete": [0],
       "props.custom-error": [0, 1, 2],
-      "props.error-text": [0, 2],
+      "props.error-text": [0],
       "props.help-text": [2],
       "props.label": [0, 1, 2],
       "props.label-hint": [0, 2],

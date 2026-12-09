@@ -1285,3 +1285,19 @@ it('S44 keeps the wide brand and navigation links on the standalone focus ring',
     expectFocusRing(link);
   }
 });
+
+it.each([
+  ['resting', ''],
+  ['sticky', 'sticky'],
+])(
+  'S45 removes the %s divider when the app sets both divider widths to zero',
+  async (_, sticky) => {
+    const host = mountHeader(sticky);
+    await expect.poll(() => host.shadowRoot?.querySelector('.bar')).toBeTruthy();
+    const bar = required(host.shadowRoot?.querySelector<HTMLElement>('.bar'));
+    expect(getComputedStyle(bar).borderBlockEndWidth).toBe('1px');
+    host.style.setProperty('--ki-top-nav-divider-width', '0px');
+    host.style.setProperty('--ki-top-nav-sticky-divider-width', '0px');
+    await expect.poll(() => getComputedStyle(bar).borderBlockEndWidth).toBe('0px');
+  },
+);

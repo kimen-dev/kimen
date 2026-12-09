@@ -92,7 +92,11 @@ export class KiTopNav {
    */
   @Prop() collapseAt = DEFAULT_COLLAPSE_AT;
 
-  /** Keep the bar at the block start of the scroll container and draw a bottom border. */
+  /**
+   * Keep the bar at the block start of its scroll container. The divider under
+   * the bar then follows `--ki-top-nav-sticky-divider-width` instead of
+   * `--ki-top-nav-divider-width`.
+   */
   @Prop({ reflect: true }) sticky = false;
 
   /** Accessible name for the compact header's disclosure button. Override for localization. */

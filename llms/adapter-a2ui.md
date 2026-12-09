@@ -1,6 +1,6 @@
 # @kimen/adapter-a2ui
 
-> Kimen adapter for A2UI: disposable by design (constitution Art. VIII). Translates declarative A2UI messages into the neutral catalog and renders them only through the guarded renderer. Supported protocol versions live in COMPAT.md, versioned with the adapter.
+> Kimen adapter for A2UI: disposable by design. Translates declarative A2UI messages into the neutral catalog and renders them only through the guarded renderer. Supported protocol versions live in COMPAT.md, versioned with the adapter.
 
 ## When to use
 

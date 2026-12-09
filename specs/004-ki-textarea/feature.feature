@@ -186,8 +186,13 @@ Feature: Textarea
     And each field displays the default field's danger ring
 
   # S29
-  Scenario: Localize the soft maximum message with the limit in it
-    Given a textarea with a soft maximum of 140 characters on a French page
-    And a maximum message that names the limit with a placeholder
+  Scenario Outline: The soft maximum message stays English until the page supplies its own
+    Given a textarea with a soft maximum of 140 characters on a Spanish page
+    And <supplied>
     When the person types past the maximum
-    Then the error shows the localized message with 140 in place of the placeholder
+    Then the error reads "<shown>"
+
+    Examples:
+      | supplied                                                  | shown                                        |
+      | no maximum message                                        | Shorten the text to fit the character limit. |
+      | the maximum message "Acorta el texto a {max} caracteres." | Acorta el texto a 140 caracteres.            |

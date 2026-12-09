@@ -316,11 +316,23 @@ export function buildManifest(docs, inputs = {}) {
   };
 }
 
+/**
+ * Names the release the text describes, so a copy saved earlier shows its age.
+ * The release commit regenerates the package's surfaces with its new version.
+ */
+function releaseLine(docs, pkg) {
+  const count = (docs.components ?? []).length;
+  const version = pkg.version ? ` ${pkg.version}` : '';
+  return `Describes ${pkg.name}${version}, with ${count} component${count === 1 ? '' : 's'}.`;
+}
+
 export function buildLlmsTxt(docs, pkg, preamble, inputs = {}) {
   const lines = [
     `# ${pkg.name} — Kimen web components`,
     '',
     `> ${pkg.description}`,
+    '',
+    releaseLine(docs, pkg),
     '',
     trimOneTrailingLf(preamble),
     '',
@@ -394,6 +406,7 @@ export function buildLlmsIndex(docs, pkg, preamble, options = {}) {
   const blocks = [
     `# ${pkg.name} — Kimen web components`,
     `> ${pkg.description}`,
+    releaseLine(docs, pkg),
     body,
     (genUi.intro ?? []).join('\n'),
     INDEX_NOTE,

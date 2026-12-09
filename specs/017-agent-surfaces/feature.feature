@@ -94,3 +94,9 @@ Feature: Agent surfaces
     Given the descriptions of every published component, property and token
     When the machine surfaces are generated
     Then none of them cites an internal specification, requirement or research note
+
+  # S15
+  Scenario: An agent tells a saved index from the installed release
+    Given a copy of llms.txt saved from an earlier release
+    When an agent reads it beside the installed package
+    Then the index names its package version and component count in its first lines

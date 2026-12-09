@@ -5,7 +5,7 @@
     "types": ["node"],
     "rootDir": "src",
     "tsBuildInfoFile": "tsconfig.tsbuildinfo",
-    "inlineSources": true
+    "sourceMap": false
   },
   "references": [{ "path": "../catalog" }],
   "include": ["src"]

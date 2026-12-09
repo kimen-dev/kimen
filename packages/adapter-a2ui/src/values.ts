@@ -1,6 +1,6 @@
 /**
  * Resolution of A2UI dynamic values (`common_types.json` `DynamicValue`), in
- * the dialect of the surface (spec 039): a literal passes through, a binding
+ * the dialect of the surface: a literal passes through, a binding
  * (`{ path }` in 0.9.1, `{ "@path" }` in 1.0) reads the adapter-held data
  * model in the current collection scope, and a function call (`call` /
  * `@call`) is evaluated only when it is one of the pure basic-catalog
@@ -472,9 +472,9 @@ type StaticMode = 'context' | 'value' | 'literal';
 /**
  * The receipt-time check of a 1.0 value that is resolved only later (an
  * action context or user message): a reserved key, a capability function or a
- * foreign catalog anywhere inside it rejects the message now (spec 039
- * S19/S20/S22). Bindings are not read and functions are not evaluated, so a
- * function the adapter cannot evaluate still only drops at dispatch.
+ * foreign catalog anywhere inside it rejects the message now. Bindings are
+ * not read and functions are not evaluated, so a function the adapter cannot
+ * evaluate still only drops at dispatch.
  */
 export function staticFailure(
   raw: unknown,

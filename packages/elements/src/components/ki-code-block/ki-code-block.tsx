@@ -15,7 +15,7 @@ const DEFAULT_LABEL = 'Code';
  * @slot - Literal source text. Escape markup in HTML or supply a text node.
  * @part figure - Framed surface around the snippet.
  * @part header - Caption containing the language, filename and copy control.
- * @part scroll - Focusable native code scroll area.
+ * @part scroll - Native scroll area of the code; a Tab stop only when the code overflows.
  * @part code - The monospaced source and its optional gutter.
  */
 @Component({

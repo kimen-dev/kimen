@@ -30,7 +30,6 @@ function textareaFixture() {
     handleCompositionEnd(event: Pick<CompositionEvent, 'isTrusted'>): void;
     componentWillLoad(): void;
     connectedCallback(): void;
-    disconnectedCallback(): void;
     valueChanged(): void;
     validityChanged(): void;
     customErrorChanged(): void;
@@ -349,7 +348,9 @@ it('S6 preserves the browser minimum message and honors a localized host overrid
   );
 });
 
-it('S5 S6 localizes native-paste and assigned-draft errors in a Spanish form', () => {
+const englishMaximum = 'Shorten the text to fit the character limit.';
+
+it('S5 S6 keeps English fallbacks and browser messages in a Spanish form', () => {
   const fixture = textareaFixture();
   const { field, handlers, host, control, internals } = fixture;
   host.matches.mockImplementation((selector) => selector === ':lang(es)');
@@ -362,14 +363,14 @@ it('S5 S6 localizes native-paste and assigned-draft errors in a Spanish form', (
 
   expect(internals.setValidity).toHaveBeenLastCalledWith(
     expect.objectContaining({ tooShort: true }),
-    'Escribe al menos 3 caracteres.',
+    'Enter at least 3 characters.',
     control,
   );
   field.value = 'ABCD';
   handlers.valueChanged();
   expect(internals.setValidity).toHaveBeenLastCalledWith(
     expect.objectContaining({ tooLong: true }),
-    'Acorta el texto para ajustarte al límite de caracteres.',
+    englishMaximum,
     control,
   );
   field.maxlengthErrorText = 'El texto supera el límite.';
@@ -385,27 +386,35 @@ it('S5 S6 localizes native-paste and assigned-draft errors in a Spanish form', (
   handlers.valueChanged();
   expect(internals.setValidity).toHaveBeenLastCalledWith(
     expect.objectContaining({ valueMissing: true }),
+    'Fill out this field.',
+    control,
+  );
+  control.validationMessage = 'Completa este campo.';
+  handlers.valueChanged();
+  expect(internals.setValidity).toHaveBeenLastCalledWith(
+    expect.objectContaining({ valueMissing: true }),
     'Completa este campo.',
     control,
   );
+  expect(host.matches).not.toHaveBeenCalled();
 });
 
-it('S29 replaces {max} in a maximum message for a language Kimen does not ship', () => {
+it('S29 keeps the English maximum message on a Spanish page until one with {max} replaces it', () => {
   const { field, handlers, host, control, internals } = textareaFixture();
-  host.matches.mockImplementation((selector) => selector === ':lang(fr)');
+  host.matches.mockImplementation((selector) => selector === ':lang(es)');
   field.maxlength = 3;
   field.value = 'ABCD';
   handlers.valueChanged();
   expect(internals.setValidity).toHaveBeenLastCalledWith(
     expect.objectContaining({ tooLong: true }),
-    'Shorten the text to fit the character limit.',
+    englishMaximum,
     control,
   );
-  field.maxlengthErrorText = 'Raccourcissez le texte à {max} caractères ({max} max).';
+  field.maxlengthErrorText = 'Acorta el texto a {max} caracteres ({max} como máximo).';
   handlers.valueChanged();
   expect(internals.setValidity).toHaveBeenLastCalledWith(
     expect.objectContaining({ tooLong: true }),
-    'Raccourcissez le texte à 3 caractères (3 max).',
+    'Acorta el texto a 3 caracteres (3 como máximo).',
     control,
   );
 });
@@ -417,13 +426,10 @@ it('S5 keeps an explicit maximum message verbatim in a Spanish form', () => {
   field.value = 'ABCD';
 
   for (const [maxlengthErrorText, expected] of [
-    [
-      'Shorten the text to fit the character limit.',
-      'Shorten the text to fit the character limit.',
-    ],
+    [englishMaximum, englishMaximum],
     ['  El texto supera el límite.  ', '  El texto supera el límite.  '],
-    [' ', 'Acorta el texto para ajustarte al límite de caracteres.'],
-    [undefined, 'Acorta el texto para ajustarte al límite de caracteres.'],
+    [' ', englishMaximum],
+    [undefined, englishMaximum],
   ] as const) {
     field.maxlengthErrorText = maxlengthErrorText;
     handlers.valueChanged();
@@ -435,53 +441,29 @@ it('S5 keeps an explicit maximum message verbatim in a Spanish form', () => {
   }
 });
 
-it('S5 refreshes an existing length error when the nearest language changes', () => {
+it('S5 reports the English maximum default once connected, whatever the nearest language', () => {
   const { field, handlers, host, control, internals } = textareaFixture();
-  const activeObservers = new Map<object, () => void>();
-  const ancestor = { hasAttribute: () => true };
   let language = 'en';
-  Reflect.set(host, 'hasAttribute', () => false);
-  Reflect.set(host, 'parentElement', ancestor);
   host.matches.mockImplementation((selector) => selector === `:lang(${language})`);
-  vi.stubGlobal(
-    'MutationObserver',
-    class {
-      constructor(private readonly callback: () => void) {}
-      observe(element: object): void {
-        activeObservers.set(element, this.callback);
-      }
-      disconnect(): void {
-        activeObservers.clear();
-      }
-    },
-  );
+  expect(field.maxlengthErrorText).toBeUndefined();
   handlers.connectedCallback();
+  expect(field.maxlengthErrorText).toBe(englishMaximum);
   field.maxlength = 3;
   field.value = 'ABCD';
   handlers.valueChanged();
   expect(internals.setValidity).toHaveBeenLastCalledWith(
     expect.objectContaining({ tooLong: true }),
-    'Shorten the text to fit the character limit.',
+    englishMaximum,
     control,
   );
 
   language = 'es';
-  internals.reportValidity.mockImplementationOnce(() => {
-    expect(internals.setValidity).toHaveBeenLastCalledWith(
-      expect.objectContaining({ tooLong: true }),
-      'Acorta el texto para ajustarte al límite de caracteres.',
-      control,
-    );
-    return false;
-  });
   expect(field.reportValidity()).toBe(false);
-  activeObservers.get(ancestor)?.();
-
+  handlers.validityChanged();
   expect(internals.setValidity).toHaveBeenLastCalledWith(
     expect.objectContaining({ tooLong: true }),
-    'Acorta el texto para ajustarte al límite de caracteres.',
+    englishMaximum,
     control,
   );
-  handlers.disconnectedCallback();
-  expect(activeObservers.size).toBe(0);
+  expect(field.maxlengthErrorText).toBe(englishMaximum);
 });

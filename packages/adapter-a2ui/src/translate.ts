@@ -1,9 +1,8 @@
 /**
  * Pure translation of an A2UI surface (0.9.1 or 1.0, in the dialect of the
- * surface) into one neutral catalog spec (spec 029 FR-001/FR-002/FR-005,
- * spec 039 FR-005). No DOM, no rendering, no protocol I/O: it
- * walks the flat component list from the component with id `root`, resolves
- * every dynamic value against the adapter-held data model (bindings,
+ * surface) into one neutral catalog spec. No DOM, no rendering, no protocol
+ * I/O: it walks the flat component list from the component with id `root`,
+ * resolves every dynamic value against the adapter-held data model (bindings,
  * collection scopes of `ChildList` templates, pure functions), maps each
  * basic-catalog type to `ki-*` catalog nodes, degrades unmapped types to a
  * fixed fallback, rejects forbidden types and capability functions whole, and
@@ -43,7 +42,7 @@ import type { A2uiComponent } from './protocol.js';
 import type { ValueContext, ValueOutcome } from './values.js';
 import { bindingPath, resolveDynamic, staticFailure, toText } from './values.js';
 
-/** A machine-readable, inert rejection (spec 029 FR-003): named, never markup. */
+/** A machine-readable, inert rejection: named, never markup. */
 export interface A2uiDiagnostic {
   readonly path: string;
   readonly rule: string;
@@ -52,9 +51,9 @@ export interface A2uiDiagnostic {
 }
 
 /**
- * A reported per-node degradation (FR-002, S4): the gap, as data. `reason`
- * says why the declared fallback replaced the component; `detail` names the
- * unevaluated function or unsupported variant when there is one.
+ * A reported per-node degradation: the gap, as data. `reason` says why the
+ * declared fallback replaced the component; `detail` names the unevaluated
+ * function or unsupported variant when there is one.
  */
 export interface A2uiDegradationReport {
   readonly surfaceId: string;
@@ -81,9 +80,9 @@ export interface ActionBinding {
 }
 
 /**
- * Where a bound input writes what the person commits (spec 039 A1): its own
- * value binding, resolved against the template scope it was rendered in, and
- * the shape A2UI expects there.
+ * Where a bound input writes what the person commits: its own value binding,
+ * resolved against the template scope it was rendered in, and the shape A2UI
+ * expects there.
  */
 export interface WriteBackBinding {
   readonly componentId: string;
@@ -416,10 +415,9 @@ class Instance {
   }
 
   /**
-   * Makes a bound input report what the person commits (spec 039 A1): when
-   * its `value` is a data binding, the node carries the internal write-back
-   * action and the binding is recorded; a literal or computed value writes
-   * nothing (FR-012).
+   * Makes a bound input report what the person commits: when its `value` is
+   * a data binding, the node carries the internal write-back action and the
+   * binding is recorded; a literal or computed value writes nothing.
    */
   writeBack(target: UiSpecNode, kind: WriteBackBinding['kind']): UiSpecNode {
     const path = bindingPath(this.body['value'], this.context.dialect);
@@ -1117,7 +1115,7 @@ function resolveOption(it: Instance, raw: unknown, index: number): unknown {
 
 /**
  * The property a renderable basic-catalog component carries without the
- * catalog declaring it (S9), as a diagnostic; null when every property is
+ * catalog declaring it, as a diagnostic; null when every property is
  * declared or the type is unmapped (its fallback carries nothing).
  */
 export function undeclaredProperty(

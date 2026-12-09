@@ -1163,9 +1163,8 @@ it('S13 S20 a same-value form reset discards the pending blur commit', async () 
   expect(change).not.toHaveBeenCalled();
 });
 
-it('S5 refreshes the visible length error when an inherited or local language changes', async () => {
+it('S5 keeps the English length error when an inherited or local language changes', async () => {
   const english = 'Shorten the text to fit the character limit.';
-  const spanish = 'Acorta el texto para ajustarte al límite de caracteres.';
   const fixture = await mount(`
     <section lang="en"><form>
       <ki-textarea label="Code" maxlength="3" value="ABCD" name="code"></ki-textarea>
@@ -1181,23 +1180,21 @@ it('S5 refreshes the visible length error when an inherited or local language ch
 
   form.lang = 'es-MX';
   expect(host.reportValidity()).toBe(false);
-  expect(host.validationMessage).toBe(spanish);
-  await expect.element(textbox).toHaveAccessibleDescription(spanish);
-
-  host.lang = 'en';
   expect(host.validationMessage).toBe(english);
   await expect.element(textbox).toHaveAccessibleDescription(english);
 
+  host.lang = 'es';
+  expect(host.validationMessage).toBe(english);
+
   host.removeAttribute('lang');
   expect(form.reportValidity()).toBe(false);
-  expect(host.validationMessage).toBe(spanish);
-  await expect.element(textbox).toHaveAccessibleDescription(spanish);
+  expect(host.validationMessage).toBe(english);
+  await expect.element(textbox).toHaveAccessibleDescription(english);
   expect(new FormData(form).get('code')).toBe('ABCD');
 });
 
-it('S5 uses an explicit maximum error verbatim when it matches the English default', async () => {
+it('S5 S29 keeps the English maximum error on a Spanish page until the page supplies its own', async () => {
   const english = 'Shorten the text to fit the character limit.';
-  const spanish = 'Acorta el texto para ajustarte al límite de caracteres.';
   const fixture = await mount(`
     <form lang="es-MX"><ki-textarea label="Code" maxlength="3" value="ABCD"
       maxlength-error-text="${english}"></ki-textarea></form>
@@ -1207,16 +1204,19 @@ it('S5 uses an explicit maximum error verbatim when it matches the English defau
   expect(host.validationMessage).toBe(english);
 
   host.removeAttribute('maxlength-error-text');
-  await expect.poll(() => host.validationMessage).toBe(spanish);
+  await expect.poll(() => host.validationMessage).toBe(english);
   expect(host.maxlengthErrorText).toBe(english);
   host.maxlengthErrorText = english;
   expect(host.validationMessage).toBe(english);
   expect(host.getAttribute('maxlength-error-text')).toBe(english);
+  host.maxlengthErrorText = 'Acorta el texto a {max} caracteres.';
+  expect(host.validationMessage).toBe('Acorta el texto a 3 caracteres.');
+  expect(host.getAttribute('maxlength-error-text')).toBe('Acorta el texto a {max} caracteres.');
   host.setAttribute('error-text', '  Reduce el texto.  ');
   expect(host.validationMessage).toBe('  Reduce el texto.  ');
 });
 
-it('S6 blocks submission and localizes the error when a native paste leaves fewer units than the minimum', async () => {
+it('S6 blocks submission with the browser or English minimum error after a short native paste', async () => {
   const fixture = await mount(`
     <form lang="es-MX"><ki-textarea label="Code" name="code" minlength="3" maxlength="3"
       maxlength-mode="hard"></ki-textarea></form>
@@ -1230,15 +1230,21 @@ it('S6 blocks submission and localizes the error when a native paste leaves fewe
     submissions++;
   });
   const textbox = page.getByRole('textbox', { name: 'Code' });
+  const control = textbox.element() as HTMLTextAreaElement;
   await textbox.click();
-  await pasteText(fixture, textbox.element() as HTMLTextAreaElement, 'AB😀');
+  await pasteText(fixture, control, 'AB😀');
   await expect.element(textbox).toHaveValue('AB');
   expect(host.validity.tooShort).toBe(true);
-  expect(host.validationMessage).toBe('Escribe al menos 3 caracteres.');
+  // The browser's own message when it flags the edit, Kimen's English otherwise.
+  const message =
+    control.validity.tooShort && control.validationMessage
+      ? control.validationMessage
+      : 'Enter at least 3 characters.';
+  expect(host.validationMessage).toBe(message);
   expect(form.checkValidity()).toBe(false);
   form.requestSubmit();
   expect(submissions).toBe(0);
-  await expect.element(textbox).toHaveAccessibleDescription('Escribe al menos 3 caracteres.');
+  await expect.element(textbox).toHaveAccessibleDescription(message);
 
   host.value = 'A\r\nB';
   await expect.element(textbox).toHaveValue('A\nB');

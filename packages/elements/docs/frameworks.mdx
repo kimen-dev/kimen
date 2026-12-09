@@ -327,9 +327,15 @@ const onChange = (event: Event) => {
 
 ## Angular
 
-Add `CUSTOM_ELEMENTS_SCHEMA` so the compiler accepts non-Angular tags, bind
-properties with `[...]` and events with `(...)` — Angular attaches them with
-`addEventListener`, so `(change)` and `(ki-close)` both work as-is:
+Prefer the [`@kimen/angular` wrappers](#angular-wrapper): they give every
+component typed inputs and outputs. Bare tags need `CUSTOM_ELEMENTS_SCHEMA`,
+which makes the compiler accept any element and turns off its checks for them:
+a misspelled property or a value of the wrong type compiles without an error,
+even under `strictTemplates`.
+
+With the schema, bind properties with `[...]` and events with `(...)` —
+Angular attaches them with `addEventListener`, so `(change)` and `(ki-close)`
+both work as-is:
 
 ```ts
 // main.ts — register once, at the entry point
@@ -368,6 +374,27 @@ Load the token stylesheets globally, for example via `angular.json`:
   "node_modules/@kimen/tokens/dist/css/core.css",
   "node_modules/@kimen/tokens/dist/css/ki-switch.css"
 ]
+```
+
+### angular-eslint
+
+Most template accessibility rules of angular-eslint check only native
+elements, so `(click)` on a `ki-*` element raises nothing. That also means they
+will not flag a click handler on a non-interactive element: put actions on an
+interactive Kimen element such as `ki-button`. One rule needs configuring.
+`label-has-associated-control` does not know that Kimen fields are form
+controls, so a `<label>` that wraps `ki-input` fails it. Name fields with their
+own `label` property, or list the fields you wrap in `controlComponents`
+(checked with angular-eslint 22.8):
+
+```js
+// eslint.config.js, in the block for your templates
+rules: {
+  '@angular-eslint/template/label-has-associated-control': [
+    'error',
+    { controlComponents: ['ki-input', 'ki-textarea', 'ki-select', 'ki-checkbox', 'ki-switch'] },
+  ],
+},
 ```
 
 ## Native form participation — no bindings required

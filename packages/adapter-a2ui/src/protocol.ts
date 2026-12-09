@@ -1,9 +1,9 @@
 /**
  * A2UI v0.9.1 protocol vocabulary, plus the client-to-server messages shared
  * with A2UI 1.0 (the 1.0 server messages live in `protocol-v1.ts`).
- * Constitution Art. VIII: protocol types live ONLY inside this disposable
- * adapter and never leak into @kimen/elements or @kimen/catalog — enforced
- * mechanically by the `scope:adapter` module boundary.
+ * Protocol types live ONLY inside this disposable adapter and never leak
+ * into @kimen/elements or @kimen/catalog — enforced mechanically by the
+ * `scope:adapter` module boundary.
  *
  * Source of truth: the A2UI specification repository (github.com/google/A2UI,
  * also served as github.com/a2ui-project/a2ui), directory
@@ -135,7 +135,7 @@ export type A2uiServerMessage =
 
 /**
  * The `version` the adapter writes on client-to-server messages: `v0.9.1` on
- * 0.9.1 surfaces, `1.0` on 1.0 surfaces (spec 039 FR-003).
+ * 0.9.1 surfaces, `1.0` on 1.0 surfaces.
  */
 export type A2uiEmittedVersion = 'v0.9.1' | '1.0';
 

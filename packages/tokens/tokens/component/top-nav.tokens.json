@@ -30,7 +30,17 @@
       "border": {
         "$type": "color",
         "$value": "{ki.outline.low-em}",
-        "$description": "Edge color for sticky bars and menus."
+        "$description": "Color of the divider under the bar and of menu edges."
+      },
+      "divider-width": {
+        "$type": "dimension",
+        "$value": "{ki.outline.hairline-width}",
+        "$description": "Width of the divider under the bar. Zero removes it."
+      },
+      "sticky-divider-width": {
+        "$type": "dimension",
+        "$value": "{ki.layout.border-width}",
+        "$description": "Width of the divider under a sticky bar. Zero removes it."
       },
       "padding-inline": {
         "$value": "{ki.layout.spacing.3xl}",

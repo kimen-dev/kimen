@@ -1,12 +1,12 @@
 /**
- * Envelope validation, by version (spec 029, spec 039 FR-001): the untrusted
- * message is read for its `version` first, routed to the validator of that
- * version family, and checked against that family's shapes before any other
- * field is used. A 0.9.1 envelope follows `v0_9_1/json/server_to_client.json`;
- * a 1.0 envelope follows `v1_0/json/agent_to_renderer.json`. Both apply the
+ * Envelope validation, by version: the untrusted message is read for its
+ * `version` first, routed to the validator of that version family, and
+ * checked against that family's shapes before any other field is used. A
+ * 0.9.1 envelope follows `v0_9_1/json/server_to_client.json`; a 1.0 envelope
+ * follows `v1_0/json/agent_to_renderer.json`. Both apply the
  * schemas' `additionalProperties: false` at every level, so a message cannot
- * carry the other version's vocabulary (spec 039 S4, S5, S6). Validation
- * never throws: a malformed payload becomes an inert diagnostic.
+ * carry the other version's vocabulary. Validation never throws: a malformed
+ * payload becomes an inert diagnostic.
  */
 import type { A2uiProtocol } from './coverage.js';
 import { protocolFor, SUPPORTED_A2UI_VERSIONS } from './coverage.js';

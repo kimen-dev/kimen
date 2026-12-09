@@ -289,6 +289,8 @@ function assertReferenceCss(directory) {
   for (const [file, referenceHash] of Object.entries(cssReference.sha256)) {
     // Keep intentional stylesheet changes pinned to their own bytes.
     const hash =
+      cssReference.switchOffThumb[file] ??
+      cssReference.topNavDivider[file] ??
       cssReference.designTrain[file] ??
       cssReference.train3TokenStylesheets[file] ??
       cssReference.buttonSurfaceContrast[file] ??

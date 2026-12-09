@@ -1,4 +1,4 @@
-/** What `show()` turns into a toast (spec 049 FR-018). */
+/** What `show()` turns into a toast. */
 export interface KiToastShowOptions {
   /** One action, rendered as a ghost `ki-button size="sm"`; its click calls `onClick`. */
   action?: { label: string; onClick?: (event: MouseEvent) => void };

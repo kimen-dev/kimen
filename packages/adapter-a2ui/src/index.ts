@@ -1,13 +1,12 @@
 /**
- * @kimen/adapter-a2ui (specs 029 and 039, constitution Art. VIII): translates
- * A2UI 1.0 and 0.9.1 messages (`createSurface`, `updateComponents`,
- * `updateDataModel`, `deleteSurface`; each handled by the version its
- * envelope declares) into the neutral catalog (@kimen/catalog) and renders every
- * surface through the guarded renderer alone — the durable catalog and
- * `ki-*` elements never learn A2UI's vocabulary, and the A2UI data model is
- * resolved inside this package. The adapter is disposable by design: the
- * exact supported protocol versions live in `COMPAT.md` and
- * `A2UI_PROTOCOLS`, protocol churn is absorbed here, and an
+ * @kimen/adapter-a2ui: translates A2UI 1.0 and 0.9.1 messages
+ * (`createSurface`, `updateComponents`, `updateDataModel`, `deleteSurface`;
+ * each handled by the version its envelope declares) into the neutral catalog
+ * (@kimen/catalog) and renders every surface through the guarded renderer
+ * alone — the durable catalog and `ki-*` elements never learn A2UI's
+ * vocabulary, and the A2UI data model is resolved inside this package. The
+ * adapter is disposable by design: the exact supported protocol versions live
+ * in `COMPAT.md` and `A2UI_PROTOCOLS`, protocol churn is absorbed here, and an
  * unabsorbable break retires this package without touching core.
  */
 

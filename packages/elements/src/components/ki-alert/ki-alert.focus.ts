@@ -4,8 +4,8 @@ const FOCUSABLE = 'a[href],button,input,select,textarea,[tabindex]:not([tabindex
 
 /**
  * The element to focus after a dismissible alert removes itself: the next
- * focusable element in document order, else the previous one, else the body
- * (FR-013). A pre-order depth-first walk of the whole document — NOT just
+ * focusable element in document order, else the previous one, else the
+ * body. A pre-order depth-first walk of the whole document — NOT just
  * body children — so a nested alert (inside a card, section or main) still
  * hands focus to the element that genuinely follows it, never one that
  * precedes it.

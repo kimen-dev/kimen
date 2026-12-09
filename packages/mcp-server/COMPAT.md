@@ -1,9 +1,8 @@
 # @kimen/mcp-server: protocol compatibility matrix
 
-The exact protocol revisions this server serves (spec 038 FR-013). This file
-is the human-readable projection of `src/protocol.ts`; `tests/protocol.spec.ts`
-(scenario S19) fails if this file, that module or the running binary
-disagree.
+The exact protocol revisions this server serves. This file is the
+human-readable projection of `src/protocol.ts`; `tests/protocol.spec.ts` fails
+if this file, that module or the running binary disagree.
 
 ## Supported MCP revisions
 
@@ -25,7 +24,7 @@ revision; the server keeps both because shipping hosts still open with
 `2026-07-28` was the latest revision at
 [modelcontextprotocol.io](https://modelcontextprotocol.io/specification/2026-07-28)
 when this release was verified (2026-11-16). The end-to-end suite connects
-reference clients pinned to `2026-07-28` and `2025-11-25` (scenario S18) and
+reference clients pinned to `2026-07-28` and `2025-11-25` and
 checks that the binary accepts every revision above.
 
 Structured tool results (`structuredContent`) and tool output schemas exist
@@ -50,11 +49,11 @@ result's text outline.
 - **stdio only.** No HTTP transport, no prompts, no completions, no
   subscriptions.
 - **Relay through `ui/message` only.** Every acknowledged action asks the
-  surface to relay it (spec 040); the surface sends one `ui/message` only to
+  surface to relay it; the surface sends one `ui/message` only to
   a host that advertises `hostCapabilities.message.text`, so a host without
   it receives no relay. `ui/update-model-context` is not used.
 - **Full specs only.** The action tool accepts the bound node's `id` and the
-  page `revision` the surface sends (spec 157) and ignores them; calls
+  page `revision` the surface sends and ignores them; calls
   without them, from a cached older document, are accepted too. Every render
   answers a full spec, never a live update, so each result repaints the
   surface, and a removable chip stays until the model renders again.
@@ -62,5 +61,5 @@ result's text outline.
   no URL could load or open there.
 - **Real hosts are not exercised by CI.** Interoperability is proven against
   the SDK's reference client of both eras; the surface document is proven
-  against the reference MCP Apps host bridge by spec 030's real-browser
+  against the reference MCP Apps host bridge by the adapter's real-browser
   suite.

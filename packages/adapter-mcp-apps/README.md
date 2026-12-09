@@ -1,6 +1,6 @@
 # @kimen/adapter-mcp-apps
 
-The second Kimen protocol adapter (constitution Art. VIII, spec 030). It
+The second Kimen protocol adapter. It
 exposes Kimen surfaces to
 [MCP Apps](https://modelcontextprotocol.io/seps/1865-mcp-apps-interactive-user-interfaces-for-mcp)
 (SEP-1865) hosts as predeclared, self-contained `ui://` resources whose only
@@ -17,19 +17,19 @@ touching core.
   `@kimen/catalog` and nothing else can draw: the guardrail's four invariants
   (only catalog components render, only declared actions dispatch, unknown
   props are rejected, no code path executes from data) are enforced there,
-  once (Art. I).
+  once.
 - **Self-contained, auditable resource.** The `ui://` document is one HTML file
   with one inline script and one inline stylesheet, and a content policy
   (`default-src 'none'`) that references no external origin and names exactly
   those two elements by digest — no other inline script, inline style or
   evaluated code is admitted. A host can audit and cache it before first
-  render (verified mechanically, S2 and S21), and regeneration is
+  render (verified mechanically), and regeneration is
   byte-identical.
 - **The document is the whole surface.** It carries the definition of every
   catalog component and the default token stylesheet, so a host that only
   speaks the protocol displays real, styled, operable `ki-*` components — an
-  MCP server has nothing to add, and could not (verified in a real browser,
-  S16–S18). It follows the host's light/dark theme (S19).
+  MCP server has nothing to add, and could not (verified in a real browser).
+  It follows the host's light/dark theme.
 - **Stock glyph.** Use `name: 'circle-check'` for `ki-icon` in a stock
   `ui://` resource. The document includes that Lucide glyph at build time.
   It is the only name a spec may use, in `ki-icon` or any `icon-name`; the
@@ -100,8 +100,8 @@ The result is a `CallToolResult`: the spec travels in
 `structuredContent.kimenSurface`, the text in `content`.
 
 A tool that only ever shows one kind of card can serve a smaller document
-instead of the full one: a profile, which carries one subset of the catalog
-(spec 165). `defineKimenSurface` returns the resource, the tool metadata, the
+instead of the full one: a profile, which carries one subset of the catalog.
+`defineKimenSurface` returns the resource, the tool metadata, the
 action tool, the subset's catalog and its preflight together:
 
 ```ts
@@ -120,7 +120,7 @@ Every action call names the page revision the person acted on and, when the
 spec gave the bound node an id, that id: `{ action, data, revision, id? }`.
 To change the surface without erasing what the person is typing, answer with
 the full spec and an update computed on that revision: a live batch
-(`@kimen/catalog`, spec 035) that turns the surface the person saw into the
+(`@kimen/catalog`) that turns the surface the person saw into the
 full spec.
 
 ```ts
@@ -133,8 +133,7 @@ const updated = surfaceToolResult(fullSpec, '13 items in stock', {
 
 The surface applies the update only on that revision, only when the full
 spec declares the surface's own actions and only when the live surface
-accepts the batch; otherwise it paints the full spec, as without an update
-(spec 157).
+accepts the batch; otherwise it paints the full spec, as without an update.
 
 ```ts
 // 3. Answer a declared action. Ask for relay when the model needs to know;
@@ -149,10 +148,10 @@ With `relay: true`, a host that advertises text messages receives one
 builds that line from the action and data it sent — never from your answer —
 escapes line breaks and direction controls, and sends nothing above 8192
 bytes. Tell the model how to read it in the description of the tool that
-renders the surface (spec 040): it reports what the surface dispatched, not
+renders the surface: it reports what the surface dispatched, not
 the person's words.
 
-An action call is a report, not consent (spec 161): it says that a bound
+An action call is a report, not consent: it says that a bound
 component fired its event, and some events fire without the person (a
 toast's time runs out, an image fails to load, a spec opens a popover). When
 a model wrote the spec, it also wrote the words on its controls, so confirm a

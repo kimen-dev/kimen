@@ -2,27 +2,14 @@ const KI_TEXTAREA_DEFAULT_ROWS = 2;
 
 export const defaultMaxlengthErrorText = 'Shorten the text to fit the character limit.';
 
-const validationMessages = {
-  en: {
-    tooShort: (minimum: number) => `Enter at least ${String(minimum)} characters.`,
-    tooLong: defaultMaxlengthErrorText,
-    required: 'Fill out this field.',
-  },
-  es: {
-    tooShort: (minimum: number) => `Escribe al menos ${String(minimum)} caracteres.`,
-    tooLong: 'Acorta el texto para ajustarte al límite de caracteres.',
-    required: 'Completa este campo.',
-  },
-};
-
-export const textareaValidationLanguages = ['en', 'es'] as const;
-
-export function textareaValidationMessages(
-  locale: string | undefined,
-): (typeof validationMessages)['en'] {
-  const language = locale?.toLowerCase().split('-')[0];
-  return validationMessages[language === 'es' ? 'es' : 'en'];
-}
+// English defaults, whatever the page or device language. On the web the
+// minimum and required messages apply only where the browser has none.
+// `maxlength-error-text` replaces the maximum message, `error-text` all three.
+export const textareaValidationMessages = {
+  tooShort: (minimum: number) => `Enter at least ${String(minimum)} characters.`,
+  tooLong: defaultMaxlengthErrorText,
+  required: 'Fill out this field.',
+} as const;
 
 export function normalizeKiTextareaNewlines(value: string | null | undefined): string {
   return (value ?? '').replace(/\r\n?/gu, '\n');

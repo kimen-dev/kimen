@@ -1,0 +1,18 @@
+{
+  "baselineSha256": "e01bc32027c04c0d25a2070bf87bd761a6259d71f7b9fa4bbc0067bce2f606b6",
+  "baselineVersions": {
+    "@kimen/elements": "0.10.1"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-code-block/parts/scroll/description": {
+      "after": "a38f5b15cc70ab27a02aa9c7c2a72e6de805bcd64bd31928ec01a3b4d3eb2829",
+      "before": "cda5b6444db89044f400225fb11614df863e3e8df49f2ff0aaecb4a5eab2575e"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "The scroll part of ki-code-block is described as a Tab stop only when the code overflows (#853).",
+  "release": "patch",
+  "schemaVersion": 3
+}

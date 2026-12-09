@@ -262,13 +262,19 @@ Feature: Agent surfaces
     Given the descriptions of every published component, property and token
     When the machine surfaces are generated
     Then none of them cites an internal specification, requirement or research note
+
+  # S15
+  Scenario: An agent tells a saved index from the installed release
+    Given a copy of llms.txt saved from an earlier release
+    When an agent reads it beside the installed package
+    Then the index names its package version and component count in its first lines
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15 | |
 | Keyboard path | | N/A — generated artifacts; no interactive surface exists |
 | Assistive-tech outcome | | N/A — no rendered UI; the artifacts serve machine consumers |
 | Form participation | | N/A — no form surface; nothing is form-associated |

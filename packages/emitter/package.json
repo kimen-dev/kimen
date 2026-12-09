@@ -3,7 +3,7 @@
   "version": "0.10.1",
   "private": false,
   "license": "Apache-2.0",
-  "description": "Kimen emitter kit: model-agnostic guidance artifacts (prompt, catalog-specialized JSON Schema with provider lowerings, tool definition) plus emission ingest helpers, derived deterministically from the neutral catalog. Advisory reliability tooling \u2014 validation and the guarded renderer remain the only enforcement points (spec 033).",
+  "description": "Kimen emitter kit: model-agnostic guidance artifacts (prompt, catalog-specialized JSON Schema with provider lowerings, tool definition) plus emission ingest helpers, derived deterministically from the neutral catalog. Advisory reliability tooling \u2014 validation and the guarded renderer remain the only enforcement points.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kimen-dev/kimen.git",
@@ -32,7 +32,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -b --pretty false && node ../../scripts/lib/generated-source-maps.mjs",
+    "build": "tsc -b --pretty false",
     "test": "vitest run"
   },
   "dependencies": {
@@ -54,9 +54,7 @@
           "^build"
         ],
         "inputs": [
-          "{projectRoot}/**/*",
-          "{workspaceRoot}/scripts/lib/generated-source-maps.mjs",
-          "{workspaceRoot}/scripts/lib/package-contents.mjs"
+          "{projectRoot}/**/*"
         ],
         "outputs": [
           "{projectRoot}/dist",
