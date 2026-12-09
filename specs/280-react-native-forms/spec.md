@@ -233,6 +233,7 @@ Feature: Native form controls participate in mobile accessibility
 | S33 | Adapted | A nameless visual label adds no space beyond the touch target. |
 | S34 | Applies | Label spacing follows changes to the switch label slot. |
 | S35 | Adapted | The row can grow with scaled label text. |
+| S36 | Applies | In dark, the off thumb keeps 3:1 against its track on the page and dialog surfaces. |
 
 ### ki-input
 
