@@ -6,8 +6,9 @@ import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible } from '../../../browser-tests/axe';
 import { sceneSvgTextMeasurements } from '../../../browser-tests/contracts';
+import { expectFocusRing } from '../../../browser-tests/design-rules';
 import { exampleCodeBlocks } from '../../../browser-tests/doc-example-markdown';
-import { contrast, parseColor, SCHEMES, THEMES } from '../../../browser-tests/modes';
+import { contrast, over, parseColor, SCHEMES, THEMES } from '../../../browser-tests/modes';
 import { defineCustomElement } from '../../../dist/components/ki-diagram.js';
 import usageExamples from './usage/examples.md?raw';
 
@@ -392,5 +393,41 @@ it.each(
     expect(contrast(ink, surface)).toBeGreaterThanOrEqual(minimum);
     expect(contrast(ink, halo)).toBeGreaterThanOrEqual(minimum);
     expect(contrast(parseColor(connector.stroke), halo)).toBeGreaterThanOrEqual(minimum);
+  },
+);
+
+it.each(
+  THEMES.flatMap((theme) =>
+    SCHEMES.flatMap((scheme) => [false, true].map((more) => ({ theme, scheme, more }))),
+  ),
+)(
+  'S16: draws one ring inside the scrolling drawing in $theme $scheme (more contrast: $more)',
+  async ({ theme, scheme, more }) => {
+    const element = mount();
+    element.setAttribute('data-ki-theme', theme);
+    element.setAttribute('data-ki-color-scheme', scheme);
+    if (more) element.setAttribute('data-ki-contrast', 'more');
+    element.style.inlineSize = '12rem';
+    await expect.element(image()).toBeVisible();
+    const viewport = element.shadowRoot?.querySelector<HTMLElement>('[part="viewport"]');
+    const canvas = viewport?.querySelector('rect.canvas');
+    if (!viewport || !canvas) throw new Error('Missing the scrolling drawing');
+    await expect.poll(() => viewport.scrollWidth > viewport.clientWidth).toBe(true);
+
+    (radio('Diagram').element() as HTMLElement).focus();
+    await userEvent.keyboard('{Tab}');
+    await expect.poll(() => element.shadowRoot?.activeElement).toBe(viewport);
+
+    const ring = getComputedStyle(viewport);
+    const width = Number.parseFloat(ring.outlineWidth);
+    if (!more) expectFocusRing(viewport, { inset: true });
+    expect(ring.outlineStyle).toBe('solid');
+    expect(width).toBeGreaterThan(0);
+    // Flush inside the edge at every ring width, with no glow for the edge to cut.
+    expect(Number.parseFloat(ring.outlineOffset)).toBeCloseTo(-width, 1);
+    expect(ring.boxShadow).toBe('none');
+    const surface = parseColor(getComputedStyle(canvas).fill);
+    const ink = over(parseColor(ring.outlineColor), surface);
+    expect(contrast(ink, surface)).toBeGreaterThanOrEqual(3);
   },
 );
