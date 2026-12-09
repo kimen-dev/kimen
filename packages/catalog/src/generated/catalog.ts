@@ -703,7 +703,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "": "`ki-avatar` members, stacked in source order. Members beyond the\nvisible cap are neither rendered nor exposed to assistive technology.";
       };
       readonly tag: "ki-avatar-group";
-      readonly whenNotToUse: "as a member picker or expandable overflow (future interactive\ngrouping — the counter is static text, never a button), for a single\nidentity (use `ki-avatar` alone), or with children other than `ki-avatar`\n(foreign markup is unsupported and not repaired, 016 precedent).";
+      readonly whenNotToUse: "as a member picker or expandable overflow (future interactive\ngrouping — the counter is static text, never a button), for a single\nidentity (use `ki-avatar` alone), or with children other than `ki-avatar`\n(foreign markup is unsupported and not repaired).";
       readonly whenToUse: "a compact \"who is involved\" stack — the members of a shared\ndocument, project card or event row — where space deserves only the first\nfew identities and an exact \"+N\" counter accounts for the rest.";
     };
     readonly "ki-badge": {
@@ -6718,7 +6718,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly props: {
         readonly label: {
           readonly type: "string";
-          readonly description: "Accessible name of the scroll region (\"Release notes\", \"Chat\nmessages\"). Assistive technology receives a `region` with this name\nwhose slotted content keeps its own semantics. Documented as\nrequired: a scroller without a label renders but exposes no accessible\nname and fails the accessibility audit (015-ki-progress precedent).\nThe label is never rendered visually.";
+          readonly description: "Accessible name of the scroll region (\"Release notes\", \"Chat\nmessages\"). Assistive technology receives a `region` with this name\nwhose slotted content keeps its own semantics. Documented as\nrequired: a scroller without a label renders but exposes no accessible\nname and fails the accessibility audit.\nThe label is never rendered visually.";
           readonly required: true;
         };
         readonly orientation: {

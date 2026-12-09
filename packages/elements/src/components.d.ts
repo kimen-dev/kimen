@@ -662,7 +662,7 @@ export namespace Components {
      * @whenNotToUse as a member picker or expandable overflow (future interactive
      * grouping — the counter is static text, never a button), for a single
      * identity (use `ki-avatar` alone), or with children other than `ki-avatar`
-     * (foreign markup is unsupported and not repaired, 016 precedent).
+     * (foreign markup is unsupported and not repaired).
      */
     interface KiAvatarGroup {
         /**
@@ -6293,7 +6293,7 @@ export namespace Components {
      */
     interface KiScroller {
         /**
-          * Accessible name of the scroll region ("Release notes", "Chat messages"). Assistive technology receives a `region` with this name whose slotted content keeps its own semantics. Documented as required: a scroller without a label renders but exposes no accessible name and fails the accessibility audit (015-ki-progress precedent). The label is never rendered visually.
+          * Accessible name of the scroll region ("Release notes", "Chat messages"). Assistive technology receives a `region` with this name whose slotted content keeps its own semantics. Documented as required: a scroller without a label renders but exposes no accessible name and fails the accessibility audit. The label is never rendered visually.
          */
         "label": string;
         /**
@@ -9798,7 +9798,7 @@ declare global {
      * @whenNotToUse as a member picker or expandable overflow (future interactive
      * grouping — the counter is static text, never a button), for a single
      * identity (use `ki-avatar` alone), or with children other than `ki-avatar`
-     * (foreign markup is unsupported and not repaired, 016 precedent).
+     * (foreign markup is unsupported and not repaired).
      */
     interface HTMLKiAvatarGroupElement extends Components.KiAvatarGroup, HTMLStencilElement {
     }
@@ -13385,7 +13385,7 @@ declare namespace LocalJSX {
      * @whenNotToUse as a member picker or expandable overflow (future interactive
      * grouping — the counter is static text, never a button), for a single
      * identity (use `ki-avatar` alone), or with children other than `ki-avatar`
-     * (foreign markup is unsupported and not repaired, 016 precedent).
+     * (foreign markup is unsupported and not repaired).
      */
     interface KiAvatarGroup {
         /**
@@ -19359,7 +19359,7 @@ declare namespace LocalJSX {
      */
     interface KiScroller {
         /**
-          * Accessible name of the scroll region ("Release notes", "Chat messages"). Assistive technology receives a `region` with this name whose slotted content keeps its own semantics. Documented as required: a scroller without a label renders but exposes no accessible name and fails the accessibility audit (015-ki-progress precedent). The label is never rendered visually.
+          * Accessible name of the scroll region ("Release notes", "Chat messages"). Assistive technology receives a `region` with this name whose slotted content keeps its own semantics. Documented as required: a scroller without a label renders but exposes no accessible name and fails the accessibility audit. The label is never rendered visually.
          */
         "label": string;
         /**
@@ -24584,7 +24584,7 @@ declare module "@stencil/core" {
              * @whenNotToUse as a member picker or expandable overflow (future interactive
              * grouping — the counter is static text, never a button), for a single
              * identity (use `ki-avatar` alone), or with children other than `ki-avatar`
-             * (foreign markup is unsupported and not repaired, 016 precedent).
+             * (foreign markup is unsupported and not repaired).
              */
             "ki-avatar-group": LocalJSX.IntrinsicElements["ki-avatar-group"] & JSXBase.HTMLAttributes<HTMLKiAvatarGroupElement>;
             /**

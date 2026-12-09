@@ -124,8 +124,8 @@ export class KiVideo {
   }
 
   /**
-   * The facade owns the pre-activation surface (S1/S6: the play control is
-   * the only interactive element) and playback never self-starts,
+   * The facade owns the pre-activation surface (the play control is the
+   * only interactive element) and playback never self-starts,
    * so preexisting `controls` and `autoplay` on the slotted media — common
    * markup, and muted autoplay is broadly permitted — are cleared the
    * moment it arrives, and playback already underway is paused. From the

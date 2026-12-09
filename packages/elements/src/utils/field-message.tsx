@@ -17,7 +17,7 @@ export function fieldText(text: string | null | undefined): string {
 }
 
 /**
- * The control's validation message (D4): the application's own error, else
+ * The control's validation message: the application's own error, else
  * the author's `error-text`, else the browser's message for the failing
  * constraint.
  */
@@ -47,7 +47,7 @@ export function fieldDescribedBy({ help, error }: FieldMessageState): string | u
   return help === '' ? undefined : fieldHelpId;
 }
 
-/** `aria-invalid` of the role-carrying element (D6): true exactly while the error shows. */
+/** `aria-invalid` of the role-carrying element: true exactly while the error shows. */
 export function fieldInvalid({ error }: FieldMessageState): 'false' | 'true' {
   return error === '' ? 'false' : 'true';
 }
@@ -56,9 +56,9 @@ export function fieldInvalid({ error }: FieldMessageState): 'false' | 'true' {
  * The help line, when there is help and no error, and the error line. The
  * error line is ALWAYS rendered, empty while there is no error: it is a polite
  * live region, and a region created together with its text is not announced
- * (D6, WCAG 4.1.3). Stable keys preserve the live region when help is removed.
+ * (WCAG 4.1.3). Stable keys preserve the live region when help is removed.
  * Its decorative glyph keeps the error distinct from help
- * without relying on color (D8, WCAG 1.4.1).
+ * without relying on color (WCAG 1.4.1).
  */
 export const FieldMessage: FunctionalComponent<FieldMessageState> = ({ help, error }) => [
   error === '' && help !== '' ? (

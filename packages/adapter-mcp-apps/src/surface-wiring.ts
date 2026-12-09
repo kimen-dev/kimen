@@ -1,6 +1,6 @@
 /**
- * The surface's host channel (spec 030 FR-003/FR-004), split from the document
- * entry so a test can drive it with a double instead of a real frame tree.
+ * The surface's host channel, split from the document entry so a test can
+ * drive it with a double instead of a real frame tree.
  *
  * MCP Apps carries JSON-RPC 2.0 over `postMessage` between the View and its
  * host (`specification/2026-01-26/apps.mdx:413-417`). The bridge validates the

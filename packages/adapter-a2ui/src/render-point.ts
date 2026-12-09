@@ -19,7 +19,7 @@ import { createLiveSurface, DEFAULT_RENDER_BUDGETS, renderUiSpec } from '@kimen/
 
 import type { TemplateIdentity } from './translate.js';
 
-/** The guarded-renderer contract the adapter depends on (injection seam, S12). */
+/** The guarded-renderer contract the adapter depends on (an injection seam). */
 export type GuardedRender = (input: unknown, options: RenderOptions) => RenderResult;
 
 interface RenderRequest {
@@ -29,9 +29,9 @@ interface RenderRequest {
   readonly modelPath: readonly string[] | undefined;
   readonly templates: ReadonlyMap<string, TemplateIdentity> | undefined;
   readonly onAction: (event: ActionEvent) => void;
-  /** What goes wrong after the render: the first action the action-rate budget holds (spec 162). */
+  /** What goes wrong after the render: the first action the action-rate budget holds. */
   readonly onDiagnostic: (diagnostic: RenderDiagnostic) => void;
-  /** The write-backs, which stay in the adapter and spend nothing of the budget (spec 162 S9). */
+  /** The write-backs, which stay in the adapter and spend nothing of the budget. */
   readonly isLocalAction: (event: ActionEvent) => boolean;
   readonly budgets?: Partial<RenderBudgets> | undefined;
   readonly catalog?: Catalog | undefined;

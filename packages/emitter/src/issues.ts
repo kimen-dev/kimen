@@ -1,14 +1,14 @@
 /**
- * Shared derivation guards of the emitter kit (spec 033): every artifact
- * derivation resolves its inputs through one gate — catalog-version skew
- * refused fail-closed (FR-007), component subsets validated with named
- * offenders (FR-009) — and reports failures in the 032 diagnostic idiom.
+ * Shared derivation guards of the emitter kit: every artifact derivation
+ * resolves its inputs through one gate — catalog-version skew refused
+ * fail-closed, component subsets validated with named offenders — and
+ * reports failures in the catalog's diagnostic idiom.
  */
 import type { Catalog, CatalogEntry } from '@kimen/catalog';
 import { inspectCatalog, CATALOG_SCHEMA_VERSION, NODE_ID_GRAMMAR } from '@kimen/catalog';
 import type { DerivationOptions } from './schema.js';
 
-/** Machine-readable derivation rejection classes (spec 033 FR-007/FR-009). */
+/** Machine-readable derivation rejection classes. */
 export type EmitterIssueCode =
   | 'empty-subset'
   | 'invalid-option'
@@ -286,7 +286,7 @@ export function restrictIcons(
   return success(narrowed);
 }
 
-/** The human version stamp every artifact carries (S10, FR-012). */
+/** The human version stamp every artifact carries. */
 export function versionStamp(catalog: Catalog): string {
   return catalog.elementsVersion === undefined
     ? `catalog schema version ${catalog.catalogSchemaVersion}`

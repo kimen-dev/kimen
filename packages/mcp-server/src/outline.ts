@@ -1,10 +1,9 @@
 /**
- * The render result's text content (spec 038 D1, FR-008): a deterministic
- * plain-text outline of an already-validated spec, for the model and for
- * hosts that do not display MCP Apps surfaces. One line per component —
- * slot, tag, props, bound action and the fields it collects — and one per
- * text child; every piece of
- * spec data is JSON-quoted, so it stays on its line.
+ * The render result's text content: a deterministic plain-text outline of
+ * an already-validated spec, for the model and for hosts that do not
+ * display MCP Apps surfaces. One line per component — slot, tag, props,
+ * bound action and the fields it collects — and one per text child; every
+ * piece of spec data is JSON-quoted, so it stays on its line.
  *
  * Plain text even where a host renders tool text as Markdown: the outline
  * sits in a code fence longer than any backtick run inside it, so no spec

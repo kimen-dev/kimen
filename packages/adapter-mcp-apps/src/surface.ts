@@ -1,14 +1,14 @@
 /**
- * One Kimen surface, wired once (spec 165 FR-009, D2): the predeclared
- * resource, the tool metadata that points at it, the app-only action tool and
- * the catalog a spec is judged by all come from a single call, so they cannot
- * name different documents or different subsets.
+ * One Kimen surface, wired once: the predeclared resource, the tool metadata
+ * that points at it, the app-only action tool and the catalog a spec is judged
+ * by all come from a single call, so they cannot name different documents or
+ * different subsets.
  *
  * A surface serves the full document by default. With a published profile
  * (`@kimen/adapter-mcp-apps/profiles/form`, `/profiles/data`) it serves that
  * profile's smaller document, whose built-in catalog is the profile's subset:
- * the document refuses any other component (S6, S7), and `validate` gives the
- * server the same verdict before it returns a result (S8).
+ * the document refuses any other component, and `validate` gives the server
+ * the same verdict before it returns a result.
  */
 import {
   type Catalog,
@@ -34,22 +34,22 @@ import {
 } from './resource.js';
 
 /**
- * A published surface profile (spec 165): a self-contained document that
- * carries one subset of the catalog. Import one from
+ * A published surface profile: a self-contained document that carries one
+ * subset of the catalog. Import one from
  * `@kimen/adapter-mcp-apps/profiles/<name>`; the values are generated.
  */
 export interface SurfaceProfile {
   /** The profile's name, and the default name of a surface that serves it. */
   readonly name: string;
   /**
-   * The effective subset (FR-003): the profile's components, the parts of
-   * its composites and the native primitives. The only components a spec may
-   * name in this document, sorted.
+   * The effective subset: the profile's components, the parts of its
+   * composites and the native primitives. The only components a spec may name
+   * in this document, sorted.
    */
   readonly components: readonly string[];
   /** The profile's self-contained HTML document. */
   readonly document: string;
-  /** The glyph names the document offers specs (spec 069 S14). */
+  /** The glyph names the document offers specs. */
   readonly icons: readonly string[];
 }
 
@@ -69,24 +69,24 @@ export interface KimenSurfacePolicy {
   readonly allowedUrlOrigins?: readonly string[];
 }
 
-/** Everything a server declares for one Kimen surface (spec 165 FR-009). */
+/** Everything a server declares for one Kimen surface. */
 export interface KimenSurface {
   /** The predeclared `ui://` resource to register on the server. */
   readonly resource: KimenSurfaceResource;
-  /** The `_meta` of each tool that renders through this surface (S10). */
+  /** The `_meta` of each tool that renders through this surface. */
   readonly toolMeta: { readonly ui: { readonly resourceUri: string } };
-  /** The app-only tool that receives this surface's declared actions (S10). */
+  /** The app-only tool that receives this surface's declared actions. */
   readonly actionTool: KimenActionTool;
-  /** The catalog a spec is judged by here; offer it to the agent for this surface's tools (S11). */
+  /** The catalog a spec is judged by here; offer it to the agent for this surface's tools. */
   readonly catalog: Catalog;
   /** The glyph names the served document offers specs: no other glyph passes `validate`. */
   readonly icons: readonly string[];
   /** The policy bound into a consumer artifact, available for the agent offer. */
   readonly policy?: KimenSurfacePolicy;
   /**
-   * The document's verdict on a spec, without rendering (S8): the same
-   * preflight, over the same catalog and the same glyphs, that the surface
-   * runs on each result. The glyphs the server process imported play no part.
+   * The document's verdict on a spec, without rendering: the same preflight,
+   * over the same catalog and the same glyphs, that the surface runs on each
+   * result. The glyphs the server process imported play no part.
    */
   readonly validate: (spec: unknown) => RenderResult;
 }

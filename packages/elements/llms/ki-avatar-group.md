@@ -13,7 +13,7 @@ few identities and an exact "+N" counter accounts for the rest.
 as a member picker or expandable overflow (future interactive
 grouping — the counter is static text, never a button), for a single
 identity (use `ki-avatar` alone), or with children other than `ki-avatar`
-(foreign markup is unsupported and not repaired, 016 precedent).
+(foreign markup is unsupported and not repaired).
 
 ## Examples
 

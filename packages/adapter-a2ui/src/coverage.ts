@@ -1,17 +1,16 @@
 /**
- * The A2UI-to-catalog compatibility matrix (constitution Art. VIII / specs 029
- * FR-004 and 039 FR-008): the single machine-readable statement of which A2UI
- * protocol versions and catalogs this adapter accepts, how every component
- * type of each version's basic catalog maps to neutral `ki-*` catalog
- * components, which types it refuses on security grounds, and which client
- * functions it evaluates. `COMPAT.md` is the human-readable projection of this
- * data and the coverage suites fail if the two drift or if a mapped catalog
- * counterpart leaves the catalog (Art. I).
+ * The A2UI-to-catalog compatibility matrix: the single machine-readable
+ * statement of which A2UI protocol versions and catalogs this adapter accepts,
+ * how every component type of each version's basic catalog maps to neutral
+ * `ki-*` catalog components, which types it refuses on security grounds, and
+ * which client functions it evaluates. `COMPAT.md` is the human-readable
+ * projection of this data and the coverage suites fail if the two drift or if
+ * a mapped catalog counterpart leaves the catalog.
  *
- * Two version families are supported side by side (spec 039): A2UI 1.0
- * (preferred) and A2UI 0.9.1. The unprefixed `A2UI_*` constants keep
- * describing 0.9.1 (spec 029); the `A2UI_V1_*` constants describe 1.0, and
- * `A2UI_PROTOCOLS` lists both, preferred first.
+ * Two version families are supported side by side: A2UI 1.0 (preferred) and
+ * A2UI 0.9.1. The unprefixed `A2UI_*` constants keep describing 0.9.1; the
+ * `A2UI_V1_*` constants describe 1.0, and `A2UI_PROTOCOLS` lists both,
+ * preferred first.
  *
  * Every rendered surface is still a neutral catalog spec handed to the guarded
  * renderer; nothing here renders.
@@ -39,16 +38,15 @@ export const A2UI_V1_SPEC_VERSION = '1.0';
 /** The upstream commit the 1.0 family is pinned to (no 1.0 tag exists upstream). */
 export const A2UI_V1_SPEC_COMMIT = '57f961f143da23f4212313e432a64b5843d978f9';
 
-/** The version the adapter prefers and advertises first (spec 039 S17). */
+/** The version the adapter prefers and advertises first. */
 export const PREFERRED_A2UI_VERSION = '1.0';
 
 /**
- * Envelope `version` values accepted on server messages, every family
- * (FR-004, SC-003, spec 039 FR-001). 1.0 envelopes carry the bare `"1.0"`
- * (`agent_to_renderer.json`); the 0.9.1 schemas (`server_to_client.json`)
- * accept exactly `"v0.9"` and `"v0.9.1"`, which are payload-compatible
- * (`v0_9_1/docs/evolution_guide.md` §3). Anything else is rejected naming
- * this set.
+ * Envelope `version` values accepted on server messages, every family. 1.0
+ * envelopes carry the bare `"1.0"` (`agent_to_renderer.json`); the 0.9.1
+ * schemas (`server_to_client.json`) accept exactly `"v0.9"` and `"v0.9.1"`,
+ * which are payload-compatible (`v0_9_1/docs/evolution_guide.md` §3).
+ * Anything else is rejected naming this set.
  */
 export const SUPPORTED_A2UI_VERSIONS: readonly string[] = ['1.0', 'v0.9.1', 'v0.9'];
 
@@ -86,7 +84,7 @@ export const A2UI_EVALUATED_FUNCTIONS: readonly string[] = [
  * Client functions an `Action.functionCall` may run. Empty by design: such
  * functions reach browser capabilities (`openUrl` navigates), so a component
  * binding one rejects the whole message (`forbidden-function`). Widening this
- * list is a security decision recorded in COMPAT.md and spec 029.
+ * list is a security decision recorded in COMPAT.md.
  */
 export const A2UI_CLIENT_FUNCTION_ALLOWLIST: readonly string[] = [];
 
@@ -106,7 +104,7 @@ export const A2UI_COMMON_PROPERTIES: readonly string[] = [
  * A mapped A2UI type: it renders through the listed `ki-*` catalog
  * components. `properties` is the exact set of type-specific A2UI properties
  * the basic catalog declares for it; any other property rejects the message
- * (`unknown-property`, S9).
+ * (`unknown-property`).
  */
 export interface A2uiMappedEntry {
   readonly kind: 'mapped';
@@ -132,7 +130,7 @@ export interface A2uiLayoutEntry {
 
 /**
  * A basic-catalog type with no catalog counterpart: it degrades per node to
- * the declared fallback (FR-002, S4/S11).
+ * the declared fallback.
  */
 export interface A2uiUnmappedEntry {
   readonly kind: 'unmapped';
@@ -140,8 +138,8 @@ export interface A2uiUnmappedEntry {
 }
 
 /**
- * A security-forbidden type (FR-002/FR-004, S7): a message declaring it is
- * rejected WHOLE — the soft degradation path never applies.
+ * A security-forbidden type: a message declaring it is rejected WHOLE — the
+ * soft degradation path never applies.
  */
 export interface A2uiForbiddenEntry {
   readonly kind: 'forbidden';
@@ -246,9 +244,9 @@ export const A2UI_COVERAGE: Readonly<Record<string, A2uiCoverageEntry>> = {
 };
 
 /**
- * The declared fallback for an unmapped type or an unevaluated function
- * (FR-002, S4/S11): a fixed neutral node built from catalog values ONLY — no
- * agent-supplied content ever reaches it.
+ * The declared fallback for an unmapped type or an unevaluated function: a
+ * fixed neutral node built from catalog values ONLY — no agent-supplied
+ * content ever reaches it.
  */
 export const FALLBACK_LABEL = 'Unsupported component';
 export const FALLBACK_CATALOG_TAG = 'ki-badge';
@@ -264,8 +262,8 @@ export const ROOT_CONTAINER_TAG = 'ki-card';
 export type A2uiCoverageMatrix = Readonly<Record<string, A2uiCoverageEntry>>;
 
 /**
- * The single decision point for "is this A2UI type forbidden?" (S7): the
- * security reason when the matrix declares the type forbidden, else null.
+ * The single decision point for "is this A2UI type forbidden?": the security
+ * reason when the matrix declares the type forbidden, else null.
  */
 export function forbiddenReason(
   type: string,
@@ -465,7 +463,7 @@ const V091_PROTOCOL: A2uiProtocol = {
   specVersion: A2UI_SPEC_VERSION,
 };
 
-/** The supported version families, preferred first (spec 039 S16/S17). */
+/** The supported version families, preferred first. */
 export const A2UI_PROTOCOLS: readonly A2uiProtocol[] = [V1_PROTOCOL, V091_PROTOCOL];
 
 /** The family an envelope `version` selects, or undefined when unsupported. */
@@ -497,7 +495,7 @@ export interface A2uiRendererCapabilities {
 }
 
 /**
- * The capabilities the adapter declares, preferred version first (S17).
+ * The capabilities the adapter declares, preferred version first.
  */
 export function a2uiRendererCapabilities(catalog?: Catalog): readonly A2uiRendererCapabilities[] {
   return [

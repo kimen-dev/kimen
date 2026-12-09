@@ -1,8 +1,8 @@
 /**
- * The wire dialect of each supported A2UI version family (spec 039 FR-002):
- * the keys that mark a data binding or a function call, and whether the 1.0
- * reserved `@` namespace applies (plain literal objects, `@@` escaping,
- * unknown `@` keys rejected). Values, translation and the adapter read the
+ * The wire dialect of each supported A2UI version family: the keys that mark
+ * a data binding or a function call, and whether the 1.0 reserved `@`
+ * namespace applies (plain literal objects, `@@` escaping, unknown `@` keys
+ * rejected). Values, translation and the adapter read the
  * dialect of the surface they work on, so a message can only ever be
  * interpreted with its own version's vocabulary: a 0.9.1 `{ "path" }` is not a
  * binding on a 1.0 surface, and a 1.0 `{ "@path" }` is not one on a 0.9.1

@@ -1,8 +1,8 @@
 /**
  * MCP Apps protocol vocabulary (SEP-1865, stable revision 2026-01-26),
- * isolated inside this disposable adapter (constitution Art. VIII): no
- * protocol type leaks into @kimen/elements or @kimen/catalog — enforced by the
- * `scope:adapter` module boundary.
+ * isolated inside this disposable adapter: no protocol type leaks into
+ * @kimen/elements or @kimen/catalog — enforced by the `scope:adapter` module
+ * boundary.
  *
  * The normative source is `specification/2026-01-26/apps.mdx` in
  * github.com/modelcontextprotocol/ext-apps (the exact commit audited is pinned
@@ -19,7 +19,7 @@
 import type { ActionData } from '@kimen/catalog';
 
 /**
- * Exact MCP Apps protocol revision(s) this adapter supports (FR-006, SC-003).
+ * Exact MCP Apps protocol revision(s) this adapter supports.
  * `2026-01-26` is the only stable revision (apps.mdx, "Status: Stable") and
  * the SDK's `LATEST_PROTOCOL_VERSION` (ext-apps `src/spec.types.ts:29`).
  */
@@ -93,9 +93,9 @@ export const KIMEN_SURFACE_KEY = 'kimenSurface';
 
 /**
  * Key under the action tool's `CallToolResult.structuredContent` that carries
- * the server's acknowledgment of one action: `{ action, relay }` (spec 040
- * D2). `relay: true` for the exact action the surface sent is the server's
- * only contribution to a relay; it never supplies the relayed text.
+ * the server's acknowledgment of one action: `{ action, relay }`.
+ * `relay: true` for the exact action the surface sent is the server's only
+ * contribution to a relay; it never supplies the relayed text.
  */
 export const KIMEN_ACTION_KEY = 'kimenAction';
 
@@ -109,8 +109,8 @@ export interface Implementation {
 export type RequestId = number | string;
 
 /**
- * A change the server computed against one page revision (spec 157 FR-001):
- * one live batch of spec 035, untrusted data validated only by the live
+ * A change the server computed against one page revision: one
+ * `@kimen/catalog` live batch, untrusted data validated only by the live
  * surface, and the revision the person acted on.
  */
 export interface SurfaceUpdate {
@@ -161,16 +161,16 @@ export interface ActionCallRequest {
     readonly arguments: {
       readonly action: string;
       readonly data: ActionData;
-      /** The bound node's stable id, when the spec gave it one (spec 157). */
+      /** The bound node's stable id, when the spec gave it one. */
       readonly id?: string;
-      /** The page revision at the gesture (spec 157). */
+      /** The page revision at the gesture. */
       readonly revision: number;
     };
   };
 }
 
 /**
- * View → Host `ui/message` relaying one declared action (spec 040 FR-002).
+ * View → Host `ui/message` relaying one declared action.
  * `content` is an array of one text block: the reference SDK's type
  * (ext-apps `src/spec.types.ts:208-217`) and the schema its host validates
  * (`src/generated/schema.ts:801-813`); the 2026-01-26 prose shows one object.
@@ -268,7 +268,7 @@ function isRequestId(value: unknown): value is RequestId {
  * Anything else — a raw string, a null, a batch array, an object without
  * `jsonrpc: "2.0"`, a method that is not a string, `params` that are not an
  * object — is NOT protocol traffic and returns null, so the boundary can ignore
- * it without any state change (FR-004, S7). `params` is optional in JSON-RPC
+ * it without any state change. `params` is optional in JSON-RPC
  * (e.g. `ui/notifications/initialized`) and normalizes to `{}`.
  */
 export function parseJsonRpcMessage(message: unknown): JsonRpcMessage | null {
@@ -313,7 +313,7 @@ export function surfaceResourceUri(name: string): string {
   return `${UI_SCHEME}kimen/${name}`;
 }
 
-/** True when a host-negotiated protocol version is one this adapter supports (S8). */
+/** True when a host-negotiated protocol version is one this adapter supports. */
 export function isSupportedProtocolVersion(version: string): boolean {
   return MCP_APPS_PROTOCOL_VERSIONS.includes(version);
 }

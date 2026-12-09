@@ -1,8 +1,8 @@
 /**
- * Provider-neutral tool derivation (spec 033, FR-004): the lowered schema
+ * Provider-neutral tool derivation: the lowered schema
  * wrapped as a tool/function definition any provider surface accepts
  * without further transformation. The tool authorizes nothing — emissions
- * still cross `validateUiSpec` and the guarded renderer (FR-011).
+ * still cross `validateUiSpec` and the guarded renderer.
  */
 import type { Catalog } from '@kimen/catalog';
 
@@ -11,7 +11,7 @@ import { deriveRoot, success, versionStamp } from './issues.js';
 import type { DerivationOptions } from './schema.js';
 import { rootSchema } from './schema.js';
 
-/** A provider-neutral tool definition wrapping the lowered schema (S9). */
+/** A provider-neutral tool definition wrapping the lowered schema. */
 export interface UiSpecTool {
   readonly name: string;
   readonly description: string;
@@ -19,8 +19,8 @@ export interface UiSpecTool {
 }
 
 /**
- * Derives the tool definition for a catalog (S9): name `emit_ui`, a
- * model-facing description carrying the version stamp (S10), and exactly
+ * Derives the tool definition for a catalog: name `emit_ui`, a
+ * model-facing description carrying the version stamp, and exactly
  * the schema the same derivation options produce. Fail-closed on the same
  * classes as every derivation.
  */
