@@ -171,7 +171,11 @@ export function usePopoverView(
   if (plain) {
     const reading = Boolean(position) && open;
     return (
-      <View pointerEvents="box-none" style={{ alignSelf: 'flex-start', direction }}>
+      <View
+        testID={resolved.testID}
+        pointerEvents="box-none"
+        style={{ alignSelf: 'flex-start', direction }}
+      >
         {triggerElement}
         {/* Measure the full-window safe area without changing the trigger's layout. */}
         {measureInsets && present && anchor && (
@@ -208,6 +212,7 @@ export function usePopoverView(
     <>
       {triggerElement}
       <AnchoredPopoverModal
+        testID={resolved.testID}
         present={present}
         usablePosition={Boolean(position)}
         close={close}

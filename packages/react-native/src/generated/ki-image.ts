@@ -76,6 +76,12 @@ export interface KiImageProps {
    * The host opens the loaded safe source and calls restoreFocus after its viewer closes. The callback ignores unavailable or superseded invokers.
    */
   onEnlarge?: (source: string, restoreFocus: () => void) => void;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiImageDefaults = {

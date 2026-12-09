@@ -263,6 +263,7 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
   if (modal) {
     return (
       <KeyedOverlayModal
+        testID={props.testID}
         present={present}
         presentationId={attempt.id}
         onShow={() => {
@@ -298,6 +299,7 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
   }
   return present ? (
     <OverlaySafeArea
+      testID={props.testID}
       insets={insets}
       pointerEvents="box-none"
       style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero }}

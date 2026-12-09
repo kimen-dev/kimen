@@ -5,11 +5,11 @@ import { bundleNativeEntry, measureGzipSize } from './size.mjs';
 
 // Reviewed caps for the combined native entries.
 it.each([
-  ['./ki-form', 14_939],
-  ['./ki-wizard', 18_654],
-  ['./ki-wizard-step', 15_476],
+  ['./ki-form', 16_177],
+  ['./ki-wizard', 19_933],
+  ['./ki-wizard-step', 16_752],
   ['./ki-markdown', 13_742],
-  ['./ki-transcript', 13_875],
+  ['./ki-transcript', 13_982],
 ])('keeps the production %s consumer within the reviewed train cap', (entry, limit) => {
   const [bundle] = bundleNativeEntry(entry).outputFiles;
   expect(measureGzipSize(bundle.contents)).toBeLessThanOrEqual(limit);

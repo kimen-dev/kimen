@@ -27,6 +27,7 @@ export function KiFab(props: KiFabProps) {
     scrollOffset,
     size,
     variant,
+    testID,
   } = resolveKiFabProps(props);
   const { reducedMotion, tokens } = useComponentTheme('ki-fab');
   const { route } = useThemeContext();
@@ -58,6 +59,7 @@ export function KiFab(props: KiFabProps) {
   return (
     <FabPosition position={position} bottomInset={bottomInset}>
       <FabControl
+        testID={testID}
         label={spoken?.length ? spoken : inlineLabel(children).trim()}
         caption={label ?? feedbackText(children)}
         icon={icon}

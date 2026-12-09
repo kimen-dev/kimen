@@ -11,7 +11,7 @@ import { useComponentTheme } from './theme-context.js';
 export type { KiMenuGroupProps } from './generated/ki-menu-group.js';
 
 export function KiMenuGroup(props: KiMenuGroupProps) {
-  const { label, children } = resolveKiMenuGroupProps(props);
+  const { label, children, testID } = resolveKiMenuGroupProps(props);
   const { tokens } = useComponentTheme('ki-menu');
   const content = use(MenuGroupedContent);
   const [selected, select] = useState<string | null>(null);
@@ -23,7 +23,7 @@ export function KiMenuGroup(props: KiMenuGroupProps) {
   };
   return (
     <MenuRadios.Provider value={{ selected, select }}>
-      <View>
+      <View testID={testID}>
         {!!label && (
           <View
             accessibilityRole="header"

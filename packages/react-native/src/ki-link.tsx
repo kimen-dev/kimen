@@ -31,6 +31,7 @@ export function KiLink(props: KiLinkProps): ReactElement {
     onClick,
     underline,
     variant,
+    testID,
   } = resolveKiLinkProps(props);
   const { route } = useThemeContext();
   const { boldText, direction, tokens, fontScale } = useComponentTheme('ki-link');
@@ -142,6 +143,7 @@ export function KiLink(props: KiLinkProps): ReactElement {
       inline && active && Platform.OS === 'android' ? { onClickCapture: activateFragment } : {};
     return (
       <Text
+        testID={testID}
         {...fragmentEvents}
         accessible={active || undefined}
         accessibilityRole={active ? 'link' : undefined}
@@ -162,6 +164,7 @@ export function KiLink(props: KiLinkProps): ReactElement {
 
   return (
     <Pressable
+      testID={testID}
       accessible
       accessibilityRole="link"
       accessibilityHint={hint}

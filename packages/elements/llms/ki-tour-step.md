@@ -35,6 +35,10 @@ Place this element directly in `ki-tour`. Set `for` to an element ID in the same
 - `for` (string, required, default '', ID of another element of the same spec): Literal target ID in the same tree.
 - `heading` (string, required, default ''): Visible heading and accessible name of the step.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Plain text instructions displayed in the tour dialog.

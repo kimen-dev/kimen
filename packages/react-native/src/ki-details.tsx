@@ -24,7 +24,7 @@ import { useComponentTheme, useThemeContext } from './theme-context.js';
 export type { KiDetailsProps, KiDetailsToggleDetail } from './generated/ki-details.js';
 
 export function KiDetails(props: KiDetailsProps): ReactElement {
-  const { children, disabled, name, onKiToggle, open, provided, summary, summarySlot } =
+  const { children, disabled, name, onKiToggle, open, provided, summary, summarySlot, testID } =
     resolveKiDetailsProps(props);
   const { direction, tokens, boldText } = useComponentTheme('ki-details', 'ki-icon');
   const { scope } = useThemeContext();
@@ -147,6 +147,7 @@ export function KiDetails(props: KiDetailsProps): ReactElement {
 
   return (
     <View
+      testID={testID}
       style={{
         direction,
         backgroundColor: tokens['ki-details-bg'],

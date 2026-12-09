@@ -61,6 +61,12 @@ export interface KiCardProps {
    * Names a generated card action. Defaults to the text in the header or body.
    */
   accessibilityLabel?: string;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiCardDefaults = {

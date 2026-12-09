@@ -31,12 +31,12 @@
       },
       "surface": {
         "$value": "{ki.transparent-inverse}",
-        "$description": "color used by the scroller component for the viewport surface: transparent in onmars — the scroller shows the consumer's own surface; a theme may resolve a proper surface here (FR-007)."
+        "$description": "color used by the scroller component for the viewport surface: transparent in onmars — the scroller shows the consumer's own surface; a theme may resolve a proper surface here."
       },
       "focus-ring": {
         "color": {
           "$value": "{ki.focus.ring-color}",
-          "$description": "color used by the scroller component for the viewport focus ring: the keyboard-focusable scroll region (FR-005) adopts the ki-dialog focus-ring pair verbatim."
+          "$description": "color used by the scroller component for the viewport focus ring: the keyboard-focusable scroll region adopts the ki-dialog focus-ring pair verbatim."
         },
         "width": {
           "$value": "{ki.focus.ring-width}",

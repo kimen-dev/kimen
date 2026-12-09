@@ -30,6 +30,12 @@ export interface KiGridProps {
    * Native children in reading order. A direct child with data-span={2} can span two tracks.
    */
   children?: ReactNode;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiGridDefaults = {

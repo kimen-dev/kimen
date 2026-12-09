@@ -1332,22 +1332,51 @@ for (const [label, builtOverrides, pattern] of [
   });
 }
 
-test('S7 packs every package without a workspace runtime range from its own directory, byte for byte', async (t) => {
-  const fixture = await createRepositoryFixture(t);
+// The entries of a tarball as path, mode and content, without package.json.
+async function tarballFiles(t, bytes) {
+  const directory = await mkdtemp(join(tmpdir(), 'kimen-release-candidate-entries-'));
+  t.after(() => rm(directory, { force: true, recursive: true }));
+  await writeFile(join(directory, 'package.tgz'), bytes);
+  run('tar', ['-xzf', 'package.tgz'], directory);
+  const entries = [];
+  for (const path of (await listFiles(join(directory, 'package'))).sort()) {
+    if (path === 'package.json') continue;
+    const file = join(directory, 'package', path);
+    entries.push([
+      path,
+      (await stat(file)).mode & 0o777,
+      (await readFile(file)).toString('base64'),
+    ]);
+  }
+  return entries;
+}
+
+test("S7 packs every package without a workspace runtime range with npm's files and a release manifest", async (t) => {
+  const fixture = await createRepositoryFixture(t, {
+    scripts: { '@kimen/tokens': { build: 'node build.mjs' } },
+    manifestOverrides: { '@kimen/catalog': { nx: { tags: ['scope:catalog'] } } },
+  });
   const candidate = await buildFixture(t, fixture);
   const { directory } = await extractCandidate(t, candidate.archivePath);
 
   for (const name of ['@kimen/elements', '@kimen/tokens', '@kimen/catalog']) {
     const direct = await npmPack(t, fixture.packages[name]);
-    assert.ok(
-      (await readFile(join(directory, fileOf(name)))).equals(direct.bytes),
-      `${name} tarball differs from npm pack of its directory`,
+    const packed = await readFile(join(directory, fileOf(name)));
+    assert.deepEqual(await tarballFiles(t, packed), await tarballFiles(t, direct.bytes), name);
+    const source = JSON.parse(await readFile(join(fixture.packages[name], 'package.json'), 'utf8'));
+    const published = Object.fromEntries(
+      Object.entries(source).filter(
+        ([field]) => !['devDependencies', 'nx', 'scripts'].includes(field),
+      ),
     );
+    assert.deepEqual(packedManifest(directory, fileOf(name)), published, name);
   }
-  // The elements development range stays as npm packs it: consumers never install it.
-  assert.deepEqual(packedManifest(directory, fileOf('@kimen/elements')).devDependencies, {
-    '@kimen/tokens': 'workspace:*',
-  });
+  // The repository fields were really there to remove.
+  const source = async (name) =>
+    JSON.parse(await readFile(join(fixture.packages[name], 'package.json'), 'utf8'));
+  assert.ok((await source('@kimen/elements')).devDependencies);
+  assert.ok((await source('@kimen/tokens')).scripts);
+  assert.ok((await source('@kimen/catalog')).nx);
 });
 
 for (const [label, overrides, pattern] of [
@@ -1403,6 +1432,11 @@ test('S7 independent verification refuses a candidate whose tarball still carrie
   const built = await buildFixture(t, fixture);
   const { directory } = await extractCandidate(t, built.archivePath);
   // The emitter as npm packs it straight from its directory: workspace:* intact.
+  // Without development dependencies, it differs from the release only there.
+  const emitterManifest = join(fixture.packages['@kimen/emitter'], 'package.json');
+  const { devDependencies, ...runtime } = JSON.parse(await readFile(emitterManifest, 'utf8'));
+  assert.ok(devDependencies);
+  await writeFile(emitterManifest, `${JSON.stringify(runtime, null, 2)}\n`);
   const unstaged = (await npmPack(t, fixture.packages['@kimen/emitter'])).bytes;
   const files = new Map();
   for (const { name, file } of built.manifest.packages) {

@@ -1227,7 +1227,10 @@ const authoredClicks = new Set(['ki-button', 'ki-icon-button', 'ki-fab', 'ki-men
 function bindFixtureActions(node: FixtureNode, feedback: (label: string) => void): FixtureNode {
   const bind = (child: Fixture) =>
     typeof child === 'string' ? child : bindFixtureActions(child, feedback);
-  let props = node.props;
+  // Automation, including the Expo MCP tools, finds each example by its tag.
+  let props = Object.hasOwn(components, node.tag)
+    ? { testID: node.tag, ...node.props }
+    : node.props;
   if (!props['href'] && !props['onClick'] && authoredClicks.has(node.tag)) {
     props = { ...props, onClick: () => feedback(fixtureLabel(node)) };
   }

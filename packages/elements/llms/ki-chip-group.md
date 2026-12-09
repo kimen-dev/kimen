@@ -59,6 +59,10 @@ chip. Listen for `ki-reorder` to update the summary from the new chip order.
 - `reorderable` (boolean, default false): Enables dragging pills into gaps, pointer pick-and-place and Alt+Left/Right.
 - `type` ("assist" | "filter" | "input", default 'filter'): Shared chip kind and collection semantics. Input chips are presented as a list.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct ki-chip children in reading order.
@@ -82,4 +86,4 @@ None.
 - `--ki-chip-group-insertion-color`: Color of the drag insertion marker. Default: `var(--ki-focus-ring-color)`.
 - `--ki-chip-group-insertion-thickness`: Thickness of the drag insertion marker. Default: `var(--ki-focus-ring-width)`.
 - `--ki-chip-height-sm`: Small height of a compact pill. Default: `var(--ki-control-compact-pill-height-sm)`.
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.

@@ -81,6 +81,10 @@ Provide `old` and `new` source or a single-file unified `patch` with hunk header
 - `unified-label` (string, default 'Unified'): Label of the unified option.
 - `unresolved-label` (string, default 'Unresolved lines'): Message before the old and new ranges of a comparison that exceeded the work budget.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

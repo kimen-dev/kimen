@@ -1,7 +1,7 @@
 {
   "name": "@kimen/mcp-server",
   "mcpName": "io.github.kimen-dev/kimen",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "private": false,
   "license": "Apache-2.0",
   "description": "Kimen MCP server for catalog queries, guarded MCP Apps and Kimen Animation export. Browser-backed tools use the optional playwright-core peer and a locally installed browser.",

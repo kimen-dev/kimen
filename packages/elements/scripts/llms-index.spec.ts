@@ -230,7 +230,7 @@ const generateInto = async (directory: string, docs: Docs, preamble = fixturePre
 };
 
 describe('language-model index and documents', () => {
-  it('S14 names the package version and component count before the guidance', async () => {
+  it('S15 names the package version and component count before the guidance', async () => {
     const [docs, pkg, preamble] = await Promise.all([readDocs(), readPackage(), readPreamble()]);
     const index = buildLlmsIndex(docs, pkg, preamble, { manifestHref: pkg.customElements });
     const lines = proseLines(index);
@@ -375,6 +375,7 @@ describe('language-model index and documents', () => {
       '## Examples',
       '## Token stylesheets',
       '## Attributes',
+      '## JavaScript properties',
       '## Slots',
       '## Parts',
       '## Events',
@@ -384,6 +385,33 @@ describe('language-model index and documents', () => {
     expect(document).toContain('## Parts\n\n- `');
     expect(document.endsWith('\n')).toBe(true);
     expect(document.endsWith('\n\n')).toBe(false);
+  });
+
+  it('S9 a document lists the properties that only JavaScript can set', async () => {
+    for (const [tag, line] of [
+      [
+        'ki-code-block',
+        '- `writeClipboard` ((value: string) => void | Promise<void>): Host clipboard writer.',
+      ],
+      [
+        'ki-copy-button',
+        '- `writeClipboard` ((value: string) => void | Promise<void>): Host clipboard writer.',
+      ],
+      [
+        'ki-file-card',
+        '- `thumbnailBlob` (Blob | undefined): Image Blob supplied by the application.',
+      ],
+    ] as const) {
+      const document = await readFile(new URL(`../llms/${tag}.md`, import.meta.url), 'utf8');
+      const section = document.split('## JavaScript properties\n\n')[1]?.split('\n\n## ')[0] ?? '';
+      expect(
+        section.split('\n').some((entry) => entry.startsWith(line)),
+        tag,
+      ).toBe(true);
+      expect(document.split('## Attributes\n\n')[1]?.split('\n\n## ')[0]).not.toContain(
+        line.split(' ')[1],
+      );
+    }
   });
 
   it('S9 the document marks each attribute the contract declares required, numerically bounded or a URL', async () => {
@@ -441,6 +469,10 @@ describe('language-model index and documents', () => {
         '- `@kimen/tokens/css`: every token, once per page, instead of the core and the tag sheets. The simple alternative.',
         '',
         '## Attributes',
+        '',
+        'None.',
+        '',
+        '## JavaScript properties',
         '',
         'None.',
         '',

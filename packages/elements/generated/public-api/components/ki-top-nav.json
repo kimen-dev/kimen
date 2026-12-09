@@ -60,7 +60,7 @@
       "sticky": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Keep the bar at the block start of its scroll container. The divider under\nthe bar then follows `--ki-top-nav-sticky-divider-width` instead of\n`--ki-top-nav-divider-width`.",
+        "description": "Keep the bar at the block start of the scroll container and draw a bottom border.",
         "replacement": null,
         "required": false,
         "type": "boolean"
@@ -262,7 +262,7 @@
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
         "replacement": null,
         "required": false,
         "type": null
@@ -438,15 +438,7 @@
       "--ki-top-nav-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Color of the divider under the bar and of menu edges.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-top-nav-divider-width": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Width of the divider under the bar. Zero removes it.",
+        "description": "Edge color for sticky bars and menus.",
         "replacement": null,
         "required": false,
         "type": null
@@ -559,14 +551,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Padding at the inline edges of both bars.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-top-nav-sticky-divider-width": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Width of the divider under a sticky bar. Zero removes it.",
         "replacement": null,
         "required": false,
         "type": null
@@ -845,7 +829,7 @@
       "sticky": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Keep the bar at the block start of its scroll container. The divider under\nthe bar then follows `--ki-top-nav-sticky-divider-width` instead of\n`--ki-top-nav-divider-width`.",
+        "description": "Keep the bar at the block start of the scroll container and draw a bottom border.",
         "replacement": null,
         "required": false,
         "type": "boolean"

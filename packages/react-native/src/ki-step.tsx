@@ -37,7 +37,7 @@ function authoredLink(children: ReactNode): ReactElement<LinkProps> | null {
 }
 
 export function KiStep(props: KiStepProps): ReactElement {
-  const { children, description, href, state } = resolveKiStepProps(props);
+  const { children, description, href, state, testID } = resolveKiStepProps(props);
   const row = use(StepContext);
   const focus = useFocusOutline();
   const { route } = useThemeContext();
@@ -94,6 +94,7 @@ export function KiStep(props: KiStepProps): ReactElement {
 
   return (
     <View
+      testID={testID}
       style={{
         direction,
         flexGrow: horizontal ? 1 : undefined,

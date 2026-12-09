@@ -40,6 +40,10 @@ Use as a direct child of `ki-plan`. Supply the step text as a property or throug
 - `state` ("done" | "failed" | "pending" | "running" | "skipped" | "todo", default 'pending'): Step execution state. Todo is an alias of pending.
 - `text` (string | undefined, required): Step text. Authored HTML may also provide it in the default slot.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Step text, used when the text property is empty.

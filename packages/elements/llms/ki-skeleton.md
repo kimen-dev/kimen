@@ -87,6 +87,10 @@ Use this script in a module after the section is mounted. Change the simulated r
 - `shape` ("circle" | "rect" | "text", default 'text'): Match the placeholder to the expected text, avatar, or rectangular content.
 - `size` (string | undefined): CSS length shared by both axes. Use it for circles or square blocks. An axis-specific override takes precedence.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

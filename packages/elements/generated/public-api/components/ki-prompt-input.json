@@ -486,7 +486,7 @@
       "--ki-density-target-min": {
         "default": null,
         "deprecatedSince": null,
-        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
         "replacement": null,
         "required": false,
         "type": null
@@ -542,7 +542,7 @@
       "--ki-input-font-size-touch": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step.",
+        "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step.",
         "replacement": null,
         "required": false,
         "type": null

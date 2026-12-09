@@ -41,6 +41,10 @@ Set `restorable` and provide an identifier with `checkpoint-id`. Describe the ef
 - `result-label` (string | undefined): Application-provided restoration result, announced politely when it changes.
 - `time` (string | undefined): Human-readable checkpoint time.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - `details`: Application-supplied descriptions of the changes restoration will undo.

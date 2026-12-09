@@ -36,6 +36,7 @@ import {
   builtPackageOutputs,
   needsStaging,
   stageBuiltPackage,
+  stagePackedFiles,
   stageReleasePackage,
 } from './stage-package.mjs';
 
@@ -429,13 +430,52 @@ async function validatePackageDirectory(repositoryRoot, directory, expected) {
   return packagePath;
 }
 
-async function packPackage({ directory, destination, isolatedHome, expectedFile }) {
+function isolatedNpm(isolatedHome) {
   const npmrc = join(isolatedHome, '.npmrc');
   const cache = join(isolatedHome, '.npm-cache');
-  await Promise.all([
-    mkdir(cache, { recursive: true, mode: 0o700 }),
-    writeFile(npmrc, '', { encoding: 'utf8', mode: 0o600, flag: 'wx' }),
-  ]);
+  return {
+    prepare: () =>
+      Promise.all([
+        mkdir(cache, { recursive: true, mode: 0o700 }),
+        writeFile(npmrc, '', { encoding: 'utf8', mode: 0o600, flag: 'w' }),
+      ]),
+    env: {
+      HOME: isolatedHome,
+      LC_ALL: 'C',
+      PATH: process.env.PATH,
+      npm_config_cache: cache,
+      npm_config_ignore_scripts: 'true',
+      npm_config_offline: 'true',
+      npm_config_audit: 'false',
+      npm_config_fund: 'false',
+      npm_config_update_notifier: 'false',
+      npm_config_userconfig: npmrc,
+    },
+  };
+}
+
+// The files npm would pack from `directory`, read with npm's own rules.
+async function packedPaths(directory, isolatedHome) {
+  const npm = isolatedNpm(isolatedHome);
+  await npm.prepare();
+  let stdout;
+  try {
+    ({ stdout } = await execFileAsync('npm', ['pack', '--dry-run', '--ignore-scripts', '--json'], {
+      cwd: directory,
+      encoding: 'utf8',
+      env: npm.env,
+      maxBuffer: 64 * 1024 * 1024,
+    }));
+  } catch (error) {
+    fail(`npm pack --dry-run failed for ${directory}: ${error.stderr?.trim() || error.message}`);
+  }
+  const report = JSON.parse(stdout);
+  return report[0].files.map(({ path }) => path);
+}
+
+async function packPackage({ directory, destination, isolatedHome, expectedFile }) {
+  const npm = isolatedNpm(isolatedHome);
+  await npm.prepare();
   let stdout;
   try {
     ({ stdout } = await execFileAsync(
@@ -444,18 +484,7 @@ async function packPackage({ directory, destination, isolatedHome, expectedFile 
       {
         cwd: directory,
         encoding: 'utf8',
-        env: {
-          HOME: isolatedHome,
-          LC_ALL: 'C',
-          PATH: process.env.PATH,
-          npm_config_cache: cache,
-          npm_config_ignore_scripts: 'true',
-          npm_config_offline: 'true',
-          npm_config_audit: 'false',
-          npm_config_fund: 'false',
-          npm_config_update_notifier: 'false',
-          npm_config_userconfig: npmrc,
-        },
+        env: npm.env,
         maxBuffer: 16 * 1024 * 1024,
       },
     ));
@@ -553,13 +582,23 @@ async function packCandidatePackage(input, temporaryRoot, staging, { mode, versi
   const isolatedHome = join(temporaryRoot, `home-${input.expected.directory}`);
   await mkdir(isolatedHome, { recursive: true, mode: 0o700 });
   const packageStaging = join(temporaryRoot, `package-${input.expected.directory}`);
-  let directory = input.directory;
+  let directory;
   if (input.expected.name === MCP_PACKAGE) {
     directory = await stageMcpPackage(input.directory, packageStaging, input.manifest);
   } else if (Object.hasOwn(builtPackageOutputs, input.expected.name)) {
     directory = await stageBuiltPackage(input.directory, packageStaging, input.manifest, version);
   } else if (needsStaging(input.manifest)) {
     directory = await stageReleasePackage(input.directory, packageStaging, input.manifest, version);
+  } else {
+    // npm packs a manifest verbatim: stage a copy without repository fields.
+    const paths = await packedPaths(input.directory, isolatedHome);
+    directory = await stagePackedFiles(
+      input.directory,
+      packageStaging,
+      input.manifest,
+      version,
+      paths,
+    );
   }
   const packedPath = await packPackage({
     directory,

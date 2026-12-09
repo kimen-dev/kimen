@@ -55,6 +55,10 @@ An inset is a per-instance layout decision — use logical margins on the instan
 
 - `orientation` ("horizontal" | "vertical", default 'horizontal'): Layout axis of the rule: `horizontal` spans the available inline size between stacked content; `vertical` stretches to the cross size its layout context provides, between side-by-side content. A structural axis, never appearance — thickness, color, end caps and gutter are per-theme `--ki-divider-*` tokens. An unrecognized value matches no style selector, so the divider keeps the default horizontal rendering (fallback by CSS construction — no validation code).
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

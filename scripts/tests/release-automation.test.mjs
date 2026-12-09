@@ -664,3 +664,26 @@ test('S10 the plugin manifests declare the version of the release packages', asy
   );
   await verifyVersionedFiles(readRepositoryFile, version, name);
 });
+
+test('S11 the changelog entry leaves out internal scopes and keeps hand-written notes', () => {
+  const entry = `## 0.2.0 (2026-11-20)
+
+### 🩹 Fixes
+
+- **ci:** give each lint process more memory
+- **deps:** update dependency @nx/devkit to v24.1.0
+- **release:** list the new suites
+- **elements:** correct focus
+- **deps-ui:** keep this scope
+`;
+  const result = buildChangelog(
+    '# Changelog\n\n## [Unreleased]\n\n### Fixed\n\n- **ci:** hand-written note stays.\n',
+    '0.2.0',
+    entry,
+  );
+  const notes = result.split('## [0.2.0]')[1];
+  assert.match(notes, /- \*\*elements:\*\* correct focus/u);
+  assert.match(notes, /- \*\*deps-ui:\*\* keep this scope/u);
+  assert.match(notes, /hand-written note stays/u);
+  assert.doesNotMatch(notes, /lint process|@nx\/devkit|new suites/u);
+});

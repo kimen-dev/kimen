@@ -89,6 +89,10 @@ document.querySelector('ki-tree')?.addEventListener('ki-load', ({ detail: { item
 - `label` (string, default 'Tree'): Accessible name of the hierarchy. Localize it and make it distinct among nearby trees.
 - `selection` ("multiple" | "none" | "single", default 'single'): Use none for navigation, single for one selected item, or multiple for checkable branches.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct ki-tree-item children in reading order.

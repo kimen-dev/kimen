@@ -45,6 +45,12 @@ export interface KiBreadcrumbItemProps {
    * Use when the host needs an activation callback as well as a destination.
    */
   onClick?: () => void;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiBreadcrumbItemDefaults = {

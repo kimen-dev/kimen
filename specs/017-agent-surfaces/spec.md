@@ -228,7 +228,7 @@ Feature: Agent surfaces
   Scenario: Every published component has its own contract document
     Given the elements package with the ki-indicator component
     When the machine surfaces are generated
-    Then a ki-indicator document carries its guidance verbatim with its attributes, slots, parts, events, methods, styling tokens and examples
+    Then a ki-indicator document carries its guidance verbatim with its attributes, JavaScript properties, slots, parts, events, methods, styling tokens and examples
     And the document marks each attribute the contract declares required, numerically bounded or a URL
 
   # S10
@@ -258,6 +258,12 @@ Feature: Agent surfaces
     And the repository llms.txt also links one generated guide per GenUI package carrying its usage guidance and entry points
 
   # S14
+  Scenario: Public descriptions carry no internal references
+    Given the descriptions of every published component, property and token
+    When the machine surfaces are generated
+    Then none of them cites an internal specification, requirement or research note
+
+  # S15
   Scenario: An agent tells a saved index from the installed release
     Given a copy of llms.txt saved from an earlier release
     When an agent reads it beside the installed package
@@ -268,7 +274,7 @@ Feature: Agent surfaces
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15 | |
 | Keyboard path | | N/A — generated artifacts; no interactive surface exists |
 | Assistive-tech outcome | | N/A — no rendered UI; the artifacts serve machine consumers |
 | Form participation | | N/A — no form surface; nothing is form-associated |

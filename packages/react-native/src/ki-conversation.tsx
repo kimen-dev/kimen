@@ -73,7 +73,7 @@ function useTranscriptAnnouncements(
 }
 
 export function KiConversation(props: KiConversationProps) {
-  const { children, jumpLabel, label, replyAnnouncementLabel, stickToBottom } =
+  const { children, jumpLabel, label, replyAnnouncementLabel, stickToBottom, testID } =
     resolveKiConversationProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-conversation', 'ki-button');
   const { events: viewportFocus, outline } = useFocusOutline();
@@ -170,6 +170,7 @@ export function KiConversation(props: KiConversationProps) {
 
   return (
     <View
+      testID={testID}
       style={{ direction, flex: 1, minWidth: zero, maxWidth: tokens['ki-conversation-max-width'] }}
     >
       {ios && (

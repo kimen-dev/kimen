@@ -47,7 +47,7 @@ export function KiCheckpoint(props: KiCheckpointProps): ReactElement {
   };
 
   return (
-    <View style={{ direction, gap }}>
+    <View testID={resolved.testID} style={{ direction, gap }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap }}>
         <View style={rule} />
         <GlyphPresentationContext.Provider value={{ color, size: tokens['ki-icon-size-sm'] }}>

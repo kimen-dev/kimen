@@ -8,7 +8,7 @@ import type { OverlayFocusTarget } from './overlay-focus.js';
 interface MenuAnchorProps
   extends Pick<
     PressableProps,
-    'accessibilityState' | 'accessibilityActions' | 'onAccessibilityAction'
+    'accessibilityState' | 'accessibilityActions' | 'onAccessibilityAction' | 'testID'
   > {
   accessibilityLabel: string;
   ref?: Ref<OverlayFocusTarget>;
@@ -35,9 +35,11 @@ export function MenuAnchor({
   onBlur,
   onAccessibilityTap,
   children,
+  testID,
 }: MenuAnchorProps) {
   return (
     <CompositeAction
+      testID={testID}
       label={accessibilityLabel}
       accessibilityState={accessibilityState}
       accessibilityActions={accessibilityActions}

@@ -348,7 +348,11 @@ export class KiCalendar {
         onClick: this.#activateEvent,
       },
       (<span class="dot" data-series={series} aria-hidden="true" />) as VNode,
-      (<span class={{ 'compact-label': compact }}>{visible}</span>) as VNode,
+      (
+        <span class={{ 'compact-label': compact }}>
+          {compact && timing ? [<span class="time">{timing}</span>, ' ', title] : visible}
+        </span>
+      ) as VNode,
     );
   }
 

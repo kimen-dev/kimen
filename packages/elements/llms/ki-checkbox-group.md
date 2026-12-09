@@ -118,6 +118,10 @@ shows nothing.
 - `name` (string | undefined): Form-data key repeated for each selected option.
 - `orientation` ("horizontal" | "vertical", default 'vertical'): Lays choices out vertically or in a wrapping horizontal row.
 
+## JavaScript properties
+
+- `value` (string[], default this.defaultValue): Selected values in option order. Assign a fresh array to update selection silently. Initial checked options seed the group when this property is omitted. In HTML and catalog specs use `checked` on each selected option.
+
 ## Slots
 
 - (default): Direct `ki-checkbox` options, each with its own visible label and value. Put form naming and constraints on the group.

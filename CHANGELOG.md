@@ -7,6 +7,12 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
+## [0.10.1] - 2026-12-08
+
+### Fixed
+
+- 0.10.0 review fixes and design decisions for 0.10.1 ([#820](https://github.com/kimen-dev/kimen/pull/820), [#814](https://github.com/kimen-dev/kimen/issues/814), [#812](https://github.com/kimen-dev/kimen/issues/812), [#813](https://github.com/kimen-dev/kimen/issues/813), [#818](https://github.com/kimen-dev/kimen/issues/818), [#816](https://github.com/kimen-dev/kimen/issues/816), [#817](https://github.com/kimen-dev/kimen/issues/817), [#811](https://github.com/kimen-dev/kimen/issues/811), [#819](https://github.com/kimen-dev/kimen/issues/819), [#815](https://github.com/kimen-dev/kimen/issues/815), [#824](https://github.com/kimen-dev/kimen/issues/824), [#832](https://github.com/kimen-dev/kimen/issues/832), [#831](https://github.com/kimen-dev/kimen/issues/831), [#830](https://github.com/kimen-dev/kimen/issues/830), [#829](https://github.com/kimen-dev/kimen/issues/829), [#825](https://github.com/kimen-dev/kimen/issues/825), [#821](https://github.com/kimen-dev/kimen/issues/821), [#823](https://github.com/kimen-dev/kimen/issues/823), [#826](https://github.com/kimen-dev/kimen/issues/826), [#836](https://github.com/kimen-dev/kimen/issues/836), [#835](https://github.com/kimen-dev/kimen/issues/835), [#837](https://github.com/kimen-dev/kimen/issues/837), [#839](https://github.com/kimen-dev/kimen/issues/839), [#840](https://github.com/kimen-dev/kimen/issues/840))
+
 ## [0.10.0] - 2026-12-08
 
 ### Added
@@ -41,7 +47,6 @@ are generated through [the release pull request](./docs/releasing.md).
 - **native:** GenUI renderer with per-surface component registries (spec 294) ([#774](https://github.com/kimen-dev/kimen/pull/774))
 - **react-native:** native foundation and four pilots (spec 277) ([#734](https://github.com/kimen-dev/kimen/pull/734))
 - **react-native:** publish the package with the release set ([#809](https://github.com/kimen-dev/kimen/pull/809))
-- **tokens:** add the orbit theme (spec 278) ([#739](https://github.com/kimen-dev/kimen/pull/739))
 
 ### Changed
 
@@ -55,10 +60,6 @@ are generated through [the release pull request](./docs/releasing.md).
 - **Material 3:** workflow nodes use the card shape, and their ports no longer cover the labels ([#791](https://github.com/kimen-dev/kimen/pull/791))
 - **tokens:** a per-tag sheet carries only the tokens it reads from other families. If you load sheets by tag, include one for each component you use ([#803](https://github.com/kimen-dev/kimen/pull/803))
 
-### Removed
-
-- **tokens:** the `orbit` theme listed under Added was removed before this release. No published version includes it ([#773](https://github.com/kimen-dev/kimen/pull/773))
-
 ### Fixed
 
 - **animation:** `list_scenes` reports the canonical families `things-and-quantities` and `ideas-and-language`. The previous filter values `things` and `ideas` remain accepted as deprecated aliases, respectively.
@@ -66,23 +67,14 @@ are generated through [the release pull request](./docs/releasing.md).
 - **elements:** Enter in a single-line field follows the form's default submit button, and a held key acts once ([#794](https://github.com/kimen-dev/kimen/pull/794))
 - **elements:** date picker and calendar start the week on the day of the locale's region ([#791](https://github.com/kimen-dev/kimen/pull/791), [#794](https://github.com/kimen-dev/kimen/pull/794))
 - **elements:** Tab order in dialogs that hold media players and image maps, returning to a used video in WebKit, and Select's error ring without JavaScript ([#805](https://github.com/kimen-dev/kimen/pull/805))
-- contrast gate precision, form event docs and non-empty tag sheets ([#744](https://github.com/kimen-dev/kimen/pull/744))
-- 0.9.0 review — menu label, data-table names, landmarks and entry focus (F1) ([#738](https://github.com/kimen-dev/kimen/pull/738))
-- 0.9.0 review F2 — browser gate for usage-guide examples, tours that start open, example fixes ([#754](https://github.com/kimen-dev/kimen/pull/754))
-- 0.9.0 review F3 — calendar names, palette keycaps, board singulars, diff gutters, JSON copy glyph, test timing, diagram halo ([#762](https://github.com/kimen-dev/kimen/pull/762))
-- release readiness for 0.10.0 ([#804](https://github.com/kimen-dev/kimen/pull/804))
-- Firefox and WebKit failures before 0.10.0 ([#805](https://github.com/kimen-dev/kimen/pull/805))
-- last caps and a test race before 0.10.0 ([#806](https://github.com/kimen-dev/kimen/pull/806))
-- **animation:** 0.9.0 review corrections (families, fit estimates, poster, call-stack heading) ([#735](https://github.com/kimen-dev/kimen/pull/735))
-- **ci:** give each ESLint process an 8 GB heap ([#748](https://github.com/kimen-dev/kimen/pull/748))
-- **deps:** update dependency @nx/devkit to v24.0.7 ([#733](https://github.com/kimen-dev/kimen/pull/733))
-- **deps:** update dependency @anthropic-ai/claude-code to v2.1.332 ([#726](https://github.com/kimen-dev/kimen/pull/726))
-- **deps:** update dependency @astrojs/starlight to v0.43.2 ([#758](https://github.com/kimen-dev/kimen/pull/758))
-- **deps:** update dependency @nx/devkit to v24.1.0 ([#764](https://github.com/kimen-dev/kimen/pull/764))
+- **tokens:** a per-tag stylesheet is never empty ([#744](https://github.com/kimen-dev/kimen/pull/744))
+- **elements:** menu label, data-table names, landmarks and entry focus ([#738](https://github.com/kimen-dev/kimen/pull/738))
+- **elements:** tours that start open and fixes in the usage examples ([#754](https://github.com/kimen-dev/kimen/pull/754))
+- **elements:** calendar names, palette keycaps, board singulars, diff gutters, JSON copy glyph and diagram halo ([#762](https://github.com/kimen-dev/kimen/pull/762))
+- **animation:** scene families, fit estimates, poster and call-stack heading ([#735](https://github.com/kimen-dev/kimen/pull/735))
 - **elements:** Enter activates the owned default submit, Select ARIA before change, Dialog footer focus ([#768](https://github.com/kimen-dev/kimen/pull/768))
-- **native:** Forms B follow-ups — current form controller, preserved validation, shared decimal codec ([#753](https://github.com/kimen-dev/kimen/pull/753))
-- **native:** Display B follow-ups — list row names, trailing controls, icon marker ([#755](https://github.com/kimen-dev/kimen/pull/755))
-- **release:** list the new motion suites in the browser inventory ([#807](https://github.com/kimen-dev/kimen/pull/807))
+- **native:** current form controller, preserved validation and shared decimal codec ([#753](https://github.com/kimen-dev/kimen/pull/753))
+- **native:** list row names, trailing controls and icon marker ([#755](https://github.com/kimen-dev/kimen/pull/755))
 
 ## [0.9.0] - 2026-12-02
 

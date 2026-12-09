@@ -34,6 +34,9 @@ export function ComponentPage({
       {page.examples.length > 1 && (
         <View style={{ gap }}>
           <GalleryText>{copy.state(active, page.examples.length)}</GalleryText>
+          {page.states[active]?.description && (
+            <GalleryText>{page.states[active].description}</GalleryText>
+          )}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
             <Action
               label={copy.previous}
@@ -276,6 +279,9 @@ function GalleryRoutes({
                 onBlur={searchFocus.blur}
                 placeholder={copy.search}
                 placeholderTextColor={tokens['ki-text-med-em']}
+                keyboardAppearance={settings.scheme}
+                selectionColor={tokens['ki-focus-ring-color']}
+                cursorColor={tokens['ki-focus-ring-color']}
                 style={{
                   minHeight: tokens['ki-button-lg-height'],
                   color: tokens['ki-text-high-em'],

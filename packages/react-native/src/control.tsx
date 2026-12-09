@@ -68,6 +68,7 @@ export function useSelection(
 }
 
 interface ControlProps {
+  readonly testID?: string | undefined;
   readonly variant: Variant;
   readonly tone: Tone;
   readonly size: Size;
@@ -113,15 +114,21 @@ export function Control({
   counter,
   onActivate,
   children,
+  testID,
 }: ControlProps): ReactElement {
-  const { tokens, direction, reducedMotion } = useComponentTheme('ki-button', 'ki-spinner');
+  const pending = !!loading && !disabled;
+  // Only the loading ring reads the spinner group, so an idle control works
+  // on a screen that does not supply it.
+  const { tokens, direction, reducedMotion } = useComponentTheme(
+    'ki-button',
+    ...(pending ? (['ki-spinner'] as const) : []),
+  );
   const group = use(GroupedControl);
   const joined = group?.joined;
   const [pressed, setPressed] = useState(false);
   const [keyPressed, setKeyPressed] = useState(false);
   const { focused, focusEvents } = useNativeFocus();
   const { hovered, pointer } = usePointerHover();
-  const pending = !!loading && !disabled;
   const blocked = pending || !!disabled;
 
   const palette = `ki-button-${variant === 'outline' ? 'secondary' : variant}-${tone}` as const;
@@ -269,6 +276,7 @@ export function Control({
   const control = (
     <Pressable
       ref={bindTarget}
+      testID={testID}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityHint={hint}

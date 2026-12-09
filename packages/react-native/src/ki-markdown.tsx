@@ -334,7 +334,10 @@ export function KiMarkdown(props: KiMarkdownProps) {
   }
 
   return (
-    <View style={{ direction, gap, backgroundColor: tokens['ki-markdown-bg'] }}>
+    <View
+      testID={options.testID}
+      style={{ direction, gap, backgroundColor: tokens['ki-markdown-bg'] }}
+    >
       {renderBlocks(blocks)}
     </View>
   );

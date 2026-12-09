@@ -534,6 +534,10 @@ function componentFacets(component, inputs) {
   return [
     ['Attributes', (component.props ?? []).filter((prop) => prop.attr).map(renderAttribute)],
     [
+      'JavaScript properties',
+      (component.props ?? []).filter((prop) => !prop.attr).map(renderProperty),
+    ],
+    [
       'Slots',
       (component.slots ?? []).map(
         (slot) => `${slot.name ? `\`${slot.name}\`` : '(default)'}: ${oneLine(slot.docs ?? '')}`,
@@ -1145,6 +1149,17 @@ function renderAttribute(prop) {
     ...(propFormat(prop) === 'idref' ? ['ID of another element of the same spec'] : []),
   ];
   return `\`${prop.attr}\` (${facts.join(', ')}): ${oneLine(prop.docs ?? '')}`;
+}
+
+// A property without an attribute is set from JavaScript only. Its declared
+// type is the one an application imports, not the expanded union.
+function renderProperty(prop) {
+  const facts = [
+    prop.complexType?.original ?? prop.type,
+    ...(requiredFlag(prop) === true ? ['required'] : []),
+    ...(prop.default === undefined ? [] : [`default ${prop.default}`]),
+  ];
+  return `\`${prop.name}\` (${facts.join(', ')}): ${oneLine(prop.docs ?? '')}`;
 }
 
 function renderEvent(event) {

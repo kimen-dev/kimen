@@ -63,9 +63,12 @@ export function KiSource(props: KiSourceProps): ReactElement | null {
   );
 
   return destination === undefined ? (
-    <View style={surface}>{content}</View>
+    <View testID={resolved.testID} style={surface}>
+      {content}
+    </View>
   ) : (
     <DisclosureAction
+      testID={resolved.testID}
       role="link"
       label={title}
       hint={details || undefined}

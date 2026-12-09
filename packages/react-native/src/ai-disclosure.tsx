@@ -58,6 +58,7 @@ export function DisclosureBody({
 }
 
 interface DisclosureActionProps {
+  testID?: string | undefined;
   label: string;
   hint?: string | undefined;
   expanded?: boolean | undefined;
@@ -82,6 +83,7 @@ export function DisclosureAction({
   onActivate,
   onExpandedChange,
   children,
+  testID,
 }: DisclosureActionProps): ReactElement {
   const {
     value: { direction, tokens },
@@ -94,6 +96,7 @@ export function DisclosureAction({
 
   return (
     <Pressable
+      testID={testID}
       {...(hoverOverlay === undefined ? undefined : pointer)}
       accessibilityRole={role}
       accessibilityLabel={label}

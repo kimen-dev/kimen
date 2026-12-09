@@ -13,7 +13,7 @@ export type { KiRelativeTimeProps } from './generated/ki-relative-time.js';
 
 /** Shows relative time, optionally refreshing as formatting boundaries pass. */
 export function KiRelativeTime(props: KiRelativeTimeProps): ReactElement | null {
-  const { date, numeric, sync, threshold } = resolveKiRelativeTimeProps(props);
+  const { date, numeric, sync, threshold, testID } = resolveKiRelativeTimeProps(props);
   const { direction } = useThemeContext().value;
   const snapshot = useMemo(() => ({ parsed: parseFormatDate(date), now: Date.now() }), [date]);
   const { parsed } = snapshot;
@@ -51,7 +51,11 @@ export function KiRelativeTime(props: KiRelativeTimeProps): ReactElement | null 
     }
   }
   return (
-    <Text accessibilityLabel={absolute} style={{ direction, writingDirection: direction }}>
+    <Text
+      testID={testID}
+      accessibilityLabel={absolute}
+      style={{ direction, writingDirection: direction }}
+    >
       {text}
     </Text>
   );

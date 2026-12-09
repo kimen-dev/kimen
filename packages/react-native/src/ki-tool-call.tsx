@@ -5,7 +5,7 @@ import {
   visibleStatus,
 } from '#kimen-shared/ki-tool-call-behavior';
 import { formatToolCallDuration } from '#kimen-shared/ki-tool-call-duration';
-import { useEffect, useMemo, useRef } from 'react';
+import { isValidElement, useEffect, useMemo, useRef } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
@@ -20,9 +20,10 @@ import { passiveAccessibility } from './passive-focus.js';
 import { resolveKiToolCallProps } from './generated/ki-tool-call.js';
 import type { KiToolCallProps } from './generated/ki-tool-call.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
+import { KiBadge } from './ki-badge.js';
 import { KiButton } from './ki-button.js';
 import { KiIcon } from './ki-icon.js';
-import { useComponentTheme } from './theme-context.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiToolCallProps } from './generated/ki-tool-call.js';
 
@@ -75,6 +76,9 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
   const padding = tokens['ki-tool-call-padding'];
   const tone = toolStatusTones[status];
   const stateInk = tone === 'neutral' ? fg : tokens[`ki-text-${tone}-high-em`];
+  // The web shows the status as a small badge; it needs the badge group.
+  const { groups } = useThemeContext();
+  const badge = groups.has('ki-badge');
 
   function hasPayload(value: ReactNode[] | null | undefined): boolean {
     if (!resolved.passive) return !!value?.length;
@@ -87,6 +91,8 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
     coded: boolean,
   ): ReactElement | null {
     if (!hasPayload(value)) return null;
+    // A code block or other view already frames itself: a second box would nest it.
+    const framed = coded && !contentItems(value).some((part) => isValidElement(part));
     return (
       <View style={{ gap }}>
         <Text
@@ -100,7 +106,7 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
         </Text>
         <View
           style={
-            coded
+            framed
               ? {
                   padding,
                   backgroundColor: tokens['ki-tool-call-code-bg'],
@@ -111,7 +117,7 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
         >
           {renderTextContent(
             value,
-            coded
+            framed
               ? {
                   ...typography['body-1'],
                   color: tokens['ki-tool-call-code-fg'],
@@ -166,15 +172,22 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
           animated={!reducedMotion}
         />
       )}
-      <Text style={{ ...typography['caption-1'], color: stateInk, flexShrink: 1 }}>
-        {statusText}
-      </Text>
+      {badge ? (
+        <KiBadge size="sm" tone={tone}>
+          {statusText}
+        </KiBadge>
+      ) : (
+        <Text style={{ ...typography['caption-1'], color: stateInk, flexShrink: 1 }}>
+          {statusText}
+        </Text>
+      )}
       {interactive && <KiIcon name={open ? 'chevron-up' : 'chevron-down'} />}
     </GlyphPresentationContext.Provider>
   );
 
   return (
     <View
+      testID={resolved.testID}
       style={{
         direction,
         backgroundColor: tokens['ki-tool-call-bg'],
@@ -203,7 +216,11 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
           {summary}
         </View>
       )}
-      <DisclosureBody open={interactive && open} style={{ padding, gap }}>
+      {/* The summary row's padding already separates it from the body. */}
+      <DisclosureBody
+        open={interactive && open}
+        style={{ padding, paddingTop: tokens['ki-layout-spacing-zero'], gap }}
+      >
         {payload(resolved.inputLabel, inputContent, true)}
         {payload(resolved.outputLabel, outputContent, true)}
         {showError && payload(resolved.errorLabel, errorContent, false)}

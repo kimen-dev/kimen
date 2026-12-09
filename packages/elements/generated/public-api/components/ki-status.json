@@ -4,7 +4,7 @@
       "label": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Accessible name for the state (\"Online\", \"Build failing\"). With a\nlabel the dot is exposed to assistive technology as a named\nnon-interactive image (role `img`); without one it is decorative and\ncontributes nothing to the accessibility tree — the meaning must then\nlive in adjacent visible text (FR-003, FR-008). The label is never\nrendered visually: visible status text belongs to ki-badge. Runtime\nchanges are not announced (no live region, FR-005).",
+        "description": "Accessible name for the state (\"Online\", \"Build failing\"). With a\nlabel the dot is exposed to assistive technology as a named\nnon-interactive image (role `img`); without one it is decorative and\ncontributes nothing to the accessibility tree — the meaning must then\nlive in adjacent visible text. The label is never\nrendered visually: visible status text belongs to ki-badge. Runtime\nchanges are not announced (no live region).",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -20,7 +20,7 @@
       "tone": {
         "default": "'neutral'",
         "deprecatedSince": null,
-        "description": "Semantic intent, never appearance: each tone resolves its fill from\nthe per-theme `--ki-status-{tone}-color` tokens. An unrecognized value\nmatches no style selector, so the dot keeps the neutral appearance\n(fallback by CSS construction — no validation code, FR-007).",
+        "description": "Semantic intent, never appearance: each tone resolves its fill from\nthe per-theme `--ki-status-{tone}-color` tokens. An unrecognized value\nmatches no style selector, so the dot keeps the neutral appearance\n(fallback by CSS construction — no validation code).",
         "replacement": null,
         "required": false,
         "type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\""
@@ -94,7 +94,7 @@
       "--ki-status-ring-width": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the status component for the separating ring: the 2px stroke on every Outline=True Status variant (FR-002).",
+        "description": "dimension used by the status component for the separating ring: the 2px stroke on every Outline=True Status variant.",
         "replacement": null,
         "required": false,
         "type": null
@@ -157,7 +157,7 @@
       "label": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Accessible name for the state (\"Online\", \"Build failing\"). With a\nlabel the dot is exposed to assistive technology as a named\nnon-interactive image (role `img`); without one it is decorative and\ncontributes nothing to the accessibility tree — the meaning must then\nlive in adjacent visible text (FR-003, FR-008). The label is never\nrendered visually: visible status text belongs to ki-badge. Runtime\nchanges are not announced (no live region, FR-005).",
+        "description": "Accessible name for the state (\"Online\", \"Build failing\"). With a\nlabel the dot is exposed to assistive technology as a named\nnon-interactive image (role `img`); without one it is decorative and\ncontributes nothing to the accessibility tree — the meaning must then\nlive in adjacent visible text. The label is never\nrendered visually: visible status text belongs to ki-badge. Runtime\nchanges are not announced (no live region).",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -173,7 +173,7 @@
       "tone": {
         "default": "'neutral'",
         "deprecatedSince": null,
-        "description": "Semantic intent, never appearance: each tone resolves its fill from\nthe per-theme `--ki-status-{tone}-color` tokens. An unrecognized value\nmatches no style selector, so the dot keeps the neutral appearance\n(fallback by CSS construction — no validation code, FR-007).",
+        "description": "Semantic intent, never appearance: each tone resolves its fill from\nthe per-theme `--ki-status-{tone}-color` tokens. An unrecognized value\nmatches no style selector, so the dot keeps the neutral appearance\n(fallback by CSS construction — no validation code).",
         "replacement": null,
         "required": false,
         "type": "\"danger\" | \"info\" | \"neutral\" | \"success\" | \"warning\""

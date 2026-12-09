@@ -1303,6 +1303,32 @@ const ENGINE_FIX_SHARED_DELTAS = {
   mcpServer: { gzip: 101 },
 };
 
+// Founder-approved on 2026-12-08 for the 0.10.0 review fixes (#820): the
+// agent docs list JavaScript-only properties. Measured with CI's zlib, plus
+// 64 B: MCP Apps document 2,101,705 B raw, kimen-mcp startup 1,085,885 B gzip
+// and 783,093 B Brotli.
+const REVIEW_FIX_SHARED_DELTAS = {
+  mcpApps: { raw: 223 },
+  mcpServer: { gzip: 356, brotli: 310 },
+};
+
+// 0.10.1 design review (#828): the code block's group name and its overflow
+// Tab stop, the colour picker's input events, the combobox's selected check and
+// the build-theme diagnostics reach the MCP server's embedded descriptions and
+// theme checker; the table's inner focus ring reaches the ten-component page.
+// Measured with the CI zlib together with the review fixes (#820), plus 16 B
+// gzip for build variance, and approved by the founder.
+const DESIGN_REVIEW_0101_SHARED_DELTAS = {
+  // The combobox check, the table ring and the tool-call status rules reach
+  // every MCP Apps document; the data profile carries the table. Measured
+  // with the CI zlib plus 64 B.
+  mcpApps: { raw: 4_302, gzip: 925, brotli: 726 },
+  mcpAppsData: { raw: 1_038, gzip: 175, brotli: 164 },
+  mcpServer: { gzip: 848, brotli: 434 },
+  pages: { tenComponents: 97 },
+  fullSheetPages: { tenComponents: 97 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1437,7 +1463,9 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     BUTTON_SURFACE_CONTRAST_SHARED_DELTAS,
     DESIGN_TRAIN_SHARED_DELTAS,
     ENGINE_FIX_SHARED_DELTAS,
+    REVIEW_FIX_SHARED_DELTAS,
     RELEASE_VERSION_SHARED_DELTAS,
+    DESIGN_REVIEW_0101_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

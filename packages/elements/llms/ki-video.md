@@ -8,7 +8,7 @@ playable content the person deliberately chooses to watch —
 product tours, talks, tutorials, announcements — presented as a poster
 with one play control. Slot exactly one native `<video>` carrying its own
 `poster`, sources and `<track>` captions, omit `controls` (the component
-enables the native chrome the moment the facade yields, FR-002), and give
+enables the native chrome the moment the facade yields), and give
 the control a `label` (required: the accessible name of the play button).
 
 ## When not to use
@@ -21,7 +21,7 @@ on the slotted media is unsupported: the facade's contract is that
 playback begins only by explicit user activation — never on scroll,
 hover or visibility — so preexisting `autoplay` and `controls` on the
 slotted media are cleared when it arrives, and any playback already
-running is paused (FR-003; the native chrome returns at activation).
+running is paused (the native chrome returns at activation).
 
 ## Examples
 
@@ -68,7 +68,11 @@ The frame fills its container's inline size and the media keeps the intrinsic as
 
 ## Attributes
 
-- `label` (string, required): Accessible name of the play control ("Play the product tour"). The control is a real button exposing role button with exactly this name; the frame contributes no role, name or state of its own (FR-004, FR-005). Documented as required: no default human-language string is baked in, and an unlabeled control renders but fails the accessibility audit (015-ki-progress precedent). The label is never rendered visually.
+- `label` (string, required): Accessible name of the play control ("Play the product tour"). The control is a real button exposing role button with exactly this name; the frame contributes no role, name or state of its own. Documented as required: no default human-language string is baked in, and an unlabeled control renders but fails the accessibility audit. The label is never rendered visually.
+
+## JavaScript properties
+
+None.
 
 ## Slots
 
@@ -99,7 +103,7 @@ None.
 - `--ki-motion-easing-standard-accelerate`: Accelerating curve for everyday exits. Default: onmars `var(--ki-easing-in)`, material3 `cubic-bezier(0.3,0,1,1)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-video-backdrop-filter`: Complete backdrop filter behind the video play scrim and control. Default: `var(--ki-effect-component-backdrop-filter)`.
-- `--ki-video-focus-ring-color`: color used by the video component for the play control focus ring: the keyboard-reachable facade control (FR-004, S6) adopts the ki-dialog/ki-icon-button focus-ring pair verbatim. Default: `var(--ki-focus-ring-color)`.
+- `--ki-video-focus-ring-color`: color used by the video component for the play control focus ring: the keyboard-reachable facade control adopts the ki-dialog/ki-icon-button focus-ring pair verbatim. Default: `var(--ki-focus-ring-color)`.
 - `--ki-video-focus-ring-offset`: dimension used by the video component for the play control focus ring offset (ki-dialog precedent). Default: `var(--ki-focus-ring-offset)`.
 - `--ki-video-focus-ring-width`: dimension used by the video component for the play control focus ring width (ki-dialog precedent). Default: `var(--ki-focus-ring-width)`.
 - `--ki-video-frame-radius`: Corner radius of the video frame. Default: onmars `var(--ki-radius-big-component-xs)`, material3 `var(--ki-radius-component-lg)`.

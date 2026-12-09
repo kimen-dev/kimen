@@ -44,6 +44,12 @@ export interface KiStackProps {
    * Native children in reading order. A child can use flexGrow to share free space.
    */
   children?: ReactNode;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiStackDefaults = {

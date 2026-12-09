@@ -63,8 +63,12 @@ Scrolling stays native (wheel, touch, arrows, Page Up/Down, Home/End); the viewp
 
 ## Attributes
 
-- `label` (string, required): Accessible name of the scroll region ("Release notes", "Chat messages"). Assistive technology receives a `region` with this name whose slotted content keeps its own semantics (FR-006). Documented as required: a scroller without a label renders but exposes no accessible name and fails the accessibility audit (015-ki-progress precedent). The label is never rendered visually.
-- `orientation` ("horizontal" | "vertical", default 'vertical'): Declared scroll axis, mapping the design source's `Type` axis: `vertical` (default) scrolls the block axis, `horizontal` the inline axis. One axis per instance; the cross axis clips. A structural axis, never appearance — thickness, shape and colors of the indicator are per-theme `--ki-scroller-*` tokens. An unrecognized value matches no style selector and no `horizontal` code path, so the scroller keeps the default vertical behavior (fallback by CSS construction plus a single strict comparison — no validation code, FR-002/FR-009).
+- `label` (string, required): Accessible name of the scroll region ("Release notes", "Chat messages"). Assistive technology receives a `region` with this name whose slotted content keeps its own semantics. Documented as required: a scroller without a label renders but exposes no accessible name and fails the accessibility audit (015-ki-progress precedent). The label is never rendered visually.
+- `orientation` ("horizontal" | "vertical", default 'vertical'): Declared scroll axis, mapping the design source's `Type` axis: `vertical` (default) scrolls the block axis, `horizontal` the inline axis. One axis per instance; the cross axis clips. A structural axis, never appearance — thickness, shape and colors of the indicator are per-theme `--ki-scroller-*` tokens. An unrecognized value matches no style selector and no `horizontal` code path, so the scroller keeps the default vertical behavior (fallback by CSS construction plus a single strict comparison — no validation code).
+
+## JavaScript properties
+
+None.
 
 ## Slots
 
@@ -86,12 +90,12 @@ None.
 
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
-- `--ki-scroller-focus-ring-color`: color used by the scroller component for the viewport focus ring: the keyboard-focusable scroll region (FR-005) adopts the ki-dialog focus-ring pair verbatim. Default: `var(--ki-focus-ring-color)`.
+- `--ki-scroller-focus-ring-color`: color used by the scroller component for the viewport focus ring: the keyboard-focusable scroll region adopts the ki-dialog focus-ring pair verbatim. Default: `var(--ki-focus-ring-color)`.
 - `--ki-scroller-focus-ring-offset`: Outline offset for a focusable scroll viewport. The default places the ring inside the clipping edge. Default: onmars `-2px`, material3 `var(--ki-focus-ring-offset)`.
 - `--ki-scroller-focus-ring-shadow`: 3px focus glow. Pair it with the opaque focus indicator. Default: onmars `var(--ki-elevation-none)`, material3 `var(--ki-focus-primary)`.
 - `--ki-scroller-focus-ring-width`: dimension used by the scroller component for the viewport focus ring width (ki-dialog precedent). Default: `var(--ki-focus-ring-width)`.
 - `--ki-scroller-gutter`: dimension used by the scroller component for the clearance on each side of the thumb: the 2px padding-inline of the 8px Scroller rail (rail thickness = thumb-thickness + 2×gutter). Default: onmars `var(--ki-space-xxs)`, material3 `var(--ki-space-zero)`.
-- `--ki-scroller-surface`: color used by the scroller component for the viewport surface: transparent in onmars — the scroller shows the consumer's own surface; a theme may resolve a proper surface here (FR-007). Default: `var(--ki-transparent-inverse)`.
+- `--ki-scroller-surface`: color used by the scroller component for the viewport surface: transparent in onmars — the scroller shows the consumer's own surface; a theme may resolve a proper surface here. Default: `var(--ki-transparent-inverse)`.
 - `--ki-scroller-thumb-color`: Scrollbar thumb color. Keep at least 3:1 against the content surface in both schemes. Default: onmars `var(--ki-inverse-white-alpha-48)`, material3 `var(--ki-outline-control)`.
 - `--ki-scroller-thumb-min-length`: Minimum length of the thumb along the scroll axis (16px). Longer thumbs reflect the visible fraction. Default: `var(--ki-space-3xl)`.
 - `--ki-scroller-thumb-radius`: Corner radius of the thumb. Increase it for rounded ends. Default: onmars `var(--ki-radius-round)`, material3 `var(--ki-radius-0)`.

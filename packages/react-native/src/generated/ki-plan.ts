@@ -96,6 +96,12 @@ export interface KiPlanProps {
    * Direct KiPlanStep children in reading order. Explicit step data takes precedence.
    */
   children?: ReactNode;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiPlanDefaults = {

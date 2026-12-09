@@ -47,6 +47,10 @@ Embedded headings use a neutral wrapper and add no banner landmark.
 - `heading` (string, required, default ''): Visible page title.
 - `heading-level` ("1" | "2" | "3", default '1'): Use 1 for the page title and 2 or 3 for an embedded section.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - `actions`: Page actions in keyboard order, with at most one primary action.

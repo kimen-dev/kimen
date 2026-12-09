@@ -57,6 +57,10 @@ Supply project-relative paths and optional change statuses through `files` or th
 - `preview-label` (string, default 'Preview'): Accessible name of the preview pane.
 - `selected` (string, default ''): Selected relative path.
 
+## JavaScript properties
+
+- `files` (readonly KiFileTreeFile[]): Project-relative paths and optional text previews, supplied through JavaScript.
+
 ## Slots
 
 - `preview`: An optional application-provided preview of the selected file.

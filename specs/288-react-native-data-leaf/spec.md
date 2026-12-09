@@ -236,7 +236,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S7 | Applies | The shared date model honors exclusive ends across a midnight offset change. |
 | S8 | Applies | Continuations include their timing and calendar name. |
 | S9 | Adapted | Event actions and inline overflow are traversed in reading order. An explicit disclosure action closes the overflow. |
-| S10 | Applies | A month cell uses one ellipsized time-and-title line. Its action names the full title, calendar and localized date. |
+| S10 | Applies | A month cell uses one ellipsized time-and-title line, or the title alone below 192 dp a column. Its action names the time, full title, calendar and localized date. |
 | S11 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
 | S12 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
 | S13 | Not applicable | Native registers subdivision data locally and has no asynchronous browser redraw during a press. |

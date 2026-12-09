@@ -67,7 +67,10 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
       : getIcon(checked ? 'check' : 'minus');
 
   return (
-    <View style={{ direction, alignSelf: row ? 'stretch' : 'flex-start', flexShrink: 1 }}>
+    <View
+      testID={options.testID}
+      style={{ direction, alignSelf: row ? 'stretch' : 'flex-start', flexShrink: 1 }}
+    >
       <View
         style={{
           direction,

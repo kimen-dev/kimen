@@ -20,7 +20,7 @@ import { tokens as segmented } from '@kimen/react-native/theme/onmars/ki-segment
 import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
 import { tokens as slider } from '@kimen/react-native/theme/onmars/ki-slider';
 import { modal } from './overlay-support.js';
-import { renderThemed, state } from './support.js';
+import { renderThemed, state, styles } from './support.js';
 
 it('S1 reorders a chip through one platform accessibility action', async () => {
   const change = jest.fn();
@@ -162,4 +162,19 @@ it('S2 S3 S5 supports iOS activation and adjustable actions without view focus e
   await fireEvent(screen.getByRole('combobox'), 'accessibilityTap');
   await fireEvent(screen.getByRole('option', { name: 'Europe' }), 'accessibilityTap');
   expect(selectChange).toHaveBeenCalledWith({ value: 'eu' });
+});
+
+it('S13 opens with no row marked when nothing is chosen and labels the filter', async () => {
+  await renderThemed(
+    <KiSelect label="Country">
+      <KiOption>Spain</KiOption>
+      <KiOption>France</KiOption>
+    </KiSelect>,
+    { groups: [select] },
+  );
+  await fireEvent.press(screen.getByRole('combobox'));
+  const row = (name: string) => screen.getByRole('option', { name });
+  expect(styles(row('Spain')).backgroundColor).toBe(styles(row('France')).backgroundColor);
+  expect(styles(row('Spain')).borderStartColor).toBe(styles(row('France')).borderStartColor);
+  expect(screen.getByPlaceholderText('Country')).toBeOnTheScreen();
 });

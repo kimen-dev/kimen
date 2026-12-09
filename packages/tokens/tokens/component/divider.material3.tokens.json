@@ -15,7 +15,7 @@
       },
       "spacing": {
         "$value": "{ki.space.zero}",
-        "$description": "Material 3 dimension used by the divider component for the gutter: M3 dividers carry no built-in gutter — spacing comes from the surrounding layout (FR-007 allows a zero gutter)."
+        "$description": "Material 3 dimension used by the divider component for the gutter: M3 dividers carry no built-in gutter — spacing comes from the surrounding layout."
       }
     }
   }

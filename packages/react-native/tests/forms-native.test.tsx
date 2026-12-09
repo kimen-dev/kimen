@@ -15,7 +15,10 @@ import { tokens as radio } from '@kimen/react-native/theme/onmars/ki-radio';
 import { tokens as radioGroup } from '@kimen/react-native/theme/onmars/ki-radio-group';
 import { tokens as textarea } from '@kimen/react-native/theme/onmars/ki-textarea';
 import { fields, renderFields } from './fields-support.js';
-import { state, styles } from './support.js';
+import { renderThemed, state, styles } from './support.js';
+import { Platform } from 'react-native';
+import { KiInput } from '@kimen/react-native/ki-input';
+import { tokens as input } from '@kimen/react-native/theme/onmars/ki-input';
 
 it('S1 routes accessibility tap through the guarded activation exactly once', async () => {
   const change = jest.fn();
@@ -70,3 +73,23 @@ it('S4 permits the native increment action even when steppers are hidden', async
   await fireEvent(editor, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
   expect(change.mock.calls).toEqual([[{ value: 4 }]]);
 });
+
+it.each(['ios', 'android'] as const)(
+  'S6 leaves the iOS line box to UIKit so a single-line %s value centres and grows',
+  async (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    await renderThemed(
+      <>
+        <KiInput label="Name" value="Ada" />
+        <KiTextarea label="Notes" value="Long text" />
+      </>,
+      { groups: [input, textarea] },
+    );
+    const single = styles(screen.getByDisplayValue('Ada'));
+    const multi = styles(screen.getByDisplayValue('Long text'));
+    // UIKit draws a single-line field's text on its bottom edge when lineHeight is set.
+    if (os === 'ios') expect(single.lineHeight).toBeUndefined();
+    else expect(single.lineHeight).toBeGreaterThan(0);
+    expect(multi.lineHeight).toBeGreaterThan(0);
+  },
+);

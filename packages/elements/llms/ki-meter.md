@@ -57,6 +57,10 @@ and value. Use `target-label` to localize the target caption.
 - `value` (number, required, default 0): Current measurement, clamped to the range.
 - `variant` ("bar" | "bullet" | "gauge", default 'bar'): Presentation of the measurement. Defaults to bar.
 
+## JavaScript properties
+
+- `thresholds` (readonly MeterThreshold[]): Inclusive lower thresholds with a tone and visible status words.
+
 ## Slots
 
 None.

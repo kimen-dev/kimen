@@ -91,6 +91,10 @@ when the draft should still submit and `disabled` to omit it from the form.
 - `word-count-label` (string, default '{count} words'): Footer word count template. The placeholder {count} is replaced with the localized count.
 - `word-count-singular-label` (string, default '{count} word'): Singular footer word count template. The placeholder {count} is replaced with the localized count.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.
@@ -135,7 +139,7 @@ None.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-toggle-selected-radius`: Pill shape for a selected text toggle button. Default: `var(--ki-radius-round)`.
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.
 - `--ki-divider-color`: Divider color, shared with list separators by default. Default: onmars `var(--ki-outline-base-em)`, material3 `var(--ki-outline-med-em)`.
 - `--ki-divider-thickness`: 1px thickness of the divider rule. Default: `var(--ki-size-border-hairline)`.
 - `--ki-effect-component-no-backdrop-filter`: An unadorned surface applies no backdrop filter. Default: `none`.
@@ -143,7 +147,7 @@ None.
 - `--ki-icon-button-quaternary-selected-fg`: Foreground of the selected quaternary icon button toggle. Default: `var(--ki-text-primary-on-primary)`.
 - `--ki-input-border-width`: 1px field border. Keep its color visible against the surrounding surface. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-xxs)`.
 - `--ki-input-font-size`: dimension used by the input component for font size. Default: `var(--ki-typography-size-body-1)`.
-- `--ki-input-font-size-touch`: dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-typography-size-body-2)`.
+- `--ki-input-font-size-touch`: dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-typography-size-body-2)`.
 - `--ki-input-font-weight`: font weight used by the input component for font weight. Default: `var(--ki-typography-weight-body-normal)`.
 - `--ki-input-hover-border`: color used by the input component for hover border. Default: `var(--ki-outline-control-hover)`.
 - `--ki-input-line-height`: dimension used by the input component for line height. Default: `var(--ki-typography-line-height-body-1)`.
@@ -188,7 +192,7 @@ None.
 - `--ki-textarea-focus-ring-shadow`: 3px focus glow. Pair it with the opaque focus indicator. Default: `var(--ki-focus-primary)`.
 - `--ki-textarea-focus-ring-width`: dimension used by the textarea component for focus ring width. Default: `var(--ki-focus-ring-width)`.
 - `--ki-textarea-font-size`: dimension used by the textarea component for font size. Default: `var(--ki-typography-size-body-1)`.
-- `--ki-textarea-font-size-touch`: dimension used by the textarea component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-typography-size-body-2)`.
+- `--ki-textarea-font-size-touch`: dimension used by the textarea component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-typography-size-body-2)`.
 - `--ki-textarea-font-weight`: font weight used by the textarea component for font weight. Default: `var(--ki-typography-weight-body-normal)`.
 - `--ki-textarea-hover-border`: color used by the textarea component for hover border. Default: `var(--ki-outline-control-hover)`.
 - `--ki-textarea-invalid-bg`: Fill of the invalid field. The ring and message carry the error cue. Default: onmars `var(--ki-surface-s0)`, material3 `var(--ki-surface-danger-base-em)`.

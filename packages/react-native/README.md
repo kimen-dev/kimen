@@ -8,9 +8,9 @@ npm install @kimen/react-native react-native-svg
 
 In an Expo app, run `npx expo install react-native-svg` so that Expo picks the version for its SDK.
 
-Browse every native component and review its device checklist in the [Expo Go gallery](../../tools/react-native-gallery/README.md).
+Browse every native component and review its device checklist in the [Expo Go gallery](https://github.com/kimen-dev/kimen/blob/main/tools/react-native-gallery/README.md).
 
-Choose one native theme and the token groups your screen uses. This example uses a text button and its loading ring.
+Choose one native theme and the token groups your screen uses. This example uses a text button. Its loading ring paints with `ki-spinner`, which a screen needs only while a button is `loading`.
 
 ```tsx
 import { KiButton } from '@kimen/react-native/ki-button';
@@ -86,16 +86,16 @@ for exact device-specific bar and cutout bounds. Fitted Android windows use
 system padding. [React Native DeviceInfo flag](https://github.com/react/react-native/blob/v0.88.1/packages/react-native/ReactAndroid/src/main/java/com/facebook/react/modules/deviceinfo/DeviceInfoModule.kt#L103-L114)
 · [Android system-bar dimensions](https://android.googlesource.com/platform/frameworks/base/+/android16-release/core/res/res/values/dimens.xml)
 
-The [display primitives guide](docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
-The [display composites guide](docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.
+The [display primitives guide](https://github.com/kimen-dev/kimen/blob/main/packages/react-native/docs/display-primitives.md) covers avatar stacks, counter slots, loading placeholders and links.
+The [display composites guide](https://github.com/kimen-dev/kimen/blob/main/packages/react-native/docs/display-composites.md) covers cards, records, empty results, images, lists, callouts, QR codes and metrics.
 Give list rows a stable `key`. In an unkeyed array, identity follows React's reconciliation, so prepending a duplicate moves the visible selection to the row at the original position.
 
-[Navigation and structure](navigation.md) covers the layouts, disclosures, tabs and stepper.
+[Navigation and structure](https://github.com/kimen-dev/kimen/blob/main/packages/react-native/navigation.md) covers the layouts, disclosures, tabs and stepper.
 
-[Foundation spec](../../specs/277-react-native-foundation/spec.md) · [Component recipe](../../specs/277-react-native-foundation/plan.md#recipe-for-native-components)
+[Foundation spec](https://github.com/kimen-dev/kimen/blob/main/specs/277-react-native-foundation/spec.md) · [Component recipe](https://github.com/kimen-dev/kimen/blob/main/specs/277-react-native-foundation/plan.md#recipe-for-native-components)
 
 
-For runtime JSON surfaces, see the [native GenUI guide](../../docs/guides/react-native-genui.md).
+For runtime JSON surfaces, see the [native GenUI guide](https://github.com/kimen-dev/kimen/blob/main/docs/guides/react-native-genui.md).
 An enabled `KiButton` or `KiIconButton` with `expanded` exposes the applicable
 disclosure action on Android. A composed button keeps the accessible name
 calculated by React Native. Buttons, Menu, and Popover use the provider’s
@@ -105,6 +105,31 @@ phrase. By default the operation precedes the name when it can be resolved.
 The optional `expanded` and `collapsed` entries localize announcements of
 standalone button state changes. A button with a destination keeps link
 semantics when it receives `expanded`. [React Native accessibility actions](https://reactnative.dev/docs/accessibility#accessibility-actions)
+
+## UI automation
+
+Every component accepts `testID`, the identifier that Detox, Maestro and the
+Expo automation tools use to find a view. It is set on the component's
+outermost native view. An overlay such as `KiDialog`, `KiDrawer`, `KiMenu` or
+`KiPopover` sets it on its surface while it is presented; give the trigger
+your app renders its own `testID`. A `KiCalendarEvent` has no view of its own,
+so the calendar sets its `testID` on the action that shows the event.
+
+## Testing with Jest
+
+The package ships ES modules. With `@react-native/jest-preset`, let Babel
+transform it alongside React Native. This pattern works with npm, Yarn and
+pnpm installs:
+
+```js
+// jest.config.js
+module.exports = {
+  preset: '@react-native/jest-preset',
+  transformIgnorePatterns: [
+    'node_modules/(?!(?:\\.pnpm/[^/]+/node_modules/)?((jest-)?react-native|@react-native(-community)?|@kimen/react-native)/)',
+  ],
+};
+```
 
 ## Pointer hover
 
@@ -166,7 +191,7 @@ The hint becomes part of the accessible name. Use `customError` for host validat
 its dark scheme and increased-contrast modes. The platform handles hardware
 Tab, Android D-pad, iOS Full Keyboard Access and screen-reader swipe traversal.
 
-[Forms behavior and applicability](../../specs/280-react-native-forms/spec.md)
+[Forms behavior and applicability](https://github.com/kimen-dev/kimen/blob/main/specs/280-react-native-forms/spec.md)
 
 ## Form composites
 
@@ -180,7 +205,7 @@ A linked `KiListItem` reserves its trailing region for trailing actions. Tapping
 
 For custom `KiChip` content, supply `label` or `accessibilityLabel` to name its actions. Use `removeAriaLabel` to supply the full removal action name.
 
-[Form composites and applicability](../../specs/281-react-native-form-composites/spec.md)
+[Form composites and applicability](https://github.com/kimen-dev/kimen/blob/main/specs/281-react-native-form-composites/spec.md)
 
 ## AI leaf views
 
@@ -196,7 +221,7 @@ variants.
 | `KiCodeBlock` | Pass source as text children. Set `language` for TypeScript, JavaScript, JSON, or English or Spanish Gherkin highlighting. Long lines scroll horizontally unless `wrap` is set. Use `lineNumbers` and `highlight` to point to a line. On Android, use the Copy action to copy. On iOS, individual lines also support text selection. Enable Copy with `writeClipboard` and the copy button's token groups. |
 | `KiContextMeter` | Pass `used`, `max` and optional `segments`. The breakdown opens inline, and an opt-in compaction action reports `onKiCompact`. Add button and spinner groups if compactable. |
 | `KiReasoning` | Supply progress content as children. The summary announces status changes while collapsed. Add the icon group. |
-| `KiToolCall` | Supply `input`, `output` and `error` as named content props. Set `open` for an explicit expansion choice. Use `passive` to show a static row while there is nothing to disclose. Use `onKiToolToggle` to follow reader activation and the retry and status callbacks for host actions. Add icon and spinner groups and the button group for Retry. |
+| `KiToolCall` | Supply `input`, `output` and `error` as named content props. Set `open` for an explicit expansion choice. Use `passive` to show a static row while there is nothing to disclose. Use `onKiToolToggle` to follow reader activation and the retry and status callbacks for host actions. Add icon and spinner groups and the button group for Retry. Add the badge group to show the status as a badge, as on the web. |
 | `KiPlan` and `KiPlanStep` | Pass structured `steps` or author direct step children for custom labels. The plan reports progress and changes to active steps. Steps with `detail` expand on activation. Add the icon group for detail and the button and spinner groups for proposal actions. |
 | `KiSources` and `KiSource` | Pass direct sources in reading order. Give links a `sourceTitle` and `href`, or supply a local `snippet`. Use both source groups for cards and add the icon group for the disclosure. Relative references go to the provider's router. |
 | `KiSuggestions` and `KiSuggestion` | Pass a group `label` and title text children. Handle `onKiSelect` or supply an application-owned `composer`. In fill mode the composer receives the title and focus. Return `false` from `onKiSelect` to keep control of both. |
@@ -236,7 +261,7 @@ disclosure as well. Update `open` from `onKiToolToggle` in `KiToolCall` or
 Initialization, changes to the `open` prop, and automatic expansion on
 failure are silent.
 
-See [spec 286](../../specs/286-react-native-ai-leaves/spec.md) for native behavior
+See [spec 286](https://github.com/kimen-dev/kimen/blob/main/specs/286-react-native-ai-leaves/spec.md) for native behavior
 and the inherited web scenarios.
 ## Conversation messages
 
@@ -424,7 +449,7 @@ keep their own activation.
 
 ## Data and time views
 
-See [date and time composites](docs/date-time-composites.md) for localized entry, appointments and form integration.
+See [date and time composites](https://github.com/kimen-dev/kimen/blob/main/packages/react-native/docs/date-time-composites.md) for localized entry, appointments and form integration.
 
 Import each view from its own entry. Add the following groups from your selected theme.
 
@@ -434,7 +459,7 @@ Import each view from its own entry. Add the following groups from your selected
 | `KiMeter` | `ki-meter`, `ki-icon` |
 | `KiSparkline` | `ki-sparkline` |
 | `KiTimeline`, `KiTimelineItem` | `ki-timeline`. Details use `ki-button` and `ki-spinner`. Icon markers also use `ki-icon` and a registered glyph. |
-| `KiPagination` | `ki-pagination`, `ki-button`, `ki-spinner`, `ki-icon` |
+| `KiPagination` | `ki-pagination`, `ki-button`, `ki-icon` |
 | `KiCalendar`, `KiCalendarEvent` | `ki-calendar`, `ki-button`, `ki-spinner` |
 
 Formatting text can sit inside the app's `Text` and inherit its typography. Pass an explicit date locale when the app language differs from the device.
@@ -493,6 +518,6 @@ function NextResults({ onNext }: { onNext: () => void }) {
 
 Calendar emits the visible interval with an exclusive end. In month view, additional events expand in the day cell. Android Tab and D-pad, iOS Full Keyboard Access and screen-reader swipe traverse individual actions. Selecting a day or page requires activation.
 
-For exact validation of weekday subdivision overrides on devices without locale week data, import `registerLocaleSubdivisions` from `@kimen/react-native/locale-subdivisions` and call it once before rendering Calendar. See [exact locale subdivisions](docs/date-time-composites.md#exact-locale-subdivisions).
+For exact validation of weekday subdivision overrides on devices without locale week data, import `registerLocaleSubdivisions` from `@kimen/react-native/locale-subdivisions` and call it once before rendering Calendar. See [exact locale subdivisions](https://github.com/kimen-dev/kimen/blob/main/packages/react-native/docs/date-time-composites.md#exact-locale-subdivisions).
 
-[Native data and time contract](../../specs/288-react-native-data-leaf/spec.md)
+[Native data and time contract](https://github.com/kimen-dev/kimen/blob/main/specs/288-react-native-data-leaf/spec.md)

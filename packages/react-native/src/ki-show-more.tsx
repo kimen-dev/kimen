@@ -28,6 +28,7 @@ export function KiShowMore(props: KiShowMoreProps) {
     open: requested,
     provided,
     variant,
+    testID,
   } = resolveKiShowMoreProps(props);
   const { tokens, direction, reducedMotion } = useComponentTheme('ki-show-more');
   const [open, setOpen] = useOverlayValue(requested, provided.open);
@@ -69,7 +70,7 @@ export function KiShowMore(props: KiShowMoreProps) {
   }, [onKiToggle, toggle]);
 
   return (
-    <View style={{ direction, gap: tokens['ki-show-more-control-gap'] }}>
+    <View testID={testID} style={{ direction, gap: tokens['ki-show-more-control-gap'] }}>
       {!code && (
         <Text
           accessible={false}

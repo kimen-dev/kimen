@@ -77,6 +77,10 @@ The distance from the viewport edges and the gap between toasts are tokens:
 - `max` (number, default 3, minimum 1): How many toasts show at once: the newest ones. Older toasts wait, and come back with their full time as shown ones leave. A toast holding focus keeps its place until focus leaves the toaster; the oldest other one waits instead. A value below 1 or not a whole number shows 3. When to use: lower it on small screens or busy applications. When NOT to use: do not raise it to show every toast; a tall stack covers the page.
 - `placement` ("bottom-center" | "bottom-end" | "top-center" | "top-end" | string & {}, default 'bottom-end'): Corner or edge of the viewport the stack sits against; `end` follows the writing direction. On a coarse pointer and a viewport narrower than 40rem the stack always sits at the bottom center. Unknown values place the stack at the bottom end. When to use: keep toasts away from where the page's own controls live. When NOT to use: do not change it per toast; one toaster keeps one place.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): The `ki-toast` elements, in arrival order. Other children are not counted, queued or placed.
@@ -96,7 +100,7 @@ None.
 ## CSS custom properties
 
 - `--ki-toast-width`: dimension used by the toast component for the widest a toast gets (issue #353: 22.5rem). Default: `var(--ki-size-toast)`.
-- `--ki-toaster-gap`: dimension used by the toaster component for the gap between stacked toasts (spec 049 FR-014). Default: `var(--ki-space-xl)`.
-- `--ki-toaster-inset-block`: dimension used by the toaster component for the distance between the stack and the top or bottom edge of the viewport (spec 049 FR-014). Default: `var(--ki-space-3xl)`.
-- `--ki-toaster-inset-inline`: dimension used by the toaster component for the distance between the stack and the end edge of the viewport (spec 049 FR-014). Default: `var(--ki-space-3xl)`.
+- `--ki-toaster-gap`: dimension used by the toaster component for the gap between stacked toasts. Default: `var(--ki-space-xl)`.
+- `--ki-toaster-inset-block`: dimension used by the toaster component for the distance between the stack and the top or bottom edge of the viewport. Default: `var(--ki-space-3xl)`.
+- `--ki-toaster-inset-inline`: dimension used by the toaster component for the distance between the stack and the end edge of the viewport. Default: `var(--ki-space-3xl)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

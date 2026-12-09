@@ -34,6 +34,7 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
     size,
     tone,
     type,
+    testID,
   } = resolveKiIconButtonProps(props);
   const disabled = useFormDisabled(ownDisabled);
   const theme = useComponentTheme('ki-icon-button');
@@ -54,6 +55,7 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);
   return (
     <Control
+      testID={testID}
       target={formAction?.target}
       variant={controlVariant(variant, 'ki-icon-button', theme.theme)}
       tone={controlTone(tone)}

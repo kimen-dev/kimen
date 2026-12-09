@@ -44,6 +44,10 @@ spacing and symbols. A percent takes a ratio.
 - `unit` (string | undefined): Intl unit identifier, such as celsius or kilometer. Use with format-style="unit".
 - `value` (number | undefined): Raw finite number. A percent uses a ratio, so 0.49 displays as 49%.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

@@ -44,11 +44,11 @@ export class KiQr {
    * (non-ASCII text additionally carries the UTF-8 ECI designator, so real
    * scanners decode the declared string rather than an ISO-8859-1
    * misreading), so an independent decoder recovers it byte-for-byte,
-   * including non-ASCII text (FR-001), and no network request is ever made — the value is
+   * including non-ASCII text, and no network request is ever made — the value is
    * data, never behavior: the component never interprets, resolves,
-   * navigates to or fetches it (FR-002). Changes re-encode in place. When
+   * navigates to or fetches it. Changes re-encode in place. When
    * absent, empty or beyond the capacity of the densest symbol (~2,331
-   * bytes at level M), nothing renders and nothing errors (FR-003).
+   * bytes at level M), nothing renders and nothing errors.
    * @default undefined
    */
   @Prop() value?: string;
@@ -56,11 +56,11 @@ export class KiQr {
   /**
    * Accessible name stating the code's purpose ("Open onmars.dev on your
    * phone"). The component exposes exactly one non-interactive image named
-   * by it, falling back to the encoded value when absent (FR-005) — never
+   * by it, falling back to the encoded value when absent — never
    * an unnamed graphic. The label is never rendered visually, and naming
    * the purpose is what tells assistive-technology users to look for the
    * accessible alternative carrying the same payload (documented catalog
-   * guidance, FR-013).
+   * guidance).
    * @default undefined
    */
   @Prop() label?: string;

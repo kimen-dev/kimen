@@ -44,6 +44,10 @@ and description so agents provide a subject and finding.
 - `values` (string, required): Finite observations, oldest first, as a number array or comma-separated attribute.
 - `width` (number | undefined, minimum 1): Width in pixels. Omit to fill the available space.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

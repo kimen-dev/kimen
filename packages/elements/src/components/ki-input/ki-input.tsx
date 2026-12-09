@@ -188,7 +188,7 @@ export class KiInput {
   /**
    * Live text value. The attribute declares the initial default; the property
    * is the current value and programmatic assignments are silent.
-   * Deviation from native (deliberate, research D2): assigning the ATTRIBUTE
+   * Deviation from native (deliberate): assigning the ATTRIBUTE
    * programmatically also replaces the displayed value, silently — native
    * inputs would keep the user's dirty value. Form reset restores the
    * attribute's current value.

@@ -293,23 +293,23 @@
       },
       "primary-tint": {
         "$value": "{ki.surface.primary-low-em-alpha}",
-        "$description": "A primary tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent primary-low-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent (spec 044 D1)."
+        "$description": "A primary tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent primary-low-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent."
       },
       "info-tint": {
         "$value": "{ki.surface.info-base-em-alpha}",
-        "$description": "A info tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent info-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent (spec 044 D1)."
+        "$description": "A info tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent info-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent."
       },
       "success-tint": {
         "$value": "{ki.surface.success-base-em-alpha}",
-        "$description": "A success tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent success-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent (spec 044 D1)."
+        "$description": "A success tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent success-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent."
       },
       "warning-tint": {
         "$value": "{ki.surface.warning-base-em-alpha}",
-        "$description": "A warning tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent warning-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent (spec 044 D1)."
+        "$description": "A warning tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent warning-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent."
       },
       "danger-tint": {
         "$value": "{ki.surface.danger-base-em-alpha}",
-        "$description": "A danger tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent danger-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent (spec 044 D1)."
+        "$description": "A danger tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent danger-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent."
       },
       "disabled-high-em": {
         "$value": "{ki.color.gray.500}",
@@ -1798,7 +1798,7 @@
       }
     },
     "density": {
-      "$description": "Region density (spec 045). The three tokens are inherited from the document root, never redeclared on a theme root, and consumed directly by component CSS, so a density declaration on any element reaches every component inside it, in any theme. Nothing aliases them and no theme or mode reassigns them or what they reference (the build checks both).",
+      "$description": "Region density. The three tokens are inherited from the document root, never redeclared on a theme root, and consumed directly by component CSS, so a density declaration on any element reaches every component inside it, in any theme. Nothing aliases them and no theme or mode reassigns them or what they reference (the build checks both).",
       "control-offset": {
         "$type": "dimension",
         "$value": "{ki.space.zero}",
@@ -1822,7 +1822,7 @@
       "target-min": {
         "$type": "dimension",
         "$value": "{ki.size.target-min}",
-        "$description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1).",
+        "$description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
         "$extensions": {
           "dev.kimen": {
             "inherit": "document"
@@ -2809,7 +2809,7 @@
       }
     },
     "contrast-more": {
-      "$description": "More contrast (spec 043): the value each token takes under `prefers-contrast: more` or `data-ki-contrast=\"more\"`. The mode re-points each token to its value here with !important, so it applies over any theme; a theme chooses its own mode values by setting these. Neutral text reaches 7:1, neutral control boundaries 4.5:1, separators and container edges 3:1, the focus ring 3px. Text on brand and tone fills, brand and tone boundaries and disabled controls are unchanged (spec 043 D1, D2). Component tokens of the mode live in their component files.",
+      "$description": "More contrast: the value each token takes under `prefers-contrast: more` or `data-ki-contrast=\"more\"`. The mode re-points each token to its value here with !important, so it applies over any theme; a theme chooses its own mode values by setting these. Neutral text reaches 7:1, neutral control boundaries 4.5:1, separators and container edges 3:1, the focus ring 3px. Text on brand and tone fills, brand and tone boundaries and disabled controls are unchanged. Component tokens of the mode live in their component files.",
       "text": {
         "supporting": {
           "$type": "color",
@@ -2838,7 +2838,7 @@
       }
     },
     "reduced-transparency": {
-      "$description": "Reduced transparency (spec 044): the value each token takes under `prefers-reduced-transparency: reduce`, `data-ki-transparency=\"reduce\"` or more contrast. The mode re-points each token to its value here with !important, so it applies over any theme; a theme chooses its own mode values by setting these. Every surface that holds content becomes the opaque surface it reads as over the page, and nothing blurs what is behind it; state washes, disabled fills and the modal scrim keep their alpha (spec 044 D1).",
+      "$description": "Reduced transparency: the value each token takes under `prefers-reduced-transparency: reduce`, `data-ki-transparency=\"reduce\"` or more contrast. The mode re-points each token to its value here with !important, so it applies over any theme; a theme chooses its own mode values by setting these. Every surface that holds content becomes the opaque surface it reads as over the page, and nothing blurs what is behind it; state washes, disabled fills and the modal scrim keep their alpha.",
       "surface": {
         "special": {
           "blur-base-light": {

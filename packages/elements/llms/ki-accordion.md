@@ -40,6 +40,10 @@ one answer at a time.
 
 - `exclusive` (boolean, default false): Whether the accordion allows at most one direct member to be open.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct ki-details members in reading order.

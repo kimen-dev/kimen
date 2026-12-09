@@ -62,10 +62,11 @@ Feature: ki-calendar shows scheduled events
 
   # S10
   Scenario: Month cells show a compact event label with a complete accessible name
-    Given a narrow month cell with "Release review" at 14:30 on the "Engineering" calendar
+    Given a month cell with "Release review" at 14:30 on the "Engineering" calendar
     When the calendar displays the event
-    Then the cell shows time followed by title on one line with an ellipsis if needed
-    And the event's accessible name starts with the visible time and full title, followed by the calendar and full date
+    Then a wide cell shows time followed by title on one line with an ellipsis if needed
+    And a narrow cell shows the title alone on that line
+    And the event's accessible name starts with the time and full title, followed by the calendar and full date
 
   # S11
   Scenario: The calendar retains its fallback week after both subdivision requests fail

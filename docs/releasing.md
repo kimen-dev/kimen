@@ -49,7 +49,8 @@ through `workspace:*`. `npm pack`, unlike `pnpm publish`, does not rewrite
 - Such a package is packed from a staged copy
   (`scripts/release/stage-package.mjs`): what its `files` lists plus
   `LICENSE` and `README.md`, with each `workspace:*` set to the exact
-  candidate version and `devDependencies` removed. A glob, an
+  candidate version and the repository fields removed: `devDependencies`,
+  `nx` and `scripts`. A glob, an
   out-of-package path or a symbolic link stops the build.
 - `@kimen/angular` is an Angular Package Format library: `ng-packagr`
   writes the publishable package, with its own `package.json`, to
@@ -58,9 +59,11 @@ through `workspace:*`. `npm pack`, unlike `pnpm publish`, does not rewrite
   name, version, `private`, licence, repository and runtime dependency
   fields must equal the source manifest's, so a stale build stops the
   release. The `workspace:*` range is rewritten as above.
-- A package without such a range (elements, tokens, the catalog, React
-  Native) is packed straight from its directory, so its bytes are what
-  `npm pack` produces there. The MCP server keeps its own staging.
+- A package without such a range (elements, tokens, the catalog, Animation,
+  React Native) is staged from the files `npm pack` lists in its directory,
+  with their modes, so it ships exactly those files. Only its manifest
+  differs: the same release manifest without repository fields. The MCP
+  server keeps its own staging.
 - After packing, the builder and every independent verifier re-read each
   packed manifest: no runtime field may hold a `workspace:` string, and
   every `@kimen/*` runtime dependency must be a package of the candidate at
@@ -69,6 +72,7 @@ through `workspace:*`. `npm pack`, unlike `pnpm publish`, does not rewrite
 - A tarball holds what a consumer uses, and the builder and every verifier
   refuse it otherwise (`scripts/lib/package-contents.mjs`). The package
   must not contain any of these:
+  - a `package.json` that carries `devDependencies`, `nx` or `scripts`
   - TypeScript build info (`*.tsbuildinfo`)
   - Stencil's `.stencil` cache
   - stories, tests, fixtures, galleries or size-limit entries
@@ -280,7 +284,10 @@ night blocks no pull request and no merge group.
    `plugins/kimen/`, because an installed plugin refreshes only when its
    version moves, and into the adapter versioned files. It preserves the required `repository` metadata. It adds a dated workspace changelog
    entry that includes the existing `[Unreleased]` notes on the first
-   automated release. The normal generators refresh the API index and the
+   automated release. Commits scoped `build`, `ci`, `deps`, `release`, `test`
+   or `tests` stay out of that entry, because they change no published
+   package. Describe a user-visible dependency update in `[Unreleased]`.
+   The normal generators refresh the API index and the
    catalog's embedded elements version, then rebuild the MCP binary with the
    proposed version. Git ignores the generated MCP version module and bundle.
    The workflow only proposes a PR for release-worthy commits.
@@ -473,7 +480,12 @@ and `capability-claims`. It runs on tag pushes with release manifests. The
 publisher has no checkout and performs no dependency install, build,
 versioning or repository script execution. Before each publication it checks
 the packed manifest's name, version, `private: false` and repository, and
-refuses publish lifecycle scripts and any `workspace:` runtime range. Its
+refuses publish lifecycle scripts and any `workspace:` runtime range.
+npm processes an upload before it serves it, for several minutes in the case
+of `@kimen/elements`. After each publication the publisher waits until npm
+resolves that exact version before it publishes the next package, so a
+package never reaches users before what it depends on. A retry of the job
+counts a version npm accepted and is still processing as published. Its
 only elevated permission is short-lived OIDC (`id-token: write`) in the
 protected `npm` environment.
 

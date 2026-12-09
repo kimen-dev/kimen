@@ -102,6 +102,10 @@ A guarded surface can pass the source as a string in the default slot.
 - `src-text` (string | undefined): Markdown source. A supplied value, including an empty string, takes precedence over the default text slot.
 - `streaming` (boolean, default false): Keep established blocks mounted while an answer grows. Turn it off when the source is complete.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Literal Markdown source. Set a text node or escape markup when writing HTML.

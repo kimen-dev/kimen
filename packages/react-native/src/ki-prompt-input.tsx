@@ -617,7 +617,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
   return (
     <View
       ref={enclosure}
-      testID="kimen-prompt-input"
+      testID={options.testID ?? 'kimen-prompt-input'}
       onAccessibilityEscape={results ? dismiss : undefined}
       onLayout={field.onLayout}
       style={{

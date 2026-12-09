@@ -147,6 +147,12 @@ export interface KiSelectProps {
    * References the actual select trigger for a native form error summary.
    */
   openerRef?: RefObject<ComponentRef<typeof View> | null>;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiSelectDefaults = {

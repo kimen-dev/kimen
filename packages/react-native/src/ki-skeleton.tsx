@@ -75,7 +75,8 @@ function Shape({ style, motion }: ShapeProps): ReactElement {
 
 /** Reserves loading space with decorative lines, a circle or a rectangle. */
 export function KiSkeleton(props: KiSkeletonProps): ReactElement {
-  const { animated, blockSize, inlineSize, lines, shape, size } = resolveKiSkeletonProps(props);
+  const { animated, blockSize, inlineSize, lines, shape, size, testID } =
+    resolveKiSkeletonProps(props);
   const { direction, increasedContrast, reducedMotion, tokens } = useComponentTheme('ki-skeleton');
   const motion = useRef(new Animated.Value(0)).current;
   const shouldMove = animated && !increasedContrast && !reducedMotion;
@@ -120,6 +121,7 @@ export function KiSkeleton(props: KiSkeletonProps): ReactElement {
 
   return (
     <View
+      testID={testID}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       focusable={false}

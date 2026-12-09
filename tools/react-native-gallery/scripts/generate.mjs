@@ -36,10 +36,33 @@ drawerExamples.splice(editDrawerIndex, 0, {
   props: { ...editDrawer.props, heading: 'Non-modal drawer', modal: false, open: true },
 });
 declareDeviceStates(examples);
+// A state without an authored title is named after what sets it apart: its
+// attributes and a short label, such as "variant primary · tone success".
+function describeExample({ props = {}, children = [] }) {
+  const value = (raw) => {
+    const text = String(raw).replaceAll(/\s+/gu, ' ').trim();
+    return text.length > 24 ? `${text.slice(0, 23)}…` : text;
+  };
+  const traits = Object.entries(props)
+    .filter(
+      ([, raw]) => raw !== false && raw !== undefined && raw !== null && typeof raw !== 'object',
+    )
+    .map(([name, raw]) => (raw === true ? name : `${name} ${value(raw)}`));
+  const label = children.find((child) => typeof child === 'string' && child.trim());
+  const parts = [...(label ? [value(label)] : []), ...traits].slice(0, 3);
+  return parts.join(' · ');
+}
+
 const pages = tags.map((tag) => {
-  const states = examples[tag].map(
-    ({ state }, index) => state ?? { id: `state-${index + 1}`, title: `State ${index + 1}` },
-  );
+  const states = examples[tag].map((example, index) => {
+    if (example.state) return example.state;
+    const description = describeExample(example);
+    return {
+      id: `state-${index + 1}`,
+      title: `State ${index + 1}`,
+      ...(description ? { description } : {}),
+    };
+  });
   return {
     tag,
     examples: examples[tag],

@@ -70,6 +70,10 @@ The `action` slot takes one ghost `ki-button size="sm"`. Its own click handler r
 - `queued` (boolean, default false): State written only by an enclosing `ki-toaster`: true while the toast waits for a place. A queued toast renders nothing, is absent from the accessibility tree and its time does not run. Authors do not set it; the toaster overwrites it.
 - `tone` ("danger" | "info" | "neutral" | "success" | "warning" | string & {}, default 'neutral'): Picks the icon and its ink, and the live-region urgency: `danger` exposes `role="alert"` and never leaves on its own; `neutral`, `info`, `success`, `warning`, absent and unrecognized values expose `role="status"`. The surface and the text look the same in every tone. Unknown values render neutral. When to use: choose the tone that describes what happened. When NOT to use: do not use tone for emphasis; a lasting failure belongs in `ki-alert`.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Message text. It lives inside the live-region boundary.

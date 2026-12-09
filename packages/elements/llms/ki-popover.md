@@ -64,6 +64,10 @@ Use `open` to drive visibility and listen for `ki-open` and `ki-close` to observ
 - `open` (boolean, default false): Visibility. Reflects activation and dismissal.
 - `placement` ("bottom" | "bottom-end" | "bottom-start" | "end" | "end-end" | "end-start" | "start" | "start-end" | "start-start" | "top" | "top-end" | "top-start", default 'bottom-start'): Preferred side and logical alignment. Flips when room is limited.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Dialog content or toggletip text. A rich toggletip also accepts actions.

@@ -21,7 +21,7 @@ Each scenario-specific device check declares its example state, interaction step
 
 | Family | Scenario IDs | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S4, S5 | |
+| Core behavior | S1, S2, S4, S5, S6 | |
 | Keyboard path | | The checklist exercises device focus and activation. React Native supplies the gallery controls' platform keyboard path. |
 | Assistive-tech outcome | S4 | |
 | Form participation | | Searches and checklist progress are local interactions. They do not submit a form. |
@@ -65,6 +65,13 @@ Feature: Review native component examples on a phone
     When the reviewer marks the check done
     Then that check remains done when revisiting ki-button during the session
     And other components keep their own completion state
+
+  # S6
+  Scenario: Each example state says what it shows
+    Given a component page with several example states
+    When the reviewer moves to a later state
+    Then the page names what sets that state apart, such as its variant and tone
+    And the search keyboard and caret follow the selected scheme
 ```
 
 ## Native applicability

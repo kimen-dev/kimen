@@ -66,7 +66,11 @@ export function KiCheckboxGroup(props: KiCheckboxGroupProps): ReactElement {
     : (custom.error ?? field.error ?? (touched && invalid ? options.errorText : undefined));
 
   return (
-    <View onLayout={field.onLayout} style={{ direction, gap: tokens['ki-checkbox-group-gap'] }}>
+    <View
+      testID={options.testID}
+      onLayout={field.onLayout}
+      style={{ direction, gap: tokens['ki-checkbox-group-gap'] }}
+    >
       <FieldGroupLabel
         target={target}
         role="group"

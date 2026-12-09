@@ -13,7 +13,8 @@ import { useOverlayDismissal, usePresentedProps } from './overlay-dismissal.js';
 import { fullUsableExtent } from './overlay-insets.js';
 import { KeyedOverlayModal } from './overlay-keyed-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
-import { useComponentTheme } from './theme-context.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
+import { EdgeLayer } from './overlay-layer-insets.js';
 
 export type {
   KiDialogCloseDetail,
@@ -33,6 +34,7 @@ export function KiDialog(props: KiDialogProps) {
 function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
   const requested = props.open;
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-dialog');
+  const { groups } = useThemeContext();
   const { width, fontScale } = useWindowDimensions();
   const [dismissed, setDismissed] = useState<(() => void) | undefined>();
   const lastOpeningId = useRef(0);
@@ -137,7 +139,8 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
 
   const headerPadding = tokens['ki-dialog-heading-padding-inline'];
   const headerGap = tokens['ki-dialog-gap'];
-  const stackActions = full && (width < tokens['ki-dialog-max-width'] || fontScale >= 2);
+  // Full screen, close, title and confirm share one bar; large text stacks them.
+  const stackActions = full && fontScale >= 2;
   const maxActionWidth = full
     ? Math.max(
         tokens['ki-layout-touch-target'],
@@ -176,6 +179,14 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
       }}
     />
   );
+  // The footer's confirm is the dialog's primary action, as on the web, when the
+  // button group is there to paint it. Full screen it stays a bar action.
+  const primary = !full && groups.has('ki-button');
+  function confirm() {
+    if (!isCurrent() || attempt.openingId === undefined) return;
+    if (announcing.current) pendingConfirm.current = true;
+    else onKiConfirm?.();
+  }
   const confirmLayer = confirmLabel
     ? (scrollingHeader: Animated.Value | undefined) => (
         <View
@@ -211,7 +222,17 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
           >
             <OverlayAction
               label={confirmLabel}
-              color={ink}
+              color={primary ? tokens['ki-button-primary-neutral-rest-fg'] : ink}
+              fill={
+                primary
+                  ? {
+                      rest: tokens['ki-button-primary-neutral-rest-bg'],
+                      pressed: tokens['ki-button-primary-neutral-active-bg'],
+                      radius: tokens['ki-button-md-radius'],
+                      padding: tokens['ki-button-md-padding-inline'],
+                    }
+                  : undefined
+              }
               maxWidth={
                 maxActionWidth ??
                 Math.max(
@@ -219,11 +240,7 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
                   Math.min(tokens['ki-dialog-max-width'], width - 2 * padding) - 2 * footerInset,
                 )
               }
-              onPress={() => {
-                if (!isCurrent() || attempt.openingId === undefined) return;
-                if (announcing.current) pendingConfirm.current = true;
-                else onKiConfirm?.();
-              }}
+              onPress={confirm}
             />
           </Animated.View>
         </View>
@@ -251,6 +268,9 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
 
   return (
     <KeyedOverlayModal
+      testID={props.testID}
+      // A centred dialog centres in the window; a full-screen one fills it.
+      layer={EdgeLayer}
       present={present}
       presentationId={attempt.id}
       onShow={announce}
@@ -273,7 +293,7 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
       initialFocus={initialFocus}
       restoration={restoration}
     >
-      {(entry, panel) => {
+      {(entry, panel, insets) => {
         const header = (onLayout: ViewProps['onLayout']) => (
           <View
             onLayout={onLayout}
@@ -301,8 +321,34 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
           <OverlayClosing.Provider value={closing}>
             <View
               pointerEvents="box-none"
-              style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding }}
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+                padding,
+                // The content stays clear of the top and bottom insets. A
+                // centred dialog centres in the window; full screen, the
+                // surface behind it reaches every edge of the window.
+                paddingTop: padding + (insets?.top ?? zero),
+                paddingBottom: padding + (insets?.bottom ?? zero),
+                paddingStart: full ? insets?.start : undefined,
+                paddingEnd: full ? insets?.end : undefined,
+              }}
             >
+              {full && (
+                <Animated.View
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    top: zero,
+                    bottom: zero,
+                    start: zero,
+                    end: zero,
+                    opacity: exitOpacity,
+                    backgroundColor,
+                  }}
+                />
+              )}
               <Animated.View
                 ref={panel}
                 collapsable={false}
@@ -328,6 +374,11 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
                 <DialogScrollBody
                   fullscreen={full}
                   backgroundColor={backgroundColor}
+                  radius={
+                    full
+                      ? undefined
+                      : Math.max(zero, tokens['ki-dialog-radius'] - (border?.width ?? zero))
+                  }
                   header={header}
                   afterScroll={(offset) => (
                     <>

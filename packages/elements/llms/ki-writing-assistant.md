@@ -66,6 +66,10 @@ assistant.addEventListener('ki-writing-action', ({ detail }) => {
 - `versions` (string): Prior versions in order, or a count for application-managed history. HTML accepts JSON.
 - `writing-label` (string, default 'Writing…'): Live status while the application writes.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

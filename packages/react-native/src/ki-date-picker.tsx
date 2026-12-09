@@ -141,6 +141,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
   return (
     <>
       <PickerField
+        testID={options.testID}
         label={options.label}
         triggerLabel={triggerLabel}
         help={options.helpText}

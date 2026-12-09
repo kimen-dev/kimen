@@ -13,7 +13,7 @@ export function nativeThemeExports(tags) {
       `./theme/${entry}`,
       {
         types: `./dist/types/react-native/src/generated/tokens/${entry}.d.ts`,
-        import: `./dist/theme/${entry}.js`,
+        default: `./dist/theme/${entry}.js`,
       },
     ]),
   );

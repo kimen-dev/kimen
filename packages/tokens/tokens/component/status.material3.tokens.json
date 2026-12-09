@@ -13,7 +13,7 @@
           "blur": 0,
           "spread": 0
         },
-        "$description": "Material 3 shadow used by the status component: the M3 badge dot is flat (no elevation documented), so the theme resolves the effect to a transparent level0 shadow (tooltip.material3 precedent; FR-006 allows a theme to resolve effects to none).",
+        "$description": "Material 3 shadow used by the status component: the M3 badge dot is flat (no elevation documented), so the theme resolves the effect to a transparent level0 shadow.",
         "$type": "shadow"
       }
     }

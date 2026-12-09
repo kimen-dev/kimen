@@ -7,8 +7,8 @@
 // A package whose build writes its own publishable directory (Angular's
 // ng-packagr, the Angular Package Format) is always staged from that
 // directory instead, with the legal files and README of its source.
-import { copyFile, cp, lstat, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { chmod, copyFile, cp, lstat, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { dirname, isAbsolute, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
 import { releaseWorkspaceDependencies } from './release-plan.mjs';
@@ -27,13 +27,20 @@ export function needsStaging(manifest) {
   return releaseWorkspaceDependencies(manifest).length > 0;
 }
 
-/** The manifest a staged package publishes: exact release ranges, no development dependencies. */
+// Manifest fields that only this repository reads: the Nx project, the build
+// scripts and the development dependencies. A published manifest drops them.
+export const REPOSITORY_FIELDS = Object.freeze(['devDependencies', 'nx', 'scripts']);
+
+/** The manifest a staged package publishes: exact release ranges, no repository fields. */
 export function releaseManifest(manifest, version) {
-  const published = globalThis.structuredClone(manifest);
+  const published = Object.fromEntries(
+    Object.entries(globalThis.structuredClone(manifest)).filter(
+      ([field]) => !REPOSITORY_FIELDS.includes(field),
+    ),
+  );
   for (const { field, name } of releaseWorkspaceDependencies(manifest)) {
     published[field][name] = version;
   }
-  delete published.devDependencies;
   return published;
 }
 
@@ -80,6 +87,37 @@ export async function stageReleasePackage(source, staging, manifest, version) {
       force: false,
       recursive: true,
     });
+  }
+  await writeFile(join(staging, 'package.json'), `${JSON.stringify(published, null, 2)}\n`, {
+    flag: 'wx',
+  });
+  return staging;
+}
+
+/**
+ * Copies `paths`, the files npm packs from `source` (its own reading of
+ * `files`, globs and negations included), into a new `staging` directory with
+ * their modes, and writes the release manifest there. Fails closed on an
+ * out-of-package path or a symbolic link.
+ */
+export async function stagePackedFiles(source, staging, manifest, version, paths) {
+  const published = releaseManifest(manifest, version);
+  await mkdir(staging, { recursive: true });
+  for (const path of paths) {
+    if (
+      typeof path !== 'string' ||
+      isAbsolute(path) ||
+      path.split('/').some((segment) => segment === '' || segment === '.' || segment === '..')
+    ) {
+      fail(`${manifest.name} packs the unsafe path ${JSON.stringify(path)}`);
+    }
+    if (path === 'package.json') continue;
+    const from = join(source, path);
+    await refuseSymbolicLink(from);
+    const to = join(staging, path);
+    await mkdir(dirname(to), { recursive: true });
+    await copyFile(from, to);
+    await chmod(to, (await stat(from)).mode & 0o777);
   }
   await writeFile(join(staging, 'package.json'), `${JSON.stringify(published, null, 2)}\n`, {
     flag: 'wx',

@@ -43,9 +43,9 @@ Feature: ki-code-block presents a source snippet with syntax and copy controls
 
   # S7
   Scenario: Describe the snippet to assistive technology
-    Given a numbered snippet labelled "ts · main.ts" with line 2 highlighted
+    Given a numbered TypeScript snippet of main.ts with line 2 highlighted
     When the reader navigates to the code
-    Then the figure is named "ts · main.ts" and the code area describes highlighted line 2
+    Then the figure and its code group are named "main.ts, TypeScript" and the code area describes highlighted line 2
     And line numbers are absent from the accessibility tree
 
   # S8
@@ -152,3 +152,10 @@ Feature: ki-code-block presents a source snippet with syntax and copy controls
     When the reader activates Copy code
     Then the control announces the failure and reports it once
     And the browser clipboard receives no write
+
+  # S24
+  Scenario: A snippet that fits takes no Tab stop
+    Given a short snippet between two buttons
+    When the reader presses Tab from the first button
+    Then focus moves to the second button
+    And the code area becomes a Tab stop once its content overflows

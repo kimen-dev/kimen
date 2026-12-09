@@ -57,6 +57,10 @@ The built-in labels use “1 card” for a count of one. Use `singular-count-lab
 - `singular-over-limit-label` (string | undefined): Text for one card above the limit. Use {count} and {limit}. Falls back to the existing wording when omitted.
 - `wip-limit` (number | undefined, minimum 0): Advisory work-in-progress limit.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct ki-board-card children, in insertion order.
@@ -87,7 +91,7 @@ None.
 - `--ki-board-drop-color`: Move destination marker. Default: `var(--ki-focus-ring-color)`.
 - `--ki-board-lane-gap`: Space between lanes. Default: `var(--ki-card-gap)`.
 - `--ki-control-border-width`: Stroke width of the boundary of a compact control. Default: `var(--ki-size-border-hairline)`.
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.

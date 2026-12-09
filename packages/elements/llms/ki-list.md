@@ -82,6 +82,10 @@ Full item composition — `start` for leading media (decorative beside the visib
 - `required` (boolean, default false): Requires at least one enabled choice in a selection list.
 - `selection` ("multiple" | "none" | "single", default 'none'): Enables single or multiple selection. The default supports static, link and control rows.
 
+## JavaScript properties
+
+- `value` (KiListValue, default null): Selected value or null in single selection, or selected values in source order in multiple selection. Assign a fresh array to change multiple selection. In HTML or catalog specs, set `selected` on the initial rows.
+
 ## Slots
 
 - (default): Direct `ki-list-item` children.

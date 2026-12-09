@@ -43,6 +43,12 @@ export interface KiFabMenuItemProps {
    * The visible action label or a direct native anchor.
    */
   children?: ReactNode;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiFabMenuItemDefaults = {

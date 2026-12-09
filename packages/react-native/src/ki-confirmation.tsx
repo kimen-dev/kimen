@@ -83,6 +83,7 @@ export function KiConfirmation(props: KiConfirmationProps) {
   if (outcome !== undefined) {
     return (
       <View
+        testID={request.testID}
         style={{
           direction,
           backgroundColor: tokens['ki-confirmation-bg'],
@@ -112,6 +113,7 @@ export function KiConfirmation(props: KiConfirmationProps) {
 
   return (
     <ConfirmationModal
+      testID={request.testID}
       heading={heading}
       requested={!dismissed}
       closeLabel={

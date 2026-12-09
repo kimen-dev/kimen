@@ -40,6 +40,10 @@ Use plus signs to separate keys and a trailing double plus for the plus key. Use
 - `shift-label` (string, default 'Shift'): Spoken name for the Shift key.
 - `size` ("md" | "sm", default 'md'): Use sm in menus and tooltips or md in running text.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

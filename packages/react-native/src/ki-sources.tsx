@@ -54,7 +54,7 @@ export function KiSources(props: KiSourcesProps): ReactElement | null {
   const scale = tokens['ki-sources-summary-pressed-scale'];
 
   return (
-    <View style={{ direction, gap: tokens['ki-sources-list-gap'] }}>
+    <View testID={resolved.testID} style={{ direction, gap: tokens['ki-sources-list-gap'] }}>
       <DisclosureAction
         label={label}
         expanded={open}

@@ -34,6 +34,10 @@ as a destination or outside ki-sidebar.
 
 - `label` (string, required): Visible group heading and accessible name of the nested list.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): One or more ki-sidebar-item routes.

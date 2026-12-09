@@ -19,6 +19,7 @@ export function KiProgress(props: KiProgressProps) {
     max: rawMax,
     shape,
     value: rawValue,
+    testID,
   } = resolveKiProgressProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-progress');
   const max = normalizeMax(rawMax);
@@ -67,6 +68,7 @@ export function KiProgress(props: KiProgressProps) {
 
   return (
     <View
+      testID={testID}
       accessible={Platform.OS === 'ios'}
       importantForAccessibility="yes"
       accessibilityRole="progressbar"

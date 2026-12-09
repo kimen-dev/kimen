@@ -39,7 +39,7 @@ it.each(['S5', 'S7'])('S4 links code-block %s to the visible captioned code', as
     screen.getByRole('button', { name: `${id}. Open Caption and code traversal` }),
   );
   expect(screen.getByText('const size = load(3);')).toBeVisible();
-  expect(screen.getByLabelText('TypeScript · main.ts')).toBeOnTheScreen();
+  expect(screen.getByLabelText('main.ts, TypeScript')).toBeOnTheScreen();
 });
 
 it.each(['S6', 'S7', 'S8'])(

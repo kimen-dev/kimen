@@ -60,6 +60,10 @@ Never author selection on the option — assign `ki-select.value` and the first 
 - `disabled` (boolean, default false): Makes this option unavailable. Disabled options cannot be selected, are skipped by keyboard highlight, and are exposed unavailable by the select.
 - `value` (string | undefined): Submission and selection value for this option. When omitted, the value falls back to the trimmed option text, matching native `<option>` parity. When NOT to use: do not use this as selection state; set `ki-select.value`.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Text label mirrored by the owning choice field.

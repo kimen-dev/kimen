@@ -74,7 +74,7 @@ function AvatarContent({
 
 /** Displays a portrait, supplied initials, or the generic person glyph. */
 export function KiAvatar(props: KiAvatarProps): ReactElement {
-  const { src, initials, label, size, counter, status } = resolveKiAvatarProps(props);
+  const { src, initials, label, size, counter, status, testID } = resolveKiAvatarProps(props);
   const { direction, tokens } = useComponentTheme('ki-avatar');
   const step = avatarSize(size);
   const extent = tokens[`ki-avatar-${step}-size`];
@@ -87,7 +87,11 @@ export function KiAvatar(props: KiAvatarProps): ReactElement {
   const statusInset = status == null ? zero : presenceInset(tokens['ki-status-size']);
 
   return (
-    <View style={{ direction, alignSelf: 'flex-start', position: 'relative' }} focusable={false}>
+    <View
+      testID={testID}
+      style={{ direction, alignSelf: 'flex-start', position: 'relative' }}
+      focusable={false}
+    >
       <View
         {...accessibleGraphic(label)}
         style={{

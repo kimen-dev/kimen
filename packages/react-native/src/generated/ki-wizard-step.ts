@@ -93,6 +93,12 @@ export interface KiWizardStepProps {
    * Provides validate, screen-reader focus and native form data methods.
    */
   wizardStepRef?: Ref<{ validate: () => Promise<boolean>; focusStep: (invalid?: boolean) => Promise<void>; getFormData: () => Promise<readonly (readonly [string, string | number | boolean | { name: string; type: string; size: number; uri: string }])[]> }>;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiWizardStepDefaults = {

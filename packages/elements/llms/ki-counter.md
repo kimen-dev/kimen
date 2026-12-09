@@ -72,6 +72,10 @@ by default. On a card with an `s2` background, set the ring color on the card.
 - `tone` ("danger" | "neutral" | "primary" | "success", default 'danger'): Semantic palette of the pill or dot. An unknown tone uses danger.
 - `value` (number | undefined): Count of unread or pending items. Finite values are rounded down. Values below one and non-finite values hide the count.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 None.

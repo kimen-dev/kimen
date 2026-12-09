@@ -18,25 +18,25 @@
       "xs": {
         "gap": {
           "$value": "{ki.space.zero}",
-          "$description": "dimension used by the tabs component for the xs gap in material3: M3 tabs are contiguous, and material3 renders the M3 tab at every strip size (spec 050 D8)."
+          "$description": "dimension used by the tabs component for the xs gap in material3: M3 tabs are contiguous, and material3 renders the M3 tab at every strip size."
         }
       },
       "sm": {
         "gap": {
           "$value": "{ki.space.zero}",
-          "$description": "dimension used by the tabs component for the sm gap in material3: M3 tabs are contiguous, and material3 renders the M3 tab at every strip size (spec 050 D8)."
+          "$description": "dimension used by the tabs component for the sm gap in material3: M3 tabs are contiguous, and material3 renders the M3 tab at every strip size."
         }
       },
       "lg": {
         "gap": {
           "$value": "{ki.space.zero}",
-          "$description": "dimension used by the tabs component for the lg gap in material3: M3 tabs are contiguous, and material3 renders the M3 tab at every strip size (spec 050 D8)."
+          "$description": "dimension used by the tabs component for the lg gap in material3: M3 tabs are contiguous, and material3 renders the M3 tab at every strip size."
         }
       },
       "xl": {
         "gap": {
           "$value": "{ki.space.zero}",
-          "$description": "dimension used by the tabs component for the xl gap in material3: M3 tabs are contiguous, and material3 renders the M3 tab at every strip size (spec 050 D8)."
+          "$description": "dimension used by the tabs component for the xl gap in material3: M3 tabs are contiguous, and material3 renders the M3 tab at every strip size."
         }
       },
       "secondary": {

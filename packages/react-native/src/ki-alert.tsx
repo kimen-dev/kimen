@@ -31,6 +31,7 @@ export function KiAlert(props: KiAlertProps) {
     onDismissFocus,
     onKiDismiss,
     tone: requestedTone,
+    testID,
   } = resolveKiAlertProps(props);
   const { direction, tokens } = useComponentTheme('ki-alert');
   const [dismissed, setDismissed] = useState(requested);
@@ -68,6 +69,7 @@ export function KiAlert(props: KiAlertProps) {
 
   return (
     <View
+      testID={testID}
       onFocusCapture={() => {
         focused.current = true;
       }}

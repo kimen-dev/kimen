@@ -75,6 +75,19 @@ Feature: Kimen prepares and tags releases through a pull request
     When release preparation proposes v0.2.0
     Then each plugin manifest declares version 0.2.0 in that pull request
     And the release pull request and its tag are refused while a manifest declares another version
+
+  # S11
+  Scenario: The release notes leave out work that changes no published package
+    Given feature and fix commits scoped to the build, CI, dependencies, release or tests
+    When the release pull request writes the changelog entry
+    Then those commits are not listed and the hand-written notes are kept
+
+  # S12
+  Scenario: Each package resolves on npm before the next one is published
+    Given npm processes an accepted package before it serves it
+    When the publisher publishes the release packages in order
+    Then it waits until npm resolves each exact version before publishing the next
+    And a retry treats a version that npm is still processing as published
 ```
 
 ## Acceptance notes

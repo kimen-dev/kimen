@@ -285,6 +285,7 @@ export function KiTooltip(props: KiTooltipProps) {
 
   return (
     <View
+      testID={resolved.testID}
       pointerEvents="box-none"
       onPointerEnterCapture={keepHover}
       onPointerLeaveCapture={leaveHoverRegion}

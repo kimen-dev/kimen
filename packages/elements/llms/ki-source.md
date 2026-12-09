@@ -59,6 +59,10 @@ Put native link attributes such as `target`, `rel` and `download` on the anchor 
 - `source-id` (string | undefined): Source identifier in this document or shadow root. Overrides the native HTML `id` when set. Use this value in guarded specs and in citation refs.
 - `title` (string | undefined, required): Plain-text title of the generated source link. In HTML use the `title` attribute. A direct anchor supplies its own visible and accessible name.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Direct native source link. Use a named HTTP(S) or relative web link.

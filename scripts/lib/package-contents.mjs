@@ -63,7 +63,10 @@ export const packageContentRules = Object.freeze({
     // The merged Dialog train measures 3,618,316 B packed and 15,150,614 B unpacked.
     // Train 2 CI measures 3,646,785 B packed. The founder approved 8,215 B of headroom.
     // The founder approved the 15,290,000 B unpacked cap on 2026-12-06.
-    budget: Object.freeze({ packed: 3_688_918, unpacked: 15_528_634 }),
+    // The 0.10.1 review CI measures 3,692,777 B packed and 15,551,293 B
+    // unpacked. The founder lets size caps rise as needed (2026-12-08); the
+    // headroom covers the release commit's changelog and version strings.
+    budget: Object.freeze({ packed: 3_696_000, unpacked: 15_565_000 }),
   }),
   '@kimen/tokens': Object.freeze({
     mapsEveryModule: false,
@@ -235,7 +238,11 @@ export const packageContentRules = Object.freeze({
     // The train measures 755,837 B packed and 2,990,753 B unpacked.
     // Leave 256 B packed and retain the existing unpacked cap.
     // The spec 312 round 3 tarball unpacks to 3,059,813 B with bundled zlib.
-    budget: Object.freeze({ packed: 771_712, unpacked: 3_132_387 }),
+    // The 0.10.1 review CI measures 772,368 B packed and 3,136,013 B unpacked
+    // (the combobox, table and tool-call rules reach every document). The
+    // founder lets size caps rise as needed (2026-12-08); the headroom covers
+    // the release commit.
+    budget: Object.freeze({ packed: 774_000, unpacked: 3_145_000 }),
   }),
   '@kimen/react': Object.freeze({
     mapsEveryModule: true,
@@ -622,6 +629,37 @@ export function generatedModulesWithoutMaps(rules, paths) {
   ];
 }
 
+// The Nx project, build scripts and development dependencies only matter in
+// this repository (scripts/release/stage-package.mjs removes them).
+function repositoryManifestFields(bytes) {
+  if (bytes === undefined) return [];
+  let manifest;
+  try {
+    manifest = JSON.parse(text(bytes));
+  } catch {
+    return [];
+  }
+  if (manifest === null || typeof manifest !== 'object') return [];
+  return ['devDependencies', 'nx', 'scripts'].filter((field) => Object.hasOwn(manifest, field));
+}
+
+// npm shows the README on the package page: a relative link that names a file
+// outside the tarball is broken there.
+function readmeLinksOutsidePackage(files) {
+  const readme = files.get('README.md');
+  if (readme === undefined) return [];
+  const links = [...text(readme).matchAll(/\]\(([^)\s]+)\)/gu)].map(([, href]) => href);
+  return [
+    ...new Set(
+      links.filter((href) => {
+        if (/^(?:[A-Za-z][A-Za-z0-9+.-]*:|#|\/)/u.test(href)) return false;
+        const target = posix.normalize(href.replace(/[?#].*$/su, ''));
+        return !files.has(target);
+      }),
+    ),
+  ];
+}
+
 /**
  * Yield the rules a packed tarball breaks in diagnostic order.
  * `entries` are the parsed tar entries (names under `package/`), `packedSize`
@@ -640,6 +678,16 @@ export function* packageContentViolations(name, entries, packedSize) {
     }
   }
   const paths = [...files.keys()].sort();
+
+  const repositoryFields = repositoryManifestFields(files.get('package.json'));
+  if (repositoryFields.length > 0) {
+    yield `${name} package.json carries repository fields ${repositoryFields.join(', ')}; stage the release manifest without them`;
+  }
+
+  const unpackedLinks = readmeLinksOutsidePackage(files);
+  if (unpackedLinks.length > 0) {
+    yield `${name} README.md links to files the tarball does not ship: ${unpackedLinks.slice(0, 5).join(', ')}; use absolute repository URLs`;
+  }
 
   for (const [label, test, remedy] of FORBIDDEN_PATHS) {
     const found = paths.filter(test);

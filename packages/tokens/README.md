@@ -531,8 +531,14 @@ selects the app's DTCG sources, schemes, preference modes, density and output
 paths. The build emits complete CSS and resolved token data for platform tooling.
 It runs the same checks as `check-theme --contrast`, including public token
 coverage, Kimen’s role and preference-mode thresholds, and an opaque surface
-base. Use the plain checker
-for partial CSS overrides.
+base. It reads only the compiler's output: to start from Kimen's default
+theme, compile with `"base": "onmars"` instead of copying `tokens.css`. Use
+the plain checker for partial CSS overrides.
+
+Set every tone of a colour ramp you change: the build warns when a theme seeded
+from onmars sets only some of them. A contrast failure names both colours, the
+ratio and the minimum, the public token each colour comes from and a value
+that would pass.
 
 ### Turning off shadows
 

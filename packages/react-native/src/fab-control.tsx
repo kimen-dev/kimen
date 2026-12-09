@@ -13,6 +13,7 @@ import { OverlaySafeArea } from './overlay-safe-area.js';
 import { useComponentTheme } from './theme-context.js';
 
 interface FabControlProps {
+  testID?: string | undefined;
   label: string;
   caption?: string | undefined;
   iconName?: string | undefined;
@@ -31,6 +32,7 @@ interface FabControlProps {
 }
 
 export function FabControl({
+  testID,
   label,
   caption,
   iconName,
@@ -71,6 +73,7 @@ export function FabControl({
 
   return (
     <CompositeAction
+      testID={testID}
       controlRef={controlRef}
       label={label}
       onActivate={onActivate}

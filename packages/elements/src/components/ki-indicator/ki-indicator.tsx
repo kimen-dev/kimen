@@ -34,7 +34,7 @@ export class KiIndicator {
    * Number of positions (non-negative integer): one dot renders per
    * position, in position order. A missing, non-numeric or negative value
    * renders zero dots — an authoring mistake by catalog guidance, never an
-   * error state or a rendering failure (FR-002; empty ki-list precedent).
+   * error state or a rendering failure (empty ki-list precedent).
    * At most 20 positions render, and the catalog accepts no more: the
    * indicator serves a short sequence of peer views, 20 dots are the longest
    * row that fits a 320 CSS px viewport (the WCAG reflow width) in both
@@ -50,9 +50,9 @@ export class KiIndicator {
    * The current position, 1-based to match the exposed position text
    * ("2 / 5"). Exactly one dot presents the current appearance whenever
    * `count` >= 1: values above `count` clamp to the last position, values
-   * below 1 and non-numeric values fall back to the first (FR-003). Updates
+   * below 1 and non-numeric values fall back to the first. Updates
    * re-render in place — the highlight and the exposed text follow
-   * immediately, re-applying the normalization (FR-004). The catalog accepts
+   * immediately, re-applying the normalization. The catalog accepts
    * 1 to 20, the positions a bounded `count` can have.
    * @default undefined
    * @minimum 1
@@ -65,8 +65,8 @@ export class KiIndicator {
    * combines it with the wordless numeric position —
    * "<label>, <current> / <count>" — on a single non-interactive graphic;
    * without a label the name degrades to the bare position text (documented
-   * as required authoring, FR-005). The label is never rendered visually
-   * and position changes are never announced (no live region, FR-006).
+   * as required authoring). The label is never rendered visually
+   * and position changes are never announced (no live region).
    */
   @Prop() label!: string;
 

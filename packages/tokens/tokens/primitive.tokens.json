@@ -617,7 +617,7 @@
       },
       "minus-md": {
         "$value": "-0.5rem",
-        "$description": "Negative half-rem step: the compact density offset (spec 045), Material's -2 density step (2 x -4px)."
+        "$description": "Negative half-rem step: the compact density offset, Material's -2 density step (2 x -4px)."
       }
     },
     "scale": {
@@ -636,7 +636,7 @@
       },
       "compact": {
         "$value": 0.75,
-        "$description": "Compact density spacing multiplier (spec 045): 16px -> 12px."
+        "$description": "Compact density spacing multiplier: 16px -> 12px."
       },
       "pressed": {
         "$value": 0.98
@@ -1003,7 +1003,7 @@
       },
       "target-touch": {
         "$value": "44px",
-        "$description": "The pointer target of the touch density (spec 045 Amendment A1): WCAG 2.5.5 Target Size (Enhanced, AAA) and Apple's Human Interface Guidelines ask for 44 x 44 CSS px. In px for the same reason as target-min."
+        "$description": "The pointer target of the touch density: WCAG 2.5.5 Target Size (Enhanced, AAA) and Apple's Human Interface Guidelines ask for 44 x 44 CSS px. In px for the same reason as target-min."
       },
       "prompt-input-max": {
         "$value": "12rem",
@@ -1027,7 +1027,7 @@
       },
       "toast": {
         "$value": "22.5rem",
-        "$description": "Width of a toast (issue #353, spec 049): one size of its own, between the surface steps xs (20rem) and sm (24rem)."
+        "$description": "Width of a toast (issue #353): one size of its own, between the surface steps xs (20rem) and sm (24rem)."
       },
       "conversation": {
         "max-width": {

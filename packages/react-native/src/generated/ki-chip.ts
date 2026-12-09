@@ -104,6 +104,12 @@ export interface KiChipProps {
    * Supply the spoken chip name used by activation, removal and reorder actions.
    */
   accessibilityLabel?: string;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiChipDefaults = {

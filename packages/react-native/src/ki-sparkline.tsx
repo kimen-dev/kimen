@@ -14,7 +14,7 @@ const defaultHeight = resolveKiSparklineProps({ values: [] }).height;
 
 /** Draws a compact, labeled trend and its most recent observation. */
 export function KiSparkline(props: KiSparklineProps): ReactElement | null {
-  const { values, label, heading, description, tone, area, width, height } =
+  const { values, label, heading, description, tone, area, width, height, testID } =
     resolveKiSparklineProps(props);
   const { tokens, direction } = useComponentTheme('ki-sparkline');
   const [available, setAvailable] = useState<number>();
@@ -32,6 +32,7 @@ export function KiSparkline(props: KiSparklineProps): ReactElement | null {
 
   return (
     <View
+      testID={testID}
       accessible={Platform.OS === 'ios'}
       importantForAccessibility="yes"
       accessibilityRole="image"

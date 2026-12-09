@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 615 semantic and 3032
+The value tables list 615 semantic and 3030
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -244,7 +244,7 @@ every component at once.
 | --- | --- | --- |
 | `--ki-density-control-offset` | `0rem` | Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. |
 | `--ki-density-space-scale` | `1` | Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). |
-| `--ki-density-target-min` | `24px` | The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). |
+| `--ki-density-target-min` | `24px` | The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. |
 
 ### `ki.effect`
 
@@ -693,7 +693,7 @@ every component at once.
 | `--ki-surface-danger-low-em` | `#ffebec` | semantic color for surface danger low em. |
 | `--ki-surface-danger-low-em-alpha` | `rgba(239, 78, 105, 0.2)` | semantic color for surface danger low em alpha. |
 | `--ki-surface-danger-med-em` | `#ef4e69` | semantic color for surface danger med em. |
-| `--ki-surface-danger-tint` | `#ffebeb` | A danger tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent danger-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent (spec 044 D1). |
+| `--ki-surface-danger-tint` | `#ffebeb` | A danger tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent danger-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent. |
 | `--ki-surface-disabled-base-em` | `#f3f0eb` | semantic color for surface disabled base em. |
 | `--ki-surface-disabled-high-em` | `#b5b0a9` | semantic color for surface disabled high em. |
 | `--ki-surface-disabled-low-em` | `#ebe7e1` | semantic color for surface disabled low em. |
@@ -706,7 +706,7 @@ every component at once.
 | `--ki-surface-info-low-em` | `#dff3ff` | semantic color for surface info low em. |
 | `--ki-surface-info-low-em-alpha` | `rgba(19, 185, 236, 0.2)` | semantic color for surface info low em alpha. |
 | `--ki-surface-info-med-em` | `#13b9ec` | semantic color for surface info med em. |
-| `--ki-surface-info-tint` | `#e6f1fb` | A info tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent info-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent (spec 044 D1). |
+| `--ki-surface-info-tint` | `#e6f1fb` | A info tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent info-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent. |
 | `--ki-surface-inverse-black` | `#ffffff` | semantic color for surface inverse black. |
 | `--ki-surface-inverse-white` | `#000000` | semantic color for surface inverse white. |
 | `--ki-surface-pressed-overlay-inverse` | `rgba(0, 0, 0, 0.05)` | Pressed overlay for light-toned fills such as secondary buttons. It strengthens the hover overlay from 3% to 5% in either scheme. |
@@ -718,7 +718,7 @@ every component at once.
 | `--ki-surface-primary-low-em-alpha` | `rgba(188, 76, 38, 0.2)` | semantic color for surface primary low em alpha. |
 | `--ki-surface-primary-med-em` | `#1d1a16` | semantic color for surface primary med em. |
 | `--ki-surface-primary-med-em-hover` | `#35322e` | Hover fill for brand-colored controls. It darkens in light mode and brightens in dark mode to keep hover visible. |
-| `--ki-surface-primary-tint` | `#ffebe5` | A primary tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent primary-low-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent (spec 044 D1). |
+| `--ki-surface-primary-tint` | `#ffebe5` | A primary tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent primary-low-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent. |
 | `--ki-surface-raised` | `#f9f7f4` | Deprecated alias kept for pre-Fase-1 consumers; use ki.surface.s1. |
 | `--ki-surface-s0` | `#ffffff` | semantic color for surface s0. |
 | `--ki-surface-s1` | `#f9f7f4` | semantic color for surface s1. |
@@ -752,7 +752,7 @@ every component at once.
 | `--ki-surface-success-low-em` | `#e3f6e2` | semantic color for surface success low em. |
 | `--ki-surface-success-low-em-alpha` | `rgba(64, 155, 63, 0.2)` | semantic color for surface success low em alpha. |
 | `--ki-surface-success-med-em` | `#409b3f` | semantic color for surface success med em. |
-| `--ki-surface-success-tint` | `#e4f4ea` | A success tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent success-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent (spec 044 D1). |
+| `--ki-surface-success-tint` | `#e4f4ea` | A success tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent success-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent. |
 | `--ki-surface-tertiary-low-em` | `#ffebe5` | Tertiary container surface. M3 md.sys.color.tertiary-container (tertiary tone 90 light / 30 dark). onmars single-accent: resolves to the primary container equivalent. |
 | `--ki-surface-tertiary-med-em` | `#1d1a16` | Tertiary accent surface. M3 md.sys.color.tertiary (tertiary tone 40 light / 80 dark). onmars is a single-accent theme: the tertiary accent resolves to the primary accent surface. |
 | `--ki-surface-tint` | `#bc4c26` | Tint for elevated surfaces. Material 3 uses primary at tone 40 in light mode and 80 in dark mode. Onmars uses the brand accent and expresses elevation with shadows. |
@@ -764,7 +764,7 @@ every component at once.
 | `--ki-surface-warning-low-em` | `#fdeace` | semantic color for surface warning low em. |
 | `--ki-surface-warning-low-em-alpha` | `rgba(248, 172, 58, 0.2)` | semantic color for surface warning low em alpha. |
 | `--ki-surface-warning-med-em` | `#f8ac3a` | semantic color for surface warning med em. |
-| `--ki-surface-warning-tint` | `#fcf0dc` | A warning tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent warning-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent (spec 044 D1). |
+| `--ki-surface-warning-tint` | `#fcf0dc` | A warning tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent warning-base-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent. |
 | `--ki-surface-white` | `#ffffff` | semantic color for surface white. |
 
 ### `ki.surface-image`
@@ -1012,7 +1012,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-alert-line-height` | `1.5rem` | dimension used by the alert component for line height. |
 | `--ki-alert-message-line-height` | `1.25rem` | Message line height (20px at the default 13px text size). The heading uses its own line height. |
 | `--ki-alert-neutral-bg` | `#ffffff` | Neutral card fill. Pair with the neutral border for a subtle edge in Onmars. |
-| `--ki-alert-neutral-border` | `rgba(24, 22, 19, 0.1)` | color used by the alert component for the neutral card edge. onmars v2 draws it as the outline.low-em hairline of any flat card (spec 011 A2). |
+| `--ki-alert-neutral-border` | `rgba(24, 22, 19, 0.1)` | color used by the alert component for the neutral card edge. onmars v2 draws it as the outline.low-em hairline of any flat card. |
 | `--ki-alert-neutral-fg` | `#181613` | Heading and message color on the neutral card. Keep at least 4.5:1 against its fill. |
 | `--ki-alert-neutral-icon-bg` | `#ffffff` | Background behind the neutral icon. Onmars matches it to the card fill. |
 | `--ki-alert-neutral-icon-fg` | `#181613` | Neutral icon color. Onmars uses high-emphasis neutral text color. |
@@ -1130,8 +1130,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-avatar-group-md-counter-font-size` | `0.8125rem` | dimension used by the avatar group component for the md counter text (body_1 13px on the 40px frame). |
 | `--ki-avatar-group-md-counter-padding-inline` | `0.625rem` | 10px inline padding of the medium overflow counter. |
 | `--ki-avatar-group-md-overlap` | `0.75rem` | dimension used by the avatar group component for the md member overlap (the exact -12px on the 40px Avatar_group frame 10087:2701). |
-| `--ki-avatar-group-ring-color` | `rgba(255, 255, 255, 0)` | color used by the avatar group component for the separating ring: transparent while the onmars ring width is zero (FR-008; a future theme may resolve both). |
-| `--ki-avatar-group-ring-width` | `0rem` | dimension used by the avatar group component for the separating ring around stacked members: NO Avatar_group frame draws a ring (verified across all five sizes), so onmars resolves the capability to zero — the ring stays a theme decision, never an attribute (FR-008). |
+| `--ki-avatar-group-ring-color` | `rgba(255, 255, 255, 0)` | color used by the avatar group component for the separating ring: transparent while the onmars ring width is zero (a future theme may resolve both). |
+| `--ki-avatar-group-ring-width` | `0rem` | dimension used by the avatar group component for the separating ring around stacked members: NO Avatar_group frame draws a ring (verified across all five sizes), so onmars resolves the capability to zero — the ring stays a theme decision, never an attribute. |
 | `--ki-avatar-group-sm-counter-font-size` | `0.8125rem` | dimension used by the avatar group component for the sm counter text (body_1 13px on the 32px frame — one step above the sm initials, verified). |
 | `--ki-avatar-group-sm-counter-padding-inline` | `0.5rem` | 8px inline padding of the small overflow counter. |
 | `--ki-avatar-group-sm-overlap` | `0.5rem` | dimension used by the avatar group component for the sm member overlap (the exact -8px on the 32px Avatar_group frame 10087:2601). |
@@ -1471,8 +1471,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-sm-padding-inline` | `0.5rem` | Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px). |
 | `--ki-button-sm-radius` | `8px` | Corner radius for sm buttons, linked to the component radius scale. |
 | `--ki-button-sm-spinner-size` | `1rem` | 16px loading spinner for sm buttons. It takes the place of the button content. |
-| `--ki-button-spinner-duration` | `1600ms` | duration used by the button and icon button components for one turn of the loading spinner (spec 046 D5: the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference. |
-| `--ki-button-spinner-stroke-width` | `0.125rem` | dimension used by the button and icon button components for the loading spinner stroke (spec 046 D5: the circular ki-progress ring, drawn with a non-scaling stroke of this width). |
+| `--ki-button-spinner-duration` | `1600ms` | duration used by the button and icon button components for one turn of the loading spinner (the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference. |
+| `--ki-button-spinner-stroke-width` | `0.125rem` | dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a non-scaling stroke of this width). |
 | `--ki-button-tertiary-active-shadow` | `0 0 rgba(0, 0, 0, 0)` | Shadow of a pressed tertiary button. |
 | `--ki-button-tertiary-danger-active-bg` | `#ffebec` | Fill of a pressed tertiary danger button. |
 | `--ki-button-tertiary-danger-active-border` | `rgba(24, 22, 19, 0.14)` | Edge of a pressed tertiary danger button. |
@@ -2504,10 +2504,10 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-icon-button-ghost-selected-fg` | `#ffffff` | Foreground of the selected ghost icon button toggle. |
 | `--ki-icon-button-lg-icon-size` | `1.5rem` | Icon size at size lg (24px). |
 | `--ki-icon-button-lg-size` | `3rem` | dimension used by the icon button component for lg box (48px square). |
-| `--ki-icon-button-lg-spinner-size` | `1.5rem` | dimension used by the icon button component for the lg loading spinner box (24px, the lg icon size; spec 046 D5: the spinner takes the place of the icon). |
+| `--ki-icon-button-lg-spinner-size` | `1.5rem` | dimension used by the icon button component for the lg loading spinner box (24px, the lg icon size: the spinner takes the place of the icon). |
 | `--ki-icon-button-md-icon-size` | `1.25rem` | 20px icon inside the medium icon button. |
 | `--ki-icon-button-md-size` | `2.5rem` | Box at size md (40px). |
-| `--ki-icon-button-md-spinner-size` | `1.25rem` | dimension used by the icon button component for the md loading spinner box (20px, the md icon size; spec 046 D5: the spinner takes the place of the icon). |
+| `--ki-icon-button-md-spinner-size` | `1.25rem` | dimension used by the icon button component for the md loading spinner box (20px, the md icon size: the spinner takes the place of the icon). |
 | `--ki-icon-button-outline-hover-bg` | `#f9f7f4` | Background of the hovered outline variant. |
 | `--ki-icon-button-outline-hover-border` | `rgba(0, 0, 0, 0.56)` | Border of the hovered outline variant. |
 | `--ki-icon-button-outline-hover-fg` | `#181613` | Ink of the hovered outline variant. |
@@ -2525,16 +2525,16 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-icon-button-secondary-selected-fg` | `#ffffff` | Foreground of the selected secondary icon button toggle. |
 | `--ki-icon-button-sm-icon-size` | `1.125rem` | Icon size at size sm (18px). |
 | `--ki-icon-button-sm-size` | `2rem` | dimension used by the icon button component for sm box (32px square). |
-| `--ki-icon-button-sm-spinner-size` | `1.125rem` | dimension used by the icon button component for the sm loading spinner box (18px, the sm icon size; spec 046 D5: the spinner takes the place of the icon). |
+| `--ki-icon-button-sm-spinner-size` | `1.125rem` | dimension used by the icon button component for the sm loading spinner box (18px, the sm icon size: the spinner takes the place of the icon). |
 | `--ki-icon-button-toggle-radius` | `1000px` | Round shape for an unselected icon toggle button. |
 | `--ki-icon-button-toggle-selected-radius` | `10px` | Rounded square shape for a selected icon toggle button. |
 | `--ki-icon-button-toggle-unselected-hover-overlay` | `rgba(0, 0, 0, 0.03)` | Hover wash for unselected filled and quiet toggles. |
 | `--ki-icon-button-xl-icon-size` | `1.75rem` | Icon size at size xl (28px). |
 | `--ki-icon-button-xl-size` | `3.5rem` | dimension used by the icon button component for xl box (56px square). |
-| `--ki-icon-button-xl-spinner-size` | `1.75rem` | dimension used by the icon button component for the xl loading spinner box (28px, the xl icon size; spec 046 D5: the spinner takes the place of the icon). |
+| `--ki-icon-button-xl-spinner-size` | `1.75rem` | dimension used by the icon button component for the xl loading spinner box (28px, the xl icon size: the spinner takes the place of the icon). |
 | `--ki-icon-button-xs-icon-size` | `1rem` | Icon size at size xs (16px). |
 | `--ki-icon-button-xs-size` | `1.5rem` | Box at size xs (24px). |
-| `--ki-icon-button-xs-spinner-size` | `1rem` | dimension used by the icon button component for the xs loading spinner box (16px, the xs icon size; spec 046 D5: the spinner takes the place of the icon). |
+| `--ki-icon-button-xs-spinner-size` | `1rem` | dimension used by the icon button component for the xs loading spinner box (16px, the xs icon size: the spinner takes the place of the icon). |
 
 ### `ki-image`
 
@@ -2617,7 +2617,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-input-focus-ring-shadow` | `0 0 0 3px rgba(188, 76, 38, 0.2)` | 3px focus glow. Pair it with the opaque focus indicator. |
 | `--ki-input-focus-ring-width` | `0.125rem` | dimension used by the input component for focus ring width. |
 | `--ki-input-font-size` | `0.8125rem` | dimension used by the input component for font size. |
-| `--ki-input-font-size-touch` | `1rem` | dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step. |
+| `--ki-input-font-size-touch` | `1rem` | dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step. |
 | `--ki-input-font-weight` | `500` | font weight used by the input component for font weight. |
 | `--ki-input-gap` | `0.25rem` | dimension used by the input component for gap. |
 | `--ki-input-height` | `2.5rem` | Minimum height of the medium input (40px). The field can grow with the text. |
@@ -2642,10 +2642,10 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-input-label-padding-inline` | `0.125rem` | 2px inline label inset, aligning the text with the field edge. |
 | `--ki-input-lg-filled-radius` | `12px` | Block-start radius of a lg filled field. |
 | `--ki-input-lg-font-size` | `0.9375rem` | dimension used by the input component for lg font size: body-2 (Input-cell 8016:286 lg). |
-| `--ki-input-lg-height` | `3rem` | dimension used by the input component for lg height (Input-cell 8016:286 lg: 48px; consumed as min-block-size, spec 050). |
+| `--ki-input-lg-height` | `3rem` | dimension used by the input component for lg height (Input-cell 8016:286 lg: 48px; consumed as min-block-size). |
 | `--ki-input-lg-icon-size` | `1.25rem` | dimension used by the input component for the lg icon box (Input-cell 8016:286 lg icon 20px). |
-| `--ki-input-lg-label-font-size` | `0.9375rem` | dimension used by the input component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). |
-| `--ki-input-lg-label-line-height` | `1.5rem` | dimension used by the input component for the lg label line height (body-2, Input-label lg; spec 050 D4). |
+| `--ki-input-lg-label-font-size` | `0.9375rem` | dimension used by the input component for the lg label font size: the Input-label 12021:6068 lg step, body-2. |
+| `--ki-input-lg-label-line-height` | `1.5rem` | dimension used by the input component for the lg label line height (body-2, Input-label lg). |
 | `--ki-input-lg-line-height` | `1.5rem` | dimension used by the input component for lg line height (body-2, Input-cell 8016:286 lg). |
 | `--ki-input-lg-outlined-radius` | `12px` | Corner radius of a lg outlined field. |
 | `--ki-input-lg-padding-inline` | `0.75rem` | Inline padding at size lg (12px). |
@@ -2672,10 +2672,10 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-input-rest-placeholder-fg` | `#5e5953` | Placeholder color while the field is at rest. Keep at least 4.5:1 contrast with the field fill. |
 | `--ki-input-sm-filled-radius` | `8px` | Block-start radius of a sm filled field. |
 | `--ki-input-sm-font-size` | `0.75rem` | dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm). |
-| `--ki-input-sm-height` | `2rem` | dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size, spec 050). |
+| `--ki-input-sm-height` | `2rem` | dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size). |
 | `--ki-input-sm-icon-size` | `1rem` | dimension used by the input component for the sm icon box (Input-cell 8016:286 sm icon 16px). |
-| `--ki-input-sm-label-font-size` | `0.75rem` | dimension used by the input component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). |
-| `--ki-input-sm-label-line-height` | `1rem` | dimension used by the input component for the sm label line height (caption-2, Input-label sm; spec 050 D4). |
+| `--ki-input-sm-label-font-size` | `0.75rem` | dimension used by the input component for the sm label font size: the Input-label 12021:6068 sm step, caption-2. |
+| `--ki-input-sm-label-line-height` | `1rem` | dimension used by the input component for the sm label line height (caption-2, Input-label sm). |
 | `--ki-input-sm-line-height` | `1rem` | dimension used by the input component for sm line height (caption-2, Input-cell 8016:286 sm). |
 | `--ki-input-sm-outlined-radius` | `8px` | Corner radius of a sm outlined field. |
 | `--ki-input-sm-padding-inline` | `0.5rem` | Inline padding at size sm (8px). |
@@ -2683,10 +2683,10 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-input-sm-text-padding-inline` | `0.25rem` | Inline padding of the native control at size sm (4px). The medium size uses the field gap token. |
 | `--ki-input-xl-filled-radius` | `14px` | Block-start radius of a xl filled field. |
 | `--ki-input-xl-font-size` | `1.125rem` | dimension used by the input component for xl font size: title-2 (Input-cell 8016:286 xl). |
-| `--ki-input-xl-height` | `3.5rem` | dimension used by the input component for xl height (Input-cell 8016:286 xl: 56px; consumed as min-block-size, spec 050). |
+| `--ki-input-xl-height` | `3.5rem` | dimension used by the input component for xl height (Input-cell 8016:286 xl: 56px; consumed as min-block-size). |
 | `--ki-input-xl-icon-size` | `1.5rem` | dimension used by the input component for the xl icon box (Input-cell 8016:286 xl icon 24px). |
-| `--ki-input-xl-label-font-size` | `0.9375rem` | dimension used by the input component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). |
-| `--ki-input-xl-label-line-height` | `1.5rem` | dimension used by the input component for the xl label line height (body-2, Input-label lg; spec 050 D4). |
+| `--ki-input-xl-label-font-size` | `0.9375rem` | dimension used by the input component for the xl label font size: the Input-label 12021:6068 lg step, body-2. |
+| `--ki-input-xl-label-line-height` | `1.5rem` | dimension used by the input component for the xl label line height (body-2, Input-label lg). |
 | `--ki-input-xl-line-height` | `1.5rem` | dimension used by the input component for xl line height (title-2, Input-cell 8016:286 xl). |
 | `--ki-input-xl-outlined-radius` | `14px` | Corner radius of a xl outlined field. |
 | `--ki-input-xl-padding-inline` | `0.875rem` | dimension used by the input component for xl padding inline (Input-cell 8016:286 xl binds Space/2xl, 14px). |
@@ -2694,10 +2694,10 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-input-xl-text-padding-inline` | `0.375rem` | Inline padding of the native control at size xl (6px). The medium size uses the field gap token. |
 | `--ki-input-xs-filled-radius` | `6px` | Block-start radius of a xs filled field. |
 | `--ki-input-xs-font-size` | `0.75rem` | 12px text for the extra-small size. |
-| `--ki-input-xs-height` | `1.5rem` | dimension used by the input component for xs height (Input-cell 8016:286 xs: 24px; consumed as min-block-size, spec 050). |
+| `--ki-input-xs-height` | `1.5rem` | dimension used by the input component for xs height (Input-cell 8016:286 xs: 24px; consumed as min-block-size). |
 | `--ki-input-xs-icon-size` | `0.875rem` | dimension used by the input component for the xs icon box (Input-cell 8016:286 xs icon 14px). |
-| `--ki-input-xs-label-font-size` | `0.75rem` | dimension used by the input component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). |
-| `--ki-input-xs-label-line-height` | `1rem` | dimension used by the input component for the xs label line height (caption-2, Input-label sm; spec 050 D4). |
+| `--ki-input-xs-label-font-size` | `0.75rem` | dimension used by the input component for the xs label font size: the Input-label 12021:6068 sm step, caption-2. |
+| `--ki-input-xs-label-line-height` | `1rem` | dimension used by the input component for the xs label line height (caption-2, Input-label sm). |
 | `--ki-input-xs-line-height` | `1rem` | dimension used by the input component for xs line height (caption-2, Input-cell 8016:286 xs). |
 | `--ki-input-xs-outlined-radius` | `6px` | Corner radius of a xs outlined field. |
 | `--ki-input-xs-padding-inline` | `0.375rem` | Inline padding at size xs (6px). |
@@ -3187,7 +3187,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-qr-color` | `#181613` | Ink of the modules and finder rings. The default provides 18.9:1 on white in both schemes. |
 | `--ki-qr-finder-radius` | `0px` | dimension used by the qr component for the corner radius of the three finder rings, applied to the ring's midline in the code's internal coordinate space of 8px per module: Type=square renders square concentric finders (radius 0); the documented round value is 14px (14px midline = 18px outer edge, the 2.25-module radius measured on Type=round); the inner-edge and center radii derive by construction (stroke geometry and a 3/7 scale — design-extraction §5). |
 | `--ki-qr-module-radius` | `0px` | Data-module corner radius in the symbol's 8px grid. Use 0 for squares or 4px for round dots. |
-| `--ki-qr-quiet-zone` | `0.5rem` | dimension used by the qr component for the light quiet zone around the modules: the 8px band measured on both 128px variants (about two modules of the sample matrices), painted as tile padding and preserved at any token-driven size (FR-008). |
+| `--ki-qr-quiet-zone` | `0.5rem` | dimension used by the qr component for the light quiet zone around the modules: the 8px band measured on both 128px variants (about two modules of the sample matrices), painted as tile padding and preserved at any token-driven size. |
 | `--ki-qr-radius` | `0px` | dimension used by the qr component for the tile corners: the QR_code frames are square with no own radius (the rounded showcase card beneath is framing, not anatomy — design-extraction §1). |
 | `--ki-qr-size` | `8rem` | Edge length of the square QR symbol (8rem). |
 
@@ -3362,12 +3362,12 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-scroller-focus-ring-color` | `#bb4e2a` | color used by the scroller component for the viewport focus ring: the keyboard-focusable scroll region (FR-005) adopts the ki-dialog focus-ring pair verbatim. |
+| `--ki-scroller-focus-ring-color` | `#bb4e2a` | color used by the scroller component for the viewport focus ring: the keyboard-focusable scroll region adopts the ki-dialog focus-ring pair verbatim. |
 | `--ki-scroller-focus-ring-offset` | `-2px` | Outline offset for a focusable scroll viewport. The default places the ring inside the clipping edge. |
 | `--ki-scroller-focus-ring-shadow` | `0 0 #0000` | 3px focus glow. Pair it with the opaque focus indicator. |
 | `--ki-scroller-focus-ring-width` | `0.125rem` | dimension used by the scroller component for the viewport focus ring width (ki-dialog precedent). |
 | `--ki-scroller-gutter` | `0.125rem` | dimension used by the scroller component for the clearance on each side of the thumb: the 2px padding-inline of the 8px Scroller rail (rail thickness = thumb-thickness + 2×gutter). |
-| `--ki-scroller-surface` | `rgba(255, 255, 255, 0)` | color used by the scroller component for the viewport surface: transparent in onmars — the scroller shows the consumer's own surface; a theme may resolve a proper surface here (FR-007). |
+| `--ki-scroller-surface` | `rgba(255, 255, 255, 0)` | color used by the scroller component for the viewport surface: transparent in onmars — the scroller shows the consumer's own surface; a theme may resolve a proper surface here. |
 | `--ki-scroller-thumb-color` | `rgba(0, 0, 0, 0.48)` | Scrollbar thumb color. Keep at least 3:1 against the content surface in both schemes. |
 | `--ki-scroller-thumb-min-length` | `1rem` | Minimum length of the thumb along the scroll axis (16px). Longer thumbs reflect the visible fraction. |
 | `--ki-scroller-thumb-radius` | `1000px` | Corner radius of the thumb. Increase it for rounded ends. |
@@ -3522,8 +3522,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-select-lg-font-size` | `0.9375rem` | dimension used by the select component for lg font size: body-2 (Input-cell 8016:286 lg, composed by Dropdown 12041:1595). |
 | `--ki-select-lg-height` | `3rem` | dimension used by the select component for lg height (Input-cell 8016:286 lg, composed by Dropdown 12041:1595: 48px). |
 | `--ki-select-lg-indicator-size` | `1.25rem` | dimension used by the select component for the lg indicator box (Input-cell 8016:286 lg, composed by Dropdown 12041:1595: icon 20px). |
-| `--ki-select-lg-label-font-size` | `0.9375rem` | dimension used by the select component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). |
-| `--ki-select-lg-label-line-height` | `1.5rem` | dimension used by the select component for the lg label line height (body-2, Input-label lg; spec 050 D4). |
+| `--ki-select-lg-label-font-size` | `0.9375rem` | dimension used by the select component for the lg label font size: the Input-label 12021:6068 lg step, body-2. |
+| `--ki-select-lg-label-line-height` | `1.5rem` | dimension used by the select component for the lg label line height (body-2, Input-label lg). |
 | `--ki-select-lg-line-height` | `1.5rem` | dimension used by the select component for lg line height (body-2, Input-cell 8016:286 lg, composed by Dropdown 12041:1595). |
 | `--ki-select-lg-padding-inline` | `0.75rem` | Inline padding at size lg (12px). |
 | `--ki-select-lg-radius` | `12px` | Radius at size lg. |
@@ -3549,24 +3549,24 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-select-sm-font-size` | `0.75rem` | dimension used by the select component for sm font size: caption-2 (Input-cell 8016:286 sm, composed by Dropdown 12041:1595). |
 | `--ki-select-sm-height` | `2rem` | dimension used by the select component for sm height (Input-cell 8016:286 sm, composed by Dropdown 12041:1595: 32px). |
 | `--ki-select-sm-indicator-size` | `1rem` | dimension used by the select component for the sm indicator box (Input-cell 8016:286 sm, composed by Dropdown 12041:1595: icon 16px). |
-| `--ki-select-sm-label-font-size` | `0.75rem` | dimension used by the select component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). |
-| `--ki-select-sm-label-line-height` | `1rem` | dimension used by the select component for the sm label line height (caption-2, Input-label sm; spec 050 D4). |
+| `--ki-select-sm-label-font-size` | `0.75rem` | dimension used by the select component for the sm label font size: the Input-label 12021:6068 sm step, caption-2. |
+| `--ki-select-sm-label-line-height` | `1rem` | dimension used by the select component for the sm label line height (caption-2, Input-label sm). |
 | `--ki-select-sm-line-height` | `1rem` | dimension used by the select component for sm line height (caption-2, Input-cell 8016:286 sm, composed by Dropdown 12041:1595). |
 | `--ki-select-sm-padding-inline` | `0.5rem` | Inline padding at size sm (8px). |
 | `--ki-select-sm-radius` | `8px` | Radius at size sm. |
 | `--ki-select-xl-font-size` | `1.125rem` | dimension used by the select component for xl font size: title-2 (Input-cell 8016:286 xl, composed by Dropdown 12041:1595). |
 | `--ki-select-xl-height` | `3.5rem` | dimension used by the select component for xl height (Input-cell 8016:286 xl, composed by Dropdown 12041:1595: 56px). |
 | `--ki-select-xl-indicator-size` | `1.5rem` | dimension used by the select component for the xl indicator box (Input-cell 8016:286 xl, composed by Dropdown 12041:1595: icon 24px). |
-| `--ki-select-xl-label-font-size` | `0.9375rem` | dimension used by the select component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). |
-| `--ki-select-xl-label-line-height` | `1.5rem` | dimension used by the select component for the xl label line height (body-2, Input-label lg; spec 050 D4). |
+| `--ki-select-xl-label-font-size` | `0.9375rem` | dimension used by the select component for the xl label font size: the Input-label 12021:6068 lg step, body-2. |
+| `--ki-select-xl-label-line-height` | `1.5rem` | dimension used by the select component for the xl label line height (body-2, Input-label lg). |
 | `--ki-select-xl-line-height` | `1.5rem` | dimension used by the select component for xl line height (title-2, Input-cell 8016:286 xl, composed by Dropdown 12041:1595). |
 | `--ki-select-xl-padding-inline` | `0.875rem` | dimension used by the select component for xl padding inline (Input-cell 8016:286 xl, composed by Dropdown 12041:1595: Space/2xl, 14px). |
 | `--ki-select-xl-radius` | `14px` | Radius at size xl. |
 | `--ki-select-xs-font-size` | `0.75rem` | 12px text for the extra-small size. |
 | `--ki-select-xs-height` | `1.5rem` | dimension used by the select component for xs height (Input-cell 8016:286 xs, composed by Dropdown 12041:1595: 24px). |
 | `--ki-select-xs-indicator-size` | `0.875rem` | dimension used by the select component for the xs indicator box (Input-cell 8016:286 xs, composed by Dropdown 12041:1595: icon 14px). |
-| `--ki-select-xs-label-font-size` | `0.75rem` | dimension used by the select component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). |
-| `--ki-select-xs-label-line-height` | `1rem` | dimension used by the select component for the xs label line height (caption-2, Input-label sm; spec 050 D4). |
+| `--ki-select-xs-label-font-size` | `0.75rem` | dimension used by the select component for the xs label font size: the Input-label 12021:6068 sm step, caption-2. |
+| `--ki-select-xs-label-line-height` | `1rem` | dimension used by the select component for the xs label line height (caption-2, Input-label sm). |
 | `--ki-select-xs-line-height` | `1rem` | dimension used by the select component for xs line height (caption-2, Input-cell 8016:286 xs, composed by Dropdown 12041:1595). |
 | `--ki-select-xs-padding-inline` | `0.375rem` | Inline padding at size xs (6px). |
 | `--ki-select-xs-radius` | `6px` | Radius at size xs. |
@@ -3835,7 +3835,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-status-neutral-color` | `#86827b` | Neutral dot fill. Keep at least 3:1 against the page surface in either scheme. |
 | `--ki-status-radius` | `1000px` | Corner radius of the dot. The default makes it circular. |
 | `--ki-status-ring-color` | `#ffffff` | Color of the optional ring. The scheme-aware ring separates the dot from media behind it. |
-| `--ki-status-ring-width` | `0.125rem` | dimension used by the status component for the separating ring: the 2px stroke on every Outline=True Status variant (FR-002). |
+| `--ki-status-ring-width` | `0.125rem` | dimension used by the status component for the separating ring: the 2px stroke on every Outline=True Status variant. |
 | `--ki-status-shadow` | `0 0 rgba(0, 0, 0, 0)` | Shadow and inner highlight of the status dot. Onmars v2 keeps the dot flat. |
 | `--ki-status-size` | `0.5rem` | 4px diameter of the status dot. |
 | `--ki-status-success-color` | `#409b3f` | Fill of the success dot. |
@@ -4178,7 +4178,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-textarea-focus-ring-shadow` | `0 0 0 3px rgba(188, 76, 38, 0.2)` | 3px focus glow. Pair it with the opaque focus indicator. |
 | `--ki-textarea-focus-ring-width` | `0.125rem` | dimension used by the textarea component for focus ring width. |
 | `--ki-textarea-font-size` | `0.8125rem` | dimension used by the textarea component for font size. |
-| `--ki-textarea-font-size-touch` | `1rem` | dimension used by the textarea component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field (spec 048). The onmars type scale has no 16px step. |
+| `--ki-textarea-font-size-touch` | `1rem` | dimension used by the textarea component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step. |
 | `--ki-textarea-font-weight` | `500` | font weight used by the textarea component for font weight. |
 | `--ki-textarea-hover-bg` | `#ebe7e1` | Field fill on hover. Keep it distinguishable from the resting fill. |
 | `--ki-textarea-hover-border` | `rgba(0, 0, 0, 0.56)` | color used by the textarea component for hover border. |
@@ -4199,8 +4199,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-textarea-label-line-height` | `1.25rem` | Label line height (20px). |
 | `--ki-textarea-label-padding-inline` | `0.125rem` | 2px inline label inset, aligning the text with the field edge. |
 | `--ki-textarea-lg-font-size` | `0.9375rem` | dimension used by the textarea component for lg font size: body-2 (Input-cell 8016:286 Type=textarea lg). |
-| `--ki-textarea-lg-label-font-size` | `0.9375rem` | dimension used by the textarea component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). |
-| `--ki-textarea-lg-label-line-height` | `1.5rem` | dimension used by the textarea component for the lg label line height (body-2, Input-label lg; spec 050 D4). |
+| `--ki-textarea-lg-label-font-size` | `0.9375rem` | dimension used by the textarea component for the lg label font size: the Input-label 12021:6068 lg step, body-2. |
+| `--ki-textarea-lg-label-line-height` | `1.5rem` | dimension used by the textarea component for the lg label line height (body-2, Input-label lg). |
 | `--ki-textarea-lg-line-height` | `1.5rem` | dimension used by the textarea component for lg line height (body-2, Input-cell 8016:286 Type=textarea lg). |
 | `--ki-textarea-lg-padding-block` | `0.625rem` | Block padding at size lg (10px). |
 | `--ki-textarea-lg-padding-inline` | `0.75rem` | Inline padding at size lg (12px). |
@@ -4221,22 +4221,22 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-textarea-rest-label-fg` | `#5e5953` | Field label color at rest. |
 | `--ki-textarea-rest-placeholder-fg` | `#5e5953` | Placeholder color while the field is at rest. Keep at least 4.5:1 contrast with the field fill. |
 | `--ki-textarea-sm-font-size` | `0.75rem` | dimension used by the textarea component for sm font size: caption-2 (Input-cell 8016:286 Type=textarea sm). |
-| `--ki-textarea-sm-label-font-size` | `0.75rem` | dimension used by the textarea component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). |
-| `--ki-textarea-sm-label-line-height` | `1rem` | dimension used by the textarea component for the sm label line height (caption-2, Input-label sm; spec 050 D4). |
+| `--ki-textarea-sm-label-font-size` | `0.75rem` | dimension used by the textarea component for the sm label font size: the Input-label 12021:6068 sm step, caption-2. |
+| `--ki-textarea-sm-label-line-height` | `1rem` | dimension used by the textarea component for the sm label line height (caption-2, Input-label sm). |
 | `--ki-textarea-sm-line-height` | `1rem` | dimension used by the textarea component for sm line height (caption-2, Input-cell 8016:286 Type=textarea sm). |
 | `--ki-textarea-sm-padding-block` | `0.5rem` | Block padding at size sm (8px). |
 | `--ki-textarea-sm-padding-inline` | `0.5rem` | Inline padding at size sm (8px). |
 | `--ki-textarea-sm-radius` | `8px` | Radius at size sm. |
 | `--ki-textarea-xl-font-size` | `1.125rem` | dimension used by the textarea component for xl font size: title-2 (Input-cell 8016:286 Type=textarea xl). |
-| `--ki-textarea-xl-label-font-size` | `0.9375rem` | dimension used by the textarea component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). |
-| `--ki-textarea-xl-label-line-height` | `1.5rem` | dimension used by the textarea component for the xl label line height (body-2, Input-label lg; spec 050 D4). |
+| `--ki-textarea-xl-label-font-size` | `0.9375rem` | dimension used by the textarea component for the xl label font size: the Input-label 12021:6068 lg step, body-2. |
+| `--ki-textarea-xl-label-line-height` | `1.5rem` | dimension used by the textarea component for the xl label line height (body-2, Input-label lg). |
 | `--ki-textarea-xl-line-height` | `1.5rem` | dimension used by the textarea component for xl line height (title-2, Input-cell 8016:286 Type=textarea xl). |
 | `--ki-textarea-xl-padding-block` | `0.75rem` | Block padding at size xl (12px). |
 | `--ki-textarea-xl-padding-inline` | `0.875rem` | dimension used by the textarea component for xl padding inline (Input-cell 8016:286 Type=textarea xl binds Space/2xl, 14px). |
 | `--ki-textarea-xl-radius` | `14px` | Radius at size xl. |
 | `--ki-textarea-xs-font-size` | `0.75rem` | 12px text for the extra-small size. |
-| `--ki-textarea-xs-label-font-size` | `0.75rem` | dimension used by the textarea component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). |
-| `--ki-textarea-xs-label-line-height` | `1rem` | dimension used by the textarea component for the xs label line height (caption-2, Input-label sm; spec 050 D4). |
+| `--ki-textarea-xs-label-font-size` | `0.75rem` | dimension used by the textarea component for the xs label font size: the Input-label 12021:6068 sm step, caption-2. |
+| `--ki-textarea-xs-label-line-height` | `1rem` | dimension used by the textarea component for the xs label line height (caption-2, Input-label sm). |
 | `--ki-textarea-xs-line-height` | `1rem` | dimension used by the textarea component for xs line height (caption-2, Input-cell 8016:286 Type=textarea xs). |
 | `--ki-textarea-xs-padding-block` | `0.5rem` | Block padding at size xs (8px). |
 | `--ki-textarea-xs-padding-inline` | `0.375rem` | Inline padding at size xs (6px). |
@@ -4331,9 +4331,9 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-toaster-gap` | `0.75rem` | dimension used by the toaster component for the gap between stacked toasts (spec 049 FR-014). |
-| `--ki-toaster-inset-block` | `1rem` | dimension used by the toaster component for the distance between the stack and the top or bottom edge of the viewport (spec 049 FR-014). |
-| `--ki-toaster-inset-inline` | `1rem` | dimension used by the toaster component for the distance between the stack and the end edge of the viewport (spec 049 FR-014). |
+| `--ki-toaster-gap` | `0.75rem` | dimension used by the toaster component for the gap between stacked toasts. |
+| `--ki-toaster-inset-block` | `1rem` | dimension used by the toaster component for the distance between the stack and the top or bottom edge of the viewport. |
+| `--ki-toaster-inset-inline` | `1rem` | dimension used by the toaster component for the distance between the stack and the end edge of the viewport. |
 
 ### `ki-toc`
 
@@ -4471,8 +4471,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-top-nav-backdrop-filter` | `none` | Filter applied to the entire header backdrop. |
 | `--ki-top-nav-bg` | `#ffffff` | Application header fill. |
 | `--ki-top-nav-bg-image` | `none` | Optional image above the header fill. |
-| `--ki-top-nav-border` | `rgba(24, 22, 19, 0.1)` | Color of the divider under the bar and of menu edges. |
-| `--ki-top-nav-divider-width` | `1px` | Width of the divider under the bar. Zero removes it. |
+| `--ki-top-nav-border` | `rgba(24, 22, 19, 0.1)` | Edge color for sticky bars and menus. |
 | `--ki-top-nav-fg` | `#181613` | Application header brand and control ink. |
 | `--ki-top-nav-height` | `3.5rem` | Height of a normal application header. |
 | `--ki-top-nav-height-compact` | `3rem` | Height of a small application header. |
@@ -4487,7 +4486,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-top-nav-links-justify` | `flex-start` | Inline link alignment. Use flex-end for trailing links. |
 | `--ki-top-nav-menu-radius` | `12px` | Corner radius of the navigation and overflow menus. |
 | `--ki-top-nav-padding-inline` | `1rem` | Padding at the inline edges of both bars. |
-| `--ki-top-nav-sticky-divider-width` | `1px` | Width of the divider under a sticky bar. Zero removes it. |
 | `--ki-top-nav-sticky-padding-block-start` | `1px` | Start inset that balances the sticky bar border. |
 | `--ki-top-nav-trigger-radius` | `10px` | Corner radius of the navigation and overflow menu trigger. |
 | `--ki-top-nav-wrap-padding-block-end` | `0.5rem` | Padding below the wrapped links row. |
@@ -4561,7 +4559,7 @@ aliases is recomputed only on the root and on theme roots.
 | --- | --- | --- |
 | `--ki-video-backdrop-blur` | `0px` | Deprecated since 0.1.0, removed in 1.0.0. Use --ki-video-backdrop-filter. Blur behind the facade scrim and play control. Onmars v2 and Material 3 disable it. |
 | `--ki-video-backdrop-filter` | `none` | Complete backdrop filter behind the video play scrim and control. |
-| `--ki-video-focus-ring-color` | `#bb4e2a` | color used by the video component for the play control focus ring: the keyboard-reachable facade control (FR-004, S6) adopts the ki-dialog/ki-icon-button focus-ring pair verbatim. |
+| `--ki-video-focus-ring-color` | `#bb4e2a` | color used by the video component for the play control focus ring: the keyboard-reachable facade control adopts the ki-dialog/ki-icon-button focus-ring pair verbatim. |
 | `--ki-video-focus-ring-offset` | `0.125rem` | dimension used by the video component for the play control focus ring offset (ki-dialog precedent). |
 | `--ki-video-focus-ring-width` | `0.125rem` | dimension used by the video component for the play control focus ring width (ki-dialog precedent). |
 | `--ki-video-frame-radius` | `16px` | Corner radius of the video frame. |

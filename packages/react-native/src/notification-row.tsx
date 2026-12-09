@@ -7,6 +7,7 @@ import type { KiNotificationItem } from './generated/ki-notification-center.js';
 import { useComponentTheme } from './theme-context.js';
 
 interface NotificationRowProps {
+  testID?: string | undefined;
   item: KiNotificationItem;
   unread: boolean;
   unreadLabel: string;
@@ -63,6 +64,7 @@ export function NotificationRow(props: NotificationRowProps) {
   const { label, body } = notificationContent(props, tokens);
   return (
     <View
+      testID={props.testID}
       accessible={Platform.OS !== 'android'}
       importantForAccessibility="yes"
       focusable={false}

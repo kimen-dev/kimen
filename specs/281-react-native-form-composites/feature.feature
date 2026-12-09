@@ -83,3 +83,10 @@ Feature: Native form composites expose mobile actions
     Given a person picked up the Owner chip with its grip
     When the person taps the Priority grip
     Then Owner precedes Priority and the group reports the move once
+
+  # S13
+  Scenario: Opening a select with nothing chosen marks no option
+    Given a select "Country" with no option chosen
+    When the user opens its options
+    Then no option looks chosen or active
+    And the filter shows the field's label as its hint

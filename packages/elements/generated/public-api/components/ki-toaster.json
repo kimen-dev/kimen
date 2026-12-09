@@ -38,7 +38,7 @@
       "--ki-toaster-gap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the toaster component for the gap between stacked toasts (spec 049 FR-014).",
+        "description": "dimension used by the toaster component for the gap between stacked toasts.",
         "replacement": null,
         "required": false,
         "type": null
@@ -46,7 +46,7 @@
       "--ki-toaster-inset-block": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the toaster component for the distance between the stack and the top or bottom edge of the viewport (spec 049 FR-014).",
+        "description": "dimension used by the toaster component for the distance between the stack and the top or bottom edge of the viewport.",
         "replacement": null,
         "required": false,
         "type": null
@@ -54,7 +54,7 @@
       "--ki-toaster-inset-inline": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the toaster component for the distance between the stack and the end edge of the viewport (spec 049 FR-014).",
+        "description": "dimension used by the toaster component for the distance between the stack and the end edge of the viewport.",
         "replacement": null,
         "required": false,
         "type": null

@@ -26,6 +26,7 @@ import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
 import { usePointerHover } from './pointer-hover.js';
 import { useComponentTheme } from './theme-context.js';
+import { singleLineInput } from './single-line-input.js';
 
 export interface OptionRow {
   identity: string;
@@ -193,7 +194,7 @@ export function SelectControl({
   };
 
   return (
-    <View style={{ direction, gap: tokens['ki-select-label-gap'] }}>
+    <View testID={options.testID} style={{ direction, gap: tokens['ki-select-label-gap'] }}>
       <Text
         accessible={false}
         accessibilityState={options.disabled ? { disabled: true } : undefined}
@@ -273,11 +274,12 @@ export function SelectControl({
         }}
       >
         {selected?.renderCaption?.(captionProps) ?? <Text {...captionProps} />}
+        {/* The date picker's glyph size: the web's 8px CSS box is too small for a drawn glyph. */}
         <DecorativeGlyph
           name="chevron-down"
-          size={tokens['ki-select-indicator-glyph-size']}
+          size={tokens['ki-glyph-size-md']}
           ink={tokens[disabled ? 'ki-select-disabled-fg' : 'ki-select-rest-fg']}
-          strokeWidth={tokens['ki-control-border-width']}
+          strokeWidth={tokens['ki-glyph-stroke-width']}
         />
       </Pressable>
       <FieldMessage error={error} help={options.helpText} />
@@ -302,6 +304,9 @@ export function SelectControl({
           roster.length > 0 && (
             <TextInput
               accessibilityLabel={name}
+              // The field's label names what the filter matches.
+              placeholder={options.label}
+              placeholderTextColor={tokens['ki-select-placeholder-fg']}
               value={typed}
               {...typeaheadFocus.events}
               onChangeText={(text) => {
@@ -331,6 +336,7 @@ export function SelectControl({
                 paddingStart: tokens['ki-select-padding-inline'],
                 paddingEnd: tokens['ki-select-padding-inline'],
                 ...typeaheadFocus.outline,
+                ...singleLineInput(),
               }}
             />
           )
@@ -345,7 +351,9 @@ export function SelectControl({
             hideCaption: choice.hideCaption,
             surface: tokens['ki-select-listbox-bg'],
             selected: index === selectedIndex,
-            highlighted: index === highlight,
+            // Opening highlights the current option; with nothing chosen, only a
+            // typed match is active, so the first row does not look chosen.
+            highlighted: index === highlight && (selectedIndex >= 0 || activeRow !== undefined),
             onActivate: () => {
               commit(index);
             },

@@ -54,6 +54,10 @@ report.addEventListener('ki-rerun-failed', () => rerunFailedTests());
 - `summary` (string): Optional explicit totals. HTML accepts a JSON object.
 - `summary-label` (string, default 'Summary'): Accessible name of the totals.
 
+## JavaScript properties
+
+- `resolveFrameHref` ((frame: KiStackFrameLocation) => string | undefined): Host-only callback creates source viewer links for nested traces.
+
 ## Slots
 
 None.

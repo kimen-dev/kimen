@@ -74,6 +74,10 @@ again while it is still set shows nothing.
 - `size` ("lg" | "md" | "sm" | "xl" | "xs", default 'md'): Token-backed trigger size (`--ki-select-{size}-*` tokens): the trigger is 24, 32, 40, 48 or 56px tall in onmars, with its padding, radius, text and indicator; the label and help text follow in three steps. The listbox and its options keep their size. An unrecognized value matches no style rule and keeps the medium metrics. When to use: match the size of the fields around it. When NOT to use: do not pick a smaller size to fit a dense region or a larger one for touch; declare `data-ki-density` on the region instead, which composes with every size.
 - `value` (string, default ''): Live projection of the selected option value, or `""` when unselected. An equal write preserves the selected option. Otherwise the first matching `ki-option` is selected silently. The attribute declares the initial and reset value.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): `ki-option` data children. They do not paint; rows are mirrored.
@@ -102,7 +106,7 @@ None.
 
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
-- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it (spec 045 A1). Default: `var(--ki-size-target-min)`.
+- `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.
 - `--ki-effect-component-backdrop-filter`: Complete backdrop filter for translucent components. Use none to turn the effect off. Default: onmars `none`, material3 `blur(var(--ki-effect-component-backdrop-blur))`.
 - `--ki-effect-component-secondary-default-shadow`: Resting secondary surface shadow and inner highlight. Set the shared backdrop filter separately to add blur. Default: onmars `0 0 rgba(0,0,0,0)`, material3 `0px 1px 2px 0px rgba(0,0,0,0.3),0px 1px 3px 1px rgba(0,0,0,0.15)`.
 - `--ki-elevation-e1`: Elevation e1 shadow for a slight lift from the page. Default: onmars `0 1px 2px 0 light-dark(rgba(24,22,19,0.05),rgba(0,0,0,0.4))`, material3 `0px 1px 2px 0px rgba(0,0,0,0.3),0px 1px 3px 1px rgba(0,0,0,0.15)`.
@@ -147,8 +151,8 @@ None.
 - `--ki-select-lg-font-size`: dimension used by the select component for lg font size: body-2 (Input-cell 8016:286 lg, composed by Dropdown 12041:1595). Default: `var(--ki-typography-size-body-2)`.
 - `--ki-select-lg-height`: dimension used by the select component for lg height (Input-cell 8016:286 lg, composed by Dropdown 12041:1595: 48px). Default: `var(--ki-space-14xl)`.
 - `--ki-select-lg-indicator-size`: dimension used by the select component for the lg indicator box (Input-cell 8016:286 lg, composed by Dropdown 12041:1595: icon 20px). Default: `var(--ki-space-5xl)`.
-- `--ki-select-lg-label-font-size`: dimension used by the select component for the lg label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). Default: `var(--ki-typography-size-body-2)`.
-- `--ki-select-lg-label-line-height`: dimension used by the select component for the lg label line height (body-2, Input-label lg; spec 050 D4). Default: `var(--ki-typography-line-height-body-2)`.
+- `--ki-select-lg-label-font-size`: dimension used by the select component for the lg label font size: the Input-label 12021:6068 lg step, body-2. Default: `var(--ki-typography-size-body-2)`.
+- `--ki-select-lg-label-line-height`: dimension used by the select component for the lg label line height (body-2, Input-label lg). Default: `var(--ki-typography-line-height-body-2)`.
 - `--ki-select-lg-line-height`: dimension used by the select component for lg line height (body-2, Input-cell 8016:286 lg, composed by Dropdown 12041:1595). Default: `var(--ki-typography-line-height-body-2)`.
 - `--ki-select-lg-padding-inline`: Inline padding at size lg (12px). Default: `var(--ki-space-xl)`.
 - `--ki-select-lg-radius`: Radius at size lg. Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-radius-component-xs)`.
@@ -169,24 +173,24 @@ None.
 - `--ki-select-sm-font-size`: dimension used by the select component for sm font size: caption-2 (Input-cell 8016:286 sm, composed by Dropdown 12041:1595). Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-select-sm-height`: dimension used by the select component for sm height (Input-cell 8016:286 sm, composed by Dropdown 12041:1595: 32px). Default: `var(--ki-space-10xl)`.
 - `--ki-select-sm-indicator-size`: dimension used by the select component for the sm indicator box (Input-cell 8016:286 sm, composed by Dropdown 12041:1595: icon 16px). Default: `var(--ki-space-3xl)`.
-- `--ki-select-sm-label-font-size`: dimension used by the select component for the sm label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). Default: `var(--ki-typography-size-caption-2)`.
-- `--ki-select-sm-label-line-height`: dimension used by the select component for the sm label line height (caption-2, Input-label sm; spec 050 D4). Default: `var(--ki-typography-line-height-caption-2)`.
+- `--ki-select-sm-label-font-size`: dimension used by the select component for the sm label font size: the Input-label 12021:6068 sm step, caption-2. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-select-sm-label-line-height`: dimension used by the select component for the sm label line height (caption-2, Input-label sm). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-select-sm-line-height`: dimension used by the select component for sm line height (caption-2, Input-cell 8016:286 sm, composed by Dropdown 12041:1595). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-select-sm-padding-inline`: Inline padding at size sm (8px). Default: `var(--ki-space-md)`.
 - `--ki-select-sm-radius`: Radius at size sm. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-select-xl-font-size`: dimension used by the select component for xl font size: title-2 (Input-cell 8016:286 xl, composed by Dropdown 12041:1595). Default: `var(--ki-typography-size-title-2)`.
 - `--ki-select-xl-height`: dimension used by the select component for xl height (Input-cell 8016:286 xl, composed by Dropdown 12041:1595: 56px). Default: `var(--ki-space-16xl)`.
 - `--ki-select-xl-indicator-size`: dimension used by the select component for the xl indicator box (Input-cell 8016:286 xl, composed by Dropdown 12041:1595: icon 24px). Default: `var(--ki-space-7xl)`.
-- `--ki-select-xl-label-font-size`: dimension used by the select component for the xl label font size: the Input-label 12021:6068 lg step, body-2 (spec 050 D4). Default: `var(--ki-typography-size-body-2)`.
-- `--ki-select-xl-label-line-height`: dimension used by the select component for the xl label line height (body-2, Input-label lg; spec 050 D4). Default: `var(--ki-typography-line-height-body-2)`.
+- `--ki-select-xl-label-font-size`: dimension used by the select component for the xl label font size: the Input-label 12021:6068 lg step, body-2. Default: `var(--ki-typography-size-body-2)`.
+- `--ki-select-xl-label-line-height`: dimension used by the select component for the xl label line height (body-2, Input-label lg). Default: `var(--ki-typography-line-height-body-2)`.
 - `--ki-select-xl-line-height`: dimension used by the select component for xl line height (title-2, Input-cell 8016:286 xl, composed by Dropdown 12041:1595). Default: `var(--ki-typography-line-height-title-2)`.
 - `--ki-select-xl-padding-inline`: dimension used by the select component for xl padding inline (Input-cell 8016:286 xl, composed by Dropdown 12041:1595: Space/2xl, 14px). Default: `var(--ki-space-2xl)`.
 - `--ki-select-xl-radius`: Radius at size xl. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-select-xs-font-size`: 12px text for the extra-small size. Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-select-xs-height`: dimension used by the select component for xs height (Input-cell 8016:286 xs, composed by Dropdown 12041:1595: 24px). Default: `var(--ki-space-7xl)`.
 - `--ki-select-xs-indicator-size`: dimension used by the select component for the xs indicator box (Input-cell 8016:286 xs, composed by Dropdown 12041:1595: icon 14px). Default: `var(--ki-space-2xl)`.
-- `--ki-select-xs-label-font-size`: dimension used by the select component for the xs label font size: the Input-label 12021:6068 sm step, caption-2 (spec 050 D4). Default: `var(--ki-typography-size-caption-2)`.
-- `--ki-select-xs-label-line-height`: dimension used by the select component for the xs label line height (caption-2, Input-label sm; spec 050 D4). Default: `var(--ki-typography-line-height-caption-2)`.
+- `--ki-select-xs-label-font-size`: dimension used by the select component for the xs label font size: the Input-label 12021:6068 sm step, caption-2. Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-select-xs-label-line-height`: dimension used by the select component for the xs label line height (caption-2, Input-label sm). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-select-xs-line-height`: dimension used by the select component for xs line height (caption-2, Input-cell 8016:286 xs, composed by Dropdown 12041:1595). Default: `var(--ki-typography-line-height-caption-2)`.
 - `--ki-select-xs-padding-inline`: Inline padding at size xs (6px). Default: `var(--ki-space-sm)`.
 - `--ki-select-xs-radius`: Radius at size xs. Default: `var(--ki-radius-component-xs)`.

@@ -36,6 +36,10 @@ Place this element directly in `ki-command-palette` and provide a stable `value`
 - `shortcut` (string, default ''): Display-only shortcut, such as Mod+K.
 - `value` (string, required, default ''): Stable identifier reported when this command runs.
 
+## JavaScript properties
+
+None.
+
 ## Slots
 
 - (default): Plain text command name.

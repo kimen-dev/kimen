@@ -289,16 +289,17 @@ it('S7 names the figure and region, describes highlights and hides line numbers 
   );
   const figure = part(host, 'figure');
   const scroll = part(host, 'scroll');
-  expect(figure.getAttribute('aria-label')).toBe('ts · main.ts');
-  expect(scroll.getAttribute('aria-label')).toBe('ts · main.ts');
+  expect(figure.getAttribute('aria-label')).toBe('main.ts, TypeScript');
+  expect(scroll.getAttribute('aria-label')).toBe('main.ts, TypeScript');
   const tree = await browser.ariaSnapshot('main');
-  expect(tree).toContain('figure "ts · main.ts"');
-  expect(tree).toContain('region "ts · main.ts"');
+  expect(tree).toContain('figure "main.ts, TypeScript"');
+  expect(tree).toContain('group "main.ts, TypeScript"');
+  expect(tree).not.toContain('region');
   expect(tree).toContain('alpha');
   expect(tree).toContain('beta');
   expect(tree).not.toMatch(/(?:text|generic): "?[12]"?\s*$/mu);
   await expect
-    .element(page.getByRole('region', { name: 'ts · main.ts' }))
+    .element(page.getByRole('group', { name: 'main.ts, TypeScript' }))
     .toHaveAccessibleDescription('Highlighted lines: 2');
   expect(part(host, 'code').querySelectorAll('.line-number[aria-hidden="true"]')).toHaveLength(2);
   expect(figure.contains(scroll)).toBe(true);
@@ -484,7 +485,7 @@ it('S15 exposes the unchanged Gherkin source to assistive technology', async () 
   expect(part(host, 'code').textContent).toBe(englishGherkin);
   expect(host.textContent).toBe(englishGherkin);
   const tree = await browser.ariaSnapshot('main');
-  expect(tree).toContain('region "gherkin · checkout.feature"');
+  expect(tree).toContain('group "checkout.feature, Gherkin"');
   for (const line of ['@checkout @smoke', 'Scenario Outline: Pay <count> items', '| count |']) {
     expect(tree).toContain(line);
   }
@@ -514,8 +515,8 @@ it('S18 hides the header and preserves the selected syntax grammar', async () =>
 });
 
 it.each([
-  { attrs: 'language="ts" filename="main.ts"', name: 'ts · main.ts' },
-  { attrs: 'language="ts"', name: 'ts' },
+  { attrs: 'language="ts" filename="main.ts"', name: 'main.ts, TypeScript' },
+  { attrs: 'language="ts"', name: 'TypeScript' },
   { attrs: 'filename="main.ts"', name: 'main.ts' },
   { attrs: 'label="Example source"', name: 'Example source' },
 ])(
@@ -527,7 +528,7 @@ it.each([
     const host = await mount(`${attrs} header-hidden`);
     expect(host.shadowRoot?.querySelector('[part="header"]')).toBeNull();
     await expect.element(page.getByRole('figure', { name, exact: true })).toBeVisible();
-    await expect.element(page.getByRole('region', { name, exact: true })).toBeVisible();
+    await expect.element(page.getByRole('group', { name, exact: true })).toBeVisible();
     const copy = page.getByRole('button', { name: 'Copy code' });
     await expect.element(copy).toBeVisible();
 
@@ -608,4 +609,27 @@ it('paints a flat onmars card surface', async () => {
   const part = surface();
   if (!part) throw new Error('Missing card surface');
   expectCardSurface(part);
+});
+
+it('S24 leaves a snippet that fits out of the Tab order until it overflows', async () => {
+  // Text fields are Tab stops in every engine; WebKit on macOS skips buttons.
+  const before = document.createElement('input');
+  before.setAttribute('aria-label', 'Before the code');
+  fixture.append(before);
+  const host = await mount('language="ts" filename="main.ts" copyable="false"', 'const a = 1;');
+  const after = document.createElement('input');
+  after.setAttribute('aria-label', 'After the code');
+  fixture.append(after);
+  const scroll = part(host, 'scroll');
+  await expect.poll(() => scroll.hasAttribute('tabindex')).toBe(false);
+  before.focus();
+  await userEvent.tab();
+  expect(document.activeElement).toBe(after);
+
+  host.style.inlineSize = '8rem';
+  host.textContent = `const long = '${'x'.repeat(200)}';`;
+  await expect.poll(() => scroll.getAttribute('tabindex')).toBe('0');
+  before.focus();
+  await userEvent.tab();
+  expect(host.shadowRoot?.activeElement).toBe(scroll);
 });

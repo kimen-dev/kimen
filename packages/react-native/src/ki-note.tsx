@@ -13,7 +13,7 @@ export type { KiNoteProps } from './generated/ki-note.js';
 
 /** Displays a themed explanation with optional decorative artwork. */
 export function KiNote(props: KiNoteProps): ReactElement {
-  const { children, icon, iconSlot, size, tone } = resolveKiNoteProps(props);
+  const { children, icon, iconSlot, size, tone, testID } = resolveKiNoteProps(props);
   const { boldText, direction, tokens } = useComponentTheme('ki-note');
   const paint =
     tone !== 'neutral' && ['primary', 'info', 'success', 'warning', 'danger'].includes(tone)
@@ -25,6 +25,7 @@ export function KiNote(props: KiNoteProps): ReactElement {
 
   return (
     <View
+      testID={testID}
       accessible={false}
       focusable={false}
       style={{

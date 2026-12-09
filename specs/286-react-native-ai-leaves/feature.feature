@@ -51,3 +51,10 @@ Feature: Native AI views use application-owned capabilities
     When the reader closes the details window
     Then the details window is dismissed and the disclosure is collapsed
     And the draft is available when the disclosure is reopened
+
+  # S9
+  Scenario: An opened tool call frames each payload once
+    Given a completed tool call whose input is a code block
+    When the reader opens the call
+    Then the code block sits in the body without a second frame
+    And the status shows as a badge when the app supplies the badge group

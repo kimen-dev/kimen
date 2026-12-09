@@ -43,6 +43,12 @@ export interface KiTimelineItemProps {
    * Decorative avatar or other noninteractive marker in place of the icon.
    */
   start?: ReactNode;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiTimelineItemDefaults = {

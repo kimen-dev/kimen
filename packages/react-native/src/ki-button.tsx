@@ -47,7 +47,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
     value,
   } = resolved;
   const disabled = useFormDisabled(ownDisabled);
-  const theme = useComponentTheme('ki-button', 'ki-spinner');
+  const theme = useComponentTheme('ki-button');
   const { route } = useThemeContext();
   const group = use(GroupedControl);
   const destination = href?.trim();
@@ -80,6 +80,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
   useAnnouncement(loading && !disabled ? loadingLabel : undefined);
   return (
     <Control
+      testID={resolved.testID}
       target={formAction?.target}
       variant={controlVariant(variant, 'ki-button', theme.theme)}
       tone={controlTone(tone)}

@@ -89,6 +89,7 @@ export function KiIndicator(props: KiIndicatorProps): ReactElement | null {
   const position = `${String(current)} / ${String(count)}`;
   return (
     <View
+      testID={resolved.testID}
       {...accessibleGraphic(resolved.label ? `${resolved.label}, ${position}` : position)}
       pointerEvents="none"
       style={{

@@ -87,11 +87,11 @@
       },
       "ring-width": {
         "$value": "{ki.space.zero}",
-        "$description": "dimension used by the avatar group component for the separating ring around stacked members: NO Avatar_group frame draws a ring (verified across all five sizes), so onmars resolves the capability to zero — the ring stays a theme decision, never an attribute (FR-008)."
+        "$description": "dimension used by the avatar group component for the separating ring around stacked members: NO Avatar_group frame draws a ring (verified across all five sizes), so onmars resolves the capability to zero — the ring stays a theme decision, never an attribute."
       },
       "ring-color": {
         "$value": "{ki.outline.none}",
-        "$description": "color used by the avatar group component for the separating ring: transparent while the onmars ring width is zero (FR-008; a future theme may resolve both)."
+        "$description": "color used by the avatar group component for the separating ring: transparent while the onmars ring width is zero (a future theme may resolve both)."
       },
       "counter-bg": {
         "$value": "{ki.surface.special.secondary-alpha-base}",

@@ -15,7 +15,7 @@ export type { KiTreeProps } from './generated/ki-tree.js';
 type Notice = { key: string; expanded: boolean } | { selectedItems: readonly { key: string }[] };
 
 export function KiTree(props: KiTreeProps) {
-  const { children, label, onKiSelectionChange, selection } = resolveKiTreeProps(props);
+  const { children, label, onKiSelectionChange, selection, testID } = resolveKiTreeProps(props);
   const { direction, tokens } = useComponentTheme('ki-tree');
   const { width: windowWidth } = useWindowDimensions();
   const [width, setWidth] = useState<number>();
@@ -100,6 +100,7 @@ export function KiTree(props: KiTreeProps) {
 
   return (
     <View
+      testID={testID}
       onLayout={({ nativeEvent }) => {
         setWidth(nativeEvent.layout.width);
       }}

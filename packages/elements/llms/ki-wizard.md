@@ -62,6 +62,10 @@ In a guarded spec, author steps as child nodes and bind Finish with
 - `status-label` (string | undefined): Optional localized trailing status, such as a saved-draft message.
 - `upcoming-label` (string, default 'Not started'): Progress label for an incomplete step.
 
+## JavaScript properties
+
+- `steps` (readonly KiWizardItem[]): Steps with generated fields. Omit to use authored steps.
+
 ## Slots
 
 - (default): Direct ki-wizard-step children in task order.

@@ -128,7 +128,10 @@ export function ChipControl({
     minHeight: target,
   };
   return (
-    <View style={{ direction, flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}>
+    <View
+      testID={options.testID}
+      style={{ direction, flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}
+    >
       {Grip && (
         <Grip
           label={label}

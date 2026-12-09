@@ -87,6 +87,17 @@ function combineNotes(...notes) {
   return intros.join('\n\n');
 }
 
+// Scopes of work that changes no published package. Nx lists every feat and
+// fix commit; the public notes leave these out.
+const internalScope = /^- \*\*(?:build|ci|deps|release|test|tests):\*\* /u;
+
+function publicEntries(notes) {
+  return notes
+    .split('\n')
+    .filter((line) => !internalScope.test(line))
+    .join('\n');
+}
+
 export function buildChangelog(changelog, version, nxEntry) {
   const rendered = /^#{1,2} v?([^\s]+) \((\d{4}-\d{2}-\d{2})\)\n([\s\S]*)$/u.exec(nxEntry.trim());
   if (rendered?.[1] !== version) {
@@ -97,7 +108,7 @@ export function buildChangelog(changelog, version, nxEntry) {
     throw new Error(`Changelog entry for ${version} already exists`);
   }
   const unreleased = entries.find(({ name }) => name === 'Unreleased')?.body ?? '';
-  const body = combineNotes(unreleased, rendered[3]);
+  const body = combineNotes(unreleased, publicEntries(rendered[3]));
   if (!body) throw new Error(`The changelog entry for ${version} is empty`);
   const previous = entries.filter(({ name }) => name !== 'Unreleased');
   return [

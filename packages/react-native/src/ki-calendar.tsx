@@ -19,7 +19,7 @@ import {
   weekdayDates,
 } from '#kimen-shared/ki-date-picker-dates';
 import { firstWeekday } from '#kimen-shared/ki-date-picker-week-data';
-import { Children, isValidElement, useEffect, useRef, useState } from 'react';
+import { Children, createContext, isValidElement, use, useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -56,6 +56,20 @@ export type {
 type CalendarProps = ReturnType<typeof resolveKiCalendarProps>;
 type FormattedDates = ReturnType<typeof calendarFormats>;
 type ParsedEvent = NonNullable<ReturnType<typeof parseCalendarEvent<KiCalendarEventData>>>;
+
+// A declared KiCalendarEvent has no view of its own: its testID goes to the
+// action that paints it.
+const EventTestIds = createContext<ReadonlyMap<string, string>>(new Map());
+
+function eventTestIds(children: KiCalendarProps['children']): ReadonlyMap<string, string> {
+  return new Map(
+    Children.toArray(children).flatMap((child) => {
+      if (!isValidElement<KiCalendarEventProps>(child) || child.type !== KiCalendarEvent) return [];
+      const { eventId, testID } = child.props;
+      return eventId && testID ? [[eventId, testID] as const] : [];
+    }),
+  );
+}
 
 function declaredEvents(children: KiCalendarProps['children']) {
   return Children.toArray(children).flatMap((child) => {
@@ -137,6 +151,8 @@ interface DayProps {
   selected: boolean;
   month: boolean;
   narrow: boolean;
+  /** A month cell too narrow for the time and a readable title. */
+  titleOnly: boolean;
   minimumWidth: number;
   events: ParsedEvent[];
   formats: FormattedDates;
@@ -156,6 +172,7 @@ function CalendarDay({
   selected,
   month,
   narrow,
+  titleOnly,
   minimumWidth,
   events,
   formats,
@@ -169,6 +186,7 @@ function CalendarDay({
   select,
 }: DayProps) {
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-calendar');
+  const testIds = use(EventTestIds);
   const [expanded, setExpanded] = useState(false);
   const disclosure = useDisclosurePresentation(expanded, setExpanded);
   const [focused, setFocused] = useState(false);
@@ -204,15 +222,21 @@ function CalendarDay({
   const renderEvent = (event: ParsedEvent, compact: boolean) => {
     const timing = calendarEventTiming(event, day, time, calendar);
     const calendarName = event.calendar?.trim();
+    const compactText = [timing, event.title].filter(Boolean).join(' ');
     const visible = compact
-      ? [timing, event.title].filter(Boolean).join(' ')
+      ? titleOnly
+        ? event.title
+        : compactText
       : [event.title, timing, calendarName].filter(Boolean).join(', ');
-    const label = [visible, compact ? calendarName : undefined, name].filter(Boolean).join(', ');
+    const label = [compact ? compactText : visible, compact ? calendarName : undefined, name]
+      .filter(Boolean)
+      .join(', ');
     const series = String(calendarEventSeries(event.calendar) + 1) as '1' | '2' | '3' | '4';
     return (
       <Control
         {...calendarAction}
         key={event.id}
+        testID={testIds.get(event.id)}
         label={label}
         onActivate={() => {
           if (expanded) setExpanded(false);
@@ -451,6 +475,9 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
     mode === 'month' &&
     measuredGridWidth !== undefined &&
     measuredGridWidth / columns < tokens['ki-calendar-cell-min-block'];
+  // Below 12rem the time cut the title to a few letters, as on the web.
+  const titleOnlyMonth =
+    mode === 'month' && measuredGridWidth !== undefined && measuredGridWidth / columns < 192;
   // The title, weekday headers, and calendar rows share an opaque backing.
   const base = formOpaqueBase(tokens['ki-surface-base'], scheme);
   const surface = formComposite(tokens['ki-calendar-bg'], base);
@@ -499,6 +526,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
 
   const content = (
     <View
+      testID={calendar.testID}
       style={{
         direction,
         gap: tokens['ki-layout-spacing-md'],
@@ -617,6 +645,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
                     selected={day === anchor}
                     month={mode === 'month'}
                     narrow={narrowMonth}
+                    titleOnly={titleOnlyMonth}
                     minimumWidth={dayWidth}
                     events={eventsInDay(parsed, day)}
                     formats={formats}
@@ -637,5 +666,9 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
       </ScrollView>
     </View>
   );
-  return <GroupedControl.Provider value={{ resolveInk }}>{content}</GroupedControl.Provider>;
+  return (
+    <GroupedControl.Provider value={{ resolveInk }}>
+      <EventTestIds value={eventTestIds(children)}>{content}</EventTestIds>
+    </GroupedControl.Provider>
+  );
 }

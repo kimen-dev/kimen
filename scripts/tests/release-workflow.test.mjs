@@ -780,3 +780,41 @@ test('S7 validate-core smokes the immutable candidate used by the independent jo
   assert.match(validateCore, /--sha256 "\$CANDIDATE_SHA256"/u);
   assert.match(validateCore, /^ {12}registry\.npmjs\.org:443$/mu);
 });
+
+// The publisher's wait, run in bash against an npm that serves the version
+// only after a number of calls.
+function runRegistryWait(servedAfter, attempts) {
+  const publish = readJob(releaseWorkflow, 'publish');
+  const body = /^( +)wait_for_registry\(\) \{\n[\s\S]*?^\1\}$/mu.exec(publish);
+  assert.ok(body, 'the publisher defines wait_for_registry');
+  const script = `${body[0].replaceAll(new RegExp(`^${body[1]}`, 'gmu'), '')}
+# npm runs in a command substitution, so the count lives in a file.
+counter="$(mktemp)"; echo 0 >"$counter"
+npm() { local calls=$(( $(cat "$counter") + 1 )); echo "$calls" >"$counter"; [ "$calls" -ge ${servedAfter} ] && echo sha512-expected; return 0; }
+sleep() { :; }
+REGISTRY_WAIT_ATTEMPTS=${attempts}
+wait_for_registry @kimen/elements@1.2.3 sha512-expected; status=$?
+echo "calls=$(cat "$counter") status=$status"; rm -f "$counter"`;
+  return spawnSync('bash', ['-c', script], { encoding: 'utf8' });
+}
+
+test('@spec:151-release-automation S12 the publisher waits until npm resolves each version', () => {
+  const served = runRegistryWait(3, 5);
+  assert.match(served.stdout, /npm resolves @kimen\/elements@1\.2\.3/u);
+  assert.match(served.stdout, /calls=3 status=0/u);
+  const never = runRegistryWait(99, 4);
+  assert.match(never.stdout, /calls=4 status=1/u);
+  assert.match(never.stderr, /npm does not resolve @kimen\/elements@1\.2\.3/u);
+});
+
+test('@spec:151-release-automation S12 each publish waits, and a retry accepts a version still processing', () => {
+  const publish = readJob(releaseWorkflow, 'publish');
+  assert.match(publish, /^ {4}timeout-minutes: 60$/mu);
+  const branch = publish.slice(publish.indexOf("elif grep -q 'E404'"), publish.indexOf('else\n'));
+  assert.match(branch, /npm publish "\$package_path"/u);
+  assert.match(branch, /cannot publish over\|previously published/u);
+  assert.ok(
+    branch.indexOf('wait_for_registry "$package_name@$package_version" "$package_integrity"') >
+      branch.indexOf('npm publish'),
+  );
+});

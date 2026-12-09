@@ -130,6 +130,12 @@ export interface KiToolCallProps {
    * Result returned by the tool. Use ki-code-block for structured text.
    */
   output?: ReactNode;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiToolCallDefaults = {

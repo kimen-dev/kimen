@@ -119,6 +119,12 @@ export interface KiMessageProps {
    * Supply the full announcement for a composed reply. Plain message text and direct Markdown source need no override.
    */
   announcement?: string;
+  /**
+   * Identifier for UI automation tools such as Detox, Maestro and Expo.
+   *
+   * Set on the component's outermost native view.
+   */
+  testID?: string | undefined;
 }
 
 const KiMessageDefaults = {
