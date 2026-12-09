@@ -519,5 +519,11 @@
     "ki-writing-assistant.css": "c3743ddf327dc378597b7c386d39cabcc2968985f83b47e1542edde61a74bde3",
     "tokens.css": "cc42f1033a575a4e13ae6b4652b48d529be70107b6959e0af764ab67710b4765",
     "tokens.material3.css": "92c84ab91e0cbb537f43e9d0fc3fd1e525e3c76bdd5a011765f07bb68b010439"
+  },
+  "topNavDivider": {
+    "ki-app-shell.css": "7d4adb6cb24731867c558eba5a14e7cdc901dde2d58427c98a2e479af0b52633",
+    "ki-top-nav.css": "edbf56db2977eed810da9eacf86ba232c169af1dceb3e571be5b197c06c2d35e",
+    "tokens.css": "9d7c312f86f5d1c3bd86743aa5a0b34d723c1528c82597ad8c61c5d1adf076af",
+    "tokens.material3.css": "25477ebd86de0ad169631221db5710e449c9d4ce127624117928ba63c6fb9014"
   }
 }
