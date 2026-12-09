@@ -132,6 +132,7 @@ const aComponent = (overrides: Partial<ComponentDocs> = {}): ComponentDocs => ({
 
 const fixturePackage: PackageJson = {
   name: '@kimen/elements',
+  version: '1.2.3',
   description: 'Fixture elements.',
   customElements: 'generated/custom-elements.json',
 };
