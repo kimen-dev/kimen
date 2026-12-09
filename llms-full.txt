@@ -14778,16 +14778,16 @@ Other CSS custom properties:
 | — | — | focus | `--ki-switch-focus-ring-shadow` | `var(--ki-focus-primary)` | 3px focus glow. Pair it with the opaque focus indicator. |
 | — | — | focus | `--ki-switch-focus-ring-width` | `var(--ki-focus-ring-width)` | dimension used by the switch component for focus ring width. |
 | — | — | unchecked-active | `--ki-switch-unchecked-active-border` | `var(--ki-outline-control-hover)` | color used by the switch component for unchecked active border. |
-| — | — | unchecked-active | `--ki-switch-unchecked-active-thumb` | onmars `light-dark(var(--ki-surface-special-light-s0-dark-s4),var(--ki-text-low-em))`, material3 `var(--ki-outline-high-em)` | color used by the switch component for unchecked active thumb. |
+| — | — | unchecked-active | `--ki-switch-unchecked-active-thumb` | onmars `var(--ki-surface-special-light-s0-dark-s4)`, material3 `var(--ki-outline-high-em)` | color used by the switch component for unchecked active thumb. |
 | — | — | unchecked-active | `--ki-switch-unchecked-active-track` | onmars `var(--ki-surface-disabled-high-em)`, material3 `var(--ki-surface-s5)` | Track fill of the unchecked switch while pressed. Keep it distinct from hover. |
 | — | — | unchecked-disabled | `--ki-switch-unchecked-disabled-border` | `var(--ki-surface-disabled-med-em)` | color used by the switch component for unchecked disabled border. |
 | — | — | unchecked-disabled | `--ki-switch-unchecked-disabled-thumb` | `var(--ki-surface-special-light-s0-dark-s4)` | Thumb fill of the disabled, unchecked switch. |
 | — | — | unchecked-disabled | `--ki-switch-unchecked-disabled-track` | `var(--ki-surface-disabled-med-em)` | Track fill of the disabled, unchecked switch. The disabled glyph signals the state. |
 | — | — | unchecked-hover | `--ki-switch-unchecked-hover-border` | `var(--ki-outline-control-hover)` | color used by the switch component for unchecked hover border. |
-| — | — | unchecked-hover | `--ki-switch-unchecked-hover-thumb` | onmars `light-dark(var(--ki-surface-special-light-s0-dark-s4),var(--ki-text-low-em))`, material3 `var(--ki-outline-high-em)` | color used by the switch component for unchecked hover thumb. |
+| — | — | unchecked-hover | `--ki-switch-unchecked-hover-thumb` | onmars `var(--ki-surface-special-light-s0-dark-s4)`, material3 `var(--ki-outline-high-em)` | color used by the switch component for unchecked hover thumb. |
 | — | — | unchecked-hover | `--ki-switch-unchecked-hover-track` | onmars `var(--ki-surface-s5)`, material3 `var(--ki-surface-s4)` | Track fill of the unchecked switch on hover. Keep it distinct from rest. |
 | — | — | unchecked-rest | `--ki-switch-unchecked-rest-border` | `var(--ki-outline-control)` | color used by the switch component for unchecked rest border. |
-| — | — | unchecked-rest | `--ki-switch-unchecked-rest-thumb` | onmars `light-dark(var(--ki-surface-special-light-s0-dark-s4),var(--ki-text-low-em))`, material3 `var(--ki-outline-high-em)` | color used by the switch component for unchecked rest thumb. |
+| — | — | unchecked-rest | `--ki-switch-unchecked-rest-thumb` | onmars `var(--ki-surface-special-light-s0-dark-s4)`, material3 `var(--ki-outline-high-em)` | color used by the switch component for unchecked rest thumb. |
 | — | — | unchecked-rest | `--ki-switch-unchecked-rest-track` | onmars `var(--ki-surface-disabled-med-em)`, material3 `var(--ki-surface-s3)` | Track fill of the unchecked switch at rest. |
 
 ### ki-tab
@@ -15511,16 +15511,15 @@ The default appearance follows the theme.
 `minlength` uses native minimum-length validation. The textarea keeps edits
 past `maxlength` and blocks submission until the value fits. With a maximum,
 `show-count` adds the current length to the field description and announces
-when the user reaches or exceeds the limit.
+when the user reaches or exceeds the limit. Use `maxlength-error-text` to
+localize the default length error; `{max}` stands for the maximum.
 
-The length error is in English on every page: "Shorten the text to fit the
-character limit." Set `maxlength-error-text` to replace it; `{max}` stands
-for the maximum. A missing or short answer shows the browser's message, or
-English text where the browser has none. Set `error-text` to word every
-constraint in the page's language.
+The built-in validation messages exist in English and Spanish. On a page in
+any other language they are in English, and a soft maximum has no browser
+message to fall back on: set `maxlength-error-text` for that language.
 
 ```html
-<ki-textarea lang="es" label="Bio" maxlength="140" maxlength-error-text="Acorta el texto a {max} caracteres."></ki-textarea>
+<ki-textarea lang="fr" label="Bio" maxlength="140" maxlength-error-text="Raccourcissez le texte à {max} caractères."></ki-textarea>
 ```
 
 ```html
@@ -15545,12 +15544,12 @@ Attributes:
 - `autocomplete` (string | undefined): Autofill detail token forwarded to the native textarea. When to use: expose entry purpose such as `street-address` when available. When NOT to use: omit when no valid autofill purpose applies.
 - `custom-error` (string | undefined): An error of the application's own, such as a server-side verdict on the submitted text ("This title is taken"). While it holds text the field is invalid, blocks its form, shows the text in place of the help text at once and is announced as invalid. It stops counting at the person's next change of the text, or when the form is reset, so it never blocks the corrected answer. It outranks `error-text` and an error set with `setCustomValidity`. When to use: report a verdict from a declarative spec, a live update or a framework binding. Remove it when a new attempt starts. When NOT to use: do not use it for `required` or a length limit the field enforces itself; `error-text` words those. Setting the same text again while the prop still holds it shows nothing: remove it first, then set it again.
 - `disabled` (boolean, default false): Disables editing, focus, validation and form-data contribution. When to use: make a field temporarily unavailable. When NOT to use: do not use disabled for readonly review text that should submit.
-- `error-text` (string | undefined): Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it, a missing or short answer shows the browser's message, or English text where the browser has none, and an answer over the maximum shows `maxlength-error-text`. Set it to word every constraint in the page's language. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
+- `error-text` (string | undefined): Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it, Kimen selects a message for the field's HTML language when supported, falling back to the browser message for missing or short answers when available and to English otherwise. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
 - `help-text` (string | undefined): One line of help under the field, read with it as its description: what to write, or how long. While an error shows, the error takes its place. When NOT to use: do not repeat the label, and do not use it for error messages; use `error-text`.
 - `label` (string, required): Visible label rendered by the component and used as the accessible name. When to use: always provide a concise label for the requested long-form text. When NOT to use: do not substitute placeholder text for the label.
 - `label-hint` (string | undefined): Short text shown after the label and read with it as part of the field's name, so people know before submitting whether to answer: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions or length limits in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
 - `maxlength` (number | undefined, minimum 0, maximum 2147483647): Maximum length in UTF-16 code units. In soft mode, longer edits are kept and fail form validation with `validity.tooLong`. Assigned values are preserved and validated in both modes.
-- `maxlength-error-text` (string | undefined, default 'Shorten the text to fit the character limit.'): Message for an over-limit value; `{max}` is replaced by the maximum. Without it the message is the English default, whatever the page language. `error-text` and `setCustomValidity()` take precedence. When to use: translate the maximum message or name the limit in it.
+- `maxlength-error-text` (string | undefined, default 'Shorten the text to fit the character limit.'): Localized message for an over-limit value. `{max}` is replaced by the maximum. `error-text` and `setCustomValidity()` take precedence. Built-in validation messages exist in English and Spanish only: on a page in any other language they are in English. When to use: translate the soft maximum message for the page language.
 - `maxlength-mode` ("hard" | "soft" | undefined, default 'soft'): Controls how the maximum applies to user edits. Use `hard` to cap typing and pasting, or `soft` to let users revise longer text.
 - `minlength` (number | undefined, minimum 0, maximum 2147483647): Minimum length in UTF-16 code units for nonempty normalized text, including values assigned by the host. When to use: require a minimum number of characters in an answer.
 - `name` (string | undefined): Form-data key used when the textarea submits with a form. When to use: provide for fields whose text must be included in FormData. When NOT to use: omit for display-only or client-only fields.

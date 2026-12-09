@@ -7695,7 +7695,7 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
-          * Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it, a missing or short answer shows the browser's message, or English text where the browser has none, and an answer over the maximum shows `maxlength-error-text`. Set it to word every constraint in the page's language. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
+          * Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it, Kimen selects a message for the field's HTML language when supported, falling back to the browser message for missing or short answers when available and to English otherwise. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
          */
         "errorText"?: string;
         /**
@@ -7717,7 +7717,7 @@ export namespace Components {
          */
         "maxlength"?: number;
         /**
-          * Message for an over-limit value; `{max}` is replaced by the maximum. Without it the message is the English default, whatever the page language. `error-text` and `setCustomValidity()` take precedence. When to use: translate the maximum message or name the limit in it.
+          * Localized message for an over-limit value. `{max}` is replaced by the maximum. `error-text` and `setCustomValidity()` take precedence. Built-in validation messages exist in English and Spanish only: on a page in any other language they are in English. When to use: translate the soft maximum message for the page language.
           * @attributeReflects Supplied values
           * @default 'Shorten the text to fit the character limit.'
          */
@@ -20833,7 +20833,7 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
-          * Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it, a missing or short answer shows the browser's message, or English text where the browser has none, and an answer over the maximum shows `maxlength-error-text`. Set it to word every constraint in the page's language. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
+          * Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it, Kimen selects a message for the field's HTML language when supported, falling back to the browser message for missing or short answers when available and to English otherwise. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
          */
         "errorText"?: string;
         /**
@@ -20859,7 +20859,7 @@ declare namespace LocalJSX {
          */
         "maxlength"?: number;
         /**
-          * Message for an over-limit value; `{max}` is replaced by the maximum. Without it the message is the English default, whatever the page language. `error-text` and `setCustomValidity()` take precedence. When to use: translate the maximum message or name the limit in it.
+          * Localized message for an over-limit value. `{max}` is replaced by the maximum. `error-text` and `setCustomValidity()` take precedence. Built-in validation messages exist in English and Spanish only: on a page in any other language they are in English. When to use: translate the soft maximum message for the page language.
           * @attributeReflects Supplied values
           * @default 'Shorten the text to fit the character limit.'
          */
