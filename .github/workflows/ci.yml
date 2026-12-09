@@ -169,7 +169,9 @@ jobs:
     needs: core-build
     if: ${{ !cancelled() && needs.core-build.result == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    # A dependency change runs its affected browser gate here, unsharded; the
+    # whole Chromium suite takes longer than the other scopes' ten minutes.
+    timeout-minutes: 90
     permissions:
       contents: read
     outputs:
