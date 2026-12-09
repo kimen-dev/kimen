@@ -14,4 +14,4 @@ check_version() {
 check_version Node "v$(cat packages/mcp-server/.node-version)" "$(node --version)"
 check_version pnpm "$(node -p "require('./package.json').packageManager.split('@')[1]")" "$(pnpm --version)"
 # Bundled with the exact Node release selected above.
-check_version npm 11.17.0 "$(npm --version)"
+check_version npm 11.21.3 "$(npm --version)"
