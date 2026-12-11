@@ -5220,6 +5220,22 @@
         "matrix": "281-react-native-form-composites",
         "heading": "ki-option",
         "spec": "005-ki-select"
+      },
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-option end content",
+        "spec": "323-ki-option-group"
+      }
+    ]
+  },
+  "ki-option-group": {
+    "status": "landed",
+    "exclusions": [],
+    "traceability": [
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-option-group",
+        "spec": "323-ki-option-group"
       }
     ]
   },
@@ -6315,12 +6331,17 @@
       {
         "members": [
           "part:error",
+          "part:footer",
+          "part:group",
+          "part:group-label",
           "part:help",
           "part:indicator",
           "part:label",
           "part:label-hint",
           "part:listbox",
           "part:option",
+          "part:option-end",
+          "part:separator",
           "part:trigger",
           "part:value"
         ],
@@ -6342,7 +6363,14 @@
           "css:--ki-motion-easing-standard",
           "css:--ki-option-disabled-bg",
           "css:--ki-option-disabled-fg",
+          "css:--ki-option-end-fg",
+          "css:--ki-option-end-font-size",
           "css:--ki-option-font-size",
+          "css:--ki-option-group-label-fg",
+          "css:--ki-option-group-label-font-size",
+          "css:--ki-option-group-label-font-weight",
+          "css:--ki-option-group-label-line-height",
+          "css:--ki-option-group-label-padding-block",
           "css:--ki-option-highlight-bg",
           "css:--ki-option-highlight-fg",
           "css:--ki-option-hover-bg",
@@ -6373,6 +6401,10 @@
           "css:--ki-select-focus-ring-width",
           "css:--ki-select-font-size",
           "css:--ki-select-font-weight",
+          "css:--ki-select-footer-fg",
+          "css:--ki-select-footer-font-size",
+          "css:--ki-select-footer-line-height",
+          "css:--ki-select-footer-padding-block",
           "css:--ki-select-gap",
           "css:--ki-select-height",
           "css:--ki-select-hover-bg",
@@ -6414,6 +6446,9 @@
           "css:--ki-select-rest-border",
           "css:--ki-select-rest-fg",
           "css:--ki-select-rest-label-fg",
+          "css:--ki-select-separator-color",
+          "css:--ki-select-separator-margin-block",
+          "css:--ki-select-separator-thickness",
           "css:--ki-select-sm-font-size",
           "css:--ki-select-sm-height",
           "css:--ki-select-sm-indicator-size",
@@ -6459,6 +6494,11 @@
         "matrix": "281-react-native-form-composites",
         "heading": "ki-select",
         "spec": "005-ki-select"
+      },
+      {
+        "matrix": "281-react-native-form-composites",
+        "heading": "ki-select option lists",
+        "spec": "323-ki-option-group"
       }
     ],
     "memberGuidance": {

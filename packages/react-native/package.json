@@ -320,6 +320,10 @@
       "types": "./dist/types/react-native/src/ki-option.d.ts",
       "default": "./dist/ki-option.js"
     },
+    "./ki-option-group": {
+      "types": "./dist/types/react-native/src/ki-option-group.d.ts",
+      "default": "./dist/ki-option-group.js"
+    },
     "./ki-page-header": {
       "types": "./dist/types/react-native/src/ki-page-header.d.ts",
       "default": "./dist/ki-page-header.js"
@@ -803,6 +807,10 @@
     "./theme/onmars/ki-option": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-option.d.ts",
       "default": "./dist/theme/onmars/ki-option.js"
+    },
+    "./theme/onmars/ki-option-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-option-group.d.ts",
+      "default": "./dist/theme/onmars/ki-option-group.js"
     },
     "./theme/onmars/ki-page-header": {
       "types": "./dist/types/react-native/src/generated/tokens/onmars/ki-page-header.d.ts",
@@ -1295,6 +1303,10 @@
     "./theme/material3/ki-option": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-option.d.ts",
       "default": "./dist/theme/material3/ki-option.js"
+    },
+    "./theme/material3/ki-option-group": {
+      "types": "./dist/types/react-native/src/generated/tokens/material3/ki-option-group.d.ts",
+      "default": "./dist/theme/material3/ki-option-group.js"
     },
     "./theme/material3/ki-page-header": {
       "types": "./dist/types/react-native/src/generated/tokens/material3/ki-page-header.d.ts",
