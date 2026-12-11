@@ -494,3 +494,20 @@ it('uses the Input surface and focus treatment for the editable field', async ()
   await userEvent.tab();
   expectFocusRing(field);
 });
+
+it('S26 a hidden label leaves the screen, keeps naming the field and spares the help text', async () => {
+  const { host } = await mount('label-hidden help-text="Search by name"');
+
+  await expect.element(page.getByRole('combobox', { name: 'Assignee' })).toBeInTheDocument();
+  const label = host.shadowRoot?.querySelector('[part="label"]');
+  if (!(label instanceof HTMLElement)) throw new Error('missing label part');
+  await expect
+    .poll(() => getComputedStyle(label).clipPath, { message: 'the label is out of view' })
+    .toBe('inset(50%)');
+  // Still rendered (never display: none), so it keeps naming the control.
+  expect(label.getClientRects()).toHaveLength(1);
+  await expect.element(page.getByText('Search by name', { exact: true })).toBeVisible();
+
+  host.removeAttribute('label-hidden');
+  await expect.poll(() => getComputedStyle(label).clipPath).toBe('none');
+});

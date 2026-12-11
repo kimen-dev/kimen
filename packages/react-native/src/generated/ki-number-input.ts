@@ -67,6 +67,13 @@ export interface KiNumberInputProps {
    */
   label: string;
   /**
+   * Hides the label visually while keeping it as the field's accessible name.
+   * When to use: the layout already identifies the field, such as a table filter.
+   *
+   * @defaultValue false
+   */
+  labelHidden?: boolean | undefined;
+  /**
    * Maximum permitted numeric value. Omit for an unbounded maximum.
    */
   max?: number | undefined;
@@ -150,6 +157,7 @@ const KiNumberInputDefaults = {
   disabled: false,
   increaseLabel: "Increase {label}",
   invalidNumberMessage: "Enter a number.",
+  labelHidden: false,
   maximumMessage: "Value adjusted to the maximum of {value}.",
   minimumMessage: "Value adjusted to the minimum of {value}.",
   required: false,

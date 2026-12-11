@@ -61,6 +61,16 @@ starts: setting the same text again while it is still set shows nothing.
 </ki-date-picker>
 ```
 
+## Hide the label in a toolbar
+
+Use `label-hidden` when the layout already identifies the field, such as one
+control in a filter row. The label leaves the screen but stays the accessible
+name; help and error text stay visible. Keep the required `label`.
+
+```html
+<ki-date-picker label="Departure" label-hidden name="departure" help-text="Local time"></ki-date-picker>
+```
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-date-picker`: the default, only the tokens ki-date-picker needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -82,6 +92,7 @@ starts: setting the same text again while it is still set shows nothing.
 - `help-text` (string | undefined): A format hint or explanation read with the field. It is replaced by a visible error.
 - `invalid-date-label` (string, default 'Enter a valid date within the allowed range.'): Localized fallback message for an impossible, incomplete or out-of-bounds date.
 - `label` (string, required): Visible text and accessible name of the date field. Provide a label for every field.
+- `label-hidden` (boolean | undefined, default false): Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
 - `locale` (string | undefined): BCP 47 language tag for localized dates and weekday order. Defaults to the page language.
 - `max` (string | undefined): Latest selectable date, inclusive. Use YYYY-MM-DD.
 - `min` (string | undefined): Earliest selectable date, inclusive. Use YYYY-MM-DD.
@@ -178,5 +189,6 @@ None.
 - `--ki-typography-line-height-caption-2`: semantic dimension for typography line height caption 2. Default: `var(--ki-font-line-height-caption-2)`.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
+- `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
 - `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
 - `--ki-typography-weight-body-semibold`: semantic font weight for typography weight body semibold. Default: `var(--ki-font-weight-body-semibold)`.

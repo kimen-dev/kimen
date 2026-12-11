@@ -63,7 +63,7 @@ number through the enclosing form.
 | --- | --- |
 | Core behavior | S1, S2, S5, S15, S16 |
 | Keyboard path | S3 |
-| Assistive-tech outcome | S4, S5 |
+| Assistive-tech outcome | S4, S5, S17 |
 | Form participation | S6, S7, S8, S9, S15 |
 | Theming | S10, S11, S12, S13, S14 |
 
@@ -194,3 +194,11 @@ Feature: Number input edits a quantity and keeps its numeric form value
     When the user views the value 12500
     Then the numeric editor has room for all five digits
 ```
+
+## Amendment (2026-12-11)
+
+`label-hidden` is an optional boolean attribute, off by default, with the
+same behaviour as on `ki-input`. It removes the label from view while it
+stays rendered, so it remains the field's accessible name. Help and error
+text keep their usual visibility. S17 covers it; it adds no keyboard,
+form-participation or theming behaviour.

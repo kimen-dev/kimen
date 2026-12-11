@@ -195,25 +195,27 @@ export function SelectControl({
 
   return (
     <View testID={options.testID} style={{ direction, gap: tokens['ki-select-label-gap'] }}>
-      <Text
-        accessible={false}
-        accessibilityState={options.disabled ? { disabled: true } : undefined}
-        importantForAccessibility="no"
-        style={{
-          fontFamily: tokens['ki-typography-family-base'],
-          fontSize: tokens[`${size}-label-font-size`],
-          lineHeight: tokens[`${size}-label-line-height`],
-          fontWeight: boldText
-            ? tokens['ki-typography-weight-body-bold']
-            : tokens['ki-select-label-font-weight'],
-          color: tokens[`ki-select-${visual}-label-fg`],
-        }}
-      >
-        {options.label}
-        {options.labelHint ? (
-          <Text style={{ color: tokens['ki-select-label-hint-fg'] }}> {options.labelHint}</Text>
-        ) : null}
-      </Text>
+      {!options.labelHidden && (
+        <Text
+          accessible={false}
+          accessibilityState={options.disabled ? { disabled: true } : undefined}
+          importantForAccessibility="no"
+          style={{
+            fontFamily: tokens['ki-typography-family-base'],
+            fontSize: tokens[`${size}-label-font-size`],
+            lineHeight: tokens[`${size}-label-line-height`],
+            fontWeight: boldText
+              ? tokens['ki-typography-weight-body-bold']
+              : tokens['ki-select-label-font-weight'],
+            color: tokens[`ki-select-${visual}-label-fg`],
+          }}
+        >
+          {options.label}
+          {options.labelHint ? (
+            <Text style={{ color: tokens['ki-select-label-hint-fg'] }}> {options.labelHint}</Text>
+          ) : null}
+        </Text>
+      )}
       <Pressable
         ref={bindOpener}
         {...pointer}

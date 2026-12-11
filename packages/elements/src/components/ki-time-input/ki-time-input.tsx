@@ -70,7 +70,7 @@ const keepListFocus = (event: MouseEvent): void => {
  */
 @Component({
   tag: 'ki-time-input',
-  styleUrls: ['../../utils/field-message.css', 'ki-time-input.css'],
+  styleUrls: ['../../utils/field-message.css', 'ki-time-input.css', '../../utils/label-hidden.css'],
   shadow: { delegatesFocus: true },
   formAssociated: true,
 })
@@ -80,6 +80,14 @@ export class KiTimeInput {
 
   /** Visible text naming the time field. Provide it for every use. */
   @Prop({ reflect: true }) label!: string;
+
+  /**
+   * Hides the label visually while keeping it as the field's accessible name.
+   * When to use: the layout already identifies the field, such as a table filter.
+   *
+   * @default false
+   */
+  @Prop({ reflect: true }) labelHidden?: boolean = false;
 
   /** Guidance read with the field until a validation error replaces it. */
   @Prop({ reflect: true }) helpText?: string;
@@ -454,7 +462,11 @@ export class KiTimeInput {
     const selected = parseCanonicalTime(this.value);
     return (
       <div class="root">
-        <label part="label" htmlFor={inputId}>
+        <label
+          part="label"
+          htmlFor={inputId}
+          {...(this.labelHidden && { class: 'visually-hidden' })}
+        >
           {this.label}
         </label>
         <div part="field">

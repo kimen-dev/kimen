@@ -92,6 +92,16 @@ again while it is still set shows nothing.
 <ki-textarea label="Bio" name="bio" value="Call me at 555-0100" custom-error="Remove the phone number from your bio."></ki-textarea>
 ```
 
+## Hide the label in a toolbar
+
+Use `label-hidden` when the layout already identifies the field, such as one
+control in a filter row. The label leaves the screen but stays the accessible
+name; help and error text stay visible. Keep the required `label`.
+
+```html
+<ki-textarea label="Reply" label-hidden placeholder="Write a reply" help-text="Visible to the whole team"></ki-textarea>
+```
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-textarea`: the default, only the tokens ki-textarea needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -108,6 +118,7 @@ again while it is still set shows nothing.
 - `error-text` (string | undefined): Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it, a missing or short answer shows the browser's message, or English text where the browser has none, and an answer over the maximum shows `maxlength-error-text`. Set it to word every constraint in the page's language. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
 - `help-text` (string | undefined): One line of help under the field, read with it as its description: what to write, or how long. While an error shows, the error takes its place. When NOT to use: do not repeat the label, and do not use it for error messages; use `error-text`.
 - `label` (string, required): Visible label rendered by the component and used as the accessible name. When to use: always provide a concise label for the requested long-form text. When NOT to use: do not substitute placeholder text for the label.
+- `label-hidden` (boolean | undefined, default false): Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
 - `label-hint` (string | undefined): Short text shown after the label and read with it as part of the field's name, so people know before submitting whether to answer: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions or length limits in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
 - `maxlength` (number | undefined, minimum 0, maximum 2147483647): Maximum length in UTF-16 code units. In soft mode, longer edits are kept and fail form validation with `validity.tooLong`. Assigned values are preserved and validated in both modes.
 - `maxlength-error-text` (string | undefined, default 'Shorten the text to fit the character limit.'): Message for an over-limit value; `{max}` is replaced by the maximum. Without it the message is the English default, whatever the page language. `error-text` and `setCustomValidity()` take precedence. When to use: translate the maximum message or name the limit in it.

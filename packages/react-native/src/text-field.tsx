@@ -71,7 +71,7 @@ interface TextFieldProps {
   readonly defaultValue?: string;
 
   readonly label: string;
-  readonly labelHidden?: boolean;
+  readonly labelHidden?: boolean | undefined;
   readonly labelHint?: string | undefined;
   readonly placeholder?: string | undefined;
   readonly value: string;

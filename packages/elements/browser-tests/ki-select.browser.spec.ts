@@ -355,6 +355,23 @@ describe('ki-select in a real browser', () => {
     expect(el.shadowRoot?.querySelector('[part="listbox"]')?.hasAttribute('hidden')).toBe(true);
   });
 
+  it('S35 a hidden label leaves the screen, keeps naming the field and spares the help text', async () => {
+    const el = await mountSelect('label-hidden help-text="Filters the list below"');
+
+    await expect.element(page.getByRole('combobox', { name: 'Country' })).toBeInTheDocument();
+    const label = el.shadowRoot?.querySelector('[part="label"]');
+    if (!(label instanceof HTMLElement)) throw new Error('missing label part');
+    await expect
+      .poll(() => getComputedStyle(label).clipPath, { message: 'the label is out of view' })
+      .toBe('inset(50%)');
+    // Still rendered (never display: none), so it keeps naming the control.
+    expect(label.getClientRects()).toHaveLength(1);
+    await expect.element(page.getByText('Filters the list below', { exact: true })).toBeVisible();
+
+    el.removeAttribute('label-hidden');
+    await expect.poll(() => getComputedStyle(label).clipPath).toBe('none');
+  });
+
   it('S15 S24 resets an omitted declaration to the empty-valued option', async () => {
     const { el, form } = await mountForm('', '<ki-option value="">All</ki-option>');
     expect(el.hasAttribute('value')).toBe(false);

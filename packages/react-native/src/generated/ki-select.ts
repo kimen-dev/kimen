@@ -67,6 +67,13 @@ export interface KiSelectProps {
    */
   label: string;
   /**
+   * Hides the label visually while keeping it as the field's accessible name.
+   * When to use: the layout already identifies the field, such as a table filter.
+   *
+   * @defaultValue false
+   */
+  labelHidden?: boolean | undefined;
+  /**
    * Short text shown after the label and read with it as part of the
    * combobox name, so people know before submitting whether to choose:
    * "(optional)" on the few optional fields of a mostly required form, or
@@ -157,6 +164,7 @@ export interface KiSelectProps {
 
 const KiSelectDefaults = {
   disabled: false,
+  labelHidden: false,
   placeholder: "",
   required: false,
   size: "md",

@@ -62,7 +62,7 @@ const OPTION_TAG = ['ki', 'option'].join('-');
  */
 @Component({
   tag: 'ki-combobox',
-  styleUrl: 'ki-combobox.css',
+  styleUrls: ['ki-combobox.css', '../../utils/label-hidden.css'],
   shadow: { delegatesFocus: true },
   formAssociated: true,
 })
@@ -72,6 +72,14 @@ export class KiCombobox {
 
   /** Visible label and accessible name. Supply it even when placeholder text is also set. */
   @Prop() label!: string;
+
+  /**
+   * Hides the label visually while keeping it as the field's accessible name.
+   * When to use: the layout already identifies the field, such as a table filter.
+   *
+   * @default false
+   */
+  @Prop({ reflect: true }) labelHidden?: boolean = false;
 
   /** Hint shown in the text input when it is empty. */
   @Prop() placeholder = '';
@@ -597,7 +605,13 @@ export class KiCombobox {
     // Stable keys keep the input and live regions mounted during option updates.
     return (
       <Host key="combobox">
-        <label key="label" id="label" part="label" htmlFor="input">
+        <label
+          key="label"
+          id="label"
+          part="label"
+          htmlFor="input"
+          {...(this.labelHidden && { class: 'visually-hidden' })}
+        >
           {this.label}
         </label>
         <div key="field" part="field">

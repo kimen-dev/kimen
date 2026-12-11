@@ -88,6 +88,13 @@ export interface KiDatePickerProps {
    */
   label: string;
   /**
+   * Hides the label visually while keeping it as the field's accessible name.
+   * When to use: the layout already identifies the field, such as a table filter.
+   *
+   * @defaultValue false
+   */
+  labelHidden?: boolean | undefined;
+  /**
    * BCP 47 language tag for localized dates and weekday order. Defaults to the page language.
    */
   locale?: string | undefined;
@@ -161,6 +168,7 @@ const KiDatePickerDefaults = {
   confirm: false,
   disabled: false,
   invalidDateLabel: "Enter a valid date within the allowed range.",
+  labelHidden: false,
   mode: "single",
   nextMonthLabel: "Next month",
   previousMonthLabel: "Previous month",

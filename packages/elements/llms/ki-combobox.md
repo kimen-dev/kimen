@@ -62,6 +62,19 @@ setting the same text again while it is still set shows nothing.
 </ki-combobox>
 ```
 
+## Hide the label in a toolbar
+
+Use `label-hidden` when the layout already identifies the field, such as one
+control in a filter row. The label leaves the screen but stays the accessible
+name; help and error text stay visible. Keep the required `label`.
+
+```html
+<ki-combobox label="Assignee" label-hidden placeholder="Assign to" help-text="Search by name">
+  <ki-option value="ana">Ana Ruiz</ki-option>
+  <ki-option value="juan">Juan Antón</ki-option>
+</ki-combobox>
+```
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-combobox`: the default, only the tokens ki-combobox needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -80,6 +93,7 @@ setting the same text again while it is still set shows nothing.
 - `filter` ("contains" | "none" | "starts-with", default 'contains'): Filters by label. Set to none when the application provides results from a remote search.
 - `help-text` (string | undefined): Guidance shown below the field and read as its description.
 - `label` (string, required): Visible label and accessible name. Supply it even when placeholder text is also set.
+- `label-hidden` (boolean | undefined, default false): Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
 - `loading` (boolean, default false): Replaces visible options with a loading indicator while a search is pending.
 - `loading-label` (string, default 'Loading results'): Localizable status while waiting for a result set.
 - `multiple` (boolean, default false): Enables ordered multiple selection and renders selected values as tags.

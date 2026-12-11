@@ -1,0 +1,114 @@
+{
+  "baselineSha256": "6f67ef689ecccd82eda801ca66dbfa85053901eae95bd9c3aa3e27bb9f1441ee",
+  "baselineVersions": {
+    "@kimen/elements": "0.11.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-combobox/attributes/label-hidden": {
+      "after": "c8b3bed36e8af7b58bd91994eb82f46d2796bb911c8fe523115563eeaab0fb0b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-combobox/properties/labelHidden": {
+      "after": "c8b3bed36e8af7b58bd91994eb82f46d2796bb911c8fe523115563eeaab0fb0b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-date-picker/attributes/label-hidden": {
+      "after": "c8b3bed36e8af7b58bd91994eb82f46d2796bb911c8fe523115563eeaab0fb0b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-date-picker/cssProperties/--ki-typography-visually-hidden-size": {
+      "after": "40c86958bf340251afc7cefcdc299f316bad67b3c7d9155de02cd2d2cf2597dd",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-date-picker/properties/labelHidden": {
+      "after": "c8b3bed36e8af7b58bd91994eb82f46d2796bb911c8fe523115563eeaab0fb0b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-menu-item/events/ki-activate": {
+      "after": "c84938ffb54b228ed6add21999d4d2e2b4c93da2c93fa00bb988443463957c29",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-number-input/attributes/label-hidden": {
+      "after": "c8b3bed36e8af7b58bd91994eb82f46d2796bb911c8fe523115563eeaab0fb0b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-number-input/cssProperties/--ki-typography-visually-hidden-size": {
+      "after": "40c86958bf340251afc7cefcdc299f316bad67b3c7d9155de02cd2d2cf2597dd",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-number-input/properties/labelHidden": {
+      "after": "c8b3bed36e8af7b58bd91994eb82f46d2796bb911c8fe523115563eeaab0fb0b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-select/attributes/label-hidden": {
+      "after": "c8b3bed36e8af7b58bd91994eb82f46d2796bb911c8fe523115563eeaab0fb0b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-select/cssProperties/--ki-typography-visually-hidden-size": {
+      "after": "40c86958bf340251afc7cefcdc299f316bad67b3c7d9155de02cd2d2cf2597dd",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-select/properties/labelHidden": {
+      "after": "c8b3bed36e8af7b58bd91994eb82f46d2796bb911c8fe523115563eeaab0fb0b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-textarea/attributes/label-hidden": {
+      "after": "c8b3bed36e8af7b58bd91994eb82f46d2796bb911c8fe523115563eeaab0fb0b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-textarea/properties/labelHidden": {
+      "after": "c8b3bed36e8af7b58bd91994eb82f46d2796bb911c8fe523115563eeaab0fb0b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-time-input/attributes/label-hidden": {
+      "after": "c8b3bed36e8af7b58bd91994eb82f46d2796bb911c8fe523115563eeaab0fb0b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-time-input/cssProperties/--ki-typography-visually-hidden-size": {
+      "after": "40c86958bf340251afc7cefcdc299f316bad67b3c7d9155de02cd2d2cf2597dd",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-time-input/properties/labelHidden": {
+      "after": "c8b3bed36e8af7b58bd91994eb82f46d2796bb911c8fe523115563eeaab0fb0b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/./symbols/KiSelect": {
+      "after": "15afc0522174e222b413f4e96023cd3b91a8d9e9c1e88ba58444a36d38d92c4f",
+      "before": "07a03e6146a01b83ad129a68b3b539e304a2b909e57fee650a276632d96bfdaf"
+    },
+    "/packages/@kimen~1elements/modules/./symbols/KiTextarea": {
+      "after": "f7e54ee630cdcabb010666cac15a6500f70b375cb297d4150e6986756492b66e",
+      "before": "2ab1aaf0e8ce86caf5b792809179a21366cfe9708df96f2751b7b55111551c53"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": {
+      "after": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5",
+      "before": "4a0d986112c94280e203fa84c228b49bcca56c115e9cb86aacc2efc887c806fa"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": {
+      "after": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6",
+      "before": "2b88343a8871850fd579b086f0234f0dedf2186188c6671028a9ab42b1b7a243"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/KiMenuItemCustomEvent": {
+      "after": "62b4da16529a2d9eb5e2587e289e86742e7778f0e2f058f885303afe215e8e3e",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": {
+      "after": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5",
+      "before": "4a0d986112c94280e203fa84c228b49bcca56c115e9cb86aacc2efc887c806fa"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": {
+      "after": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6",
+      "before": "2b88343a8871850fd579b086f0234f0dedf2186188c6671028a9ab42b1b7a243"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiMenuItemCustomEvent": {
+      "after": "62b4da16529a2d9eb5e2587e289e86742e7778f0e2f058f885303afe215e8e3e",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Add label-hidden to ki-select, ki-textarea, ki-combobox, ki-number-input, ki-date-picker and ki-time-input, and a ki-activate event on ki-menu-item.",
+  "release": "minor",
+  "schemaVersion": 3
+}

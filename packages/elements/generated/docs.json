@@ -21045,7 +21045,7 @@
         }
       ],
       "usage": {
-        "examples": "## Search people\n\nWhen importing custom elements individually, register both\n`@kimen/elements/ki-combobox` and `@kimen/elements/ki-option`.\n\n```html\n<ki-combobox label=\"Assignee\" name=\"assignee\" placeholder=\"Search people\" required>\n  <ki-option value=\"ana\" description=\"ana@example.com\">Ana Ruiz</ki-option>\n  <ki-option value=\"juan\" description=\"juan@example.com\">Juan Antón</ki-option>\n</ki-combobox>\n```\n\n## Pick or create multiple labels\n\n```html\n<ki-combobox label=\"Labels\" name=\"labels\" multiple allow-custom value='[\"bug\",\"search\"]'>\n  <ki-option>bug</ki-option>\n  <ki-option>search</ki-option>\n  <ki-option>documentation</ki-option>\n</ki-combobox>\n```\n\nAssign an array to the JavaScript `value` property to set multiple selections.\nUse a JSON array string in HTML or neutral catalog specs. Each selection\nsubmits under the same form name. Read them all with `FormData.getAll`.\n\n## Request server results\n\nSet `filter=\"none\"` to display the options supplied by your application.\nListen for `ki-input` and use `event.detail.value` as the query. Set `loading`\nwhile fetching, replace the field's `ki-option` children with the latest\nresults, and clear `loading`. Use `change` to respond to a committed selection.\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the committed\nchoice. The field is invalid, blocks its form and is announced as invalid at\nonce. Choosing, removing or clearing a choice withdraws the error; typing\nfilter text does not. Remove the attribute when a new attempt starts:\nsetting the same text again while it is still set shows nothing.\n\n```html\n<ki-combobox label=\"Assignee\" name=\"assignee\" value=\"ana\" custom-error=\"Ana is on leave this week.\">\n  <ki-option value=\"ana\">Ana Ruiz</ki-option>\n  <ki-option value=\"juan\">Juan Antón</ki-option>\n</ki-combobox>\n```\n"
+        "examples": "## Search people\n\nWhen importing custom elements individually, register both\n`@kimen/elements/ki-combobox` and `@kimen/elements/ki-option`.\n\n```html\n<ki-combobox label=\"Assignee\" name=\"assignee\" placeholder=\"Search people\" required>\n  <ki-option value=\"ana\" description=\"ana@example.com\">Ana Ruiz</ki-option>\n  <ki-option value=\"juan\" description=\"juan@example.com\">Juan Antón</ki-option>\n</ki-combobox>\n```\n\n## Pick or create multiple labels\n\n```html\n<ki-combobox label=\"Labels\" name=\"labels\" multiple allow-custom value='[\"bug\",\"search\"]'>\n  <ki-option>bug</ki-option>\n  <ki-option>search</ki-option>\n  <ki-option>documentation</ki-option>\n</ki-combobox>\n```\n\nAssign an array to the JavaScript `value` property to set multiple selections.\nUse a JSON array string in HTML or neutral catalog specs. Each selection\nsubmits under the same form name. Read them all with `FormData.getAll`.\n\n## Request server results\n\nSet `filter=\"none\"` to display the options supplied by your application.\nListen for `ki-input` and use `event.detail.value` as the query. Set `loading`\nwhile fetching, replace the field's `ki-option` children with the latest\nresults, and clear `loading`. Use `change` to respond to a committed selection.\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the committed\nchoice. The field is invalid, blocks its form and is announced as invalid at\nonce. Choosing, removing or clearing a choice withdraws the error; typing\nfilter text does not. Remove the attribute when a new attempt starts:\nsetting the same text again while it is still set shows nothing.\n\n```html\n<ki-combobox label=\"Assignee\" name=\"assignee\" value=\"ana\" custom-error=\"Ana is on leave this week.\">\n  <ki-option value=\"ana\">Ana Ruiz</ki-option>\n  <ki-option value=\"juan\">Juan Antón</ki-option>\n</ki-combobox>\n```\n\n## Hide the label in a toolbar\n\nUse `label-hidden` when the layout already identifies the field, such as one\ncontrol in a filter row. The label leaves the screen but stays the accessible\nname; help and error text stay visible. Keep the required `label`.\n\n```html\n<ki-combobox label=\"Assignee\" label-hidden placeholder=\"Assign to\" help-text=\"Search by name\">\n  <ki-option value=\"ana\">Ana Ruiz</ki-option>\n  <ki-option value=\"juan\">Juan Antón</ki-option>\n</ki-combobox>\n```\n"
       },
       "props": [
         {
@@ -21307,6 +21307,38 @@
           ],
           "optional": false,
           "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "labelHidden",
+          "type": "boolean | undefined",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label-hidden",
+          "reflectToAttr": true,
+          "docs": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
           "getter": false,
           "setter": false
         },
@@ -29674,7 +29706,7 @@
         }
       ],
       "usage": {
-        "examples": "# DatePicker examples\n\n## Choose a departure date\n\n```html\n<ki-date-picker label=\"Departure\" name=\"departure\" locale=\"en-GB\" required\n  help-text=\"Enter a date in DD/MM/YYYY format.\" min=\"2026-11-10\">\n</ki-date-picker>\n```\n\nTyping `20/11/2026` and pressing Enter emits\n`ki-change` with `{ \"value\": \"2026-11-20\" }`.\n\n## Apply a stay range\n\n```html\n<ki-date-picker label=\"Stay\" name=\"stay\" mode=\"range\" confirm\n  value=\"2026-11-12/2026-11-16\" locale=\"en-GB\"\n  min=\"2026-11-10\" max=\"2026-11-30\">\n</ki-date-picker>\n```\n\nPick two endpoints and activate Apply to save the range. The form receives\none `stay` entry with the date pair.\n\n## Text that is not a date\n\nThe field keeps text it cannot read as a date within its bounds so the\nperson can correct it, shows its own message (`error-text`, else\n`invalid-date-label`) once the person leaves the field or presses Enter, and\nstays invalid, so its form cannot submit it. It fires no `ki-change`, and\n`value` keeps the last date it saved. Clearing a saved date is a change: it\nfires `ki-change` with `{ \"value\": \"\" }`.\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted date,\nsuch as an availability check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next edit of the text or pick of\nanother date withdraws the error. Remove the attribute when a new attempt\nstarts: setting the same text again while it is still set shows nothing.\n\n```html\n<ki-date-picker label=\"Departure\" name=\"departure\" locale=\"en-GB\" value=\"2026-12-24\"\n  custom-error=\"No flights on that day.\">\n</ki-date-picker>\n```\n"
+        "examples": "# DatePicker examples\n\n## Choose a departure date\n\n```html\n<ki-date-picker label=\"Departure\" name=\"departure\" locale=\"en-GB\" required\n  help-text=\"Enter a date in DD/MM/YYYY format.\" min=\"2026-11-10\">\n</ki-date-picker>\n```\n\nTyping `20/11/2026` and pressing Enter emits\n`ki-change` with `{ \"value\": \"2026-11-20\" }`.\n\n## Apply a stay range\n\n```html\n<ki-date-picker label=\"Stay\" name=\"stay\" mode=\"range\" confirm\n  value=\"2026-11-12/2026-11-16\" locale=\"en-GB\"\n  min=\"2026-11-10\" max=\"2026-11-30\">\n</ki-date-picker>\n```\n\nPick two endpoints and activate Apply to save the range. The form receives\none `stay` entry with the date pair.\n\n## Text that is not a date\n\nThe field keeps text it cannot read as a date within its bounds so the\nperson can correct it, shows its own message (`error-text`, else\n`invalid-date-label`) once the person leaves the field or presses Enter, and\nstays invalid, so its form cannot submit it. It fires no `ki-change`, and\n`value` keeps the last date it saved. Clearing a saved date is a change: it\nfires `ki-change` with `{ \"value\": \"\" }`.\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted date,\nsuch as an availability check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next edit of the text or pick of\nanother date withdraws the error. Remove the attribute when a new attempt\nstarts: setting the same text again while it is still set shows nothing.\n\n```html\n<ki-date-picker label=\"Departure\" name=\"departure\" locale=\"en-GB\" value=\"2026-12-24\"\n  custom-error=\"No flights on that day.\">\n</ki-date-picker>\n```\n\n## Hide the label in a toolbar\n\nUse `label-hidden` when the layout already identifies the field, such as one\ncontrol in a filter row. The label leaves the screen but stays the accessible\nname; help and error text stay visible. Keep the required `label`.\n\n```html\n<ki-date-picker label=\"Departure\" label-hidden name=\"departure\" help-text=\"Local time\"></ki-date-picker>\n```\n"
       },
       "props": [
         {
@@ -30013,6 +30045,38 @@
           ],
           "optional": false,
           "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "labelHidden",
+          "type": "boolean | undefined",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label-hidden",
+          "reflectToAttr": true,
+          "docs": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
           "getter": false,
           "setter": false
         },
@@ -30654,6 +30718,11 @@
           "name": "--ki-typography-size-caption-2",
           "description": "semantic dimension for typography size caption 2.",
           "default": "var(--ki-font-size-caption-2)"
+        },
+        {
+          "name": "--ki-typography-visually-hidden-size",
+          "description": "Nonzero edge for clipped text available to assistive technology.",
+          "default": "var(--ki-size-border-hairline)"
         },
         {
           "name": "--ki-typography-weight-body-medium",
@@ -51535,7 +51604,7 @@
         }
       ],
       "usage": {
-        "examples": "# Menu examples\n\n## Row actions\n\nRegister `ki-button`, `ki-menu`, `ki-menu-item`, `ki-menu-group`, and\n`ki-divider` when using the elements individually.\n\n```html\n<ki-button id=\"row-actions\" type=\"button\">Actions</ki-button>\n<ki-menu id=\"row-menu\" anchor=\"row-actions\" label=\"Row actions\" filter-label=\"Filter actions\">\n  <ki-menu-group label=\"Edit\">\n    <ki-menu-item value=\"rename\" shortcut=\"F2\">Rename</ki-menu-item>\n    <ki-menu-item value=\"duplicate\">Duplicate</ki-menu-item>\n    <ki-menu-item value=\"move\" disabled>Move to…</ki-menu-item>\n    <ki-menu-item value=\"pin\" type=\"checkbox\" checked>Pin to sidebar</ki-menu-item>\n  </ki-menu-group>\n  <ki-divider></ki-divider>\n  <ki-menu-item value=\"delete\" tone=\"danger\">Delete</ki-menu-item>\n</ki-menu>\n```\n\n```js\nconst menu = document.getElementById('row-menu');\nmenu.addEventListener('ki-select', ({ detail: { value, checked } }) => {\n  dispatchRowAction(value, checked);\n});\n```\n\nA plain action emits its value and closes the popup. A checkbox also emits its\nnew checked state and keeps the popup open. A radio selection emits\n`checked: true`, clears its peer radios and closes the popup. Place independent\nradio sets in distinct groups.\n\n## Account menu\n\n```html\n<button id=\"account\" type=\"button\" aria-label=\"AG, account for Ana García\">AG</button>\n<ki-menu anchor=\"account\" label=\"Account actions\" placement=\"bottom-end\">\n  <p slot=\"header\">Ana García<br />ana@example.com</p>\n  <ki-divider></ki-divider>\n  <ki-menu-item value=\"profile\">Profile</ki-menu-item>\n  <ki-menu-item value=\"sign-out\">Sign out</ki-menu-item>\n</ki-menu>\n```\n\nInclude the trigger's visible initials in its accessible name. Keep header\ncontent informational and put actions in `ki-menu-item`. A `start` slot can\nhold a decorative SVG or avatar. The application owns the shortcuts displayed\nby `shortcut`.\n\nWith a filter, supply `filter-label` and optionally localize `clear-label` and\n`filter-results-label`, retaining `{count}` where the number should appear.\n",
+        "examples": "# Menu examples\n\n## Row actions\n\nRegister `ki-button`, `ki-menu`, `ki-menu-item`, `ki-menu-group`, and\n`ki-divider` when using the elements individually.\n\n```html\n<ki-button id=\"row-actions\" type=\"button\">Actions</ki-button>\n<ki-menu id=\"row-menu\" anchor=\"row-actions\" label=\"Row actions\" filter-label=\"Filter actions\">\n  <ki-menu-group label=\"Edit\">\n    <ki-menu-item value=\"rename\" shortcut=\"F2\">Rename</ki-menu-item>\n    <ki-menu-item value=\"duplicate\">Duplicate</ki-menu-item>\n    <ki-menu-item value=\"move\" disabled>Move to…</ki-menu-item>\n    <ki-menu-item value=\"pin\" type=\"checkbox\" checked>Pin to sidebar</ki-menu-item>\n  </ki-menu-group>\n  <ki-divider></ki-divider>\n  <ki-menu-item value=\"delete\" tone=\"danger\">Delete</ki-menu-item>\n</ki-menu>\n```\n\n```js\nconst menu = document.getElementById('row-menu');\nmenu.addEventListener('ki-select', ({ detail: { value, checked } }) => {\n  dispatchRowAction(value, checked);\n});\n```\n\nA plain action emits its value and closes the popup. A checkbox also emits its\nnew checked state and keeps the popup open. A radio selection emits\n`checked: true`, clears its peer radios and closes the popup. Place independent\nradio sets in distinct groups.\n\n## Bind each item from markup\n\nThe chosen `ki-menu-item` also dispatches its own `ki-activate` event with\n`{ value }`, for pointer and keyboard activation alike. It bubbles, is composed,\nnever fires for a disabled item and arrives just before the menu's `ki-select`.\nDeclarative tools can bind each item without relaying the menu's event. This\nhtmx example gives each action its own request:\n\n```html\n<ki-menu id=\"row-menu\" anchor=\"row-actions\">\n  <ki-menu-item value=\"inspect\" hx-get=\"/resources/42\" hx-trigger=\"ki-activate\" hx-target=\"#detail\">Inspect</ki-menu-item>\n  <ki-menu-item value=\"delete\" tone=\"danger\" hx-get=\"/resources/42/delete\" hx-trigger=\"ki-activate\" hx-target=\"#dialog-slot\">Delete…</ki-menu-item>\n</ki-menu>\n```\n\nAlpine reads it the same way with `@ki-activate=\"open('inspect')\"` on the item.\n\n## Account menu\n\n```html\n<button id=\"account\" type=\"button\" aria-label=\"AG, account for Ana García\">AG</button>\n<ki-menu anchor=\"account\" label=\"Account actions\" placement=\"bottom-end\">\n  <p slot=\"header\">Ana García<br />ana@example.com</p>\n  <ki-divider></ki-divider>\n  <ki-menu-item value=\"profile\">Profile</ki-menu-item>\n  <ki-menu-item value=\"sign-out\">Sign out</ki-menu-item>\n</ki-menu>\n```\n\nInclude the trigger's visible initials in its accessible name. Keep header\ncontent informational and put actions in `ki-menu-item`. A `start` slot can\nhold a decorative SVG or avatar. The application owns the shortcuts displayed\nby `shortcut`.\n\nWith a filter, supply `filter-label` and optionally localize `clear-label` and\n`filter-results-label`, retaining `{count}` where the number should appear.\n",
         "when-to-use": "# When to use Menu\n\nUse Menu for commands on the same object, account actions, split buttons and\noverflow actions. Keep destructive actions at the end after a divider. Pick\na select for a form value, links for navigation, or a dialog or page for\nlong action lists.\n\nSupply a host-authored trigger with an ID in the same DOM tree. Bind the\ncatalog action on the menu's declared `ki-select` event. Application DOM\nlisteners can read the selected item's `value` and optional `checked` from\nthe event detail.\n"
       },
       "props": [
@@ -52193,7 +52262,7 @@
         }
       ],
       "usage": {
-        "examples": "# Menu item\n\nGive each item a value and a visible label. Use `type=\"checkbox\"` for independent toggles or `type=\"radio\"` for exclusive choices. Set `disabled` to keep an unavailable action discoverable by keyboard.\n\n```html\n<button id=\"actions\" type=\"button\">Actions</button>\n<ki-menu anchor=\"actions\">\n  <ki-menu-item value=\"pin\" type=\"checkbox\" checked>Pin to sidebar</ki-menu-item>\n</ki-menu>\n```\n"
+        "examples": "# Menu item\n\nGive each item a value and a visible label. Use `type=\"checkbox\"` for independent toggles or `type=\"radio\"` for exclusive choices. Set `disabled` to keep an unavailable action discoverable by keyboard.\n\n```html\n<button id=\"actions\" type=\"button\">Actions</button>\n<ki-menu anchor=\"actions\">\n  <ki-menu-item value=\"pin\" type=\"checkbox\" checked>Pin to sidebar</ki-menu-item>\n</ki-menu>\n```\n\n## React to one item\n\nAn enabled item dispatches `ki-activate` with `{ value }` when someone chooses it by pointer or keyboard, just before the menu's `ki-select`. It bubbles and is composed, so `hx-trigger=\"ki-activate\"` or Alpine's `@ki-activate` binds the item directly.\n\n```html\n<ki-menu-item value=\"delete\" hx-get=\"/resources/42/delete\" hx-trigger=\"ki-activate\">Delete…</ki-menu-item>\n```\n"
       },
       "props": [
         {
@@ -52398,11 +52467,31 @@
         }
       ],
       "methods": [],
-      "events": [],
+      "events": [
+        {
+          "event": "ki-activate",
+          "detail": "{ value: string; }",
+          "bubbles": true,
+          "complexType": {
+            "original": "{ value: string }",
+            "resolved": "{ value: string; }",
+            "references": {}
+          },
+          "cancelable": false,
+          "composed": true,
+          "docs": "Reports the action this item represents when someone chooses it by\npointer or keyboard. Disabled items stay silent. It fires on the item\nitself, before `ki-select` on the parent. It bubbles and is composed, so\ndeclarative tools can bind each item.",
+          "docsTags": []
+        }
+      ],
       "listeners": [
         {
           "event": "click",
           "capture": true,
+          "passive": false
+        },
+        {
+          "event": "click",
+          "capture": false,
           "passive": false
         }
       ],
@@ -56380,7 +56469,7 @@
         }
       ],
       "usage": {
-        "examples": "# ki-number-input examples\n\n## Quantity with bounds\n\n```html\n<ki-number-input label=\"Seats\" name=\"seats\" value=\"3\" min=\"1\" max=\"50\" steppers required></ki-number-input>\n```\n\n## Plain field with a unit\n\n```html\n<ki-number-input label=\"Timeout\" name=\"timeout\" value=\"30\" unit=\"seconds\" min=\"0\"></ki-number-input>\n```\n\nThe form submits `timeout=30`.\n\n## Percentage with localized editing\n\n```html\n<ki-number-input\n  lang=\"de-DE\"\n  label=\"Discount\"\n  name=\"discount\"\n  min=\"0\"\n  max=\"1\"\n  step=\"0.005\"\n  value=\"0.125\"\n  format='{\"style\":\"percent\",\"maximumFractionDigits\":1}'\n></ki-number-input>\n```\n\nThe editor displays `12,5` while focused and formats it as a percentage on\nblur. The form submits `discount=0.125`.\n\n## Text that is not a number\n\nThe field keeps text it cannot read as a number so the person can correct\nit, shows its own message (`error-text`, else `invalid-number-message`) once\nthe person leaves the field or presses Enter, and stays invalid, so its form\ncannot submit it. What it reports depends on what it held before:\n\n- If it held a number, leaving the field fires one `change` and `value` is\n  `undefined`, exactly as when the field is emptied.\n- If it never held a number, it fires no `change`.\n\nThe event cannot tell an emptied field from an unreadable one; validity can:\n`checkValidity()` answers `false` for unreadable text.\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted\nnumber, such as a stock check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next edit or step withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-number-input label=\"Seats\" name=\"seats\" value=\"42\" min=\"1\" custom-error=\"Only 40 seats left.\"></ki-number-input>\n```\n\n## Custom-elements entry point\n\n```ts\nimport { defineCustomElement } from '@kimen/elements/ki-number-input';\n\ndefineCustomElement();\nconst discount = document.querySelector('ki-number-input[name=\"discount\"]');\nif (discount) {\n  discount.format = { style: 'percent', maximumFractionDigits: 1 };\n}\n```\n"
+        "examples": "# ki-number-input examples\n\n## Quantity with bounds\n\n```html\n<ki-number-input label=\"Seats\" name=\"seats\" value=\"3\" min=\"1\" max=\"50\" steppers required></ki-number-input>\n```\n\n## Plain field with a unit\n\n```html\n<ki-number-input label=\"Timeout\" name=\"timeout\" value=\"30\" unit=\"seconds\" min=\"0\"></ki-number-input>\n```\n\nThe form submits `timeout=30`.\n\n## Percentage with localized editing\n\n```html\n<ki-number-input\n  lang=\"de-DE\"\n  label=\"Discount\"\n  name=\"discount\"\n  min=\"0\"\n  max=\"1\"\n  step=\"0.005\"\n  value=\"0.125\"\n  format='{\"style\":\"percent\",\"maximumFractionDigits\":1}'\n></ki-number-input>\n```\n\nThe editor displays `12,5` while focused and formats it as a percentage on\nblur. The form submits `discount=0.125`.\n\n## Text that is not a number\n\nThe field keeps text it cannot read as a number so the person can correct\nit, shows its own message (`error-text`, else `invalid-number-message`) once\nthe person leaves the field or presses Enter, and stays invalid, so its form\ncannot submit it. What it reports depends on what it held before:\n\n- If it held a number, leaving the field fires one `change` and `value` is\n  `undefined`, exactly as when the field is emptied.\n- If it never held a number, it fires no `change`.\n\nThe event cannot tell an emptied field from an unreadable one; validity can:\n`checkValidity()` answers `false` for unreadable text.\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted\nnumber, such as a stock check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next edit or step withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-number-input label=\"Seats\" name=\"seats\" value=\"42\" min=\"1\" custom-error=\"Only 40 seats left.\"></ki-number-input>\n```\n\n## Custom-elements entry point\n\n```ts\nimport { defineCustomElement } from '@kimen/elements/ki-number-input';\n\ndefineCustomElement();\nconst discount = document.querySelector('ki-number-input[name=\"discount\"]');\nif (discount) {\n  discount.format = { style: 'percent', maximumFractionDigits: 1 };\n}\n```\n\n## Hide the label in a toolbar\n\nUse `label-hidden` when the layout already identifies the field, such as one\ncontrol in a filter row. The label leaves the screen but stays the accessible\nname; help and error text stay visible. Keep the required `label`.\n\n```html\n<ki-number-input label=\"Seats\" label-hidden value=\"3\" min=\"1\" max=\"50\" help-text=\"Between 1 and 50\"></ki-number-input>\n```\n"
       },
       "props": [
         {
@@ -56633,6 +56722,38 @@
           ],
           "optional": false,
           "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "labelHidden",
+          "type": "boolean | undefined",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label-hidden",
+          "reflectToAttr": true,
+          "docs": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
           "getter": false,
           "setter": false
         },
@@ -57212,6 +57333,11 @@
           "name": "--ki-typography-size-caption-2",
           "description": "semantic dimension for typography size caption 2.",
           "default": "var(--ki-font-size-caption-2)"
+        },
+        {
+          "name": "--ki-typography-visually-hidden-size",
+          "description": "Nonzero edge for clipped text available to assistive technology.",
+          "default": "var(--ki-size-border-hairline)"
         },
         {
           "name": "--ki-typography-weight-body-normal",
@@ -68147,7 +68273,7 @@
         }
       ],
       "usage": {
-        "examples": "Options are declared as `ki-option` children; the option text is the visible label and `value` is the submitted value:\n\n```html\n<ki-select label=\"Country\" name=\"country\" placeholder=\"Choose a country\">\n  <ki-option value=\"es\">Spain</ki-option>\n  <ki-option value=\"fr\">France</ki-option>\n  <ki-option value=\"pt\">Portugal</ki-option>\n</ki-select>\n```\n\nAn option without `value` submits its trimmed label text, and `required` blocks submission while empty:\n\n```html\n<form>\n  <ki-select label=\"Team size\" name=\"size\" required>\n    <ki-option>1-10</ki-option>\n    <ki-option>11-50</ki-option>\n    <ki-option disabled>51+</ki-option>\n  </ki-select>\n  <ki-button variant=\"primary\">Continue</ki-button>\n</form>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted\nchoice, such as a server-side check. The select is invalid, blocks its form\nand is announced as invalid at once. Choosing another option withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-select label=\"Country\" name=\"country\" value=\"ch\" custom-error=\"We do not ship to Switzerland yet.\">\n  <ki-option value=\"es\">Spain</ki-option>\n  <ki-option value=\"ch\">Switzerland</ki-option>\n</ki-select>\n```\n"
+        "examples": "Options are declared as `ki-option` children; the option text is the visible label and `value` is the submitted value:\n\n```html\n<ki-select label=\"Country\" name=\"country\" placeholder=\"Choose a country\">\n  <ki-option value=\"es\">Spain</ki-option>\n  <ki-option value=\"fr\">France</ki-option>\n  <ki-option value=\"pt\">Portugal</ki-option>\n</ki-select>\n```\n\nAn option without `value` submits its trimmed label text, and `required` blocks submission while empty:\n\n```html\n<form>\n  <ki-select label=\"Team size\" name=\"size\" required>\n    <ki-option>1-10</ki-option>\n    <ki-option>11-50</ki-option>\n    <ki-option disabled>51+</ki-option>\n  </ki-select>\n  <ki-button variant=\"primary\">Continue</ki-button>\n</form>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted\nchoice, such as a server-side check. The select is invalid, blocks its form\nand is announced as invalid at once. Choosing another option withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-select label=\"Country\" name=\"country\" value=\"ch\" custom-error=\"We do not ship to Switzerland yet.\">\n  <ki-option value=\"es\">Spain</ki-option>\n  <ki-option value=\"ch\">Switzerland</ki-option>\n</ki-select>\n```\n\n## Hide the label in a toolbar\n\nUse `label-hidden` when the layout already identifies the field, such as one\ncontrol in a filter row. The label leaves the screen but stays the accessible\nname; help and error text stay visible. Keep the required `label`.\n\n```html\n<ki-select label=\"Type\" label-hidden placeholder=\"All types\" help-text=\"Filters the list below\">\n  <ki-option value=\"all\">All types</ki-option>\n  <ki-option value=\"invoice\">Invoice</ki-option>\n</ki-select>\n```\n"
       },
       "props": [
         {
@@ -68277,6 +68403,38 @@
           ],
           "optional": false,
           "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "labelHidden",
+          "type": "boolean | undefined",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label-hidden",
+          "reflectToAttr": true,
+          "docs": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
           "getter": false,
           "setter": false
         },
@@ -69177,6 +69335,11 @@
           "name": "--ki-typography-size-caption-2",
           "description": "semantic dimension for typography size caption 2.",
           "default": "var(--ki-font-size-caption-2)"
+        },
+        {
+          "name": "--ki-typography-visually-hidden-size",
+          "description": "Nonzero edge for clipped text available to assistive technology.",
+          "default": "var(--ki-size-border-hairline)"
         },
         {
           "name": "--ki-typography-weight-body-medium",
@@ -81232,7 +81395,7 @@
         }
       ],
       "usage": {
-        "examples": "A labeled multiline field in a form (`label` is mandatory — the visible label and accessible name); `rows` sets the stable visible line count (default `2`, no auto-grow in v1):\n\n```html\n<form>\n  <ki-textarea label=\"Comments\" name=\"comments\" rows=\"4\"></ki-textarea>\n  <ki-button variant=\"primary\">Send</ki-button>\n</form>\n```\n\nInitial text is declared through the `value` attribute — element text content is ignored — and Enter inserts a line break, never submitting the enclosing form:\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Web components enthusiast.\"></ki-textarea>\n```\n\n`required` blocks submission while empty, and an `autocomplete` purpose such as `street-address` exposes the entry's meaning to autofill:\n\n```html\n<ki-textarea\n  label=\"Shipping address\"\n  name=\"address\"\n  rows=\"3\"\n  autocomplete=\"street-address\"\n  required\n></ki-textarea>\n```\n\nRead-only and disabled are distinct states — `readonly` stays focusable, selectable, submitted and validation-exempt; `disabled` is none of those:\n\n```html\n<ki-textarea label=\"Accepted policy\" value=\"Version 2.1, accepted 2026-05-02.\" readonly></ki-textarea>\n<ki-textarea label=\"Legacy notes\" value=\"Migrated from v1.\" disabled></ki-textarea>\n```\n\n## Appearance and character limits\n\nSet `appearance` to `outlined` for a full border or `filled` for a\ntinted surface. Onmars draws a hairline on all four sides of filled fields.\nMaterial 3 draws a bottom indicator. Both appearances keep the label above the field.\nThe default appearance follows the theme.\n\n`minlength` uses native minimum-length validation. The textarea keeps edits\npast `maxlength` and blocks submission until the value fits. With a maximum,\n`show-count` adds the current length to the field description and announces\nwhen the user reaches or exceeds the limit.\n\nThe length error is in English on every page: \"Shorten the text to fit the\ncharacter limit.\" Set `maxlength-error-text` to replace it; `{max}` stands\nfor the maximum. A missing or short answer shows the browser's message, or\nEnglish text where the browser has none. Set `error-text` to word every\nconstraint in the page's language.\n\n```html\n<ki-textarea lang=\"es\" label=\"Bio\" maxlength=\"140\" maxlength-error-text=\"Acorta el texto a {max} caracteres.\"></ki-textarea>\n```\n\n```html\n<ki-textarea label=\"Bio\" appearance=\"outlined\" minlength=\"3\" maxlength=\"24\" show-count help-text=\"Keep it short\" value=\"Designer and front-end developer\"></ki-textarea>\n<ki-textarea label=\"Short bio\" appearance=\"filled\" maxlength=\"12\" show-count help-text=\"Keep it short\" value=\"Designs generative interfaces.\"></ki-textarea>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted text,\nsuch as a moderation check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next keystroke withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Call me at 555-0100\" custom-error=\"Remove the phone number from your bio.\"></ki-textarea>\n```\n"
+        "examples": "A labeled multiline field in a form (`label` is mandatory — the visible label and accessible name); `rows` sets the stable visible line count (default `2`, no auto-grow in v1):\n\n```html\n<form>\n  <ki-textarea label=\"Comments\" name=\"comments\" rows=\"4\"></ki-textarea>\n  <ki-button variant=\"primary\">Send</ki-button>\n</form>\n```\n\nInitial text is declared through the `value` attribute — element text content is ignored — and Enter inserts a line break, never submitting the enclosing form:\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Web components enthusiast.\"></ki-textarea>\n```\n\n`required` blocks submission while empty, and an `autocomplete` purpose such as `street-address` exposes the entry's meaning to autofill:\n\n```html\n<ki-textarea\n  label=\"Shipping address\"\n  name=\"address\"\n  rows=\"3\"\n  autocomplete=\"street-address\"\n  required\n></ki-textarea>\n```\n\nRead-only and disabled are distinct states — `readonly` stays focusable, selectable, submitted and validation-exempt; `disabled` is none of those:\n\n```html\n<ki-textarea label=\"Accepted policy\" value=\"Version 2.1, accepted 2026-05-02.\" readonly></ki-textarea>\n<ki-textarea label=\"Legacy notes\" value=\"Migrated from v1.\" disabled></ki-textarea>\n```\n\n## Appearance and character limits\n\nSet `appearance` to `outlined` for a full border or `filled` for a\ntinted surface. Onmars draws a hairline on all four sides of filled fields.\nMaterial 3 draws a bottom indicator. Both appearances keep the label above the field.\nThe default appearance follows the theme.\n\n`minlength` uses native minimum-length validation. The textarea keeps edits\npast `maxlength` and blocks submission until the value fits. With a maximum,\n`show-count` adds the current length to the field description and announces\nwhen the user reaches or exceeds the limit.\n\nThe length error is in English on every page: \"Shorten the text to fit the\ncharacter limit.\" Set `maxlength-error-text` to replace it; `{max}` stands\nfor the maximum. A missing or short answer shows the browser's message, or\nEnglish text where the browser has none. Set `error-text` to word every\nconstraint in the page's language.\n\n```html\n<ki-textarea lang=\"es\" label=\"Bio\" maxlength=\"140\" maxlength-error-text=\"Acorta el texto a {max} caracteres.\"></ki-textarea>\n```\n\n```html\n<ki-textarea label=\"Bio\" appearance=\"outlined\" minlength=\"3\" maxlength=\"24\" show-count help-text=\"Keep it short\" value=\"Designer and front-end developer\"></ki-textarea>\n<ki-textarea label=\"Short bio\" appearance=\"filled\" maxlength=\"12\" show-count help-text=\"Keep it short\" value=\"Designs generative interfaces.\"></ki-textarea>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted text,\nsuch as a moderation check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next keystroke withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Call me at 555-0100\" custom-error=\"Remove the phone number from your bio.\"></ki-textarea>\n```\n\n## Hide the label in a toolbar\n\nUse `label-hidden` when the layout already identifies the field, such as one\ncontrol in a filter row. The label leaves the screen but stays the accessible\nname; help and error text stay visible. Keep the required `label`.\n\n```html\n<ki-textarea label=\"Reply\" label-hidden placeholder=\"Write a reply\" help-text=\"Visible to the whole team\"></ki-textarea>\n```\n"
       },
       "props": [
         {
@@ -81429,6 +81592,38 @@
           ],
           "optional": false,
           "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "labelHidden",
+          "type": "boolean | undefined",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label-hidden",
+          "reflectToAttr": true,
+          "docs": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
           "getter": false,
           "setter": false
         },
@@ -82728,7 +82923,7 @@
         }
       ],
       "usage": {
-        "examples": "Display 12-hour time for a US English form and keep the value in canonical\n24-hour form. The person can type any time from 08:00 through 18:00, including\nminutes between the half-hour suggestions.\n\n```html\n<ki-time-input\n  lang=\"en-US\"\n  label=\"Pickup time\"\n  name=\"pickup\"\n  required\n  value=\"09:30\"\n  min=\"08:00\"\n  max=\"18:00\"\n  step=\"30\"\n  help-text=\"Store hours\"\n  time-zone=\"America/New_York\"\n  error-text=\"Choose a pickup time between 8:00 AM and 6:00 PM.\"\n></ki-time-input>\n```\n\nSet the language on a surrounding element to localize the time, and pass\ntranslated labels for the suggestion controls. Touch density increases the\nfield and suggestion hit areas.\n\n```html\n<div lang=\"es-ES\" data-ki-density=\"touch\">\n  <ki-time-input\n    label=\"Hora de la cita\"\n    picker-label=\"Elige una hora\"\n    list-label=\"Horas sugeridas\"\n    error-text=\"Introduce una hora válida.\"\n  ></ki-time-input>\n</div>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted time,\nsuch as a booking check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next edit or pick of a time\nwithdraws the error. Remove the attribute when a new attempt starts: setting\nthe same text again while it is still set shows nothing.\n\n```html\n<ki-time-input label=\"Start time\" name=\"start\" lang=\"en-GB\" value=\"09:30\" custom-error=\"That slot was just booked.\"></ki-time-input>\n```\n"
+        "examples": "Display 12-hour time for a US English form and keep the value in canonical\n24-hour form. The person can type any time from 08:00 through 18:00, including\nminutes between the half-hour suggestions.\n\n```html\n<ki-time-input\n  lang=\"en-US\"\n  label=\"Pickup time\"\n  name=\"pickup\"\n  required\n  value=\"09:30\"\n  min=\"08:00\"\n  max=\"18:00\"\n  step=\"30\"\n  help-text=\"Store hours\"\n  time-zone=\"America/New_York\"\n  error-text=\"Choose a pickup time between 8:00 AM and 6:00 PM.\"\n></ki-time-input>\n```\n\nSet the language on a surrounding element to localize the time, and pass\ntranslated labels for the suggestion controls. Touch density increases the\nfield and suggestion hit areas.\n\n```html\n<div lang=\"es-ES\" data-ki-density=\"touch\">\n  <ki-time-input\n    label=\"Hora de la cita\"\n    picker-label=\"Elige una hora\"\n    list-label=\"Horas sugeridas\"\n    error-text=\"Introduce una hora válida.\"\n  ></ki-time-input>\n</div>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted time,\nsuch as a booking check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next edit or pick of a time\nwithdraws the error. Remove the attribute when a new attempt starts: setting\nthe same text again while it is still set shows nothing.\n\n```html\n<ki-time-input label=\"Start time\" name=\"start\" lang=\"en-GB\" value=\"09:30\" custom-error=\"That slot was just booked.\"></ki-time-input>\n```\n\n## Hide the label in a toolbar\n\nUse `label-hidden` when the layout already identifies the field, such as one\ncontrol in a filter row. The label leaves the screen but stays the accessible\nname; help and error text stay visible. Keep the required `label`.\n\n```html\n<ki-time-input label=\"Start time\" label-hidden name=\"start\" help-text=\"Local office time\"></ki-time-input>\n```\n"
       },
       "props": [
         {
@@ -82887,6 +83082,38 @@
           ],
           "optional": false,
           "required": true,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "labelHidden",
+          "type": "boolean | undefined",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label-hidden",
+          "reflectToAttr": true,
+          "docs": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
           "getter": false,
           "setter": false
         },
@@ -83654,6 +83881,11 @@
           "name": "--ki-typography-size-caption-2",
           "description": "semantic dimension for typography size caption 2.",
           "default": "var(--ki-font-size-caption-2)"
+        },
+        {
+          "name": "--ki-typography-visually-hidden-size",
+          "description": "Nonzero edge for clipped text available to assistive technology.",
+          "default": "var(--ki-size-border-hairline)"
         },
         {
           "name": "--ki-typography-weight-body-normal",

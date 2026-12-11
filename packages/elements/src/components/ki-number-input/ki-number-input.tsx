@@ -59,7 +59,11 @@ const stepperGlyphStyle = {
  */
 @Component({
   tag: 'ki-number-input',
-  styleUrls: ['../../utils/field-message.css', 'ki-number-input.css'],
+  styleUrls: [
+    '../../utils/field-message.css',
+    'ki-number-input.css',
+    '../../utils/label-hidden.css',
+  ],
   shadow: { delegatesFocus: true },
   formAssociated: true,
 })
@@ -69,6 +73,14 @@ export class KiNumberInput {
 
   /** Visible accessible name. Supply a meaningful label in the page language. */
   @Prop() label!: string;
+
+  /**
+   * Hides the label visually while keeping it as the field's accessible name.
+   * When to use: the layout already identifies the field, such as a table filter.
+   *
+   * @default false
+   */
+  @Prop({ reflect: true }) labelHidden?: boolean = false;
 
   /** Context or instructions displayed beneath the field when it has no visible error. */
   @Prop() helpText?: string;
@@ -536,7 +548,7 @@ export class KiNumberInput {
 
     return (
       <div class="root">
-        <label part="label" htmlFor="input">
+        <label part="label" htmlFor="input" {...(this.labelHidden && { class: 'visually-hidden' })}>
           {this.label}
         </label>
         <div part="field" class={{ stepped: this.steppers }}>

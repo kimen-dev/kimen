@@ -71,6 +71,13 @@ export interface KiComboboxProps {
    */
   label: string;
   /**
+   * Hides the label visually while keeping it as the field's accessible name.
+   * When to use: the layout already identifies the field, such as a table filter.
+   *
+   * @defaultValue false
+   */
+  labelHidden?: boolean | undefined;
+  /**
    * Replaces visible options with a loading indicator while a search is pending.
    *
    * @defaultValue false
@@ -175,6 +182,7 @@ const KiComboboxDefaults = {
   disabled: false,
   emptyLabel: "No results",
   filter: "contains",
+  labelHidden: false,
   loading: false,
   loadingLabel: "Loading results",
   multiple: false,
