@@ -2071,6 +2071,8 @@ export const catalogGuidance: CatalogGuidance = {
       "accept": "Comma-separated extensions or MIME types. Empty hides the attachment surface.",
       "attach-label": "Accessible name of the file picker button.",
       "attachments-label": "Accessible name of the attachment list.",
+      "busy-layout": "What replaces the field while a response is pending. The default keeps the field in place.\nThe bar layout hides the field, the attachments and the tools, and leaves the status and Stop.",
+      "busy-message": "Visible polite status in the bar layout while a response is pending.",
       "command-label": "Name of the default / suggestion list.",
       "disabled": "Excludes the composer from interaction and native form data.",
       "file-count-message": "Localized count rejection. The {name} marker is replaced with the file name.",
@@ -2097,7 +2099,8 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "slots": {
       "attachments": "Supplemental list items, visible when accept is set. Composer-managed files appear in the same list and alone contribute to ki-submit.",
-      "tools": "Application-owned toolbar controls, such as a model-picker trigger. Use non-submitting controls."
+      "tools": "Application-owned toolbar controls, such as a model-picker trigger. Use non-submitting controls.",
+      "top": "Context above the field inside the composer, such as context chips or a quoted passage. It sits before the attachment list and the text field in reading order and has no role of its own: give its content its own accessible name, for example a labelled list. Drops and pastes still attach files, and a disabled composer makes it inert."
     },
     "whenNotToUse": "Ordinary multiline form input without a send or stop interaction (`ki-textarea`), file uploads, or rich text editing.",
     "whenToUse": "Compose a message to an assistant, optionally attach local files, and let people interrupt the assistant's response."

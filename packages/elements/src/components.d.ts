@@ -76,7 +76,7 @@ import { KiPlanState, KiPlanStepData } from "./components/ki-plan/ki-plan";
 import { KiPlanStepState } from "./components/ki-plan-step/ki-plan-step";
 import { KiPopoverAppearance, KiPopoverKind, KiPopoverPlacement } from "./components/ki-popover/ki-popover";
 import { KiProgressShape } from "./components/ki-progress/ki-progress";
-import { KiPromptInputStatus, KiPromptInputSubmitDetail, KiPromptInputSubmitOn } from "./components/ki-prompt-input/ki-prompt-input";
+import { KiPromptInputBusyLayout, KiPromptInputStatus, KiPromptInputSubmitDetail, KiPromptInputSubmitOn } from "./components/ki-prompt-input/ki-prompt-input";
 import { KiPromptMentionTrigger, KiPromptSuggestDetail } from "./components/ki-prompt-input/ki-prompt-input.mentions";
 import { KiRadioGroupSize } from "./components/ki-radio-group/ki-radio-group";
 import { KiRatingTone } from "./components/ki-rating/ki-rating";
@@ -194,7 +194,7 @@ export { KiPlanState, KiPlanStepData } from "./components/ki-plan/ki-plan";
 export { KiPlanStepState } from "./components/ki-plan-step/ki-plan-step";
 export { KiPopoverAppearance, KiPopoverKind, KiPopoverPlacement } from "./components/ki-popover/ki-popover";
 export { KiProgressShape } from "./components/ki-progress/ki-progress";
-export { KiPromptInputStatus, KiPromptInputSubmitDetail, KiPromptInputSubmitOn } from "./components/ki-prompt-input/ki-prompt-input";
+export { KiPromptInputBusyLayout, KiPromptInputStatus, KiPromptInputSubmitDetail, KiPromptInputSubmitOn } from "./components/ki-prompt-input/ki-prompt-input";
 export { KiPromptMentionTrigger, KiPromptSuggestDetail } from "./components/ki-prompt-input/ki-prompt-input.mentions";
 export { KiRadioGroupSize } from "./components/ki-radio-group/ki-radio-group";
 export { KiRatingTone } from "./components/ki-rating/ki-rating";
@@ -5716,6 +5716,16 @@ export namespace Components {
           * @default 'Attachments'
          */
         "attachmentsLabel": string;
+        /**
+          * What replaces the field while a response is pending. The default keeps the field in place. The bar layout hides the field, the attachments and the tools, and leaves the status and Stop.
+          * @default 'field'
+         */
+        "busyLayout"?: KiPromptInputBusyLayout;
+        /**
+          * Visible polite status in the bar layout while a response is pending.
+          * @default 'Thinking…'
+         */
+        "busyMessage"?: string;
         /**
           * Name of the default / suggestion list.
           * @default 'Command'
@@ -18792,6 +18802,16 @@ declare namespace LocalJSX {
          */
         "attachmentsLabel"?: string;
         /**
+          * What replaces the field while a response is pending. The default keeps the field in place. The bar layout hides the field, the attachments and the tools, and leaves the status and Stop.
+          * @default 'field'
+         */
+        "busyLayout"?: KiPromptInputBusyLayout;
+        /**
+          * Visible polite status in the bar layout while a response is pending.
+          * @default 'Thinking…'
+         */
+        "busyMessage"?: string;
+        /**
           * Name of the default / suggestion list.
           * @default 'Command'
          */
@@ -23719,12 +23739,14 @@ declare namespace LocalJSX {
         "maxFiles": number;
         "maxSize": number;
         "submitOn": KiPromptInputSubmitOn;
+        "busyLayout"?: KiPromptInputBusyLayout;
         "attachLabel": string;
         "attachmentsLabel": string;
         "removeLabel": string;
         "sendLabel": string;
         "stopLabel": string;
         "writingMessage": string;
+        "busyMessage"?: string;
         "fileTypeMessage": string;
         "fileSizeMessage": string;
         "fileCountMessage": string;

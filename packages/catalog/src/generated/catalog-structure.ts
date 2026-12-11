@@ -2347,6 +2347,8 @@ export const catalogStructure: Catalog = {
         "accept": {"type":"string","description":"","default":""},
         "attach-label": {"type":"string","description":"","default":"Attach files"},
         "attachments-label": {"type":"string","description":"","default":"Attachments"},
+        "busy-layout": {"type":"enum","values":["bar","field"],"description":"","default":"field"},
+        "busy-message": {"type":"string","description":"","default":"Thinking…"},
         "command-label": {"type":"string","description":"","default":"Command"},
         "disabled": {"type":"boolean","description":"","default":false},
         "file-count-message": {"type":"string","description":"","default":"{name} exceeds the maximum number of attachments."},
@@ -2373,7 +2375,8 @@ export const catalogStructure: Catalog = {
       },
       "slots": {
         "attachments": "",
-        "tools": ""
+        "tools": "",
+        "top": ""
       },
       "tag": "ki-prompt-input",
       "whenNotToUse": "",

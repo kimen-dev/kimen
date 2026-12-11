@@ -60488,6 +60488,10 @@
         },
         {
           "name": "slot",
+          "text": "top - Context above the field inside the composer, such as context chips or a quoted passage. It sits before the attachment list and the text field in reading order and has no role of its own: give its content its own accessible name, for example a labelled list. Drops and pastes still attach files, and a disabled composer makes it inert."
+        },
+        {
+          "name": "slot",
           "text": "tools - Application-owned toolbar controls, such as a model-picker trigger. Use non-submitting controls."
         },
         {
@@ -60497,6 +60501,10 @@
         {
           "name": "part",
           "text": "field - The painted composer enclosure."
+        },
+        {
+          "name": "part",
+          "text": "top - The container for the top slot, hidden while the slot is empty."
         },
         {
           "name": "part",
@@ -60513,6 +60521,10 @@
         {
           "name": "part",
           "text": "actions - The toolbar with attachment, tool and message actions."
+        },
+        {
+          "name": "part",
+          "text": "busy - Also set on the toolbar while the bar layout replaces the field, which leaves only the status and Stop."
         },
         {
           "name": "part",
@@ -60548,7 +60560,7 @@
         }
       ],
       "usage": {
-        "examples": "# PromptInput examples\n\nUse a composer when a person can send a message to an assistant and stop its response. Provide a `label` even when there is a placeholder.\n\n## Text and attachments\n\n```html\n<ki-prompt-input\n  label=\"Message Kimen Assistant\"\n  placeholder=\"Ask anything, or drop a file\"\n  accept=\".csv,.pdf,image/*\"\n  max-files=\"5\"\n  max-size=\"5000000\"\n></ki-prompt-input>\n```\n\nThe file picker, drop area and clipboard share the same checks. `max-size` is the number of bytes allowed per file. An empty `accept` hides the attachment UI. The host receives a `ki-submit` event with `detail.text` and `detail.files`.\n\n## Model selection and keyboard shortcuts\n\n```html\n<ki-prompt-input label=\"Message assistant\" submit-on=\"mod-enter\">\n  <select slot=\"tools\" aria-label=\"Assistant model\">\n    <option value=\"standard\">Standard</option>\n    <option value=\"careful\">Careful</option>\n  </select>\n</ki-prompt-input>\n```\n\nIn modifier mode, Control+Enter and Command+Enter send. Shift+Enter always inserts a newline. A model picker built with a menu can use the same slot. Read model selection from that control when handling `ki-submit`.\n\nThe application sets `status` to `submitted` while awaiting a response and to `streaming` when output begins. It handles `ki-stop` and sets `status` to `idle` when the response ends or stops.\n\n## Mentions and commands\n\nTyping `@` or `/` at the start of a word requests suggestions from the application through `ki-suggest`. Call `event.detail.respond(matches)` with items that have an `id`, `kind` and `label`. Items can also have a `group`. The current request owns its results. Responses to superseded queries are ignored.\n\nUse the arrow keys to move through suggestions, Enter to insert, and Escape to close the list. An inserted mention is one editing unit. The string `value` and native form data contain the plain draft. When the draft contains mentions, `ki-submit` includes them in its `tokens` array in draft order.\n\nSet the `triggers` property to replace the defaults, or pass a JSON array in the `triggers` attribute. Provide an empty array to turn off suggestions.\n"
+        "examples": "# PromptInput examples\n\nUse a composer when a person can send a message to an assistant and stop its response. Provide a `label` even when there is a placeholder.\n\n## Text and attachments\n\n```html\n<ki-prompt-input\n  label=\"Message Kimen Assistant\"\n  placeholder=\"Ask anything, or drop a file\"\n  accept=\".csv,.pdf,image/*\"\n  max-files=\"5\"\n  max-size=\"5000000\"\n></ki-prompt-input>\n```\n\nThe file picker, drop area and clipboard share the same checks. `max-size` is the number of bytes allowed per file. An empty `accept` hides the attachment UI. The host receives a `ki-submit` event with `detail.text` and `detail.files`.\n\n## Model selection and keyboard shortcuts\n\n```html\n<ki-prompt-input label=\"Message assistant\" submit-on=\"mod-enter\">\n  <select slot=\"tools\" aria-label=\"Assistant model\">\n    <option value=\"standard\">Standard</option>\n    <option value=\"careful\">Careful</option>\n  </select>\n</ki-prompt-input>\n```\n\nIn modifier mode, Control+Enter and Command+Enter send. Shift+Enter always inserts a newline. A model picker built with a menu can use the same slot. Read model selection from that control when handling `ki-submit`.\n\nThe application sets `status` to `submitted` while awaiting a response and to `streaming` when output begins. It handles `ki-stop` and sets `status` to `idle` when the response ends or stops.\n\n## Context above the field\n\n```html\n<ki-prompt-input label=\"Message Kimen Assistant\" placeholder=\"Ask about the selection\">\n  <ul slot=\"top\" aria-label=\"Context\">\n    <li><ki-chip>In: Part II</ki-chip></li>\n  </ul>\n  <q slot=\"top\">The passage the person selected.</q>\n</ki-prompt-input>\n```\n\nThe `top` slot sits inside the composer, above the attachment list and the text field, and is hidden while empty. It has no role of its own, so give its content a name, as the labelled list does here. Files dropped or pasted still attach. A disabled composer makes the slot inert.\n\n## A waiting bar while the assistant answers\n\n```html\n<ki-prompt-input\n  label=\"Message Kimen Assistant\"\n  busy-layout=\"bar\"\n  status=\"submitted\"\n  value=\"Next message\"\n></ki-prompt-input>\n```\n\nBy default the field stays in place while a response is pending. With `busy-layout=\"bar\"`, `submitted` and `streaming` hide the field, the attachment list, Attach files and the tools, and leave a bar with the status (`busy-message`, \"Thinking…\" by default) and Stop. The draft and any attachments are kept. Focus moves to Stop when the field hides with focus inside it, and returns to the field when the response ends. The `busy` part styles the bar. Files dropped while the bar is shown are not accepted.\n\n## Mentions and commands\n\nTyping `@` or `/` at the start of a word requests suggestions from the application through `ki-suggest`. Call `event.detail.respond(matches)` with items that have an `id`, `kind` and `label`. Items can also have a `group`. The current request owns its results. Responses to superseded queries are ignored.\n\nUse the arrow keys to move through suggestions, Enter to insert, and Escape to close the list. An inserted mention is one editing unit. The string `value` and native form data contain the plain draft. When the draft contains mentions, `ki-submit` includes them in its `tokens` array in draft order.\n\nSet the `triggers` property to replace the defaults, or pass a JSON array in the `triggers` attribute. Provide an empty array to turn off suggestions.\n"
       },
       "props": [
         {
@@ -60637,6 +60649,81 @@
             }
           ],
           "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "busyLayout",
+          "type": "\"bar\" | \"field\" | undefined",
+          "complexType": {
+            "original": "KiPromptInputBusyLayout",
+            "resolved": "\"bar\" | \"field\" | undefined",
+            "references": {
+              "KiPromptInputBusyLayout": {
+                "location": "local",
+                "path": "src/components/ki-prompt-input/ki-prompt-input.tsx",
+                "id": "src/components/ki-prompt-input/ki-prompt-input.tsx::KiPromptInputBusyLayout"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "busy-layout",
+          "reflectToAttr": true,
+          "docs": "What replaces the field while a response is pending. The default keeps the field in place.\nThe bar layout hides the field, the attachments and the tools, and leaves the status and Stop.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'field'"
+            }
+          ],
+          "default": "'field'",
+          "values": [
+            {
+              "value": "bar",
+              "type": "string"
+            },
+            {
+              "value": "field",
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "busyMessage",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "busy-message",
+          "reflectToAttr": false,
+          "docs": "Visible polite status in the bar layout while a response is pending.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Thinking…'"
+            }
+          ],
+          "default": "'Thinking…'",
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
           "required": false,
           "getter": false,
           "setter": false
@@ -61426,6 +61513,10 @@
         {
           "name": "tools",
           "docs": "Application-owned toolbar controls, such as a model-picker trigger. Use non-submitting controls."
+        },
+        {
+          "name": "top",
+          "docs": "Context above the field inside the composer, such as context chips or a quoted passage. It sits before the attachment list and the text field in reading order and has no role of its own: give its content its own accessible name, for example a labelled list. Drops and pastes still attach files, and a disabled composer makes it inert."
         }
       ],
       "parts": [
@@ -61440,6 +61531,10 @@
         {
           "name": "attachments",
           "docs": "The labelled attachment list."
+        },
+        {
+          "name": "busy",
+          "docs": "Also set on the toolbar while the bar layout replaces the field, which leaves only the status and Stop."
         },
         {
           "name": "feedback",
@@ -61480,6 +61575,10 @@
         {
           "name": "tools",
           "docs": "The container for the tools slot."
+        },
+        {
+          "name": "top",
+          "docs": "The container for the top slot, hidden while the slot is empty."
         }
       ],
       "states": [],
@@ -98411,6 +98510,11 @@
       "declaration": "export interface KiPromptSuggestDetail {\n  trigger: string;\n  query: string;\n  source?: string;\n  respond: (suggestions: readonly KiPromptMentionSuggestion[]) => void;\n}",
       "docstring": "",
       "path": "src/components/ki-prompt-input/ki-prompt-input.mentions.ts"
+    },
+    "src/components/ki-prompt-input/ki-prompt-input.tsx::KiPromptInputBusyLayout": {
+      "declaration": "export type KiPromptInputBusyLayout = 'field' | 'bar';",
+      "docstring": "",
+      "path": "src/components/ki-prompt-input/ki-prompt-input.tsx"
     },
     "src/components/ki-prompt-input/ki-prompt-input.tsx::KiPromptInputStatus": {
       "declaration": "export type KiPromptInputStatus = 'idle' | 'submitted' | 'streaming';",

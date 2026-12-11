@@ -848,7 +848,7 @@
   "KiPromptInput": {
     "signatures": [
       {
-        "effectiveProps": "9564979b3a1e55c1188039c31a3eb7b31a36b8fb296e734fe43ece2360b47220",
+        "effectiveProps": "6184e9d931fe50bc2470733878dcec8fee923c7b8e7cfa57cb77c3ebb74ae9b7",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],

@@ -47028,6 +47028,24 @@
               "description": "Accessible name of the attachment list."
             },
             {
+              "name": "busy-layout",
+              "fieldName": "busyLayout",
+              "type": {
+                "text": "\"bar\" | \"field\" | undefined"
+              },
+              "default": "'field'",
+              "description": "What replaces the field while a response is pending. The default keeps the field in place.\nThe bar layout hides the field, the attachments and the tools, and leaves the status and Stop."
+            },
+            {
+              "name": "busy-message",
+              "fieldName": "busyMessage",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Thinking…'",
+              "description": "Visible polite status in the bar layout while a response is pending."
+            },
+            {
               "name": "command-label",
               "fieldName": "commandLabel",
               "type": {
@@ -47265,6 +47283,30 @@
               "default": "'Attachments'",
               "description": "Accessible name of the attachment list.",
               "attribute": "attachments-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "busyLayout",
+              "privacy": "public",
+              "type": {
+                "text": "\"bar\" | \"field\" | undefined"
+              },
+              "default": "'field'",
+              "description": "What replaces the field while a response is pending. The default keeps the field in place.\nThe bar layout hides the field, the attachments and the tools, and leaves the status and Stop.",
+              "attribute": "busy-layout",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "busyMessage",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Thinking…'",
+              "description": "Visible polite status in the bar layout while a response is pending.",
+              "attribute": "busy-message",
               "reflects": false
             },
             {
@@ -47580,6 +47622,10 @@
             {
               "name": "tools",
               "description": "Application-owned toolbar controls, such as a model-picker trigger. Use non-submitting controls."
+            },
+            {
+              "name": "top",
+              "description": "Context above the field inside the composer, such as context chips or a quoted passage. It sits before the attachment list and the text field in reading order and has no role of its own: give its content its own accessible name, for example a labelled list. Drops and pastes still attach files, and a disabled composer makes it inert."
             }
           ],
           "cssParts": [
@@ -47594,6 +47640,10 @@
             {
               "name": "attachments",
               "description": "The labelled attachment list."
+            },
+            {
+              "name": "busy",
+              "description": "Also set on the toolbar while the bar layout replaces the field, which leaves only the status and Stop."
             },
             {
               "name": "feedback",
@@ -47634,6 +47684,10 @@
             {
               "name": "tools",
               "description": "The container for the tools slot."
+            },
+            {
+              "name": "top",
+              "description": "The container for the top slot, hidden while the slot is empty."
             }
           ],
           "cssProperties": [

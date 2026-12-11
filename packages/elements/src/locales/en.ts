@@ -494,6 +494,7 @@ const messages: LocaleMessages = {
   "ki-prompt-input": {
     "attachLabel": "Attach files",
     "attachmentsLabel": "Attachments",
+    "busyMessage": "Thinking…",
     "closeLabel": "Close",
     "commandLabel": "Command",
     "fileCountMessage": "{name} exceeds the maximum number of attachments.",

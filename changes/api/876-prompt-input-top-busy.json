@@ -1,0 +1,70 @@
+{
+  "baselineSha256": "6f67ef689ecccd82eda801ca66dbfa85053901eae95bd9c3aa3e27bb9f1441ee",
+  "baselineVersions": {
+    "@kimen/elements": "0.11.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-prompt-input/attributes/busy-layout": {
+      "after": "5bb0ee32f6cd71414ee6814b60f77afec5f239e933e567b7c84cdb44295aef6a",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/attributes/busy-message": {
+      "after": "c7ba789a5d9a71ec32deaf0684bbba99d9fce65e0ced5ed8da5fc6c65d302e7d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/parts/busy": {
+      "after": "b2660ee328cf5f52a32ff9ab13e3e099363c661eddf687bf8db4c8aabc51b237",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/parts/top": {
+      "after": "af0a58fe44ba1a432197a7f76589bc7d5b595f6a9bb041331186f1cc0b35bad3",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/properties/busyLayout": {
+      "after": "5bb0ee32f6cd71414ee6814b60f77afec5f239e933e567b7c84cdb44295aef6a",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/properties/busyMessage": {
+      "after": "c7ba789a5d9a71ec32deaf0684bbba99d9fce65e0ced5ed8da5fc6c65d302e7d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/slots/top": {
+      "after": "3aae6bdddcee7559f0305f81d53f85346b64020c799e1108a0274e39b52186a6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": {
+      "after": "975aef968a14f557616558c2cba67e370b0120bdb42a92011090800b3206b432",
+      "before": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": {
+      "after": "de910bb206452a397dc264d65955d05c8ccf059b118764cb53bf98509a46c7cb",
+      "before": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/KiPromptInputBusyLayout": {
+      "after": "9be004fae57b3b53fd04d57e7f8280fd1c2119b2ddec365943442a86ac78edc3",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1ki-prompt-input/symbols/KiPromptInputBusyLayout": {
+      "after": "9be004fae57b3b53fd04d57e7f8280fd1c2119b2ddec365943442a86ac78edc3",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": {
+      "after": "975aef968a14f557616558c2cba67e370b0120bdb42a92011090800b3206b432",
+      "before": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": {
+      "after": "de910bb206452a397dc264d65955d05c8ccf059b118764cb53bf98509a46c7cb",
+      "before": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiPromptInputBusyLayout": {
+      "after": "9be004fae57b3b53fd04d57e7f8280fd1c2119b2ddec365943442a86ac78edc3",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Adds the ki-prompt-input top slot and top and busy parts, the busy-layout and busy-message props, and the matching React Native props (issue #876, spec 116-ki-prompt-input).",
+  "release": "minor",
+  "schemaVersion": 3
+}

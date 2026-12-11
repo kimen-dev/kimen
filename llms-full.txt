@@ -11302,6 +11302,32 @@ In modifier mode, Control+Enter and Command+Enter send. Shift+Enter always inser
 
 The application sets `status` to `submitted` while awaiting a response and to `streaming` when output begins. It handles `ki-stop` and sets `status` to `idle` when the response ends or stops.
 
+## Context above the field
+
+```html
+<ki-prompt-input label="Message Kimen Assistant" placeholder="Ask about the selection">
+  <ul slot="top" aria-label="Context">
+    <li><ki-chip>In: Part II</ki-chip></li>
+  </ul>
+  <q slot="top">The passage the person selected.</q>
+</ki-prompt-input>
+```
+
+The `top` slot sits inside the composer, above the attachment list and the text field, and is hidden while empty. It has no role of its own, so give its content a name, as the labelled list does here. Files dropped or pasted still attach. A disabled composer makes the slot inert.
+
+## A waiting bar while the assistant answers
+
+```html
+<ki-prompt-input
+  label="Message Kimen Assistant"
+  busy-layout="bar"
+  status="submitted"
+  value="Next message"
+></ki-prompt-input>
+```
+
+By default the field stays in place while a response is pending. With `busy-layout="bar"`, `submitted` and `streaming` hide the field, the attachment list, Attach files and the tools, and leave a bar with the status (`busy-message`, "Thinking…" by default) and Stop. The draft and any attachments are kept. Focus moves to Stop when the field hides with focus inside it, and returns to the field when the response ends. The `busy` part styles the bar. Files dropped while the bar is shown are not accepted.
+
 ## Mentions and commands
 
 Typing `@` or `/` at the start of a word requests suggestions from the application through `ki-suggest`. Call `event.detail.respond(matches)` with items that have an `id`, `kind` and `label`. Items can also have a `group`. The current request owns its results. Responses to superseded queries are ignored.
@@ -11314,6 +11340,8 @@ Attributes:
 - `accept` (string | undefined, default ''): Comma-separated extensions or MIME types. Empty hides the attachment surface.
 - `attach-label` (string, default 'Attach files'): Accessible name of the file picker button.
 - `attachments-label` (string, default 'Attachments'): Accessible name of the attachment list.
+- `busy-layout` ("bar" | "field" | undefined, default 'field'): What replaces the field while a response is pending. The default keeps the field in place. The bar layout hides the field, the attachments and the tools, and leaves the status and Stop.
+- `busy-message` (string | undefined, default 'Thinking…'): Visible polite status in the bar layout while a response is pending.
 - `command-label` (string, default 'Command'): Name of the default / suggestion list.
 - `disabled` (boolean, default false): Excludes the composer from interaction and native form data.
 - `file-count-message` (string, default '{name} exceeds the maximum number of attachments.'): Localized count rejection. The {name} marker is replaced with the file name.
@@ -11344,11 +11372,13 @@ JavaScript properties:
 Slots:
 - `attachments`: Supplemental list items, visible when accept is set. Composer-managed files appear in the same list and alone contribute to ki-submit.
 - `tools`: Application-owned toolbar controls, such as a model-picker trigger. Use non-submitting controls.
+- `top`: Context above the field inside the composer, such as context chips or a quoted passage. It sits before the attachment list and the text field in reading order and has no role of its own: give its content its own accessible name, for example a labelled list. Drops and pastes still attach files, and a disabled composer makes it inert.
 
 Parts:
 - `actions`: The toolbar with attachment, tool and message actions.
 - `attach`: The native file-picker button.
 - `attachments`: The labelled attachment list.
+- `busy`: Also set on the toolbar while the bar layout replaces the field, which leaves only the status and Stop.
 - `feedback`: The polite announcement for rejected attachments.
 - `field`: The painted composer enclosure.
 - `send`: The native Send button.
@@ -11359,6 +11389,7 @@ Parts:
 - `textarea`: The native growing text control.
 - `token`: The highlighted span marking a mention in the draft.
 - `tools`: The container for the tools slot.
+- `top`: The container for the top slot, hidden while the slot is empty.
 
 Events:
 - `ki-stop` (CustomEvent<void>): Requests that the application stop its streaming response.

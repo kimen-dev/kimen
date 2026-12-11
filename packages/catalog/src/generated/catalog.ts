@@ -6147,6 +6147,17 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Accessible name of the attachment list.";
           readonly default: "Attachments";
         };
+        readonly "busy-layout": {
+          readonly type: "enum";
+          readonly values: readonly ["bar", "field"];
+          readonly description: "What replaces the field while a response is pending. The default keeps the field in place.\nThe bar layout hides the field, the attachments and the tools, and leaves the status and Stop.";
+          readonly default: "field";
+        };
+        readonly "busy-message": {
+          readonly type: "string";
+          readonly description: "Visible polite status in the bar layout while a response is pending.";
+          readonly default: "Thinking…";
+        };
         readonly "command-label": {
           readonly type: "string";
           readonly description: "Name of the default / suggestion list.";
@@ -6263,6 +6274,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly slots: {
         readonly attachments: "Supplemental list items, visible when accept is set. Composer-managed files appear in the same list and alone contribute to ki-submit.";
         readonly tools: "Application-owned toolbar controls, such as a model-picker trigger. Use non-submitting controls.";
+        readonly top: "Context above the field inside the composer, such as context chips or a quoted passage. It sits before the attachment list and the text field in reading order and has no role of its own: give its content its own accessible name, for example a labelled list. Drops and pastes still attach files, and a disabled composer makes it inert.";
       };
       readonly tag: "ki-prompt-input";
       readonly whenNotToUse: "Ordinary multiline form input without a send or stop interaction (`ki-textarea`), file uploads, or rich text editing.";
