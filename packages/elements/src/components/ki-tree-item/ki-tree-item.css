@@ -154,17 +154,17 @@
   user-select: none;
 }
 
-:host([data-ki-tree-picked]) [part="row"] {
+:host([data-ki-tree-picked]:not([disabled])) [part="row"] {
   cursor: grabbing;
   outline: var(--ki-tree-focus-ring-width) dashed var(--ki-tree-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-tree-focus-ring-width));
 }
 
-:host([data-ki-tree-drop]) [part="row"] {
+:host([data-ki-tree-drop]:not([disabled])) [part="row"] {
   position: relative;
 }
 
-:host([data-ki-tree-drop="inside"]) [part="row"] {
+:host([data-ki-tree-drop="inside"]:not([disabled])) [part="row"] {
   outline: var(--ki-tree-focus-ring-width) solid var(--ki-tree-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-tree-focus-ring-width));
 }
@@ -240,11 +240,6 @@
     color: GrayText;
   }
 
-  :host([data-ki-tree-picked]) [part="row"],
-  :host([data-ki-tree-drop="inside"]) [part="row"] {
-    outline-color: Highlight;
-  }
-
   :host([data-ki-tree-drop="before"]) [part="row"]::before,
   :host([data-ki-tree-drop="after"]) [part="row"]::after {
     forced-color-adjust: none;
@@ -254,6 +249,11 @@
   [part="row"]:is([aria-selected="true"], [aria-checked="true"]):focus-visible,
   [part="row"].native-focus-visible:is([aria-selected="true"], [aria-checked="true"]) {
     outline-color: HighlightText;
+  }
+
+  :host([data-ki-tree-picked]:not([disabled])) [part="row"],
+  :host([data-ki-tree-drop="inside"]:not([disabled])) [part="row"] {
+    outline-color: Highlight;
   }
 }
 
