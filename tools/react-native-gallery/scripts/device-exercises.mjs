@@ -535,6 +535,11 @@ const exercises = {
       absent(role('option', 'report.csv')),
       prop(label('Draft with a file mention'), 'value', '@re'),
     ],
+    'busy-bar': [
+      visible(text('Thinking…')),
+      focus(button('Stop generating')),
+      press(button('Stop generating')),
+    ],
   },
   'ki-qr': { 'state-1': [passive(role('image', 'Open onmars.dev on your phone'))] },
   'ki-radio-group': { 'state-1': toggles(role('radio', 'Basic')) },

@@ -990,7 +990,7 @@ describe('busy bar', () => {
     const host = await mountBar();
     textbox(host).focus();
     host.status = 'submitted';
-    await expect.poll(() => host.shadowRoot?.activeElement).toBe(part(host, 'stop'));
+    await expect.poll(() => host.shadowRoot?.activeElement?.getAttribute('part')).toBe('stop');
   });
 
   it('S35 leaves focus alone when it was outside the composer', async () => {
@@ -1007,7 +1007,7 @@ describe('busy bar', () => {
     const host = await mountBar();
     textbox(host).focus();
     host.status = 'streaming';
-    await expect.poll(() => host.shadowRoot?.activeElement).toBe(part(host, 'stop'));
+    await expect.poll(() => host.shadowRoot?.activeElement?.getAttribute('part')).toBe('stop');
     host.status = 'idle';
     await expect.poll(() => host.shadowRoot?.activeElement).toBe(textbox(host));
     expect(textbox(host).value).toBe('Next message');
@@ -1017,7 +1017,7 @@ describe('busy bar', () => {
     const host = await mountBar();
     textbox(host).focus();
     host.status = 'streaming';
-    await expect.poll(() => host.shadowRoot?.activeElement).toBe(part(host, 'stop'));
+    await expect.poll(() => host.shadowRoot?.activeElement?.getAttribute('part')).toBe('stop');
     const outside = document.createElement('button');
     document.body.append(outside);
     outside.focus();
@@ -1062,7 +1062,7 @@ describe('busy bar', () => {
     const stopped = requests(host, 'ki-stop');
     textbox(host).focus();
     host.status = 'submitted';
-    await expect.poll(() => host.shadowRoot?.activeElement).toBe(part(host, 'stop'));
+    await expect.poll(() => host.shadowRoot?.activeElement?.getAttribute('part')).toBe('stop');
     await userEvent.keyboard('{Enter}');
     expect(stopped).toHaveBeenCalledTimes(1);
     expect(textbox(host).value).toBe('Next message');

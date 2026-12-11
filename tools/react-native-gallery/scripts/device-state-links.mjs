@@ -90,6 +90,7 @@ export const matrixStateLinks = {
   'ki-prompt-input': {
     ...rows('116-ki-prompt-input', [8], 'state-1'),
     ...rows('116-ki-prompt-input', [30], 'dismiss-mentions'),
+    ...rows('116-ki-prompt-input', [35, 36], 'busy-bar'),
   },
   'ki-qr': rows('026-ki-qr', [5], 'state-1'),
   'ki-radio-group': {
