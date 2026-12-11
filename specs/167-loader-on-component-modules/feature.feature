@@ -86,3 +86,23 @@ Feature: The lazy loader registers each component from its own module
       Given an application that imports KiButton from the package root
       When it compares that class with KiButton from @kimen/elements/ki-button
       Then the two are the same class
+
+  Rule: The loader defines what one search finds together, with the components they render
+
+    # S12
+    Scenario: Components already on the page are defined together
+      Given a page that shows a ki-button, a ki-card and a ki-badge
+      When the application starts the loader
+      Then the three components are defined at the same moment
+
+    # S13
+    Scenario: Components added together are defined together
+      Given a page whose application started the loader
+      When the application appends a ki-button, a ki-card and a ki-badge in one update
+      Then the three components are defined at the same moment
+
+    # S14
+    Scenario: A component is defined with the components it renders
+      Given a page whose application started the loader and shows no ki-dialog
+      When the application appends a ki-dialog to the page
+      Then ki-dialog, ki-button and ki-icon are defined at the same moment
