@@ -891,7 +891,12 @@ describe('prompt mentions', () => {
   });
 });
 
-const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+const frame = () =>
+  new Promise<void>((resolve) =>
+    requestAnimationFrame(() => {
+      resolve();
+    }),
+  );
 
 function shown(element: Element): boolean {
   return element.checkVisibility();
