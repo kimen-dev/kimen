@@ -86,6 +86,7 @@ async function define(tags) {
   if (failure) throw failure.reason;
 }
 
+/* ICON_LOADER */
 let observer;
 const observed = new WeakSet();
 
@@ -93,12 +94,13 @@ function watch(root) {
   if (observed.has(root)) return;
   observer ??= new MutationObserver((records) => {
     const added = [];
+    /* ICON_RECORDS */
     for (const { addedNodes } of records) {
       for (const node of addedNodes) if (node.nodeType === 1) added.push(node);
     }
     if (added.length) void scan(added);
   });
-  observer.observe(root, { childList: true, subtree: true });
+  observer.observe(root, { childList: true, subtree: true/* ICON_OPTIONS */ });
   observed.add(root);
 }
 
@@ -114,16 +116,19 @@ function watchShadow(host) {
 // a root the application hands over.
 async function scan(roots) {
   const elements = new Set();
+  /* ICON_NAMES */
   const visit = (element) => {
     if (Object.hasOwn(modules, element.localName) && !excluded.has(element.localName)) {
       elements.add(element);
     }
+    /* ICON_VISIT */
   };
   for (const root of roots) {
     if (root.nodeType === 1) visit(root);
     for (const element of root.querySelectorAll('*')) visit(element);
   }
 
+  /* ICON_LOAD */
   let failure;
   try {
     await define(new Set([...elements].map(({ localName }) => localName)));

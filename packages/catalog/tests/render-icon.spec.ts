@@ -176,6 +176,25 @@ describe('the spec-facing icon selection', () => {
     });
   });
 
+  it('S18 keeps refusing a glyph the page loaded on demand but the surface did not select', () => {
+    selectSpecIcons([registered]);
+    // What the lazy loader's glyph import does for the page: it registers.
+    const registry = (globalThis as Record<symbol, Map<string, string>>)[
+      Symbol.for('kimen.icon-registry.v1')
+    ];
+    registry?.set('house', '<path />');
+
+    expect(preflightUiSpec(spec('house'), { catalog: tiles })).toMatchObject({
+      diagnostics: [{ path: 'root.props.name', rule: 'unavailable-icon', value: 'house' }],
+      ok: false,
+    });
+    expect(preflightUiSpec(tile('house'), { catalog: tiles })).toMatchObject({
+      diagnostics: [{ path: 'root.props.icon-name', rule: 'unavailable-icon', value: 'house' }],
+      ok: false,
+    });
+    expect(preflightUiSpec(spec(registered), { catalog: tiles }).ok).toBe(true);
+  });
+
   it('S14 refuses a selected name that is not imported, since it cannot draw', () => {
     selectSpecIcons([registered, unimported]);
 

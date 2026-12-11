@@ -4141,8 +4141,10 @@ export namespace Components {
     /**
      * A static Lucide glyph selected by name from the application's per-icon imports.
      * @whenToUse show a named glyph next to text, or give a standalone meaningful
-     * glyph an accessible label. Import `@kimen/elements/icons/<name>` before
-     * mounting the component or rendering a guarded surface.
+     * glyph an accessible label. Import `@kimen/elements/icons/<name>`, or let the
+     * lazy loader import it from the `name` attribute. A glyph that registers
+     * after the component rendered is drawn as soon as it registers. A guarded
+     * surface renders only names its host registered.
      * @whenNotToUse make an icon interactive, accept arbitrary SVG or URLs, or
      * replace the accessible name of a control. Use the control's own label.
      */
@@ -11083,8 +11085,10 @@ declare global {
     /**
      * A static Lucide glyph selected by name from the application's per-icon imports.
      * @whenToUse show a named glyph next to text, or give a standalone meaningful
-     * glyph an accessible label. Import `@kimen/elements/icons/<name>` before
-     * mounting the component or rendering a guarded surface.
+     * glyph an accessible label. Import `@kimen/elements/icons/<name>`, or let the
+     * lazy loader import it from the `name` attribute. A glyph that registers
+     * after the component rendered is drawn as soon as it registers. A guarded
+     * surface renders only names its host registered.
      * @whenNotToUse make an icon interactive, accept arbitrary SVG or URLs, or
      * replace the accessible name of a control. Use the control's own label.
      */
@@ -17247,8 +17251,10 @@ declare namespace LocalJSX {
     /**
      * A static Lucide glyph selected by name from the application's per-icon imports.
      * @whenToUse show a named glyph next to text, or give a standalone meaningful
-     * glyph an accessible label. Import `@kimen/elements/icons/<name>` before
-     * mounting the component or rendering a guarded surface.
+     * glyph an accessible label. Import `@kimen/elements/icons/<name>`, or let the
+     * lazy loader import it from the `name` attribute. A glyph that registers
+     * after the component rendered is drawn as soon as it registers. A guarded
+     * surface renders only names its host registered.
      * @whenNotToUse make an icon interactive, accept arbitrary SVG or URLs, or
      * replace the accessible name of a control. Use the control's own label.
      */
@@ -25363,8 +25369,10 @@ declare module "@stencil/core" {
             /**
              * A static Lucide glyph selected by name from the application's per-icon imports.
              * @whenToUse show a named glyph next to text, or give a standalone meaningful
-             * glyph an accessible label. Import `@kimen/elements/icons/<name>` before
-             * mounting the component or rendering a guarded surface.
+             * glyph an accessible label. Import `@kimen/elements/icons/<name>`, or let the
+             * lazy loader import it from the `name` attribute. A glyph that registers
+             * after the component rendered is drawn as soon as it registers. A guarded
+             * surface renders only names its host registered.
              * @whenNotToUse make an icon interactive, accept arbitrary SVG or URLs, or
              * replace the accessible name of a control. Use the control's own label.
              */

@@ -4453,7 +4453,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly slots: {};
       readonly tag: "ki-icon";
       readonly whenNotToUse: "make an icon interactive, accept arbitrary SVG or URLs, or\nreplace the accessible name of a control. Use the control's own label.";
-      readonly whenToUse: "show a named glyph next to text, or give a standalone meaningful\nglyph an accessible label. Import `@kimen/elements/icons/<name>` before\nmounting the component or rendering a guarded surface.";
+      readonly whenToUse: "show a named glyph next to text, or give a standalone meaningful\nglyph an accessible label. Import `@kimen/elements/icons/<name>`, or let the\nlazy loader import it from the `name` attribute. A glyph that registers\nafter the component rendered is drawn as soon as it registers. A guarded\nsurface renders only names its host registered.";
     };
     readonly "ki-icon-button": {
       readonly description: "A token-styled, icon-only action button with native button semantics and a\nmandatory accessible name.";

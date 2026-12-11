@@ -118,15 +118,15 @@ build. The browser needs three folders of `@kimen/elements`:
 |---|---|---|---|
 | `dist/components` | 1.72 MB | 466 | the component modules and the runtime |
 | `icons` | 0.57 MB | 2195 | the glyph modules behind `@kimen/elements/icons/*` |
-| `loader` | 0.04 MB | 163 | `index.js`, `with-dependencies.js` and one module per tag |
+| `loader` | 0.04 MB | 163 | `index.js`, `icons.js`, `with-dependencies.js` and one module per tag |
 
 Sizes are the unpacked contents of the 0.11.0 package. The other folders serve other jobs and the browser never requests them:
 `dist/hydrate` renders on a Node server, `dist/types` and `generated` serve
 tooling, and `llms` serves agents. A package you unpack takes about 11 MB on
 disk; tools that report disk blocks, such as `du`, show a larger figure.
 
-Keep `loader` and `dist/components` side by side: the loader imports the
-components by relative path. The stylesheets live in a separate package, in
+Keep `loader`, `dist/components` and `icons` side by side: the loader imports
+the components and the glyphs by relative path. The stylesheets live in a separate package, in
 `dist/css` of `@kimen/tokens`: `core.css`, `tokens.css`, `base.css` and one
 `ki-<tag>.css` for each tag.
 

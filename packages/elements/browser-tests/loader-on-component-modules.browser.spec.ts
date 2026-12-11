@@ -12,6 +12,9 @@ type Realm = Window &
   };
 
 const frames: HTMLIFrameElement[] = [];
+const development =
+  (import.meta as ImportMeta & { env: { VITE_KIMEN_DEV_BUILD?: string } }).env
+    .VITE_KIMEN_DEV_BUILD === '1';
 
 afterEach(() => {
   for (const frame of frames.splice(0)) frame.remove();
@@ -82,6 +85,29 @@ function appendButton(root: HTMLElement | ShadowRoot) {
 }
 
 const nativeButton = (host: HTMLElement) => host.shadowRoot?.querySelector('button');
+
+function appendIcon(root: HTMLElement | ShadowRoot, name: string) {
+  const icon = root.ownerDocument.createElement('ki-icon');
+  icon.setAttribute('name', name);
+  root.append(icon);
+  return icon;
+}
+
+// The geometry the icon draws, empty while it draws nothing.
+const glyph = (icon: Element | null | undefined) =>
+  icon?.shadowRoot?.querySelector('svg')?.innerHTML ?? '';
+
+// The loader publishes the loads it started; the page can await them.
+const iconsSettled = (realm: Realm) =>
+  (realm as unknown as Record<symbol, (() => Promise<unknown>) | undefined>)[
+    Symbol.for('kimen.icon-loading.v1')
+  ]?.();
+
+const iconRequests = (realm: Realm) =>
+  realm.performance
+    .getEntriesByType('resource')
+    .map(({ name }) => new URL(name).pathname)
+    .filter((path) => path.includes('/icons/') || path.endsWith('/dist/index.js'));
 
 describe('the loader over per-component modules', () => {
   it('S1: renders an existing button when the loader starts', async () => {
@@ -253,5 +279,106 @@ describe('the loader over per-component modules', () => {
 
     await realm.customElements.whenDefined('ki-dialog');
     expect(passesWith(passes, ['ki-dialog'])).toEqual([['ki-button', 'ki-dialog', 'ki-icon']]);
+  });
+
+  it('S15: draws a glyph named in the markup without an import', async () => {
+    const realm = await freshRealm();
+    const icon = appendIcon(realm.document.body, 'telescope');
+
+    await realm.kimenLoader.defineCustomElements();
+
+    await expect.poll(() => glyph(icon)).toContain('<');
+  });
+
+  it('S16: draws the glyph of an icon appended after startup', async () => {
+    const realm = await freshRealm();
+    await realm.kimenLoader.defineCustomElements();
+
+    const icon = appendIcon(realm.document.body, 'anchor');
+
+    await expect.poll(() => glyph(icon)).toContain('<');
+  });
+
+  it('S17: draws the glyph of a renamed icon', async () => {
+    const realm = await freshRealm();
+    await realm.kimenLoader.defineCustomElements();
+    const icon = appendIcon(realm.document.body, 'cat');
+    await expect.poll(() => glyph(icon)).toContain('<');
+    const cat = glyph(icon);
+
+    icon.setAttribute('name', 'dog');
+
+    await expect.poll(() => glyph(icon)).not.toBe(cat);
+    expect(glyph(icon)).toContain('<');
+  });
+
+  it('S18: draws the glyph an icon-name attribute names', async () => {
+    const realm = await freshRealm();
+    await realm.kimenLoader.defineCustomElements();
+    const empty = realm.document.createElement('ki-empty-state');
+    empty.setAttribute('heading', 'Nothing yet');
+    empty.setAttribute('icon-name', 'tractor');
+
+    realm.document.body.append(empty);
+
+    await expect
+      .poll(() => glyph(empty.shadowRoot?.querySelector('ki-feature-icon > ki-icon')))
+      .toContain('<');
+  });
+
+  it('S19: never requests a name that is not a glyph name', async () => {
+    const realm = await freshRealm();
+    await realm.kimenLoader.defineCustomElements();
+    const refused = ['../dist/index', 'Telescope', '_registry', 'a/b', 'telescope.js'].map((name) =>
+      appendIcon(realm.document.body, name),
+    );
+    const icon = appendIcon(realm.document.body, 'telescope');
+
+    await expect.poll(() => glyph(icon)).toContain('<');
+    await iconsSettled(realm);
+
+    // The valid name proves the browser reports its requests at all.
+    expect(iconRequests(realm)).toContain('/kimen-loader-fixture/icons/telescope.js');
+    expect(
+      iconRequests(realm).filter(
+        (path) => !path.endsWith('/telescope.js') && !path.endsWith('/_registry.mjs'),
+      ),
+    ).toEqual([]);
+    expect(refused.map(glyph)).toEqual(Array(refused.length).fill(''));
+  });
+
+  it('S20: leaves the page working when a glyph cannot be loaded', async () => {
+    const realm = await freshRealm();
+    const icon = appendIcon(realm.document.body, 'kimen-no-such-glyph');
+    const button = appendButton(realm.document.body);
+
+    await realm.kimenLoader.defineCustomElements();
+    await iconsSettled(realm);
+
+    await expect.poll(() => nativeButton(button)).toBeTruthy();
+    expect(realm.customElements.get('ki-icon')).toBeDefined();
+    expect(glyph(icon)).toBe('');
+  });
+
+  it('S21: reports a name the loader could not load once in development', async () => {
+    const realm = await freshRealm();
+    const warnings: unknown[][] = [];
+    realm.console.warn = (...message: unknown[]) => {
+      warnings.push(message);
+    };
+    appendIcon(realm.document.body, 'kimen-no-such-glyph');
+    appendIcon(realm.document.body, 'kimen-no-such-glyph');
+
+    await realm.kimenLoader.defineCustomElements();
+    await iconsSettled(realm);
+    // The report comes after registration settles: wait for it, or for the
+    // quiet of a production build.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
+    const reports = warnings.filter(
+      ([message]) => typeof message === 'string' && message.startsWith('[Kimen] ki-icon'),
+    );
+    expect(reports).toHaveLength(development ? 1 : 0);
+    if (development) expect(String(reports[0]?.[0])).toContain('kimen-no-such-glyph');
   });
 });

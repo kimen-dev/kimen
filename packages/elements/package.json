@@ -20,6 +20,7 @@
     "locales",
     "loader/index.d.ts",
     "loader/index.js",
+    "loader/icons.js",
     "loader/with-dependencies.d.ts",
     "loader/with-dependencies.js",
     "loader/register",

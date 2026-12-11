@@ -55,6 +55,28 @@ The promise `defineCustomElements()` returns resolves after the tags of the
 initial document are defined. To keep a tag out, pass `{ exclude: ['ki-card'] }`
 as the second argument: `defineCustomElements(window, { exclude: ['ki-card'] })`.
 
+## Icons without imports
+
+The loader also loads the glyphs the page names. Write `<ki-icon name="search">`,
+or `icon-name="search"` on a component that takes one, and the loader imports
+`/static/kimen/elements/icons/search.js` the first time the page shows that
+name. That holds for the first document, for fragments an `htmx` swap adds, for
+a name that changes later and for shadow roots the loader searches. No script of
+yours lists the glyphs. A page that has no icon never requests the loader's
+glyph code.
+
+```html
+<ki-icon name="search" label="Search"></ki-icon>
+```
+
+Keep `icons` next to `loader` and `dist/components` in the static folder: the
+loader finds the glyphs relative to itself. It accepts only kebab-case Lucide
+names and requests each once. A glyph that fails to load leaves its icon empty
+and the rest of the page working. In a development build, `ki-icon` warns once
+in the console for a name that is still unregistered after the page finished
+loading. Write the name as an attribute: the loader does not read a `name` that
+a script sets as a property.
+
 ## Hint the browser with modulepreload
 
 The browser discovers the first modules when the script runs. Name the page's

@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { describe, expect, it, onTestFinished } from 'vitest';
 
 import { runtimeExportName, writeLoader } from '../../packages/elements/scripts/write-loader.mjs';
@@ -12,7 +13,7 @@ const components = [
 const values = [{ name: 'KiButton', replacement: '@kimen/elements/ki-button' }];
 const stencilTypes = 'export declare function setNonce(nonce: string): void;\n';
 
-async function fixture(registrationHelper = false) {
+async function fixture(registrationHelper = false, icons = false) {
   const root = await mkdtemp(join(tmpdir(), 'kimen-write-loader-'));
   onTestFinished(() => rm(root, { force: true, recursive: true }));
   await mkdir(join(root, 'dist/components'), { recursive: true });
@@ -32,6 +33,7 @@ async function fixture(registrationHelper = false) {
         components,
         values,
         registrationHelper,
+        icons,
         registrations: [
           ['button', []],
           ['card', [0]],
@@ -99,6 +101,77 @@ describe('write-loader', () => {
     expect(first).toContain(stencilTypes);
     expect(first).toContain('observeRoot(root: ShadowRoot | Element): Promise<void>');
     expect(await read('loader/index.d.ts')).toBe(first);
+  });
+
+  it('adds the glyph loader only where the package ships glyph modules', async () => {
+    const without = await fixture(true);
+    await without.build();
+    const plain = await without.read('loader/index.js');
+    expect(plain).not.toContain('icons');
+    expect(plain).not.toContain('attributeFilter');
+    expect(plain).not.toMatch(/ICON_/u);
+    await expect(without.read('loader/icons.js')).rejects.toMatchObject({ code: 'ENOENT' });
+
+    const withIcons = await fixture(true, true);
+    await withIcons.build();
+    const loader = await withIcons.read('loader/index.js');
+    expect(loader).not.toMatch(/ICON_/u);
+    expect(loader).toContain("import('./icons.js')");
+    expect(loader).toContain("attributeFilter: ['name', 'icon-name']");
+    expect(loader).toContain("element.localName === 'ki-icon' ? 'name' : 'icon-name'");
+    expect(loader).toContain(
+      "if (iconNames.size && !excluded.has('ki-icon')) loadIcons(iconNames);",
+    );
+    expect(loader).toContain("Symbol.for('kimen.icon-loading.v1')");
+    expect(await withIcons.read('loader/icons.js')).toContain('export function loadIcons(names)');
+  });
+
+  it('imports only kebab-case glyph names, once each, and never rejects', async () => {
+    const { build, read } = await fixture(true, true);
+    await build();
+    const registry = Symbol.for('kimen.icon-registry.v1');
+    // The glyph module is a real file beside the loader, so the import is the real one.
+    const root = await mkdtemp(join(tmpdir(), 'kimen-loader-icons-'));
+    onTestFinished(() => rm(root, { force: true, recursive: true }));
+    await mkdir(join(root, 'loader'));
+    await mkdir(join(root, 'icons'));
+    await writeFile(join(root, 'loader/icons.js'), await read('loader/icons.js'));
+    await writeFile(
+      join(root, 'icons/loader-spec-glyph.js'),
+      "globalThis.loaderSpecImports = [...(globalThis.loaderSpecImports ?? []), 'loader-spec-glyph'];\n",
+    );
+    await writeFile(
+      join(root, 'icons/Loader-Spec-Upper.js'),
+      'throw new Error("never imported");\n',
+    );
+    await writeFile(join(root, 'secret.js'), 'throw new Error("never imported");\n');
+    const { loadIcons } = await import(pathToFileURL(join(root, 'loader/icons.js')).href);
+    globalThis[registry] = new Map([['loader-spec-registered', '<path />']]);
+    await writeFile(
+      join(root, 'icons/loader-spec-registered.js'),
+      'throw new Error("already registered");\n',
+    );
+
+    const names = [
+      'loader-spec-glyph',
+      'loader-spec-glyph',
+      'Loader-Spec-Upper',
+      '../secret',
+      '../icons/loader-spec-glyph',
+      'loader-spec-glyph.js',
+      '_registry',
+      '',
+      'loader-spec-registered',
+      'loader-spec-missing',
+    ];
+    const results = await loadIcons(names);
+    await loadIcons(['loader-spec-glyph']);
+
+    const imported = [...(globalThis.loaderSpecImports ?? [])];
+    delete globalThis[registry];
+    delete globalThis.loaderSpecImports;
+    expect(imported).toEqual(['loader-spec-glyph']);
+    expect(results.map(({ status }) => status)).toEqual(['fulfilled', 'rejected']);
   });
 
   it('stops the build when Stencil omits an inventoried module', async () => {
