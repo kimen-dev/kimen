@@ -7,7 +7,7 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
-## [0.11.1] - 2026-12-11
+## [Unreleased]
 
 ### Added
 
@@ -19,6 +19,11 @@ are generated through [the release pull request](./docs/releasing.md).
 ### Changed
 
 - **elements:** the app shell opens its aside region while it holds `slot="aside"` content, also in server-rendered output; the `aside` attribute still opens it when empty ([#869](https://github.com/kimen-dev/kimen/issues/869))
+
+## [0.11.1] - 2026-12-11
+
+### Changed
+
 - **elements:** the lazy loader fetches a component's internal dependencies together with it and defines the tags of each scan at once, so a server-rendered page settles in one step instead of one layout change per module ([#865](https://github.com/kimen-dev/kimen/issues/865))
 
 ### Fixed
