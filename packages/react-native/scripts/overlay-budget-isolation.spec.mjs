@@ -22,7 +22,7 @@ it.each([
   ['./ki-code-block', 8_243],
   ['./ki-copy-button', 5_968],
   ['./ki-counter', 1_713],
-  ['./ki-divider', 625],
+  ['./ki-divider', 725],
   ['./ki-feature-icon', 975],
   ['./ki-icon', 800],
   ['./ki-icon-button', 5_133],

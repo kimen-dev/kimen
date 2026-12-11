@@ -3,16 +3,16 @@
     "main": 200379,
     "train": {
       "mergedCap": 236054,
-      "bundled": 236399,
-      "pinned": 245550
+      "bundled": 236520,
+      "pinned": 245695
     }
   },
   "genui:ten-tag-app": {
     "main": 119152,
     "train": {
       "mergedCap": 128500,
-      "bundled": 127622,
-      "pinned": 131775
+      "bundled": 127733,
+      "pinned": 131921
     }
   },
   "./ki-avatar": {
@@ -1071,6 +1071,14 @@
       "mergedCap": 650,
       "bundled": 660,
       "pinned": 665
+    }
+  },
+  "./ki-divider": {
+    "main": 625,
+    "train": {
+      "mergedCap": 625,
+      "bundled": 658,
+      "pinned": 661
     }
   }
 }

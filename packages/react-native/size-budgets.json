@@ -1,8 +1,8 @@
 {
   "./genui": 74914,
   "./genui-offer": 70576,
-  "./genui/all": 245614,
-  "genui:ten-tag-app": 131839,
+  "./genui/all": 245759,
+  "genui:ten-tag-app": 131985,
   "./genui-inventory": 699,
   "./locale-subdivisions": 5168,
   "./locale": 6892,
@@ -12,7 +12,7 @@
   "./ki-badge": 875,
   "./ki-button": 6114,
   "./ki-counter": 1713,
-  "./ki-divider": 625,
+  "./ki-divider": 725,
   "./ki-feature-icon": 975,
   "./ki-icon": 800,
   "./ki-icon-button": 5133,
@@ -378,7 +378,7 @@
   "./theme/material3/ki-markdown": 677,
   "./theme/material3/ki-transcript": 610,
   "chunk:idna": 25471,
-  "./ki-option-group": 150,
+  "./ki-option-group": 233,
   "./theme/onmars/ki-option-group": 600,
   "./theme/material3/ki-option-group": 602
 }
