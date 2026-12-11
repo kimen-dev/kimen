@@ -2,12 +2,15 @@ import { expect, it, vi } from 'vitest';
 import { KiBoard } from './ki-board';
 
 vi.mock('@stencil/core', () => ({
+  // The locale helpers read Build and call forceUpdate.
+  Build: { isBrowser: true, isServer: false },
   Component: () => vi.fn(),
   Element: () => vi.fn(),
   Event: () => vi.fn(),
   Listen: () => vi.fn(),
   Prop: () => vi.fn(),
   State: () => vi.fn(),
+  forceUpdate: vi.fn(),
 }));
 
 it('cancels the captured pointer gesture on Escape and cannot commit on release', () => {

@@ -1,6 +1,6 @@
 {
   "./ki-combobox": {
-    "combobox-picker": 4544
+    "combobox-picker": 4618
   },
   "./ki-confirmation": {
     "confirmation-actions": 6237
@@ -53,8 +53,8 @@
     "deferred-sheet-layout": 2391
   },
   "./ki-wizard": {
-    "form-schema-field": 8949,
-    "ki-wizard-step": 5421,
+    "form-schema-field": 9019,
+    "ki-wizard-step": 5613,
     "shared:form-schema-field+ki-wizard-step": 1801
   },
   "./ki-wizard-step": {

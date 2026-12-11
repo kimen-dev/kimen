@@ -1355,14 +1355,16 @@ const REVIEW_011_SHARED_DELTAS = {
 // 100,582 B gzip and 84,504 B Brotli; the button and ten-component pages
 // 23,858 B and 61,607 B (core and tag sheets) and 38,995 B and 73,383 B (full
 // sheet); MCP server startup 1,092,760 B gzip and 788,298 B Brotli; and the
-// GenUI host 273,895 B raw. Keep 64 B above each measurement.
+// GenUI host 273,895 B raw. Later CI measurements (Apps 2,141,439 B raw,
+// data 260,511 B raw, form 84,667 B Brotli, startup 788,570 B Brotli) are
+// folded in. Keep 64 B above each measurement.
 const RELEASE_012_SHARED_DELTAS = {
-  mcpApps: { raw: 35_175, gzip: 6_562, brotli: 3_854 },
-  mcpAppsData: { raw: 1_346, gzip: 461, brotli: 434 },
-  mcpAppsForm: { gzip: 400, brotli: 236 },
+  mcpApps: { raw: 35_276, gzip: 6_562, brotli: 3_854 },
+  mcpAppsData: { raw: 1_447, gzip: 461, brotli: 434 },
+  mcpAppsForm: { gzip: 400, brotli: 399 },
   pages: { button: 503, tenComponents: 592 },
   fullSheetPages: { button: 450, tenComponents: 592 },
-  mcpServer: { gzip: 5_879, brotli: 4_405 },
+  mcpServer: { gzip: 5_879, brotli: 4_677 },
   genuiHost: { raw: 364 },
 };
 

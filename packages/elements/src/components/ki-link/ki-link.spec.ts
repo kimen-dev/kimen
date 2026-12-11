@@ -4,11 +4,14 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { KiLink } from './ki-link';
 
 vi.mock('@stencil/core', () => ({
+  // The locale helpers read Build and call forceUpdate.
+  Build: { isBrowser: true, isServer: false },
   Component: () => vi.fn(),
   Element: () => vi.fn(),
   Prop: () => vi.fn(),
   State: () => vi.fn(),
   h: (tag: string) => ({ tag }),
+  forceUpdate: vi.fn(),
 }));
 
 afterEach(() => vi.unstubAllGlobals());

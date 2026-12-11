@@ -432,9 +432,9 @@ export class KiNotificationCenter {
             </ki-feature-icon>
           )}
           <span class="row-content">
-            <strong>{` ${item.title}`}</strong>
-            {item.body && <span class="supporting">{` ${item.body}`}</span>}
-            {item.time && <span class="timestamp">{` ${item.time}`}</span>}
+            <strong> {item.title}</strong>
+            {item.body && <span class="supporting"> {item.body}</span>}
+            {item.time && <span class="timestamp"> {item.time}</span>}
           </span>
           {unread && <span class="unread-dot" aria-hidden="true" />}
         </button>
