@@ -1264,7 +1264,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Shows the complementary region."
+              "description": "Shows the complementary region even when it has no content.\nOtherwise the region opens by itself while it has content."
             },
             {
               "name": "aside-label",
@@ -1348,7 +1348,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Shows the complementary region.",
+              "description": "Shows the complementary region even when it has no content.\nOtherwise the region opens by itself while it has content.",
               "attribute": "aside",
               "reflects": true
             },
@@ -1465,7 +1465,7 @@
             },
             {
               "name": "aside",
-              "description": "Supporting content in the complementary region."
+              "description": "Supporting content in the complementary region, which opens while it has content."
             },
             {
               "name": "header",
@@ -1515,6 +1515,16 @@
             }
           ],
           "cssProperties": [
+            {
+              "name": "--ki-app-shell-aside-padding",
+              "description": "Inset of the complementary region. Follows the content inset by default.",
+              "default": "var(--ki-app-shell-content-padding)"
+            },
+            {
+              "name": "--ki-app-shell-aside-size",
+              "description": "Inline size of the complementary region's column in the wide layout. Automatic sizes it to its content.",
+              "default": "auto"
+            },
             {
               "name": "--ki-app-shell-bg",
               "description": "Application surface.",
@@ -16469,15 +16479,6 @@
               "required": true
             },
             {
-              "name": "label-hidden",
-              "fieldName": "labelHidden",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter."
-            },
-            {
               "name": "loading",
               "fieldName": "loading",
               "type": {
@@ -16672,18 +16673,6 @@
               "attribute": "label",
               "reflects": false,
               "required": true
-            },
-            {
-              "kind": "field",
-              "name": "labelHidden",
-              "privacy": "public",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
-              "attribute": "label-hidden",
-              "reflects": true
             },
             {
               "kind": "field",
@@ -23291,15 +23280,6 @@
               "required": true
             },
             {
-              "name": "label-hidden",
-              "fieldName": "labelHidden",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter."
-            },
-            {
               "name": "locale",
               "fieldName": "locale",
               "type": {
@@ -23519,18 +23499,6 @@
               "attribute": "label",
               "reflects": true,
               "required": true
-            },
-            {
-              "kind": "field",
-              "name": "labelHidden",
-              "privacy": "public",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
-              "attribute": "label-hidden",
-              "reflects": true
             },
             {
               "kind": "field",
@@ -23976,11 +23944,6 @@
               "name": "--ki-typography-size-caption-2",
               "description": "semantic dimension for typography size caption 2.",
               "default": "var(--ki-font-size-caption-2)"
-            },
-            {
-              "name": "--ki-typography-visually-hidden-size",
-              "description": "Nonzero edge for clipped text available to assistive technology.",
-              "default": "var(--ki-size-border-hairline)"
             },
             {
               "name": "--ki-typography-weight-body-medium",
@@ -40851,15 +40814,7 @@
               "reflects": false
             }
           ],
-          "events": [
-            {
-              "name": "ki-activate",
-              "type": {
-                "text": "CustomEvent<{ value: string }>"
-              },
-              "description": "Reports the action this item represents when someone chooses it by\npointer or keyboard. Disabled items stay silent. It fires on the item\nitself, before `ki-select` on the parent. It bubbles and is composed, so\ndeclarative tools can bind each item."
-            }
-          ],
+          "events": [],
           "slots": [
             {
               "name": "",
@@ -44047,15 +44002,6 @@
               "required": true
             },
             {
-              "name": "label-hidden",
-              "fieldName": "labelHidden",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter."
-            },
-            {
               "name": "max",
               "fieldName": "max",
               "type": {
@@ -44245,18 +44191,6 @@
               "attribute": "label",
               "reflects": false,
               "required": true
-            },
-            {
-              "kind": "field",
-              "name": "labelHidden",
-              "privacy": "public",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
-              "attribute": "label-hidden",
-              "reflects": true
             },
             {
               "kind": "field",
@@ -44659,11 +44593,6 @@
               "name": "--ki-typography-size-caption-2",
               "description": "semantic dimension for typography size caption 2.",
               "default": "var(--ki-font-size-caption-2)"
-            },
-            {
-              "name": "--ki-typography-visually-hidden-size",
-              "description": "Nonzero edge for clipped text available to assistive technology.",
-              "default": "var(--ki-size-border-hairline)"
             },
             {
               "name": "--ki-typography-weight-body-normal",
@@ -53246,15 +53175,6 @@
               "required": true
             },
             {
-              "name": "label-hidden",
-              "fieldName": "labelHidden",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter."
-            },
-            {
               "name": "label-hint",
               "fieldName": "labelHint",
               "type": {
@@ -53364,18 +53284,6 @@
               "attribute": "label",
               "reflects": true,
               "required": true
-            },
-            {
-              "kind": "field",
-              "name": "labelHidden",
-              "privacy": "public",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
-              "attribute": "label-hidden",
-              "reflects": true
             },
             {
               "kind": "field",
@@ -54134,11 +54042,6 @@
               "name": "--ki-typography-size-caption-2",
               "description": "semantic dimension for typography size caption 2.",
               "default": "var(--ki-font-size-caption-2)"
-            },
-            {
-              "name": "--ki-typography-visually-hidden-size",
-              "description": "Nonzero edge for clipped text available to assistive technology.",
-              "default": "var(--ki-size-border-hairline)"
             },
             {
               "name": "--ki-typography-weight-body-medium",
@@ -63705,15 +63608,6 @@
               "required": true
             },
             {
-              "name": "label-hidden",
-              "fieldName": "labelHidden",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter."
-            },
-            {
               "name": "label-hint",
               "fieldName": "labelHint",
               "type": {
@@ -63910,18 +63804,6 @@
               "attribute": "label",
               "reflects": true,
               "required": true
-            },
-            {
-              "kind": "field",
-              "name": "labelHidden",
-              "privacy": "public",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
-              "attribute": "label-hidden",
-              "reflects": true
             },
             {
               "kind": "field",
@@ -64967,15 +64849,6 @@
               "required": true
             },
             {
-              "name": "label-hidden",
-              "fieldName": "labelHidden",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter."
-            },
-            {
               "name": "list-label",
               "fieldName": "listLabel",
               "type": {
@@ -65122,18 +64995,6 @@
               "attribute": "label",
               "reflects": true,
               "required": true
-            },
-            {
-              "kind": "field",
-              "name": "labelHidden",
-              "privacy": "public",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
-              "attribute": "label-hidden",
-              "reflects": true
             },
             {
               "kind": "field",
@@ -65723,11 +65584,6 @@
               "name": "--ki-typography-size-caption-2",
               "description": "semantic dimension for typography size caption 2.",
               "default": "var(--ki-font-size-caption-2)"
-            },
-            {
-              "name": "--ki-typography-visually-hidden-size",
-              "description": "Nonzero edge for clipped text available to assistive technology.",
-              "default": "var(--ki-size-border-hairline)"
             },
             {
               "name": "--ki-typography-weight-body-normal",

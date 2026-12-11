@@ -20,12 +20,19 @@
 }
 
 [part="frame"] {
+  --_ki-app-shell-aside-track: auto;
+
   display: grid;
   grid-template:
     "navigation header header" auto
     "navigation main aside" minmax(0, 1fr)
-    / auto minmax(0, 1fr) auto;
+    / auto minmax(0, 1fr) var(--_ki-app-shell-aside-track);
   min-block-size: inherit;
+}
+
+/* Only an open region takes the configured size. Without one the column stays empty. */
+[part="frame"].has-aside {
+  --_ki-app-shell-aside-track: var(--ki-app-shell-aside-size);
 }
 
 [part="frame"].compact {
@@ -91,7 +98,7 @@ slot[name="header"]::slotted(ki-top-nav) {
 [part="aside"] {
   grid-area: aside;
   border-inline-start: var(--ki-outline-hairline-width) solid var(--ki-app-shell-divider-color);
-  padding: var(--ki-app-shell-content-padding);
+  padding: var(--ki-app-shell-aside-padding);
 }
 
 .compact [part="aside"] {

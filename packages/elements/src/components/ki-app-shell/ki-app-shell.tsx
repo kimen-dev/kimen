@@ -18,7 +18,7 @@ interface EventEmitter<T> {
  * @slot nav - A ki-sidebar with the application's full navigation.
  * @slot header - Header content, a native header or a ki-top-nav.
  * @slot mobile-nav - Optional ki-mobile-nav with primary destinations.
- * @slot aside - Supporting content in the complementary region.
+ * @slot aside - Supporting content in the complementary region, which opens while it has content.
  * @slot skip - Optional native skip link for an authored main landmark.
  * @part frame - The application layout.
  * @part header - The header row.
@@ -35,7 +35,10 @@ export class KiAppShell {
   /** CSS inline size below which the full navigation moves to the drawer. */
   @Prop() collapseAt = DEFAULT_BREAKPOINT;
 
-  /** Shows the complementary region. */
+  /**
+   * Shows the complementary region even when it has no content.
+   * Otherwise the region opens by itself while it has content.
+   */
   @Prop({ reflect: true }) aside = false;
 
   /** Optional accessible name of the application group. */
@@ -71,6 +74,7 @@ export class KiAppShell {
   @State() private drawerOpen = false;
   @State() private nativeMain = false;
   @State() private nativeAside = false;
+  @State() private hasAsideContent = false;
   @State() private headerKind: 'default' | 'plain' | 'landmark' = 'default';
   @State() private hasNavigation = false;
 
@@ -85,6 +89,7 @@ export class KiAppShell {
 
   private probe: HTMLElement | undefined;
   private observer: ResizeObserver | undefined;
+  private asideObserver: MutationObserver | undefined;
   private drawer: HTMLKiDrawerElement | undefined;
   private main: HTMLElement | undefined;
   private focusAfterResize: HTMLElement | undefined;
@@ -99,12 +104,15 @@ export class KiAppShell {
 
   connectedCallback(): void {
     this.syncSlots();
+    this.observeAside();
     this.observeWidth();
   }
 
   disconnectedCallback(): void {
     this.observer?.disconnect();
     this.observer = undefined;
+    this.asideObserver?.disconnect();
+    this.asideObserver = undefined;
     this.drawerOpen = false;
     this.focusAfterResize = undefined;
     this.restoreResizeFocus = false;
@@ -135,6 +143,29 @@ export class KiAppShell {
     if (sidebar?.localName === 'ki-sidebar') {
       (sidebar as HTMLKiSidebarElement).collapsed = this.collapsed;
     }
+  }
+
+  // The aside slot is not rendered while the region is hidden, so it cannot
+  // report assigned nodes. Watch the host's own children and their slot names.
+  private observeAside(): void {
+    if (isServer || this.asideObserver) return;
+    this.asideObserver = new MutationObserver((records) => {
+      if (
+        records.some((record) =>
+          record.type === 'attributes'
+            ? record.target.parentNode === this.host
+            : record.target === this.host,
+        )
+      ) {
+        this.syncAsideLabel();
+      }
+    });
+    this.asideObserver.observe(this.host, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['slot'],
+    });
   }
 
   private observeWidth(): void {
@@ -222,6 +253,7 @@ export class KiAppShell {
   protected syncAsideLabel(): void {
     const aside = this.host.querySelector<HTMLElement>(':scope > aside[slot="aside"]');
     this.nativeAside = aside !== null;
+    this.hasAsideContent = this.host.querySelector(':scope > [slot="aside"]') !== null;
     const fallback = this.asideFallback;
     if (fallback && fallback.element.getAttribute('aria-label') === fallback.label) {
       if (fallback.element === aside && fallback.label === this.asideLabel) return;
@@ -315,7 +347,10 @@ export class KiAppShell {
             </a>
           </slot>
         )}
-        <div part="frame" class={{ compact: this.compact }}>
+        <div
+          part="frame"
+          class={{ compact: this.compact, 'has-aside': this.aside || this.hasAsideContent }}
+        >
           {this.compact ? (
             <ki-drawer
               key="drawer"
@@ -368,7 +403,7 @@ export class KiAppShell {
           >
             <slot onSlotchange={this.syncSlots} />
           </div>
-          {this.aside && (
+          {(this.aside || this.hasAsideContent) && (
             <Aside part="aside" aria-label={this.nativeAside ? undefined : this.asideLabel}>
               <slot name="aside" onSlotchange={this.syncSlots} />
             </Aside>

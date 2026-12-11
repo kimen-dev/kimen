@@ -269,6 +269,8 @@
 --ki-app-shell-header-height:var(--ki-button-xl-height);
 --ki-app-shell-header-padding:var(--ki-space-3xl);
 --ki-app-shell-content-padding:var(--ki-space-7xl);
+--ki-app-shell-aside-padding:var(--ki-app-shell-content-padding);
+--ki-app-shell-aside-size:auto;
 --ki-card-bg:var(--ki-surface-special-light-s0-dark-s1);
 --ki-card-border-color:var(--ki-outline-low-em);
 --ki-counter-size:var(--ki-notification-marker-count-size);

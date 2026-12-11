@@ -2603,6 +2603,10 @@
       },
       "keyword": {
         "$description": "CSS keywords for component tokens, emitted where read.",
+        "auto": {
+          "$type": "other",
+          "$value": "auto"
+        },
         "center": {
           "$type": "other",
           "$value": "center"
