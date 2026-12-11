@@ -11,12 +11,7 @@ import {
   h,
 } from '@stencil/core';
 import { localizer, watchLocale } from '../../utils/locale';
-
-const singularLabels = {
-  count: '{count} card',
-  limit: '{count} card, limit {limit}',
-  overLimit: '{count} card, limit {limit}, over limit',
-};
+import { singularKey, singularLabels } from './ki-board-column.text';
 
 type CountLabelProp = `${keyof typeof singularLabels}Label`;
 
@@ -169,7 +164,9 @@ export class KiBoardColumn {
         : this.singularCountLabel;
     const template =
       this.count === 1
-        ? (singular ?? this.suppliedLabels?.[prop] ?? singularLabels[state])
+        ? (singular ??
+          this.suppliedLabels?.[prop] ??
+          localizer(this.host, 'ki-board-column')(singularKey(state), singularLabels[state]))
         : this.t(prop);
     const label = template
       .replaceAll('{count}', String(this.count))

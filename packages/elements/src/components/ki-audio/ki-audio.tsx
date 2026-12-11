@@ -376,12 +376,13 @@ export class KiAudio {
   }
 
   render() {
-    this.localized = localizer(this.host, 'ki-audio');
+    const built = localizer(this.host, 'ki-audio');
+    this.localized = built;
     const source = safeUrl(this.src);
     const transcript = safeUrl(this.transcriptHref);
     const elapsed = formatPlaybackTime(this.elapsed);
     const duration = formatPlaybackTime(this.duration);
-    const timeText = (this.timeLabel ?? DEFAULT_TIME_LABEL)
+    const timeText = built('timeLabel', this.timeLabel ?? DEFAULT_TIME_LABEL)
       .replace('{elapsed}', elapsed)
       .replace('{duration}', duration);
     const seekPosition = Math.min(this.elapsed, this.duration);
@@ -424,7 +425,7 @@ export class KiAudio {
           </button>
           <div class="main">
             <div part="title" id="audio-title">
-              {title === '' ? DEFAULT_TITLE : title}
+              {built('audioTitle', title === '' ? DEFAULT_TITLE : title)}
             </div>
             <div class="timeline" style={{ '--_audio-progress': `${String(progress)}%` }}>
               <div part="track" aria-hidden="true">

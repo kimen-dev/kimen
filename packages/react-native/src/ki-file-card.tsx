@@ -173,7 +173,7 @@ export function KiFileCard(props: KiFileCardProps) {
       <View style={{ flex: 1, minWidth: zero, gap: tokens['ki-layout-spacing-xs'] }}>
         {onOpen ? (
           <DisclosureAction
-            label={`${resolved.openLabel} ${name}`}
+            label={`${text('openLabel', resolved.openLabel)} ${name}`}
             onActivate={() => {
               onOpen({ name });
             }}

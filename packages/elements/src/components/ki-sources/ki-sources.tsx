@@ -178,8 +178,8 @@ export class KiSources {
     const count = this.sources.length;
     const template =
       count === 1
-        ? text('sourceCountLabel', this.sourceCountLabel) || DEFAULT_ONE
-        : text('sourcesCountLabel', this.sourcesCountLabel) || DEFAULT_MANY;
+        ? text('sourceCountLabel', this.sourceCountLabel || DEFAULT_ONE)
+        : text('sourcesCountLabel', this.sourcesCountLabel || DEFAULT_MANY);
     const summary = formatSourceLabel(template, { count: String(count) });
     return [
       <slot key="definitions" />,

@@ -5,6 +5,7 @@ import {
   isAtConversationEnd,
   shouldFollowConversation,
 } from '#kimen-shared/ki-conversation-scroll';
+import { localizeText } from '#kimen-shared/locale-registry';
 import { messageAuthor } from '#kimen-shared/ki-message-behavior';
 import { isAssistantReplyRole } from '#kimen-shared/ki-message-reply-order';
 import { isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -41,6 +42,11 @@ function itemKey(item: TranscriptItem, index: number): string {
   return isValidElement(item) && item.key !== null ? item.key : String(index);
 }
 
+// A role's name in the page locale. A stable function: the announcement effect
+// must not run again when only the render does.
+const localizeAuthor = (key: string, value: string): string =>
+  localizeText('ki-message', key, value);
+
 function useTranscriptAnnouncements(
   items: readonly TranscriptItem[],
   replyAnnouncementLabel: string,
@@ -63,7 +69,7 @@ function useTranscriptAnnouncements(
         return;
       }
       const role = props.messageRole ?? 'assistant';
-      const name = messageAuthor(role, props.author);
+      const name = messageAuthor(role, props.author, localizeAuthor);
       const body = props.announcementText ?? messageSourceText(props.children);
       announceFeedback(
         body ? `${name}. ${body}` : isAssistantReplyRole(role) ? replyAnnouncementLabel : name,
@@ -95,7 +101,7 @@ export function KiConversation(props: KiConversationProps) {
   });
   const [away, setAway] = useState(false);
   const items = useMemo(() => authoredChildren(children), [children]);
-  useTranscriptAnnouncements(items, replyAnnouncementLabel);
+  useTranscriptAnnouncements(items, text('replyAnnouncementLabel', replyAnnouncementLabel));
   let latest = -1;
   items.forEach((item, index) => {
     const message = transcriptMessage(item);

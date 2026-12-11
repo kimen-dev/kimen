@@ -15,7 +15,8 @@ import ts from 'typescript';
 const elements = new URL('../', import.meta.url);
 
 // A built-in string is a string property whose name says it is text and whose
-// documented default is a non-empty literal.
+// documented default is a non-empty literal. A `string | undefined` property
+// counts when it documents such a default (its English is then the default).
 const TEXT_NAME = /(?:Label|Text|Message|Error)$|^(?:label|heading|placeholder)$/u;
 // Text properties that do not end in one of those names.
 const TEXT_NAMES = new Set([
@@ -27,6 +28,7 @@ const TEXT_NAMES = new Set([
   'suggestionCountPlural',
   'suggestionCountSingular',
   'newStepType',
+  'audioTitle',
 ]);
 // Text a component writes that no `string` property documents, by tag.
 // `ki-textarea` writes its three validation messages itself (the maximum one
@@ -34,15 +36,21 @@ const TEXT_NAMES = new Set([
 // and ki-textarea.form.spec.ts compares them. The native table names its sort
 // direction with the two props of KiTableContent, which the web table has not;
 // the native time input, tree item and user menu carry host-only labels. The
-// stepper and the timeline item type their text `string | undefined`.
+// timeline item types its text `string | undefined` without a default the docs
+// carry. The board column writes its singular wording itself (its three
+// `singular*Label` props default to undefined) and the message names its
+// three roles itself; ki-board-column.text.ts and ki-message.behavior.ts keep
+// the same English and code-text.spec.ts compares them.
 const EXTRA_TEXT = {
-  'ki-stepper': {
-    countLabel: 'Steps ({total})',
-    currentLabel: 'Current',
-    doneLabel: 'Completed',
-    errorLabel: 'Error',
-    summaryLabel: 'Step {current} of {total}',
-    upcomingLabel: 'Not started',
+  'ki-board-column': {
+    singularCountLabel: '{count} card',
+    singularLimitLabel: '{count} card, limit {limit}',
+    singularOverLimitLabel: '{count} card, limit {limit}, over limit',
+  },
+  'ki-message': {
+    assistantAuthor: 'Assistant said',
+    eventAuthor: 'System event',
+    userAuthor: 'You said',
   },
   'ki-table': { ascendingLabel: 'Ascending', descendingLabel: 'Descending' },
   'ki-time-input': { closeLabel: 'Close' },
@@ -66,9 +74,28 @@ const NOT_TEXT = new Set();
 // Built-in text the native components carry and the web components do not, so
 // docs.json cannot list it. The English matches the native default.
 const NATIVE_ONLY = {
+  'ki-ai-label': { closeLabel: 'Close' },
+  'ki-breadcrumb': { closeLabel: 'Close' },
+  'ki-breadcrumb-item': { currentLabel: '{label}, current page' },
+  'ki-chip-group': { moveEarlierLabel: 'Move earlier', moveLaterLabel: 'Move later' },
+  'ki-citation': { closeLabel: 'Close' },
+  'ki-combobox': { closeLabel: 'Close' },
+  'ki-confirmation': { closeLabel: 'Close' },
+  'ki-conversation': { replyAnnouncementLabel: 'Assistant replied' },
+  'ki-conversation-list': { currentLabel: '{label}, current page' },
+  'ki-file-card': { openLabel: 'Open' },
+  'ki-filter-bar': { closeLabel: 'Close' },
+  'ki-form': { requiredFieldLabel: 'Required' },
+  'ki-markdown': { taskCheckedLabel: 'Checked', taskUncheckedLabel: 'Unchecked' },
+  'ki-menu': { closeLabel: 'Close' },
+  'ki-message': { showActionsLabel: 'Show reply actions' },
   'ki-mobile-nav-item': { fallbackLabel: 'Destination {destination}' },
   'ki-notification-center': { closeLabel: 'Close' },
+  'ki-popover': { closeLabel: 'Close' },
   'ki-prompt-input': { closeLabel: 'Close' },
+  'ki-select': { closeLabel: 'Close' },
+  'ki-toolbar': { closeLabel: 'Close', overflowLabel: 'More actions' },
+  'ki-tooltip': { closeLabel: 'Close' },
 };
 
 const LITERAL = /^'((?:[^'\\]|\\.)*)'$|^"((?:[^"\\]|\\.)*)"$/su;
@@ -80,7 +107,7 @@ export function deriveLocaleBase(docs) {
   for (const component of [...docs.components].sort((a, b) => byName(a.tag, b.tag))) {
     const entries = {};
     for (const prop of [...component.props].sort((a, b) => byName(a.name, b.name))) {
-      if (prop.type !== 'string') continue;
+      if (prop.type !== 'string' && prop.type !== 'string | undefined') continue;
       if (!TEXT_NAME.test(prop.name) && !TEXT_NAMES.has(prop.name)) continue;
       if (NOT_TEXT.has(`${component.tag}.${prop.name}`)) continue;
       const literal = LITERAL.exec(prop.default ?? '');

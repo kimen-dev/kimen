@@ -28,6 +28,7 @@ import { formContrast, formInk } from './form-contrast.js';
 import { FormFocusRing } from './form-focus-ring.js';
 import { resolveKiSliderProps } from './generated/ki-slider.js';
 import type { KiSliderProps } from './generated/ki-slider.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiSliderProps } from './generated/ki-slider.js';
@@ -45,6 +46,7 @@ const defaults = resolveKiSliderProps({});
 export function KiSlider(props: KiSliderProps): ReactElement {
   const options = resolveKiSliderProps(props);
   const { tokens, direction, typography } = useComponentTheme('ki-slider');
+  const localized = useLocalizer('ki-slider');
   const disabled = useFormDisabled(options.disabled);
   const initial = useRef(options.defaultValue);
   const formTarget = useRef<ComponentRef<typeof View>>(null);
@@ -74,7 +76,10 @@ export function KiSlider(props: KiSliderProps): ReactElement {
   const thumbSize = tokens['ki-slider-thumb-size'];
   const rail = tokens['ki-slider-track-height'];
   const authoredLabel = options.label?.trim() ?? '';
-  const label = authoredLabel.length > 0 ? authoredLabel : (defaults.label ?? '');
+  const label = localized(
+    'label',
+    authoredLabel.length > 0 ? authoredLabel : (defaults.label ?? ''),
+  );
   const low = scaleFraction(selection[0], scale);
   const high = scaleFraction(selection[1], scale);
   const centered = options.centered && !options.range;
@@ -246,7 +251,10 @@ export function KiSlider(props: KiSliderProps): ReactElement {
     const authoredSuffix =
       (index === 0 ? options.minimumLabel : options.maximumLabel)?.trim() ?? '';
     const defaultSuffix = index === 0 ? defaults.minimumLabel : defaults.maximumLabel;
-    const suffix = authoredSuffix.length > 0 ? authoredSuffix : (defaultSuffix ?? '');
+    const suffix = localized(
+      index === 0 ? 'minimumLabel' : 'maximumLabel',
+      authoredSuffix.length > 0 ? authoredSuffix : (defaultSuffix ?? ''),
+    );
 
     return (
       <View

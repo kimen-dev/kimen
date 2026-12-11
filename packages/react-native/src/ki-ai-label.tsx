@@ -106,7 +106,7 @@ export function KiAiLabel(props: KiAiLabelProps) {
   return (
     <DisclosurePopover
       open={open}
-      closeLabel={resolved.closeLabel}
+      closeLabel={localized('closeLabel', resolved.closeLabel)}
       label={localized('popoverLabel', resolved.popoverLabel)}
       onKiOpen={() => {
         setOpen(true);

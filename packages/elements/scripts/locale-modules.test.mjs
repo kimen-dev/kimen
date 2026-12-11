@@ -40,6 +40,56 @@ test('@spec:322-built-in-text-locales#S12 the base holds the literal text defaul
   });
 });
 
+test('@spec:322-built-in-text-locales#S12 a string or undefined property with a literal default holds built-in text', () => {
+  const base = generator.deriveLocaleBase(
+    docs([
+      prop('closeLabel', "'Close'", { type: 'string | undefined' }),
+      prop('label', 'undefined', { type: 'string | undefined' }),
+      prop('audioTitle', "'Audio player'", { type: 'string | undefined' }),
+      prop('openLabel', "'Open'", { type: 'boolean | string' }),
+    ]),
+  );
+  assert.deepEqual(base, { 'ki-x': { audioTitle: 'Audio player', closeLabel: 'Close' } });
+});
+
+// The English a component keeps in a `const NAME = '...'` for the moment its
+// property is blank or removed, as the key it translates under.
+const fallbacks = [
+  ['ki-audio', 'DEFAULT_TITLE', 'audioTitle'],
+  ['ki-audio', 'DEFAULT_TIME_LABEL', 'timeLabel'],
+  ['ki-breadcrumb', 'DEFAULT_LABEL', 'label'],
+  ['ki-breadcrumb', 'DEFAULT_MORE_LABEL', 'moreLabel'],
+  ['ki-citation', 'DEFAULT_LABEL', 'labelTemplate'],
+  ['ki-code-block', 'DEFAULT_LABEL', 'label'],
+  ['ki-copy-button', 'DEFAULT_LABEL', 'label'],
+  ['ki-drawer', 'DEFAULT_CLOSE_LABEL', 'closeLabel'],
+  ['ki-popover', 'DEFAULT_LABEL', 'label'],
+  ['ki-show-more', 'DEFAULT_ALL_LINES_LABEL', 'allLinesLabel'],
+  ['ki-show-more', 'DEFAULT_CODE_PREVIEW_LABEL', 'codePreviewLabel'],
+  ['ki-slider', 'DEFAULT_LABEL', 'label'],
+  ['ki-slider', 'MAXIMUM_LABEL', 'maximumLabel'],
+  ['ki-slider', 'MINIMUM_LABEL', 'minimumLabel'],
+  ['ki-sources', 'DEFAULT_ONE', 'sourceCountLabel'],
+  ['ki-sources', 'DEFAULT_MANY', 'sourcesCountLabel'],
+  ['ki-stepper', 'COUNT_LABEL', 'countLabel'],
+  ['ki-stepper', 'SUMMARY_LABEL', 'summaryLabel'],
+  ['ki-timeline-item', 'DEFAULT_DETAILS_LABEL', 'detailsLabel'],
+  ['ki-top-nav', 'DEFAULT_LABEL', 'label'],
+  ['ki-top-nav', 'DEFAULT_NAVIGATION_LABEL', 'navigationLabel'],
+  ['ki-top-nav', 'DEFAULT_OVERFLOW_LABEL', 'overflowLabel'],
+];
+
+test('@spec:322-built-in-text-locales#S12 the fallback English in each component file is the base text', async () => {
+  const contract = JSON.parse(await readFile(new URL('generated/docs.json', elements), 'utf8'));
+  const base = generator.deriveLocaleBase(contract);
+  for (const [tag, constant, key] of fallbacks) {
+    const source = await readFile(new URL(`src/components/${tag}/${tag}.tsx`, elements), 'utf8');
+    const match = new RegExp(`^const ${constant} = '([^']*)';$`, 'mu').exec(source);
+    assert.ok(match, `${tag} declares ${constant}`);
+    assert.equal(base[tag]?.[key], match[1], `${tag} ${key}`);
+  }
+});
+
 test('@spec:322-built-in-text-locales#S12 the committed English base is derived from the component docs', async () => {
   const contract = JSON.parse(await readFile(new URL('generated/docs.json', elements), 'utf8'));
   const committed = await readFile(new URL('src/locales/en.ts', elements), 'utf8');

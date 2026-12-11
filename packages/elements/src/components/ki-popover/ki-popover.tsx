@@ -12,9 +12,12 @@ import {
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
 import type { OverlayPlacement } from '../../utils/anchored-overlay-position';
 import { AnchoredOverlay, resolveOverlayAnchor } from '../../utils/anchored-overlay';
+import { localizer, watchLocale } from '../../utils/locale';
 import { shadowFocusTarget } from '../../utils/shadow-focus';
 import { resolvePopoverFocus } from './ki-popover.focus';
 import { normalizePopoverPlacement } from './ki-popover.placement';
+
+const DEFAULT_LABEL = 'Popover';
 
 export type KiPopoverPlacement = OverlayPlacement;
 export type KiPopoverKind = 'dialog' | 'toggletip';
@@ -70,7 +73,7 @@ export class KiPopover {
   @Prop({ mutable: true, reflect: true }) open = false;
 
   /** Accessible name of a dialog popover. */
-  @Prop() label: string | undefined = 'Popover';
+  @Prop() label: string | undefined = DEFAULT_LABEL;
 
   /** Shows the arrow toward the trigger. */
   @Prop({ mutable: true }) arrow = true;
@@ -107,7 +110,11 @@ export class KiPopover {
   private triggerListeners: AbortController | undefined;
   private shown = false;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     if (this.popup) {
       this.connect();
     }
@@ -119,6 +126,8 @@ export class KiPopover {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.treeObserver?.disconnect();
     this.unbindTrigger();
     this.shown = false;
@@ -341,14 +350,18 @@ export class KiPopover {
     const inFlow =
       initialAnchor && initialAnchor !== this.host && !this.host.contains(initialAnchor);
     const toggletip = this.isTextToggletip;
-    const label = this.label?.trim() ?? '';
+    const authored = this.label?.trim() ?? '';
+    const label = localizer(this.host, 'ki-popover')(
+      'label',
+      authored === '' ? DEFAULT_LABEL : authored,
+    );
     return [
       <div
         class={{ popup: true, rich: this.appearance === 'rich' }}
         part="surface"
         {...(!inFlow && { popover: 'manual' as const })}
         role={toggletip ? 'presentation' : 'dialog'}
-        aria-label={toggletip ? undefined : label || 'Popover'}
+        aria-label={toggletip ? undefined : label}
         {...(this.isRichToggletip ? { tabIndex: -1 } : {})}
         ref={(element) => {
           this.popup = element;

@@ -301,7 +301,10 @@ export class KiBreadcrumb {
 
   private renderOverflow(levels: BreadcrumbLevel[]) {
     const name = formatMoreLabel(
-      resolveLabel(this.t('moreLabel'), DEFAULT_MORE_LABEL),
+      resolveLabel(
+        this.t('moreLabel'),
+        localizer(this.host, 'ki-breadcrumb')('moreLabel', DEFAULT_MORE_LABEL),
+      ),
       levels.length,
     );
     const menuRole = levels.some((level) => level.anchor) ? undefined : 'menu';
@@ -388,7 +391,14 @@ export class KiBreadcrumb {
       );
     }
     return [
-      <nav key="trail" part="navigation" aria-label={resolveLabel(this.t('label'), DEFAULT_LABEL)}>
+      <nav
+        key="trail"
+        part="navigation"
+        aria-label={resolveLabel(
+          this.t('label'),
+          localizer(this.host, 'ki-breadcrumb')('label', DEFAULT_LABEL),
+        )}
+      >
         <ol part="list">{levels}</ol>
       </nav>,
       <div key="levels" hidden>

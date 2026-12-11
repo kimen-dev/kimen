@@ -240,10 +240,12 @@ export function KiChipGroup(props: KiChipGroupProps): ReactElement {
                 remove(index, id);
               },
               moveEarlierLabel:
-                options.reorderable && index > 0 ? options.moveEarlierLabel : undefined,
+                options.reorderable && index > 0
+                  ? localized('moveEarlierLabel', options.moveEarlierLabel)
+                  : undefined,
               moveLaterLabel:
                 options.reorderable && index < visible.length - 1
-                  ? options.moveLaterLabel
+                  ? localized('moveLaterLabel', options.moveLaterLabel)
                   : undefined,
               move(intent, label) {
                 const toIndex = adjacentIndex(

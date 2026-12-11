@@ -1,12 +1,29 @@
-const authorLabels = {
+/** The English names of the roles, by locale key (spec 322). */
+export const authorLabels = {
   user: 'You said',
   assistant: 'Assistant said',
   event: 'System event',
 } as const;
 
-export function messageAuthor(role: keyof typeof authorLabels, author?: string): string {
+/** The English wording of the reply branch picker, by locale key (spec 322). */
+export const branchLabels = {
+  previous: 'Previous response',
+  next: 'Next response',
+  status: 'Response {index} of {count}',
+} as const;
+
+export type MessageRole = keyof typeof authorLabels;
+
+/** The locale key of a role's built-in name: `userAuthor`, `assistantAuthor`, `eventAuthor`. */
+export const authorKey = (role: MessageRole): `${MessageRole}Author` => `${role}Author`;
+
+export function messageAuthor(
+  role: MessageRole,
+  author?: string,
+  localize: (key: string, value: string) => string = (_key, value) => value,
+): string {
   const name = author?.trim();
-  return name?.length ? name : authorLabels[role];
+  return name?.length ? name : localize(authorKey(role), authorLabels[role]);
 }
 
 export function messageAction(action: string | null): 'regenerate' | 'good' | 'bad' | undefined {

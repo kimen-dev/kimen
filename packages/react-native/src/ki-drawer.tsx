@@ -6,6 +6,7 @@ import { Animated, ScrollView, Text, View } from 'react-native';
 import type { KiDrawerCloseReason, KiDrawerProps } from './generated/ki-drawer.js';
 import { formInk } from './form-contrast.js';
 import { resolveKiDrawerProps } from './generated/ki-drawer.js';
+import { useLocalizer } from './locale-text.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
 import { useOverlayDismissal, usePresentedProps } from './overlay-dismissal.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
@@ -48,6 +49,7 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
   }, [props.onKiClose]);
   const { direction, increasedContrast, reducedMotion, tokens } = useComponentTheme('ki-drawer');
   const { insets } = useOverlayInsets();
+  const localized = useLocalizer('ki-drawer');
   const { close, open, modal, attempt, restoration, isCurrent, shown, settled } =
     useOverlayDismissal<KiDrawerCloseReason>(
       requested,
@@ -225,7 +227,7 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
           {closeLabel && (
             <OverlayAction
               controlRef={modal ? closeEntry : undefined}
-              label={closeLabel}
+              label={localized('closeLabel', closeLabel)}
               onPress={() => {
                 dismiss('button');
               }}

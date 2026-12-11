@@ -4,6 +4,7 @@ import type { LocaleMessages } from '../utils/locale-registry';
 
 const messages: LocaleMessages = {
   "ki-ai-label": {
+    "closeLabel": "Close",
     "generatedAtLabel": "Generated",
     "label": "AI",
     "modelLabel": "Model:",
@@ -36,12 +37,14 @@ const messages: LocaleMessages = {
     "viewLabel": "Show"
   },
   "ki-audio": {
+    "audioTitle": "Audio player",
     "errorLabel": "Audio could not be played",
     "muteLabel": "Mute",
     "pauseLabel": "Pause",
     "playLabel": "Play",
     "seekLabel": "Seek",
     "speedLabel": "Playback speed",
+    "timeLabel": "{elapsed} of {duration}",
     "transcriptLabel": "Read the transcript",
     "unmuteLabel": "Unmute"
   },
@@ -62,11 +65,18 @@ const messages: LocaleMessages = {
     "addLabel": "Add to {column}",
     "countLabel": "{count} cards",
     "limitLabel": "{count} cards, limit {limit}",
-    "overLimitLabel": "{count} cards, limit {limit}, over limit"
+    "overLimitLabel": "{count} cards, limit {limit}, over limit",
+    "singularCountLabel": "{count} card",
+    "singularLimitLabel": "{count} card, limit {limit}",
+    "singularOverLimitLabel": "{count} card, limit {limit}, over limit"
   },
   "ki-breadcrumb": {
+    "closeLabel": "Close",
     "label": "Breadcrumb",
     "moreLabel": "Show {n} more levels"
+  },
+  "ki-breadcrumb-item": {
+    "currentLabel": "{label}, current page"
   },
   "ki-button": {
     "loadingLabel": "Loading"
@@ -127,16 +137,20 @@ const messages: LocaleMessages = {
     "reorderLabel": "Move"
   },
   "ki-chip-group": {
+    "moveEarlierLabel": "Move earlier",
+    "moveLaterLabel": "Move later",
     "reorderAnnouncement": "{label} moved to position {position} of {total}."
   },
   "ki-citation": {
+    "closeLabel": "Close",
     "labelTemplate": "Source {number}: {title}"
   },
   "ki-code-block": {
     "copiedLabel": "Copied",
     "copyErrorLabel": "Couldn't copy",
     "copyLabel": "Copy code",
-    "highlightLabel": "Highlighted lines"
+    "highlightLabel": "Highlighted lines",
+    "label": "Code"
   },
   "ki-color-picker": {
     "areaLabel": "Saturation and brightness",
@@ -153,6 +167,7 @@ const messages: LocaleMessages = {
   },
   "ki-combobox": {
     "addLabel": "Add “{text}”",
+    "closeLabel": "Close",
     "emptyLabel": "No results",
     "loadingLabel": "Loading results",
     "removeLabel": "Remove {label}",
@@ -173,6 +188,7 @@ const messages: LocaleMessages = {
   },
   "ki-confirmation": {
     "approvedLabel": "Approved",
+    "closeLabel": "Close",
     "deniedLabel": "Denied",
     "expiredLabel": "Expired",
     "rememberLabel": "Allow this action for the rest of this conversation"
@@ -188,11 +204,13 @@ const messages: LocaleMessages = {
   },
   "ki-conversation": {
     "jumpLabel": "Jump to latest",
-    "label": "Conversation"
+    "label": "Conversation",
+    "replyAnnouncementLabel": "Assistant replied"
   },
   "ki-conversation-list": {
     "cancelLabel": "Cancel",
     "confirmDeleteLabel": "Delete this conversation?",
+    "currentLabel": "{label}, current page",
     "deleteLabel": "Delete",
     "emptyLabel": "No conversations",
     "label": "Chats",
@@ -283,12 +301,16 @@ const messages: LocaleMessages = {
     "unifiedLabel": "Unified",
     "unresolvedLabel": "Unresolved lines"
   },
+  "ki-drawer": {
+    "closeLabel": "Close"
+  },
   "ki-fab-menu": {
     "closeLabel": "Close menu"
   },
   "ki-file-card": {
     "downloadLabel": "Download",
     "errorLabel": "Upload failed",
+    "openLabel": "Open",
     "removeLabel": "Remove",
     "uploadingLabel": "Uploading"
   },
@@ -324,6 +346,7 @@ const messages: LocaleMessages = {
   "ki-filter-bar": {
     "appliedLabel": "Applied filters",
     "clearLabel": "Clear all",
+    "closeLabel": "Close",
     "label": "Filters",
     "removeLabel": "Remove {label}",
     "resultsLabel": "{count} results",
@@ -340,6 +363,7 @@ const messages: LocaleMessages = {
     "integerLabel": "Enter a whole number.",
     "maxLengthLabel": "Enter no more than {limit} characters.",
     "minLengthLabel": "Enter at least {limit} characters.",
+    "requiredFieldLabel": "Required",
     "resetLabel": "Reset",
     "submitLabel": "Submit",
     "submittedLabel": "Form submitted"
@@ -388,9 +412,23 @@ const messages: LocaleMessages = {
   "ki-link": {
     "externalLabel": "(opens in a new tab)"
   },
+  "ki-markdown": {
+    "taskCheckedLabel": "Checked",
+    "taskUncheckedLabel": "Unchecked"
+  },
   "ki-menu": {
     "clearLabel": "Clear filter",
+    "closeLabel": "Close",
     "filterResultsLabel": "Matching actions: {count}"
+  },
+  "ki-message": {
+    "assistantAuthor": "Assistant said",
+    "branchStatusLabel": "Response {index} of {count}",
+    "eventAuthor": "System event",
+    "nextBranchLabel": "Next response",
+    "previousBranchLabel": "Previous response",
+    "showActionsLabel": "Show reply actions",
+    "userAuthor": "You said"
   },
   "ki-meter": {
     "targetLabel": "Target"
@@ -399,10 +437,12 @@ const messages: LocaleMessages = {
     "label": "Main"
   },
   "ki-mobile-nav-item": {
-    "countLabel": "{count} new"
+    "countLabel": "{count} new",
+    "fallbackLabel": "Destination {destination}"
   },
   "ki-notification-center": {
     "allLabel": "All",
+    "closeLabel": "Close",
     "emptyLabel": "No notifications.",
     "filterLabel": "Show notifications",
     "heading": "Notifications",
@@ -447,9 +487,14 @@ const messages: LocaleMessages = {
     "runningLabel": "Running",
     "skippedLabel": "Skipped"
   },
+  "ki-popover": {
+    "closeLabel": "Close",
+    "label": "Popover"
+  },
   "ki-prompt-input": {
     "attachLabel": "Attach files",
     "attachmentsLabel": "Attachments",
+    "closeLabel": "Close",
     "commandLabel": "Command",
     "fileCountMessage": "{name} exceeds the maximum number of attachments.",
     "fileSizeMessage": "{name} exceeds the file size limit.",
@@ -513,6 +558,9 @@ const messages: LocaleMessages = {
     "suggestionCountSingular": "1 suggestion",
     "suggestionsLabel": "Suggestions"
   },
+  "ki-select": {
+    "closeLabel": "Close"
+  },
   "ki-show-more": {
     "allLinesLabel": "Show all {count} lines",
     "codePreviewLabel": "Code preview",
@@ -526,6 +574,11 @@ const messages: LocaleMessages = {
   },
   "ki-sidebar-item": {
     "countLabel": "{label}, {count} new"
+  },
+  "ki-slider": {
+    "label": "Slider",
+    "maximumLabel": "maximum",
+    "minimumLabel": "minimum"
   },
   "ki-sources": {
     "sourceCountLabel": "{count} source",
@@ -641,6 +694,13 @@ const messages: LocaleMessages = {
     "pendingLabel": "Pending",
     "retryLabel": "Retry",
     "runningLabel": "Running"
+  },
+  "ki-toolbar": {
+    "closeLabel": "Close",
+    "overflowLabel": "More actions"
+  },
+  "ki-tooltip": {
+    "closeLabel": "Close"
   },
   "ki-top-nav": {
     "label": "Main",

@@ -204,10 +204,14 @@ export class KiCitation {
           part="link"
           {...(source.href === undefined ? { type: 'button' } : { href: source.href })}
           tabIndex={0}
-          aria-label={formatSourceLabel(this.t('labelTemplate') || DEFAULT_LABEL, {
-            number: String(source.number),
-            title: source.title,
-          })}
+          aria-label={formatSourceLabel(
+            this.t('labelTemplate') ||
+              localizer(this.host, 'ki-citation')('labelTemplate', DEFAULT_LABEL),
+            {
+              number: String(source.number),
+              title: source.title,
+            },
+          )}
           aria-describedby="source-preview"
           onPointerDown={this.onPointerDown}
           onPointerCancel={this.onPointerCancel}

@@ -1,4 +1,5 @@
 import { AttachInternals, Component, Element, h, Prop, State, Watch } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import {
   formatSlider,
   moveBySteps,
@@ -157,7 +158,16 @@ export class KiSlider {
     this.syncSelection();
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.endDrag();
   }
 
@@ -316,13 +326,19 @@ export class KiSlider {
     return undefined;
   }
 
-  private renderThumb(index: Thumb, selection: SliderSelection, text: string, label: string) {
+  private renderThumb(
+    index: Thumb,
+    selection: SliderSelection,
+    text: string,
+    label: string,
+    built: ReturnType<typeof localizer>,
+  ) {
     const scale = this.scale;
     const value = selection[index];
     const suffix =
       index === 0
-        ? labelText(this.minimumLabel, MINIMUM_LABEL)
-        : labelText(this.maximumLabel, MAXIMUM_LABEL);
+        ? built('minimumLabel', labelText(this.minimumLabel, MINIMUM_LABEL))
+        : built('maximumLabel', labelText(this.maximumLabel, MAXIMUM_LABEL));
     return (
       <span
         part="thumb"
@@ -359,7 +375,8 @@ export class KiSlider {
       ? Math.max(0, Math.min(100, Math.floor(this.marks)))
       : 0;
     const formatter = formatSlider(this.locale(), this.format, this.currency);
-    const label = labelText(this.label, DEFAULT_LABEL);
+    const built = localizer(this.host, 'ki-slider');
+    const label = built('label', labelText(this.label, DEFAULT_LABEL));
     const first = formatter.format(selection[0]);
     const last = this.range ? formatter.format(selection[1]) : first;
 
@@ -406,8 +423,8 @@ export class KiSlider {
                 />
               ))}
             {centered && <span part="center-tick" aria-hidden="true" />}
-            {this.renderThumb(0, selection, first, label)}
-            {this.range && this.renderThumb(1, selection, last, label)}
+            {this.renderThumb(0, selection, first, label, built)}
+            {this.range && this.renderThumb(1, selection, last, label, built)}
           </div>
         </div>
         {this.helpText && (

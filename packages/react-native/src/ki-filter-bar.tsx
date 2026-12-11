@@ -373,7 +373,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
       <PickerModal
         open={menu !== undefined}
         label={menu?.label ?? text('label', options.label)}
-        closeLabel={options.closeLabel}
+        closeLabel={text('closeLabel', options.closeLabel)}
         restoreFocus={() => {
           if (returnKey.current !== null) focusOverlayField(buttons.current.get(returnKey.current));
         }}

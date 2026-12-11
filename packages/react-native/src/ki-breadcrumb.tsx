@@ -214,7 +214,7 @@ export function KiBreadcrumb(props: KiBreadcrumbProps) {
               </ScrollView>
               <BreadcrumbAction
                 controlRef={firstLink < 0 ? entry : undefined}
-                label={closeLabel}
+                label={localized('closeLabel', closeLabel)}
                 activate={dismiss}
               />
             </View>

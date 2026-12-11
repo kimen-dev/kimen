@@ -32,6 +32,7 @@ export function KiConversationList(props: KiConversationListProps) {
     ...resolved,
     cancelLabel: text('cancelLabel', resolved.cancelLabel),
     confirmDeleteLabel: text('confirmDeleteLabel', resolved.confirmDeleteLabel),
+    currentLabel: text('currentLabel', resolved.currentLabel),
     deleteLabel: text('deleteLabel', resolved.deleteLabel),
     emptyLabel: text('emptyLabel', resolved.emptyLabel),
     label: text('label', resolved.label),

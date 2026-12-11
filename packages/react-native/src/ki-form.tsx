@@ -124,6 +124,7 @@ export function KiForm(props: KiFormProps): ReactElement {
     integerLabel: text('integerLabel', resolved.integerLabel),
     maxLengthLabel: text('maxLengthLabel', resolved.maxLengthLabel),
     minLengthLabel: text('minLengthLabel', resolved.minLengthLabel),
+    requiredFieldLabel: text('requiredFieldLabel', resolved.requiredFieldLabel),
     resetLabel: text('resetLabel', resolved.resetLabel),
     submitLabel: text('submitLabel', resolved.submitLabel),
     submittedLabel: text('submittedLabel', resolved.submittedLabel),

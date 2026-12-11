@@ -122,10 +122,11 @@ export function KiConfirmation(props: KiConfirmationProps) {
       testID={request.testID}
       heading={heading}
       requested={!dismissed}
-      closeLabel={
+      closeLabel={localized(
+        'closeLabel',
         closeLabel.trim() ||
-        resolveKiConfirmationProps({ heading, action, approveLabel, denyLabel }).closeLabel
-      }
+          resolveKiConfirmationProps({ heading, action, approveLabel, denyLabel }).closeLabel,
+      )}
       onClose={() => {
         setDismissed(true);
       }}

@@ -24,6 +24,7 @@ import type { OptionContext } from './option-context.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
+import { useLocalizer } from './locale-text.js';
 import { usePointerHover } from './pointer-hover.js';
 import { useComponentTheme } from './theme-context.js';
 import { singleLineInput } from './single-line-input.js';
@@ -50,6 +51,7 @@ export function SelectControl({
   schemaOwned?: boolean;
 }): ReactElement {
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-select');
+  const localized = useLocalizer('ki-select');
   const disabled = useFormDisabled(options.disabled);
   const initial = useRef(options.defaultValue);
   const opener = useRef<ComponentRef<typeof View>>(null);
@@ -288,7 +290,7 @@ export function SelectControl({
       <PickerModal
         open={presented}
         label={name}
-        closeLabel={options.closeLabel}
+        closeLabel={localized('closeLabel', options.closeLabel)}
         opener={opener}
         initialFocus={initialRow}
         onClose={dismiss}

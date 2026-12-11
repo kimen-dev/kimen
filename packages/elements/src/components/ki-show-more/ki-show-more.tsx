@@ -159,15 +159,17 @@ export class KiShowMore {
       code && this.scrollsInline
         ? {
             role: 'region',
-            'aria-label':
-              text('codePreviewLabel', this.codePreviewLabel) || DEFAULT_CODE_PREVIEW_LABEL,
+            'aria-label': text(
+              'codePreviewLabel',
+              this.codePreviewLabel || DEFAULT_CODE_PREVIEW_LABEL,
+            ),
             tabIndex: 0,
           }
         : {};
     const label = this.open
       ? text('lessLabel', this.lessLabel)
       : code
-        ? (text('allLinesLabel', this.allLinesLabel) || DEFAULT_ALL_LINES_LABEL).replace(
+        ? text('allLinesLabel', this.allLinesLabel || DEFAULT_ALL_LINES_LABEL).replace(
             '{count}',
             String(this.lineCount),
           )

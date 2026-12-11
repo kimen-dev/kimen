@@ -4,6 +4,7 @@ import type { LocaleMessages } from '../utils/locale-registry';
 // every placeholder survives: locale-packs.spec.ts checks both.
 const messages: LocaleMessages = {
   'ki-ai-label': {
+    closeLabel: 'Cerrar',
     generatedAtLabel: 'Generado',
     label: 'IA',
     modelLabel: 'Modelo:',
@@ -36,12 +37,14 @@ const messages: LocaleMessages = {
     viewLabel: 'Mostrar',
   },
   'ki-audio': {
+    audioTitle: 'Reproductor de audio',
     errorLabel: 'No se ha podido reproducir el audio',
     muteLabel: 'Silenciar',
     pauseLabel: 'Pausar',
     playLabel: 'Reproducir',
     seekLabel: 'Desplazarse',
     speedLabel: 'Velocidad de reproducción',
+    timeLabel: '{elapsed} de {duration}',
     transcriptLabel: 'Leer la transcripción',
     unmuteLabel: 'Activar el sonido',
   },
@@ -64,10 +67,17 @@ const messages: LocaleMessages = {
     countLabel: '{count} tarjetas',
     limitLabel: '{count} tarjetas, límite {limit}',
     overLimitLabel: '{count} tarjetas, límite {limit}, límite superado',
+    singularCountLabel: '{count} tarjeta',
+    singularLimitLabel: '{count} tarjeta, límite {limit}',
+    singularOverLimitLabel: '{count} tarjeta, límite {limit}, límite superado',
   },
   'ki-breadcrumb': {
+    closeLabel: 'Cerrar',
     label: 'Ruta de navegación',
     moreLabel: 'Mostrar {n} niveles más',
+  },
+  'ki-breadcrumb-item': {
+    currentLabel: '{label}, página actual',
   },
   'ki-button': {
     loadingLabel: 'Cargando',
@@ -131,9 +141,12 @@ const messages: LocaleMessages = {
     reorderLabel: 'Mover',
   },
   'ki-chip-group': {
+    moveEarlierLabel: 'Mover antes',
+    moveLaterLabel: 'Mover después',
     reorderAnnouncement: '{label} movido a la posición {position} de {total}.',
   },
   'ki-citation': {
+    closeLabel: 'Cerrar',
     labelTemplate: 'Fuente {number}: {title}',
   },
   'ki-code-block': {
@@ -141,6 +154,7 @@ const messages: LocaleMessages = {
     copyErrorLabel: 'No se ha podido copiar',
     copyLabel: 'Copiar código',
     highlightLabel: 'Líneas resaltadas',
+    label: 'Código',
   },
   'ki-color-picker': {
     areaLabel: 'Saturación y brillo',
@@ -157,6 +171,7 @@ const messages: LocaleMessages = {
   },
   'ki-combobox': {
     addLabel: 'Añadir «{text}»',
+    closeLabel: 'Cerrar',
     emptyLabel: 'Sin resultados',
     loadingLabel: 'Cargando resultados',
     removeLabel: 'Quitar {label}',
@@ -177,6 +192,7 @@ const messages: LocaleMessages = {
   },
   'ki-confirmation': {
     approvedLabel: 'Aprobado',
+    closeLabel: 'Cerrar',
     deniedLabel: 'Denegado',
     expiredLabel: 'Caducado',
     rememberLabel: 'Permitir esta acción durante el resto de la conversación',
@@ -193,10 +209,12 @@ const messages: LocaleMessages = {
   'ki-conversation': {
     jumpLabel: 'Ir al último mensaje',
     label: 'Conversación',
+    replyAnnouncementLabel: 'El asistente ha respondido',
   },
   'ki-conversation-list': {
     cancelLabel: 'Cancelar',
     confirmDeleteLabel: '¿Eliminar esta conversación?',
+    currentLabel: '{label}, página actual',
     deleteLabel: 'Eliminar',
     emptyLabel: 'No hay conversaciones',
     label: 'Chats',
@@ -287,12 +305,16 @@ const messages: LocaleMessages = {
     unifiedLabel: 'Unificada',
     unresolvedLabel: 'Líneas sin resolver',
   },
+  'ki-drawer': {
+    closeLabel: 'Cerrar',
+  },
   'ki-fab-menu': {
     closeLabel: 'Cerrar el menú',
   },
   'ki-file-card': {
     downloadLabel: 'Descargar',
     errorLabel: 'Error al subir',
+    openLabel: 'Abrir',
     removeLabel: 'Quitar',
     uploadingLabel: 'Subiendo',
   },
@@ -328,6 +350,7 @@ const messages: LocaleMessages = {
   'ki-filter-bar': {
     appliedLabel: 'Filtros aplicados',
     clearLabel: 'Borrar todo',
+    closeLabel: 'Cerrar',
     label: 'Filtros',
     removeLabel: 'Quitar {label}',
     resultsLabel: '{count} resultados',
@@ -344,6 +367,7 @@ const messages: LocaleMessages = {
     integerLabel: 'Introduce un número entero.',
     maxLengthLabel: 'Introduce {limit} caracteres como máximo.',
     minLengthLabel: 'Introduce al menos {limit} caracteres.',
+    requiredFieldLabel: 'Obligatorio',
     resetLabel: 'Restablecer',
     submitLabel: 'Enviar',
     submittedLabel: 'Formulario enviado',
@@ -392,9 +416,23 @@ const messages: LocaleMessages = {
   'ki-link': {
     externalLabel: '(se abre en una pestaña nueva)',
   },
+  'ki-markdown': {
+    taskCheckedLabel: 'Marcada',
+    taskUncheckedLabel: 'Sin marcar',
+  },
   'ki-menu': {
     clearLabel: 'Borrar filtro',
+    closeLabel: 'Cerrar',
     filterResultsLabel: 'Acciones coincidentes: {count}',
+  },
+  'ki-message': {
+    assistantAuthor: 'El asistente dijo',
+    branchStatusLabel: 'Respuesta {index} de {count}',
+    eventAuthor: 'Evento del sistema',
+    nextBranchLabel: 'Respuesta siguiente',
+    previousBranchLabel: 'Respuesta anterior',
+    showActionsLabel: 'Mostrar acciones de la respuesta',
+    userAuthor: 'Dijiste',
   },
   'ki-meter': {
     targetLabel: 'Objetivo',
@@ -452,6 +490,10 @@ const messages: LocaleMessages = {
     pendingLabel: 'Por hacer',
     runningLabel: 'En ejecución',
     skippedLabel: 'Omitido',
+  },
+  'ki-popover': {
+    closeLabel: 'Cerrar',
+    label: 'Ventana emergente',
   },
   'ki-prompt-input': {
     attachLabel: 'Adjuntar archivos',
@@ -520,6 +562,9 @@ const messages: LocaleMessages = {
     suggestionCountSingular: '1 sugerencia',
     suggestionsLabel: 'Sugerencias',
   },
+  'ki-select': {
+    closeLabel: 'Cerrar',
+  },
   'ki-show-more': {
     allLinesLabel: 'Mostrar las {count} líneas',
     codePreviewLabel: 'Vista previa del código',
@@ -533,6 +578,11 @@ const messages: LocaleMessages = {
   },
   'ki-sidebar-item': {
     countLabel: '{label}, {count} nuevos',
+  },
+  'ki-slider': {
+    label: 'Control deslizante',
+    maximumLabel: 'máximo',
+    minimumLabel: 'mínimo',
   },
   'ki-sources': {
     sourceCountLabel: '{count} fuente',
@@ -648,6 +698,13 @@ const messages: LocaleMessages = {
     pendingLabel: 'Pendiente',
     retryLabel: 'Reintentar',
     runningLabel: 'En ejecución',
+  },
+  'ki-toolbar': {
+    closeLabel: 'Cerrar',
+    overflowLabel: 'Más acciones',
+  },
+  'ki-tooltip': {
+    closeLabel: 'Cerrar',
   },
   'ki-top-nav': {
     label: 'Principal',

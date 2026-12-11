@@ -91,7 +91,7 @@ export function KiCitation(props: KiCitationProps) {
           setOpen(next);
         }}
         label={label}
-        closeLabel={resolved.closeLabel}
+        closeLabel={localized('closeLabel', resolved.closeLabel)}
         trigger={
           <Pressable
             {...pointer}
