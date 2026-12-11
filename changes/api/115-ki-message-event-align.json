@@ -1,0 +1,208 @@
+{
+  "baselineSha256": "6f67ef689ecccd82eda801ca66dbfa85053901eae95bd9c3aa3e27bb9f1441ee",
+  "baselineVersions": {
+    "@kimen/elements": "0.11.0",
+    "@kimen/tokens": "0.11.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-message/cssProperties/--ki-message-event-align": {
+      "after": "42d1a93a074c3e6aa2b4fd08763bc1bcb38800195a235da8177d7b275356dd39",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-message/cssProperties/--ki-message-event-text-align": {
+      "after": "ddf74fd26b7d1727f35a472211c763ef78f5d7ed1ad5a1e0ae5b36546bb132f5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-conversation/--ki-message-event-align": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-conversation/--ki-message-event-text-align": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-message/--ki-message-event-align": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-message/--ki-message-event-text-align": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-message-event-align": {
+      "after": "9f2cecf705e4931ff30ca53f5e07ec873894e191c5e8859ab4f8281f09b157e9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-message-event-text-align": {
+      "after": "4a84ca6466430213fd2b8f67b3af3f4494dde62847ced7ecb0632a079a70c0ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-message-event-align": {
+      "after": "530175a8ba1d272098f8eda38519030f94c0711120990d1548c36480f5a7c62a",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-message-event-text-align": {
+      "after": "2432f2bbfdbe0cedd081f71a8cc149a50f8ce531f225bb7217705d4add526853",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "ki-message: event alignment and text alignment tokens",
+  "release": "minor",
+  "schemaVersion": 3
+}

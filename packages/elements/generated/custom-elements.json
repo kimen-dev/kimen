@@ -41649,9 +41649,19 @@
               "default": "var(--ki-text-primary-on-primary-light)"
             },
             {
+              "name": "--ki-message-event-align",
+              "description": "Position of the event text between its two rules as a fraction of the line: 0 starts the line and removes the leading rule, 0.5 centers it between both rules, 1 ends the line and removes the trailing rule.",
+              "default": "0.5"
+            },
+            {
               "name": "--ki-message-event-fg",
               "description": "Text and icon ink of a system event on the page surface.",
               "default": "var(--ki-text-supporting)"
+            },
+            {
+              "name": "--ki-message-event-text-align",
+              "description": "Alignment of event text that wraps onto several lines. Use start with an align of 0 and end with an align of 1.",
+              "default": "center"
             },
             {
               "name": "--ki-message-padding",

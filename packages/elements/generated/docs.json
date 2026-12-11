@@ -52918,7 +52918,7 @@
         }
       ],
       "usage": {
-        "examples": "# ki-message examples\n\n## User and event messages\n\n```html\n<ki-message message-role=\"user\">Can I export my settings?</ki-message>\n<ki-message message-role=\"event\" icon-name=\"search\">Found the export guide</ki-message>\n```\n\n## Assistant reply with an avatar and action\n\nThe `author` prop names the article. Put formatted content in the default\nslot and application controls in `actions`.\n\n```html\n<ki-message message-role=\"assistant\" author=\"Ava said\">\n  <ki-avatar slot=\"avatar\" size=\"xs\" initials=\"AV\"></ki-avatar>\n  <strong>Yes.</strong> Choose <code>JSON</code> from the export menu.\n  <details slot=\"actions\">\n    <summary>View source</summary>\n    Settings export guide\n  </details>\n</ki-message>\n```\n\n## Streaming reply\n\nAdd `streaming` while the content is arriving, then remove it when the\ncomplete reply is available. Use a registered Markdown component in the\ndefault slot when your application displays formatted Markdown.\n\n```html\n<ki-message message-role=\"assistant\" streaming>Choose the export format</ki-message>\n```\n\n## Alternative replies\n\n```html\n<ki-message branch-index=\"2\" branch-count=\"3\">Choose JSON for a readable copy.</ki-message>\n```\n\nHandle `ki-branch-change` to show the requested alternative. Set\n`branchIndex` to `event.detail.index` when replacing the reply content.\nSet `actions-label` when the reply supplies a toolbar. The Conversation\nguide includes the complete Message actions recipe.\n"
+        "examples": "# ki-message examples\n\n## User and event messages\n\n```html\n<ki-message message-role=\"user\">Can I export my settings?</ki-message>\n<ki-message message-role=\"event\" icon-name=\"search\">Found the export guide</ki-message>\n```\n\n## Start-aligned event\n\nAn event is centered between two rules by default. Set the align token to `0`\nto start the line at the leading edge, which removes the leading rule, or to\n`1` to end it at the trailing edge. Add the text alignment token so wrapped\nlines follow the same edge.\n\n```html\n<ki-message\n  message-role=\"event\"\n  style=\"--ki-message-event-align: 0; --ki-message-event-text-align: start\"\n>Seed updated</ki-message>\n```\n\n## Assistant reply with an avatar and action\n\nThe `author` prop names the article. Put formatted content in the default\nslot and application controls in `actions`.\n\n```html\n<ki-message message-role=\"assistant\" author=\"Ava said\">\n  <ki-avatar slot=\"avatar\" size=\"xs\" initials=\"AV\"></ki-avatar>\n  <strong>Yes.</strong> Choose <code>JSON</code> from the export menu.\n  <details slot=\"actions\">\n    <summary>View source</summary>\n    Settings export guide\n  </details>\n</ki-message>\n```\n\n## Streaming reply\n\nAdd `streaming` while the content is arriving, then remove it when the\ncomplete reply is available. Use a registered Markdown component in the\ndefault slot when your application displays formatted Markdown.\n\n```html\n<ki-message message-role=\"assistant\" streaming>Choose the export format</ki-message>\n```\n\n## Alternative replies\n\n```html\n<ki-message branch-index=\"2\" branch-count=\"3\">Choose JSON for a readable copy.</ki-message>\n```\n\nHandle `ki-branch-change` to show the requested alternative. Set\n`branchIndex` to `event.detail.index` when replacing the reply content.\nSet `actions-label` when the reply supplies a toolbar. The Conversation\nguide includes the complete Message actions recipe.\n"
       },
       "props": [
         {
@@ -53555,9 +53555,19 @@
           "default": "var(--ki-text-primary-on-primary-light)"
         },
         {
+          "name": "--ki-message-event-align",
+          "description": "Position of the event text between its two rules as a fraction of the line: 0 starts the line and removes the leading rule, 0.5 centers it between both rules, 1 ends the line and removes the trailing rule.",
+          "default": "0.5"
+        },
+        {
           "name": "--ki-message-event-fg",
           "description": "Text and icon ink of a system event on the page surface.",
           "default": "var(--ki-text-supporting)"
+        },
+        {
+          "name": "--ki-message-event-text-align",
+          "description": "Alignment of event text that wraps onto several lines. Use start with an align of 0 and end with an align of 1.",
+          "default": "center"
         },
         {
           "name": "--ki-message-padding",

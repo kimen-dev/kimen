@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 615 semantic and 3034
+The value tables list 615 semantic and 3036
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1965,7 +1965,9 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-message-avatar-bg` | `#ffebe5` | Solid primary container of the default assistant avatar. |
 | `--ki-message-avatar-bg-image` | `none` | Optional image over the default assistant avatar background. |
 | `--ki-message-avatar-fg` | `#9a3715` | Glyph ink inside the default assistant avatar. |
+| `--ki-message-event-align` | `0.5` | Position of the event text between its two rules as a fraction of the line: 0 starts the line and removes the leading rule, 0.5 centers it between both rules, 1 ends the line and removes the trailing rule. |
 | `--ki-message-event-fg` | `#5e5953` | Text and icon ink of a system event on the page surface. |
+| `--ki-message-event-text-align` | `center` | Alignment of event text that wraps onto several lines. Use start with an align of 0 and end with an align of 1. |
 | `--ki-message-padding` | `0.5rem 0.75rem` | Block and inline padding inside a user bubble, in that order. |
 | `--ki-message-radius` | `16px` | Radius of the user bubble corners. |
 | `--ki-message-user-backdrop-filter` | `none` | Complete filter behind the user bubble. |

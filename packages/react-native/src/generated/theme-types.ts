@@ -1952,7 +1952,9 @@ export interface NativeComponentTokens {
   readonly "ki-message-assistant-fg": string;
   readonly "ki-message-avatar-bg": string;
   readonly "ki-message-avatar-fg": string;
+  readonly "ki-message-event-align": number;
   readonly "ki-message-event-fg": string;
+  readonly "ki-message-event-text-align": string;
   readonly "ki-message-radius": number;
   readonly "ki-message-user-bg": string;
   readonly "ki-message-user-bg-image": NativeGradient | null;

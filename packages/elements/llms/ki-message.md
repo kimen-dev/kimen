@@ -21,6 +21,20 @@ Prompt input, page alerts or tool execution.
 <ki-message message-role="event" icon-name="search">Found the export guide</ki-message>
 ```
 
+## Start-aligned event
+
+An event is centered between two rules by default. Set the align token to `0`
+to start the line at the leading edge, which removes the leading rule, or to
+`1` to end it at the trailing edge. Add the text alignment token so wrapped
+lines follow the same edge.
+
+```html
+<ki-message
+  message-role="event"
+  style="--ki-message-event-align: 0; --ki-message-event-text-align: start"
+>Seed updated</ki-message>
+```
+
 ## Assistant reply with an avatar and action
 
 The `author` prop names the article. Put formatted content in the default
@@ -145,7 +159,9 @@ None.
 - `--ki-message-avatar-bg`: Solid primary container of the default assistant avatar. Default: `var(--ki-surface-primary-low-em)`.
 - `--ki-message-avatar-bg-image`: Optional image over the default assistant avatar background. Default: `var(--ki-surface-image-none)`.
 - `--ki-message-avatar-fg`: Glyph ink inside the default assistant avatar. Default: `var(--ki-text-primary-on-primary-light)`.
+- `--ki-message-event-align`: Position of the event text between its two rules as a fraction of the line: 0 starts the line and removes the leading rule, 0.5 centers it between both rules, 1 ends the line and removes the trailing rule. Default: `0.5`.
 - `--ki-message-event-fg`: Text and icon ink of a system event on the page surface. Default: `var(--ki-text-supporting)`.
+- `--ki-message-event-text-align`: Alignment of event text that wraps onto several lines. Use start with an align of 0 and end with an align of 1. Default: `center`.
 - `--ki-message-padding`: Block and inline padding inside a user bubble, in that order. Default: `var(--ki-layout-conversation-bubble-padding)`.
 - `--ki-message-radius`: Radius of the user bubble corners. Default: `var(--ki-layout-conversation-bubble-radius)`.
 - `--ki-message-user-backdrop-filter`: Complete filter behind the user bubble. Default: `var(--ki-effect-component-no-backdrop-filter)`.
