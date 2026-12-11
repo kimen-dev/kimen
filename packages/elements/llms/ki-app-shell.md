@@ -62,6 +62,7 @@ Dock an inspection panel beside a table. The region opens while a child has `slo
 
 ```html
 <ki-app-shell style="--ki-app-shell-aside-size: 22rem; --ki-app-shell-aside-padding: var(--ki-space-3xl)">
+  <a slot="skip" href="#open">Skip to main content</a>
   <header slot="header">Incidents</header>
   <ki-sidebar slot="nav" label="Incident routes">
     <ki-sidebar-item icon-name="inbox"><a href="#open">Open</a></ki-sidebar-item>
