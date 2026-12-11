@@ -530,5 +530,9 @@
     "ki-form.css": "70daf857b8864c18187673cf8db61712c2f5c2f1f4a7d9a47598b0d22a64f2b8",
     "ki-switch.css": "38dd7942996eb3c1d7a29a4382b6589ad7eee67962ec7bd416b57dc611a9a32a",
     "tokens.css": "cffb9e698beec37aefe85217c2a09cf9bbc2ed5fab82871f9f6260560ff679d4"
+  },
+  "appShellAside": {
+    "ki-app-shell.css": "97815802282cab3e4b08f761479030e758e7bf0e982d0427847397a0b82e5771",
+    "tokens.css": "b011cc07b5d81e765a57bde1787a7b44880448db5918d52df80ba4be81fe7b0f"
   }
 }
