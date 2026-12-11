@@ -346,7 +346,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly props: {
         readonly aside: {
           readonly type: "boolean";
-          readonly description: "Shows the complementary region.";
+          readonly description: "Shows the complementary region even when it has no content.\nOtherwise the region opens by itself while it has content.";
           readonly default: false;
         };
         readonly "aside-label": {
@@ -392,7 +392,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly slots: {
         readonly "": "A main element or the contents of the main landmark.";
-        readonly aside: "Supporting content in the complementary region.";
+        readonly aside: "Supporting content in the complementary region, which opens while it has content.";
         readonly header: "Header content, a native header or a ki-top-nav.";
         readonly "mobile-nav": "Optional ki-mobile-nav with primary destinations.";
         readonly nav: "A ki-sidebar with the application's full navigation.";

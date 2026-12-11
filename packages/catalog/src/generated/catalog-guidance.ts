@@ -67,7 +67,7 @@ export const catalogGuidance: CatalogGuidance = {
       "ki-app-shell-change": "Reports the reflected collapsed state after the sidebar is toggled by the user."
     },
     "props": {
-      "aside": "Shows the complementary region.",
+      "aside": "Shows the complementary region even when it has no content.\nOtherwise the region opens by itself while it has content.",
       "aside-label": "Label for the complementary region.",
       "close-navigation-label": "Accessible name of the drawer's dismissal button.",
       "collapse-at": "CSS inline size below which the full navigation moves to the drawer.",
@@ -79,7 +79,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "slots": {
       "": "A main element or the contents of the main landmark.",
-      "aside": "Supporting content in the complementary region.",
+      "aside": "Supporting content in the complementary region, which opens while it has content.",
       "header": "Header content, a native header or a ki-top-nav.",
       "mobile-nav": "Optional ki-mobile-nav with primary destinations.",
       "nav": "A ki-sidebar with the application's full navigation.",

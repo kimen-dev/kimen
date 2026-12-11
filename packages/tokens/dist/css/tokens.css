@@ -960,6 +960,8 @@
   --ki-app-shell-header-height:var(--ki-button-xl-height);
   --ki-app-shell-header-padding:var(--ki-space-3xl);
   --ki-app-shell-content-padding:var(--ki-space-7xl);
+  --ki-app-shell-aside-padding:var(--ki-app-shell-content-padding);
+  --ki-app-shell-aside-size:auto;
   --ki-artifact-bg:var(--ki-card-bg);
   --ki-artifact-fg:var(--ki-card-fg);
   --ki-audio-bg:var(--ki-card-bg);

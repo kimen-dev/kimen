@@ -39,6 +39,18 @@
           "$value": "{ki.space.7xl}",
           "$description": "Content inset."
         }
+      },
+      "aside": {
+        "padding": {
+          "$type": "dimension",
+          "$value": "{ki.app-shell.content.padding}",
+          "$description": "Inset of the complementary region. Follows the content inset by default."
+        },
+        "size": {
+          "$type": "other",
+          "$value": "{ki.foundation.keyword.auto}",
+          "$description": "Inline size of the complementary region's column in the wide layout. Automatic sizes it to its content."
+        }
       }
     }
   }

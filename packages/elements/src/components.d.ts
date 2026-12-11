@@ -373,7 +373,7 @@ export namespace Components {
      */
     interface KiAppShell {
         /**
-          * Shows the complementary region.
+          * Shows the complementary region even when it has no content. Otherwise the region opens by itself while it has content.
           * @default false
          */
         "aside": boolean;
@@ -13068,7 +13068,7 @@ declare namespace LocalJSX {
      */
     interface KiAppShell {
         /**
-          * Shows the complementary region.
+          * Shows the complementary region even when it has no content. Otherwise the region opens by itself while it has content.
           * @default false
          */
         "aside"?: boolean;

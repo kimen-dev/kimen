@@ -1264,7 +1264,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Shows the complementary region."
+              "description": "Shows the complementary region even when it has no content.\nOtherwise the region opens by itself while it has content."
             },
             {
               "name": "aside-label",
@@ -1348,7 +1348,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Shows the complementary region.",
+              "description": "Shows the complementary region even when it has no content.\nOtherwise the region opens by itself while it has content.",
               "attribute": "aside",
               "reflects": true
             },
@@ -1465,7 +1465,7 @@
             },
             {
               "name": "aside",
-              "description": "Supporting content in the complementary region."
+              "description": "Supporting content in the complementary region, which opens while it has content."
             },
             {
               "name": "header",
@@ -1515,6 +1515,16 @@
             }
           ],
           "cssProperties": [
+            {
+              "name": "--ki-app-shell-aside-padding",
+              "description": "Inset of the complementary region. Follows the content inset by default.",
+              "default": "var(--ki-app-shell-content-padding)"
+            },
+            {
+              "name": "--ki-app-shell-aside-size",
+              "description": "Inline size of the complementary region's column in the wide layout. Automatic sizes it to its content.",
+              "default": "auto"
+            },
             {
               "name": "--ki-app-shell-bg",
               "description": "Application surface.",

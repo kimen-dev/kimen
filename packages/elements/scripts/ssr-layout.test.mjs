@@ -1,5 +1,6 @@
 // @spec:309-web-ssr-progressive-enhancement
 // @spec:234-ki-calendar
+// @spec:223-ki-app-shell
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createFragment } from '@stencil/core/mock-doc';
@@ -69,3 +70,29 @@ for (const tag of [
     }
   });
 }
+
+test('223 S13: server markup with aside content includes the aside region without the attribute', async () => {
+  const { html } = await renderToString(
+    `<ki-app-shell label="Incidents">
+      <header slot="header">Incidents</header>
+      <main id="main" tabindex="-1"><h1>Incidents</h1></main>
+      <div slot="aside">INC-42</div>
+    </ki-app-shell>`,
+    { fullDocument: false, serializeShadowRoot: 'declarative-shadow-dom' },
+  );
+  const shell = createFragment(html).querySelector('ki-app-shell');
+  assert.equal(shell.hasAttribute('aside'), false);
+  const root = shell.querySelector('template').content;
+  const aside = root.querySelector('[part="aside"]');
+  assert.ok(aside);
+  assert.equal(aside.getAttribute('aria-label'), 'Related content');
+  assert.ok(aside.querySelector('slot[name="aside"]'));
+  assert.ok(root.querySelector('[part="frame"]').classList.contains('has-aside'));
+
+  const { html: bare } = await renderToString(
+    '<ki-app-shell><header slot="header">Incidents</header><main id="main"></main></ki-app-shell>',
+    { fullDocument: false, serializeShadowRoot: 'declarative-shadow-dom' },
+  );
+  const empty = createFragment(bare).querySelector('ki-app-shell template').content;
+  assert.equal(empty.querySelector('[part="aside"]'), null);
+});
