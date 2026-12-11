@@ -59,14 +59,6 @@
       }
     },
     "cssProperties": {
-      "--ki-control-border-width": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Stroke width of the boundary of a compact control.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-density-space-scale": {
         "default": null,
         "deprecatedSince": null,
@@ -197,14 +189,6 @@
         "default": null,
         "deprecatedSince": null,
         "description": "The surface around the hierarchy.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "status": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "Polite announcements of a reorder. Present only while the tree is reorderable.",
         "replacement": null,
         "required": false,
         "type": null

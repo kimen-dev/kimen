@@ -226,7 +226,7 @@ export class KiTreeItem {
       ? {
           role: 'treeitem',
           'aria-label': authoredLabel,
-          'aria-labelledby': authoredLabel ? null : 'label',
+          'aria-labelledby': authoredLabel || this.hasEnd ? null : 'label',
           'aria-level': this.host.getAttribute('aria-level') ?? this.serverLevel(),
           'aria-expanded':
             this.host.getAttribute('aria-expanded') ??

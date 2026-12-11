@@ -8387,7 +8387,7 @@
     "status": "landed",
     "exclusions": [
       {
-        "members": ["part:base", "part:status"],
+        "members": ["part:base"],
         "reason": "React Native views have no shadow parts."
       },
       {
@@ -8396,7 +8396,6 @@
       },
       {
         "members": [
-          "css:--ki-control-border-width",
           "css:--ki-density-space-scale",
           "css:--ki-tree-backdrop-filter",
           "css:--ki-tree-bg",

@@ -61,6 +61,7 @@ beforeAll(() => {
 
 afterEach(async () => {
   fixture.replaceChildren();
+  document.querySelector('[data-ki-announcer]')?.remove();
   await parkPointer();
 });
 
@@ -145,8 +146,9 @@ function order(parent: Element): (string | null)[] {
   return [...parent.children].filter((child) => child.localName === 'ki-tree-item').map(idOf);
 }
 
-function status(tree: HTMLElement): string | undefined {
-  return tree.shadowRoot?.querySelector('[part="status"]')?.textContent ?? undefined;
+// The tree speaks through one shared live region outside its tree role.
+function status(): string {
+  return document.querySelector('[data-ki-announcer]')?.textContent ?? '';
 }
 
 async function focusRow(id: string): Promise<void> {
@@ -203,7 +205,7 @@ it('S31 cancels an active drag with Escape and announces it', async () => {
 
   await browser.pressAndReleasePointer(at('readme'), at('package', 0.8), { key: 'Escape' });
 
-  await expect.poll(() => status(tree)).toBe('Move cancelled: README.md');
+  await expect.poll(() => status()).toBe('Move cancelled: README.md');
   expect(seen).toEqual([]);
   expect(fixture.querySelector('[data-ki-tree-drop], [data-ki-tree-picked]')).toBeNull();
 });
@@ -245,7 +247,7 @@ it('S33 requests nothing when the move leaves the position unchanged', async () 
   await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}');
 
   expect(seen).toEqual([]);
-  expect(status(tree)).toBe('');
+  expect(status()).toBe('');
 });
 
 it('S34 announces a keyboard move politely', async () => {
@@ -254,8 +256,10 @@ it('S34 announces a keyboard move politely', async () => {
 
   await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}');
 
-  await expect.poll(() => status(tree)).toBe('Move requested: package.json to Files, position 1');
-  expect(tree.shadowRoot?.querySelector('[part="status"]')?.getAttribute('role')).toBe('status');
+  await expect.poll(() => status()).toBe('Move requested: package.json to Files, position 1');
+  expect(document.querySelector('[data-ki-announcer]')?.getAttribute('role')).toBe('status');
+  expect(tree.querySelector('[role="status"]')).toBeNull();
+  expect(tree.shadowRoot?.querySelector('[role="status"]')).toBeNull();
 });
 
 it('S35 announces the pickup and each destination of a drag', async () => {
@@ -264,22 +268,24 @@ it('S35 announces the pickup and each destination of a drag', async () => {
 
   pointer('pointerdown', row('readme'), at('readme'));
   pointer('pointermove', row('readme'), { ...at('readme'), y: at('readme').y + 12 });
-  await expect.poll(() => status(tree)).toBe('Picked up README.md');
+  await expect.poll(() => status()).toBe('Picked up README.md');
 
   pointer('pointermove', row('package'), at('package', 0.8));
-  await expect.poll(() => status(tree)).toBe('Files, position 2');
+  await expect.poll(() => status()).toBe('Files, position 2');
   pointer('pointerup', row('package'), at('package', 0.8));
   await expect.poll(() => seen.length).toBe(1);
 });
 
 it('S36 announces the cancellation when a handler refuses the move', async () => {
   const tree = await mount(nested);
-  const seen = requests(tree, (event) => event.preventDefault());
+  const seen = requests(tree, (event) => {
+    event.preventDefault();
+  });
   await focusRow('package');
 
   await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
 
-  await expect.poll(() => status(tree)).toBe('Move cancelled: package.json');
+  await expect.poll(() => status()).toBe('Move cancelled: package.json');
   expect(seen).toHaveLength(1);
 });
 
@@ -292,7 +298,7 @@ it('S37 offers no reordering to a tree that is not reorderable', async () => {
   await browser.pressAndReleasePointer(at('readme'), at('package', 0.8));
 
   expect(seen).toEqual([]);
-  expect(tree.shadowRoot?.querySelector('[part="status"]')).toBeNull();
+  expect(status()).toBe('');
   expect(item('package').hasAttribute('data-ki-reorderable')).toBe(false);
   expect(row('package').hasAttribute('aria-keyshortcuts')).toBe(false);
 });
@@ -337,7 +343,7 @@ it('S41 does not drag a disabled row', async () => {
   await browser.pressAndReleasePointer(at('archive'), at('package', 0.2));
 
   expect(seen).toEqual([]);
-  expect(status(tree)).toBe('');
+  expect(status()).toBe('');
 });
 
 it('S42 does not drop a branch into its own descendants', async () => {

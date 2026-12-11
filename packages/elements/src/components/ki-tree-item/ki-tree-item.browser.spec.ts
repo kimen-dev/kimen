@@ -111,13 +111,14 @@ it('S44 describes the item by its end content without adding it to the name', as
   const row = itemRow('intro');
   const label = row.querySelector('[part="label"]');
   expect(label?.id).toBe('label');
-  expect(row.getAttribute('aria-labelledby')).toBe('label');
+  expect(row.hasAttribute('aria-labelledby')).toBe(false);
   const description = row.getAttribute('aria-describedby');
   expect(description).toBe('end');
   const end = row.querySelector<HTMLElement>(`#${description ?? ''}`);
+  expect(end?.getAttribute('aria-hidden')).toBe('true');
   const slot = end?.querySelector('slot');
   expect(slot?.assignedElements().map((element) => element.textContent)).toEqual(['draft']);
-  expect(label?.textContent?.includes('draft')).toBe(false);
+  expect(label?.textContent.includes('draft')).toBe(false);
   await expect
     .element(page.getByRole('treeitem', { name: 'Introduction', exact: true }))
     .toBeVisible();

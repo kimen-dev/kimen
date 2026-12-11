@@ -1,4 +1,5 @@
-import { Component, Element, Event, Host, Listen, Prop, State, Watch, h } from '@stencil/core';
+import { Component, Element, Event, Host, Listen, Prop, Watch, h } from '@stencil/core';
+import { announce } from '../../utils/announcer';
 import { localizer, watchLocale } from '../../utils/locale';
 import { defaultSlotAnchor } from '../../utils/default-slot-anchor';
 import {
@@ -84,7 +85,6 @@ interface Row {
  * @whenNotToUse flat lists of peers, menus of commands, or submitted form values.
  * @slot - Direct ki-tree-item children in reading order.
  * @part base - The surface around the hierarchy.
- * @part status - Polite announcements of a reorder. Present only while the tree is reorderable.
  */
 // Shadow encloses the surface. Items supply their own focusable semantic rows.
 @Component({ tag: 'ki-tree', styleUrl: 'ki-tree.css', shadow: true })
@@ -128,8 +128,6 @@ export class KiTree {
    */
   @Event({ eventName: 'ki-move', bubbles: true, composed: true, cancelable: true })
   kiMove!: EventEmitter<KiTreeMoveDetail>;
-
-  @State() private announcement = '';
 
   private observer?: MutationObserver;
   private rows: Row[] = [];
@@ -208,7 +206,6 @@ export class KiTree {
   @Watch('reorderable')
   protected reorderableChanged(): void {
     this.cancelDrag(false);
-    this.announcement = '';
     this.reconcile();
   }
 
@@ -303,8 +300,12 @@ export class KiTree {
     else control.removeAttribute('aria-owns');
     const label = item.getAttribute('aria-label');
     // IDREFs stay inside the item's shadow root. An explicit author name
-    // takes precedence over the default name from the visible label.
-    if (label) control.removeAttribute('aria-labelledby');
+    // takes precedence over the default name from the visible label. A row
+    // with end content takes its name from its own content instead: the end
+    // text is hidden from it and described separately, and a name that points
+    // at the label would make the visible end text look like a mismatch.
+    const ended = Array.from(item.children).some((child) => child.getAttribute('slot') === 'end');
+    if (label || ended) control.removeAttribute('aria-labelledby');
     else control.setAttribute('aria-labelledby', 'label');
     control.ariaLabel = label;
     control.ariaLevel = item.ariaLevel ?? String(row.level);
@@ -420,11 +421,13 @@ export class KiTree {
   }
 
   private say(template: string, row: Row, destination?: Destination<Row>): void {
-    this.announcement = moveAnnouncement(template, {
-      item: row.label,
-      parent: destination?.parent?.label ?? this.t('label'),
-      position: (destination?.index ?? 0) + 1,
-    });
+    announce(
+      moveAnnouncement(template, {
+        item: row.label,
+        parent: destination?.parent?.label ?? this.t('label'),
+        position: (destination?.index ?? 0) + 1,
+      }),
+    );
   }
 
   private markDrop(row: Row | undefined, placement: DropPlacement | undefined): void {
@@ -717,11 +720,6 @@ export class KiTree {
         <div part="base">
           <slot />
         </div>
-        {this.reorderable && (
-          <span part="status" role="status">
-            {this.announcement}
-          </span>
-        )}
       </Host>
     );
   }

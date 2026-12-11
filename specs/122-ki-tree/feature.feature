@@ -304,7 +304,7 @@ Feature: Tree exposes an expandable hierarchy
     Given the Files tree is not reorderable
     When the user drags README.md onto package.json
     Then the tree reports no ki-move event
-    And Files has no announcement region
+    And Files makes no announcement
 
   # S38
   Scenario: Arrow keys still move focus in a reorderable tree

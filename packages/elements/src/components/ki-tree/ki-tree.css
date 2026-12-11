@@ -29,12 +29,3 @@
     backdrop-filter: none;
   }
 }
-
-[part="status"] {
-  position: absolute;
-  inline-size: var(--ki-control-border-width);
-  block-size: var(--ki-control-border-width);
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}

@@ -134,7 +134,6 @@ None.
 ## Parts
 
 - `base`: The surface around the hierarchy.
-- `status`: Polite announcements of a reorder. Present only while the tree is reorderable.
 
 ## Events
 
@@ -147,7 +146,6 @@ None.
 
 ## CSS custom properties
 
-- `--ki-control-border-width`: Stroke width of the boundary of a compact control. Default: `var(--ki-size-border-hairline)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-tree-backdrop-filter`: Complete backdrop filter behind the surface. Default: `var(--ki-effect-no-backdrop-filter)`.
 - `--ki-tree-bg`: Base surface of the hierarchy. Default: onmars `var(--ki-card-bg)`, material3 `var(--ki-surface-s0)`.

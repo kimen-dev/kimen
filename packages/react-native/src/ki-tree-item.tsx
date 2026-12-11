@@ -247,7 +247,9 @@ export function KiTreeItem(props: KiTreeItemProps) {
               importantForAccessibility="no-hide-descendants"
               style={{ marginStart: 'auto', flexShrink: 0 }}
             >
-              {end}
+              <OverlayContent style={{ color: ink, fontSize: tokens['ki-typography-size-body'] }}>
+                {end}
+              </OverlayContent>
             </View>
           )}
         </Pressable>

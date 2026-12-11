@@ -91205,10 +91205,6 @@
         {
           "name": "part",
           "text": "base - The surface around the hierarchy."
-        },
-        {
-          "name": "part",
-          "text": "status - Polite announcements of a reorder. Present only while the tree is reorderable."
         }
       ],
       "usage": {
@@ -91510,10 +91506,6 @@
         {
           "name": "base",
           "docs": "The surface around the hierarchy."
-        },
-        {
-          "name": "status",
-          "docs": "Polite announcements of a reorder. Present only while the tree is reorderable."
         }
       ],
       "states": [],
@@ -91527,11 +91519,6 @@
         ]
       },
       "cssProperties": [
-        {
-          "name": "--ki-control-border-width",
-          "description": "Stroke width of the boundary of a compact control.",
-          "default": "var(--ki-size-border-hairline)"
-        },
         {
           "name": "--ki-density-space-scale",
           "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
