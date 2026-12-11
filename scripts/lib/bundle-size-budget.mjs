@@ -1346,14 +1346,23 @@ const REVIEW_011_SHARED_DELTAS = {
   mcpServer: { brotli: 366 },
 };
 
-// 0.12 (#867, #868, #869): label-hidden on six fields, ki-activate on menu
-// items and the app shell's aside tokens reach the MCP Apps document, the
-// MCP server's embedded data and the GenUI host. With the CI zlib the Apps
-// document measures 2,108,640 B raw and 512,645 B gzip, startup 1,087,479 B
-// gzip and the GenUI host 273,895 B raw. Keep 64 B above each measurement.
+// 0.12 (#863, #867, #868, #869): built-in text in other languages (every
+// component resolves its strings through the locale registry and the English
+// base), label-hidden on six fields, ki-activate on menu items and the app
+// shell's aside tokens. With the CI zlib the Apps document measures
+// 2,141,338 B raw, 518,725 B gzip and 386,690 B Brotli; the data profile
+// 260,410 B raw, 72,677 B gzip and 63,122 B Brotli; the form profile
+// 100,582 B gzip and 84,504 B Brotli; the button and ten-component pages
+// 23,858 B and 61,607 B (core and tag sheets) and 38,995 B and 73,383 B (full
+// sheet); MCP server startup 1,092,760 B gzip and 788,298 B Brotli; and the
+// GenUI host 273,895 B raw. Keep 64 B above each measurement.
 const RELEASE_012_SHARED_DELTAS = {
-  mcpApps: { raw: 2_477, gzip: 482 },
-  mcpServer: { gzip: 598 },
+  mcpApps: { raw: 35_175, gzip: 6_562, brotli: 3_854 },
+  mcpAppsData: { raw: 1_346, gzip: 461, brotli: 434 },
+  mcpAppsForm: { gzip: 400, brotli: 236 },
+  pages: { button: 503, tenComponents: 592 },
+  fullSheetPages: { button: 450, tenComponents: 592 },
+  mcpServer: { gzip: 5_879, brotli: 4_405 },
   genuiHost: { raw: 364 },
 };
 

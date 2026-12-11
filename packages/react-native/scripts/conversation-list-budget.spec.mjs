@@ -3,8 +3,8 @@ import budgets from '../size-budgets.json' with { type: 'json' };
 import { bundleNativeEntry, measureGzipSize } from './size.mjs';
 
 it('keeps conversation history and its canonical URL policy within the measured gzip ceiling', () => {
-  // The complete history consumer measures 16,283 B with pinned gzip. Reserve 64 B.
-  const limit = 16_435;
+  // The complete history consumer measures 16,943 B with pinned gzip. Reserve 64 B.
+  const limit = 17_007;
   const { outputFiles } = bundleNativeEntry('./ki-conversation-list');
   expect(budgets['./ki-conversation-list']).toBe(limit);
   expect(measureGzipSize(outputFiles[0].contents)).toBeLessThanOrEqual(limit);

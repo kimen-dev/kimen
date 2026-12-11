@@ -39,10 +39,10 @@
       "onmars": 52
     },
     "marginal": {
-      "brotli": 28972
+      "brotli": 29458
     },
     "worstCase": {
-      "brotli": 35006
+      "brotli": 35635
     },
     "tokenTagSheet": {
       "brotli": 2525

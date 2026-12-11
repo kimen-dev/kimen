@@ -462,9 +462,9 @@ test('each release package has positive tarball and unpacked size budgets', () =
 test('the published Stencil 4.45.6 output fits the unpacked caps with release metadata headroom', () => {
   const measured = [
     // Without their source maps (#827).
-    ['@kimen/elements', 10_980_586],
+    ['@kimen/elements', 11_150_155],
     ['@kimen/animation', 2_533_387],
-    ['@kimen/adapter-mcp-apps', 2_994_120],
+    ['@kimen/adapter-mcp-apps', 3_035_326],
   ];
   const overBudget = measured.filter(
     ([name, bytes]) => packageContentBudget(name).unpacked < bytes + 64,
@@ -474,7 +474,7 @@ test('the published Stencil 4.45.6 output fits the unpacked caps with release me
 
 test('packed MCP Apps fits the refreshed bundled-zlib measurement plus metadata headroom', () => {
   // Without its source maps (#827), with pinned gzip.
-  const measured = 730_298;
+  const measured = 741_023;
   assert.ok(packageContentBudget('@kimen/adapter-mcp-apps').packed >= measured + 64);
 });
 
@@ -644,14 +644,14 @@ test('Number Input uses its reviewed Brotli caps with the SSR runtime allowance'
     components: [{ tag: 'ki-number-input', budgetGroup: 'default' }],
     groups: [],
   });
-  assert.equal(marginal.limit, '6014 B');
-  assert.equal(standalone.limit, `${12_290 + SSR_CLIENT_BROTLI_ALLOWANCE} B`);
+  assert.equal(marginal.limit, '6469 B');
+  assert.equal(standalone.limit, `${12_742 + SSR_CLIENT_BROTLI_ALLOWANCE} B`);
 });
 
 test('calendar and form consumer caps reserve 64 bytes above their reviewed Brotli measurements', async () => {
   const measurements = {
-    'ki-calendar': [25_473, 31_183],
-    'ki-date-picker': [11_015, 20_537],
+    'ki-calendar': [25_473, 31_681],
+    'ki-date-picker': [11_415, 20_959],
     'ki-form': [45_041, 54_289],
     'ki-wizard': [45_744, 55_065],
   };

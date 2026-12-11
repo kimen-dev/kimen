@@ -11,6 +11,7 @@ are generated through [the release pull request](./docs/releasing.md).
 
 ### Added
 
+- **elements, react-native:** the text components write on their own (close, copy, collapse buttons, region names, validation messages) follows the page's language: `setLocale('es')` once, or the nearest `lang`, picks a locale pack; `@kimen/elements/locales/es` and `@kimen/react-native/locales/es` ship Spanish, English stays the default, and a `*-label` attribute still overrides one instance ([#863](https://github.com/kimen-dev/kimen/issues/863))
 - **elements, react-native:** `label-hidden` on Select, Textarea, Combobox, Number input, Date picker and Time input, as on Input: the label leaves the screen and keeps naming the field ([#867](https://github.com/kimen-dev/kimen/issues/867))
 - **elements:** the chosen menu item fires its own bubbling `ki-activate` on pointer and keyboard activation, before the menu's `ki-select`, so htmx, Alpine or Stimulus can bind each item ([#868](https://github.com/kimen-dev/kimen/issues/868))
 - **tokens, elements:** `--ki-app-shell-aside-padding` and `--ki-app-shell-aside-size` set the app shell's aside region, defaulting to today's values ([#869](https://github.com/kimen-dev/kimen/issues/869))

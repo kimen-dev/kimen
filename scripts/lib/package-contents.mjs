@@ -64,8 +64,10 @@ export const packageContentRules = Object.freeze({
     // tarball from 3,692,793 to 2,329,762 B packed with pinned gzip and from
     // 15,552,593 to 10,980,586 B unpacked. The caps keep the same headroom.
     // The 0.12 train (label-hidden, ki-activate, app shell aside) measures
-    // 2,334,092 B packed in CI; the cap keeps the same headroom.
-    budget: Object.freeze({ packed: 2_338_000, unpacked: 10_995_000 }),
+    // 2,334,092 B packed in CI; the cap keeps the same headroom. Built-in
+    // text in other languages (#863) brings it to 11,150,155 B unpacked; the
+    // cap keeps the same headroom.
+    budget: Object.freeze({ packed: 2_338_000, unpacked: 11_165_000 }),
   }),
   '@kimen/tokens': Object.freeze({
     assets: Object.freeze(['fonts/InstrumentSans-OFL.txt', 'fonts/Newsreader-OFL.txt']),
@@ -234,7 +236,10 @@ export const packageContentRules = Object.freeze({
     // 768,667 to 730,298 B packed with pinned gzip and from 3,134,425 to
     // 2,994,120 B unpacked. The caps drop by as much, rounded up to the next
     // 1,000 B, so the headroom stays.
-    budget: Object.freeze({ packed: 736_000, unpacked: 3_005_000 }),
+    // Built-in text in other languages (#863) and the 0.12 features bring it
+    // to 741,023 B packed and 3,035,326 B unpacked; the caps keep the same
+    // headroom, rounded up to the next 1,000 B.
+    budget: Object.freeze({ packed: 747_000, unpacked: 3_047_000 }),
   }),
   '@kimen/react': Object.freeze({
     assets: Object.freeze([]),
