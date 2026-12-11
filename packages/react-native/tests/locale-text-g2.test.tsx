@@ -248,6 +248,8 @@ async function loadingAnnouncements(loadingLabel?: string) {
   const spoken = jest
     .spyOn(AccessibilityInfo, 'announceForAccessibility')
     .mockImplementation(() => undefined);
+  // An earlier test may have spied the same method: count this render only.
+  spoken.mockClear();
   const control = (loading: boolean) => (
     <KiIconButton
       label="Actualizar"

@@ -162,13 +162,17 @@ const scenes = [
         </KiMobileNav>,
         [mobileNavTokens, mobileNavItemTokens],
       ),
-    spanish: () => { expect(screen.getByRole('tab').props.accessibilityValue).toEqual({
+    spanish: () => {
+      expect(screen.getByRole('tab').props.accessibilityValue).toEqual({
         text: '3 nuevos',
-      }); },
+      });
+    },
     explicit: '{count} sin leer',
-    overridden: () => { expect(screen.getByRole('tab').props.accessibilityValue).toEqual({
+    overridden: () => {
+      expect(screen.getByRole('tab').props.accessibilityValue).toEqual({
         text: '3 sin leer',
-      }); },
+      });
+    },
   },
   {
     name: 'ki-notification-center',
@@ -265,19 +269,23 @@ const scenes = [
         />,
         { groups: [ratingTokens] },
       ),
-    spanish: () => { expect(screen.getByRole('adjustable', { name: 'Calidad' }).props.accessibilityValue).toEqual({
+    spanish: () => {
+      expect(screen.getByRole('adjustable', { name: 'Calidad' }).props.accessibilityValue).toEqual({
         min: 0,
         max: 3,
         now: 2,
         text: '2 de 3',
-      }); },
+      });
+    },
     explicit: '{value}/{max}',
-    overridden: () => { expect(screen.getByRole('adjustable', { name: 'Calidad' }).props.accessibilityValue).toEqual({
+    overridden: () => {
+      expect(screen.getByRole('adjustable', { name: 'Calidad' }).props.accessibilityValue).toEqual({
         min: 0,
         max: 3,
         now: 2,
         text: '2/3',
-      }); },
+      });
+    },
   },
   {
     name: 'ki-reasoning',

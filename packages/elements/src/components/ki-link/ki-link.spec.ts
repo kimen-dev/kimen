@@ -31,7 +31,15 @@ it('S18 switches between rendered link modes when the anchor is added or removed
 
   const link = new KiLink();
   const querySelector = vi.fn().mockReturnValue(null);
-  Reflect.set(link, 'host', { querySelector });
+  // A detached host with no language: the locale helpers walk it for `lang`.
+  const host = {
+    querySelector,
+    getAttribute: () => null,
+    assignedSlot: null,
+    parentElement: null,
+    getRootNode: () => host,
+  };
+  Reflect.set(link, 'host', host);
   link.connectedCallback();
   expect(link.render()).toMatchObject({ tag: 'a' });
 

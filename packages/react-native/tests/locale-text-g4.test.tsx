@@ -74,7 +74,9 @@ it('S11 S4 keeps an explicit status label of a tool call', async () => {
 it('S11 S9 keeps the time of the seek action of a transcript', async () => {
   await loadSpanish();
   setLocale('es');
-  await renderThemed(<KiTranscript segments={segments} searchable />, { groups: transcriptGroups });
+  await renderThemed(<KiTranscript segments={segments} searchable onKiSeek={() => undefined} />, {
+    groups: transcriptGroups,
+  });
   expect(screen.getByRole('button', { name: 'Reproducir desde 0:04' })).toBeOnTheScreen();
   expect(screen.getByLabelText('Buscar en la transcripción')).toBeOnTheScreen();
 });
@@ -82,9 +84,12 @@ it('S11 S9 keeps the time of the seek action of a transcript', async () => {
 it('S11 S4 keeps an explicit seek label of a transcript', async () => {
   await loadSpanish();
   setLocale('es');
-  await renderThemed(<KiTranscript segments={segments} seekLabel="Ir a {time}" />, {
-    groups: transcriptGroups,
-  });
+  await renderThemed(
+    <KiTranscript segments={segments} seekLabel="Ir a {time}" onKiSeek={() => undefined} />,
+    {
+      groups: transcriptGroups,
+    },
+  );
   expect(screen.getByRole('button', { name: 'Ir a 0:04' })).toBeOnTheScreen();
 });
 
