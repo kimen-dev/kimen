@@ -325,6 +325,9 @@
       "#kimen-shared/ki-tree-item-loading": [
         "../../../elements/src/components/ki-tree-item/ki-tree-item.loading.ts"
       ],
+      "#kimen-shared/ki-tree-move": [
+        "../../../elements/src/components/ki-tree/ki-tree.move.ts"
+      ],
       "#kimen-shared/ki-tree-selection": [
         "../../../elements/src/components/ki-tree/ki-tree.selection.ts"
       ],

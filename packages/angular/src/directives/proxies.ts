@@ -3738,14 +3738,14 @@ export declare interface KiTranscript extends Components.KiTranscript {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiTree,
-  inputs: ['label', 'selection']
+  inputs: ['cancelLabel', 'destinationLabel', 'label', 'pickupLabel', 'reorderable', 'requestLabel', 'selection']
 })
 @Component({
   selector: 'ki-tree',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['label', 'selection'],
+  inputs: ['cancelLabel', 'destinationLabel', 'label', 'pickupLabel', 'reorderable', 'requestLabel', 'selection'],
 })
 export class KiTree {
   protected el: HTMLKiTreeElement;

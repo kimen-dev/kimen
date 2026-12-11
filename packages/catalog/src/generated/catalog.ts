@@ -9071,13 +9071,39 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     readonly "ki-tree": {
       readonly description: "A named hierarchy with collapsible branches and independent keyboard focus.";
       readonly events: {
+        readonly "ki-move": "Requests moving an item to a new position. Positions are zero-based among\nthe item children of one parent, and `to.index` counts after the item is\ntaken out. The tree does not move anything itself. Reorder your own items\nto confirm. Call `preventDefault()` to refuse the move, which\nannounces its cancellation.";
         readonly "ki-selection-change": "Emitted after a user selection changes. Selected items are in tree order.";
       };
       readonly props: {
+        readonly "cancel-label": {
+          readonly type: "string";
+          readonly description: "Localized announcement of a move that was cancelled or refused. Uses {item}.";
+          readonly default: "Move cancelled: {item}";
+        };
+        readonly "destination-label": {
+          readonly type: "string";
+          readonly description: "Localized announcement of the position a drag points at. Uses {parent} and {position}.";
+          readonly default: "{parent}, position {position}";
+        };
         readonly label: {
           readonly type: "string";
           readonly description: "Accessible name of the hierarchy. Localize it and make it distinct among nearby trees.";
           readonly default: "Tree";
+        };
+        readonly "pickup-label": {
+          readonly type: "string";
+          readonly description: "Localized announcement when a drag picks up an item. Uses {item}.";
+          readonly default: "Picked up {item}";
+        };
+        readonly reorderable: {
+          readonly type: "boolean";
+          readonly description: "Lets people reorder items by dragging a row or with Alt and the arrow\nkeys. The tree only requests each move. Apply it to your own list of items.";
+          readonly default: false;
+        };
+        readonly "request-label": {
+          readonly type: "string";
+          readonly description: "Localized announcement of a requested move. Uses {item}, {parent} and {position}.";
+          readonly default: "Move requested: {item} to {parent}, position {position}";
         };
         readonly selection: {
           readonly type: "enum";
@@ -9138,6 +9164,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly slots: {
         readonly "": "The row label or native destination, and directly nested ki-tree-item children.";
+        readonly end: "A short status word or badge at the end of the row, such as draft or published.\nAssistive technology reads it as the item's description after its name, and it\nnever joins the name or the type-ahead text. Keep it non-interactive.";
       };
       readonly tag: "ki-tree-item";
       readonly whenNotToUse: "standalone controls, form checkboxes, or a row with other\ninteractive descendants.";

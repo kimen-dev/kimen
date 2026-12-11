@@ -729,13 +729,21 @@ const messages: LocaleMessages = {
     "seekLabel": "Play from {time}"
   },
   "ki-tree": {
-    "label": "Tree"
+    "cancelLabel": "Move cancelled: {item}",
+    "destinationLabel": "{parent}, position {position}",
+    "label": "Tree",
+    "pickupLabel": "Picked up {item}",
+    "requestLabel": "Move requested: {item} to {parent}, position {position}"
   },
   "ki-tree-item": {
     "collapseLabel": "Collapse",
     "expandLabel": "Expand",
     "levelLabel": "Level {level}",
     "loadingLabel": "Loading",
+    "moveDownLabel": "Move down",
+    "moveInLabel": "Move in",
+    "moveOutLabel": "Move out",
+    "moveUpLabel": "Move up",
     "selectLabel": "Select"
   },
   "ki-user-menu": {

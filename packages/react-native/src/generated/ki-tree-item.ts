@@ -67,6 +67,10 @@ export interface KiTreeItemProps {
    */
   children?: ReactNode;
   /**
+   * A short status word or badge at the end of the row. Screen readers read its text as the row hint, never as its name. Keep it non-interactive.
+   */
+  end?: ReactNode;
+  /**
    * Optional separate action for copying the visible label through the host clipboard.
    *
    * Pass a separate KiCopyButton with the visible tree item label as its value.
@@ -117,6 +121,38 @@ export interface KiTreeItemProps {
    */
   selectLabel?: string;
   /**
+   * Label for the native move up action.
+   *
+   * Localized name of the action that moves the row before its previous sibling.
+   *
+   * @defaultValue "Move up"
+   */
+  moveUpLabel?: string;
+  /**
+   * Label for the native move down action.
+   *
+   * Localized name of the action that moves the row after its next sibling.
+   *
+   * @defaultValue "Move down"
+   */
+  moveDownLabel?: string;
+  /**
+   * Label for the native move out action.
+   *
+   * Localized name of the action that moves the row out of its parent, after it.
+   *
+   * @defaultValue "Move out"
+   */
+  moveOutLabel?: string;
+  /**
+   * Label for the native move in action.
+   *
+   * Localized name of the action that moves the row into its previous sibling.
+   *
+   * @defaultValue "Move in"
+   */
+  moveInLabel?: string;
+  /**
    * Identifier for UI automation tools such as Detox, Maestro and Expo.
    *
    * Set on the component's outermost native view.
@@ -134,6 +170,10 @@ const KiTreeItemDefaults = {
   expandLabel: "Expand",
   collapseLabel: "Collapse",
   selectLabel: "Select",
+  moveUpLabel: "Move up",
+  moveDownLabel: "Move down",
+  moveOutLabel: "Move out",
+  moveInLabel: "Move in",
 } as const satisfies Partial<KiTreeItemProps>;
 
 export function resolveKiTreeItemProps(props: KiTreeItemProps): KiTreeItemProps & Required<Pick<KiTreeItemProps, keyof typeof KiTreeItemDefaults>> & { provided: { expanded: boolean; selected: boolean } } {

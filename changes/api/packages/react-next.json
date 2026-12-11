@@ -1343,7 +1343,7 @@
   "KiTree": {
     "signatures": [
       {
-        "effectiveProps": "b40e4657a86413b2e33f99887d7841b4cbfa5828f3d9d519fe11c35756f04cdc",
+        "effectiveProps": "46ca0474886c5651325e492f2fd92cdbebea1d70168a4f86ccbe90c42369d1d2",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],

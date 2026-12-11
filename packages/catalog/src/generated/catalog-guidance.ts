@@ -3152,10 +3152,16 @@ export const catalogGuidance: CatalogGuidance = {
   "ki-tree": {
     "description": "A named hierarchy with collapsible branches and independent keyboard focus.",
     "events": {
+      "ki-move": "Requests moving an item to a new position. Positions are zero-based among\nthe item children of one parent, and `to.index` counts after the item is\ntaken out. The tree does not move anything itself. Reorder your own items\nto confirm. Call `preventDefault()` to refuse the move, which\nannounces its cancellation.",
       "ki-selection-change": "Emitted after a user selection changes. Selected items are in tree order."
     },
     "props": {
+      "cancel-label": "Localized announcement of a move that was cancelled or refused. Uses {item}.",
+      "destination-label": "Localized announcement of the position a drag points at. Uses {parent} and {position}.",
       "label": "Accessible name of the hierarchy. Localize it and make it distinct among nearby trees.",
+      "pickup-label": "Localized announcement when a drag picks up an item. Uses {item}.",
+      "reorderable": "Lets people reorder items by dragging a row or with Alt and the arrow\nkeys. The tree only requests each move. Apply it to your own list of items.",
+      "request-label": "Localized announcement of a requested move. Uses {item}, {parent} and {position}.",
       "selection": "Use none for navigation, single for one selected item, or multiple for checkable branches."
     },
     "slots": {
@@ -3181,7 +3187,8 @@ export const catalogGuidance: CatalogGuidance = {
       "selected": "Selected state. The tree keeps it in sync with single selection or fully checked branches."
     },
     "slots": {
-      "": "The row label or native destination, and directly nested ki-tree-item children."
+      "": "The row label or native destination, and directly nested ki-tree-item children.",
+      "end": "A short status word or badge at the end of the row, such as draft or published.\nAssistive technology reads it as the item's description after its name, and it\nnever joins the name or the type-ahead text. Keep it non-interactive."
     },
     "whenNotToUse": "standalone controls, form checkboxes, or a row with other\ninteractive descendants.",
     "whenToUse": "label a file, category or destination in a hierarchy. Nest more\nki-tree-item children for a branch."

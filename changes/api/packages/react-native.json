@@ -2928,7 +2928,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiTreeProps {\n    label?: string;\n    selection?: \"multiple\" | \"none\" | \"single\";\n    onKiSelectionChange?: (detail: {\n        selectedItems: readonly {\n            key: string;\n        }[];\n    }) => void;\n    children?: ReactNode;\n    testID?: string | undefined;\n}"
+          "signature": "interface KiTreeProps {\n    cancelLabel?: string | undefined;\n    label?: string;\n    reorderable?: boolean | undefined;\n    requestLabel?: string | undefined;\n    selection?: \"multiple\" | \"none\" | \"single\";\n    onKiMove?: (detail: {\n        item: {\n            key: string;\n        };\n        from: {\n            parent: {\n                key: string;\n            } | null;\n            index: number;\n        };\n        to: {\n            parent: {\n                key: string;\n            } | null;\n            index: number;\n        };\n    }) => false | void;\n    onKiSelectionChange?: (detail: {\n        selectedItems: readonly {\n            key: string;\n        }[];\n    }) => void;\n    children?: ReactNode;\n    testID?: string | undefined;\n}"
         }
       },
       "target": "./dist/ki-tree.js"
@@ -2946,7 +2946,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiTreeItemProps {\n    disabled?: boolean;\n    expanded?: boolean;\n    href?: string | undefined;\n    iconName?: string | undefined;\n    lazy?: boolean;\n    loadingLabel?: string;\n    selected?: boolean;\n    onKiCollapse?: (detail: {\n        item: {\n            key: string;\n        };\n    }) => void;\n    onKiExpand?: (detail: {\n        item: {\n            key: string;\n        };\n    }) => void;\n    onKiLoad?: (detail: {\n        item: {\n            key: string;\n        };\n    }) => void;\n    children?: ReactNode;\n    copyAction?: ReactNode;\n    itemKey: string;\n    accessibilityLabel?: string;\n    levelLabel?: string;\n    expandLabel?: string;\n    collapseLabel?: string;\n    selectLabel?: string;\n    testID?: string | undefined;\n}"
+          "signature": "interface KiTreeItemProps {\n    disabled?: boolean;\n    expanded?: boolean;\n    href?: string | undefined;\n    iconName?: string | undefined;\n    lazy?: boolean;\n    loadingLabel?: string;\n    selected?: boolean;\n    onKiCollapse?: (detail: {\n        item: {\n            key: string;\n        };\n    }) => void;\n    onKiExpand?: (detail: {\n        item: {\n            key: string;\n        };\n    }) => void;\n    onKiLoad?: (detail: {\n        item: {\n            key: string;\n        };\n    }) => void;\n    children?: ReactNode;\n    end?: ReactNode;\n    copyAction?: ReactNode;\n    itemKey: string;\n    accessibilityLabel?: string;\n    levelLabel?: string;\n    expandLabel?: string;\n    collapseLabel?: string;\n    selectLabel?: string;\n    moveUpLabel?: string;\n    moveDownLabel?: string;\n    moveOutLabel?: string;\n    moveInLabel?: string;\n    testID?: string | undefined;\n}"
         }
       },
       "target": "./dist/ki-tree-item.js"
