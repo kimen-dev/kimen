@@ -81,21 +81,65 @@ export function setNonce(value) {
 
 export async function applyPolyfills() {}
 
-const definitions = new Map();
-let excluded = new Set();
+// Every tag once, then each group of tags that share one list of dependency
+// indices: the ki-* tags their shadow roots draw.
+const groups = [];
+const names = groups.flatMap(([tags]) => tags.split(' ').map((name) => `ki-${name}`));
+const dependenciesByTag = new Map();
+for (const [tags, dependencies] of groups) {
+  const children = dependencies.map((index) => names[index]);
+  for (const tag of tags.split(' ')) dependenciesByTag.set(`ki-${tag}`, children);
+}
 
-function define(tag) {
-  if (!definitions.has(tag)) {
-    const definition = Promise.all([loadRuntime(), modules[tag]()])
-      .then(([, { default: Component }]) => {
-        if (!excluded.has(tag) && !customElements.get(tag)) {
-          customElements.define(tag, Component);
-        }
-      })
-      .finally(() => definitions.delete(tag));
-    definitions.set(tag, definition);
+// The tags still undefined that these tags need, dependencies first.
+function closure(tags, skip = () => false) {
+  const visited = new Set();
+  const pending = [];
+  function visit(tag) {
+    if (visited.has(tag) || skip(tag)) return;
+    const dependencies =
+      dependenciesByTag.get(tag) ?? (Object.hasOwn(modules, tag) ? [] : undefined);
+    if (!dependencies) throw new TypeError(`Unknown Kimen element: ${tag}`);
+    visited.add(tag);
+    for (const dependency of dependencies) visit(dependency);
+    if (!customElements.get(tag)) pending.push(tag);
   }
-  return definitions.get(tag);
+  for (const tag of tags) visit(tag);
+  return pending;
+}
+
+let excluded = new Set();
+const loads = new Map();
+
+// One request per tag, shared by every scan that needs it.
+function load(tag) {
+  let loading = loads.get(tag);
+  if (!loading) {
+    loading = modules[tag]().then(({ default: Component }) => Component);
+    loads.set(tag, loading);
+    loading.catch(() => loads.delete(tag));
+  }
+  return loading;
+}
+
+// Start every module at once, then define them in one synchronous pass so the
+// page changes shape once. A failed module leaves the others defined.
+async function define(tags) {
+  const pending = closure(tags, (tag) => excluded.has(tag));
+  if (pending.length === 0) return;
+  const [, results] = await Promise.all([
+    loadRuntime(),
+    Promise.allSettled(pending.map(load)),
+  ]);
+  let failure;
+  for (const [index, result] of results.entries()) {
+    const tag = pending[index];
+    if (result.status === 'rejected') failure ??= result;
+    else if (!excluded.has(tag) && !customElements.get(tag)) {
+      customElements.define(tag, result.value);
+    }
+  }
+  if (failure) throw failure.reason;
 }
 
 let observer;
@@ -104,9 +148,11 @@ const observed = new WeakSet();
 function watch(root) {
   if (observed.has(root)) return;
   observer ??= new MutationObserver((records) => {
+    const added = [];
     for (const { addedNodes } of records) {
-      for (const node of addedNodes) if (node.nodeType === 1) void scan(node);
+      for (const node of addedNodes) if (node.nodeType === 1) added.push(node);
     }
+    if (added.length) void scan(added);
   });
   observer.observe(root, { childList: true, subtree: true });
   observed.add(root);
@@ -116,22 +162,34 @@ function watchShadow(host) {
   const root = host.shadowRoot;
   if (root && !observed.has(root)) {
     watch(root);
-    return scan(root);
+    return scan([root]);
   }
 }
 
-async function scan(root) {
-  const definitions = [];
+// One scan covers the roots found together: the document, a mutation batch or
+// a root the application hands over.
+async function scan(roots) {
+  const elements = new Set();
   const visit = (element) => {
-    const tag = element.localName;
-    if (!Object.hasOwn(modules, tag) || excluded.has(tag)) return;
-
-    if (customElements.get(tag)) definitions.push(watchShadow(element));
-    else definitions.push(define(tag).then(() => watchShadow(element)));
+    if (Object.hasOwn(modules, element.localName) && !excluded.has(element.localName)) {
+      elements.add(element);
+    }
   };
-  if (root.nodeType === 1) visit(root);
-  for (const element of root.querySelectorAll('*')) visit(element);
-  await Promise.all(definitions);
+  for (const root of roots) {
+    if (root.nodeType === 1) visit(root);
+    for (const element of root.querySelectorAll('*')) visit(element);
+  }
+
+  let failure;
+  try {
+    await define(new Set([...elements].map(({ localName }) => localName)));
+  } catch (error) {
+    failure = { error };
+  }
+  await Promise.all(
+    [...elements].map((element) => customElements.get(element.localName) && watchShadow(element)),
+  );
+  if (failure) throw failure.error;
 }
 
 export async function defineCustomElements(_win, options = {}) {
@@ -143,5 +201,5 @@ export async function defineCustomElements(_win, options = {}) {
 export async function observeRoot(root) {
   if (typeof document === 'undefined') return;
   watch(root);
-  await scan(root);
+  await scan([root]);
 }

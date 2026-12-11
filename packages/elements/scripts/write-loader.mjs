@@ -35,6 +35,7 @@ export async function writeLoader({
   values,
   runtimeChunk = RUNTIME_CHUNK,
   registrationHelper = false,
+  registrations = [],
 }) {
   const loader = join(packageRoot, 'loader');
   const registry = join(loader, 'register');
@@ -74,9 +75,7 @@ export async function writeLoader({
   const header = registrationHelper
     ? ''
     : '// Generated from the component inventory by scripts/write-loader.mjs.\n';
-  const loadTag = registrationHelper
-    ? '\n/** @internal */\nexport const loadTag = (tag) => modules[tag]();\n'
-    : '';
+  const internals = registrationHelper ? '\n/** @internal */\nexport { closure, load };\n' : '';
   const facade = values
     ?.map(
       ({ name, replacement }) =>
@@ -89,10 +88,11 @@ export async function writeLoader({
       join(loader, 'index.js'),
       template
         .replaceAll('/* MODULES */', `${header}const modules = {\n${modules}\n};`)
+        .replace('/* GROUPS */', JSON.stringify(registrations))
         .replaceAll('/* NONCE */', nonce)
         .replace('./../dist/components/stencil-client.js', `./../dist/components/${runtimeChunk}`)
         .replace('../dist/components/stencil-client.js', `../dist/components/${runtimeChunk}`) +
-        loadTag,
+        internals,
     ),
     ...(facade === undefined ? [] : [writeFile(join(dist, 'index.js'), `${generated}${facade}\n`)]),
     writeFile(
@@ -102,11 +102,9 @@ export async function writeLoader({
   ]);
 }
 
-async function writeDependencyRegistration({ packageRoot, components }) {
-  const [template, docs] = await Promise.all([
-    readFile(registrationTemplatePath, 'utf8'),
-    readFile(join(packageRoot, 'generated/docs.json'), 'utf8').then(JSON.parse),
-  ]);
+// Every tag name is stored once. Each group shares one list of dependency indices.
+async function registrationGroups({ packageRoot, components }) {
+  const docs = JSON.parse(await readFile(join(packageRoot, 'generated/docs.json'), 'utf8'));
   const graph = registrationGraph(docs.components);
   checkRegistrationClosure(join(packageRoot, 'src/components'), graph);
   const groups = new Map();
@@ -119,18 +117,18 @@ async function writeDependencyRegistration({ packageRoot, components }) {
     group.push(tag.slice(3));
     groups.set(dependencies, group);
   }
-  // Store every tag name once. Each group shares one list of dependency indices.
   const names = new Map([...groups.values()].flat().map((tag, index) => [tag, index]));
-  const registrations = [...groups].map(([dependencies, group]) => [
+  return [...groups].map(([dependencies, group]) => [
     group.join(' '),
     dependencies ? dependencies.split(' ').map((tag) => names.get(tag)) : [],
   ]);
+}
+
+async function writeDependencyRegistration({ packageRoot }) {
+  const template = await readFile(registrationTemplatePath, 'utf8');
   const loader = join(packageRoot, 'loader');
   await Promise.all([
-    writeFile(
-      join(loader, 'with-dependencies.js'),
-      template.replaceAll('/* GROUPS */', JSON.stringify(registrations)),
-    ),
+    writeFile(join(loader, 'with-dependencies.js'), template),
     writeFile(
       join(loader, 'with-dependencies.d.ts'),
       `${generated}/** Defines selected Elements and their internal dependencies in the current browser registry. */
@@ -152,6 +150,7 @@ async function main() {
     components,
     values: FROZEN_LEGACY_ROOT.values,
     registrationHelper: true,
+    registrations: await registrationGroups({ packageRoot, components }),
   });
   await writeDependencyRegistration({ packageRoot, components });
 }

@@ -127,3 +127,12 @@ Feature: Tokens and theming with onmars as the default theme
     When avatar markup renders before registration
     Then each visible standalone avatar occupies the square for its size
     And a hidden avatar occupies no space
+
+  # S19
+  Scenario: the page contract hides the content of closed overlays before registration
+    Given a document that loads the Kimen tokens stylesheet and the page contract
+    And no script has registered the menu, the select, the dialog or the disclosure
+    When the document renders their markup without the open attribute
+    Then the menu items, the select options, the dialog content and the disclosure body take no room
+    And the same content stays visible when the markup carries the open attribute
+    And a disclosure summary stays visible

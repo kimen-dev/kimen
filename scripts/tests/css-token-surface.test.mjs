@@ -502,6 +502,43 @@ test('[S10] the pre-registration rule declares display: block on unregistered Ki
   }
 });
 
+// Spec 001 S19: the content a closed overlay also hides once registered is
+// hidden before it registers. One zero-specificity `display: none` rule over
+// Kimen tags that are not yet defined and hydrated, nothing else.
+const closedOverlay =
+  ':where(ki-menu, ki-dialog):where(:is(:not(:defined), :not(.hydrated))):where(:not([open])) {\n  display: none;\n}\n';
+const closedChildren =
+  ':where(ki-details):where(:is(:not(:defined), :not(.hydrated))):where(:not([open])) > :where(:not([slot="summary"])) {\n  display: none;\n}\n';
+
+test('[S10] the page contract may hide closed overlay content on unregistered Kimen tags', () => {
+  for (const rule of [closedOverlay, closedChildren]) {
+    assert.deepEqual(buildPageContract(`${pageContract}${rule}`)['./css/base'], {
+      pageContract: true,
+      target: './dist/css/base.css',
+    });
+  }
+});
+
+test('[S10] the closed overlay rule declares display: none on unregistered Kimen tags only', () => {
+  for (const [rule, message] of [
+    [closedOverlay.replace('display: none', 'visibility: hidden'), /visibility: hidden/u],
+    [closedOverlay.replace('display: none;', 'display: none;\n  color: red;'), /color: red/u],
+    [closedOverlay.replace('ki-menu', 'my-menu'), /display: none/u],
+    [closedOverlay.replace(':where(:is(:not(:defined), :not(.hydrated)))', ''), /display: none/u],
+    [
+      closedOverlay.replace(':where(:is(:not(:defined), :not(.hydrated)))', ':not(:defined)'),
+      /display: none/u,
+    ],
+    [closedChildren.replace(':where(:not([slot="summary"]))', 'p'), /display: none/u],
+  ]) {
+    assert.throws(
+      () => buildPageContract(`${pageContract}${rule}`),
+      message,
+      `rejects ${JSON.stringify(rule)}`,
+    );
+  }
+});
+
 test('the page contract permits square layout for pending standalone avatars only', () => {
   const pending =
     ':where(ki-avatar:is(:not(:defined), :not(.hydrated)):not([hidden], ki-avatar-group > ki-avatar))';

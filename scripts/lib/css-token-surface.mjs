@@ -856,6 +856,19 @@ function contextDeclarations({ base, baseModes, densities = new Map(), overrides
 // registers.
 const PRE_REGISTRATION =
   /^:where\(ki-[a-z0-9]+(?:-[a-z0-9]+)*(?:,ki-[a-z0-9]+(?:-[a-z0-9]+)*)*\):where\(:not\(:defined\)\)$/u;
+
+// A closed overlay's content is hidden until its tag is defined and hydrated
+// (spec 001 S19): `display: none` on kebab-case Kimen tags, optionally narrowed
+// to the closed state by attribute conditions and to their children, at zero
+// specificity. It declares nothing else.
+const ATTRIBUTE = String.raw`\[[a-z-]+(?:='[a-z-]+')?\]`;
+const CLOSED_OVERLAY = new RegExp(
+  String.raw`^:where\(ki-[a-z0-9]+(?:-[a-z0-9]+)*(?:,ki-[a-z0-9]+(?:-[a-z0-9]+)*)*\)` +
+    String.raw`:where\(:is\(:not\(:defined\),:not\(\.hydrated\)\)\)` +
+    String.raw`(?::where\(:not\(${ATTRIBUTE}(?:,${ATTRIBUTE})*\)\))?` +
+    String.raw`(?:>:where\((?:\*|:not\(${ATTRIBUTE}\)|${ATTRIBUTE})\))?$`,
+  'u',
+);
 const PENDING_AVATAR =
   ':where(ki-avatar:is(:not(:defined),:not(.hydrated)):not([hidden],ki-avatar-group>ki-avatar))';
 
@@ -867,7 +880,11 @@ function isPreRegistrationLayout(rule, property, value) {
       (property === 'vertical-align' && value === 'middle')
     );
   }
-  return PRE_REGISTRATION.test(rule.selector) && property === 'display' && value === 'block';
+  if (property !== 'display') return false;
+  return (
+    (value === 'block' && PRE_REGISTRATION.test(rule.selector)) ||
+    (value === 'none' && CLOSED_OVERLAY.test(rule.selector))
+  );
 }
 
 /**

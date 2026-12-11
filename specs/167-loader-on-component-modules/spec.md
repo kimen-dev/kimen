@@ -11,7 +11,8 @@
 
 **Status**: The founder approved scenarios S1–S11 on 2026-11-26 and chose
 to release the loader change as a breaking change in 0.5.0. The all-107 page
-must fit within the current payload in both bundlers.
+must fit within the current payload in both bundlers. Scenarios S12–S14
+(batched definition, issue #865) await the founder's approval.
 
 **Input**: step 3 of the Stencil-vs-Lit report (2026-11-26) and opportunity
 10 of the weight report (2026-11-25), both in the founder's `internal/`.
@@ -60,6 +61,16 @@ configured a runtime that no longer exists.
   bundler can combine the component facade, its implementation and helpers
   with the same importers. Each independently usable tag has a separate entry,
   and conditional shadow children are discovered at render time.
+- **Batched definition (S12–S14).** A scan is the initial document search,
+  one `MutationObserver` batch or one `observeRoot` call. It loads the
+  module of every undefined tag it finds and, in parallel, the modules of
+  the tags those components render (the registration graph that
+  `defineWithDependencies` uses), then defines them all in one synchronous
+  loop. The page changes shape once and the dependencies do not wait for
+  the parent's shadow root. A module that fails to load does not stop the
+  others from being defined; the scan then rejects with that error. Shadow
+  roots are still watched, so conditional children register on demand. The
+  graph lives in `loader/index.js`; `loader/with-dependencies.js` reuses it.
 - **`observeRoot(root)`** is the one new export: it searches a root the
   application owns (an open or closed shadow root, or any element) and keeps
   watching it. It returns a promise that resolves once the components
@@ -214,6 +225,26 @@ Feature: The lazy loader registers each component from its own module
       Given an application that imports KiButton from the package root
       When it compares that class with KiButton from @kimen/elements/ki-button
       Then the two are the same class
+
+  Rule: The loader defines what one search finds together, with the components they render
+
+    # S12
+    Scenario: Components already on the page are defined together
+      Given a page that shows a ki-button, a ki-card and a ki-badge
+      When the application starts the loader
+      Then the three components are defined at the same moment
+
+    # S13
+    Scenario: Components added together are defined together
+      Given a page whose application started the loader
+      When the application appends a ki-button, a ki-card and a ki-badge in one update
+      Then the three components are defined at the same moment
+
+    # S14
+    Scenario: A component is defined with the components it renders
+      Given a page whose application started the loader and shows no ki-dialog
+      When the application appends a ki-dialog to the page
+      Then ki-dialog, ki-button and ki-icon are defined at the same moment
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -223,7 +254,7 @@ own contract; the loader changes when its tag is defined.
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14 | |
 | Keyboard path | | N/A — the loader adds no interaction; each component keeps its keyboard contract |
 | Assistive-tech outcome | | N/A — the loader exposes nothing to the accessibility tree |
 | Form participation | | N/A — each form control keeps its contract; S10 shows its synchronous validity on a loader host |

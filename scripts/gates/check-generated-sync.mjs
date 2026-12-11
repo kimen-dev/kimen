@@ -145,6 +145,7 @@ const surfaces = Object.freeze([
   'packages/elements/llms/agent-setup.md',
   'packages/elements/llms/boolean-attributes.md',
   'packages/elements/llms/register-a-catalog-subset.md',
+  'packages/elements/llms/server-rendered-pages.md',
   'packages/elements/llms/theming.md',
   'packages/elements/src/components.d.ts',
 ]);

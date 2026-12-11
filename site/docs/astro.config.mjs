@@ -120,6 +120,7 @@ export default defineConfig({
             'guides/accessibility',
             'guides/languages',
             'guides/frameworks',
+            'guides/server-rendered-pages',
             'guides/react',
           ],
         },

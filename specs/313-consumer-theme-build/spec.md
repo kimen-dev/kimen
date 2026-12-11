@@ -21,7 +21,7 @@ and has no `@property` rules.
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S5, S6, S8, S9, S10 | Build and verification outcomes through the CLI. |
+| Core behavior | S1, S2, S3, S4, S5, S6, S8, S9, S10, S11 | Build and verification outcomes through the CLI. |
 | Keyboard path | | A stylesheet compiler adds no keyboard interaction. |
 | Assistive-tech outcome | | The compiler adds no controls or accessibility-tree nodes. |
 | Form participation | | The compiler adds no form behavior. |
@@ -95,6 +95,12 @@ Feature: Build and verify an application-owned theme
     When the application builds the theme
     Then the failure names both tokens with their colours, the ratio and the minimum
     And it names the public token each colour comes from and a value that would pass
+
+  # S11
+  Scenario: The contrast check of a partial override says how to check it
+    Given a stylesheet that overrides only some public tokens of onmars
+    When the author checks its contrast
+    Then the check fails, names the first missing tokens and says what to run instead
 ```
 
 ## Compiled profile contract for X3

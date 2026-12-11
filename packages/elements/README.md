@@ -74,6 +74,17 @@ import '@kimen/tokens/css/base';
 defineCustomElements();
 ```
 
+One scan of the document, of a batch of added nodes or of an `observeRoot`
+call loads the modules of the tags it finds, and of the components they render,
+in parallel and defines them in one synchronous pass, so a server-rendered page
+changes shape once. A module that fails to load does not stop the others from
+being defined; the scan rejects with that error. For pages a server renders
+without a bundler, see the
+[server-rendered pages guide](https://kimen.dev/docs/guides/server-rendered-pages/).
+The browser needs only `dist/components`, `icons` and `loader` of this package
+when you serve it as static files; see
+[Serving Kimen as static files](https://kimen.dev/docs/getting-started/#serving-kimen-as-static-files).
+
 Append the element before awaiting `customElements.whenDefined(tag)`. To load
 elements inside a shadow root your application owns, call `observeRoot(root)`
 from the loader. It also accepts an element and keeps watching the supplied root.

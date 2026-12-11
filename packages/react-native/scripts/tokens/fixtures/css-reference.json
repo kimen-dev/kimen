@@ -534,5 +534,8 @@
   "appShellAside": {
     "ki-app-shell.css": "97815802282cab3e4b08f761479030e758e7bf0e982d0427847397a0b82e5771",
     "tokens.css": "b011cc07b5d81e765a57bde1787a7b44880448db5918d52df80ba4be81fe7b0f"
+  },
+  "closedOverlays": {
+    "base.css": "d45ddd620434120d3d2d3dc48ea46f44d949385b98ec7bc4070fe232245d19b4"
   }
 }

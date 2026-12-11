@@ -22,11 +22,11 @@ function contract() {
   return { publicNames: new Set(publicPaths.map(nameFromPath)), inherited: new Set(inherited) };
 }
 
-function requireCoverage(declarations, expected, label) {
+function requireCoverage(declarations, expected, label, remedy = '') {
   const missing = [...expected].filter((name) => !declarations.has(name));
   if (missing.length) {
     throw new Error(
-      `${label}: missing ${missing.length} public token(s): ${missing.slice(0, 8).join(', ')}`,
+      `${label}: missing ${missing.length} public token(s): ${missing.slice(0, 8).join(', ')}${remedy}`,
     );
   }
   for (const name of declarations.keys()) {
@@ -35,9 +35,9 @@ function requireCoverage(declarations, expected, label) {
   }
 }
 
-function stylesheetOptions(declarations, levels) {
+function stylesheetOptions(declarations, levels, remedy) {
   const { publicNames, inherited } = contract();
-  requireCoverage(declarations, publicNames, 'theme');
+  requireCoverage(declarations, publicNames, 'theme', remedy);
   for (const { level, declarations: values } of levels) {
     requireCoverage(values, inherited, `density ${level}`);
     for (const [name, value] of values) {
@@ -66,6 +66,12 @@ const formatHelp =
   'check-theme --contrast reads the CSS that kimen-tokens build-theme writes, before ' +
   "bundling or minifying. To start from Kimen's default theme, compile your theme " +
   'with "base": "onmars".';
+
+// Said only on the --contrast path, where a partial override is a likely input.
+const partialThemeHelp =
+  '. --contrast checks a complete theme. For a partial override of onmars, run ' +
+  'check-theme without --contrast, or compile DTCG sources with "base": "onmars" ' +
+  'through build-theme.';
 
 function block(css, selector) {
   const start = css.indexOf(`${selector} {\n`);
@@ -166,7 +172,7 @@ export function checkConsumerStylesheet(css, file, verifyProfile, originOf) {
     level,
     declarations: new Map(block(css, `[data-ki-density='${level}']`)),
   }));
-  const options = stylesheetOptions(declarations, levels);
+  const options = stylesheetOptions(declarations, levels, partialThemeHelp);
   const rendered = renderBaseStylesheet(declarations, options);
   if (rendered.trimEnd() !== css.trimEnd()) {
     throw new Error(`Unsupported theme stylesheet format. ${formatHelp}`);

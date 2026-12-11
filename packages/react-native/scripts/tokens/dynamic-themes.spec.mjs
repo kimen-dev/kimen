@@ -290,6 +290,7 @@ function assertReferenceCss(directory) {
     // Keep intentional stylesheet changes pinned to their own bytes.
     const hash =
       cssReference.appShellAside[file] ??
+      cssReference.closedOverlays[file] ??
       cssReference.switchOffThumb[file] ??
       cssReference.topNavDivider[file] ??
       cssReference.designTrain[file] ??
