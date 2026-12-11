@@ -314,6 +314,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S32 | Not applicable | A native modal lays out the picker without browser anchors or overflow clipping. |
 | S33 | Not applicable | The native option contract has no per-option language or direction props. The platform supplies language and direction for the picker. |
 | S34 | Adapted | The native controlled `value` distinguishes an explicit empty string from an omitted prop. Native select has no HTML form data. |
+| S35 | Applies | `labelHidden` hides the label from view and keeps it as the field's accessibility label. |
 
 ### ki-option
 
@@ -354,6 +355,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S32 | Not applicable | Native rows are inside the select modal and use its layout. |
 | S33 | Not applicable | The native option contract has no per-option language or direction props. |
 | S34 | Not applicable | The companion `ki-select` resolves the value and exposes the selected label. |
+| S35 | Applies | Options keep their names when the select hides its label. |
 
 ### ki-combobox
 
@@ -386,6 +388,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S23 | Adapted | The native callbacks receive one notification each for the committed selection, with no notification for a query. |
 | S24 | Adapted | The selected option remains tinted while another row has focus. |
 | S25 | Not applicable | Native combobox rows already mark each chosen option with a trailing check and show focus with the ring; the web side bar this scenario replaces never existed natively. |
+| S26 | Applies | `labelHidden` hides the label from view and keeps it as the field's accessibility label. |
 
 ### ki-search
 

@@ -88,6 +88,8 @@ export default tseslint.config(
       'packages/animation/src/components.d.ts',
       // Generated per-icon package modules. Lint their source generator.
       'packages/elements/icons/**',
+      // Generated locale pack modules (scripts/generate-locales.mjs).
+      'packages/elements/locales/**',
       // Generated framework wrappers (spec 034, Art. I): produced by the
       // Stencil output targets, drift-gated by wrappers-sync, never
       // hand-edited — the hand-written entry shells stay linted.
