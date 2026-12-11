@@ -525,6 +525,12 @@ kimen-tokens build-theme kimen-theme.json
 kimen-tokens check-theme --contrast dist/theme.css
 ```
 
+`check-theme --contrast` checks a complete theme, such as the CSS that
+`build-theme` writes. On a partial override of onmars it stops at the missing
+public tokens. Check such an override with `check-theme` without `--contrast`,
+or move it to DTCG sources with `"base": "onmars"` and compile it with
+`build-theme`, which runs the contrast checks.
+
 The versioned [theme configuration](https://kimen.dev/docs/guides/your-theme/#compile-your-dtcg-sources)
 selects the app's DTCG sources, schemes, preference modes, density and output
 paths. The build emits complete CSS and resolved token data for platform tooling.

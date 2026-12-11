@@ -207,6 +207,21 @@ test('S5 S6: rejects a transparent base independently and preserves both validat
   failed(incomplete.build(), /missing.*public token/iu);
 });
 
+test('S11: explains how to check a partial override instead of only counting missing tokens', async (t) => {
+  const fixture = await project(t);
+  await writeFile(fixture.css, "[data-ki-theme='brand'] {\n  --ki-color-brand-500: #0b6e4f;\n}\n");
+  const result = fixture.run('check-theme', '--contrast', fixture.css);
+  failed(result, /theme: missing \d+ public token\(s\): --ki-/u);
+  failed(result, /--contrast checks a complete theme/u);
+  failed(result, /check-theme without --contrast/u);
+  failed(result, /"base": "onmars".*build-theme/u);
+  passed(fixture.run('check-theme', fixture.css));
+
+  const incomplete = await project(t, {}, { base: null });
+  const compiled = incomplete.build();
+  assert.doesNotMatch(compiled.stderr + compiled.stdout, /--contrast checks a complete theme/u);
+});
+
 test('S4: composite a translucent page once when checking a transparent card', async (t) => {
   const fixture = await project(t);
   passed(fixture.build());
