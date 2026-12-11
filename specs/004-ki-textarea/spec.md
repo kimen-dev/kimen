@@ -400,6 +400,14 @@ Feature: Textarea
       | supplied                                                  | shown                                        |
       | no maximum message                                        | Shorten the text to fit the character limit. |
       | the maximum message "Acorta el texto a {max} caracteres." | Acorta el texto a 140 caracteres.            |
+
+  # Family: assistive-tech outcome
+  # S30
+  Scenario: A hidden label still names the field
+    Given a textarea labeled "Reply" with help text "Visible to the whole team" whose label is hidden
+    When the accessibility tree is queried
+    Then it exposes the field named after its label
+    And the label is out of view while the help text stays visible
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*

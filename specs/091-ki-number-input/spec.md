@@ -193,6 +193,13 @@ Feature: Number input edits a quantity and keeps its numeric form value
     Given a 320 pixel touch column and a field with steppers and a long unit
     When the user views the value 12500
     Then the numeric editor has room for all five digits
+
+  # S17
+  Scenario: A hidden label still names the field
+    Given a number input labeled "Seats" with help text "Between 1 and 50" whose label is hidden
+    When the accessibility tree is queried
+    Then it exposes the field named after its label
+    And the label is out of view while the help text stays visible
 ```
 
 ## Amendment (2026-12-11)

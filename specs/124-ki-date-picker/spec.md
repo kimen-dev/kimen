@@ -289,6 +289,13 @@ Feature: ki-date-picker selects a date or date range
       | editor   |
       | calendar |
       | text     |
+
+  # S31
+  Scenario: A hidden label still names the field
+    Given a date picker labeled "Departure" with help text "Local time" whose label is hidden
+    When the accessibility tree is queried
+    Then it exposes the field named after its label
+    And the label is out of view while the help text stays visible
 ```
 
 ## Amendment (2026-12-11)

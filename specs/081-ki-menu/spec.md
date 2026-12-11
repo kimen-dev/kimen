@@ -233,6 +233,23 @@ Feature: Menu runs actions from an anchored popup
     Given an Actions button with a menu labeled "Row actions"
     When the menu opens
     Then assistive technology announces the menu as "Row actions"
+
+  # S24
+  Scenario Outline: A chosen item reports itself before the menu does
+    Given the Actions menu is open and both Rename and the menu are listened to
+    When the user chooses Rename with the <input>
+    Then Rename reports the value "rename" and then the menu reports "rename"
+
+    Examples:
+      | input    |
+      | pointer  |
+      | keyboard |
+
+  # S25
+  Scenario: A disabled item reports nothing
+    Given the Actions menu is open and Move to is disabled and listened to
+    When the user activates Move to
+    Then neither Move to nor the menu reports an action
 ```
 
 ## Amendment (2026-12-11)

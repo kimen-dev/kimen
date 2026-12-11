@@ -234,6 +234,13 @@ Feature: Searchable single and multiple choice
     When the user highlights Juan Antón
     Then Ana Ruiz shows a check at the end of its row and Juan Antón shows the focus ring
     And neither state depends on colour alone
+
+  # S26
+  Scenario: A hidden label still names the field
+    Given a combobox labeled "Assignee" with help text "Search by name" whose label is hidden
+    When the accessibility tree is queried
+    Then it exposes the field named after its label
+    And the label is out of view while the help text stays visible
 ```
 
 ## Amendment (2026-12-11)

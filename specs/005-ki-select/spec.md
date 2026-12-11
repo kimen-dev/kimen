@@ -454,6 +454,14 @@ Feature: Select
     Given an empty select with a custom minimum width in a content-sized row
     When the row renders
     Then the select uses the themed minimum width
+
+  # Family: assistive-tech outcome
+  # S35
+  Scenario: A hidden label still names the field
+    Given a select labeled "Type" with help text "Filters the list below" whose label is hidden
+    When the accessibility tree is queried
+    Then it exposes the field named after its label
+    And the label is out of view while the help text stays visible
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
