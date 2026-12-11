@@ -25,6 +25,22 @@
         "required": false,
         "type": "string"
       },
+      "busy-layout": {
+        "default": "'field'",
+        "deprecatedSince": null,
+        "description": "What replaces the field while a response is pending. The default keeps the field in place.\nThe bar layout hides the field, the attachments and the tools, and leaves the status and Stop.",
+        "replacement": null,
+        "required": false,
+        "type": "\"bar\" | \"field\" | undefined"
+      },
+      "busy-message": {
+        "default": "'Thinking…'",
+        "deprecatedSince": null,
+        "description": "Visible polite status in the bar layout while a response is pending.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "command-label": {
         "default": "'Command'",
         "deprecatedSince": null,
@@ -1001,6 +1017,14 @@
         "required": false,
         "type": null
       },
+      "busy": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Also set on the toolbar while the bar layout replaces the field, which leaves only the status and Stop.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "feedback": {
         "default": null,
         "deprecatedSince": null,
@@ -1080,6 +1104,14 @@
         "replacement": null,
         "required": false,
         "type": null
+      },
+      "top": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The container for the top slot, hidden while the slot is empty.",
+        "replacement": null,
+        "required": false,
+        "type": null
       }
     },
     "properties": {
@@ -1106,6 +1138,22 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "busyLayout": {
+        "default": "'field'",
+        "deprecatedSince": null,
+        "description": "What replaces the field while a response is pending. The default keeps the field in place.\nThe bar layout hides the field, the attachments and the tools, and leaves the status and Stop.",
+        "replacement": null,
+        "required": false,
+        "type": "\"bar\" | \"field\" | undefined"
+      },
+      "busyMessage": {
+        "default": "'Thinking…'",
+        "deprecatedSince": null,
+        "description": "Visible polite status in the bar layout while a response is pending.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
       },
       "commandLabel": {
         "default": "'Command'",
@@ -1316,6 +1364,14 @@
         "replacement": null,
         "required": false,
         "type": null
+      },
+      "top": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Context above the field inside the composer, such as context chips or a quoted passage. It sits before the attachment list and the text field in reading order and has no role of its own: give its content its own accessible name, for example a labelled list. Drops and pastes still attach files, and a disabled composer makes it inert.",
+        "replacement": null,
+        "required": false,
+        "type": null
       }
     }
   },
@@ -1333,6 +1389,12 @@
           "value"
         ],
         "signature": "interface KiPromptInput extends Components.KiPromptInput, HTMLElement {\n}\nexport const KiPromptInput: {\n    prototype: KiPromptInput;\n    new (): KiPromptInput;\n};"
+      },
+      "KiPromptInputBusyLayout": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiPromptInputBusyLayout = 'field' | 'bar';"
       },
       "KiPromptInputStatus": {
         "kinds": [

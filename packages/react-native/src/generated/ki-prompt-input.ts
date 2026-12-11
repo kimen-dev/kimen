@@ -52,6 +52,19 @@ export interface KiPromptInputProps {
    */
   attachmentsLabel?: string;
   /**
+   * What replaces the field while a response is pending. The default keeps the field in place.
+   * The bar layout hides the field, the attachments and the tools, and leaves the status and Stop.
+   *
+   * @defaultValue 'field'
+   */
+  busyLayout?: "bar" | "field" | undefined;
+  /**
+   * Visible polite status in the bar layout while a response is pending.
+   *
+   * @defaultValue 'Thinking…'
+   */
+  busyMessage?: string | undefined;
+  /**
    * Name of the default / suggestion list.
    *
    * @defaultValue 'Command'
@@ -196,6 +209,10 @@ export interface KiPromptInputProps {
    */
   tools?: ReactNode;
   /**
+   * Context above the field inside the composer, such as context chips or a quoted passage. It sits before the attachment list and the text field in reading order and has no role of its own: give its content its own accessible name, for example a labelled list. Drops and pastes still attach files, and a disabled composer makes it inert.
+   */
+  top?: ReactNode;
+  /**
    * After a user edits or clears the draft.
    */
   onInput?: (detail: { value: string }) => void;
@@ -237,6 +254,8 @@ const KiPromptInputDefaults = {
   accept: "",
   attachLabel: "Attach files",
   attachmentsLabel: "Attachments",
+  busyLayout: "field",
+  busyMessage: "Thinking…",
   commandLabel: "Command",
   disabled: false,
   fileCountMessage: "{name} exceeds the maximum number of attachments.",

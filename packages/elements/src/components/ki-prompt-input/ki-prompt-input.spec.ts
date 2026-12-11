@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   acceptsFile,
   canSendPrompt,
+  isBusyBar,
   promptFileFeedback,
   selectAttachments,
   shouldSubmit,
@@ -104,4 +105,14 @@ it('S1 S3 S4 keeps the accepted native descriptor and reports each rejected file
   expect(canSendPrompt(false, 'idle', '', accepted.length)).toBe(true);
   expect(canSendPrompt(false, 'submitted', 'Draft', accepted.length)).toBe(false);
   expect(canSendPrompt(true, 'idle', 'Draft', accepted.length)).toBe(false);
+});
+
+it('S34 S37 replaces the field only for the bar layout while a request is pending', () => {
+  expect(isBusyBar('bar', 'submitted')).toBe(true);
+  expect(isBusyBar('bar', 'streaming')).toBe(true);
+  expect(isBusyBar('bar', 'idle')).toBe(false);
+  expect(isBusyBar('bar', undefined)).toBe(false);
+  expect(isBusyBar('field', 'streaming')).toBe(false);
+  expect(isBusyBar(undefined, 'submitted')).toBe(false);
+  expect(isBusyBar('wide', 'submitted')).toBe(false);
 });

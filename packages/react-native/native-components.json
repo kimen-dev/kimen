@@ -5633,6 +5633,7 @@
           "part:actions",
           "part:attach",
           "part:attachments",
+          "part:busy",
           "part:feedback",
           "part:field",
           "part:send",
@@ -5642,7 +5643,8 @@
           "part:suggestions",
           "part:textarea",
           "part:token",
-          "part:tools"
+          "part:tools",
+          "part:top"
         ],
         "reason": "React Native views have no shadow parts."
       },

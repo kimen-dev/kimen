@@ -94,7 +94,6 @@ import { defineCustomElement as defineKiNotification } from '@kimen/elements/com
 import { defineCustomElement as defineKiNotificationCenter } from '@kimen/elements/components/ki-notification-center.js';
 import { defineCustomElement as defineKiNumberInput } from '@kimen/elements/components/ki-number-input.js';
 import { defineCustomElement as defineKiOption } from '@kimen/elements/components/ki-option.js';
-import { defineCustomElement as defineKiOptionGroup } from '@kimen/elements/components/ki-option-group.js';
 import { defineCustomElement as defineKiPageHeader } from '@kimen/elements/components/ki-page-header.js';
 import { defineCustomElement as defineKiPagination } from '@kimen/elements/components/ki-pagination.js';
 import { defineCustomElement as defineKiPlan } from '@kimen/elements/components/ki-plan.js';
@@ -2292,29 +2291,6 @@ export declare interface KiOption extends Components.KiOption {}
 
 
 @ProxyCmp({
-  defineCustomElementFn: defineKiOptionGroup,
-  inputs: ['label']
-})
-@Component({
-  selector: 'ki-option-group',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<ng-content></ng-content>',
-  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: [{ name: 'label', required: true }],
-})
-export class KiOptionGroup {
-  protected el: HTMLKiOptionGroupElement;
-  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
-    c.detach();
-    this.el = r.nativeElement;
-  }
-}
-
-
-export declare interface KiOptionGroup extends Components.KiOptionGroup {}
-
-
-@ProxyCmp({
   defineCustomElementFn: defineKiPageHeader,
   inputs: ['description', 'heading', 'headingLevel']
 })
@@ -2460,14 +2436,14 @@ export declare interface KiProgress extends Components.KiProgress {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiPromptInput,
-  inputs: ['accept', 'attachLabel', 'attachmentsLabel', 'commandLabel', 'disabled', 'fileCountMessage', 'fileSizeMessage', 'fileTypeMessage', 'label', 'maxFiles', 'maxSize', 'mentionAddedLabel', 'mentionKeysLabel', 'mentionLabel', 'mentionRemovedLabel', 'mentionResultsLabel', 'name', 'placeholder', 'removeLabel', 'sendLabel', 'status', 'stopLabel', 'submitOn', 'triggers', 'triggersJson', 'value', 'writingMessage']
+  inputs: ['accept', 'attachLabel', 'attachmentsLabel', 'busyLayout', 'busyMessage', 'commandLabel', 'disabled', 'fileCountMessage', 'fileSizeMessage', 'fileTypeMessage', 'label', 'maxFiles', 'maxSize', 'mentionAddedLabel', 'mentionKeysLabel', 'mentionLabel', 'mentionRemovedLabel', 'mentionResultsLabel', 'name', 'placeholder', 'removeLabel', 'sendLabel', 'status', 'stopLabel', 'submitOn', 'triggers', 'triggersJson', 'value', 'writingMessage']
 })
 @Component({
   selector: 'ki-prompt-input',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['accept', 'attachLabel', 'attachmentsLabel', 'commandLabel', 'disabled', 'fileCountMessage', 'fileSizeMessage', 'fileTypeMessage', { name: 'label', required: true }, 'maxFiles', 'maxSize', 'mentionAddedLabel', 'mentionKeysLabel', 'mentionLabel', 'mentionRemovedLabel', 'mentionResultsLabel', 'name', 'placeholder', 'removeLabel', 'sendLabel', 'status', 'stopLabel', 'submitOn', 'triggers', 'triggersJson', 'value', 'writingMessage'],
+  inputs: ['accept', 'attachLabel', 'attachmentsLabel', 'busyLayout', 'busyMessage', 'commandLabel', 'disabled', 'fileCountMessage', 'fileSizeMessage', 'fileTypeMessage', { name: 'label', required: true }, 'maxFiles', 'maxSize', 'mentionAddedLabel', 'mentionKeysLabel', 'mentionLabel', 'mentionRemovedLabel', 'mentionResultsLabel', 'name', 'placeholder', 'removeLabel', 'sendLabel', 'status', 'stopLabel', 'submitOn', 'triggers', 'triggersJson', 'value', 'writingMessage'],
 })
 export class KiPromptInput {
   protected el: HTMLKiPromptInputElement;

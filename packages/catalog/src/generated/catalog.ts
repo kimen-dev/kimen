@@ -5777,7 +5777,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly slots: {
         readonly "": "Text label mirrored by the owning choice field.";
-        readonly end: "A status word or badge shown after the label in a select row. It\nnever becomes part of the option's name: assistive technology reads it as the\noption's description, and the label stays the accessible name and the\ntypeahead text.";
         readonly start: "Decorative content shown before the label in a combobox row.";
       };
       readonly tag: "ki-option";
@@ -6148,6 +6147,17 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Accessible name of the attachment list.";
           readonly default: "Attachments";
         };
+        readonly "busy-layout": {
+          readonly type: "enum";
+          readonly values: readonly ["bar", "field"];
+          readonly description: "What replaces the field while a response is pending. The default keeps the field in place.\nThe bar layout hides the field, the attachments and the tools, and leaves the status and Stop.";
+          readonly default: "field";
+        };
+        readonly "busy-message": {
+          readonly type: "string";
+          readonly description: "Visible polite status in the bar layout while a response is pending.";
+          readonly default: "Thinking…";
+        };
         readonly "command-label": {
           readonly type: "string";
           readonly description: "Name of the default / suggestion list.";
@@ -6264,6 +6274,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly slots: {
         readonly attachments: "Supplemental list items, visible when accept is set. Composer-managed files appear in the same list and alone contribute to ki-submit.";
         readonly tools: "Application-owned toolbar controls, such as a model-picker trigger. Use non-submitting controls.";
+        readonly top: "Context above the field inside the composer, such as context chips or a quoted passage. It sits before the attachment list and the text field in reading order and has no role of its own: give its content its own accessible name, for example a labelled list. Drops and pastes still attach files, and a disabled composer makes it inert.";
       };
       readonly tag: "ki-prompt-input";
       readonly whenNotToUse: "Ordinary multiline form input without a send or stop interaction (`ki-textarea`), file uploads, or rich text editing.";
@@ -6941,7 +6952,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "apply a chart range, view mode, or another immediate setting.";
     };
     readonly "ki-select": {
-      readonly description: "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.\n\nOptions may sit under a `ki-option-group` heading. A heading is announced as\nthe name of its group and is never highlighted, chosen or matched by typeahead.\nGrouping changes neither the order of the options nor their values.";
+      readonly description: "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.";
       readonly events: {
         readonly change: "Fired once after the user commits a different option, composed\nacross the shadow boundary and preceded by `input`; `value` is already\ncurrent when listeners run. When to use: react to the committed choice.\nWhen NOT to use: do not expect it for programmatic `value` writes, which\nare silent.";
       };
@@ -7004,8 +7015,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "`ki-option` data children, optionally under `ki-option-group` headings and\nwith `ki-divider` rules between them. They do not paint; rows are mirrored.";
-        readonly footer: "A short note below the options, such as a footnote. It is not an\noption and cannot be focused or chosen; the combobox reads it as part of its\ndescription. Keep it to text.";
+        readonly "": "`ki-option` data children. They do not paint; rows are mirrored.";
       };
       readonly tag: "ki-select";
       readonly whenNotToUse: "`ki-radio-group` for a few always-visible choices,\n`ki-input` for free or searchable text, `ki-checkbox`/`ki-switch` for\nbinary decisions, or multiselect and command menus.";

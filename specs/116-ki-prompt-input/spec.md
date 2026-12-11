@@ -26,6 +26,11 @@ Each entry is an agent's choice, pending founder confirmation, except I-5, which
 
 Lot W9 adds a single enclosure ring when the draft has focus, with individual keyboard focus for the toolbar buttons. Draft text cannot contribute to the composer’s intrinsic width. The editor grows as text wraps, including trailing spaces, and scrolls once it exceeds the existing height cap.
 
+## Amendment — 2026-12-11 (top slot and busy bar)
+
+- **Top slot.** `top` holds context above the field inside the painted composer, such as context chips or a quoted passage. It comes first in reading order, before the attachment list and the text field, and carries no role: the application names its content, for example with a labelled list. It is hidden while empty, it is inert in a disabled composer, and drops and pastes keep attaching files because it lies inside the enclosure.
+- **Busy bar.** `busy-layout="bar"` opts in. While `status` is `submitted` or `streaming`, the field, the attachment list, Attach files and the tools are hidden, not removed, so the draft, history and attachments survive. The toolbar keeps the one polite status region and shows `busy-message` ("Thinking…") in both states, so the announcement is spoken once for a whole response, and Stop emits `ki-stop` in both states. The toolbar also carries the `busy` part. The default `field` layout is unchanged. Focus moves to Stop when the field hides while focus was inside the composer, and returns to the field when the response ends only if it was still on Stop. Files dropped while the bar is shown are not accepted.
+
 ## Mention and command API
 
 - `triggers` accepts a property array or a JSON attribute. The default triggers are `@` and `/`. An empty array disables suggestions. The application supplies matching results through the `respond` callback on `ki-suggest`; stale responses are ignored.
@@ -38,9 +43,9 @@ Lot W9 adds a single enclosure ring when the draft has focus, with individual ke
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S22, S23, S26, S29 | |
-| Keyboard path | S8, S9, S10, S11, S21, S24, S27, S28, S30 | |
-| Assistive-tech outcome | S12, S26 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S22, S23, S26, S29, S32, S33, S34, S37 | |
+| Keyboard path | S8, S9, S10, S11, S21, S24, S27, S28, S30, S35, S36, S39 | |
+| Assistive-tech outcome | S12, S26, S38 | |
 | Form participation | S13, S14, S15, S31 | |
 | Theming | S16, S17, S18, S19, S20, S25 | |
 
@@ -278,6 +283,62 @@ Feature: ki-prompt-input composes an assistant message
     Given a named composer contains an inserted q3-runs.csv mention
     When the application reads native form data
     Then the form entry is the plain draft text
+
+  # S32
+  Scenario: Context in the top slot sits above the field inside the composer
+    Given a composer with a context chip and a quoted passage in its top slot
+    When the person reads the composer in order
+    Then the chip and the quote come before the attachment list and the text field
+    And they lie inside the composer enclosure
+
+  # S33
+  Scenario: Top content leaves file drops working
+    Given a composer accepting CSV files with a context chip in its top slot
+    When the person drops incidents.csv onto the context chip
+    Then incidents.csv is listed as an attachment
+
+  # S34
+  Scenario Outline: The busy bar replaces the field while a response is pending
+    Given a composer using the bar layout with the draft "Next message"
+    When the application sets the status to <status>
+    Then the text field, attachment list, Attach files and tools are hidden
+    And the bar shows "Thinking…" and Stop
+    And the draft "Next message" is preserved
+
+    Examples:
+      | status    |
+      | submitted |
+      | streaming |
+
+  # S35
+  Scenario: Focus moves to Stop when the field gives way to the bar
+    Given a composer using the bar layout with focus in the text field
+    When the application sets the status to submitted
+    Then focus is on Stop
+
+  # S36
+  Scenario: Focus returns to the field when the response ends
+    Given a composer using the bar layout with focus on Stop and the draft "Next message"
+    When the application sets the status to idle
+    Then the text field shows "Next message" and has focus
+
+  # S37
+  Scenario: The default layout keeps the field while streaming
+    Given a composer that does not use the bar layout
+    When the application sets the status to streaming
+    Then the text field remains and "Writing…" is the status
+
+  # S38
+  Scenario: The bar status is announced once
+    Given a composer using the bar layout with the status submitted
+    When the application sets the status to streaming
+    Then one polite status region still reads "Thinking…"
+
+  # S39
+  Scenario: Stop in the bar is operable by keyboard
+    Given a composer using the bar layout with the status submitted, the draft "Next message" and focus on Stop
+    When the person presses Enter
+    Then a stop event is emitted and the draft is preserved
 ```
 
 ## Founder amendment (2026-11-29, X9)

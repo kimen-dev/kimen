@@ -44784,10 +44784,6 @@
               "description": "Text label mirrored by the owning choice field."
             },
             {
-              "name": "end",
-              "description": "A status word or badge shown after the label in a select row. It\nnever becomes part of the option's name: assistive technology reads it as the\noption's description, and the label stays the accessible name and the\ntypeahead text."
-            },
-            {
               "name": "start",
               "description": "Decorative content shown before the label in a combobox row."
             }
@@ -44811,73 +44807,6 @@
           "declaration": {
             "name": "KiOption",
             "module": "dist/components/ki-option.js"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "dist/components/ki-option-group.js",
-      "declarations": [
-        {
-          "kind": "class",
-          "name": "KiOptionGroup",
-          "customElement": true,
-          "tagName": "ki-option-group",
-          "description": "A named group of options in a `ki-select`, shown under a heading.\n\nLike `ki-option`, it is declarative data: the owning `ki-select` paints the\nheading and the options, announces them as a group named by the label, and\nskips the heading in keyboard navigation and typeahead. Grouping changes\nneither the order, the values nor the submitted value.",
-          "whenToUse": "split a long `ki-select` list into named sections, such as the\nparts of a document or the families of a model list.",
-          "whenNotToUse": "`ki-option-group` outside a `ki-select`, nesting it inside\nanother group, using it in `ki-combobox` (which keeps a flat list), or for a\nheading that should be selectable (declare an option instead).",
-          "attributes": [
-            {
-              "name": "label",
-              "fieldName": "label",
-              "type": {
-                "text": "string"
-              },
-              "description": "Heading shown above the group's options and the accessible name of the\ngroup in the list.\nWhen NOT to use: do not leave it empty; an unnamed group is announced\nwithout a name.",
-              "required": true
-            }
-          ],
-          "members": [
-            {
-              "kind": "field",
-              "name": "label",
-              "privacy": "public",
-              "type": {
-                "text": "string"
-              },
-              "description": "Heading shown above the group's options and the accessible name of the\ngroup in the list.\nWhen NOT to use: do not leave it empty; an unnamed group is announced\nwithout a name.",
-              "attribute": "label",
-              "reflects": true,
-              "required": true
-            }
-          ],
-          "events": [],
-          "slots": [
-            {
-              "name": "",
-              "description": "`ki-option` children of the group, and `ki-divider` children that\nseparate them. They do not paint here; the select mirrors them."
-            }
-          ],
-          "cssParts": [],
-          "cssProperties": []
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "KiOptionGroup",
-          "declaration": {
-            "name": "KiOptionGroup",
-            "module": "dist/components/ki-option-group.js"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "ki-option-group",
-          "declaration": {
-            "name": "KiOptionGroup",
-            "module": "dist/components/ki-option-group.js"
           }
         }
       ]
@@ -47099,6 +47028,24 @@
               "description": "Accessible name of the attachment list."
             },
             {
+              "name": "busy-layout",
+              "fieldName": "busyLayout",
+              "type": {
+                "text": "\"bar\" | \"field\" | undefined"
+              },
+              "default": "'field'",
+              "description": "What replaces the field while a response is pending. The default keeps the field in place.\nThe bar layout hides the field, the attachments and the tools, and leaves the status and Stop."
+            },
+            {
+              "name": "busy-message",
+              "fieldName": "busyMessage",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Thinking…'",
+              "description": "Visible polite status in the bar layout while a response is pending."
+            },
+            {
               "name": "command-label",
               "fieldName": "commandLabel",
               "type": {
@@ -47336,6 +47283,30 @@
               "default": "'Attachments'",
               "description": "Accessible name of the attachment list.",
               "attribute": "attachments-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "busyLayout",
+              "privacy": "public",
+              "type": {
+                "text": "\"bar\" | \"field\" | undefined"
+              },
+              "default": "'field'",
+              "description": "What replaces the field while a response is pending. The default keeps the field in place.\nThe bar layout hides the field, the attachments and the tools, and leaves the status and Stop.",
+              "attribute": "busy-layout",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "busyMessage",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Thinking…'",
+              "description": "Visible polite status in the bar layout while a response is pending.",
+              "attribute": "busy-message",
               "reflects": false
             },
             {
@@ -47651,6 +47622,10 @@
             {
               "name": "tools",
               "description": "Application-owned toolbar controls, such as a model-picker trigger. Use non-submitting controls."
+            },
+            {
+              "name": "top",
+              "description": "Context above the field inside the composer, such as context chips or a quoted passage. It sits before the attachment list and the text field in reading order and has no role of its own: give its content its own accessible name, for example a labelled list. Drops and pastes still attach files, and a disabled composer makes it inert."
             }
           ],
           "cssParts": [
@@ -47665,6 +47640,10 @@
             {
               "name": "attachments",
               "description": "The labelled attachment list."
+            },
+            {
+              "name": "busy",
+              "description": "Also set on the toolbar while the bar layout replaces the field, which leaves only the status and Stop."
             },
             {
               "name": "feedback",
@@ -47705,6 +47684,10 @@
             {
               "name": "tools",
               "description": "The container for the tools slot."
+            },
+            {
+              "name": "top",
+              "description": "The container for the top slot, hidden while the slot is empty."
             }
           ],
           "cssProperties": [
@@ -53280,7 +53263,7 @@
           "name": "KiSelect",
           "customElement": true,
           "tagName": "ki-select",
-          "description": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.\n\nOptions may sit under a `ki-option-group` heading. A heading is announced as\nthe name of its group and is never highlighted, chosen or matched by typeahead.\nGrouping changes neither the order of the options nor their values.",
+          "description": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.",
           "whenToUse": "choose exactly one value from a known closed list, especially\nwhen there are roughly five or more choices or space is limited.",
           "whenNotToUse": "`ki-radio-group` for a few always-visible choices,\n`ki-input` for free or searchable text, `ki-checkbox`/`ki-switch` for\nbinary decisions, or multiselect and command menus.",
           "attributes": [
@@ -53541,29 +53524,13 @@
           "slots": [
             {
               "name": "",
-              "description": "`ki-option` data children, optionally under `ki-option-group` headings and\nwith `ki-divider` rules between them. They do not paint; rows are mirrored."
-            },
-            {
-              "name": "footer",
-              "description": "A short note below the options, such as a footnote. It is not an\noption and cannot be focused or chosen; the combobox reads it as part of its\ndescription. Keep it to text."
+              "description": "`ki-option` data children. They do not paint; rows are mirrored."
             }
           ],
           "cssParts": [
             {
               "name": "error",
               "description": "Error line shown in place of the help text while the select is\ninvalid after the person chose or submitted; a polite live region, starting with\na decorative error symbol."
-            },
-            {
-              "name": "footer",
-              "description": "The note below the options."
-            },
-            {
-              "name": "group",
-              "description": "A group of options under a heading, named by its heading."
-            },
-            {
-              "name": "group-label",
-              "description": "The heading of a group; it is not an option."
             },
             {
               "name": "help",
@@ -53588,14 +53555,6 @@
             {
               "name": "option",
               "description": "Mirrored option row rendered in this shadow root."
-            },
-            {
-              "name": "option-end",
-              "description": "The end content of an option row, after its label."
-            },
-            {
-              "name": "separator",
-              "description": "The rule a `ki-divider` draws between options."
             },
             {
               "name": "trigger",
@@ -53685,44 +53644,9 @@
               "material3Default": "var(--ki-outline-strong)"
             },
             {
-              "name": "--ki-option-end-fg",
-              "description": "Ink of the end content (a status word or badge) after the label of an option in a select list.",
-              "default": "var(--ki-text-supporting)"
-            },
-            {
-              "name": "--ki-option-end-font-size",
-              "description": "Type size of the end content of an option.",
-              "default": "var(--ki-typography-size-caption-1)"
-            },
-            {
               "name": "--ki-option-font-size",
               "description": "dimension used by the option component for font size.",
               "default": "var(--ki-typography-size-body-1)"
-            },
-            {
-              "name": "--ki-option-group-label-fg",
-              "description": "Ink of the group heading shown above the options of a group in a select list.",
-              "default": "var(--ki-text-supporting)"
-            },
-            {
-              "name": "--ki-option-group-label-font-size",
-              "description": "Type size of the group heading.",
-              "default": "var(--ki-typography-size-caption-1)"
-            },
-            {
-              "name": "--ki-option-group-label-font-weight",
-              "description": "Weight of the group heading.",
-              "default": "var(--ki-typography-weight-body-medium)"
-            },
-            {
-              "name": "--ki-option-group-label-line-height",
-              "description": "Line height of the group heading.",
-              "default": "var(--ki-typography-line-height-caption-1)"
-            },
-            {
-              "name": "--ki-option-group-label-padding-block",
-              "description": "Space above and below the group heading.",
-              "default": "var(--ki-space-xs)"
             },
             {
               "name": "--ki-option-highlight-bg",
@@ -53889,26 +53813,6 @@
               "description": "Font weight of the selected value in the trigger (600).",
               "default": "var(--ki-typography-weight-body-medium)",
               "material3Default": "var(--ki-typography-weight-body-normal)"
-            },
-            {
-              "name": "--ki-select-footer-fg",
-              "description": "Ink of the note below the options in the listbox.",
-              "default": "var(--ki-text-supporting)"
-            },
-            {
-              "name": "--ki-select-footer-font-size",
-              "description": "Type size of the note below the options.",
-              "default": "var(--ki-typography-size-caption-1)"
-            },
-            {
-              "name": "--ki-select-footer-line-height",
-              "description": "Line height of the note below the options.",
-              "default": "var(--ki-typography-line-height-caption-1)"
-            },
-            {
-              "name": "--ki-select-footer-padding-block",
-              "description": "Space above and below the note below the options.",
-              "default": "var(--ki-space-xs)"
             },
             {
               "name": "--ki-select-gap",
@@ -54125,21 +54029,6 @@
               "name": "--ki-select-rest-label-fg",
               "description": "color used by the select component for rest label foreground.",
               "default": "var(--ki-text-supporting)"
-            },
-            {
-              "name": "--ki-select-separator-color",
-              "description": "Color of the rule a ki-divider draws between options in the listbox.",
-              "default": "var(--ki-outline-base-em)"
-            },
-            {
-              "name": "--ki-select-separator-margin-block",
-              "description": "Space above and below the rule between options in the listbox.",
-              "default": "var(--ki-space-xs)"
-            },
-            {
-              "name": "--ki-select-separator-thickness",
-              "description": "Thickness of the rule between options in the listbox.",
-              "default": "var(--ki-size-border-hairline)"
             },
             {
               "name": "--ki-select-sm-font-size",
