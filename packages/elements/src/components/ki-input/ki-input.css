@@ -27,6 +27,7 @@
   display: inline-block;
   color: var(--_ki-field-fg);
   font-family: var(--ki-typography-family-body);
+  text-align: start;
 }
 
 /* Spec 050: each size swaps the metric set; an unknown value matches no rule

@@ -6,6 +6,7 @@
   min-inline-size: 0;
   color: var(--ki-text-high-em);
   font-family: var(--ki-typography-family-body);
+  text-align: start;
   font-size: var(--ki-typography-size-body-1);
   line-height: var(--ki-typography-line-height-body-1);
 

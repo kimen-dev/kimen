@@ -121,6 +121,7 @@ export default defineConfig({
             'guides/end-to-end-testing',
             'guides/languages',
             'guides/frameworks',
+            'guides/server-rendered-pages',
             'guides/react',
           ],
         },

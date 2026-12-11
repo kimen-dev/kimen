@@ -292,6 +292,7 @@ function assertReferenceCss(directory) {
       cssReference.train013Components[file] ??
       cssReference.meterSparklineBars[file] ??
       cssReference.appShellAside[file] ??
+      cssReference.closedOverlays[file] ??
       cssReference.switchOffThumb[file] ??
       cssReference.topNavDivider[file] ??
       cssReference.designTrain[file] ??

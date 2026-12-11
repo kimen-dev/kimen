@@ -255,6 +255,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S13 | Applies | Dialog actions follow the document's writing direction. |
 | S14 | Adapted | Use token-driven transitions and skip motion when the device requests it. |
 | S18 | Applies | The compact onmars footer leaves room for the keyboard focus indicator. |
+| S26 | Not applicable | Native views do not pass text alignment to their children, so fields in a dialog keep their own start alignment. |
 
 ### ki-dialog fullscreen
 

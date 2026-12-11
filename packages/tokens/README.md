@@ -133,6 +133,21 @@ list, tab, tree, step, timeline, sidebar and mobile-nav items. The rule is
 `:where(…):where(:not(:defined)) { display: block }`: no paint, zero
 specificity, nothing once the tag is defined.
 
+The same window must not show what a closed component hides. Until the tag is
+defined and has rendered, the page contract hides the content that the
+registered component also keeps hidden while closed: the items of a `ki-menu`
+and of `ki-user-menu`, the options of `ki-select` and `ki-combobox`, the
+content of `ki-dialog`, `ki-drawer` and `ki-popover`, the body of
+`ki-details`, `ki-reasoning`, `ki-sources` and `ki-tool-call`, the suggestions
+of `ki-search`, and the data children of `ki-command-palette`, `ki-lightbox`,
+`ki-notification-center` and `ki-tour`. Markup with `open` stays visible, a
+summary or trigger the component renders visibly stays visible, a failed
+`ki-tool-call` stays open, and a page rule always wins. The items of
+`ki-fab-menu` stay visible: they can be native links, which must read before
+registration. Without this,
+a table with a row menu per row reserves every menu item, then collapses them
+all when the tag registers.
+
 A visible standalone `ki-avatar` reserves a square from its
 `--ki-avatar-<size>-size` token until its first render. Load the avatar sheet
 alongside the core and base sheets, or use the full token sheet plus base.
@@ -524,6 +539,12 @@ inventory. Use the design checklist for the remaining visual rules.
 kimen-tokens build-theme kimen-theme.json
 kimen-tokens check-theme --contrast dist/theme.css
 ```
+
+`check-theme --contrast` checks a complete theme, such as the CSS that
+`build-theme` writes. On a partial override of onmars it stops at the missing
+public tokens. Check such an override with `check-theme` without `--contrast`,
+or move it to DTCG sources with `"base": "onmars"` and compile it with
+`build-theme`, which runs the contrast checks.
 
 The versioned [theme configuration](https://kimen.dev/docs/guides/your-theme/#compile-your-dtcg-sources)
 selects the app's DTCG sources, schemes, preference modes, density and output

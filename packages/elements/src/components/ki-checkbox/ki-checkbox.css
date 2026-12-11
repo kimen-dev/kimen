@@ -36,6 +36,7 @@
 
   display: inline-block;
   font-family: var(--ki-typography-family-body);
+  text-align: start;
 }
 
 /* Spec 050: sm takes the smaller box and the Checkbox-label sm pairing; lg a

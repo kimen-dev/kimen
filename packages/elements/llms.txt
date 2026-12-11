@@ -212,6 +212,7 @@ methods, CSS custom properties and examples.
 
 ## Guides
 
+- [Server-rendered pages](llms/server-rendered-pages.md): A page a server renders needs no bundler.
 - [Register a catalog subset](llms/register-a-catalog-subset.md): Await `defineWithDependencies(tags)` from `@kimen/elements/register`.
 - [Boolean attributes](llms/boolean-attributes.md): An absent boolean attribute uses the property's default.
 - [Theming](llms/theming.md): All themes reassign the same `--ki-*` custom properties, so switching themes restyles every component with no code changes.

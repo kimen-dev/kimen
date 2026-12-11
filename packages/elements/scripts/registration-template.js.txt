@@ -1,32 +1,13 @@
 // Generated from the component inventory by scripts/write-loader.mjs.
-import { loadTag } from './index.js';
-
-const groups = /* GROUPS */;
-const names = groups.flatMap(([tags]) => tags.split(' ').map((name) => `ki-${name}`));
-const dependenciesByTag = new Map();
-for (const [tags, dependencies] of groups) {
-  const children = dependencies.map((index) => names[index]);
-  for (const tag of tags.split(' ')) dependenciesByTag.set(`ki-${tag}`, children);
-}
+import { closure, load } from './index.js';
 
 export async function defineWithDependencies(tags) {
   if (typeof customElements === 'undefined') return;
 
-  const visited = new Set();
-  const pending = [];
-  function visit(tag) {
-    if (visited.has(tag)) return;
-    const dependencies = dependenciesByTag.get(tag);
-    if (!dependencies) throw new TypeError(`Unknown Kimen element: ${tag}`);
-    visited.add(tag);
-    for (const dependency of dependencies) visit(dependency);
-    if (!customElements.get(tag)) pending.push(tag);
-  }
-  for (const tag of tags) visit(tag);
-
+  const pending = closure(tags);
   // Load before defining so a rejected import leaves the registry untouched.
-  const loaded = await Promise.all(pending.map(loadTag));
+  const loaded = await Promise.all(pending.map(load));
   for (const [index, tag] of pending.entries()) {
-    if (!customElements.get(tag)) customElements.define(tag, loaded[index].default);
+    if (!customElements.get(tag)) customElements.define(tag, loaded[index]);
   }
 }

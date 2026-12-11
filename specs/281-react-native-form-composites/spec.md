@@ -355,7 +355,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S32 | Not applicable | Native rows are inside the select modal and use its layout. |
 | S33 | Not applicable | The native option contract has no per-option language or direction props. |
 | S34 | Not applicable | The companion `ki-select` resolves the value and exposes the selected label. |
-| S35 | Applies | Options keep their names when the select hides its label. |
+| S35 | Not applicable | Options have no label of their own to hide; the select owns it. |
 
 ### ki-select option lists
 

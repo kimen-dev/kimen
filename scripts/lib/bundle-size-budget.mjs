@@ -1357,14 +1357,16 @@ const REVIEW_011_SHARED_DELTAS = {
 // sheet); MCP server startup 1,092,760 B gzip and 788,298 B Brotli; and the
 // GenUI host 273,895 B raw. Later CI measurements (Apps 2,141,439 B raw,
 // data 260,511 B raw, form 84,667 B Brotli, startup 788,570 B Brotli) are
-// folded in. Keep 64 B above each measurement.
+// folded in, and so is the merge with 0.11.1 (Apps 2,142,667 B raw, 518,978 B
+// gzip, 386,920 B Brotli; form 422,975 B raw, 100,783 B gzip, 84,748 B Brotli;
+// startup 1,092,988 B gzip). Keep 64 B above each measurement.
 const RELEASE_012_SHARED_DELTAS = {
-  mcpApps: { raw: 35_276, gzip: 6_562, brotli: 3_854 },
+  mcpApps: { raw: 35_796, gzip: 6_750, brotli: 4_084 },
   mcpAppsData: { raw: 1_447, gzip: 461, brotli: 434 },
-  mcpAppsForm: { gzip: 400, brotli: 399 },
+  mcpAppsForm: { raw: 151, gzip: 601, brotli: 480 },
   pages: { button: 503, tenComponents: 592 },
   fullSheetPages: { button: 450, tenComponents: 592 },
-  mcpServer: { gzip: 5_879, brotli: 4_677 },
+  mcpServer: { gzip: 6_107, brotli: 4_677 },
   genuiHost: { raw: 364 },
 };
 
@@ -1377,16 +1379,33 @@ const RELEASE_012_SHARED_DELTAS = {
 // 39,160 B (full sheet); MCP server startup 1,099,572 B gzip and 793,100 B
 // Brotli; the GenUI host 274,882 B raw, 64,520 B gzip and 55,446 B Brotli;
 // the onmars sheet and the ten-component token page grow by 121 B and 6 B.
-// Keep 64 B above each measurement.
+// Merged with 0.11.1, the form profile measures 428,111 B raw and startup
+// 793,629 B Brotli. Keep 64 B above each measurement.
 const RELEASE_013_SHARED_DELTAS = {
   mcpApps: { raw: 18_115, gzip: 4_611, brotli: 3_287 },
-  mcpAppsForm: { raw: 4_312, gzip: 1_526, brotli: 881 },
+  mcpAppsForm: { raw: 5_136, gzip: 1_526, brotli: 881 },
   pages: { tenComponents: 934 },
   fullSheetPages: { button: 165, tenComponents: 1_000 },
-  mcpServer: { gzip: 6_812, brotli: 4_530 },
+  mcpServer: { gzip: 6_812, brotli: 5_059 },
   genuiHost: { raw: 987, gzip: 205, brotli: 136 },
   tokenStylesheets: { onmars: 185 },
   tokenSheets: { tenComponentPage: 70 },
+};
+
+// 0.11.1 (#864, #865, #870): the page contract hides the content of closed
+// overlays before registration, the loader carries the dependency graph to
+// define each scan's tags together, and fields start-align their text. With
+// the CI zlib the page contract measures 668 B Brotli, the button and
+// ten-component pages 23,576 B and 61,297 B (core and tag sheets) and
+// 38,740 B and 73,096 B (full sheet, CI), the Apps document 2,106,871 B raw and
+// 512,228 B gzip, and the data profile 259,943 B raw, 72,384 B gzip and
+// 62,841 B Brotli. Keep 64 B above each measurement.
+const PATCH_0111_SHARED_DELTAS = {
+  tokenStylesheets: { base: 148 },
+  pages: { button: 221, tenComponents: 282 },
+  fullSheetPages: { button: 195, tenComponents: 305 },
+  mcpApps: { raw: 708, gzip: 65 },
+  mcpAppsData: { raw: 879, gzip: 168, brotli: 153 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
@@ -1530,6 +1549,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     REVIEW_011_SHARED_DELTAS,
     RELEASE_012_SHARED_DELTAS,
     RELEASE_013_SHARED_DELTAS,
+    PATCH_0111_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

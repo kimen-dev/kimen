@@ -136,6 +136,11 @@ actually behind it, down to the browser canvas.
   the items of groups lay out as one block each instead of one run of text
   (S17). Without the page contract, unregistered tags keep the browser's
   inline default.
+- The same scripts are late and the markup holds closed overlays (a row menu,
+  a select's options, a dialog, a disclosure body): with the page contract
+  loaded, the content those components also hide once registered takes no
+  room, so registering them does not shift the page (S19). Markup with
+  `open` stays visible.
 - A page pins its own `color-scheme`: the tokens follow the page's
   declaration, not the system preference, wherever the page declares it
   relative to the tokens stylesheet (S14).
@@ -280,13 +285,22 @@ Feature: Tokens and theming with onmars as the default theme
     When avatar markup renders before registration
     Then each visible standalone avatar occupies the square for its size
     And a hidden avatar occupies no space
+
+  # S19
+  Scenario: the page contract hides the content of closed overlays before registration
+    Given a document that loads the Kimen tokens stylesheet and the page contract
+    And no script has registered the menu, the select, the dialog or the disclosure
+    When the document renders their markup without the open attribute
+    Then the menu items, the select options, the dialog content and the disclosure body take no room
+    And the same content stays visible when the markup carries the open attribute
+    And a disclosure summary stays visible
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S13, S17, S18 | |
+| Core behavior | S1, S2, S13, S17, S18, S19 | |
 | Keyboard path | — | Token-only feature: no interactive surface ships in this feature |
 | Assistive-tech outcome | — | No markup or announced state ships; contrast obligations are covered by FR-009/SC-005 |
 | Form participation | — | No form component ships in this feature |
@@ -357,6 +371,10 @@ Feature: Tokens and theming with onmars as the default theme
   timeline, sidebar and mobile-nav items) as blocks while their tags are not
   registered, with no paint and zero specificity, and MUST stop affecting a
   tag once it registers (S17).
+- **FR-020**: The page contract MUST hide, until a tag is defined and has
+  rendered, only the content that the registered component also hides in its
+  closed state, at zero specificity: never a trigger, a summary or content
+  of markup that carries `open` (S19).
 
 ### Key Entities
 
