@@ -1,0 +1,26 @@
+{
+  "ki": {
+    "option-group": {
+      "label-fg": {
+        "$value": "{ki.text.supporting}",
+        "$description": "Ink of the group heading shown above the options of a group in a select list."
+      },
+      "label-font-size": {
+        "$value": "{ki.typography.size.caption-1}",
+        "$description": "Type size of the group heading."
+      },
+      "label-line-height": {
+        "$value": "{ki.typography.line-height.caption-1}",
+        "$description": "Line height of the group heading."
+      },
+      "label-font-weight": {
+        "$value": "{ki.typography.weight.body.medium}",
+        "$description": "Weight of the group heading."
+      },
+      "label-padding-block": {
+        "$value": "{ki.space.xs}",
+        "$description": "Space above and below the group heading."
+      }
+    }
+  }
+}

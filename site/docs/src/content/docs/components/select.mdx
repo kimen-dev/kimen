@@ -40,6 +40,29 @@ submitted under `name`:
 
 An option without `value` submits its trimmed label text.
 
+### Groups, end content, a rule and a footer
+
+Put related options under a [ki-option-group](/docs/components/option-group/)
+heading. A heading is announced as the name of its group and is never
+highlighted or chosen; the arrow keys and typeahead skip it. An option's `end`
+slot holds a status word or badge, read as the option's description. A
+`ki-divider` between options draws a rule, and a `footer` slot adds a short
+note below the list, which the select reads as part of its description.
+
+<Demo
+  layout="block"
+  code={`<ki-select label="Model" name="model" placeholder="Choose a model">
+  <ki-option-group label="Connected">
+    <ki-option value="a">Model A<span slot="end">ready</span></ki-option>
+  </ki-option-group>
+  <ki-divider></ki-divider>
+  <ki-option-group label="Drafts">
+    <ki-option value="b">Model B<span slot="end">draft</span></ki-option>
+  </ki-option-group>
+  <span slot="footer">Draft models are not billed.</span>
+</ki-select>`}
+/>
+
 ## Without JavaScript
 
 Load `@kimen/tokens/css/native-fields` with `css/core` and

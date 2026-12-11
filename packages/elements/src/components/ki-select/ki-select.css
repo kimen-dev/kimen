@@ -379,6 +379,46 @@
   cursor: not-allowed;
 }
 
+/* The end content: a status word or badge after the label. Its auto margin
+   pushes it, and the selected mark after it, to the inline end. */
+[part="option-end"] {
+  color: var(--ki-option-end-fg);
+  flex: none;
+  font-size: var(--ki-option-end-font-size);
+  margin-inline-start: auto;
+}
+
+[part="option"][aria-disabled="true"] [part="option-end"] {
+  color: inherit;
+}
+
+/* A group heading names the options under it. It is not an option, so it
+   carries no row metrics, hover or highlight. */
+[part="group-label"] {
+  color: var(--ki-option-group-label-fg);
+  font-size: var(--ki-option-group-label-font-size);
+  font-weight: var(--ki-option-group-label-font-weight);
+  line-height: var(--ki-option-group-label-line-height);
+  overflow-wrap: anywhere;
+  padding-block: var(--ki-option-group-label-padding-block);
+  padding-inline: var(--ki-option-padding-inline);
+}
+
+/* The rule is a border so that forced colors keep it. */
+[part="separator"] {
+  border-block-start: var(--ki-select-separator-thickness) solid var(--ki-select-separator-color);
+  margin-block: var(--ki-select-separator-margin-block);
+}
+
+[part="footer"] {
+  color: var(--ki-select-footer-fg);
+  font-size: var(--ki-select-footer-font-size);
+  line-height: var(--ki-select-footer-line-height);
+  overflow-wrap: anywhere;
+  padding-block: var(--ki-select-footer-padding-block);
+  padding-inline: var(--ki-option-padding-inline);
+}
+
 .data-slot {
   display: none;
 }
@@ -497,6 +537,10 @@
     background: Highlight;
     box-shadow: none;
     color: HighlightText;
+  }
+
+  [part="option"][data-highlighted="true"] [part="option-end"] {
+    color: inherit;
   }
 }
 

@@ -36,6 +36,20 @@ the option from selection while keeping it visible:
 </ki-select>`}
 />
 
+### End content
+
+The `end` slot shows a status word or badge after the label. It never becomes
+part of the option's name: the label stays the name and the end content is read
+as its description.
+
+<Demo
+  layout="block"
+  code={`<ki-select label="Model" name="model" placeholder="Choose a model">
+  <ki-option value="a">Model A<span slot="end">connected</span></ki-option>
+  <ki-option value="b">Model B<span slot="end">draft</span></ki-option>
+</ki-select>`}
+/>
+
 ## API reference
 
 <CemApi tag="ki-option" />
