@@ -404,6 +404,14 @@ describe('component inventory mutation boundary', () => {
         types: './icons/_glyph.d.ts',
         import: './icons/*.js',
       },
+      './locale': {
+        types: './locales/index.d.ts',
+        import: './locales/index.js',
+      },
+      './locales/*': {
+        types: './locales/_pack.d.ts',
+        import: './locales/*.js',
+      },
     };
 
     expect(validatePackageExportContract(valid)).toBe(true);

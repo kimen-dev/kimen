@@ -14,6 +14,7 @@ import { feedbackText } from './feedback-announcement.js';
 import { FeedbackGlyph } from './feedback-glyph.js';
 import type { KiToastDismissDetail, KiToastProps } from './generated/ki-toast.js';
 import { legacyElevation } from './legacy-elevation.js';
+import { useLocalizer } from './locale-text.js';
 import { gradientPaint } from './gradient-paint.js';
 import { resolveKiToastProps } from './generated/ki-toast.js';
 import { KiButton } from './ki-button.js';
@@ -91,6 +92,7 @@ export function KiToast(props: KiToastProps) {
     tone: requestedTone,
     testID,
   } = resolveKiToastProps(props);
+  const text = useLocalizer('ki-toast');
   const { direction, increasedContrast, reducedMotion, reducedTransparency, tokens } =
     useComponentTheme('ki-toast');
   const stack = use(ToastStack);
@@ -249,7 +251,7 @@ export function KiToast(props: KiToastProps) {
       </View>
       {dismissible && (
         <ToastDismiss
-          label={dismissLabel}
+          label={text('dismissLabel', dismissLabel)}
           controlRef={active ? stack?.registerDismiss : undefined}
           dismiss={() => {
             leave('button');

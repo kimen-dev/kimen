@@ -9,6 +9,7 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { implicitSubmitHandlers } from '../../utils/implicit-submit';
 import { type KiFormSchema, checkSchemaFields, renderSchemaField } from '../ki-form/ki-form.schema';
 import { AuthoredForm, isFieldEnter } from '../ki-form/ki-form.owner';
@@ -67,11 +68,17 @@ export class KiWizardStep {
     return this.authoredForm?.element;
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.syncFormOwner();
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.authoredForm?.disconnect();
     this.authoredForm = undefined;
   }
@@ -119,7 +126,12 @@ export class KiWizardStep {
   validate(): Promise<boolean> {
     const form = this.form;
     if (!form) return Promise.resolve(false);
-    checkSchemaFields(form, this.schema, this);
+    const text = localizer(this.host, 'ki-wizard-step');
+    checkSchemaFields(form, this.schema, {
+      integerLabel: text('integerLabel', this.integerLabel),
+      minLengthLabel: text('minLengthLabel', this.minLengthLabel),
+      maxLengthLabel: text('maxLengthLabel', this.maxLengthLabel),
+    });
     this.firstInvalid = invalidFormFields(form)[0];
     return Promise.resolve(this.firstInvalid === undefined);
   }
@@ -152,6 +164,7 @@ export class KiWizardStep {
   }
 
   render() {
+    const text = localizer(this.host, 'ki-wizard-step');
     return (
       <section
         hidden={!this.active}
@@ -187,7 +200,7 @@ export class KiWizardStep {
                 field,
                 this.schema?.required?.includes(name) ?? false,
                 field.default,
-                this.chooseLabel,
+                text('chooseLabel', this.chooseLabel),
               ),
             )}
           </form>

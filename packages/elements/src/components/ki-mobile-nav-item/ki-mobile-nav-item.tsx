@@ -1,4 +1,5 @@
 import { Component, Element, Listen, Prop, State, h } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import {
   defaultSlotAnchor,
   isNativeAnchorCurrent,
@@ -63,7 +64,11 @@ export class KiMobileNavItem {
    */
   @Prop() countLabel = '{count} new';
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.observer = watchDefaultSlotAnchor(this.host, (anchor) => {
       this.nativeLink = Boolean(anchor);
       this.nativeCurrent = isNativeAnchorCurrent(anchor);
@@ -72,6 +77,8 @@ export class KiMobileNavItem {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
   }
 
@@ -85,6 +92,7 @@ export class KiMobileNavItem {
   }
 
   render() {
+    const text = localizer(this.host, 'ki-mobile-nav-item');
     const value = this.count;
     const count = formatCount(value, Number.MAX_VALUE);
 
@@ -112,7 +120,7 @@ export class KiMobileNavItem {
         <span part="label">
           <slot />
           {!this.nativeLink && count !== undefined && (
-            <span class="count-announcement">{`, ${this.countLabel.replace('{count}', count)}`}</span>
+            <span class="count-announcement">{`, ${text('countLabel', this.countLabel).replace('{count}', count)}`}</span>
           )}
         </span>
       </Tag>

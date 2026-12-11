@@ -24,6 +24,7 @@ import {
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press';
+import { localizer, watchLocale } from '../../utils/locale';
 
 export type KiButtonVariant =
   | 'primary'
@@ -35,6 +36,8 @@ export type KiButtonVariant =
 export type KiButtonTone = 'neutral' | 'success' | 'danger';
 export type KiButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type KiButtonType = 'submit' | 'reset' | 'button';
+
+type ButtonText = 'loadingLabel';
 
 /**
  * A token-styled action button with native button semantics.
@@ -275,10 +278,14 @@ export class KiButton {
   }
 
   private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.refreshDisclosureControls();
   }
 
   private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.#controlsObserver?.disconnect();
     if (this.#ariaTarget) buttonDisclosureRefresh.delete(this.#ariaTarget);
   }
@@ -513,7 +520,17 @@ export class KiButton {
     );
   }
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: ButtonText): string {
+    this.localized ??= localizer(this.host, 'ki-button');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-button');
     const disabled = this.#effectiveDisabled;
     // Loading is in effect only on a button that is not disabled (046 D8).
     const loading = this.loading && !disabled;
@@ -524,7 +541,7 @@ export class KiButton {
     return [
       this.#renderButton(disabled, loading),
       <span key="status" class="status" role="status">
-        {loading ? this.loadingLabel : null}
+        {loading ? this.t('loadingLabel') : null}
       </span>,
     ];
   }

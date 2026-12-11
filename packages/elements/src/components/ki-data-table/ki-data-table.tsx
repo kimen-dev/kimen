@@ -19,6 +19,7 @@ import {
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { parseFormatDate } from '../../utils/format-date';
 import { formatLocale } from '../../utils/format-locale';
+import { localizer, watchLocale } from '../../utils/locale';
 import type { KiMenuSelectDetail } from '../ki-menu/ki-menu';
 import type { KiTableDensity, KiTableSelectionDetail } from '../ki-table/ki-table';
 import { nextSortDirection, sortGlyph } from '../ki-table/ki-table.sort';
@@ -47,6 +48,29 @@ const FormatDate = 'ki-format-date';
 const FormatNumber = 'ki-format-number';
 const Menu = 'ki-menu';
 const MenuItem = 'ki-menu-item';
+
+type DataTableText =
+  | 'gridLabel'
+  | 'searchLabel'
+  | 'searchPlaceholderLabel'
+  | 'selectAllLabel'
+  | 'rowSelectionLabel'
+  | 'bulkActionsLabel'
+  | 'selectionCountLabel'
+  | 'clearSelectionLabel'
+  | 'actionsLabel'
+  | 'rowActionsLabel'
+  | 'trendLabel'
+  | 'resultCountLabel'
+  | 'loadingLabel'
+  | 'emptyLabel'
+  | 'emptyDescriptionLabel'
+  | 'clearFiltersLabel'
+  | 'paginationLabel'
+  | 'previousPageLabel'
+  | 'nextPageLabel'
+  | 'pageLabel'
+  | 'compactPageLabel';
 
 const pendingDefinitions = new Map<string, Promise<void>>();
 
@@ -293,6 +317,8 @@ export class KiDataTable {
   @State() private query: KiDataTableQuery = initialQuery;
   @State() private selected: ReadonlySet<string> = new Set();
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
   private table: HTMLTableElement | undefined;
   private search: HTMLKiInputElement | undefined;
   private active?: ActiveCell;
@@ -566,6 +592,22 @@ export class KiDataTable {
     };
   }
 
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: DataTableText): string {
+    this.localized ??= localizer(this.host, 'ki-data-table');
+    return this.localized(key, this[key]);
+  }
+
   private renderValue(
     column: KiDataTableColumn,
     row: KiDataTableRow,
@@ -635,7 +677,7 @@ export class KiDataTable {
         <svg
           class="trend"
           role="img"
-          aria-label={fill(this.trendLabel, { values })}
+          aria-label={fill(this.t('trendLabel'), { values })}
           viewBox="0 0 72 22"
         >
           {numbers.length === 1 ? (
@@ -693,6 +735,7 @@ export class KiDataTable {
   }
 
   render() {
+    this.localized = localizer(this.host, 'ki-data-table');
     const columns = readColumns(this.columns);
     const rows = readRows(this.rows);
     const filter = this.readFilter();
@@ -750,17 +793,17 @@ export class KiDataTable {
     const filtered = this.query.q !== '' || this.query.filters.length > 0;
     const showGrid = columns.length > 0 && (view.rows.length > 0 || this.loading);
     const status = this.loading
-      ? this.loadingLabel
+      ? this.t('loadingLabel')
       : view.rows.length
-        ? fill(this.resultCountLabel, {
+        ? fill(this.t('resultCountLabel'), {
             from: number.format(view.from),
             to: number.format(view.to),
             total: number.format(view.total),
           })
-        : this.emptyLabel;
+        : this.t('emptyLabel');
 
     const selectionCount = selected.size
-      ? fill(this.selectionCountLabel, { count: number.format(selected.size) })
+      ? fill(this.t('selectionCountLabel'), { count: number.format(selected.size) })
       : '';
 
     return [
@@ -772,8 +815,8 @@ export class KiDataTable {
           type="search"
           size="sm"
           labelHidden
-          label={this.searchLabel}
-          placeholder={this.searchPlaceholderLabel}
+          label={this.t('searchLabel')}
+          placeholder={this.t('searchPlaceholderLabel')}
           value={this.query.q}
           onInput={(event) => {
             this.updateQuery({ q: (event.currentTarget as HTMLKiInputElement).value });
@@ -805,12 +848,12 @@ export class KiDataTable {
       </div>,
       <span class="sr" role="status">
         {this.selectable && this.selectionReported && !selected.size
-          ? fill(this.selectionCountLabel, { count: number.format(0) })
+          ? fill(this.t('selectionCountLabel'), { count: number.format(0) })
           : selectionCount}
       </span>,
       <div
         role="region"
-        aria-label={this.bulkActionsLabel}
+        aria-label={this.t('bulkActionsLabel')}
         part="bulk"
         class="bulk"
         hidden={!selected.size}
@@ -839,7 +882,7 @@ export class KiDataTable {
             this.clearSelection();
           }}
         >
-          {this.clearSelectionLabel}
+          {this.t('clearSelectionLabel')}
         </ki-button>
       </div>,
       showGrid ? (
@@ -856,7 +899,7 @@ export class KiDataTable {
             }}
             role="grid"
             aria-readonly="true"
-            aria-label={this.caption.trim() ? undefined : this.gridLabel}
+            aria-label={this.caption.trim() ? undefined : this.t('gridLabel')}
             aria-labelledby={this.caption.trim() ? 'caption' : undefined}
             aria-multiselectable={this.selectable ? 'true' : undefined}
             aria-rowcount={Math.max(view.total, view.to) + 1}
@@ -871,11 +914,11 @@ export class KiDataTable {
                 {this.selectable && (
                   <th
                     scope="col"
-                    aria-label={this.selectAllLabel}
+                    aria-label={this.t('selectAllLabel')}
                     class="ki-table-selection"
                     {...this.cellProps(0, 0, 'selection', current)}
                   >
-                    <span class="sr">{this.selectAllLabel}</span>
+                    <span class="sr">{this.t('selectAllLabel')}</span>
                     {/* Write the attribute on each control host to exclude its shadow tree from Tab. */}
                     <ki-checkbox
                       size="sm"
@@ -887,7 +930,7 @@ export class KiDataTable {
                         this.selectPage(true);
                       }}
                     >
-                      {this.selectAllLabel}
+                      {this.t('selectAllLabel')}
                     </ki-checkbox>
                   </th>
                 )}
@@ -934,10 +977,10 @@ export class KiDataTable {
                 {actions.length > 0 && (
                   <th
                     scope="col"
-                    aria-label={this.actionsLabel}
+                    aria-label={this.t('actionsLabel')}
                     {...this.cellProps(0, columnIds.length - 1, 'actions', current)}
                   >
-                    <span class="sr">{this.actionsLabel}</span>
+                    <span class="sr">{this.t('actionsLabel')}</span>
                   </th>
                 )}
               </tr>
@@ -967,7 +1010,7 @@ export class KiDataTable {
                             this.changeSelection([row.id], !this.selected.has(row.id));
                           }}
                         >
-                          {fill(this.rowSelectionLabel, { row: name })}
+                          {fill(this.t('rowSelectionLabel'), { row: name })}
                         </ki-checkbox>
                       </td>
                     )}
@@ -1014,7 +1057,7 @@ export class KiDataTable {
                           variant="quaternary"
                           size="xs"
                           tabindex="-1"
-                          label={fill(this.rowActionsLabel, { row: name })}
+                          label={fill(this.t('rowActionsLabel'), { row: name })}
                         >
                           <ki-icon name="ellipsis" aria-hidden="true" />
                         </ki-icon-button>
@@ -1054,8 +1097,8 @@ export class KiDataTable {
           </table>
         </div>
       ) : !this.loading ? (
-        <ki-empty-state size="sm" heading={this.emptyLabel} iconName="search">
-          {filtered ? this.emptyDescriptionLabel : null}
+        <ki-empty-state size="sm" heading={this.t('emptyLabel')} iconName="search">
+          {filtered ? this.t('emptyDescriptionLabel') : null}
           {filtered && (
             <ki-button
               slot="actions"
@@ -1066,7 +1109,7 @@ export class KiDataTable {
                 this.clearFilters();
               }}
             >
-              {this.clearFiltersLabel}
+              {this.t('clearFiltersLabel')}
             </ki-button>
           )}
         </ki-empty-state>
@@ -1079,11 +1122,11 @@ export class KiDataTable {
           <ki-pagination
             page={view.page}
             pages={view.pages}
-            label={this.paginationLabel}
-            previousLabel={this.previousPageLabel}
-            nextLabel={this.nextPageLabel}
-            pageLabel={this.pageLabel}
-            compactLabel={this.compactPageLabel}
+            label={this.t('paginationLabel')}
+            previousLabel={this.t('previousPageLabel')}
+            nextLabel={this.t('nextPageLabel')}
+            pageLabel={this.t('pageLabel')}
+            compactLabel={this.t('compactPageLabel')}
             onKi-page-change={(event) => {
               event.preventDefault();
               event.stopPropagation();

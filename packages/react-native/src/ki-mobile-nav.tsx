@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Keyboard, View } from 'react-native';
 
 import { resolveKiMobileNavProps } from './generated/ki-mobile-nav.js';
+import { useLocalizer } from './locale-text.js';
 import type { KiMobileNavProps } from './generated/ki-mobile-nav.js';
 import { MobileNavRoute } from './mobile-nav-context.js';
 import { OverlayContent } from './overlay-content.js';
@@ -14,6 +15,7 @@ export type { KiMobileNavProps } from './generated/ki-mobile-nav.js';
 export function KiMobileNav(props: KiMobileNavProps) {
   const { children, label, onDestinationSelect, safeAreaInsets, variant, testID } =
     resolveKiMobileNavProps(props);
+  const text = useLocalizer('ki-mobile-nav');
   const { direction, tokens } = useComponentTheme('ki-mobile-nav');
   const { route } = useThemeContext();
   const [keyboard, setKeyboard] = useState(() => Keyboard.isVisible());
@@ -45,7 +47,7 @@ export function KiMobileNav(props: KiMobileNavProps) {
         backgroundColor: floating ? undefined : tokens['ki-mobile-nav-bg'],
       }}
     >
-      <NavigationName label={label} role="group" />
+      <NavigationName label={text('label', label)} role="group" />
       <View
         role="tablist"
         accessible={false}

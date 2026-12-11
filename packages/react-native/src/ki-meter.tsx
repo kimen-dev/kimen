@@ -9,6 +9,7 @@ import '#kimen-glyph/circle-x';
 import '#kimen-glyph/info';
 import '#kimen-glyph/triangle-alert';
 import { resolveKiMeterProps } from './generated/ki-meter.js';
+import { useLocalizer } from './locale-text.js';
 import type { KiMeterProps } from './generated/ki-meter.js';
 import { KiIcon } from './ki-icon.js';
 import { useComponentTheme } from './theme-context.js';
@@ -43,6 +44,7 @@ export function KiMeter(props: KiMeterProps): ReactElement {
     targetLabel,
     testID,
   } = resolveKiMeterProps(props);
+  const localized = useLocalizer('ki-meter');
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-meter', 'ki-icon');
   const level = meterLevel(min, max, value);
   const gauge = variant === 'gauge';
@@ -64,7 +66,9 @@ export function KiMeter(props: KiMeterProps): ReactElement {
   const reading = (amount: number) =>
     [format(amount), unit].filter(Boolean).join(unit === '%' ? '' : ' ');
   const valueText = reading(level.value);
-  const targetText = reference ? `${targetLabel}: ${reading(reference.value)}` : undefined;
+  const targetText = reference
+    ? `${localized('targetLabel', targetLabel)}: ${reading(reference.value)}`
+    : undefined;
   const range = { min: level.min, max: level.max, now: level.value };
   // Android reads signed 32-bit integers and stores the range as float32.
   const textRange =

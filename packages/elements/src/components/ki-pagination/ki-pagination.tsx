@@ -1,4 +1,5 @@
 import { Component, Element, Event, type EventEmitter, h, Prop, State } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 
 import '../../../icons/chevron-right.js';
 import { isAnchorChild, observeAnchorChildren } from '../../utils/anchor-child';
@@ -136,7 +137,11 @@ export class KiPagination {
 
   private observer?: MutationObserver;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.observer = observeAnchorChildren(this.host, () => {
       this.authored = Array.from(this.host.children).some((child) =>
         isAnchorChild(child, ANCHOR_SLOTS),
@@ -145,6 +150,8 @@ export class KiPagination {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
   }
 
@@ -193,11 +200,19 @@ export class KiPagination {
     );
   }
 
-  #renderDirection(direction: 'previous' | 'next', page: number, pages: number, compact: boolean) {
+  #renderDirection(
+    direction: 'previous' | 'next',
+    page: number,
+    pages: number,
+    compact: boolean,
+    text: ReturnType<typeof localizer>,
+  ) {
     const previous = direction === 'previous';
     const target = page + (previous ? -1 : 1);
     const disabled = target < 1 || target > pages;
-    const label = previous ? this.previousLabel : this.nextLabel;
+    const label = previous
+      ? text('previousLabel', this.previousLabel)
+      : text('nextLabel', this.nextLabel);
     const href = disabled ? undefined : pageHref(this.hrefTemplate, target, this.host.baseURI);
 
     if (href !== undefined) {
@@ -218,13 +233,13 @@ export class KiPagination {
     );
   }
 
-  #renderMore() {
+  #renderMore(text: ReturnType<typeof localizer>) {
     const shown = nonnegativeInteger(this.shown);
     const total = nonnegativeInteger(this.total);
     const known = shown !== undefined && total !== undefined;
     const complete = known && shown >= total;
     const status = known
-      ? this.statusLabel
+      ? text('statusLabel', this.statusLabel)
           .replaceAll('{shown}', String(Math.min(shown, total)))
           .replaceAll('{total}', String(total))
       : '';
@@ -239,7 +254,7 @@ export class KiPagination {
             if (!complete) this.loadMore.emit();
           }}
         >
-          {this.loadMoreLabel}
+          {text('loadMoreLabel', this.loadMoreLabel)}
         </ki-button>
         <span part="status" role="status" aria-live="polite">
           {status}
@@ -248,14 +263,19 @@ export class KiPagination {
     );
   }
 
-  #renderPaged(page: number, pages: number, layout: 'wide' | 'compact' | 'compact narrow') {
+  #renderPaged(
+    page: number,
+    pages: number,
+    layout: 'wide' | 'compact' | 'compact narrow',
+    text: ReturnType<typeof localizer>,
+  ) {
     const compact = layout !== 'wide';
     return (
       <div class={layout}>
-        {this.#renderDirection('previous', page, pages, compact)}
+        {this.#renderDirection('previous', page, pages, compact, text)}
         {compact ? (
           <span part="compact" aria-current="page">
-            {this.compactLabel
+            {text('compactLabel', this.compactLabel)
               .replaceAll('{page}', String(page))
               .replaceAll('{pages}', String(pages))}
           </span>
@@ -271,7 +291,7 @@ export class KiPagination {
                   {this.#renderNative(
                     'page',
                     item,
-                    this.pageLabel.replaceAll('{page}', String(item)),
+                    text('pageLabel', this.pageLabel).replaceAll('{page}', String(item)),
                     pageHref(this.hrefTemplate, item, this.host.baseURI),
                     item === page,
                   )}
@@ -280,15 +300,16 @@ export class KiPagination {
             )}
           </ol>
         )}
-        {this.#renderDirection('next', page, pages, compact)}
+        {this.#renderDirection('next', page, pages, compact, text)}
       </div>
     );
   }
 
   render() {
+    const text = localizer(this.host, 'ki-pagination');
     if (this.authored) {
       return (
-        <nav part="navigation" aria-label={this.label}>
+        <nav part="navigation" aria-label={text('label', this.label)}>
           <div part="list" class={{ compact: this.variant === 'compact' }}>
             <slot name="previous" />
             <slot />
@@ -301,15 +322,16 @@ export class KiPagination {
     const more = this.variant === 'load-more';
     if (!more && !pages) return null;
     return (
-      <nav part="navigation" aria-label={this.label}>
+      <nav part="navigation" aria-label={text('label', this.label)}>
         {more
-          ? this.#renderMore()
+          ? this.#renderMore(text)
           : [
-              this.variant !== 'compact' && this.#renderPaged(page, pages, 'wide'),
+              this.variant !== 'compact' && this.#renderPaged(page, pages, 'wide', text),
               this.#renderPaged(
                 page,
                 pages,
                 this.variant === 'compact' ? 'compact' : 'compact narrow',
+                text,
               ),
             ]}
       </nav>

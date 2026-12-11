@@ -25,6 +25,7 @@ import {
   registerOverlayModal,
   topOverlayModal,
 } from '../../utils/overlay-dismissal';
+import { localizer, watchLocale } from '../../utils/locale';
 import { activeElementThroughShadow, focusThroughShadow } from '../../utils/shadow-focus';
 import { isOutsideRect } from './ki-dialog.backdrop';
 import {
@@ -239,6 +240,8 @@ export class KiDialog {
   private footer: HTMLDivElement | undefined;
   private bodyObserver?: ResizeObserver;
   private backdropOpening: Opening | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
   private renderingInputs = '';
   private renderedInputs = '';
   private disconnectInvokers: (() => void) | undefined;
@@ -267,6 +270,8 @@ export class KiDialog {
   }
 
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     if (!Build.isBrowser) {
       this.footerHasContent = Array.from(this.host.children).some(
         (child) => child.getAttribute('slot') === 'footer',
@@ -295,6 +300,8 @@ export class KiDialog {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     const pending = this.opening;
     // A close recorded before the move may still be waiting for reconciliation.
     const dismissal =
@@ -1019,7 +1026,8 @@ export class KiDialog {
     const description = this.description?.trim();
     const fullscreen = usesFullscreen(this.fullscreen, this.compactViewport);
     const confirm = this.confirmLabel?.trim();
-    const closeLabel = ((this.closeLabel as string | undefined) ?? '').trim();
+    const text = localizer(this.host, 'ki-dialog');
+    const closeLabel = text('closeLabel', ((this.closeLabel as string | undefined) ?? '').trim());
     const confirmActions = confirm
       ? [
           h(
@@ -1101,7 +1109,7 @@ export class KiDialog {
               type="button"
               tabindex="0"
               data-close=""
-              aria-label={closeLabel === '' ? 'Close' : closeLabel}
+              aria-label={closeLabel === '' ? text('closeLabel', 'Close') : closeLabel}
               onClick={this.handleFullscreenClose}
             >
               <ki-icon name="x" size="md" />

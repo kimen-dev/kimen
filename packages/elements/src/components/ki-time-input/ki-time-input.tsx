@@ -12,6 +12,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { isOutsideOverlay, setOverlayOpen } from '../../utils/anchored-overlay';
@@ -202,7 +203,19 @@ export class KiTimeInput {
     this.#syncForm();
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    // The validity message is written outside render: write it again.
+    this.unwatchLocale = watchLocale(this.host, () => {
+      this.#syncForm();
+    });
+  }
+
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.#closeList();
   }
 
@@ -322,7 +335,11 @@ export class KiTimeInput {
     const canonical = committedTime(this.#draftMinutes);
     this.internals.setFormValue(invalid || disabled ? null : canonical);
     const browserMessage = issue === 'valueMissing' ? (this.#input?.validationMessage ?? '') : '';
-    const fallback = browserMessage || fieldText(this.invalidTimeText) || invalidTimeMessage;
+    const text = localizer(this.host, 'ki-time-input');
+    const fallback =
+      browserMessage ||
+      fieldText(text('invalidTimeText', this.invalidTimeText)) ||
+      invalidTimeMessage;
     const message = invalid
       ? fieldValidationMessage(applicationError, this.errorText, fallback)
       : '';
@@ -454,6 +471,7 @@ export class KiTimeInput {
   };
 
   render() {
+    const text = localizer(this.host, 'ki-time-input');
     const messages = {
       help: [fieldText(this.helpText), fieldText(this.timeZone)].filter(Boolean).join(' · '),
       error: this.shownError,
@@ -499,7 +517,7 @@ export class KiTimeInput {
             type="button"
             part="trigger"
             tabindex="-1"
-            aria-label={this.pickerLabel}
+            aria-label={text('pickerLabel', this.pickerLabel)}
             aria-haspopup="listbox"
             aria-expanded={String(this.expanded)}
             disabled={this.#effectiveDisabled}
@@ -520,7 +538,7 @@ export class KiTimeInput {
           ref={(element) => {
             this.#list = element;
           }}
-          aria-label={this.listLabel}
+          aria-label={text('listLabel', this.listLabel)}
           onMouseDown={keepListFocus}
         >
           {this.expanded &&

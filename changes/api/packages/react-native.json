@@ -3053,6 +3053,36 @@
       },
       "target": "./dist/ki-wizard-step.js"
     },
+    "./locale": {
+      "declaration": "./dist/types/react-native/src/locale.d.ts",
+      "symbols": {
+        "LocaleMessages": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type LocaleMessages = Readonly<Record<string, Readonly<Record<string, string>>>>;"
+        },
+        "getLocale": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function getLocale(): string | undefined;"
+        },
+        "registerLocale": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function registerLocale(tag: string, messages: LocaleMessages): void;"
+        },
+        "setLocale": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function setLocale(tag: string | undefined): void;"
+        }
+      },
+      "target": "./dist/locale.js"
+    },
     "./locale-subdivisions": {
       "declaration": "./dist/types/react-native/src/locale-subdivisions.d.ts",
       "symbols": {
@@ -3064,6 +3094,11 @@
         }
       },
       "target": "./dist/locale-subdivisions.js"
+    },
+    "./locales/es": {
+      "declaration": "./dist/types/react-native/src/locales/es.d.ts",
+      "symbols": {},
+      "target": "./dist/locales/es.js"
     },
     "./theme": {
       "declaration": "./dist/types/react-native/src/theme.d.ts",

@@ -9,6 +9,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { focusThroughShadow } from '../../utils/shadow-focus.js';
 import { resolveDismissFocusTarget } from '../ki-alert/ki-alert.focus.js';
 import {
@@ -208,7 +209,11 @@ export class KiToast {
     this.#restart();
   }
 
+  #unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.#unwatchLocale?.();
+    this.#unwatchLocale = watchLocale(this.host);
     this.#listeners?.abort();
     const controller = new AbortController();
     this.#listeners = controller;
@@ -231,6 +236,8 @@ export class KiToast {
   }
 
   disconnectedCallback(): void {
+    this.#unwatchLocale?.();
+    this.#unwatchLocale = undefined;
     this.#listeners?.abort();
     this.#scope = null;
     this.#stop();
@@ -424,6 +431,7 @@ export class KiToast {
       return null;
     }
 
+    const text = localizer(this.host, 'ki-toast');
     const heading = this.heading?.trim();
     const tone = this.tone;
     const glyph = TONE_GLYPHS[isToastTone(tone) ? tone : 'neutral'];
@@ -452,7 +460,7 @@ export class KiToast {
             part="dismiss"
             size="xs"
             variant="quaternary"
-            label={this.dismissLabel}
+            label={text('dismissLabel', this.dismissLabel)}
             onClick={onDismiss}
           >
             <svg aria-hidden="true" viewBox="0 0 16 16">

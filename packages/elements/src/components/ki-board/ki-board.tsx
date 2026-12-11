@@ -11,6 +11,7 @@ import {
 
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { keyboardDestination, type BoardPosition } from './ki-board.move';
+import { localizer, watchLocale } from '../../utils/locale';
 
 export interface KiBoardColumnData {
   id: string;
@@ -99,6 +100,8 @@ export interface BoardMenuRequest {
   commit?: (choice: BoardChoice) => void;
 }
 
+type BoardText = 'cancelLabel' | 'destinationLabel' | 'label' | 'pickupLabel' | 'requestLabel';
+
 /**
  * Displays work items in lanes and requests ordered card moves.
  *
@@ -148,6 +151,8 @@ export class KiBoard {
   private fallbackId = 0;
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.cancel();
     this.stopFocusTracking?.();
   }
@@ -230,7 +235,7 @@ export class KiBoard {
 
   private pickup(move: Move): void {
     move.card.setAttribute('data-board-picked', '');
-    this.say(this.pickupLabel, move);
+    this.say(this.t('pickupLabel'), move);
   }
 
   private finish(move: Move): void {
@@ -244,7 +249,7 @@ export class KiBoard {
       currentLane.cards.indexOf(move.card) !== move.origin.index ||
       !destination
     ) {
-      this.say(this.cancelLabel, move);
+      this.say(this.t('cancelLabel'), move);
       return;
     }
     const column = destination.id;
@@ -253,13 +258,13 @@ export class KiBoard {
       destination.cards.filter((card) => card !== move.card).length,
     );
     if (move.origin.column === column && move.origin.index === index) {
-      this.say(this.cancelLabel, move);
+      this.say(this.t('cancelLabel'), move);
       return;
     }
     move.target = { column, index };
     this.stopFocusTracking?.();
     if (move.card.matches(':focus-within')) this.trackConfirmation(move);
-    this.say(this.requestLabel, move);
+    this.say(this.t('requestLabel'), move);
     this.kiCardMove.emit({ id: move.id, from: move.origin.column, to: column, index });
   }
 
@@ -312,7 +317,7 @@ export class KiBoard {
     this.clearMarker();
     if (move) {
       move.card.removeAttribute('data-board-picked');
-      this.say(this.cancelLabel, move);
+      this.say(this.t('cancelLabel'), move);
     }
   };
 
@@ -371,7 +376,7 @@ export class KiBoard {
     event.preventDefault();
     move.target = target;
     this.mark(move, true);
-    this.say(this.destinationLabel, move);
+    this.say(this.t('destinationLabel'), move);
   }
 
   @Listen('ki-board-menu')
@@ -385,7 +390,7 @@ export class KiBoard {
       return Array.from({ length: count + 1 }, (_, index) => ({
         column: id,
         index,
-        label: this.destinationLabel
+        label: this.t('destinationLabel')
           .replaceAll('{column}', element.label ?? '')
           .replaceAll('{position}', String(index + 1)),
       })).filter(({ index }) => id !== move.origin.column || index !== move.origin.index);
@@ -503,7 +508,7 @@ export class KiBoard {
       const changed =
         target.column !== drag.move.target.column || target.index !== drag.move.target.index;
       drag.move.target = target;
-      if (changed) this.say(this.destinationLabel, drag.move);
+      if (changed) this.say(this.t('destinationLabel'), drag.move);
       this.mark(drag.move, false);
     } else {
       this.clearMarker();
@@ -572,9 +577,24 @@ export class KiBoard {
     if (event.pointerId === this.drag?.id) this.cancel();
   }
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: BoardText): string {
+    this.localized ??= localizer(this.host, 'ki-board');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-board');
     return [
-      <section key="lanes" part="lanes" aria-label={this.label}>
+      <section key="lanes" part="lanes" aria-label={this.t('label')}>
         {this.columns ? (
           this.columns.map((column) => (
             <ki-board-column

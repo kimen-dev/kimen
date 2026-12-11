@@ -10,6 +10,7 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import type { KiFormSchema } from '../ki-form/ki-form.schema';
 import type { KiFormSubmission } from '../ki-form/ki-form';
 import {
@@ -110,7 +111,11 @@ export class KiWizard {
   private reconcilingCurrent = false;
   private pendingFocus: { id: string; invalid: boolean } | undefined;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.syncSteps();
     this.syncAuthored();
     this.observer = new MutationObserver(this.syncAuthored);
@@ -123,6 +128,8 @@ export class KiWizard {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
   }
 
@@ -281,27 +288,30 @@ export class KiWizard {
   }
 
   render() {
+    const text = localizer(this.host, 'ki-wizard');
     const roster = this.roster;
     const active = this.activeIndex;
-    const count = this.countLabel
+    const count = text('countLabel', this.countLabel)
       .replace('{current}', String(active + 1))
       .replace('{total}', String(roster.length));
     return (
       <div class="wizard">
         {roster.length > 0 && (
           <ki-stepper
-            label={this.label}
-            doneLabel={this.doneLabel}
-            currentLabel={this.currentLabel}
-            upcomingLabel={this.upcomingLabel}
-            errorLabel={this.errorLabel}
-            summaryLabel={this.countLabel}
+            label={text('label', this.label)}
+            doneLabel={text('doneLabel', this.doneLabel)}
+            currentLabel={text('currentLabel', this.currentLabel)}
+            upcomingLabel={text('upcomingLabel', this.upcomingLabel)}
+            errorLabel={text('errorLabel', this.errorLabel)}
+            summaryLabel={text('countLabel', this.countLabel)}
           >
             {roster.map(({ id, label }, index) => (
               <ki-step
                 key={id}
                 state={wizardStepState(id, index === active, this.invalid, this.completed)}
-                description={index === active && this.invalid === id ? this.errorLabel : ''}
+                description={
+                  index === active && this.invalid === id ? text('errorLabel', this.errorLabel) : ''
+                }
               >
                 {label}
               </ki-step>
@@ -317,9 +327,12 @@ export class KiWizard {
                 label={label}
                 description={description ?? ''}
                 {...(schema ? { schema } : {})}
-                chooseLabel={this.chooseLabel}
-                integerLabel={this.integerLabel}
-                {...{ minLengthLabel: this.minLengthLabel, maxLengthLabel: this.maxLengthLabel }}
+                chooseLabel={text('chooseLabel', this.chooseLabel)}
+                integerLabel={text('integerLabel', this.integerLabel)}
+                {...{
+                  minLengthLabel: text('minLengthLabel', this.minLengthLabel),
+                  maxLengthLabel: text('maxLengthLabel', this.maxLengthLabel),
+                }}
                 active={index === active}
                 ref={(element: HTMLKiWizardStepElement | undefined) => {
                   if (element) this.generated.set(id, element);
@@ -343,7 +356,7 @@ export class KiWizard {
               disabled={active === 0}
               onClick={this.back}
             >
-              {this.backLabel}
+              {text('backLabel', this.backLabel)}
             </ki-button>
             <ki-button
               type="button"
@@ -352,7 +365,9 @@ export class KiWizard {
                 void this.forward();
               }}
             >
-              {active === roster.length - 1 ? this.finishLabel : this.nextLabel}
+              {active === roster.length - 1
+                ? text('finishLabel', this.finishLabel)
+                : text('nextLabel', this.nextLabel)}
             </ki-button>
           </div>
         )}

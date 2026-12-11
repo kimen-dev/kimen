@@ -1,4 +1,5 @@
 import { Component, Element, Host, Prop, State, h } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { isServer } from '../../utils/is-server';
 import { keyboardOccludesNavigation } from './ki-mobile-nav.keyboard';
 
@@ -57,7 +58,11 @@ export class KiMobileNav {
   private baselineHeight = 0;
   private layoutWidth = 0;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.watchKeyboard();
     this.watchBar();
   }
@@ -67,6 +72,8 @@ export class KiMobileNav {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.listeners?.abort();
     this.observer?.disconnect();
     this.observer = undefined;
@@ -138,11 +145,12 @@ export class KiMobileNav {
   }
 
   render() {
+    const text = localizer(this.host, 'ki-mobile-nav');
     return (
       <Host data-keyboard-open={this.keyboardOpen ? '' : undefined}>
         <nav
           part="bar"
-          aria-label={this.label}
+          aria-label={text('label', this.label)}
           hidden={this.keyboardOpen}
           ref={(bar) => {
             this.bar = bar;

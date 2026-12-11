@@ -9,6 +9,7 @@ import { KiToast } from './ki-toast.js';
 import { useOverlayInsets } from './overlay-insets.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
+import { useLocalizer } from './locale-text.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
 import { useComponentTheme } from './theme-context.js';
 import { ToastStack } from './toast-stack.js';
@@ -17,6 +18,7 @@ export type { KiToasterProps } from './generated/ki-toaster.js';
 
 export function KiToaster(props: KiToasterProps) {
   const { children, label, max, onDismissFocus, placement, testID } = resolveKiToasterProps(props);
+  const text = useLocalizer('ki-toaster');
   const { direction, tokens } = useComponentTheme('ki-toaster');
   const {
     window: { width },
@@ -92,7 +94,7 @@ export function KiToaster(props: KiToasterProps) {
       >
         <View
           role={visible ? 'group' : undefined}
-          accessibilityLabel={visible ? label : undefined}
+          accessibilityLabel={visible ? text('label', label) : undefined}
           pointerEvents="box-none"
           style={{ gap: tokens['ki-toaster-gap'], maxWidth: Math.max(zero, width - 2 * inset) }}
         >

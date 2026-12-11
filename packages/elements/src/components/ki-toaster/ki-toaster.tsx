@@ -1,5 +1,6 @@
 import { Component, Element, h, Method, Prop, Watch } from '@stencil/core';
 import { isServer } from '../../utils/is-server';
+import { localizer, watchLocale } from '../../utils/locale';
 import { focusThroughShadow } from '../../utils/shadow-focus.js';
 import { firstControlOf, interactionWithin, rememberFocusOrigin } from './ki-toaster.focus.js';
 import { type KiToasterPlacement, normalizeMax, queuedFlags } from './ki-toaster.queue.js';
@@ -90,6 +91,8 @@ export class KiToaster {
 
   private showing = false;
 
+  private unwatchLocale: (() => void) | undefined;
+
   @Watch('max')
   protected maxChanged(): void {
     this.arrange();
@@ -147,6 +150,8 @@ export class KiToaster {
     // Toasts already inside learn their place before they first render, so a
     // queued toast never starts its time.
     this.arrange();
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     if (isServer) return;
     this.observer?.disconnect();
     this.observer = new MutationObserver(() => {
@@ -164,6 +169,8 @@ export class KiToaster {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
     this.observer = undefined;
     this.host.removeEventListener('focusin', this.handleFocusIn);
@@ -277,7 +284,7 @@ export class KiToaster {
         hidden={isServer && !this.showing}
         data-ssr-stack={isServer && this.showing ? '' : undefined}
         role="group"
-        aria-label={this.label}
+        aria-label={localizer(this.host, 'ki-toaster')('label', this.label)}
       >
         <slot onSlotchange={this.handleSlotChange} />
       </div>

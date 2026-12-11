@@ -3,7 +3,8 @@ import '../../../icons/circle-check.js';
 import '../../../icons/circle-x.js';
 import '../../../icons/refresh-cw.js';
 import '../../../icons/square-check.js';
-import { Component, Event, type EventEmitter, h, Prop, State } from '@stencil/core';
+import { Element, Component, Event, type EventEmitter, h, Prop, State } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import type { KiStackFrameLocation } from '../ki-stack-trace/ki-stack-trace.model';
 import {
   type KiTestStatus,
@@ -32,6 +33,8 @@ type Filter = 'all' | KiTestStatus;
  */
 @Component({ tag: 'ki-test-results', styleUrl: 'ki-test-results.css', shadow: true })
 export class KiTestResults {
+  @Element() private readonly host!: HTMLElement;
+
   /**
    * Suites and tests. HTML accepts a JSON array.
    * @attributeType string
@@ -107,7 +110,10 @@ export class KiTestResults {
   };
 
   private duration(ms: number | undefined): string | undefined {
-    return ms === undefined ? undefined : this.durationLabel.replace('{ms}', String(ms));
+    const text = localizer(this.host, 'ki-test-results');
+    return ms === undefined
+      ? undefined
+      : text('durationLabel', this.durationLabel).replace('{ms}', String(ms));
   }
 
   private setFilter(filter: Filter, event: globalThis.Event): void {
@@ -116,21 +122,34 @@ export class KiTestResults {
     button.selected = true;
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const text = localizer(this.host, 'ki-test-results');
     // WebKit removes list semantics when CSS removes the markers.
     const listRole = 'list';
     const suites = readSuites(this.suites);
     const summary = readSummary(this.summary) ?? summarize(suites);
     const labels = {
-      passed: this.passedLabel,
-      failed: this.failedLabel,
-      skipped: this.skippedLabel,
+      passed: text('passedLabel', this.passedLabel),
+      failed: text('failedLabel', this.failedLabel),
+      skipped: text('skippedLabel', this.skippedLabel),
     };
     const filters = {
-      all: this.allLabel,
-      passed: this.passedFilterLabel,
-      failed: this.failedFilterLabel,
-      skipped: this.skippedFilterLabel,
+      all: text('allLabel', this.allLabel),
+      passed: text('passedFilterLabel', this.passedFilterLabel),
+      failed: text('failedFilterLabel', this.failedFilterLabel),
+      skipped: text('skippedFilterLabel', this.skippedFilterLabel),
     };
     const visible = suites
       .map((suite) => ({
@@ -139,19 +158,23 @@ export class KiTestResults {
       }))
       .filter(({ tests }) => tests.length);
     return (
-      <section part="panel" aria-label={this.heading}>
+      <section part="panel" aria-label={text('heading', this.heading)}>
         <div class="header">
           <ki-icon name="square-check" aria-hidden="true" />
-          <strong>{this.runner ? `${this.heading} · ${this.runner}` : this.heading}</strong>
+          <strong>
+            {this.runner
+              ? `${text('heading', this.heading)} · ${this.runner}`
+              : text('heading', this.heading)}
+          </strong>
           <span class="time">{this.duration(summary.duration)}</span>
           {summary.failed > 0 && (
             <ki-button size="sm" variant="secondary" type="button" onClick={this.requestRerun}>
               <ki-icon slot="start" name="refresh-cw" />
-              {this.rerunLabel}
+              {text('rerunLabel', this.rerunLabel)}
             </ki-button>
           )}
         </div>
-        <ul part="totals" aria-label={this.summaryLabel} role={listRole}>
+        <ul part="totals" aria-label={text('summaryLabel', this.summaryLabel)} role={listRole}>
           {statuses.map((status) => (
             <li class={status} key={status}>
               <ki-icon size="sm" name={icons[status]} aria-hidden="true" />
@@ -167,7 +190,7 @@ export class KiTestResults {
               ),
           )}
         </div>
-        <div class="filters" role="group" aria-label={this.filtersLabel}>
+        <div class="filters" role="group" aria-label={text('filtersLabel', this.filtersLabel)}>
           {(['all', ...statuses] as const).map((filter) => (
             <ki-button
               key={filter}
@@ -184,7 +207,7 @@ export class KiTestResults {
             </ki-button>
           ))}
         </div>
-        {!visible.length && <span role="status">{this.emptyLabel}</span>}
+        {!visible.length && <span role="status">{text('emptyLabel', this.emptyLabel)}</span>}
         {visible.map((suite, index) => (
           <div class="suite" key={index} role="group" aria-label={suite.name}>
             <div class="header">
@@ -206,10 +229,10 @@ export class KiTestResults {
                       <div class="error">
                         <p>{error.message}</p>
                         {error.expected !== undefined && (
-                          <del>{`− ${this.expectedLabel} ${error.expected}`}</del>
+                          <del>{`− ${text('expectedLabel', this.expectedLabel)} ${error.expected}`}</del>
                         )}
                         {error.received !== undefined && (
-                          <ins>{`+ ${this.receivedLabel} ${error.received}`}</ins>
+                          <ins>{`+ ${text('receivedLabel', this.receivedLabel)} ${error.received}`}</ins>
                         )}
                         {error.stack && (
                           <ki-stack-trace

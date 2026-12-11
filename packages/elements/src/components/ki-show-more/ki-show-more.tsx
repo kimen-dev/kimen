@@ -1,7 +1,8 @@
 import '../../../icons/chevron-down.js';
 import '../../../icons/chevron-up.js';
 
-import { Component, Event, Prop, State, Watch, h, type EventEmitter } from '@stencil/core';
+import { Component, Element, Event, Prop, State, Watch, h, type EventEmitter } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { isServer } from '../../utils/is-server';
 
 import {
@@ -32,6 +33,8 @@ export interface KiShowMoreToggleDetail {
  */
 @Component({ tag: 'ki-show-more', styleUrl: 'ki-show-more.css', shadow: true })
 export class KiShowMore {
+  @Element() private readonly host!: HTMLElement;
+
   /** Lines shown while collapsed. Defaults to three for prose and six for code. */
   @Prop() lines?: number;
 
@@ -66,7 +69,11 @@ export class KiShowMore {
   private observer?: ResizeObserver;
   private contentObserver?: MutationObserver;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.observeBody();
   }
 
@@ -76,6 +83,8 @@ export class KiShowMore {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
     this.contentObserver?.disconnect();
   }
@@ -144,20 +153,27 @@ export class KiShowMore {
   };
 
   render() {
+    const text = localizer(this.host, 'ki-show-more');
     const code = this.variant === 'code';
     const scrollRegion =
       code && this.scrollsInline
         ? {
             role: 'region',
-            'aria-label': this.codePreviewLabel || DEFAULT_CODE_PREVIEW_LABEL,
+            'aria-label': text(
+              'codePreviewLabel',
+              this.codePreviewLabel || DEFAULT_CODE_PREVIEW_LABEL,
+            ),
             tabIndex: 0,
           }
         : {};
     const label = this.open
-      ? this.lessLabel
+      ? text('lessLabel', this.lessLabel)
       : code
-        ? (this.allLinesLabel || DEFAULT_ALL_LINES_LABEL).replace('{count}', String(this.lineCount))
-        : this.moreLabel;
+        ? text('allLinesLabel', this.allLinesLabel || DEFAULT_ALL_LINES_LABEL).replace(
+            '{count}',
+            String(this.lineCount),
+          )
+        : text('moreLabel', this.moreLabel);
     return (
       <div class="layout" style={{ '--_visible-lines': String(this.visibleLines) }}>
         <div

@@ -3,6 +3,7 @@ import '../../../icons/check.js';
 import '../../../icons/chevron-right.js';
 import '../../../icons/minus.js';
 import { Build, Component, Element, Event, Listen, Prop, State, Watch, h } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import {
   defaultSlotAnchor,
   isNativeAnchorCurrent,
@@ -92,7 +93,11 @@ export class KiTreeItem {
   private disabledAnchor: { element: HTMLAnchorElement; previous: string | null } | undefined;
   private serverBranch = false;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     if (Build.isServer) {
       const children = itemChildren(this.host);
       this.serverBranch = this.lazy || children.length > 0;
@@ -107,6 +112,8 @@ export class KiTreeItem {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
     this.syncAnchorDisabled(undefined);
   }
@@ -196,6 +203,7 @@ export class KiTreeItem {
   }
 
   render() {
+    const text = localizer(this.host, 'ki-tree-item');
     const icon = this.iconName && <ki-icon class="item-icon" name={this.iconName} size="sm" />;
     const open = this.serverBranch && this.expanded;
     const authoredLabel = this.host.getAttribute('aria-label');
@@ -265,9 +273,9 @@ export class KiTreeItem {
             role="treeitem"
             aria-disabled="true"
             aria-selected="false"
-            aria-label={this.loadingLabel}
+            aria-label={text('loadingLabel', this.loadingLabel)}
           >
-            <ki-spinner size="sm" label={this.loadingLabel} showLabel />
+            <ki-spinner size="sm" label={text('loadingLabel', this.loadingLabel)} showLabel />
           </div>
         )}
         <slot name={CHILDREN_SLOT} onSlotchange={this.onChildrenChanged} />

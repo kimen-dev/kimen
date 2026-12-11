@@ -12,6 +12,7 @@ import { codeTextStyle, useCodeScroll } from './code-frame.js';
 import { resolveKiCodeBlockProps } from './generated/ki-code-block.js';
 import type { KiCodeBlockProps } from './generated/ki-code-block.js';
 import { NamedCopyButton } from './copy-control.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiCodeBlockProps } from './generated/ki-code-block.js';
@@ -27,13 +28,11 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
   const metadata = [resolved.language?.trim(), resolved.filename?.trim()]
     .filter(Boolean)
     .join(' · ');
-  const caption = [metadata, resolved.label?.trim(), defaults.label].find(Boolean);
-  const name = codeBlockName(
-    resolved.language,
-    resolved.filename,
-    resolved.label,
-    defaults.label ?? 'Code',
-  );
+  const text = useLocalizer('ki-code-block');
+  const defaultLabel = text('label', defaults.label ?? 'Code');
+  const label = resolved.label === undefined ? undefined : text('label', resolved.label);
+  const caption = [metadata, label?.trim(), defaultLabel].find(Boolean);
+  const name = codeBlockName(resolved.language, resolved.filename, label, defaultLabel);
   const ranges = resolveHighlights(resolved.highlight, lines.length);
   const highlights = ranges
     .map(({ start, end }) => (start === end ? start : [start, end].join('–')))
@@ -81,11 +80,11 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
           )}
           {resolved.copyable && (
             <NamedCopyButton
-              label={resolved.copyLabel}
+              label={text('copyLabel', resolved.copyLabel)}
               size="xs"
               value={source}
-              copiedLabel={resolved.copiedLabel}
-              copyErrorLabel={resolved.copyErrorLabel}
+              copiedLabel={text('copiedLabel', resolved.copiedLabel)}
+              copyErrorLabel={text('copyErrorLabel', resolved.copyErrorLabel)}
               {...(resolved.onKiCopy ? { onKiCopy: resolved.onKiCopy } : {})}
               {...(resolved.onKiCopyError ? { onKiCopyError: resolved.onKiCopyError } : {})}
               {...(resolved.writeClipboard ? { writeClipboard: resolved.writeClipboard } : {})}
@@ -98,7 +97,11 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
           {...passiveAccessibility()}
           accessibilityRole="text"
           accessibilityLabel={name}
-          accessibilityHint={highlights ? `${resolved.highlightLabel}: ${highlights}` : undefined}
+          accessibilityHint={
+            highlights
+              ? `${text('highlightLabel', resolved.highlightLabel)}: ${highlights}`
+              : undefined
+          }
           accessibilityValue={{ text: source }}
           style={{ paddingVertical: padding }}
         >

@@ -198,7 +198,7 @@ const packageExports = ({ pkg, components = null }) => {
 // any surface and the semver gate sees it (adversarial-review fix).
 // The icon wildcard is recorded as a side-effect-only module export. Each
 // generated declaration is empty, so there are no symbols to snapshot.
-const WILDCARD_MODULE_SUBPATHS = new Set(['./components/*.js', './icons/*']);
+const WILDCARD_MODULE_SUBPATHS = new Set(['./components/*.js', './icons/*', './locales/*']);
 
 const moduleDefinitions = ({ pkg, components = null }) => {
   const entries = [];

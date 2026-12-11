@@ -8,6 +8,7 @@ import { passiveAccessibility } from './passive-focus.js';
 import { resolveKiContextMeterProps } from './generated/ki-context-meter.js';
 import type { KiContextMeterProps } from './generated/ki-context-meter.js';
 import { KiButton } from './ki-button.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiContextMeterProps, KiContextSegment } from './generated/ki-context-meter.js';
@@ -26,16 +27,17 @@ const series = [
 
 export function KiContextMeter(props: KiContextMeterProps): ReactElement {
   const resolved = resolveKiContextMeterProps(props);
+  const text = useLocalizer('ki-context-meter');
   const { direction, tokens, typography } = useComponentTheme('ki-context-meter');
   const [open, toggle, setOpen] = useDisclosure(undefined);
   const { capacity, value, share } = normalizeContext(resolved.used, resolved.max);
   const percent = percentage.format(share);
-  const summary = resolved.usageLabel
+  const summary = text('usageLabel', resolved.usageLabel)
     .replaceAll('{percent}', () => percent)
     .replaceAll('{max}', () => compactCount.format(capacity));
   const segments = normalizeSegments(arrayData(resolved.segments, resolved.segmentsJson), value);
   const other = value - segments.reduce((sum, segment) => sum + segment.value, 0);
-  if (other > 0) segments.push({ label: resolved.otherLabel, value: other });
+  if (other > 0) segments.push({ label: text('otherLabel', resolved.otherLabel), value: other });
   const free = capacity - value;
   const warning =
     capacity > 0 &&
@@ -52,7 +54,7 @@ export function KiContextMeter(props: KiContextMeterProps): ReactElement {
       <View
         {...passiveAccessibility()}
         accessibilityRole="progressbar"
-        accessibilityLabel={resolved.label}
+        accessibilityLabel={text('label', resolved.label)}
         accessibilityValue={{ min: 0, max: capacity || 1, now: value, text: summary }}
         style={{
           flexDirection: 'row',
@@ -78,7 +80,7 @@ export function KiContextMeter(props: KiContextMeterProps): ReactElement {
         )}
       </View>
       <DisclosureAction
-        label={`${resolved.label}: ${percent}${warning ? ` ${resolved.warningLabel}` : ''}`}
+        label={`${text('label', resolved.label)}: ${percent}${warning ? ` ${text('warningLabel', resolved.warningLabel)}` : ''}`}
         hint={summary}
         expanded={open}
         onExpandedChange={setOpen}
@@ -94,13 +96,13 @@ export function KiContextMeter(props: KiContextMeterProps): ReactElement {
               flexShrink: 1,
             }}
           >
-            {resolved.warningLabel}
+            {text('warningLabel', resolved.warningLabel)}
           </Text>
         )}
       </DisclosureAction>
       <DisclosureBody open={open} style={{ gap }}>
         <Text accessibilityRole="header" style={{ ...typography['body-1'], color: ink }}>
-          {resolved.breakdownLabel}
+          {text('breakdownLabel', resolved.breakdownLabel)}
         </Text>
         <View
           accessibilityElementsHidden
@@ -127,27 +129,29 @@ export function KiContextMeter(props: KiContextMeterProps): ReactElement {
             <View style={{ flexGrow: free, flexBasis: tokens['ki-layout-spacing-zero'] }} />
           )}
         </View>
-        {[...segments, { label: resolved.freeLabel, value: free }].map((segment, index) => (
-          <View
-            key={index}
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap,
-            }}
-          >
-            <Text style={{ ...typography['body-1'], color: ink, flexShrink: 1 }}>
-              {segment.label}
-            </Text>
-            <Text style={{ ...typography['body-1'], color: ink }}>
-              {compactCount.format(segment.value)}
-            </Text>
-          </View>
-        ))}
+        {[...segments, { label: text('freeLabel', resolved.freeLabel), value: free }].map(
+          (segment, index) => (
+            <View
+              key={index}
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap,
+              }}
+            >
+              <Text style={{ ...typography['body-1'], color: ink, flexShrink: 1 }}>
+                {segment.label}
+              </Text>
+              <Text style={{ ...typography['body-1'], color: ink }}>
+                {compactCount.format(segment.value)}
+              </Text>
+            </View>
+          ),
+        )}
         {resolved.compactable && (
           <KiButton size="sm" onClick={() => resolved.onKiCompact?.()}>
-            {resolved.compactLabel}
+            {text('compactLabel', resolved.compactLabel)}
           </KiButton>
         )}
       </DisclosureBody>

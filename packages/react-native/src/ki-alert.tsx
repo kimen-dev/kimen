@@ -13,6 +13,7 @@ import { feedbackText, useFeedbackAnnouncement } from './feedback-announcement.j
 import { FeedbackGlyph } from './feedback-glyph.js';
 import type { KiAlertProps } from './generated/ki-alert.js';
 import { resolveKiAlertProps } from './generated/ki-alert.js';
+import { useLocalizer } from './locale-text.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -33,6 +34,7 @@ export function KiAlert(props: KiAlertProps) {
     tone: requestedTone,
     testID,
   } = resolveKiAlertProps(props);
+  const text = useLocalizer('ki-alert');
   const { direction, tokens } = useComponentTheme('ki-alert');
   const [dismissed, setDismissed] = useState(requested);
   const [previous, setPrevious] = useState(requested);
@@ -165,7 +167,7 @@ export function KiAlert(props: KiAlertProps) {
             </View>
             {dismissible && (
               <OverlayAction
-                label={dismissLabel}
+                label={text('dismissLabel', dismissLabel)}
                 color={tokens['ki-alert-dismiss-rest-fg']}
                 size={tokens['ki-alert-dismiss-size']}
                 onPress={() => {

@@ -47,6 +47,7 @@ import {
   monthEventLimit,
   parseCalendarEvent,
 } from './ki-calendar.dates';
+import { localizer, watchLocale } from '../../utils/locale';
 
 export type KiCalendarView = 'month' | 'week' | 'day';
 
@@ -87,6 +88,19 @@ function calendarAction(attributes: Record<string, unknown>, ...children: (VNode
     ...children,
   );
 }
+
+type CalendarText =
+  | 'allDayLabel'
+  | 'continuesLabel'
+  | 'continuesUntilLabel'
+  | 'dayLabel'
+  | 'monthLabel'
+  | 'moreLabel'
+  | 'nextLabel'
+  | 'previousLabel'
+  | 'todayLabel'
+  | 'viewLabel'
+  | 'weekLabel';
 
 /**
  * Shows scheduled events in a locale-aware month, week, or day view.
@@ -172,6 +186,8 @@ export class KiCalendar {
   #renderedWeekStart = 1;
 
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     if (isServer) {
       this.#readDeclarations();
       return;
@@ -187,6 +203,8 @@ export class KiCalendar {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.#declarationsObserver?.disconnect();
     this.#weekData.disconnect();
     this.#overflowFocus = undefined;
@@ -330,7 +348,11 @@ export class KiCalendar {
     compact: boolean,
   ) {
     const { id, title, calendar } = event;
-    const timing = calendarEventTiming(event, day, time, this);
+    const timing = calendarEventTiming(event, day, time, {
+      allDayLabel: this.t('allDayLabel'),
+      continuesLabel: this.t('continuesLabel'),
+      continuesUntilLabel: this.t('continuesUntilLabel'),
+    });
     const calendarName = calendar?.trim();
     const visible = compact
       ? [timing, title].filter(Boolean).join(' ')
@@ -373,7 +395,7 @@ export class KiCalendar {
     const remaining = events.slice(shown.length);
     const id = `more-${day}`;
     const count = number.format(remaining.length);
-    const more = this.moreLabel.replaceAll('{count}', count);
+    const more = this.t('moreLabel').replaceAll('{count}', count);
     return (
       <div
         role="gridcell"
@@ -429,7 +451,17 @@ export class KiCalendar {
     );
   }
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: CalendarText): string {
+    this.localized ??= localizer(this.host, 'ki-calendar');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-calendar');
     const locale = this.#language;
     const formats = calendarFormats(locale);
     const time = new Intl.DateTimeFormat(locale, { timeStyle: 'short' });
@@ -468,12 +500,12 @@ export class KiCalendar {
               this.date = today;
             }}
           >
-            {this.todayLabel}
+            {this.t('todayLabel')}
           </ki-button>
           <ki-icon-button
             size="sm"
             variant="quaternary"
-            label={this.previousLabel}
+            label={this.t('previousLabel')}
             onClick={() => {
               this.#changePeriod(-1);
             }}
@@ -483,7 +515,7 @@ export class KiCalendar {
           <ki-icon-button
             size="sm"
             variant="quaternary"
-            label={this.nextLabel}
+            label={this.t('nextLabel')}
             onClick={() => {
               this.#changePeriod(1);
             }}
@@ -492,7 +524,7 @@ export class KiCalendar {
           </ki-icon-button>
           <ki-segmented-control
             size="sm"
-            label={this.viewLabel}
+            label={this.t('viewLabel')}
             value={mode}
             onKi-change={(event) => {
               const view = calendarViews.find((candidate) => candidate === event.detail.value);
@@ -501,7 +533,7 @@ export class KiCalendar {
           >
             {calendarViews.map((view) => (
               <ki-segment key={view} value={view}>
-                {this[`${view}Label`]}
+                {this.t(`${view}Label`)}
               </ki-segment>
             ))}
           </ki-segmented-control>

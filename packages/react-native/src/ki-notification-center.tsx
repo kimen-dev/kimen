@@ -17,6 +17,7 @@ import type {
   KiNotificationSelectDetail,
 } from './generated/ki-notification-center.js';
 import { resolveKiNotificationCenterProps } from './generated/ki-notification-center.js';
+import { useLocalizer } from './locale-text.js';
 import { notificationDeclarations } from './notification-declaration.js';
 import { NotificationActionRow } from './notification-row.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
@@ -55,6 +56,8 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
     viewAllLabel,
     testID,
   } = resolveKiNotificationCenterProps(props);
+  const localized = useLocalizer('ki-notification-center');
+  const title = localized('heading', heading);
   const { tokens } = useComponentTheme('ki-notification-center');
   const [open, setOpen] = useOverlayValue(requested, provided.open);
   const [filter, setFilter] = useOverlayValue(requestedFilter, provided.filter);
@@ -91,7 +94,10 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
       onKiSelect?.(selection);
       if (selection.value === 'mark-all-read' && selection.readIds) {
         announceFeedback(
-          markedLabel.replaceAll('{count}', String(selection.readIds.length)),
+          localized('markedLabel', markedLabel).replaceAll(
+            '{count}',
+            String(selection.readIds.length),
+          ),
           false,
         );
       }
@@ -114,12 +120,14 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
   const external = isValidElement(trigger);
   const { node: namedTrigger, name: triggerName } = useNamedOverlayTrigger(trigger);
   const name = unread.length
-    ? triggerLabel.replaceAll('{heading}', () => heading).replaceAll('{count}', count)
-    : heading;
+    ? localized('triggerLabel', triggerLabel)
+        .replaceAll('{heading}', () => title)
+        .replaceAll('{count}', count)
+    : title;
   const filters = [
-    ['all', allLabel],
-    ['mentions', mentionsLabel],
-    ['unread', unreadFilterLabel.replaceAll('{count}', count)],
+    ['all', localized('allLabel', allLabel)],
+    ['mentions', localized('mentionsLabel', mentionsLabel)],
+    ['unread', localized('unreadFilterLabel', unreadFilterLabel).replaceAll('{count}', count)],
   ] as const;
   function markRead(ids: string[]) {
     setReadIds((previous) => new Set([...previous, ...ids]));
@@ -179,8 +187,8 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
         open={open}
         setOpen={setOpen}
         role="dialog"
-        label={heading}
-        closeLabel={closeLabel}
+        label={title}
+        closeLabel={localized('closeLabel', closeLabel)}
         ink={ink}
         trigger={namedTrigger}
         triggerName={triggerName}
@@ -199,13 +207,17 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
               accessibilityRole="header"
               style={{ ...text, fontWeight: tokens['ki-typography-weight-body-semibold'] }}
             >
-              {heading}
+              {title}
             </Text>
             <View style={row}>
-              {action(markAllLabel, 'mark-all-read', !unread.length)}
+              {action(localized('markAllLabel', markAllLabel), 'mark-all-read', !unread.length)}
               {!!settingsLabel && action(settingsLabel, 'settings')}
             </View>
-            <View accessibilityLabel={filterLabel} role="group" style={row}>
+            <View
+              accessibilityLabel={localized('filterLabel', filterLabel)}
+              role="group"
+              style={row}
+            >
               {filters.map(([value, label]) => (
                 <CompositeAction
                   key={value}
@@ -232,7 +244,7 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
                 </CompositeAction>
               ))}
             </View>
-            {!groups.size && <Text style={text}>{emptyLabel}</Text>}
+            {!groups.size && <Text style={text}>{localized('emptyLabel', emptyLabel)}</Text>}
             {[...groups].map(([group, entries]) => (
               <View key={group} style={{ gap }}>
                 {!!group && (
@@ -245,7 +257,7 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
                     key={item.id}
                     item={item}
                     unread={isNotificationUnread(item, activeRead)}
-                    unreadLabel={unreadLabel}
+                    unreadLabel={localized('unreadLabel', unreadLabel)}
                     onActivate={() => {
                       openItem(item);
                     }}

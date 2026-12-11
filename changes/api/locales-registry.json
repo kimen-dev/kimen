@@ -1,0 +1,62 @@
+{
+  "baselineSha256": "6f67ef689ecccd82eda801ca66dbfa85053901eae95bd9c3aa3e27bb9f1441ee",
+  "baselineVersions": {
+    "@kimen/elements": "0.11.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/exports/.~1locale": {
+      "after": "0d0a9385fe4171d9d426cea4512719e6227e252057a538fb5c2f3582ebb73e68",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/exports/.~1locales~1*": {
+      "after": "641b12524d7f0ffcb06e04401ae46acad137cfe8720aa68341fa8b49d0cfb753",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1locale": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1locale/declaration": {
+      "after": "09dfbab7cc5ea00b7d4bb13fdac0f84dd187704c00cafba16b2536f06a19148f",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1locale/symbols/LocaleMessages": {
+      "after": "dc6617521b166b57118ef1f62619aa02e94dedaa280e418bd81d47288ad33f1d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1locale/symbols/getLocale": {
+      "after": "f1864167f771fe731ecc3d4a72ce9bdda0e4ef17cfe00ae99e85b74180f50e6f",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1locale/symbols/registerLocale": {
+      "after": "65b93c6246db974db859960d22a9d6899099b752c45671245cb1d44e97b4f8e2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1locale/symbols/setLocale": {
+      "after": "e98a48cd7ea646591234e5eeba14cc841879a494c26a29cc3b83d831d4699a16",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1locale/target": {
+      "after": "6ff65d6960b837774d1d07058b35e99ad1e63809098edef32e3a094f5204bbaf",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1locales~1*": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1locales~1*/declaration": {
+      "after": "18bd149d9224d50af331c7fdea3f59db808cc46380e01398b96b14f52ac68e6b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1locales~1*/target": {
+      "after": "0ba98522cd0cb052320ab04d1faa1f26b46b66de7601bb1a6b34d7b88fd414fe",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Locale packs for built-in component text: new @kimen/elements/locale (setLocale, getLocale, registerLocale) and @kimen/elements/locales/* pack exports. Components keep every attribute name and English default.",
+  "release": "minor",
+  "schemaVersion": 3
+}

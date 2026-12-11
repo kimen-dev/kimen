@@ -22,7 +22,7 @@
     "shared:ki-segment+ki-segmented-control": 1382
   },
   "./ki-form": {
-    "form-schema-field": 9047
+    "form-schema-field": 9124
   },
   "./ki-markdown": {
     "ki-note": 1492,
@@ -58,6 +58,6 @@
     "shared:form-schema-field+ki-wizard-step": 1801
   },
   "./ki-wizard-step": {
-    "form-schema-field": 9047
+    "form-schema-field": 9123
   }
 }

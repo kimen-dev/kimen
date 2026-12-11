@@ -51,6 +51,8 @@ for (const subpath of Object.keys(pkg.exports).filter((entry) => entry.startsWit
 // Append optional data after the existing entries to preserve their chunk layout.
 entries['locale-subdivisions'] = join(nativeRoot, 'src/locale-subdivisions.ts');
 entries['genui-offer'] = join(nativeRoot, 'src/genui-offer.ts');
+entries.locale = join(nativeRoot, 'src/locale.ts');
+entries['locales/es'] = join(nativeRoot, 'src/locales/es.ts');
 const idnaSource = join(workspace, 'packages/elements/src/components/ki-sources/idna.ts');
 const buildOptions = {
   absWorkingDir: nativeRoot,

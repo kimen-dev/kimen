@@ -28,6 +28,7 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { formPressed } from './form-contrast.js';
 import { FieldAffix, FieldGroupLabel } from './field-ui.js';
 import { resolveKiSearchSuggestionProps } from './generated/ki-search-suggestion.js';
+import { useLocalizer } from './locale-text.js';
 import type { KiSearchSuggestionProps } from './generated/ki-search-suggestion.js';
 import { resolveKiSearchProps } from './generated/ki-search.js';
 import type { KiSearchProps } from './generated/ki-search.js';
@@ -51,6 +52,8 @@ interface AcceptedRemoval {
 
 export function KiSearch(props: KiSearchProps): ReactElement {
   const options = resolveKiSearchProps(props);
+  const localized = useLocalizer('ki-search');
+  const fieldLabel = localized('label', options.label);
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-search');
   const { hovered, pointer } = usePointerHover();
   const { width } = useWindowDimensions();
@@ -104,7 +107,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
   const value = query.source === valueSource ? query.value : options.value;
   const field = useAuthoredField({
     name: options.name,
-    label: options.label,
+    label: fieldLabel,
     disabled,
     target: opener,
     value,
@@ -165,9 +168,14 @@ export function KiSearch(props: KiSearchProps): ReactElement {
   }
   const count =
     suggestions.length === 1
-      ? options.suggestionCountSingular
-      : options.suggestionCountPlural.replaceAll('{count}', String(suggestions.length));
-  useAnnouncement(open ? (options.loading ? options.loadingLabel : count) : undefined);
+      ? localized('suggestionCountSingular', options.suggestionCountSingular)
+      : localized('suggestionCountPlural', options.suggestionCountPlural).replaceAll(
+          '{count}',
+          String(suggestions.length),
+        );
+  useAnnouncement(
+    open ? (options.loading ? localized('loadingLabel', options.loadingLabel) : count) : undefined,
+  );
 
   const pending = useRef<{ value: string } | 'clear'>(null);
   const [removals, setRemovals] = useState<AcceptedRemoval[]>([]);
@@ -315,7 +323,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
         }}
       >
         {modal ? (
-          action('back', options.backLabel, dismiss)
+          action('back', localized('backLabel', options.backLabel), dismiss)
         ) : options.leading != null ? (
           slot(options.leading)
         ) : (
@@ -332,7 +340,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
           editable={!disabled}
           focusable={!disabled}
           role="searchbox"
-          accessibilityLabel={options.label}
+          accessibilityLabel={fieldLabel}
           accessibilityState={{ disabled, expanded: open, busy: options.loading }}
           accessibilityHint={open ? count : undefined}
           autoFocus={modal}
@@ -383,7 +391,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
         {value !== '' &&
           action(
             'clear',
-            options.clearLabel,
+            localized('clearLabel', options.clearLabel),
             () => {
               if (!modal || presentation.active()) clear();
             },
@@ -401,7 +409,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
           query: value,
           fullscreen,
           highlight: options.highlight,
-          removeLabel: options.removeRecentLabel,
+          removeLabel: localized('removeRecentLabel', options.removeRecentLabel),
           run: (selected) => {
             if (acceptsAction()) run(selected);
           },
@@ -416,11 +424,14 @@ export function KiSearch(props: KiSearchProps): ReactElement {
       >
         {options.loading && (
           <Text style={{ ...typography['body-1'], color: tokens['ki-search-view-fg'] }}>
-            {options.loadingLabel}
+            {localized('loadingLabel', options.loadingLabel)}
           </Text>
         )}
         {suggestions.length > 0 && (
-          <View role="list" accessibilityLabel={options.suggestionsLabel}>
+          <View
+            role="list"
+            accessibilityLabel={localized('suggestionsLabel', options.suggestionsLabel)}
+          >
             {suggestions}
           </View>
         )}
@@ -428,7 +439,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
           <View>
             <FieldGroupLabel
               role="group"
-              label={options.recentLabel}
+              label={localized('recentLabel', options.recentLabel)}
               hidden={false}
               disabled={false}
               style={{
@@ -449,7 +460,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
     <View
       testID={options.testID}
       role="region"
-      accessibilityLabel={options.label}
+      accessibilityLabel={fieldLabel}
       onAccessibilityEscape={!fullscreen && open ? escape : undefined}
       style={{ direction, gap: tokens['ki-search-view-gap'] }}
     >
@@ -466,7 +477,13 @@ export function KiSearch(props: KiSearchProps): ReactElement {
           }}
         >
           {content()}
-          {action('back', options.backLabel, dismiss, undefined, tokens['ki-search-view-bg'])}
+          {action(
+            'back',
+            localized('backLabel', options.backLabel),
+            dismiss,
+            undefined,
+            tokens['ki-search-view-bg'],
+          )}
         </View>
       )}
       {fullscreen && (
@@ -475,7 +492,7 @@ export function KiSearch(props: KiSearchProps): ReactElement {
           interactive={open}
           onEscape={escape}
           openerRef={opener}
-          label={options.label}
+          label={fieldLabel}
           initialFocus={() => {
             focusOverlayField(inputRef.current);
           }}

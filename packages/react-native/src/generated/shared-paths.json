@@ -343,6 +343,15 @@
       "#kimen-shared/list-item-text": [
         "../../../elements/src/components/ki-list-item/list-item-text.ts"
       ],
+      "#kimen-shared/locale-en": [
+        "../../../elements/src/locales/en.ts"
+      ],
+      "#kimen-shared/locale-es": [
+        "../../../elements/src/locales/es.ts"
+      ],
+      "#kimen-shared/locale-registry": [
+        "../../../elements/src/utils/locale-registry.ts"
+      ],
       "#kimen-shared/normalize-lines": [
         "../../../elements/src/components/ki-skeleton/normalize-lines.ts"
       ],

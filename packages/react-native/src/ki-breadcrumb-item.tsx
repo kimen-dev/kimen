@@ -9,13 +9,22 @@ import { resolveKiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js'
 import type { KiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';
 import { allowsNavigation, navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';
 
 export function KiBreadcrumbItem(props: KiBreadcrumbItemProps) {
-  const { accessibilityLabel, children, current, currentLabel, href, onClick, testID } =
-    resolveKiBreadcrumbItemProps(props);
+  const {
+    accessibilityLabel,
+    children,
+    current,
+    currentLabel: authoredCurrentLabel,
+    href,
+    onClick,
+    testID,
+  } = resolveKiBreadcrumbItemProps(props);
+  const currentLabel = useLocalizer('ki-breadcrumb-item')('currentLabel', authoredCurrentLabel);
   const context = use(BreadcrumbItemContext);
   const { tokens } = useComponentTheme('ki-breadcrumb');
   const { route } = useThemeContext();

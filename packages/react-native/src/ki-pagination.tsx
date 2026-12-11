@@ -27,6 +27,7 @@ import { useAnnouncement } from './activity.js';
 import { authoredChildren } from './authored-children.js';
 import { Control } from './control.js';
 import { resolveKiPaginationProps } from './generated/ki-pagination.js';
+import { useLocalizer } from './locale-text.js';
 import type { KiPaginationProps } from './generated/ki-pagination.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { GroupedControl } from './grouped-control.js';
@@ -99,13 +100,14 @@ function PaginationMore({
   loadMoreLabel,
   onKiLoadMore,
 }: ReturnType<typeof resolveKiPaginationProps>) {
+  const localized = useLocalizer('ki-pagination');
   const { tokens, typography } = useComponentTheme('ki-pagination');
   const visible = nonnegativeInteger(shown);
   const count = nonnegativeInteger(total);
   const complete = visible !== undefined && count !== undefined && visible >= count;
   const status =
     visible !== undefined && count !== undefined
-      ? statusLabel
+      ? localized('statusLabel', statusLabel)
           .replaceAll('{shown}', String(Math.min(visible, count)))
           .replaceAll('{total}', String(count))
       : undefined;
@@ -120,7 +122,7 @@ function PaginationMore({
   return (
     <View style={{ alignItems: 'center', gap: tokens['ki-pagination-more-gap'] }}>
       <KiButton disabled={complete} onClick={() => onKiLoadMore?.()}>
-        {loadMoreLabel}
+        {localized('loadMoreLabel', loadMoreLabel)}
       </KiButton>
       {status && (
         <Text style={{ ...typography['caption-2'], color: tokens['ki-pagination-item-fg'] }}>
@@ -149,6 +151,7 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
     nextLabel,
     onKiPageChange,
   } = resolved;
+  const localized = useLocalizer('ki-pagination');
   const theme = useComponentTheme('ki-pagination', 'ki-button');
   const context = useThemeContext();
   const inheritedControl = use(GroupedControl);
@@ -226,10 +229,10 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
     const disabled = number < 1 || number > pages;
     const href = disabled ? undefined : nativePageHref(hrefTemplate, number);
     const name = isPage
-      ? pageLabel.replaceAll('{page}', String(number))
+      ? localized('pageLabel', pageLabel).replaceAll('{page}', String(number))
       : position === 'previous'
-        ? previousLabel
-        : nextLabel;
+        ? localized('previousLabel', previousLabel)
+        : localized('nextLabel', nextLabel);
     const pointsLeft = (position === 'previous') === (direction === 'ltr');
     const glyph = pointsLeft ? 'chevron-left' : 'chevron-right';
     return (
@@ -272,7 +275,7 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
       testID={resolved.testID}
       role={empty ? undefined : 'navigation'}
       importantForAccessibility={empty ? 'no' : 'yes'}
-      accessibilityLabel={empty ? undefined : label}
+      accessibilityLabel={empty ? undefined : localized('label', label)}
       onLayout={(event) => {
         setAvailable(event.nativeEvent.layout.width);
       }}
@@ -305,7 +308,7 @@ export function KiPagination(props: KiPaginationProps): ReactElement | null {
               {pageAction(page - 1, 'previous')}
               {compact ? (
                 <Text style={{ ...text, fontVariant: ['tabular-nums'] }}>
-                  {compactLabel
+                  {localized('compactLabel', compactLabel)
                     .replaceAll('{page}', String(page))
                     .replaceAll('{pages}', String(pages))}
                 </Text>

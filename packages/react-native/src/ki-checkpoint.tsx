@@ -12,12 +12,14 @@ import type { KiCheckpointProps } from './generated/ki-checkpoint.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiButton } from './ki-button.js';
 import { KiIcon } from './ki-icon.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiCheckpointProps } from './generated/ki-checkpoint.js';
 
 export function KiCheckpoint(props: KiCheckpointProps): ReactElement {
   const resolved = resolveKiCheckpointProps(props);
+  const localized = useLocalizer('ki-checkpoint');
   const { typography, direction, tokens } = useComponentTheme('ki-checkpoint', 'ki-icon');
   const [decision, setDecision] = useState<string>();
   const armed = useRef<string | undefined>(undefined);
@@ -72,7 +74,7 @@ export function KiCheckpoint(props: KiCheckpointProps): ReactElement {
               setDecision(target);
             }}
           >
-            {resolved.restoreLabel}
+            {localized('restoreLabel', resolved.restoreLabel)}
           </KiButton>
         )}
         <View style={rule} />
@@ -87,7 +89,7 @@ export function KiCheckpoint(props: KiCheckpointProps): ReactElement {
           }}
         >
           <Text accessibilityRole="header" style={{ ...typography['body-1'], color }}>
-            {resolved.confirmationLabel}
+            {localized('confirmationLabel', resolved.confirmationLabel)}
           </Text>
           {resolved.consequence && (
             <Text style={{ ...typography['body-1'], color }}>{resolved.consequence}</Text>
@@ -95,10 +97,10 @@ export function KiCheckpoint(props: KiCheckpointProps): ReactElement {
           {renderTextContent(resolved.details, { ...typography['body-1'], color })}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
             <KiButton size="sm" variant="secondary" onClick={close}>
-              {resolved.cancelLabel}
+              {localized('cancelLabel', resolved.cancelLabel)}
             </KiButton>
             <KiButton size="sm" variant="primary" tone="danger" onClick={restore}>
-              {resolved.restoreLabel}
+              {localized('restoreLabel', resolved.restoreLabel)}
             </KiButton>
           </View>
         </View>

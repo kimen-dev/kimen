@@ -23,6 +23,7 @@ import { InlineOverlayViewport } from './inline-overlay-viewport.js';
 import { OverlayTrigger } from './overlay-trigger.js';
 import { prepareOverlayDisclosure } from './overlay-disclosure.js';
 import { useNamedOverlayTrigger } from './overlay-trigger-name.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 /** Present the resolved Popover with an optional composite state callback. */
@@ -30,21 +31,24 @@ export function usePopoverView(
   resolved: ReturnType<typeof resolveKiPopoverProps>,
   onClosed?: () => void,
 ) {
+  const localized = useLocalizer('ki-popover');
   const {
     appearance,
     arrow,
-    closeLabel,
+    closeLabel: authoredCloseLabel,
     children,
     for: trigger,
     initialFocus,
     kind,
-    label,
+    label: authoredLabel,
     onKiClose,
     onKiOpen,
     open: requested,
     placement,
     portal,
   } = resolved;
+  const closeLabel = localized('closeLabel', authoredCloseLabel);
+  const label = authoredLabel === undefined ? undefined : localized('label', authoredLabel);
   const rich = appearance === 'rich';
   const plain = kind === 'toggletip' && !rich;
   const { direction, reducedMotion, tokens } = useComponentTheme(

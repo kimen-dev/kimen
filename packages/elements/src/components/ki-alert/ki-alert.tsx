@@ -9,6 +9,7 @@ import {
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press.js';
+import { localizer, watchLocale } from '../../utils/locale';
 import { focusThroughShadow } from '../../utils/shadow-focus.js';
 import { resolveDismissFocusTarget } from './ki-alert.focus.js';
 import { defaultGlyphForTone, type KiAlertTone, liveExposureForTone } from './ki-alert.tone.js';
@@ -166,6 +167,19 @@ export class KiAlert {
     }
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
+  // Private: a public lifecycle method would change the frozen root signature.
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   componentWillLoad(): void {
     // Children parsed before the element upgraded are already assigned; the
     // slotchange listeners below catch the ones that arrive later.
@@ -190,6 +204,7 @@ export class KiAlert {
       return null;
     }
 
+    const text = localizer(this.host, 'ki-alert');
     const heading = this.heading?.trim();
     // A2: the tone's own glyph stands in until the consumer slots one.
     const glyph = this.hasIcon ? undefined : defaultGlyphForTone(this.tone);
@@ -222,7 +237,7 @@ export class KiAlert {
                 type="button"
                 tabIndex={0}
                 part="dismiss"
-                aria-label={this.dismissLabel}
+                aria-label={text('dismissLabel', this.dismissLabel)}
                 onClick={this.handleDismiss}
                 onKeyDown={startKeyboardPress}
                 onKeyUp={releaseKeyboardPress}

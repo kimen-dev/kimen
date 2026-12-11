@@ -23,12 +23,14 @@ import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiBadge } from './ki-badge.js';
 import { KiButton } from './ki-button.js';
 import { KiIcon } from './ki-icon.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiToolCallProps } from './generated/ki-tool-call.js';
 
 export function KiToolCall(props: KiToolCallProps): ReactElement {
   const resolved = resolveKiToolCallProps(props);
+  const localized = useLocalizer('ki-tool-call');
   const { tokens, typography, direction, reducedMotion } = useComponentTheme(
     'ki-tool-call',
     'ki-icon',
@@ -55,11 +57,11 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
     hasPayload(outputContent) ||
     (showError && hasPayload(errorContent));
   const label = {
-    pending: resolved.pendingLabel,
-    running: resolved.runningLabel,
-    done: resolved.doneLabel,
-    failed: resolved.failedLabel,
-    approval: resolved.approvalLabel,
+    pending: localized('pendingLabel', resolved.pendingLabel),
+    running: localized('runningLabel', resolved.runningLabel),
+    done: localized('doneLabel', resolved.doneLabel),
+    failed: localized('failedLabel', resolved.failedLabel),
+    approval: localized('approvalLabel', resolved.approvalLabel),
   }[status];
   const elapsed =
     status === 'done' ? formatToolCallDuration(resolved.duration, resolved.locale) : undefined;
@@ -221,16 +223,16 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
         open={interactive && open}
         style={{ padding, paddingTop: tokens['ki-layout-spacing-zero'], gap }}
       >
-        {payload(resolved.inputLabel, inputContent, true)}
-        {payload(resolved.outputLabel, outputContent, true)}
-        {showError && payload(resolved.errorLabel, errorContent, false)}
+        {payload(localized('inputLabel', resolved.inputLabel), inputContent, true)}
+        {payload(localized('outputLabel', resolved.outputLabel), outputContent, true)}
+        {showError && payload(localized('errorLabel', resolved.errorLabel), errorContent, false)}
         {showRetry && (
           <KiButton
             size="xs"
             variant="quaternary"
             onClick={() => resolved.onKiToolRetry?.({ name: resolved.name })}
           >
-            {resolved.retryLabel}
+            {localized('retryLabel', resolved.retryLabel)}
           </KiButton>
         )}
       </DisclosureBody>

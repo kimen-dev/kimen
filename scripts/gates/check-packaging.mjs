@@ -216,6 +216,9 @@ export async function checkPackaging({
         // canonical spelling and an alias without probing 2,193 entrypoints.
         './icons/circle-check',
         './icons/alert-triangle',
+        // The locale API and one pack stand for every pack (they share a declaration).
+        './locale',
+        './locales/es',
       ],
       root,
     );

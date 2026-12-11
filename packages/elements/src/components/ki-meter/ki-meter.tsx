@@ -4,6 +4,7 @@ import '../../../icons/info.js';
 import '../../../icons/triangle-alert.js';
 
 import { Component, Element, Prop, h } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { formatExactNumber } from '../../utils/format-exact-number';
 import { formatLocale } from '../../utils/format-locale';
 import {
@@ -85,7 +86,21 @@ export class KiMeter {
   /** Caption for a bullet or gauge target. Defaults to Target. */
   @Prop() targetLabel = 'Target';
 
+  private unwatchLocale: (() => void) | undefined;
+
+  // Private: a public lifecycle method would change the frozen root signature.
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const localized = localizer(this.host, 'ki-meter');
     const { min, max, value, ratio } = meterLevel(this.min, this.max, this.value);
     const variant = this.variant === 'gauge' || this.variant === 'bullet' ? this.variant : 'bar';
     const target =
@@ -101,7 +116,9 @@ export class KiMeter {
     const text = (amount: number) =>
       [format(amount), this.unit].filter(Boolean).join(this.unit === '%' ? '' : ' ');
     const valueText = text(value);
-    const targetText = target ? `${this.targetLabel}: ${text(target.value)}` : undefined;
+    const targetText = target
+      ? `${localized('targetLabel', this.targetLabel)}: ${text(target.value)}`
+      : undefined;
     const edges =
       variant === 'bullet'
         ? meterBands(this.bands, min, max).map((edge) => meterLevel(min, max, edge).ratio * 100)
