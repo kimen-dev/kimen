@@ -7,6 +7,7 @@ import { DialogHeading } from './dialog-heading.js';
 import { DialogScrollBody } from './dialog-scroll-body.js';
 import type { KiDialogCloseReason, KiDialogProps } from './generated/ki-dialog.js';
 import { resolveKiDialogProps } from './generated/ki-dialog.js';
+import { useLocalizer } from './locale-text.js';
 import { OverlayClosing, useOverlayClosing } from './overlay-closing.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
 import { useOverlayDismissal, usePresentedProps } from './overlay-dismissal.js';
@@ -80,7 +81,11 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
     openerRef,
     onKiConfirm,
   } = usePresentedProps(props, open && requested);
-  const closeLabel = closeLabelProp.trim() || resolveKiDialogProps({ heading }).closeLabel;
+  const text = useLocalizer('ki-dialog');
+  const closeLabel = text(
+    'closeLabel',
+    closeLabelProp.trim() || resolveKiDialogProps({ heading }).closeLabel,
+  );
   const confirmLabel = confirmLabelProp?.trim();
   const trimmedDescription = descriptionProp?.trim();
   const description = trimmedDescription === '' ? undefined : trimmedDescription;

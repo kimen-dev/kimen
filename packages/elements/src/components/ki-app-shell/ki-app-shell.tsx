@@ -1,6 +1,7 @@
 import '../../../icons/menu.js';
 import { Component, Element, Event, h, Host, Listen, Prop, State, Watch } from '@stencil/core';
 import { isServer } from '../../utils/is-server';
+import { localizer, watchLocale } from '../../utils/locale';
 import { focusThroughShadow } from '../../utils/shadow-focus';
 
 const DEFAULT_BREAKPOINT = '760px';
@@ -102,13 +103,26 @@ export class KiAppShell {
     return this.host.querySelector(':scope > main:not([slot])');
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
+  /** The region name in the host's language, unless `asideLabel` was set. */
+  private get regionLabel(): string {
+    return localizer(this.host, 'ki-app-shell')('asideLabel', this.asideLabel);
+  }
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host, () => {
+      this.syncAsideLabel();
+    });
     this.syncSlots();
     this.observeAside();
     this.observeWidth();
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
     this.observer = undefined;
     this.asideObserver?.disconnect();
@@ -254,9 +268,10 @@ export class KiAppShell {
     const aside = this.host.querySelector<HTMLElement>(':scope > aside[slot="aside"]');
     this.nativeAside = aside !== null;
     this.hasAsideContent = this.host.querySelector(':scope > [slot="aside"]') !== null;
+    const label = this.regionLabel;
     const fallback = this.asideFallback;
     if (fallback && fallback.element.getAttribute('aria-label') === fallback.label) {
-      if (fallback.element === aside && fallback.label === this.asideLabel) return;
+      if (fallback.element === aside && fallback.label === label) return;
       fallback.element.removeAttribute('aria-label');
     }
     this.asideFallback = undefined;
@@ -264,10 +279,10 @@ export class KiAppShell {
       aside &&
       !aside.hasAttribute('aria-label') &&
       !aside.getAttribute('aria-labelledby')?.trim() &&
-      this.asideLabel
+      label
     ) {
-      aside.setAttribute('aria-label', this.asideLabel);
-      this.asideFallback = { element: aside, label: this.asideLabel };
+      aside.setAttribute('aria-label', label);
+      this.asideFallback = { element: aside, label };
     }
   }
 
@@ -322,6 +337,7 @@ export class KiAppShell {
   };
 
   render() {
+    const text = localizer(this.host, 'ki-app-shell');
     const length = (this.collapseAt || DEFAULT_BREAKPOINT).trim();
     const breakpoint = CSS.supports('inline-size', `max(0px, ${length})`)
       ? length
@@ -343,7 +359,7 @@ export class KiAppShell {
         {!this.embedded && (
           <slot name="skip">
             <a part="skip" href="#main" onClick={this.skipToMain}>
-              {this.skipLabel}
+              {text('skipLabel', this.skipLabel)}
             </a>
           </slot>
         )}
@@ -354,8 +370,8 @@ export class KiAppShell {
           {this.compact ? (
             <ki-drawer
               key="drawer"
-              heading={this.navigationLabel}
-              closeLabel={this.closeNavigationLabel}
+              heading={text('navigationLabel', this.navigationLabel)}
+              closeLabel={text('closeNavigationLabel', this.closeNavigationLabel)}
               placement="start"
               open={this.drawerOpen}
               ref={(drawer) => {
@@ -374,7 +390,7 @@ export class KiAppShell {
               <ki-icon-button
                 part="mobile-trigger"
                 variant="quaternary"
-                label={this.navigationLabel}
+                label={text('navigationLabel', this.navigationLabel)}
                 expanded={this.drawerOpen}
                 aria-haspopup="dialog"
                 onClick={this.openNavigation}
@@ -404,7 +420,10 @@ export class KiAppShell {
             <slot onSlotchange={this.syncSlots} />
           </div>
           {(this.aside || this.hasAsideContent) && (
-            <Aside part="aside" aria-label={this.nativeAside ? undefined : this.asideLabel}>
+            <Aside
+              part="aside"
+              aria-label={this.nativeAside ? undefined : text('asideLabel', this.asideLabel)}
+            >
               <slot name="aside" onSlotchange={this.syncSlots} />
             </Aside>
           )}
