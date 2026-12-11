@@ -2,7 +2,7 @@
 
 > Kimen web components (ki-*). Standards-first Stencil components, tokens-only styling, agent-legible by contract.
 
-Describes @kimen/elements 0.11.0, with 159 components.
+Describes @kimen/elements 0.11.0, with 160 components.
 
 Install with `pnpm add @kimen/elements @kimen/tokens`.
 
@@ -145,6 +145,7 @@ methods, CSS custom properties and examples.
 - [ki-notification-center](https://kimen.dev/llms/ki-notification-center.md): Collect mentions and recent activity for later review.
 - [ki-number-input](https://kimen.dev/llms/ki-number-input.md): Collect a number like a quantity, amount, or limit.
 - [ki-option](https://kimen.dev/llms/ki-option.md): declare one choice inside a `ki-select` or `ki-combobox`; its text is the human-facing label and its `value` is the submitted value.
+- [ki-option-group](https://kimen.dev/llms/ki-option-group.md): split a long `ki-select` list into named sections, such as the parts of a document or the families of a model list.
 - [ki-page-header](https://kimen.dev/llms/ki-page-header.md): give a page a consistent heading and place for navigation and actions.
 - [ki-pagination](https://kimen.dev/llms/ki-pagination.md): paged tables, search results or long lists.
 - [ki-plan](https://kimen.dev/llms/ki-plan.md): Show planned and active assistant work and optionally ask for approval.

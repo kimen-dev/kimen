@@ -66,6 +66,14 @@
         "required": false,
         "type": null
       },
+      "end": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A status word or badge shown after the label in a select row. It\nnever becomes part of the option's name: assistive technology reads it as the\noption's description, and the label stays the accessible name and the\ntypeahead text.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "start": {
         "default": null,
         "deprecatedSince": null,

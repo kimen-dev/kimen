@@ -1,0 +1,63 @@
+{
+  "component": {
+    "attributes": {
+      "label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Heading shown above the group's options and the accessible name of the\ngroup in the list.\nWhen NOT to use: do not leave it empty; an unnamed group is announced\nwithout a name.",
+        "replacement": null,
+        "required": true,
+        "type": "string"
+      }
+    },
+    "cssProperties": {},
+    "description": "A named group of options in a `ki-select`, shown under a heading.\n\nLike `ki-option`, it is declarative data: the owning `ki-select` paints the\nheading and the options, announces them as a group named by the label, and\nskips the heading in keyboard navigation and typeahead. Grouping changes\nneither the order, the values nor the submitted value.",
+    "events": {},
+    "methods": {},
+    "parts": {},
+    "properties": {
+      "label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Heading shown above the group's options and the accessible name of the\ngroup in the list.\nWhen NOT to use: do not leave it empty; an unnamed group is announced\nwithout a name.",
+        "replacement": null,
+        "required": true,
+        "type": "string"
+      }
+    },
+    "slots": {
+      "": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "`ki-option` children of the group, and `ki-divider` children that\nseparate them. They do not paint here; the select mirrors them.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
+  },
+  "exports": {
+    "deprecatedSince": null,
+    "replacement": null,
+    "target": "./dist/components/ki-option-group.js"
+  },
+  "modules": {
+    "declaration": "./dist/components/ki-option-group.d.ts",
+    "symbols": {
+      "KiOptionGroup": {
+        "kinds": [
+          "type",
+          "value"
+        ],
+        "signature": "interface KiOptionGroup extends Components.KiOptionGroup, HTMLElement {\n}\nexport const KiOptionGroup: {\n    prototype: KiOptionGroup;\n    new (): KiOptionGroup;\n};"
+      },
+      "defineCustomElement": {
+        "kinds": [
+          "value"
+        ],
+        "signature": "export const defineCustomElement: () => void;"
+      }
+    },
+    "target": "./dist/components/ki-option-group.js"
+  }
+}

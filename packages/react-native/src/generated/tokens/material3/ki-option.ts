@@ -4,6 +4,8 @@ import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-option-disabled-bg": "#f3edf7",
   "ki-option-disabled-fg": "#79747e",
+  "ki-option-end-fg": "#49454f",
+  "ki-option-end-font-size": 11,
   "ki-option-font-size": 14,
   "ki-option-highlight-bg": "#f7f2fa",
   "ki-option-highlight-fg": "#1d1b20",
@@ -14,7 +16,8 @@ const data = { base: [{
   "ki-option-rest-fg": "#1d1b20",
   "ki-option-selected-bg": "#eaddff",
   "ki-option-selected-fg": "#1d1b20",
-}, {}], dark: [{"ki-option-disabled-bg":"#ffffff14","ki-option-disabled-fg":"#938f99","ki-option-highlight-bg":"#381e72","ki-option-highlight-fg":"#e6e0e9","ki-option-rest-bg":"#211f26","ki-option-rest-fg":"#e6e0e9","ki-option-selected-bg":"#4f378b","ki-option-selected-fg":"#e6e0e9"},{}], profiles: {
-
+}, {}], dark: [{"ki-option-disabled-bg":"#ffffff14","ki-option-disabled-fg":"#938f99","ki-option-end-fg":"#cac4d0","ki-option-highlight-bg":"#381e72","ki-option-highlight-fg":"#e6e0e9","ki-option-rest-bg":"#211f26","ki-option-rest-fg":"#e6e0e9","ki-option-selected-bg":"#4f378b","ki-option-selected-fg":"#e6e0e9"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-option-end-fg":"#000000b8"},{}],
+  "dark/default/contrast-more": [{"ki-option-end-fg":"#ffffffb8"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-option", data);

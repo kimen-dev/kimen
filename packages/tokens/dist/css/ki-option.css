@@ -14,4 +14,6 @@
 --ki-option-selected-fg:var(--ki-text-high-em);
 --ki-option-disabled-bg:var(--ki-surface-disabled-base-em);
 --ki-option-disabled-fg:var(--ki-text-low-em);
+--ki-option-end-fg:var(--ki-text-supporting);
+--ki-option-end-font-size:var(--ki-typography-size-caption-1);
 }

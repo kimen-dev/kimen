@@ -57377,10 +57377,14 @@
         {
           "name": "slot",
           "text": "start - Decorative content shown before the label in a combobox row."
+        },
+        {
+          "name": "slot",
+          "text": "end - A status word or badge shown after the label in a select row. It\nnever becomes part of the option's name: assistive technology reads it as the\noption's description, and the label stays the accessible name and the\ntypeahead text."
         }
       ],
       "usage": {
-        "examples": "An option is meaningful only inside `ki-select`: it does not paint itself — the trimmed text is the visible label the select mirrors into its popup listbox, and `value` is what the form submits:\n\n```html\n<ki-select label=\"Language\" name=\"language\" placeholder=\"Choose a language\">\n  <ki-option value=\"en\">English</ki-option>\n  <ki-option value=\"es\">Spanish</ki-option>\n  <ki-option value=\"pt\">Portuguese</ki-option>\n</ki-select>\n```\n\nOmitting `value` submits the trimmed option text (native `<option>` parity); `disabled` options cannot be selected, are skipped by keyboard highlight, and are exposed unavailable by the select:\n\n```html\n<ki-select label=\"Priority\" name=\"priority\">\n  <ki-option>Low</ki-option>\n  <ki-option>Medium</ki-option>\n  <ki-option disabled>Urgent</ki-option>\n</ki-select>\n```\n\nNever author selection on the option — assign `ki-select.value` and the first matching option is selected silently:\n\n```html\n<ki-select id=\"language\" label=\"Language\" name=\"language\">\n  <ki-option value=\"en\">English</ki-option>\n  <ki-option value=\"es\">Spanish</ki-option>\n</ki-select>\n\n<script type=\"module\">\n  document.getElementById('language').value = 'es';\n</script>\n```\n"
+        "examples": "An option is meaningful only inside `ki-select`: it does not paint itself — the trimmed text is the visible label the select mirrors into its popup listbox, and `value` is what the form submits:\n\n```html\n<ki-select label=\"Language\" name=\"language\" placeholder=\"Choose a language\">\n  <ki-option value=\"en\">English</ki-option>\n  <ki-option value=\"es\">Spanish</ki-option>\n  <ki-option value=\"pt\">Portuguese</ki-option>\n</ki-select>\n```\n\nOmitting `value` submits the trimmed option text (native `<option>` parity); `disabled` options cannot be selected, are skipped by keyboard highlight, and are exposed unavailable by the select:\n\n```html\n<ki-select label=\"Priority\" name=\"priority\">\n  <ki-option>Low</ki-option>\n  <ki-option>Medium</ki-option>\n  <ki-option disabled>Urgent</ki-option>\n</ki-select>\n```\n\nNever author selection on the option — assign `ki-select.value` and the first matching option is selected silently:\n\n```html\n<ki-select id=\"language\" label=\"Language\" name=\"language\">\n  <ki-option value=\"en\">English</ki-option>\n  <ki-option value=\"es\">Spanish</ki-option>\n</ki-select>\n\n<script type=\"module\">\n  document.getElementById('language').value = 'es';\n</script>\n```\n\nAn option can show a status word or badge after its label with the `end` slot. It never becomes part of the option's name: the label stays the name and the end content is read as its description:\n\n```html\n<ki-select label=\"Model\" name=\"model\">\n  <ki-option value=\"a\">Model A<span slot=\"end\">connected</span></ki-option>\n  <ki-option value=\"b\">Model B<span slot=\"end\">draft</span></ki-option>\n</ki-select>\n```\n"
       },
       "props": [
         {
@@ -57475,6 +57479,10 @@
           "docs": "Text label mirrored by the owning choice field."
         },
         {
+          "name": "end",
+          "docs": "A status word or badge shown after the label in a select row. It\nnever becomes part of the option's name: assistive technology reads it as the\noption's description, and the label stays the accessible name and the\ntypeahead text."
+        },
+        {
           "name": "start",
           "docs": "Decorative content shown before the label in a combobox row."
         }
@@ -57498,6 +57506,70 @@
           "ki-option"
         ]
       },
+      "cssProperties": []
+    },
+    {
+      "filePath": "src/components/ki-option-group/ki-option-group.tsx",
+      "encapsulation": "shadow",
+      "tag": "ki-option-group",
+      "docs": "A named group of options in a `ki-select`, shown under a heading.\n\nLike `ki-option`, it is declarative data: the owning `ki-select` paints the\nheading and the options, announces them as a group named by the label, and\nskips the heading in keyboard navigation and typeahead. Grouping changes\nneither the order, the values nor the submitted value.",
+      "docsTags": [
+        {
+          "name": "whenToUse",
+          "text": "split a long `ki-select` list into named sections, such as the\nparts of a document or the families of a model list."
+        },
+        {
+          "name": "whenNotToUse",
+          "text": "`ki-option-group` outside a `ki-select`, nesting it inside\nanother group, using it in `ki-combobox` (which keeps a flat list), or for a\nheading that should be selectable (declare an option instead)."
+        },
+        {
+          "name": "slot",
+          "text": "- `ki-option` children of the group, and `ki-divider` children that\nseparate them. They do not paint here; the select mirrors them."
+        }
+      ],
+      "usage": {
+        "examples": "A group names a section of a `ki-select` list. Its `label` is the visible heading and the accessible name of the group; the options keep their own values:\n\n```html\n<ki-select label=\"Chapter\" name=\"chapter\" placeholder=\"Choose a chapter\">\n  <ki-option-group label=\"Part one\">\n    <ki-option value=\"intro\">Introduction</ki-option>\n    <ki-option value=\"scope\">Scope</ki-option>\n  </ki-option-group>\n  <ki-option-group label=\"Part two\">\n    <ki-option value=\"method\">Method</ki-option>\n  </ki-option-group>\n</ki-select>\n```\n\nAn option takes an `end` slot for a status word or badge, a `ki-divider` between options draws a rule, and a `footer` slot on the select adds a note below the list. The end content is read as the option's description, never as part of its name:\n\n```html\n<ki-select label=\"Model\" name=\"model\" placeholder=\"Choose a model\">\n  <ki-option value=\"a\">Model A<span slot=\"end\">connected</span></ki-option>\n  <ki-option value=\"b\">Model B<span slot=\"end\">draft</span></ki-option>\n  <ki-divider></ki-divider>\n  <ki-option value=\"c\">Model C</ki-option>\n  <span slot=\"footer\">Draft models are not billed.</span>\n</ki-select>\n```\n\nDo not use a group in `ki-combobox`, which keeps a flat list, and do not nest groups.\n"
+      },
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "complexType": {
+            "original": "string",
+            "resolved": "string",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "label",
+          "reflectToAttr": true,
+          "docs": "Heading shown above the group's options and the accessible name of the\ngroup in the list.\nWhen NOT to use: do not leave it empty; an unnamed group is announced\nwithout a name.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            }
+          ],
+          "optional": false,
+          "required": true,
+          "getter": false,
+          "setter": false
+        }
+      ],
+      "methods": [],
+      "events": [],
+      "listeners": [],
+      "styles": [],
+      "slots": [
+        {
+          "name": "",
+          "docs": "`ki-option` children of the group, and `ki-divider` children that\nseparate them. They do not paint here; the select mirrors them."
+        }
+      ],
+      "parts": [],
+      "states": [],
+      "dependents": [],
+      "dependencies": [],
+      "dependencyGraph": {},
       "cssProperties": []
     },
     {
@@ -68227,7 +68299,7 @@
       "filePath": "src/components/ki-select/ki-select.tsx",
       "encapsulation": "shadow",
       "tag": "ki-select",
-      "docs": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.",
+      "docs": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.\n\nOptions may sit under a `ki-option-group` heading. A heading is announced as\nthe name of its group and is never highlighted, chosen or matched by typeahead.\nGrouping changes neither the order of the options nor their values.",
       "docsTags": [
         {
           "name": "whenToUse",
@@ -68239,7 +68311,11 @@
         },
         {
           "name": "slot",
-          "text": "- `ki-option` data children. They do not paint; rows are mirrored."
+          "text": "- `ki-option` data children, optionally under `ki-option-group` headings and\nwith `ki-divider` rules between them. They do not paint; rows are mirrored."
+        },
+        {
+          "name": "slot",
+          "text": "footer - A short note below the options, such as a footnote. It is not an\noption and cannot be focused or chosen; the combobox reads it as part of its\ndescription. Keep it to text."
         },
         {
           "name": "part",
@@ -68271,6 +68347,26 @@
         },
         {
           "name": "part",
+          "text": "option-end - The end content of an option row, after its label."
+        },
+        {
+          "name": "part",
+          "text": "group - A group of options under a heading, named by its heading."
+        },
+        {
+          "name": "part",
+          "text": "group-label - The heading of a group; it is not an option."
+        },
+        {
+          "name": "part",
+          "text": "separator - The rule a `ki-divider` draws between options."
+        },
+        {
+          "name": "part",
+          "text": "footer - The note below the options."
+        },
+        {
+          "name": "part",
           "text": "help - Help line under the trigger, read as the combobox description."
         },
         {
@@ -68283,7 +68379,7 @@
         }
       ],
       "usage": {
-        "examples": "Options are declared as `ki-option` children; the option text is the visible label and `value` is the submitted value:\n\n```html\n<ki-select label=\"Country\" name=\"country\" placeholder=\"Choose a country\">\n  <ki-option value=\"es\">Spain</ki-option>\n  <ki-option value=\"fr\">France</ki-option>\n  <ki-option value=\"pt\">Portugal</ki-option>\n</ki-select>\n```\n\nAn option without `value` submits its trimmed label text, and `required` blocks submission while empty:\n\n```html\n<form>\n  <ki-select label=\"Team size\" name=\"size\" required>\n    <ki-option>1-10</ki-option>\n    <ki-option>11-50</ki-option>\n    <ki-option disabled>51+</ki-option>\n  </ki-select>\n  <ki-button variant=\"primary\">Continue</ki-button>\n</form>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted\nchoice, such as a server-side check. The select is invalid, blocks its form\nand is announced as invalid at once. Choosing another option withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-select label=\"Country\" name=\"country\" value=\"ch\" custom-error=\"We do not ship to Switzerland yet.\">\n  <ki-option value=\"es\">Spain</ki-option>\n  <ki-option value=\"ch\">Switzerland</ki-option>\n</ki-select>\n```\n\n## Hide the label in a toolbar\n\nUse `label-hidden` when the layout already identifies the field, such as one\ncontrol in a filter row. The label leaves the screen but stays the accessible\nname; help and error text stay visible. Keep the required `label`.\n\n```html\n<ki-select label=\"Type\" label-hidden placeholder=\"All types\" help-text=\"Filters the list below\">\n  <ki-option value=\"all\">All types</ki-option>\n  <ki-option value=\"invoice\">Invoice</ki-option>\n</ki-select>\n```\n"
+        "examples": "Options are declared as `ki-option` children; the option text is the visible label and `value` is the submitted value:\n\n```html\n<ki-select label=\"Country\" name=\"country\" placeholder=\"Choose a country\">\n  <ki-option value=\"es\">Spain</ki-option>\n  <ki-option value=\"fr\">France</ki-option>\n  <ki-option value=\"pt\">Portugal</ki-option>\n</ki-select>\n```\n\nAn option without `value` submits its trimmed label text, and `required` blocks submission while empty:\n\n```html\n<form>\n  <ki-select label=\"Team size\" name=\"size\" required>\n    <ki-option>1-10</ki-option>\n    <ki-option>11-50</ki-option>\n    <ki-option disabled>51+</ki-option>\n  </ki-select>\n  <ki-button variant=\"primary\">Continue</ki-button>\n</form>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted\nchoice, such as a server-side check. The select is invalid, blocks its form\nand is announced as invalid at once. Choosing another option withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-select label=\"Country\" name=\"country\" value=\"ch\" custom-error=\"We do not ship to Switzerland yet.\">\n  <ki-option value=\"es\">Spain</ki-option>\n  <ki-option value=\"ch\">Switzerland</ki-option>\n</ki-select>\n```\n\n## Hide the label in a toolbar\n\nUse `label-hidden` when the layout already identifies the field, such as one\ncontrol in a filter row. The label leaves the screen but stays the accessible\nname; help and error text stay visible. Keep the required `label`.\n\n```html\n<ki-select label=\"Type\" label-hidden placeholder=\"All types\" help-text=\"Filters the list below\">\n  <ki-option value=\"all\">All types</ki-option>\n  <ki-option value=\"invoice\">Invoice</ki-option>\n</ki-select>\n```\n\n## Group, label and annotate the options\n\nPut related options under a `ki-option-group` heading. A heading is announced as the name of its group and is never highlighted or chosen; the arrow keys and typeahead skip it. Add a `ki-divider` between options or groups, an `end` slot on an option for a status word, and a `footer` slot for a note below the list:\n\n```html\n<ki-select label=\"Model\" name=\"model\" placeholder=\"Choose a model\">\n  <ki-option-group label=\"Connected\">\n    <ki-option value=\"a\">Model A<span slot=\"end\">ready</span></ki-option>\n  </ki-option-group>\n  <ki-divider></ki-divider>\n  <ki-option-group label=\"Drafts\">\n    <ki-option value=\"b\">Model B<span slot=\"end\">draft</span></ki-option>\n  </ki-option-group>\n  <span slot=\"footer\">Draft models are not billed.</span>\n</ki-select>\n```\n"
       },
       "props": [
         {
@@ -68653,13 +68749,29 @@
       "slots": [
         {
           "name": "",
-          "docs": "`ki-option` data children. They do not paint; rows are mirrored."
+          "docs": "`ki-option` data children, optionally under `ki-option-group` headings and\nwith `ki-divider` rules between them. They do not paint; rows are mirrored."
+        },
+        {
+          "name": "footer",
+          "docs": "A short note below the options, such as a footnote. It is not an\noption and cannot be focused or chosen; the combobox reads it as part of its\ndescription. Keep it to text."
         }
       ],
       "parts": [
         {
           "name": "error",
           "docs": "Error line shown in place of the help text while the select is\ninvalid after the person chose or submitted; a polite live region, starting with\na decorative error symbol."
+        },
+        {
+          "name": "footer",
+          "docs": "The note below the options."
+        },
+        {
+          "name": "group",
+          "docs": "A group of options under a heading, named by its heading."
+        },
+        {
+          "name": "group-label",
+          "docs": "The heading of a group; it is not an option."
         },
         {
           "name": "help",
@@ -68684,6 +68796,14 @@
         {
           "name": "option",
           "docs": "Mirrored option row rendered in this shadow root."
+        },
+        {
+          "name": "option-end",
+          "docs": "The end content of an option row, after its label."
+        },
+        {
+          "name": "separator",
+          "docs": "The rule a `ki-divider` draws between options."
         },
         {
           "name": "trigger",
@@ -68791,9 +68911,44 @@
           "material3Default": "var(--ki-outline-strong)"
         },
         {
+          "name": "--ki-option-end-fg",
+          "description": "Ink of the end content (a status word or badge) after the label of an option in a select list.",
+          "default": "var(--ki-text-supporting)"
+        },
+        {
+          "name": "--ki-option-end-font-size",
+          "description": "Type size of the end content of an option.",
+          "default": "var(--ki-typography-size-caption-1)"
+        },
+        {
           "name": "--ki-option-font-size",
           "description": "dimension used by the option component for font size.",
           "default": "var(--ki-typography-size-body-1)"
+        },
+        {
+          "name": "--ki-option-group-label-fg",
+          "description": "Ink of the group heading shown above the options of a group in a select list.",
+          "default": "var(--ki-text-supporting)"
+        },
+        {
+          "name": "--ki-option-group-label-font-size",
+          "description": "Type size of the group heading.",
+          "default": "var(--ki-typography-size-caption-1)"
+        },
+        {
+          "name": "--ki-option-group-label-font-weight",
+          "description": "Weight of the group heading.",
+          "default": "var(--ki-typography-weight-body-medium)"
+        },
+        {
+          "name": "--ki-option-group-label-line-height",
+          "description": "Line height of the group heading.",
+          "default": "var(--ki-typography-line-height-caption-1)"
+        },
+        {
+          "name": "--ki-option-group-label-padding-block",
+          "description": "Space above and below the group heading.",
+          "default": "var(--ki-space-xs)"
         },
         {
           "name": "--ki-option-highlight-bg",
@@ -68960,6 +69115,26 @@
           "description": "Font weight of the selected value in the trigger (600).",
           "default": "var(--ki-typography-weight-body-medium)",
           "material3Default": "var(--ki-typography-weight-body-normal)"
+        },
+        {
+          "name": "--ki-select-footer-fg",
+          "description": "Ink of the note below the options in the listbox.",
+          "default": "var(--ki-text-supporting)"
+        },
+        {
+          "name": "--ki-select-footer-font-size",
+          "description": "Type size of the note below the options.",
+          "default": "var(--ki-typography-size-caption-1)"
+        },
+        {
+          "name": "--ki-select-footer-line-height",
+          "description": "Line height of the note below the options.",
+          "default": "var(--ki-typography-line-height-caption-1)"
+        },
+        {
+          "name": "--ki-select-footer-padding-block",
+          "description": "Space above and below the note below the options.",
+          "default": "var(--ki-space-xs)"
         },
         {
           "name": "--ki-select-gap",
@@ -69176,6 +69351,21 @@
           "name": "--ki-select-rest-label-fg",
           "description": "color used by the select component for rest label foreground.",
           "default": "var(--ki-text-supporting)"
+        },
+        {
+          "name": "--ki-select-separator-color",
+          "description": "Color of the rule a ki-divider draws between options in the listbox.",
+          "default": "var(--ki-outline-base-em)"
+        },
+        {
+          "name": "--ki-select-separator-margin-block",
+          "description": "Space above and below the rule between options in the listbox.",
+          "default": "var(--ki-space-xs)"
+        },
+        {
+          "name": "--ki-select-separator-thickness",
+          "description": "Thickness of the rule between options in the listbox.",
+          "default": "var(--ki-size-border-hairline)"
         },
         {
           "name": "--ki-select-sm-font-size",

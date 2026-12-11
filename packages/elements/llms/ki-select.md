@@ -1,6 +1,6 @@
 # ki-select
 
-> A form-associated select-only combobox for choosing one option from declarative `ki-option` children. Like a native field, it answers `checkValidity()`, `reportValidity()`, `setCustomValidity(message)`, `validity`, `validationMessage` and `willValidate` synchronously on a defined custom element. On web, closed-state typeahead opens the list on the matching enabled option. Typing refines the highlighted choice by prefix. Enter or Space commits it.
+> A form-associated select-only combobox for choosing one option from declarative `ki-option` children. Like a native field, it answers `checkValidity()`, `reportValidity()`, `setCustomValidity(message)`, `validity`, `validationMessage` and `willValidate` synchronously on a defined custom element. On web, closed-state typeahead opens the list on the matching enabled option. Typing refines the highlighted choice by prefix. Enter or Space commits it. Options may sit under a `ki-option-group` heading. A heading is announced as the name of its group and is never highlighted, chosen or matched by typeahead. Grouping changes neither the order of the options nor their values.
 
 ## When to use
 
@@ -66,6 +66,23 @@ name; help and error text stay visible. Keep the required `label`.
 </ki-select>
 ```
 
+## Group, label and annotate the options
+
+Put related options under a `ki-option-group` heading. A heading is announced as the name of its group and is never highlighted or chosen; the arrow keys and typeahead skip it. Add a `ki-divider` between options or groups, an `end` slot on an option for a status word, and a `footer` slot for a note below the list:
+
+```html
+<ki-select label="Model" name="model" placeholder="Choose a model">
+  <ki-option-group label="Connected">
+    <ki-option value="a">Model A<span slot="end">ready</span></ki-option>
+  </ki-option-group>
+  <ki-divider></ki-divider>
+  <ki-option-group label="Drafts">
+    <ki-option value="b">Model B<span slot="end">draft</span></ki-option>
+  </ki-option-group>
+  <span slot="footer">Draft models are not billed.</span>
+</ki-select>
+```
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-select`: the default, only the tokens ki-select needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -94,17 +111,23 @@ None.
 
 ## Slots
 
-- (default): `ki-option` data children. They do not paint; rows are mirrored.
+- (default): `ki-option` data children, optionally under `ki-option-group` headings and with `ki-divider` rules between them. They do not paint; rows are mirrored.
+- `footer`: A short note below the options, such as a footnote. It is not an option and cannot be focused or chosen; the combobox reads it as part of its description. Keep it to text.
 
 ## Parts
 
 - `error`: Error line shown in place of the help text while the select is invalid after the person chose or submitted; a polite live region, starting with a decorative error symbol.
+- `footer`: The note below the options.
+- `group`: A group of options under a heading, named by its heading.
+- `group-label`: The heading of a group; it is not an option.
 - `help`: Help line under the trigger, read as the combobox description.
 - `indicator`: Decorative dropdown indicator.
 - `label`: Visible label and accessible-name source.
 - `label-hint`: The `label-hint` text after the label text, inside the label and part of the accessible name of the combobox and its listbox; rendered only while a hint is set.
 - `listbox`: Popup listbox surface.
 - `option`: Mirrored option row rendered in this shadow root.
+- `option-end`: The end content of an option row, after its label.
+- `separator`: The rule a `ki-divider` draws between options.
 - `trigger`: Native button carrying the combobox role.
 - `value`: Displayed selection or placeholder.
 
@@ -132,7 +155,14 @@ None.
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
 - `--ki-option-disabled-bg`: color used by the option component for disabled background. Default: `var(--ki-surface-disabled-base-em)`.
 - `--ki-option-disabled-fg`: color used by the option component for disabled foreground. Default: onmars `var(--ki-text-low-em)`, material3 `var(--ki-outline-strong)`.
+- `--ki-option-end-fg`: Ink of the end content (a status word or badge) after the label of an option in a select list. Default: `var(--ki-text-supporting)`.
+- `--ki-option-end-font-size`: Type size of the end content of an option. Default: `var(--ki-typography-size-caption-1)`.
 - `--ki-option-font-size`: dimension used by the option component for font size. Default: `var(--ki-typography-size-body-1)`.
+- `--ki-option-group-label-fg`: Ink of the group heading shown above the options of a group in a select list. Default: `var(--ki-text-supporting)`.
+- `--ki-option-group-label-font-size`: Type size of the group heading. Default: `var(--ki-typography-size-caption-1)`.
+- `--ki-option-group-label-font-weight`: Weight of the group heading. Default: `var(--ki-typography-weight-body-medium)`.
+- `--ki-option-group-label-line-height`: Line height of the group heading. Default: `var(--ki-typography-line-height-caption-1)`.
+- `--ki-option-group-label-padding-block`: Space above and below the group heading. Default: `var(--ki-space-xs)`.
 - `--ki-option-highlight-bg`: Keyboard-highlight background for the active option. Set the selected background separately. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-primary-base-em)`.
 - `--ki-option-highlight-fg`: color used by the option component for highlight foreground. Default: `var(--ki-text-high-em)`.
 - `--ki-option-hover-bg`: Hover overlay painted over the listbox surface. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-s3)`.
@@ -151,6 +181,10 @@ None.
 - `--ki-select-border-width`: Width of the trigger border (1px). Keep the border color visible against surrounding surfaces. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-xxs)`.
 - `--ki-select-font-size`: dimension used by the select component for font size. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-select-font-weight`: Font weight of the selected value in the trigger (600). Default: onmars `var(--ki-typography-weight-body-medium)`, material3 `var(--ki-typography-weight-body-normal)`.
+- `--ki-select-footer-fg`: Ink of the note below the options in the listbox. Default: `var(--ki-text-supporting)`.
+- `--ki-select-footer-font-size`: Type size of the note below the options. Default: `var(--ki-typography-size-caption-1)`.
+- `--ki-select-footer-line-height`: Line height of the note below the options. Default: `var(--ki-typography-line-height-caption-1)`.
+- `--ki-select-footer-padding-block`: Space above and below the note below the options. Default: `var(--ki-space-xs)`.
 - `--ki-select-gap`: dimension used by the select component for gap. Default: `var(--ki-space-xs)`.
 - `--ki-select-height`: dimension used by the select component for height. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-space-14xl)`.
 - `--ki-select-indicator-glyph-size`: 8px chevron box inside the 18px indicator slot. Default: `var(--ki-space-md)`.
@@ -184,6 +218,9 @@ None.
 - `--ki-select-padding-inline`: dimension used by the select component for padding inline. Default: `var(--ki-space-lg)`.
 - `--ki-select-placeholder-fg`: color used by the select component for placeholder foreground. Default: `var(--ki-text-supporting)`.
 - `--ki-select-radius`: 10px trigger corner radius, linked to the component radius scale. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-component-xs)`.
+- `--ki-select-separator-color`: Color of the rule a ki-divider draws between options in the listbox. Default: `var(--ki-outline-base-em)`.
+- `--ki-select-separator-margin-block`: Space above and below the rule between options in the listbox. Default: `var(--ki-space-xs)`.
+- `--ki-select-separator-thickness`: Thickness of the rule between options in the listbox. Default: `var(--ki-size-border-hairline)`.
 - `--ki-select-sm-font-size`: dimension used by the select component for sm font size: caption-2 (Input-cell 8016:286 sm, composed by Dropdown 12041:1595). Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-select-sm-height`: dimension used by the select component for sm height (Input-cell 8016:286 sm, composed by Dropdown 12041:1595: 32px). Default: `var(--ki-space-10xl)`.
 - `--ki-select-sm-indicator-size`: dimension used by the select component for the sm indicator box (Input-cell 8016:286 sm, composed by Dropdown 12041:1595: icon 16px). Default: `var(--ki-space-3xl)`.

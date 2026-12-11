@@ -211,10 +211,66 @@
         "required": false,
         "type": null
       },
+      "--ki-option-end-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of the end content (a status word or badge) after the label of an option in a select list.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-option-end-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Type size of the end content of an option.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-option-font-size": {
         "default": null,
         "deprecatedSince": null,
         "description": "dimension used by the option component for font size.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-option-group-label-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of the group heading shown above the options of a group in a select list.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-option-group-label-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Type size of the group heading.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-option-group-label-font-weight": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Weight of the group heading.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-option-group-label-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Line height of the group heading.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-option-group-label-padding-block": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space above and below the group heading.",
         "replacement": null,
         "required": false,
         "type": null
@@ -455,6 +511,38 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Font weight of the selected value in the trigger (600).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-footer-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Ink of the note below the options in the listbox.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-footer-font-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Type size of the note below the options.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-footer-line-height": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Line height of the note below the options.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-footer-padding-block": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space above and below the note below the options.",
         "replacement": null,
         "required": false,
         "type": null
@@ -787,6 +875,30 @@
         "required": false,
         "type": null
       },
+      "--ki-select-separator-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Color of the rule a ki-divider draws between options in the listbox.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-separator-margin-block": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space above and below the rule between options in the listbox.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-separator-thickness": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Thickness of the rule between options in the listbox.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-select-sm-font-size": {
         "default": null,
         "deprecatedSince": null,
@@ -1076,7 +1188,7 @@
         "type": null
       }
     },
-    "description": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.",
+    "description": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.\n\nOptions may sit under a `ki-option-group` heading. A heading is announced as\nthe name of its group and is never highlighted, chosen or matched by typeahead.\nGrouping changes neither the order of the options nor their values.",
     "events": {
       "change": {
         "default": null,
@@ -1093,6 +1205,30 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Error line shown in place of the help text while the select is\ninvalid after the person chose or submitted; a polite live region, starting with\na decorative error symbol.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "footer": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The note below the options.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "group": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A group of options under a heading, named by its heading.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "group-label": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The heading of a group; it is not an option.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1141,6 +1277,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Mirrored option row rendered in this shadow root.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "option-end": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The end content of an option row, after its label.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "separator": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The rule a `ki-divider` draws between options.",
         "replacement": null,
         "required": false,
         "type": null
@@ -1264,7 +1416,15 @@
       "": {
         "default": null,
         "deprecatedSince": null,
-        "description": "`ki-option` data children. They do not paint; rows are mirrored.",
+        "description": "`ki-option` data children, optionally under `ki-option-group` headings and\nwith `ki-divider` rules between them. They do not paint; rows are mirrored.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "footer": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A short note below the options, such as a footnote. It is not an\noption and cannot be focused or chosen; the combobox reads it as part of its\ndescription. Keep it to text.",
         "replacement": null,
         "required": false,
         "type": null

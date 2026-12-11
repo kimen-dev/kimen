@@ -92,6 +92,7 @@ export { KiNotification } from './ki-notification.js';
 export { KiNotificationCenter } from './ki-notification-center.js';
 export { KiNumberInput } from './ki-number-input.js';
 export { KiOption } from './ki-option.js';
+export { KiOptionGroup } from './ki-option-group.js';
 export { KiPageHeader } from './ki-page-header.js';
 export { KiPagination } from './ki-pagination.js';
 export { KiPlan } from './ki-plan.js';

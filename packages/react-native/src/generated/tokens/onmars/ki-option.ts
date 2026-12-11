@@ -4,6 +4,8 @@ import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-option-disabled-bg": "#f3f0eb",
   "ki-option-disabled-fg": "#6b665f",
+  "ki-option-end-fg": "#5e5953",
+  "ki-option-end-font-size": 11,
   "ki-option-font-size": 13,
   "ki-option-highlight-bg": "#00000008",
   "ki-option-highlight-fg": "#181613",
@@ -14,7 +16,8 @@ const data = { base: [{
   "ki-option-rest-fg": "#181613",
   "ki-option-selected-bg": "#ffebe5",
   "ki-option-selected-fg": "#181613",
-}, {}], dark: [{"ki-option-disabled-bg":"#ffffff14","ki-option-disabled-fg":"#9e9b96","ki-option-highlight-bg":"#ffffff08","ki-option-highlight-fg":"#edebe7","ki-option-rest-bg":"#00000000","ki-option-rest-fg":"#edebe7","ki-option-selected-bg":"#452319","ki-option-selected-fg":"#edebe7"},{}], profiles: {
-
+}, {}], dark: [{"ki-option-disabled-bg":"#ffffff14","ki-option-disabled-fg":"#9e9b96","ki-option-end-fg":"#bfbcb6","ki-option-highlight-bg":"#ffffff08","ki-option-highlight-fg":"#edebe7","ki-option-rest-bg":"#00000000","ki-option-rest-fg":"#edebe7","ki-option-selected-bg":"#452319","ki-option-selected-fg":"#edebe7"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-option-end-fg":"#000000b8"},{}],
+  "dark/default/contrast-more": [{"ki-option-end-fg":"#ffffffb8"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-option", data);
