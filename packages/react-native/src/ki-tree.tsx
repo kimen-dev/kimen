@@ -1,7 +1,10 @@
 import { shouldRequestTreeChildren } from '#kimen-shared/ki-tree-item-loading';
+import { currentPosition, keyboardDestination, moveAnnouncement } from '#kimen-shared/ki-tree-move';
+import type { Destination, MoveDirection } from '#kimen-shared/ki-tree-move';
 import { canExpandTreeRow } from '#kimen-shared/ki-tree-selection';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
+import { announceFeedback, feedbackText } from './feedback-announcement.js';
 import { resolveKiTreeProps } from './generated/ki-tree.js';
 import type { KiTreeProps } from './generated/ki-tree.js';
 import { useLocalizer } from './locale-text.js';
@@ -16,7 +19,16 @@ export type { KiTreeProps } from './generated/ki-tree.js';
 type Notice = { key: string; expanded: boolean } | { selectedItems: readonly { key: string }[] };
 
 export function KiTree(props: KiTreeProps) {
-  const { children, label, onKiSelectionChange, selection, testID } = resolveKiTreeProps(props);
+  const {
+    children,
+    label,
+    onKiMove,
+    onKiSelectionChange,
+    reorderable,
+    selection,
+    testID,
+    ...text
+  } = resolveKiTreeProps(props);
   const localized = useLocalizer('ki-tree');
   const { direction, tokens } = useComponentTheme('ki-tree');
   const { width: windowWidth } = useWindowDimensions();
@@ -54,6 +66,48 @@ export function KiTree(props: KiTreeProps) {
         return prior;
       return { inputs: treeInputs(next), notices: [...prior.notices, { selectedItems }] };
     });
+  }
+
+  const roots = rows.filter((row) => !row.parent);
+  const movesOf = (row: NativeTreeRow): MoveDirection[] =>
+    reorderable && !row.disabled
+      ? (['up', 'down', 'out', 'in'] as const).filter((direction) =>
+          keyboardDestination(roots, row, direction),
+        )
+      : [];
+
+  function move(row: NativeTreeRow, direction: MoveDirection) {
+    const destination = movesOf(row).includes(direction)
+      ? keyboardDestination(roots, row, direction)
+      : undefined;
+    if (!destination) return;
+    const position = ({ parent, index }: Destination<NativeTreeRow>) => ({
+      parent: parent ? { key: parent.key } : null,
+      index,
+    });
+    const refused =
+      onKiMove?.({
+        item: { key: row.key },
+        from: position(currentPosition(roots, row)),
+        to: position(destination),
+      }) === false;
+    const item = feedbackText(row.label);
+    // The resolved props always carry the English default. The generated
+    // optional type cannot say so.
+    const cancelLabel = text.cancelLabel ?? '';
+    const requestLabel = text.requestLabel ?? '';
+    announceFeedback(
+      refused
+        ? moveAnnouncement(localized('cancelLabel', cancelLabel), { item, parent: '', position: 0 })
+        : moveAnnouncement(localized('requestLabel', requestLabel), {
+            item,
+            parent: destination.parent
+              ? feedbackText(destination.parent.label)
+              : localized('label', label),
+            position: destination.index + 1,
+          }),
+      false,
+    );
   }
 
   function disclose(row: NativeTreeRow, expanded: boolean) {
@@ -136,6 +190,10 @@ export function KiTree(props: KiTreeProps) {
                 row.children.length === 0 &&
                 !row.disabled &&
                 loads.current.get(row.key) !== 'complete',
+              moves: movesOf(row),
+              move: (direction) => {
+                move(row, direction);
+              },
               select: () => {
                 select(row.key);
               },

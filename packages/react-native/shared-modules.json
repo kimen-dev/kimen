@@ -107,6 +107,7 @@
   "ki-transcript-model": "packages/elements/src/components/ki-transcript/ki-transcript.model.ts",
   "ki-transcript-playback": "packages/elements/src/components/ki-transcript/ki-transcript.playback.ts",
   "ki-tree-item-loading": "packages/elements/src/components/ki-tree-item/ki-tree-item.loading.ts",
+  "ki-tree-move": "packages/elements/src/components/ki-tree/ki-tree.move.ts",
   "ki-tree-selection": "packages/elements/src/components/ki-tree/ki-tree.selection.ts",
   "ki-user-menu-selection": "packages/elements/src/components/ki-user-menu/ki-user-menu.selection.ts",
   "ki-wizard-state": "packages/elements/src/components/ki-wizard/ki-wizard.state.ts",

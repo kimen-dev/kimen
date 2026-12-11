@@ -17,6 +17,7 @@ export interface NativeTreeRow extends TreeInput {
   key: string;
   node: ReactElement<KiTreeItemProps>;
   item: ReturnType<typeof resolveKiTreeItemProps>;
+  parent: NativeTreeRow | undefined;
   children: NativeTreeRow[];
   label: ReactNode;
   disabled: boolean;
@@ -42,7 +43,12 @@ export function readTreeRoster(
   const rows: NativeTreeRow[] = [];
   const requested: NativeTreeRow[] = [];
   const keys = new Set<string>();
-  function read(nodes: ReactNode, level: number, visible: boolean): NativeTreeRow[] {
+  function read(
+    nodes: ReactNode,
+    level: number,
+    visible: boolean,
+    parent?: NativeTreeRow,
+  ): NativeTreeRow[] {
     return Children.toArray(nodes)
       .filter(isItem)
       .map((node) => {
@@ -62,6 +68,7 @@ export function readTreeRoster(
           item,
           level,
           visible,
+          parent,
           authoredExpanded,
           authoredSelected,
           children: [],
@@ -87,7 +94,7 @@ export function readTreeRoster(
         ) {
           requested.push(row);
         }
-        row.children = read(descendants, level + 1, visible && row.expanded);
+        row.children = read(descendants, level + 1, visible && row.expanded, row);
         return row;
       });
   }

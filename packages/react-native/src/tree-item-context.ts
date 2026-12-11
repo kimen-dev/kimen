@@ -1,3 +1,4 @@
+import type { MoveDirection } from '#kimen-shared/ki-tree-move';
 import type { TreeCheck } from '#kimen-shared/ki-tree-selection';
 import { createContext } from 'react';
 import type { ReactNode } from 'react';
@@ -13,6 +14,8 @@ export const TreeItemContext = createContext<{
   expanded: boolean;
   checked: TreeCheck;
   loading: boolean;
+  moves: readonly MoveDirection[];
   select: () => void;
   disclose: (expanded: boolean) => void;
+  move: (direction: MoveDirection) => void;
 } | null>(null);
