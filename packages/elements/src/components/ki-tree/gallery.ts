@@ -23,6 +23,12 @@ export default {
         <ki-tree-item>Appendix</ki-tree-item>
       </ki-tree-item>
     </ki-tree>
+    <ki-tree label="Chapters" reorderable>
+      <ki-tree-item>Introduction</ki-tree-item>
+      <ki-tree-item expanded>Reference
+        <ki-tree-item>Components</ki-tree-item>
+      </ki-tree-item>
+    </ki-tree>
     <ki-tree label="Documentation" selection="none" dir="rtl">
       <ki-tree-item expanded>Guides
         <ki-tree-item href="#quick-start">Quick start</ki-tree-item>

@@ -13,6 +13,14 @@ to `event.detail.item` or clear `lazy` if no items arrive.
 
 <Canvas of={TreeStories.Lazy} />
 
+## Reorder items
+
+Drag a row, or focus one and press Alt with Up, Down or the arrows toward
+the parent and the children. The tree requests each move in `ki-move`. This
+story applies it to the markup, as an application would.
+
+<Canvas of={TreeStories.Reorderable} />
+
 ## Navigate in a right-to-left layout
 
 Tab into the tree, press Left to enter Guides, and press Enter on a link.

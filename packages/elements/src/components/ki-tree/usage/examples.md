@@ -61,3 +61,32 @@ document.querySelector('ki-tree')?.addEventListener('ki-load', ({ detail: { item
   item.append(child);
 });
 ```
+
+Set `reorderable` to let people reorder items. They drag a row to a new place, or focus a row and press Alt with the arrow keys: Up and Down move it among its siblings, the arrow toward the parent moves it out after the parent, and the arrow toward the children moves it into the previous sibling's children, last. Plain arrows, type-ahead and selection keep working.
+
+```html
+<ki-tree label="Chapters" reorderable>
+  <ki-tree-item>Introduction</ki-tree-item>
+  <ki-tree-item>Setup</ki-tree-item>
+  <ki-tree-item expanded>
+    Reference
+    <ki-tree-item>Components</ki-tree-item>
+    <ki-tree-item>Tokens</ki-tree-item>
+  </ki-tree-item>
+</ki-tree>
+```
+
+The tree only requests a move. It never rearranges its items, so your markup or data stays the source of truth, as in `ki-board`. The cancelable `ki-move` event carries `{ item, from, to }`. Each position is `{ parent, index }`: `parent` is a `ki-tree-item`, or `null` for the tree itself, and `index` is zero-based among that parent's items. `to.index` counts after the item is taken out. Apply the move to confirm it, or call `preventDefault()` to refuse it. The tree announces both outcomes, and gives focus back to a moved row.
+
+```js
+const tree = document.querySelector('ki-tree[reorderable]');
+tree?.addEventListener('ki-move', ({ detail: { item, to } }) => {
+  const parent = to.parent ?? tree;
+  const siblings = [...parent.children].filter(
+    (child) => child !== item && child.localName === 'ki-tree-item',
+  );
+  parent.insertBefore(item, siblings[to.index] ?? null);
+});
+```
+
+Moves may cross levels. A row can land before or after any other row, or inside a branch that already has items. A row never lands inside itself or its own items. Touch drags scroll the page, so on a touch screen people reorder with assistive technology or a keyboard. Set `pickup-label`, `destination-label`, `request-label` and `cancel-label` to localize the announcements. They use `{item}`, `{parent}` and `{position}`.

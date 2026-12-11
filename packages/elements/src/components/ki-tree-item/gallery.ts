@@ -11,5 +11,9 @@ export default {
         <ki-tree-item icon-name="file-text"><a href="#reference">Reference</a></ki-tree-item>
       </ki-tree-item>
     </ki-tree>
+    <ki-tree label="Documents">
+      <ki-tree-item>Introduction<span slot="end">draft</span></ki-tree-item>
+      <ki-tree-item selected>Setup<span slot="end">published</span></ki-tree-item>
+    </ki-tree>
   `,
 } satisfies VisualGallery;

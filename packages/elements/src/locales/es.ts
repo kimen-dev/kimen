@@ -733,13 +733,21 @@ const messages: LocaleMessages = {
     seekLabel: 'Reproducir desde {time}',
   },
   'ki-tree': {
+    cancelLabel: 'Movimiento cancelado: {item}',
+    destinationLabel: '{parent}, posición {position}',
     label: 'Árbol',
+    pickupLabel: 'Se ha cogido {item}',
+    requestLabel: 'Movimiento solicitado: {item} a {parent}, posición {position}',
   },
   'ki-tree-item': {
     collapseLabel: 'Contraer',
     expandLabel: 'Expandir',
     levelLabel: 'Nivel {level}',
     loadingLabel: 'Cargando',
+    moveDownLabel: 'Mover abajo',
+    moveInLabel: 'Mover dentro',
+    moveOutLabel: 'Mover fuera',
+    moveUpLabel: 'Mover arriba',
     selectLabel: 'Seleccionar',
   },
   'ki-user-menu': {
