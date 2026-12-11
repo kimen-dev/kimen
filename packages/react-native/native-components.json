@@ -8380,11 +8380,16 @@
     "status": "landed",
     "exclusions": [
       {
-        "members": ["part:base"],
+        "members": ["part:base", "part:status"],
         "reason": "React Native views have no shadow parts."
       },
       {
+        "members": ["prop:destinationLabel", "prop:pickupLabel"],
+        "reason": "Native rows reorder through accessibility actions, so no pointer drag has a pickup or a destination to announce."
+      },
+      {
         "members": [
+          "css:--ki-control-border-width",
           "css:--ki-density-space-scale",
           "css:--ki-tree-backdrop-filter",
           "css:--ki-tree-bg",
@@ -8402,6 +8407,12 @@
         "reason": "The native theme resolves these tokens."
       }
     ],
+    "cancellableEvents": {
+      "ki-move": {
+        "reason": "React callbacks return false in place of canceling the web event.",
+        "firesWhen": "Called when an accessibility action asks to move an item. Return false to refuse the move. The tree never moves items itself."
+      }
+    },
     "guidance": {
       "whenToUse": {
         "text": "Nest KiTreeItem children in branch order. Give every row a persistent itemKey unique across the full tree. All selection, expansion and loading details identify the row by that itemKey.",
@@ -8420,7 +8431,14 @@
     "status": "landed",
     "exclusions": [
       {
-        "members": ["part:checkbox", "part:disclosure", "part:group", "part:label", "part:row"],
+        "members": [
+          "part:checkbox",
+          "part:disclosure",
+          "part:end",
+          "part:group",
+          "part:label",
+          "part:row"
+        ],
         "reason": "React Native views have no shadow parts."
       },
       {
@@ -8482,7 +8500,11 @@
       "levelLabel": "Use {level} to describe this row’s depth.",
       "expandLabel": "Localized name of the expand action.",
       "collapseLabel": "Localized name of the collapse action.",
-      "selectLabel": "Localized name of the selection action."
+      "selectLabel": "Localized name of the selection action.",
+      "moveUpLabel": "Localized name of the action that moves the row before its previous sibling.",
+      "moveDownLabel": "Localized name of the action that moves the row after its next sibling.",
+      "moveOutLabel": "Localized name of the action that moves the row out of its parent, after it.",
+      "moveInLabel": "Localized name of the action that moves the row into its previous sibling."
     },
     "trackOmissions": {
       "expanded": "Distinguish explicit collapsed state from an omitted default.",
@@ -8503,6 +8525,10 @@
       },
       "slot:(default)": {
         "text": "Visible row label followed by directly nested KiTreeItem children.",
+        "reason": "Describe the native rendering and callback contract."
+      },
+      "slot:end": {
+        "text": "A short status word or badge at the end of the row. Screen readers read its text as the row hint, never as its name. Keep it non-interactive.",
         "reason": "Describe the native rendering and callback contract."
       }
     }

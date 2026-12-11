@@ -1508,6 +1508,22 @@ const emitters: readonly EventCase[] = [
     },
   },
   {
+    tag: 'ki-tree',
+    type: 'ki-move',
+    flags: cancelableNotice,
+    trigger: async () => {
+      await mount(
+        '<ki-tree label="Files" reorderable><ki-tree-item>Dialog</ki-tree-item><ki-tree-item id="package">Package</ki-tree-item></ki-tree>',
+      );
+      const control = fixture
+        .querySelector('#package')
+        ?.shadowRoot?.querySelector<HTMLElement>('[part="row"]');
+      await expect.poll(() => control?.getAttribute('role')).toBe('treeitem');
+      control?.focus();
+      await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}');
+    },
+  },
+  {
     tag: 'ki-tree-item',
     type: 'ki-collapse',
     flags: notice,

@@ -47028,24 +47028,6 @@
               "description": "Accessible name of the attachment list."
             },
             {
-              "name": "busy-layout",
-              "fieldName": "busyLayout",
-              "type": {
-                "text": "\"bar\" | \"field\" | undefined"
-              },
-              "default": "'field'",
-              "description": "What replaces the field while a response is pending. The default keeps the field in place.\nThe bar layout hides the field, the attachments and the tools, and leaves the status and Stop."
-            },
-            {
-              "name": "busy-message",
-              "fieldName": "busyMessage",
-              "type": {
-                "text": "string | undefined"
-              },
-              "default": "'Thinking…'",
-              "description": "Visible polite status in the bar layout while a response is pending."
-            },
-            {
               "name": "command-label",
               "fieldName": "commandLabel",
               "type": {
@@ -47283,30 +47265,6 @@
               "default": "'Attachments'",
               "description": "Accessible name of the attachment list.",
               "attribute": "attachments-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "busyLayout",
-              "privacy": "public",
-              "type": {
-                "text": "\"bar\" | \"field\" | undefined"
-              },
-              "default": "'field'",
-              "description": "What replaces the field while a response is pending. The default keeps the field in place.\nThe bar layout hides the field, the attachments and the tools, and leaves the status and Stop.",
-              "attribute": "busy-layout",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "busyMessage",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "default": "'Thinking…'",
-              "description": "Visible polite status in the bar layout while a response is pending.",
-              "attribute": "busy-message",
               "reflects": false
             },
             {
@@ -47622,10 +47580,6 @@
             {
               "name": "tools",
               "description": "Application-owned toolbar controls, such as a model-picker trigger. Use non-submitting controls."
-            },
-            {
-              "name": "top",
-              "description": "Context above the field inside the composer, such as context chips or a quoted passage. It sits before the attachment list and the text field in reading order and has no role of its own: give its content its own accessible name, for example a labelled list. Drops and pastes still attach files, and a disabled composer makes it inert."
             }
           ],
           "cssParts": [
@@ -47640,10 +47594,6 @@
             {
               "name": "attachments",
               "description": "The labelled attachment list."
-            },
-            {
-              "name": "busy",
-              "description": "Also set on the toolbar while the bar layout replaces the field, which leaves only the status and Stop."
             },
             {
               "name": "feedback",
@@ -47684,10 +47634,6 @@
             {
               "name": "tools",
               "description": "The container for the tools slot."
-            },
-            {
-              "name": "top",
-              "description": "The container for the top slot, hidden while the slot is empty."
             }
           ],
           "cssProperties": [
@@ -71067,6 +71013,24 @@
           "whenNotToUse": "flat lists of peers, menus of commands, or submitted form values.",
           "attributes": [
             {
+              "name": "cancel-label",
+              "fieldName": "cancelLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Move cancelled: {item}'",
+              "description": "Localized announcement of a move that was cancelled or refused. Uses {item}."
+            },
+            {
+              "name": "destination-label",
+              "fieldName": "destinationLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'{parent}, position {position}'",
+              "description": "Localized announcement of the position a drag points at. Uses {parent} and {position}."
+            },
+            {
               "name": "label",
               "fieldName": "label",
               "type": {
@@ -71074,6 +71038,33 @@
               },
               "default": "'Tree'",
               "description": "Accessible name of the hierarchy. Localize it and make it distinct among nearby trees."
+            },
+            {
+              "name": "pickup-label",
+              "fieldName": "pickupLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Picked up {item}'",
+              "description": "Localized announcement when a drag picks up an item. Uses {item}."
+            },
+            {
+              "name": "reorderable",
+              "fieldName": "reorderable",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "default": "false",
+              "description": "Lets people reorder items by dragging a row or with Alt and the arrow\nkeys. The tree only requests each move. Apply it to your own list of items."
+            },
+            {
+              "name": "request-label",
+              "fieldName": "requestLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Move requested: {item} to {parent}, position {position}'",
+              "description": "Localized announcement of a requested move. Uses {item}, {parent} and {position}."
             },
             {
               "name": "selection",
@@ -71088,6 +71079,30 @@
           "members": [
             {
               "kind": "field",
+              "name": "cancelLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Move cancelled: {item}'",
+              "description": "Localized announcement of a move that was cancelled or refused. Uses {item}.",
+              "attribute": "cancel-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "destinationLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'{parent}, position {position}'",
+              "description": "Localized announcement of the position a drag points at. Uses {parent} and {position}.",
+              "attribute": "destination-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "label",
               "privacy": "public",
               "type": {
@@ -71096,6 +71111,42 @@
               "default": "'Tree'",
               "description": "Accessible name of the hierarchy. Localize it and make it distinct among nearby trees.",
               "attribute": "label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "pickupLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Picked up {item}'",
+              "description": "Localized announcement when a drag picks up an item. Uses {item}.",
+              "attribute": "pickup-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "reorderable",
+              "privacy": "public",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "default": "false",
+              "description": "Lets people reorder items by dragging a row or with Alt and the arrow\nkeys. The tree only requests each move. Apply it to your own list of items.",
+              "attribute": "reorderable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "requestLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Move requested: {item} to {parent}, position {position}'",
+              "description": "Localized announcement of a requested move. Uses {item}, {parent} and {position}.",
+              "attribute": "request-label",
               "reflects": false
             },
             {
@@ -71112,6 +71163,13 @@
             }
           ],
           "events": [
+            {
+              "name": "ki-move",
+              "type": {
+                "text": "CustomEvent<KiTreeMoveDetail>"
+              },
+              "description": "Requests moving an item to a new position. Positions are zero-based among\nthe item children of one parent, and `to.index` counts after the item is\ntaken out. The tree does not move anything itself. Reorder your own items\nto confirm. Call `preventDefault()` to refuse the move, which\nannounces its cancellation."
+            },
             {
               "name": "ki-selection-change",
               "type": {
@@ -71130,9 +71188,18 @@
             {
               "name": "base",
               "description": "The surface around the hierarchy."
+            },
+            {
+              "name": "status",
+              "description": "Polite announcements of a reorder. Present only while the tree is reorderable."
             }
           ],
           "cssProperties": [
+            {
+              "name": "--ki-control-border-width",
+              "description": "Stroke width of the boundary of a compact control.",
+              "default": "var(--ki-size-border-hairline)"
+            },
             {
               "name": "--ki-density-space-scale",
               "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
@@ -71410,6 +71477,10 @@
             {
               "name": "",
               "description": "The row label or native destination, and directly nested ki-tree-item children."
+            },
+            {
+              "name": "end",
+              "description": "A short status word or badge at the end of the row, such as draft or published.\nAssistive technology reads it as the item's description after its name, and it\nnever joins the name or the type-ahead text. Keep it non-interactive."
             }
           ],
           "cssParts": [
@@ -71420,6 +71491,10 @@
             {
               "name": "disclosure",
               "description": "Leading hit area and direction indicator of a branch."
+            },
+            {
+              "name": "end",
+              "description": "The container of the end slot. Hidden while the slot is empty."
             },
             {
               "name": "group",

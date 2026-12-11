@@ -10,19 +10,21 @@
 import { createComponent } from './runtime.js';
 import type { Components } from '@kimen/elements/components';
 import { KiTree as KiTreeElement, defineCustomElement as defineKiTree } from '@kimen/elements/components/ki-tree.js';
-import type { KiTreeCustomEvent } from '@kimen/elements/components';
+import type { KiTreeMoveDetail, KiTreeCustomEvent } from '@kimen/elements/components';
 import type { StencilReactComponent, EventName } from './runtime.js';
 
 export type KiTreeEvents = {
-  onKiSelectionChange: EventName<KiTreeCustomEvent<{ selectedItems: HTMLKiTreeItemElement[] }>>
+  onKiSelectionChange: EventName<KiTreeCustomEvent<{ selectedItems: HTMLKiTreeItemElement[] }>>,
+  onKiMove?: EventName<KiTreeCustomEvent<KiTreeMoveDetail>>
 };
 
-export const KiTree: StencilReactComponent<KiTreeElement, KiTreeEvents, Components.KiTree> = /*@__PURE__*/ createComponent<KiTreeElement, KiTreeEvents, Components.KiTree>({
+export const KiTree: StencilReactComponent<KiTreeElement, Required<KiTreeEvents>, Components.KiTree> = /*@__PURE__*/ createComponent<KiTreeElement, Required<KiTreeEvents>, Components.KiTree>({
     tagName: 'ki-tree',
-    propResetData: "{\"defaults\":{\"label\":\"Tree\",\"selection\":\"single\"},\"attributes\":{}}",
+    propResetData: "{\"defaults\":{\"cancelLabel\":\"Move cancelled: {item}\",\"destinationLabel\":\"{parent}, position {position}\",\"label\":\"Tree\",\"pickupLabel\":\"Picked up {item}\",\"reorderable\":false,\"requestLabel\":\"Move requested: {item} to {parent}, position {position}\",\"selection\":\"single\"},\"attributes\":{}}",
     elementClass: KiTreeElement,
     events: {
-      onKiSelectionChange: 'ki-selection-change'
-    } as KiTreeEvents,
+      onKiSelectionChange: 'ki-selection-change',
+      onKiMove: 'ki-move'
+    } as Required<KiTreeEvents>,
     defineCustomElement: defineKiTree,
 });

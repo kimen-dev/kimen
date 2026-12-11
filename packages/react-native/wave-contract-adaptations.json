@@ -189,6 +189,11 @@
   },
   "ki-tree": {
     "nativeTypes": {
+      "event:ki-move": {
+        "reason": "The app identifies moved items and their parents by their stable item keys.",
+        "source": "CustomEvent<KiTreeMoveDetail>",
+        "type": "{ item: { key: string }; from: { parent: { key: string } | null; index: number }; to: { parent: { key: string } | null; index: number } }"
+      },
       "event:ki-selection-change": {
         "reason": "The app identifies selected native items by their stable item keys.",
         "source": "CustomEvent<{ selectedItems: HTMLKiTreeItemElement[] }>",

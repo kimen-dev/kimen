@@ -1,0 +1,106 @@
+{
+  "baselineSha256": "6f67ef689ecccd82eda801ca66dbfa85053901eae95bd9c3aa3e27bb9f1441ee",
+  "baselineVersions": {
+    "@kimen/elements": "0.11.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-tree-item/parts/end": {
+      "after": "d98f8def1daaff7f8fa49a1c30e7da932f62341ce3bced1a762c11cbdc3247f9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tree-item/slots/end": {
+      "after": "9a495bd8ceb20248452c78d10694be8f9c3e0b574479484d632bc9a9ac0be750",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tree/attributes/cancel-label": {
+      "after": "a785f0663873dd35e0ff310ec7fe3098c45385cb9dbc4251d8a27e87f6761849",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tree/attributes/destination-label": {
+      "after": "b110bb2a7b9abc09cfaeeda9eb115a0c907ae5387446b76d9f90ee7cd0a988d6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tree/attributes/pickup-label": {
+      "after": "0a712ac29bae51b1de7e16de3cc2e6dc46a63ef62bb25a5d3927a7cdd5727415",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tree/attributes/reorderable": {
+      "after": "39aa12ffe90b1781e412ba41df7c5a656c0ae43d11121d27d5b2a6a756a5f455",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tree/attributes/request-label": {
+      "after": "3fa24324acd55536bda133582292bca966535f3d844cbd557f1fefda9a98e9ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tree/cssProperties/--ki-control-border-width": {
+      "after": "6b783132c73f9ae2cf35c0bfee01926f00c069e491e5b1bf2ecf50c91c61fb20",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tree/events/ki-move": {
+      "after": "261dd1f0556fe55cc522f8d8467ffff656dbdc97cf214fe07dc260ca9342c3a3",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tree/parts/status": {
+      "after": "490e8c7c823d572a1bb9702d23d6cd361d48ff81a0cf1484faef7334668db3c0",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tree/properties/cancelLabel": {
+      "after": "a785f0663873dd35e0ff310ec7fe3098c45385cb9dbc4251d8a27e87f6761849",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tree/properties/destinationLabel": {
+      "after": "b110bb2a7b9abc09cfaeeda9eb115a0c907ae5387446b76d9f90ee7cd0a988d6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tree/properties/pickupLabel": {
+      "after": "0a712ac29bae51b1de7e16de3cc2e6dc46a63ef62bb25a5d3927a7cdd5727415",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tree/properties/reorderable": {
+      "after": "39aa12ffe90b1781e412ba41df7c5a656c0ae43d11121d27d5b2a6a756a5f455",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tree/properties/requestLabel": {
+      "after": "3fa24324acd55536bda133582292bca966535f3d844cbd557f1fefda9a98e9ff",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": {
+      "after": "af5c3e8ee1515bb39fb951b1d51e651e34ecf30a9efa0b744a8090075fb250ad",
+      "before": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": {
+      "after": "1c9b4792937a7b4136801b1fea95817512ebfc2aaad982faa9906f071b072c95",
+      "before": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/KiTreeMoveDetail": {
+      "after": "2f263c61f8d3e0553652829d45db27d027f916888b3625b6e2be728f7b5e6e7c",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1ki-tree/symbols/KiTreeMoveDetail": {
+      "after": "2f263c61f8d3e0553652829d45db27d027f916888b3625b6e2be728f7b5e6e7c",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1ki-tree/symbols/KiTreePosition": {
+      "after": "ef83e45dcb191dc888ac040fa46d6e3441be562dd79a59143b4c41837bc5ca84",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": {
+      "after": "af5c3e8ee1515bb39fb951b1d51e651e34ecf30a9efa0b744a8090075fb250ad",
+      "before": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": {
+      "after": "1c9b4792937a7b4136801b1fea95817512ebfc2aaad982faa9906f071b072c95",
+      "before": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiTreeMoveDetail": {
+      "after": "2f263c61f8d3e0553652829d45db27d027f916888b3625b6e2be728f7b5e6e7c",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "ki-tree gains reorderable and the cancelable ki-move event, and ki-tree-item gains an end slot",
+  "release": "minor",
+  "schemaVersion": 3
+}

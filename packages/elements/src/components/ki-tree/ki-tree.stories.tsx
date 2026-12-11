@@ -5,15 +5,16 @@ import '../../../icons/folder.js';
 import { h } from '@stencil/core';
 import type { Meta, StoryObj } from '@stencil/storybook-plugin';
 import type { JSX } from '../../components';
+import type { KiTreeMoveDetail } from './ki-tree';
 
-type Args = Pick<JSX.KiTree, 'label' | 'selection'>;
+type Args = Pick<JSX.KiTree, 'label' | 'selection' | 'reorderable'>;
 type Story = StoryObj<Args>;
 
 const meta = {
   title: 'Elements/ki-tree',
   component: 'ki-tree',
   parameters: { layout: 'centered' },
-  args: { label: 'Project files', selection: 'single' },
+  args: { label: 'Project files', selection: 'single', reorderable: false },
   argTypes: {
     selection: { control: 'select', options: ['none', 'single', 'multiple'] },
   },
@@ -77,6 +78,31 @@ export const Lazy: Story = {
         }}
       >
         tokens
+      </ki-tree-item>
+    </ki-tree>
+  ),
+};
+
+function applyMove(event: CustomEvent<KiTreeMoveDetail>): void {
+  if (!(event.currentTarget instanceof HTMLElement)) return;
+  const { item, to } = event.detail;
+  const parent = to.parent ?? event.currentTarget;
+  const siblings = [...parent.children].filter(
+    (child) => child !== item && child.localName === 'ki-tree-item',
+  );
+  parent.insertBefore(item, siblings[to.index] ?? null);
+}
+
+export const Reorderable: Story = {
+  args: { label: 'Chapters', reorderable: true },
+  render: (args) => (
+    <ki-tree {...args} style={frame} onKi-move={applyMove}>
+      <ki-tree-item>Introduction</ki-tree-item>
+      <ki-tree-item>Setup</ki-tree-item>
+      <ki-tree-item expanded>
+        Reference
+        <ki-tree-item>Components</ki-tree-item>
+        <ki-tree-item>Tokens</ki-tree-item>
       </ki-tree-item>
     </ki-tree>
   ),
