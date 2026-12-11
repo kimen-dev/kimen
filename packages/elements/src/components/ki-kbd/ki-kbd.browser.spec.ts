@@ -81,7 +81,7 @@ async function onPlatform(platform: string, run: () => Promise<void>): Promise<v
 }
 
 it('S4: shows the visible key names in the page language', async () => {
-  await import('../../locales/es.js');
+  await import('../../../locales/es.js');
   await onPlatform('Win32', async () => {
     const host = mount('<ki-kbd lang="es" keys="Ctrl+Shift+K"></ki-kbd>');
     await expect
@@ -98,7 +98,7 @@ it('S4: shows the visible key names in the page language', async () => {
 });
 
 it('S4: an explicit visible label wins over the page language', async () => {
-  await import('../../locales/es.js');
+  await import('../../../locales/es.js');
   await onPlatform('Win32', async () => {
     const host = mount('<ki-kbd lang="es" keys="Shift+Esc" shift-key-label="Mayús."></ki-kbd>');
     await expect

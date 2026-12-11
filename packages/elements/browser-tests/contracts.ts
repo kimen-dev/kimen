@@ -964,8 +964,9 @@ export function measureKeycapContrast(glyph: HTMLElement | undefined): boolean |
   const root = glyph?.getRootNode();
   if (!glyph || !(root instanceof ShadowRoot) || root.host.localName !== 'ki-kbd') return undefined;
   const modifier =
-    glyph.matches('kbd[part="key"] > span[aria-hidden="true"]') &&
-    /^[⌘⌃⌥⇧↵]$/u.test(glyph.textContent);
+    glyph.matches(
+      'kbd[part="key"] > span[aria-hidden="true"], kbd[part="key"] > .combined-keys > span',
+    ) && /^[⌘⌃⌥⇧↵]$/u.test(glyph.textContent);
   const arrow = glyph.matches('kbd[part="key"]') && /^[↑↓]$/u.test(glyph.textContent);
   if (!modifier && !arrow) return undefined;
 
