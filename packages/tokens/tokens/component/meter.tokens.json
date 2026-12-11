@@ -5,6 +5,18 @@
         "$value": "{ki.progress.track.color}",
         "$description": "Meter track."
       },
+      "track-radius": {
+        "$value": "{ki.progress.linear.radius}",
+        "$description": "Track corners. Set a small value for a flat bar."
+      },
+      "track-edge-width": {
+        "$value": "{ki.data-graphic.hairline}",
+        "$description": "Track outline width. Set zero for a track with no edge."
+      },
+      "indicator-radius": {
+        "$value": "{ki.progress.linear.radius}",
+        "$description": "Fill corners in the bar form. Set a small value for a flat bar."
+      },
       "track-size": {
         "$value": "{ki.space.md}",
         "$description": "Bar thickness."

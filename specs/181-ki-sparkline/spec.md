@@ -6,6 +6,7 @@
 
 - `values` accepts comma-separated numbers or a number array, oldest first. `label` names the period. The guarded catalog also requires `heading` and `description` so generated trends carry a subject and finding.
 - `tone` supports primary and neutral. `area` adds a 14% fill. Optional `width` and `height` accept pixel dimensions. Omitted width fills the container.
+- `type` is line or bar and defaults to line. The bar form draws one bar per value, in reading order, with equal widths, from one shared zero baseline: positive values rise above it and negative values fall below it, all scaled together. A zero value has no length. Bars take their corners from `--ki-sparkline-bar-radius`, the space between them from `--ki-sparkline-bar-gap` and the ink from `tone`. `area` and the endpoint dot belong to the line form only. The name and description match the line form.
 
 ## Derived from
 
@@ -52,14 +53,38 @@ Feature: Read a compact trend
     Given a neutral sparkline
     When the reader switches to dark mode
     Then the sparkline uses the dark neutral series ink
+
+  # S7
+  Scenario: Draw one bar per value
+    Given a trend of four values set to the bar form
+    When the reader views the trend
+    Then four bars of proportional length stand in reading order with no trend line
+
+  # S8
+  Scenario: Place negative values below the baseline
+    Given a bar trend with positive and negative values
+    When the reader views the trend
+    Then positive bars rise above a shared zero baseline and negative bars fall below it
+
+  # S9
+  Scenario: Name a bar trend like a line trend
+    Given a bar trend with a label and a description
+    When the reader navigates the statistic
+    Then it is announced as a named image with the same description and adds no tab stop
+
+  # S10
+  Scenario: Restyle the bars through their tokens
+    Given a bar trend with visible bars
+    When the page reassigns the bar radius and gap tokens
+    Then the bars repaint with the new corners and spacing
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S4, S5 |  |
-| Keyboard path | S3 |  |
-| Assistive-tech outcome | S3 |  |
+| Core behavior | S1, S2, S4, S5, S7, S8 |  |
+| Keyboard path | S3, S9 |  |
+| Assistive-tech outcome | S3, S9 |  |
 | Form participation | N/A | Read-only data display. |
-| Theming | S6 |  |
+| Theming | S6, S10 |  |
