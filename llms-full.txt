@@ -515,7 +515,7 @@ Author the native layout when the page must work before registration. Keep the s
 Dock an inspection panel beside a table. The region opens while a child has `slot="aside"` and closes when it is removed, so a server fragment can fill and empty it. Set the `aside` attribute only to keep the region open with an empty slot. Size and pad the region with its tokens.
 
 ```html
-<ki-app-shell label="Incidents" style="--ki-app-shell-aside-size: 22rem; --ki-app-shell-aside-padding: var(--ki-space-3xl)">
+<ki-app-shell style="--ki-app-shell-aside-size: 22rem; --ki-app-shell-aside-padding: var(--ki-space-3xl)">
   <header slot="header">Incidents</header>
   <ki-sidebar slot="nav" label="Incident routes">
     <ki-sidebar-item icon-name="inbox"><a href="#open">Open</a></ki-sidebar-item>
