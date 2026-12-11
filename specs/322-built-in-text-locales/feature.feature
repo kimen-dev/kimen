@@ -5,13 +5,13 @@ Feature: Built-in component text follows the page language
   # S1
   Scenario: Built-in text is English by default
     Given a page without a language declaration or a locale pack
-    When a ki-dialog opens
+    When a full-screen ki-dialog opens
     Then its close button is named "Close"
 
   # S2
   Scenario: The page locale translates the built-in text
     Given the Spanish pack is loaded and the page locale is "es"
-    When a ki-dialog opens
+    When a full-screen ki-dialog opens
     Then its close button is named "Cerrar"
 
   # S3
@@ -28,7 +28,7 @@ Feature: Built-in component text follows the page language
 
   # S5
   Scenario Outline: Regional subtags use the language pack and unknown languages use English
-    Given the Spanish pack is loaded and a ki-dialog sits inside an element with lang "<lang>"
+    Given the Spanish pack is loaded and a full-screen ki-dialog sits inside an element with lang "<lang>"
     When the dialog opens
     Then its close button is named "<name>"
 
@@ -46,7 +46,7 @@ Feature: Built-in component text follows the page language
 
   # S7
   Scenario: A pack that loads after first render updates mounted components
-    Given the page locale is "es" and a ki-dialog is open in English
+    Given the page locale is "es" and a full-screen ki-dialog is open in English
     When the Spanish pack finishes loading
     Then the open dialog names its close button "Cerrar"
 
