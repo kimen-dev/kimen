@@ -13,6 +13,7 @@
   display: block;
   color: var(--ki-text-high-em);
   font-family: var(--ki-typography-family-body);
+  text-align: start;
 }
 
 /* Spec 050: the group's size sets every radio it holds. A rule from this

@@ -43,6 +43,7 @@
   min-block-size: var(--_ki-switch-control-height);
   min-inline-size: var(--_ki-switch-min-target);
   font-family: var(--ki-typography-family-body);
+  text-align: start;
 }
 
 /* Each size sets its own track and thumb geometry. An unknown size keeps the medium defaults. */

@@ -171,3 +171,10 @@ Feature: Dialog
     When the user tabs to a footer action
     Then the footer has 16 px of padding above and below the actions
     And the focused action's outline is fully visible
+
+  # S26
+  Scenario: A form inside a dialog keeps its fields' labels and help text start-aligned
+    Given a dialog whose body centres its text and a form with an input and a select that have help text
+    When the dialog opens
+    Then the labels and help text of both fields are aligned to the start
+    And the dialog's own description and confirmation text stay centred

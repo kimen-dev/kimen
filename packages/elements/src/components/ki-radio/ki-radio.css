@@ -36,6 +36,7 @@
   display: inline-block;
   color: var(--ki-text-high-em);
   font-family: var(--ki-typography-family-body);
+  text-align: start;
 }
 
 /* `[data-ki-group-disabled]` is written by ki-radio-group onto each member
