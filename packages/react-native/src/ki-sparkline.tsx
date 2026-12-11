@@ -66,8 +66,10 @@ export function KiSparkline(props: KiSparklineProps): ReactElement | null {
               return (
                 <Rect
                   key={index}
-                  x={rtl ? inlineSize - offset - slot : offset}
-                  y={start * blockSize}
+                  transform={[
+                    { translateX: rtl ? inlineSize - offset - slot : offset },
+                    { translateY: start * blockSize },
+                  ]}
                   width={slot}
                   height={length}
                   rx={corner}

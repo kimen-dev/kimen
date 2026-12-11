@@ -159,9 +159,9 @@ it('S7 draws one proportional bar per value in reading order and no line', async
   const rects = bars(trend);
   expect(rects).toHaveLength(4);
   const area = graphic(trend).getBoundingClientRect();
-  expect(rects.map((rect) => rect.height / area.height)).toEqual(
-    [1 / 7, 4 / 7, 3 / 7, 1].map((fraction) => expect.closeTo(fraction, 2)),
-  );
+  for (const [index, fraction] of [1 / 7, 4 / 7, 3 / 7, 1].entries()) {
+    expect((rects[index]?.height ?? -1) / area.height).toBeCloseTo(fraction, 2);
+  }
   for (const [index, rect] of rects.entries()) {
     expect(rect.bottom).toBeCloseTo(area.bottom, 1);
     expect(rect.width).toBeCloseTo(rects[0]?.width ?? -1, 1);
@@ -202,20 +202,21 @@ it('S8 places negative bars below the baseline shared with the positive bars', a
 
 it('S9 names a bar trend and describes it like the line trend without a tab stop', async () => {
   const description = 'Runs rose every day this week';
-  const described: Array<Record<string, string | null | undefined>> = [];
+  const described: Record<string, string | null | undefined>[] = [];
   for (const type of ['line', 'bar']) {
     fixture.innerHTML = `<ki-stat label="Runs" value="7"><ki-sparkline slot="chart" type="${type}" label="${label}" description="${description}" values="1,4,3,7"></ki-sparkline></ki-stat>`;
     const trend = fixture.querySelector('ki-sparkline');
     await expect.element(page.getByRole('img', { name: label })).toBeVisible();
-    const image = graphic(trend as HTMLKiSparklineElement);
+    if (!trend) throw new Error('No sparkline fixture');
+    const image = graphic(trend);
     const reference = image.getAttribute('aria-describedby') ?? '';
     described.push({
       role: image.getAttribute('role'),
       name: image.getAttribute('aria-label'),
       description: (image.getRootNode() as ShadowRoot).getElementById(reference)?.textContent,
     });
-    expect(trend?.tabIndex).toBe(-1);
-    expect(trend?.shadowRoot?.querySelector('[tabindex]')).toBeNull();
+    expect(trend.tabIndex).toBe(-1);
+    expect(trend.shadowRoot?.querySelector('[tabindex]')).toBeNull();
     await expectAccessible(fixture);
   }
   expect(described[1]).toEqual(described[0]);

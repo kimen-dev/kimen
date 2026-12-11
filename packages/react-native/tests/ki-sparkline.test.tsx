@@ -55,8 +55,8 @@ const measure = (width: number) =>
   fireEvent(screen.getByRole('image'), 'layout', { nativeEvent: { layout: { width } } });
 const geometry = () =>
   rects().map(({ props }) => ({
-    x: Number(props.x),
-    y: Number(props.y),
+    x: (props.matrix as number[] | undefined)?.[4] ?? 0,
+    y: (props.matrix as number[] | undefined)?.[5] ?? 0,
     width: Number(props.width),
     height: Number(props.height),
     rx: Number(props.rx),
@@ -65,7 +65,7 @@ const geometry = () =>
 it('S7 draws one proportional rectangle per value in reading order and no line', async () => {
   await renderData(<KiSparkline {...defaults} type="bar" values={[1, 4, 3, 7]} />, [sparkline]);
   await measure(150);
-  const gap = sparkline.select({})['ki-sparkline-bar-gap'];
+  const gap = sparkline.select({})['ki-sparkline-bar-gap'] ?? 0;
   const slot = (150 - 3 * gap) / 4;
   expect(hosts('RNSVGPath')).toHaveLength(0);
   expect(hosts('RNSVGCircle')).toHaveLength(0);
@@ -75,7 +75,7 @@ it('S7 draws one proportional rectangle per value in reading order and no line',
   expect(bars.map(({ height }) => height / 28)).toEqual(
     [1 / 7, 4 / 7, 3 / 7, 1].map((fraction) => expect.closeTo(fraction, 5)),
   );
-  expect(bars.map(({ y, height }) => y + height)).toEqual(bars.map(() => expect.closeTo(28, 5)));
+  for (const { y, height } of bars) expect(y + height).toBeCloseTo(28, 5);
 });
 
 it('S7 starts the bars at the opposite edge in a right-to-left layout', async () => {
