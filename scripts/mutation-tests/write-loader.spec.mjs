@@ -26,7 +26,17 @@ async function fixture(registrationHelper = false) {
     write('loader/index.d.ts', stencilTypes),
   ]);
   return {
-    build: () => writeLoader({ packageRoot: root, components, values, registrationHelper }),
+    build: () =>
+      writeLoader({
+        packageRoot: root,
+        components,
+        values,
+        registrationHelper,
+        registrations: [
+          ['button', []],
+          ['card', [0]],
+        ],
+      }),
     read: (target) => readFile(join(root, target), 'utf8'),
     remove: (target) => rm(join(root, target)),
   };
@@ -56,8 +66,9 @@ describe('write-loader', () => {
     const loader = await read('loader/index.js');
     expect(loader).toContain('"ki-button": () => import("./register/ki-button.js")');
     expect(loader).toContain('"ki-card": () => import("./register/ki-card.js")');
-    expect(loader).toContain('export const loadTag = (tag) => modules[tag]();');
-    expect(await read('loader/index.d.ts')).not.toContain('loadTag');
+    expect(loader).toContain('const groups = [["button",[]],["card",[0]]];');
+    expect(loader).toContain('export { closure, load };');
+    expect(await read('loader/index.d.ts')).not.toContain('closure');
     await expect(read('loader/modules.js')).rejects.toMatchObject({ code: 'ENOENT' });
     expect(loader).toContain("import('../dist/components/stencil-client.js')");
     expect(loader).toContain('module.q(nonce)');
@@ -75,7 +86,7 @@ describe('write-loader', () => {
     await build();
     const loader = await read('loader/index.js');
     expect(loader).toContain('"ki-button": () => import("./register/ki-button.js")');
-    expect(loader).not.toContain('loadTag');
+    expect(loader).not.toContain('export { closure, load };');
   });
 
   it('retains the Stencil declarations and declares observeRoot once on rebuild', async () => {

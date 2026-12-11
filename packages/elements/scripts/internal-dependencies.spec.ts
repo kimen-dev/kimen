@@ -13,6 +13,11 @@ const { defineWithDependencies } = (await import(/* @vite-ignore */ loaderEntry)
   defineWithDependencies(tags: readonly string[]): Promise<void>;
 };
 
+const loaderModule = '../loader/index.js';
+const { closure: loaderClosure } = (await import(/* @vite-ignore */ loaderModule)) as {
+  closure(tags: Iterable<string>, skip?: (tag: string) => boolean): string[];
+};
+
 function stubRegistry() {
   const definitions = new Map<string, CustomElementConstructor>();
   vi.stubGlobal('HTMLElement', EventTarget);
@@ -31,6 +36,22 @@ afterEach(() => vi.unstubAllGlobals());
 it('keeps the emitted registration entry within 5 KB unpacked', () => {
   const entry = new URL('../loader/with-dependencies.js', import.meta.url);
   expect(statSync(entry).size).toBeLessThanOrEqual(5_000);
+});
+
+it('gives the loader and the registration helper one dependency graph', () => {
+  stubRegistry();
+  const registration = readFileSync(
+    new URL('../loader/with-dependencies.js', import.meta.url),
+    'utf8',
+  );
+  expect(registration).not.toContain('ki-');
+  const pending = loaderClosure(['ki-dialog']);
+  expect(pending.at(-1)).toBe('ki-dialog');
+  expect([...pending].sort()).toEqual(['ki-button', 'ki-dialog', 'ki-icon']);
+  expect(loaderClosure(['ki-dialog'], (tag) => tag === 'ki-icon').sort()).toEqual([
+    'ki-button',
+    'ki-dialog',
+  ]);
 });
 
 it('follows rendered dependencies and handles overlapping registration calls', async () => {

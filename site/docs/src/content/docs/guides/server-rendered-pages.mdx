@@ -1,0 +1,112 @@
+---
+title: Server-rendered pages
+description: Use Kimen on pages a server renders without a bundler, such as Django, Rails, Laravel or htmx: static stylesheets, one module script, preload hints and fragments that arrive later.
+---
+
+A server-rendered page needs no build step for Kimen. The server writes the
+`ki-*` tags in its HTML, the browser loads the token stylesheets and one module
+script, and the loader defines the tags the page shows. This guide wires that
+up for frameworks such as Django, Rails or Laravel, with or without htmx. To
+get the files onto the server, see
+[Serving Kimen as static files](/docs/getting-started/#serving-kimen-as-static-files).
+
+The examples serve the package folders from `/static/kimen/`:
+`/static/kimen/elements/` holds `@kimen/elements` and
+`/static/kimen/tokens/` holds the `dist/css` folder of `@kimen/tokens`.
+
+## Load the stylesheets
+
+Link the token CSS in the document head, then the page contract `base.css`
+last. Without the tokens the components have no appearance.
+
+```html
+<link rel="stylesheet" href="/static/kimen/tokens/core.css" />
+<link rel="stylesheet" href="/static/kimen/tokens/ki-button.css" />
+<link rel="stylesheet" href="/static/kimen/tokens/ki-input.css" />
+<link rel="stylesheet" href="/static/kimen/tokens/base.css" />
+```
+
+`core.css` carries the shared tokens. Add one `ki-<tag>.css` for every tag your
+templates write, slotted ones included. When the page uses most of the catalog,
+or fragments can bring tags you cannot list, link `tokens.css` once in place of
+the core and the tag sheets. `base.css` follows either choice. See
+[Getting started](/docs/getting-started/#load-a-theme) for what each sheet holds.
+
+## Start the loader
+
+One module script defines every tag the page shows, and the tags that later
+fragments add:
+
+```html
+<script type="module">
+  import { defineCustomElements } from '/static/kimen/elements/loader/index.js';
+
+  defineCustomElements();
+</script>
+```
+
+The loader finds the page's `ki-*` tags, loads their modules and the modules of
+the components they render in parallel, and defines them all in one pass. The
+page changes shape once, instead of once per tag. Tags that arrive after that
+first scan, from `htmx` swaps or your own scripts, are found when they reach the
+document. Each batch of tags that arrives together is defined together.
+
+The promise `defineCustomElements()` returns resolves after the tags of the
+initial document are defined. To keep a tag out, pass `{ exclude: ['ki-card'] }`
+as the second argument: `defineCustomElements(window, { exclude: ['ki-card'] })`.
+
+## Hint the browser with modulepreload
+
+The browser discovers the first modules when the script runs. Name the page's
+tags in the head so it fetches them while it parses the HTML. Each tag has a
+module at `loader/register/<tag>.js`:
+
+```html
+<link rel="modulepreload" href="/static/kimen/elements/loader/index.js" />
+<link rel="modulepreload" href="/static/kimen/elements/loader/register/ki-button.js" />
+<link rel="modulepreload" href="/static/kimen/elements/loader/register/ki-input.js" />
+```
+
+A modulepreload also fetches the static imports of the module, so one link per
+tag covers its component code. The hints are optional: leave them out and the
+page works the same, only later. Generate them from the same list of tags your
+templates use, so the two cannot drift apart.
+
+## Tags that later fragments bring
+
+A fragment that arrives after the first scan, for example a dialog an `htmx`
+response inserts, loads its tag on demand. The first time the user sees the
+dialog the page waits for that download. To have the tags ready, register them
+with their dependencies at startup, before any fragment arrives, using
+`defineWithDependencies` from `@kimen/elements/register`:
+
+```html
+<script type="module">
+  import { defineCustomElements } from '/static/kimen/elements/loader/index.js';
+  import { defineWithDependencies } from '/static/kimen/elements/loader/with-dependencies.js';
+
+  const pageTags = new Set(
+    [...document.querySelectorAll('*')]
+      .map((element) => element.localName)
+      .filter((tag) => tag.startsWith('ki-')),
+  );
+  await defineWithDependencies([...pageTags, 'ki-dialog', 'ki-toast']);
+  defineCustomElements();
+</script>
+```
+
+`defineWithDependencies(tags)` loads the modules of the listed tags and of the
+components they render, then defines them together. It rejects with a
+`TypeError` for a name that is not a Kimen element, and leaves the registry
+untouched when a module fails to load. The loader skips every tag already
+defined and keeps watching the page for the rest.
+
+Add the token sheet of each of those tags to the head too, or link `tokens.css`.
+
+## Check the result
+
+- Open the network panel: the page requests the loader, the modules of its
+  tags and their dependencies together, not one after another.
+- Run `customElements.get('ki-button')` in the console after load: it returns
+  the class once the tag is defined.
+- Reload with the cache disabled and watch the layout: it should change once.
