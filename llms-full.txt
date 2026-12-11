@@ -512,31 +512,8 @@ Author the native layout when the page must work before registration. Keep the s
 </ki-app-shell>
 ```
 
-Dock an inspection panel beside a table. The region opens while a child has `slot="aside"` and closes when it is removed, so a server fragment can fill and empty it. Set the `aside` attribute only to keep the region open with an empty slot. Size and pad the region with its tokens.
-
-```html
-<ki-app-shell label="Incidents" style="--ki-app-shell-aside-size: 22rem; --ki-app-shell-aside-padding: var(--ki-space-3xl)">
-  <header slot="header">Incidents</header>
-  <ki-sidebar slot="nav" label="Incident routes">
-    <ki-sidebar-item icon-name="inbox"><a href="#open">Open</a></ki-sidebar-item>
-  </ki-sidebar>
-  <main id="open" tabindex="-1">
-    <h1>Open incidents</h1>
-    <table>
-      <thead><tr><th scope="col">Incident</th><th scope="col">Status</th></tr></thead>
-      <tbody>
-        <tr><td><a href="/incidents/42" hx-get="/incidents/42/panel" hx-target="#panel" hx-swap="outerHTML">INC-42</a></td><td>Investigating</td></tr>
-      </tbody>
-    </table>
-  </main>
-  <div slot="aside" id="panel"><h2>INC-42</h2><p>Investigating</p></div>
-</ki-app-shell>
-```
-
-The panel request returns an element with `slot="aside"`. Answer with nothing to close it, or swap the element out.
-
 Attributes:
-- `aside` (boolean, default false): Shows the complementary region even when it has no content. Otherwise the region opens by itself while it has content.
+- `aside` (boolean, default false): Shows the complementary region.
 - `aside-label` (string, default 'Related content'): Label for the complementary region.
 - `close-navigation-label` (string, default 'Close navigation'): Accessible name of the drawer's dismissal button.
 - `collapse-at` (string, default '760px'): CSS inline size below which the full navigation moves to the drawer.
@@ -550,7 +527,7 @@ JavaScript properties: none
 
 Slots:
 - (default): A main element or the contents of the main landmark.
-- `aside`: Supporting content in the complementary region, which opens while it has content.
+- `aside`: Supporting content in the complementary region.
 - `header`: Header content, a native header or a ki-top-nav.
 - `mobile-nav`: Optional ki-mobile-nav with primary destinations.
 - `nav`: A ki-sidebar with the application's full navigation.
@@ -571,8 +548,6 @@ Events:
 Methods: none
 
 CSS custom properties:
-- `--ki-app-shell-aside-padding`: Inset of the complementary region. Follows the content inset by default. Default: `var(--ki-app-shell-content-padding)`.
-- `--ki-app-shell-aside-size`: Inline size of the complementary region's column in the wide layout. Automatic sizes it to its content. Default: `auto`.
 - `--ki-app-shell-bg`: Application surface. Default: `var(--ki-surface-base)`.
 - `--ki-app-shell-content-padding`: Content inset. Default: `var(--ki-space-7xl)`.
 - `--ki-app-shell-divider-color`: Region divider. Default: `var(--ki-card-border-color)`.
@@ -9524,11 +9499,14 @@ Declarative tools can bind each item without relaying the menu's event. This
 htmx example gives each action its own request:
 
 ```html
-<ki-menu id="row-menu" anchor="row-actions">
-  <ki-menu-item value="inspect" hx-get="/resources/42" hx-trigger="ki-activate" hx-target="#detail">Inspect</ki-menu-item>
-  <ki-menu-item value="delete" tone="danger" hx-get="/resources/42/delete" hx-trigger="ki-activate" hx-target="#dialog-slot">Delete…</ki-menu-item>
+<ki-button id="row-actions" type="button">Actions</ki-button>
+<ki-menu anchor="row-actions" label="Row actions">
+  <ki-menu-item value="inspect" data-hx-get="/resources/42" data-hx-trigger="ki-activate" data-hx-target="#detail">Inspect</ki-menu-item>
+  <ki-menu-item value="delete" tone="danger" data-hx-get="/resources/42/delete" data-hx-trigger="ki-activate" data-hx-target="#dialog-slot">Delete…</ki-menu-item>
 </ki-menu>
 ```
+
+htmx also reads the `data-hx-*` spelling of its attributes.
 
 Alpine reads it the same way with `@ki-activate="open('inspect')"` on the item.
 
@@ -9694,10 +9672,13 @@ Give each item a value and a visible label. Use `type="checkbox"` for independen
 
 ## React to one item
 
-An enabled item dispatches `ki-activate` with `{ value }` when someone chooses it by pointer or keyboard, just before the menu's `ki-select`. It bubbles and is composed, so `hx-trigger="ki-activate"` or Alpine's `@ki-activate` binds the item directly.
+An enabled item dispatches `ki-activate` with `{ value }` when someone chooses it by pointer or keyboard, just before the menu's `ki-select`. It bubbles and is composed, so `data-hx-trigger="ki-activate"` (or `hx-trigger`) or Alpine's `@ki-activate` binds the item directly.
 
 ```html
-<ki-menu-item value="delete" hx-get="/resources/42/delete" hx-trigger="ki-activate">Delete…</ki-menu-item>
+<ki-button id="row-actions" type="button">Actions</ki-button>
+<ki-menu anchor="row-actions" label="Row actions">
+  <ki-menu-item value="delete" data-hx-get="/resources/42/delete" data-hx-trigger="ki-activate">Delete…</ki-menu-item>
+</ki-menu>
 ```
 
 Attributes:

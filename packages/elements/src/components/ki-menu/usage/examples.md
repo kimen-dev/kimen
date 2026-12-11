@@ -40,11 +40,14 @@ Declarative tools can bind each item without relaying the menu's event. This
 htmx example gives each action its own request:
 
 ```html
-<ki-menu id="row-menu" anchor="row-actions">
-  <ki-menu-item value="inspect" hx-get="/resources/42" hx-trigger="ki-activate" hx-target="#detail">Inspect</ki-menu-item>
-  <ki-menu-item value="delete" tone="danger" hx-get="/resources/42/delete" hx-trigger="ki-activate" hx-target="#dialog-slot">Delete…</ki-menu-item>
+<ki-button id="row-actions" type="button">Actions</ki-button>
+<ki-menu anchor="row-actions" label="Row actions">
+  <ki-menu-item value="inspect" data-hx-get="/resources/42" data-hx-trigger="ki-activate" data-hx-target="#detail">Inspect</ki-menu-item>
+  <ki-menu-item value="delete" tone="danger" data-hx-get="/resources/42/delete" data-hx-trigger="ki-activate" data-hx-target="#dialog-slot">Delete…</ki-menu-item>
 </ki-menu>
 ```
+
+htmx also reads the `data-hx-*` spelling of its attributes.
 
 Alpine reads it the same way with `@ki-activate="open('inspect')"` on the item.
 
