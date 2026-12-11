@@ -11,5 +11,7 @@
 --ki-sparkline-primary-ink:var(--ki-chart-1);
 --ki-sparkline-neutral-ink:var(--ki-chart-neutral);
 --ki-sparkline-line-width:var(--ki-data-graphic-sparkline-stroke);
+--ki-sparkline-bar-radius:var(--ki-radius-component-xxs);
+--ki-sparkline-bar-gap:var(--ki-space-xxs);
 --ki-sparkline-area-opacity:var(--ki-data-graphic-area-opacity);
 }

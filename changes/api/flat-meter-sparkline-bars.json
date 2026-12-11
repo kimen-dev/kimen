@@ -1,0 +1,516 @@
+{
+  "baselineSha256": "6f67ef689ecccd82eda801ca66dbfa85053901eae95bd9c3aa3e27bb9f1441ee",
+  "baselineVersions": {
+    "@kimen/elements": "0.11.0",
+    "@kimen/tokens": "0.11.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-meter/cssProperties/--ki-meter-indicator-radius": {
+      "after": "dd80394d3b5aa7b43b95b8ccf0cb42760173369706ca8f397806e78c23ea25fe",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-meter/cssProperties/--ki-meter-track-edge-width": {
+      "after": "d4b155a5bbea4060bb01549ebcbf7d0866991f1d579b30b2289dbc4071f31b23",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-meter/cssProperties/--ki-meter-track-radius": {
+      "after": "872f40263b10eb8414f0233862f1db3cf86fc902587286870da8a02b5f359017",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-sparkline/attributes/type": {
+      "after": "7b15e2a538268656a85807466d7e658e4be172e7e350b6fc6770a38c91fea7c5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-sparkline/cssProperties/--ki-sparkline-bar-gap": {
+      "after": "d9a9ed84e3b7b2c484e2b7eb286d5bd7b5f86386eaff6ed0c4c81ce67376c4a3",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-sparkline/cssProperties/--ki-sparkline-bar-radius": {
+      "after": "4013cda3a46c2ed16664879079a40e54f1c449417bb9092cddb7527170d2a872",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-sparkline/parts/image/description": {
+      "after": "c3140266de267c59832b8c28ac13df716731783093a185178b9e8421b200bdc8",
+      "before": "db36cd7fb982d08172affa22bdd8ee2cb852522e3f622b64de9361579785006f"
+    },
+    "/packages/@kimen~1elements/components/ki-sparkline/properties/type": {
+      "after": "7b15e2a538268656a85807466d7e658e4be172e7e350b6fc6770a38c91fea7c5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": {
+      "after": "575d515331b3ee63060473466729d8ff80e5a710d5453db2ca6541b821d24fa5",
+      "before": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": {
+      "after": "70f726c56307d5192112ff53918837a328010ee958008b04c2215dc1daeb2aa4",
+      "before": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/KiSparklineType": {
+      "after": "5234bd518148bbb42fe275f822a3b57ee24692d75c43805ca0e95d07b13c526f",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1ki-sparkline/symbols/KiSparklineType": {
+      "after": "5234bd518148bbb42fe275f822a3b57ee24692d75c43805ca0e95d07b13c526f",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": {
+      "after": "575d515331b3ee63060473466729d8ff80e5a710d5453db2ca6541b821d24fa5",
+      "before": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": {
+      "after": "70f726c56307d5192112ff53918837a328010ee958008b04c2215dc1daeb2aa4",
+      "before": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/KiSparklineType": {
+      "after": "5234bd518148bbb42fe275f822a3b57ee24692d75c43805ca0e95d07b13c526f",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-meter-indicator-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-meter-track-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-meter-indicator-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-meter-track-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-meter-indicator-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-meter-track-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-meter-indicator-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-meter-track-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-meter-indicator-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-meter-track-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-meter-indicator-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-meter-track-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-meter-indicator-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-meter-track-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-meter-indicator-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-meter-track-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-meter-indicator-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-meter-track-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-meter-indicator-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-meter-track-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-meter/--ki-meter-indicator-radius": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-meter/--ki-meter-track-edge-width": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-meter/--ki-meter-track-radius": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-sparkline/--ki-sparkline-bar-gap": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-sparkline/--ki-sparkline-bar-radius": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-meter-indicator-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-meter-track-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-meter-indicator-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-meter-track-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-meter-indicator-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-meter-track-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-meter-indicator-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-meter-track-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-meter-indicator-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-meter-track-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-meter-indicator-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-meter-track-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-meter-indicator-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-meter-track-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-meter-indicator-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-meter-track-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-meter-indicator-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-meter-track-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-meter-indicator-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-meter-track-edge-width": {
+      "after": "56148e306ddd6bcf7ee8b49f3f63eeda214a5fff3e27ce3b403cc5c2221c2df2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-meter-track-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-sparkline-bar-gap": {
+      "after": "ec824473d5ffafde9658becfce5e11e9e8fe425bbc70db8ca114075095658b35",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-sparkline-bar-radius": {
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-meter-indicator-radius": {
+      "after": "f2a1efe5597f74473010e8757c442bdcd08f553f73ead75f5dd8273eb362064d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-meter-track-edge-width": {
+      "after": "5de2b8d6e52f25d6c1960e192ffccdf2d8dd91d62ea78ac9284597d7370db4ca",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-meter-track-radius": {
+      "after": "0a4c37025e71b70195c7d98ad8188991ed36670f941be974d0e2902162c241f9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-sparkline-bar-gap": {
+      "after": "03b0239fce3eaf00f62370fb176413d723e634bb4cd4fd2a361061de39871c8a",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-sparkline-bar-radius": {
+      "after": "d522a7ebe61a97cf83df1128375f4f13dff5edfe79264dda3d27ac1e2e3c760b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Add meter track and fill tokens for flat bars and a bar type on ki-sparkline",
+  "release": "minor",
+  "schemaVersion": 3
+}

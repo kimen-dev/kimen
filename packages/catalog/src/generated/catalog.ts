@@ -4820,30 +4820,15 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly description: "Displays the keys in a keyboard shortcut using native keyboard-input markup.";
       readonly events: {};
       readonly props: {
-        readonly "alt-key-label": {
-          readonly type: "string";
-          readonly description: "Visible abbreviation for the Alt key outside Apple platforms.";
-          readonly default: "Alt";
-        };
         readonly "alt-label": {
           readonly type: "string";
           readonly description: "Spoken name for the Alt key.";
           readonly default: "Alt";
         };
-        readonly combined: {
-          readonly type: "boolean";
-          readonly description: "Draw the whole combination in one keycap. Its accessible name stays the\nsequence of spoken key names.";
-          readonly default: false;
-        };
         readonly "command-label": {
           readonly type: "string";
           readonly description: "Spoken name for the Command glyph.";
           readonly default: "Command";
-        };
-        readonly "control-key-label": {
-          readonly type: "string";
-          readonly description: "Visible abbreviation for the Control key outside Apple platforms.";
-          readonly default: "Ctrl";
         };
         readonly "control-label": {
           readonly type: "string";
@@ -4854,11 +4839,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Spoken name for the Return glyph.";
           readonly default: "Enter";
-        };
-        readonly "escape-key-label": {
-          readonly type: "string";
-          readonly description: "Visible abbreviation for the Escape key.";
-          readonly default: "Esc";
         };
         readonly "escape-label": {
           readonly type: "string";
@@ -4880,11 +4860,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Spoken name for the Option glyph.";
           readonly default: "Option";
-        };
-        readonly "shift-key-label": {
-          readonly type: "string";
-          readonly description: "Visible abbreviation for the Shift key outside Apple platforms.";
-          readonly default: "Shift";
         };
         readonly "shift-label": {
           readonly type: "string";
@@ -7401,6 +7376,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly values: readonly ["neutral", "primary"];
           readonly description: "Ink for the trend. Defaults to primary, the rust categorical mark.";
           readonly default: "primary";
+        };
+        readonly type: {
+          readonly type: "enum";
+          readonly values: readonly ["bar", "line"];
+          readonly description: "Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it.";
+          readonly default: "line";
         };
         readonly values: {
           readonly type: "string";

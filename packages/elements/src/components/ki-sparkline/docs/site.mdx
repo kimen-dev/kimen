@@ -17,6 +17,14 @@ Use a number array via the property or a comma-separated list in HTML. Omit
 width to fill the parent. Use `tone="neutral"` for a supporting metric. For
 exact values, choose a line chart with a data table.
 
+Set `type="bar"` for one bar per value. Bars rise from a shared zero baseline:
+positive values above it, negative values below it. A zero value draws no bar.
+Style them with `--ki-sparkline-bar-radius` and `--ki-sparkline-bar-gap`.
+
+<Demo code={`<ki-stat label="Net change" value="+4">
+  <ki-sparkline slot="chart" type="bar" values="3,-2,5,-4,6,2,4" height="36" label="Net change, last seven days"></ki-sparkline>
+</ki-stat>`} />
+
 ## API reference
 
 <CemApi tag="ki-sparkline" />

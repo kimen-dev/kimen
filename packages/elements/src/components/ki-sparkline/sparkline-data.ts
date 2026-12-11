@@ -37,3 +37,29 @@ export function sparklinePath(
     area: `${line}L${String(end[0])},${String(base)}L${String(rtl ? width - inset : inset)},${String(base)}Z`,
   };
 }
+
+export interface SparklineBar {
+  /** Distance from the block start edge as a fraction of the block size. */
+  start: number;
+  /** Length of the bar as a fraction of the block size. */
+  size: number;
+}
+
+/**
+ * One bar per observation, rising from a zero baseline: a positive value
+ * extends above it and a negative value below it. The scale spans from the
+ * lowest to the highest of the observations and zero, so all bars share one
+ * baseline. A zero observation has no length.
+ */
+export function sparklineBars(values: number[]): SparklineBar[] {
+  const normalizer = values.reduce((peak, value) => Math.max(peak, Math.abs(value)), 0) || 1;
+  const scaled = values.map((value) => value / normalizer);
+  const high = scaled.reduce((peak, value) => Math.max(peak, value), 0);
+  const low = scaled.reduce((floor, value) => Math.min(floor, value), 0);
+  const span = high - low;
+  return scaled.map((value) =>
+    span
+      ? { start: (high - Math.max(value, 0)) / span, size: Math.abs(value) / span }
+      : { start: 0, size: 0 },
+  );
+}

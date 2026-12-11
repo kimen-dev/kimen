@@ -1816,19 +1816,14 @@ export const catalogStructure: Catalog = {
       "description": "",
       "events": {},
       "props": {
-        "alt-key-label": {"type":"string","description":"","default":"Alt"},
         "alt-label": {"type":"string","description":"","default":"Alt"},
-        "combined": {"type":"boolean","description":"","default":false},
         "command-label": {"type":"string","description":"","default":"Command"},
-        "control-key-label": {"type":"string","description":"","default":"Ctrl"},
         "control-label": {"type":"string","description":"","default":"Control"},
         "enter-label": {"type":"string","description":"","default":"Enter"},
-        "escape-key-label": {"type":"string","description":"","default":"Esc"},
         "escape-label": {"type":"string","description":"","default":"Escape"},
         "keys": {"type":"string","description":"","default":"","required":true},
         "meta-label": {"type":"string","description":"","default":"Meta"},
         "option-label": {"type":"string","description":"","default":"Option"},
-        "shift-key-label": {"type":"string","description":"","default":"Shift"},
         "shift-label": {"type":"string","description":"","default":"Shift"},
         "size": {"type":"enum","values":["md","sm"],"description":"","default":"md"}
       },
@@ -2828,6 +2823,7 @@ export const catalogStructure: Catalog = {
         "height": {"type":"number","description":"","default":28,"minimum":1},
         "label": {"type":"string","description":""},
         "tone": {"type":"enum","values":["neutral","primary"],"description":"","default":"primary"},
+        "type": {"type":"enum","values":["bar","line"],"description":"","default":"line"},
         "values": {"type":"string","structured":"sparkline-values","description":"","required":true},
         "width": {"type":"number","description":"","minimum":1}
       },

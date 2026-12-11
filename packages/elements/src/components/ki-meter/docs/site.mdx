@@ -21,6 +21,13 @@ The highest reached threshold supplies the icon and the words. An explicit
 `status` overrides this result. The accessible meter announces its label,
 range, level, unit and active status.
 
+The bar keeps round ends and a hairline outline by default. For a flat bar,
+set `--ki-meter-track-radius`, `--ki-meter-indicator-radius`,
+`--ki-meter-track-edge-width` (zero removes the outline), `--ki-meter-track-size`
+and `--ki-meter-track-color`.
+
+<Demo code={`<ki-meter label="Storage" value="72" unit="GB" style="--ki-meter-track-radius:2px;--ki-meter-indicator-radius:2px;--ki-meter-track-edge-width:0px;--ki-meter-track-size:6px"></ki-meter>`} />
+
 ## API reference
 
 <CemApi tag="ki-meter" />

@@ -1842,14 +1842,14 @@ export declare interface KiJsonViewer extends Components.KiJsonViewer {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiKbd,
-  inputs: ['altKeyLabel', 'altLabel', 'combined', 'commandLabel', 'controlKeyLabel', 'controlLabel', 'enterLabel', 'escapeKeyLabel', 'escapeLabel', 'keys', 'metaLabel', 'optionLabel', 'shiftKeyLabel', 'shiftLabel', 'size']
+  inputs: ['altLabel', 'commandLabel', 'controlLabel', 'enterLabel', 'escapeLabel', 'keys', 'metaLabel', 'optionLabel', 'shiftLabel', 'size']
 })
 @Component({
   selector: 'ki-kbd',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['altKeyLabel', 'altLabel', 'combined', 'commandLabel', 'controlKeyLabel', 'controlLabel', 'enterLabel', 'escapeKeyLabel', 'escapeLabel', 'keys', 'metaLabel', 'optionLabel', 'shiftKeyLabel', 'shiftLabel', 'size'],
+  inputs: ['altLabel', 'commandLabel', 'controlLabel', 'enterLabel', 'escapeLabel', 'keys', 'metaLabel', 'optionLabel', 'shiftLabel', 'size'],
 })
 export class KiKbd {
   protected el: HTMLKiKbdElement;
@@ -2956,14 +2956,14 @@ export declare interface KiSources extends Components.KiSources {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiSparkline,
-  inputs: ['area', 'description', 'heading', 'height', 'label', 'tone', 'values', 'width']
+  inputs: ['area', 'description', 'heading', 'height', 'label', 'tone', 'type', 'values', 'width']
 })
 @Component({
   selector: 'ki-sparkline',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['area', 'description', 'heading', 'height', 'label', 'tone', { name: 'values', required: true }, 'width'],
+  inputs: ['area', 'description', 'heading', 'height', 'label', 'tone', 'type', { name: 'values', required: true }, 'width'],
 })
 export class KiSparkline {
   protected el: HTMLKiSparklineElement;

@@ -4745,6 +4745,7 @@
           "css:--ki-meter-danger-color",
           "css:--ki-meter-gauge-size",
           "css:--ki-meter-indicator-color",
+          "css:--ki-meter-indicator-radius",
           "css:--ki-meter-label-gap",
           "css:--ki-meter-marker-inset",
           "css:--ki-meter-reading-gap",
@@ -4753,6 +4754,8 @@
           "css:--ki-meter-target-color",
           "css:--ki-meter-target-width",
           "css:--ki-meter-track-color",
+          "css:--ki-meter-track-edge-width",
+          "css:--ki-meter-track-radius",
           "css:--ki-meter-track-size",
           "css:--ki-meter-warning-color",
           "css:--ki-progress-linear-radius",
@@ -6866,6 +6869,8 @@
       {
         "members": [
           "css:--ki-sparkline-area-opacity",
+          "css:--ki-sparkline-bar-gap",
+          "css:--ki-sparkline-bar-radius",
           "css:--ki-sparkline-line-width",
           "css:--ki-sparkline-neutral-ink",
           "css:--ki-sparkline-primary-ink",

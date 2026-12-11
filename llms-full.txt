@@ -8760,35 +8760,21 @@ Examples:
 
 # Using ki-kbd
 
-Use plus signs to separate keys and a trailing double plus for the plus key. Use `Mod+K` for a shortcut that follows the platform. Localize the spoken names with the modifier and key label props. Outside Apple platforms the visible abbreviations follow the page language, and the `control-key-label`, `shift-key-label`, `alt-key-label` and `escape-key-label` props set them directly.
+Use plus signs to separate keys and a trailing double plus for the plus key. Use `Mod+K` for a shortcut that follows the platform. Localize the spoken names with the modifier and key label props.
 
 ```html
 <p>On macOS, press <ki-kbd keys="Command+K"></ki-kbd> to search.</p>
 ```
 
-## One keycap for a whole combination
-
-Add `combined` to draw the keys of a combination inside a single keycap. Its
-accessible name is still the sequence of spoken key names.
-
-```html
-<p>Press <ki-kbd combined keys="Option+Space"></ki-kbd> to open the launcher.</p>
-```
-
 Attributes:
-- `alt-key-label` (string | undefined, default 'Alt'): Visible abbreviation for the Alt key outside Apple platforms.
 - `alt-label` (string, default 'Alt'): Spoken name for the Alt key.
-- `combined` (boolean | undefined, default false): Draw the whole combination in one keycap. Its accessible name stays the sequence of spoken key names.
 - `command-label` (string, default 'Command'): Spoken name for the Command glyph.
-- `control-key-label` (string | undefined, default 'Ctrl'): Visible abbreviation for the Control key outside Apple platforms.
 - `control-label` (string, default 'Control'): Spoken name for the Control key.
 - `enter-label` (string, default 'Enter'): Spoken name for the Return glyph.
-- `escape-key-label` (string | undefined, default 'Esc'): Visible abbreviation for the Escape key.
 - `escape-label` (string, default 'Escape'): Spoken name for the Escape key.
 - `keys` (string, required, default ''): A key or plus-separated chord. Mod resolves to Command on Apple platforms and Control elsewhere. Use Ctrl++ for Control and the plus key.
 - `meta-label` (string, default 'Meta'): Spoken name for the Meta key on non-Apple platforms.
 - `option-label` (string, default 'Option'): Spoken name for the Option glyph.
-- `shift-key-label` (string | undefined, default 'Shift'): Visible abbreviation for the Shift key outside Apple platforms.
 - `shift-label` (string, default 'Shift'): Spoken name for the Shift key.
 - `size` ("md" | "sm", default 'md'): Use sm in menus and tooltips or md in running text.
 
@@ -8797,7 +8783,7 @@ JavaScript properties: none
 Slots: none
 
 Parts:
-- `key`: Each individual keycap, or the single keycap when combined.
+- `key`: Each individual keycap.
 - `shortcut`: The full shortcut.
 
 Events: none
@@ -9794,20 +9780,6 @@ Examples:
 <ki-message message-role="event" icon-name="search">Found the export guide</ki-message>
 ```
 
-## Start-aligned event
-
-An event is centered between two rules by default. Set the align token to `0`
-to start the line at the leading edge, which removes the leading rule, or to
-`1` to end it at the trailing edge. Add the text alignment token so wrapped
-lines follow the same edge.
-
-```html
-<ki-message
-  message-role="event"
-  style="--ki-message-event-align: 0; --ki-message-event-text-align: start"
->Seed updated</ki-message>
-```
-
 ## Assistant reply with an avatar and action
 
 The `author` prop names the article. Put formatted content in the default
@@ -9916,9 +9888,7 @@ CSS custom properties:
 - `--ki-message-avatar-bg`: Solid primary container of the default assistant avatar. Default: `var(--ki-surface-primary-low-em)`.
 - `--ki-message-avatar-bg-image`: Optional image over the default assistant avatar background. Default: `var(--ki-surface-image-none)`.
 - `--ki-message-avatar-fg`: Glyph ink inside the default assistant avatar. Default: `var(--ki-text-primary-on-primary-light)`.
-- `--ki-message-event-align`: Position of the event text between its two rules as a fraction of the line: 0 starts the line and removes the leading rule, 0.5 centers it between both rules, 1 ends the line and removes the trailing rule. Default: `0.5`.
 - `--ki-message-event-fg`: Text and icon ink of a system event on the page surface. Default: `var(--ki-text-supporting)`.
-- `--ki-message-event-text-align`: Alignment of event text that wraps onto several lines. Use start with an align of 0 and end with an align of 1. Default: `center`.
 - `--ki-message-padding`: Block and inline padding inside a user bubble, in that order. Default: `var(--ki-layout-conversation-bubble-padding)`.
 - `--ki-message-radius`: Radius of the user bubble corners. Default: `var(--ki-layout-conversation-bubble-radius)`.
 - `--ki-message-user-backdrop-filter`: Complete filter behind the user bubble. Default: `var(--ki-effect-component-no-backdrop-filter)`.
@@ -9968,6 +9938,27 @@ meter.thresholds = [
 The catalog accepts the same closed threshold records and requires the label
 and value. Use `target-label` to localize the target caption.
 
+## Flat bars
+
+The bar keeps round ends and a hairline outline by default. For a flat track
+with square or lightly rounded ends, set the component tokens on the meter or
+an ancestor.
+
+```css
+ki-meter {
+  --ki-meter-track-radius: 2px;
+  --ki-meter-indicator-radius: 2px;
+  --ki-meter-track-edge-width: 0px;
+  --ki-meter-track-size: 6px;
+  --ki-meter-track-color: var(--ki-surface-s3);
+}
+```
+
+`--ki-meter-track-radius` and `--ki-meter-indicator-radius` default to the
+shared linear progress radius. `--ki-meter-track-edge-width` defaults to the
+data hairline. Zero removes the outline. Keep the track against its
+background at three to one.
+
 Attributes:
 - `bands` (string, default ''): Up to two distinct interior bullet band edges, separated by commas.
 - `label` (string, required): Visible and accessible name of the measurement.
@@ -10006,6 +9997,7 @@ CSS custom properties:
 - `--ki-meter-danger-color`: Danger fill. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-meter-gauge-size`: Gauge width unit. Default: `var(--ki-space-12xl)`.
 - `--ki-meter-indicator-color`: Meter fill. Default: `var(--ki-chart-1)`.
+- `--ki-meter-indicator-radius`: Fill corners in the bar form. Set a small value for a flat bar. Default: `var(--ki-progress-linear-radius)`.
 - `--ki-meter-label-gap`: Meter row gap. Default: `var(--ki-space-sm)`.
 - `--ki-meter-marker-inset`: Bullet marker inset. Default: `var(--ki-space-xxs)`.
 - `--ki-meter-reading-gap`: Gap between label and reading. Default: `var(--ki-space-xl)`.
@@ -10014,6 +10006,8 @@ CSS custom properties:
 - `--ki-meter-target-color`: Reference marker. Default: `var(--ki-text-high-em)`.
 - `--ki-meter-target-width`: Reference marker width. Default: `var(--ki-data-graphic-stroke)`.
 - `--ki-meter-track-color`: Meter track. Default: `var(--ki-progress-track-color)`.
+- `--ki-meter-track-edge-width`: Track outline width. Set zero for a track with no edge. Default: `var(--ki-data-graphic-hairline)`.
+- `--ki-meter-track-radius`: Track corners. Set a small value for a flat bar. Default: `var(--ki-progress-linear-radius)`.
 - `--ki-meter-track-size`: Bar thickness. Default: `var(--ki-space-md)`.
 - `--ki-meter-warning-color`: Warning fill. Default: `var(--ki-text-warning-high-em)`.
 - `--ki-progress-linear-radius`: dimension used by the progress component for linear radius. Default: `var(--ki-radius-round)`.
@@ -13795,6 +13789,24 @@ Assign a number array or use a comma-separated attribute. Use a label that
 names the metric and period. The guarded catalog also requires a heading
 and description so agents provide a subject and finding.
 
+## Bars
+
+Set `type="bar"` to draw one bar per value instead of a line.
+
+```html
+<ki-stat label="Net change" value="+4">
+  <ki-sparkline slot="chart" type="bar" values="3,-2,5,-4,6,2,4" height="36"
+    label="Net change, last seven days"
+    description="Gains outweigh losses over the week"></ki-sparkline>
+</ki-stat>
+```
+
+Bars rise from one shared zero baseline. Positive values extend above it and
+negative values below it, all on one scale. A zero value draws no bar. The area
+fill and the endpoint dot belong to the line form only. The name and the
+description match the line form. Set `--ki-sparkline-bar-radius` and
+`--ki-sparkline-bar-gap` to square the corners or change the spacing.
+
 Attributes:
 - `area` (boolean, default false): Fill below the trend line. Defaults to false.
 - `description` (string | undefined, required): Finding to announce with an agent-generated trend.
@@ -13802,6 +13814,7 @@ Attributes:
 - `height` (number, default 28, minimum 1): Height in pixels. Defaults to 28.
 - `label` (string | undefined): Name the trend and its period.
 - `tone` ("neutral" | "primary", default 'primary'): Ink for the trend. Defaults to primary, the rust categorical mark.
+- `type` ("bar" | "line" | undefined, default 'line'): Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it.
 - `values` (string, required): Finite observations, oldest first, as a number array or comma-separated attribute.
 - `width` (number | undefined, minimum 1): Width in pixels. Omit to fill the available space.
 
@@ -13810,7 +13823,7 @@ JavaScript properties: none
 Slots: none
 
 Parts:
-- `image`: SVG containing the trend.
+- `image`: Graphic containing the trend, drawn as a line or as bars.
 
 Events: none
 
@@ -13818,6 +13831,8 @@ Methods: none
 
 CSS custom properties:
 - `--ki-sparkline-area-opacity`: Area fill opacity. Default: `var(--ki-data-graphic-area-opacity)`.
+- `--ki-sparkline-bar-gap`: Space between bars in the bar form. Default: `var(--ki-space-xxs)`.
+- `--ki-sparkline-bar-radius`: Bar corners in the bar form. Default: `var(--ki-radius-component-xxs)`.
 - `--ki-sparkline-line-width`: Trend stroke width. Default: `var(--ki-data-graphic-sparkline-stroke)`.
 - `--ki-sparkline-neutral-ink`: Neutral trend ink. Default: `var(--ki-chart-neutral)`.
 - `--ki-sparkline-primary-ink`: Primary trend ink. Default: `var(--ki-chart-1)`.

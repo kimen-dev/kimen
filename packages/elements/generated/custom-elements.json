@@ -37771,15 +37771,6 @@
           "whenNotToUse": "display source code or offer a clickable control.",
           "attributes": [
             {
-              "name": "alt-key-label",
-              "fieldName": "altKeyLabel",
-              "type": {
-                "text": "string | undefined"
-              },
-              "default": "'Alt'",
-              "description": "Visible abbreviation for the Alt key outside Apple platforms."
-            },
-            {
               "name": "alt-label",
               "fieldName": "altLabel",
               "type": {
@@ -37789,15 +37780,6 @@
               "description": "Spoken name for the Alt key."
             },
             {
-              "name": "combined",
-              "fieldName": "combined",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Draw the whole combination in one keycap. Its accessible name stays the\nsequence of spoken key names."
-            },
-            {
               "name": "command-label",
               "fieldName": "commandLabel",
               "type": {
@@ -37805,15 +37787,6 @@
               },
               "default": "'Command'",
               "description": "Spoken name for the Command glyph."
-            },
-            {
-              "name": "control-key-label",
-              "fieldName": "controlKeyLabel",
-              "type": {
-                "text": "string | undefined"
-              },
-              "default": "'Ctrl'",
-              "description": "Visible abbreviation for the Control key outside Apple platforms."
             },
             {
               "name": "control-label",
@@ -37832,15 +37805,6 @@
               },
               "default": "'Enter'",
               "description": "Spoken name for the Return glyph."
-            },
-            {
-              "name": "escape-key-label",
-              "fieldName": "escapeKeyLabel",
-              "type": {
-                "text": "string | undefined"
-              },
-              "default": "'Esc'",
-              "description": "Visible abbreviation for the Escape key."
             },
             {
               "name": "escape-label",
@@ -37881,15 +37845,6 @@
               "description": "Spoken name for the Option glyph."
             },
             {
-              "name": "shift-key-label",
-              "fieldName": "shiftKeyLabel",
-              "type": {
-                "text": "string | undefined"
-              },
-              "default": "'Shift'",
-              "description": "Visible abbreviation for the Shift key outside Apple platforms."
-            },
-            {
               "name": "shift-label",
               "fieldName": "shiftLabel",
               "type": {
@@ -37911,18 +37866,6 @@
           "members": [
             {
               "kind": "field",
-              "name": "altKeyLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "default": "'Alt'",
-              "description": "Visible abbreviation for the Alt key outside Apple platforms.",
-              "attribute": "alt-key-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
               "name": "altLabel",
               "privacy": "public",
               "type": {
@@ -37935,18 +37878,6 @@
             },
             {
               "kind": "field",
-              "name": "combined",
-              "privacy": "public",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Draw the whole combination in one keycap. Its accessible name stays the\nsequence of spoken key names.",
-              "attribute": "combined",
-              "reflects": true
-            },
-            {
-              "kind": "field",
               "name": "commandLabel",
               "privacy": "public",
               "type": {
@@ -37955,18 +37886,6 @@
               "default": "'Command'",
               "description": "Spoken name for the Command glyph.",
               "attribute": "command-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "controlKeyLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "default": "'Ctrl'",
-              "description": "Visible abbreviation for the Control key outside Apple platforms.",
-              "attribute": "control-key-label",
               "reflects": false
             },
             {
@@ -37991,18 +37910,6 @@
               "default": "'Enter'",
               "description": "Spoken name for the Return glyph.",
               "attribute": "enter-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
-              "name": "escapeKeyLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "default": "'Esc'",
-              "description": "Visible abbreviation for the Escape key.",
-              "attribute": "escape-key-label",
               "reflects": false
             },
             {
@@ -38057,18 +37964,6 @@
             },
             {
               "kind": "field",
-              "name": "shiftKeyLabel",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "default": "'Shift'",
-              "description": "Visible abbreviation for the Shift key outside Apple platforms.",
-              "attribute": "shift-key-label",
-              "reflects": false
-            },
-            {
-              "kind": "field",
               "name": "shiftLabel",
               "privacy": "public",
               "type": {
@@ -38097,7 +37992,7 @@
           "cssParts": [
             {
               "name": "key",
-              "description": "Each individual keycap, or the single keycap when combined."
+              "description": "Each individual keycap."
             },
             {
               "name": "shortcut",
@@ -41649,19 +41544,9 @@
               "default": "var(--ki-text-primary-on-primary-light)"
             },
             {
-              "name": "--ki-message-event-align",
-              "description": "Position of the event text between its two rules as a fraction of the line: 0 starts the line and removes the leading rule, 0.5 centers it between both rules, 1 ends the line and removes the trailing rule.",
-              "default": "0.5"
-            },
-            {
               "name": "--ki-message-event-fg",
               "description": "Text and icon ink of a system event on the page surface.",
               "default": "var(--ki-text-supporting)"
-            },
-            {
-              "name": "--ki-message-event-text-align",
-              "description": "Alignment of event text that wraps onto several lines. Use start with an align of 0 and end with an align of 1.",
-              "default": "center"
             },
             {
               "name": "--ki-message-padding",
@@ -42085,6 +41970,11 @@
               "default": "var(--ki-chart-1)"
             },
             {
+              "name": "--ki-meter-indicator-radius",
+              "description": "Fill corners in the bar form. Set a small value for a flat bar.",
+              "default": "var(--ki-progress-linear-radius)"
+            },
+            {
               "name": "--ki-meter-label-gap",
               "description": "Meter row gap.",
               "default": "var(--ki-space-sm)"
@@ -42123,6 +42013,16 @@
               "name": "--ki-meter-track-color",
               "description": "Meter track.",
               "default": "var(--ki-progress-track-color)"
+            },
+            {
+              "name": "--ki-meter-track-edge-width",
+              "description": "Track outline width. Set zero for a track with no edge.",
+              "default": "var(--ki-data-graphic-hairline)"
+            },
+            {
+              "name": "--ki-meter-track-radius",
+              "description": "Track corners. Set a small value for a flat bar.",
+              "default": "var(--ki-progress-linear-radius)"
             },
             {
               "name": "--ki-meter-track-size",
@@ -57146,6 +57046,15 @@
               "description": "Ink for the trend. Defaults to primary, the rust categorical mark."
             },
             {
+              "name": "type",
+              "fieldName": "type",
+              "type": {
+                "text": "\"bar\" | \"line\" | undefined"
+              },
+              "default": "'line'",
+              "description": "Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it."
+            },
+            {
               "name": "values",
               "fieldName": "values",
               "type": {
@@ -57241,6 +57150,18 @@
             },
             {
               "kind": "field",
+              "name": "type",
+              "privacy": "public",
+              "type": {
+                "text": "\"bar\" | \"line\" | undefined"
+              },
+              "default": "'line'",
+              "description": "Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it.",
+              "attribute": "type",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "values",
               "privacy": "public",
               "type": {
@@ -57270,7 +57191,7 @@
           "cssParts": [
             {
               "name": "image",
-              "description": "SVG containing the trend."
+              "description": "Graphic containing the trend, drawn as a line or as bars."
             }
           ],
           "cssProperties": [
@@ -57278,6 +57199,16 @@
               "name": "--ki-sparkline-area-opacity",
               "description": "Area fill opacity.",
               "default": "var(--ki-data-graphic-area-opacity)"
+            },
+            {
+              "name": "--ki-sparkline-bar-gap",
+              "description": "Space between bars in the bar form.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-sparkline-bar-radius",
+              "description": "Bar corners in the bar form.",
+              "default": "var(--ki-radius-component-xxs)"
             },
             {
               "name": "--ki-sparkline-line-width",

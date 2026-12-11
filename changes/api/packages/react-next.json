@@ -1055,7 +1055,7 @@
   "KiSparkline": {
     "signatures": [
       {
-        "effectiveProps": "3d3ec779c095cc4e1b35e15fa8a1d883add7edac54ff93b9dd7815ec682055aa",
+        "effectiveProps": "c9cc3ff0960b7f427b90622093f7210299ac3c26d466d2f7b990a86fdb7a2374",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],

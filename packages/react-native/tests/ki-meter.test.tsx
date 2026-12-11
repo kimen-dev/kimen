@@ -143,3 +143,29 @@ it.each([false, true])('S4 fills every track at the exact upper bound (RTL %s)',
     }
   }
 });
+
+const trackView = () =>
+  first(hosts('View').filter((node) => styles(node).borderWidth !== undefined));
+
+it('S8 keeps the round track and hairline edge of a bare bar', async () => {
+  await renderData(<KiMeter label="Storage" value={72} unit="GB" />, [meter]);
+  const tokens = meter.select({});
+  const edge = tokens['ki-meter-track-edge-width'];
+  const size = tokens['ki-meter-track-size'];
+  expect(edge).toBeGreaterThan(0);
+  expect(styles(trackView())).toMatchObject({ borderWidth: edge, borderRadius: size / 2 });
+});
+
+it('S9 draws a flat bar through the track radius, edge and size tokens', async () => {
+  await renderData(<KiMeter label="Storage" value={72} unit="GB" />, [meter], {
+    tokens: {
+      'ki-meter-track-radius': 2,
+      'ki-meter-track-edge-width': 0,
+      'ki-meter-track-size': 6,
+      'ki-meter-track-color': '#345678',
+    },
+  });
+  expect(styles(trackView())).toMatchObject({ borderWidth: 0, borderRadius: 2 });
+  expect(first(hosts('RNSVGSvgView')).props.vbHeight).toBe(6);
+  expect(paint(first(hosts('RNSVGRect')).props.fill)).toBe(paint('#345678'));
+});

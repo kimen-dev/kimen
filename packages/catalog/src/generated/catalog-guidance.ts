@@ -1570,19 +1570,14 @@ export const catalogGuidance: CatalogGuidance = {
     "description": "Displays the keys in a keyboard shortcut using native keyboard-input markup.",
     "events": {},
     "props": {
-      "alt-key-label": "Visible abbreviation for the Alt key outside Apple platforms.",
       "alt-label": "Spoken name for the Alt key.",
-      "combined": "Draw the whole combination in one keycap. Its accessible name stays the\nsequence of spoken key names.",
       "command-label": "Spoken name for the Command glyph.",
-      "control-key-label": "Visible abbreviation for the Control key outside Apple platforms.",
       "control-label": "Spoken name for the Control key.",
       "enter-label": "Spoken name for the Return glyph.",
-      "escape-key-label": "Visible abbreviation for the Escape key.",
       "escape-label": "Spoken name for the Escape key.",
       "keys": "A key or plus-separated chord. Mod resolves to Command on Apple platforms\nand Control elsewhere. Use Ctrl++ for Control and the plus key.",
       "meta-label": "Spoken name for the Meta key on non-Apple platforms.",
       "option-label": "Spoken name for the Option glyph.",
-      "shift-key-label": "Visible abbreviation for the Shift key outside Apple platforms.",
       "shift-label": "Spoken name for the Shift key.",
       "size": "Use sm in menus and tooltips or md in running text."
     },
@@ -2530,6 +2525,7 @@ export const catalogGuidance: CatalogGuidance = {
       "height": "Height in pixels. Defaults to 28.",
       "label": "Name the trend and its period.",
       "tone": "Ink for the trend. Defaults to primary, the rust categorical mark.",
+      "type": "Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it.",
       "values": "Finite observations, oldest first, as a number array or comma-separated attribute.",
       "width": "Width in pixels. Omit to fill the available space."
     },
