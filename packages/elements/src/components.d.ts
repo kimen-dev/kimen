@@ -115,7 +115,7 @@ import { TopNavScrollBehavior, TopNavTitleAlign, TopNavVariant } from "./compone
 import { TopNavSize } from "./components/ki-top-nav/ki-top-nav.layout";
 import { KiTourEndDetail, KiTourEntry, KiTourStepChangeDetail } from "./components/ki-tour/ki-tour";
 import { KiTranscriptSegment } from "./components/ki-transcript/ki-transcript.model";
-import { KiTreeMoveDetail, KiTreeSelection } from "./components/ki-tree/ki-tree";
+import { KiTreeSelection } from "./components/ki-tree/ki-tree";
 import { KiUserMenuSelectDetail, KiUserMenuTheme } from "./components/ki-user-menu/ki-user-menu";
 import { KiVoiceInputState } from "./components/ki-voice-input/ki-voice-input";
 import { KiWizardItem } from "./components/ki-wizard/ki-wizard";
@@ -233,7 +233,7 @@ export { TopNavScrollBehavior, TopNavTitleAlign, TopNavVariant } from "./compone
 export { TopNavSize } from "./components/ki-top-nav/ki-top-nav.layout";
 export { KiTourEndDetail, KiTourEntry, KiTourStepChangeDetail } from "./components/ki-tour/ki-tour";
 export { KiTranscriptSegment } from "./components/ki-transcript/ki-transcript.model";
-export { KiTreeMoveDetail, KiTreeSelection } from "./components/ki-tree/ki-tree";
+export { KiTreeSelection } from "./components/ki-tree/ki-tree";
 export { KiUserMenuSelectDetail, KiUserMenuTheme } from "./components/ki-user-menu/ki-user-menu";
 export { KiVoiceInputState } from "./components/ki-voice-input/ki-voice-input";
 export { KiWizardItem } from "./components/ki-wizard/ki-wizard";
@@ -4524,15 +4524,30 @@ export namespace Components {
      */
     interface KiKbd {
         /**
+          * Visible abbreviation for the Alt key outside Apple platforms.
+          * @default 'Alt'
+         */
+        "altKeyLabel"?: string;
+        /**
           * Spoken name for the Alt key.
           * @default 'Alt'
          */
         "altLabel": string;
         /**
+          * Draw the whole combination in one keycap. Its accessible name stays the sequence of spoken key names.
+          * @default false
+         */
+        "combined"?: boolean;
+        /**
           * Spoken name for the Command glyph.
           * @default 'Command'
          */
         "commandLabel": string;
+        /**
+          * Visible abbreviation for the Control key outside Apple platforms.
+          * @default 'Ctrl'
+         */
+        "controlKeyLabel"?: string;
         /**
           * Spoken name for the Control key.
           * @default 'Control'
@@ -4543,6 +4558,11 @@ export namespace Components {
           * @default 'Enter'
          */
         "enterLabel": string;
+        /**
+          * Visible abbreviation for the Escape key.
+          * @default 'Esc'
+         */
+        "escapeKeyLabel"?: string;
         /**
           * Spoken name for the Escape key.
           * @default 'Escape'
@@ -4564,6 +4584,11 @@ export namespace Components {
           * @default 'Option'
          */
         "optionLabel": string;
+        /**
+          * Visible abbreviation for the Shift key outside Apple platforms.
+          * @default 'Shift'
+         */
+        "shiftKeyLabel"?: string;
         /**
           * Spoken name for the Shift key.
           * @default 'Shift'
@@ -8535,35 +8560,10 @@ export namespace Components {
      */
     interface KiTree {
         /**
-          * Localized announcement of a move that was cancelled or refused. Uses {item}.
-          * @default 'Move cancelled: {item}'
-         */
-        "cancelLabel"?: string;
-        /**
-          * Localized announcement of the position a drag points at. Uses {parent} and {position}.
-          * @default '{parent}, position {position}'
-         */
-        "destinationLabel"?: string;
-        /**
           * Accessible name of the hierarchy. Localize it and make it distinct among nearby trees.
           * @default 'Tree'
          */
         "label": string;
-        /**
-          * Localized announcement when a drag picks up an item. Uses {item}.
-          * @default 'Picked up {item}'
-         */
-        "pickupLabel"?: string;
-        /**
-          * Lets people reorder items by dragging a row or with Alt and the arrow keys. The tree only requests each move. Apply it to your own list of items.
-          * @default false
-         */
-        "reorderable"?: boolean;
-        /**
-          * Localized announcement of a requested move. Uses {item}, {parent} and {position}.
-          * @default 'Move requested: {item} to {parent}, position {position}'
-         */
-        "requestLabel"?: string;
         /**
           * Use none for navigation, single for one selected item, or multiple for checkable branches.
           * @default 'single'
@@ -12610,7 +12610,6 @@ declare global {
     };
     interface HTMLKiTreeElementEventMap {
         "ki-selection-change": { selectedItems: HTMLKiTreeItemElement[] };
-        "ki-move": KiTreeMoveDetail;
     }
     /**
      * A named hierarchy with collapsible branches and independent keyboard focus.
@@ -17559,15 +17558,30 @@ declare namespace LocalJSX {
      */
     interface KiKbd {
         /**
+          * Visible abbreviation for the Alt key outside Apple platforms.
+          * @default 'Alt'
+         */
+        "altKeyLabel"?: string;
+        /**
           * Spoken name for the Alt key.
           * @default 'Alt'
          */
         "altLabel"?: string;
         /**
+          * Draw the whole combination in one keycap. Its accessible name stays the sequence of spoken key names.
+          * @default false
+         */
+        "combined"?: boolean;
+        /**
           * Spoken name for the Command glyph.
           * @default 'Command'
          */
         "commandLabel"?: string;
+        /**
+          * Visible abbreviation for the Control key outside Apple platforms.
+          * @default 'Ctrl'
+         */
+        "controlKeyLabel"?: string;
         /**
           * Spoken name for the Control key.
           * @default 'Control'
@@ -17578,6 +17592,11 @@ declare namespace LocalJSX {
           * @default 'Enter'
          */
         "enterLabel"?: string;
+        /**
+          * Visible abbreviation for the Escape key.
+          * @default 'Esc'
+         */
+        "escapeKeyLabel"?: string;
         /**
           * Spoken name for the Escape key.
           * @default 'Escape'
@@ -17599,6 +17618,11 @@ declare namespace LocalJSX {
           * @default 'Option'
          */
         "optionLabel"?: string;
+        /**
+          * Visible abbreviation for the Shift key outside Apple platforms.
+          * @default 'Shift'
+         */
+        "shiftKeyLabel"?: string;
         /**
           * Spoken name for the Shift key.
           * @default 'Shift'
@@ -21796,43 +21820,14 @@ declare namespace LocalJSX {
      */
     interface KiTree {
         /**
-          * Localized announcement of a move that was cancelled or refused. Uses {item}.
-          * @default 'Move cancelled: {item}'
-         */
-        "cancelLabel"?: string;
-        /**
-          * Localized announcement of the position a drag points at. Uses {parent} and {position}.
-          * @default '{parent}, position {position}'
-         */
-        "destinationLabel"?: string;
-        /**
           * Accessible name of the hierarchy. Localize it and make it distinct among nearby trees.
           * @default 'Tree'
          */
         "label"?: string;
         /**
-          * Requests moving an item to a new position. Positions are zero-based among the item children of one parent, and `to.index` counts after the item is taken out. The tree does not move anything itself. Reorder your own items to confirm. Call `preventDefault()` to refuse the move, which announces its cancellation.
-         */
-        "onKi-move"?: (event: KiTreeCustomEvent<KiTreeMoveDetail>) => void;
-        /**
           * Emitted after a user selection changes. Selected items are in tree order.
          */
         "onKi-selection-change"?: (event: KiTreeCustomEvent<{ selectedItems: HTMLKiTreeItemElement[] }>) => void;
-        /**
-          * Localized announcement when a drag picks up an item. Uses {item}.
-          * @default 'Picked up {item}'
-         */
-        "pickupLabel"?: string;
-        /**
-          * Lets people reorder items by dragging a row or with Alt and the arrow keys. The tree only requests each move. Apply it to your own list of items.
-          * @default false
-         */
-        "reorderable"?: boolean;
-        /**
-          * Localized announcement of a requested move. Uses {item}, {parent} and {position}.
-          * @default 'Move requested: {item} to {parent}, position {position}'
-         */
-        "requestLabel"?: string;
         /**
           * Use none for navigation, single for one selected item, or multiple for checkable branches.
           * @default 'single'
@@ -23528,6 +23523,11 @@ declare namespace LocalJSX {
     interface KiKbdAttributes {
         "keys": string;
         "size": 'sm' | 'md';
+        "combined"?: boolean;
+        "controlKeyLabel"?: string;
+        "shiftKeyLabel"?: string;
+        "altKeyLabel"?: string;
+        "escapeKeyLabel"?: string;
         "commandLabel": string;
         "controlLabel": string;
         "optionLabel": string;
@@ -24324,11 +24324,6 @@ declare namespace LocalJSX {
     interface KiTreeAttributes {
         "label": string;
         "selection": KiTreeSelection;
-        "reorderable"?: boolean;
-        "pickupLabel"?: string;
-        "destinationLabel"?: string;
-        "requestLabel"?: string;
-        "cancelLabel"?: string;
     }
     interface KiTreeItemAttributes {
         "expanded": boolean;

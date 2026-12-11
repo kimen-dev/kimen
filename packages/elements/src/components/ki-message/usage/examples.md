@@ -7,6 +7,20 @@
 <ki-message message-role="event" icon-name="search">Found the export guide</ki-message>
 ```
 
+## Start-aligned event
+
+An event is centered between two rules by default. Set the align token to `0`
+to start the line at the leading edge, which removes the leading rule, or to
+`1` to end it at the trailing edge. Add the text alignment token so wrapped
+lines follow the same edge.
+
+```html
+<ki-message
+  message-role="event"
+  style="--ki-message-event-align: 0; --ki-message-event-text-align: start"
+>Seed updated</ki-message>
+```
+
 ## Assistant reply with an avatar and action
 
 The `author` prop names the article. Put formatted content in the default

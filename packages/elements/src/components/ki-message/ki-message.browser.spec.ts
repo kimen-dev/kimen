@@ -78,6 +78,30 @@ it('S1 distinguishes the question, event and assistant reply by layout', async (
     .toBeInstanceOf(SVGElement);
 });
 
+function ruleWidth(selector: string, pseudo: '::before' | '::after'): number {
+  return Number.parseFloat(getComputedStyle(part(selector, 'message'), pseudo).width);
+}
+
+it('S21 starts the event line at the leading edge without a leading rule', async () => {
+  fixture.innerHTML = `<ki-message id="event" message-role="event" style="--ki-message-event-align: 0; --ki-message-event-text-align: start">Seed updated</ki-message>`;
+  await expect.element(page.getByRole('article', { name: 'System event' })).toBeVisible();
+  const line = part('#event', 'message').getBoundingClientRect();
+  const content = part('#event', 'content').getBoundingClientRect();
+  expect(content.left).toBeCloseTo(line.left, 0);
+  expect(ruleWidth('#event', '::before')).toBe(0);
+  expect(ruleWidth('#event', '::after')).toBeGreaterThan(0);
+});
+
+it('S22 ends the event line at the trailing edge without a trailing rule', async () => {
+  fixture.innerHTML = `<ki-message id="event" message-role="event" style="--ki-message-event-align: 1; --ki-message-event-text-align: end">Seed updated</ki-message>`;
+  await expect.element(page.getByRole('article', { name: 'System event' })).toBeVisible();
+  const line = part('#event', 'message').getBoundingClientRect();
+  const content = part('#event', 'content').getBoundingClientRect();
+  expect(content.right).toBeCloseTo(line.right, 0);
+  expect(ruleWidth('#event', '::after')).toBe(0);
+  expect(ruleWidth('#event', '::before')).toBeGreaterThan(0);
+});
+
 it('S2 renders custom avatar, rich content and interactive actions in reading order', async () => {
   fixture.innerHTML = `
     <ki-message id="reply" author="Ava said">

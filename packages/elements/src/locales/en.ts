@@ -389,13 +389,17 @@ const messages: LocaleMessages = {
     "rootLabel": "Root"
   },
   "ki-kbd": {
+    "altKeyLabel": "Alt",
     "altLabel": "Alt",
     "commandLabel": "Command",
+    "controlKeyLabel": "Ctrl",
     "controlLabel": "Control",
     "enterLabel": "Enter",
+    "escapeKeyLabel": "Esc",
     "escapeLabel": "Escape",
     "metaLabel": "Meta",
     "optionLabel": "Option",
+    "shiftKeyLabel": "Shift",
     "shiftLabel": "Shift"
   },
   "ki-lightbox": {
@@ -729,21 +733,13 @@ const messages: LocaleMessages = {
     "seekLabel": "Play from {time}"
   },
   "ki-tree": {
-    "cancelLabel": "Move cancelled: {item}",
-    "destinationLabel": "{parent}, position {position}",
-    "label": "Tree",
-    "pickupLabel": "Picked up {item}",
-    "requestLabel": "Move requested: {item} to {parent}, position {position}"
+    "label": "Tree"
   },
   "ki-tree-item": {
     "collapseLabel": "Collapse",
     "expandLabel": "Expand",
     "levelLabel": "Level {level}",
     "loadingLabel": "Loading",
-    "moveDownLabel": "Move down",
-    "moveInLabel": "Move in",
-    "moveOutLabel": "Move out",
-    "moveUpLabel": "Move up",
     "selectLabel": "Select"
   },
   "ki-user-menu": {

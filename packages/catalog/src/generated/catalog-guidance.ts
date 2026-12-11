@@ -1570,14 +1570,19 @@ export const catalogGuidance: CatalogGuidance = {
     "description": "Displays the keys in a keyboard shortcut using native keyboard-input markup.",
     "events": {},
     "props": {
+      "alt-key-label": "Visible abbreviation for the Alt key outside Apple platforms.",
       "alt-label": "Spoken name for the Alt key.",
+      "combined": "Draw the whole combination in one keycap. Its accessible name stays the\nsequence of spoken key names.",
       "command-label": "Spoken name for the Command glyph.",
+      "control-key-label": "Visible abbreviation for the Control key outside Apple platforms.",
       "control-label": "Spoken name for the Control key.",
       "enter-label": "Spoken name for the Return glyph.",
+      "escape-key-label": "Visible abbreviation for the Escape key.",
       "escape-label": "Spoken name for the Escape key.",
       "keys": "A key or plus-separated chord. Mod resolves to Command on Apple platforms\nand Control elsewhere. Use Ctrl++ for Control and the plus key.",
       "meta-label": "Spoken name for the Meta key on non-Apple platforms.",
       "option-label": "Spoken name for the Option glyph.",
+      "shift-key-label": "Visible abbreviation for the Shift key outside Apple platforms.",
       "shift-label": "Spoken name for the Shift key.",
       "size": "Use sm in menus and tooltips or md in running text."
     },
@@ -3152,16 +3157,10 @@ export const catalogGuidance: CatalogGuidance = {
   "ki-tree": {
     "description": "A named hierarchy with collapsible branches and independent keyboard focus.",
     "events": {
-      "ki-move": "Requests moving an item to a new position. Positions are zero-based among\nthe item children of one parent, and `to.index` counts after the item is\ntaken out. The tree does not move anything itself. Reorder your own items\nto confirm. Call `preventDefault()` to refuse the move, which\nannounces its cancellation.",
       "ki-selection-change": "Emitted after a user selection changes. Selected items are in tree order."
     },
     "props": {
-      "cancel-label": "Localized announcement of a move that was cancelled or refused. Uses {item}.",
-      "destination-label": "Localized announcement of the position a drag points at. Uses {parent} and {position}.",
       "label": "Accessible name of the hierarchy. Localize it and make it distinct among nearby trees.",
-      "pickup-label": "Localized announcement when a drag picks up an item. Uses {item}.",
-      "reorderable": "Lets people reorder items by dragging a row or with Alt and the arrow\nkeys. The tree only requests each move. Apply it to your own list of items.",
-      "request-label": "Localized announcement of a requested move. Uses {item}, {parent} and {position}.",
       "selection": "Use none for navigation, single for one selected item, or multiple for checkable branches."
     },
     "slots": {
@@ -3187,8 +3186,7 @@ export const catalogGuidance: CatalogGuidance = {
       "selected": "Selected state. The tree keeps it in sync with single selection or fully checked branches."
     },
     "slots": {
-      "": "The row label or native destination, and directly nested ki-tree-item children.",
-      "end": "A short status word or badge at the end of the row, such as draft or published.\nAssistive technology reads it as the item's description after its name, and it\nnever joins the name or the type-ahead text. Keep it non-interactive."
+      "": "The row label or native destination, and directly nested ki-tree-item children."
     },
     "whenNotToUse": "standalone controls, form checkboxes, or a row with other\ninteractive descendants.",
     "whenToUse": "label a file, category or destination in a hierarchy. Nest more\nki-tree-item children for a branch."

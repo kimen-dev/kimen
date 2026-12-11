@@ -14,10 +14,19 @@ display source code or offer a clickable control.
 
 # Using ki-kbd
 
-Use plus signs to separate keys and a trailing double plus for the plus key. Use `Mod+K` for a shortcut that follows the platform. Localize the spoken names with the modifier and key label props.
+Use plus signs to separate keys and a trailing double plus for the plus key. Use `Mod+K` for a shortcut that follows the platform. Localize the spoken names with the modifier and key label props. Outside Apple platforms the visible abbreviations follow the page language, and the `control-key-label`, `shift-key-label`, `alt-key-label` and `escape-key-label` props set them directly.
 
 ```html
 <p>On macOS, press <ki-kbd keys="Command+K"></ki-kbd> to search.</p>
+```
+
+## One keycap for a whole combination
+
+Add `combined` to draw the keys of a combination inside a single keycap. Its
+accessible name is still the sequence of spoken key names.
+
+```html
+<p>Press <ki-kbd combined keys="Option+Space"></ki-kbd> to open the launcher.</p>
 ```
 
 ## Token stylesheets
@@ -29,14 +38,19 @@ Use plus signs to separate keys and a trailing double plus for the plus key. Use
 
 ## Attributes
 
+- `alt-key-label` (string | undefined, default 'Alt'): Visible abbreviation for the Alt key outside Apple platforms.
 - `alt-label` (string, default 'Alt'): Spoken name for the Alt key.
+- `combined` (boolean | undefined, default false): Draw the whole combination in one keycap. Its accessible name stays the sequence of spoken key names.
 - `command-label` (string, default 'Command'): Spoken name for the Command glyph.
+- `control-key-label` (string | undefined, default 'Ctrl'): Visible abbreviation for the Control key outside Apple platforms.
 - `control-label` (string, default 'Control'): Spoken name for the Control key.
 - `enter-label` (string, default 'Enter'): Spoken name for the Return glyph.
+- `escape-key-label` (string | undefined, default 'Esc'): Visible abbreviation for the Escape key.
 - `escape-label` (string, default 'Escape'): Spoken name for the Escape key.
 - `keys` (string, required, default ''): A key or plus-separated chord. Mod resolves to Command on Apple platforms and Control elsewhere. Use Ctrl++ for Control and the plus key.
 - `meta-label` (string, default 'Meta'): Spoken name for the Meta key on non-Apple platforms.
 - `option-label` (string, default 'Option'): Spoken name for the Option glyph.
+- `shift-key-label` (string | undefined, default 'Shift'): Visible abbreviation for the Shift key outside Apple platforms.
 - `shift-label` (string, default 'Shift'): Spoken name for the Shift key.
 - `size` ("md" | "sm", default 'md'): Use sm in menus and tooltips or md in running text.
 
@@ -50,7 +64,7 @@ None.
 
 ## Parts
 
-- `key`: Each individual keycap.
+- `key`: Each individual keycap, or the single keycap when combined.
 - `shortcut`: The full shortcut.
 
 ## Events

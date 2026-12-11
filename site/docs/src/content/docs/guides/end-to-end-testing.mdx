@@ -1,0 +1,183 @@
+---
+title: End-to-end testing
+description: Reach Kimen components from Playwright and WebDriver tests by role and accessible name, through shadow roots and the top layer.
+---
+
+Kimen components keep their real controls in a shadow tree, and the menu and
+dialog paint in the browser's top layer. Both are invisible to a test that
+searches the page with a plain CSS selector, which is why a hand-built
+`<button>` becomes unreachable the day it is replaced by a `ki-button`. This
+guide shows how to reach each component without reaching into its internals.
+
+## Reach it the way a person does
+
+Find a component by its role and accessible name first. Your markup already
+supplies the name: the text of a button, the `label` of a field, the
+`heading` of a dialog, the `label` of a menu. A test that uses it keeps
+working when the component's internal markup changes, and it fails when a name
+disappears, which is a real defect.
+
+Playwright's locators work in shadow DOM by default. Role, text, label and CSS
+locators all pierce open shadow roots. Two exceptions apply: XPath does not,
+and closed shadow roots are not supported. The shadow roots of `ki-*` elements
+are open, so nothing needs configuring:
+
+```ts
+await page.getByRole('button', { name: 'Actions' }).click();
+await page.getByRole('menuitem', { name: 'Rename' }).click();
+await page.getByRole('textbox', { name: 'Comments' }).fill('Ship it');
+await expect(page.getByRole('dialog', { name: 'Delete draft?' })).toBeVisible();
+```
+
+Prefer these over `page.locator('ki-textarea textarea')`. The second form
+couples the test to a part of the shadow tree that Kimen is free to change.
+
+## Components that need a note
+
+### ki-menu
+
+The trigger is your own button, linked through `anchor`. The popup is a
+`popover` in the top layer, and it stays in the DOM when it moves there. While
+it is closed, the browser hides it, so its items are not interactable until
+you open it. Click the trigger, or focus it and press Enter, Space or an
+arrow key, then wait for the menu:
+
+```ts
+await page.getByRole('button', { name: 'Actions' }).click();
+await expect(page.getByRole('menu', { name: 'Row actions' })).toBeVisible();
+await page.getByRole('menuitem', { name: 'Rename' }).click();
+await expect(page.locator('ki-menu')).not.toHaveAttribute('open');
+```
+
+The menu's name is its `label`, or the trigger's name when you set none. Its
+items are `menuitem`, `menuitemcheckbox` and `menuitemradio`, named by their
+text. A plain action closes the popup after it reports `ki-select`, while a
+checkbox keeps it open. Escape closes the popup and returns focus to the
+trigger.
+
+### ki-dialog
+
+`ki-dialog` wraps a native modal dialog. It opens through
+`commandfor` and `command="show-modal"` on a button, through `show()`, or
+through the `open` property. Its name comes from `heading`, and its body and
+`footer` slot content stay in the light DOM, so you reach your own buttons
+the usual way:
+
+```ts
+await page.getByRole('button', { name: 'Delete draft' }).click();
+const dialog = page.getByRole('dialog', { name: 'Delete draft?' });
+await expect(dialog).toBeVisible();
+await dialog.getByRole('button', { name: 'Delete' }).click();
+await expect(dialog).toBeHidden();
+```
+
+Like any modal dialog, an open `ki-dialog` makes the rest of the page inert.
+A test that clicks something behind it fails, as a person would. Close the
+dialog first.
+
+### ki-textarea
+
+The editable field is a native `<textarea>` inside the shadow root, named by
+the component's `label`. The host element is form-associated: its value reaches
+the form under `name`. Fill the textbox rather than the host:
+
+```ts
+const notes = page.getByRole('textbox', { name: 'Comments' });
+await notes.fill('Ship it');
+await expect(notes).toHaveValue('Ship it');
+```
+
+The host also has a `value` property, which is a quick way to read the text
+from a script. To set text in a test, type into the field so the
+component sees the same events a person produces.
+
+## Wait for registration and the first render
+
+A `ki-*` tag is plain markup until its definition runs. A server-rendered page
+shows the tags before that, and a lazy loader defines each tag when it first
+appears. Wait for the tag before a script calls its methods:
+
+```ts
+await page.evaluate(() => customElements.whenDefined('ki-menu'));
+```
+
+Defined is not rendered: the shadow tree is built a moment later, and Kimen's
+own tests wait for the `hydrated` class on the host. Role locators wait for
+their target by themselves, so most tests need neither. Use the class when a
+script reads the shadow tree directly:
+
+```ts
+await expect(page.locator('ki-textarea')).toHaveClass(/hydrated/);
+```
+
+## WebDriver
+
+WebDriver's locator strategies are CSS selector, link text, partial link text,
+tag name and XPath. All of them search the light DOM of the current document
+and none sees into a shadow root. Selectors that name a `ki-*` host, or
+content you slotted into it, work as always. Anything the component renders
+itself needs one more step: take the host's shadow root, then search it.
+
+Selenium 4 exposes the root as `getShadowRoot()` on a web element. Search it
+with CSS selectors:
+
+```java
+WebElement host = driver.findElement(By.cssSelector("ki-textarea[name='comments']"));
+WebElement field = host.getShadowRoot().findElement(By.cssSelector("textarea"));
+field.sendKeys("Ship it");
+```
+
+When your driver has no such method, read the open root from a script. The
+root is `element.shadowRoot`:
+
+```js
+const field = await driver.executeScript(
+  'return arguments[0].shadowRoot.querySelector("textarea")',
+  host,
+);
+await field.sendKeys('Ship it');
+```
+
+Four points keep a WebDriver suite steady:
+
+- Send keys to the inner field, not to the `ki-textarea` host.
+- Click the `ki-menu-item` or `ki-button` host. The click lands on the control
+  inside it, and the event still reaches listeners on the host.
+- The top layer changes how an element is stacked and not where it lives. The
+  menu popup and the dialog stay in the DOM, so no frame or window switch is
+  needed. A closed menu or dialog is not displayed, so wait for it to open
+  before you click inside it.
+- Wait for the definition before you ask for a shadow root. Until the tag is
+  defined the host has none, and the driver answers with a no-such-shadow-root
+  error. Right after that the root is still empty, so poll for the `hydrated`
+  class on the host before you search inside it.
+
+## Keep tests stable
+
+Kimen documents each component's `::part` names so that you can style it. They
+describe styling hooks and do not promise a testing contract, so selectors such
+as `[part="textarea"]` break more easily than a role and a name. Leave them to
+styling.
+
+Where a role and a name are not enough, for example two identical rows, give
+the host its own hook. Attributes you write on a `ki-*` element stay in the
+light DOM, so any driver can reach them. Playwright's `getByTestId` reads
+`data-testid`, and a role locator can then search inside the host:
+
+```html
+<ki-textarea label="Comments" data-testid="comments-field"></ki-textarea>
+```
+
+```ts
+await page.getByTestId('comments-field').getByRole('textbox').fill('Ship it');
+```
+
+`ki-menu-item` already carries your `value` attribute, so
+`ki-menu-item[value="rename"]` identifies one action without a test id. Do the
+same with `name` on form fields. A hook of your own beats a hook that depends
+on the way a component draws itself.
+
+For accessibility checks next to these tests, see the
+[accessibility model](/docs/guides/accessibility/). The component pages
+document the roles and names of each element: [menu](/docs/components/menu/),
+[dialog](/docs/components/dialog/) and [textarea](/docs/components/textarea/).

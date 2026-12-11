@@ -623,7 +623,7 @@
   "KiKbd": {
     "signatures": [
       {
-        "effectiveProps": "f6237971cbfd91785c0fff0c9d9e3cc5f2b0b5913cfaf6c35c6a047048d05ff8",
+        "effectiveProps": "b7499436cdb37d5861092ea507dc76dc521cf9e07f409400c50fe322b654bb55",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],

@@ -48497,13 +48497,45 @@
         },
         {
           "name": "part",
-          "text": "key - Each individual keycap."
+          "text": "key - Each individual keycap, or the single keycap when combined."
         }
       ],
       "usage": {
-        "examples": "# Using ki-kbd\n\nUse plus signs to separate keys and a trailing double plus for the plus key. Use `Mod+K` for a shortcut that follows the platform. Localize the spoken names with the modifier and key label props.\n\n```html\n<p>On macOS, press <ki-kbd keys=\"Command+K\"></ki-kbd> to search.</p>\n```\n"
+        "examples": "# Using ki-kbd\n\nUse plus signs to separate keys and a trailing double plus for the plus key. Use `Mod+K` for a shortcut that follows the platform. Localize the spoken names with the modifier and key label props. Outside Apple platforms the visible abbreviations follow the page language, and the `control-key-label`, `shift-key-label`, `alt-key-label` and `escape-key-label` props set them directly.\n\n```html\n<p>On macOS, press <ki-kbd keys=\"Command+K\"></ki-kbd> to search.</p>\n```\n\n## One keycap for a whole combination\n\nAdd `combined` to draw the keys of a combination inside a single keycap. Its\naccessible name is still the sequence of spoken key names.\n\n```html\n<p>Press <ki-kbd combined keys=\"Option+Space\"></ki-kbd> to open the launcher.</p>\n```\n"
       },
       "props": [
+        {
+          "name": "altKeyLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "alt-key-label",
+          "reflectToAttr": false,
+          "docs": "Visible abbreviation for the Alt key outside Apple platforms.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Alt'"
+            }
+          ],
+          "default": "'Alt'",
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
         {
           "name": "altLabel",
           "type": "string",
@@ -48534,6 +48566,38 @@
           "setter": false
         },
         {
+          "name": "combined",
+          "type": "boolean | undefined",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "combined",
+          "reflectToAttr": true,
+          "docs": "Draw the whole combination in one keycap. Its accessible name stays the\nsequence of spoken key names.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "commandLabel",
           "type": "string",
           "complexType": {
@@ -48558,6 +48622,38 @@
             }
           ],
           "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "controlKeyLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "control-key-label",
+          "reflectToAttr": false,
+          "docs": "Visible abbreviation for the Control key outside Apple platforms.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Ctrl'"
+            }
+          ],
+          "default": "'Ctrl'",
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
           "required": false,
           "getter": false,
           "setter": false
@@ -48616,6 +48712,38 @@
             }
           ],
           "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "escapeKeyLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "escape-key-label",
+          "reflectToAttr": false,
+          "docs": "Visible abbreviation for the Escape key.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Esc'"
+            }
+          ],
+          "default": "'Esc'",
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
           "required": false,
           "getter": false,
           "setter": false
@@ -48740,6 +48868,38 @@
           "setter": false
         },
         {
+          "name": "shiftKeyLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "shift-key-label",
+          "reflectToAttr": false,
+          "docs": "Visible abbreviation for the Shift key outside Apple platforms.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Shift'"
+            }
+          ],
+          "default": "'Shift'",
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "shiftLabel",
           "type": "string",
           "complexType": {
@@ -48811,7 +48971,7 @@
       "parts": [
         {
           "name": "key",
-          "docs": "Each individual keycap."
+          "docs": "Each individual keycap, or the single keycap when combined."
         },
         {
           "name": "shortcut",
@@ -52758,7 +52918,7 @@
         }
       ],
       "usage": {
-        "examples": "# ki-message examples\n\n## User and event messages\n\n```html\n<ki-message message-role=\"user\">Can I export my settings?</ki-message>\n<ki-message message-role=\"event\" icon-name=\"search\">Found the export guide</ki-message>\n```\n\n## Assistant reply with an avatar and action\n\nThe `author` prop names the article. Put formatted content in the default\nslot and application controls in `actions`.\n\n```html\n<ki-message message-role=\"assistant\" author=\"Ava said\">\n  <ki-avatar slot=\"avatar\" size=\"xs\" initials=\"AV\"></ki-avatar>\n  <strong>Yes.</strong> Choose <code>JSON</code> from the export menu.\n  <details slot=\"actions\">\n    <summary>View source</summary>\n    Settings export guide\n  </details>\n</ki-message>\n```\n\n## Streaming reply\n\nAdd `streaming` while the content is arriving, then remove it when the\ncomplete reply is available. Use a registered Markdown component in the\ndefault slot when your application displays formatted Markdown.\n\n```html\n<ki-message message-role=\"assistant\" streaming>Choose the export format</ki-message>\n```\n\n## Alternative replies\n\n```html\n<ki-message branch-index=\"2\" branch-count=\"3\">Choose JSON for a readable copy.</ki-message>\n```\n\nHandle `ki-branch-change` to show the requested alternative. Set\n`branchIndex` to `event.detail.index` when replacing the reply content.\nSet `actions-label` when the reply supplies a toolbar. The Conversation\nguide includes the complete Message actions recipe.\n"
+        "examples": "# ki-message examples\n\n## User and event messages\n\n```html\n<ki-message message-role=\"user\">Can I export my settings?</ki-message>\n<ki-message message-role=\"event\" icon-name=\"search\">Found the export guide</ki-message>\n```\n\n## Start-aligned event\n\nAn event is centered between two rules by default. Set the align token to `0`\nto start the line at the leading edge, which removes the leading rule, or to\n`1` to end it at the trailing edge. Add the text alignment token so wrapped\nlines follow the same edge.\n\n```html\n<ki-message\n  message-role=\"event\"\n  style=\"--ki-message-event-align: 0; --ki-message-event-text-align: start\"\n>Seed updated</ki-message>\n```\n\n## Assistant reply with an avatar and action\n\nThe `author` prop names the article. Put formatted content in the default\nslot and application controls in `actions`.\n\n```html\n<ki-message message-role=\"assistant\" author=\"Ava said\">\n  <ki-avatar slot=\"avatar\" size=\"xs\" initials=\"AV\"></ki-avatar>\n  <strong>Yes.</strong> Choose <code>JSON</code> from the export menu.\n  <details slot=\"actions\">\n    <summary>View source</summary>\n    Settings export guide\n  </details>\n</ki-message>\n```\n\n## Streaming reply\n\nAdd `streaming` while the content is arriving, then remove it when the\ncomplete reply is available. Use a registered Markdown component in the\ndefault slot when your application displays formatted Markdown.\n\n```html\n<ki-message message-role=\"assistant\" streaming>Choose the export format</ki-message>\n```\n\n## Alternative replies\n\n```html\n<ki-message branch-index=\"2\" branch-count=\"3\">Choose JSON for a readable copy.</ki-message>\n```\n\nHandle `ki-branch-change` to show the requested alternative. Set\n`branchIndex` to `event.detail.index` when replacing the reply content.\nSet `actions-label` when the reply supplies a toolbar. The Conversation\nguide includes the complete Message actions recipe.\n"
       },
       "props": [
         {
@@ -53395,9 +53555,19 @@
           "default": "var(--ki-text-primary-on-primary-light)"
         },
         {
+          "name": "--ki-message-event-align",
+          "description": "Position of the event text between its two rules as a fraction of the line: 0 starts the line and removes the leading rule, 0.5 centers it between both rules, 1 ends the line and removes the trailing rule.",
+          "default": "0.5"
+        },
+        {
           "name": "--ki-message-event-fg",
           "description": "Text and icon ink of a system event on the page surface.",
           "default": "var(--ki-text-supporting)"
+        },
+        {
+          "name": "--ki-message-event-text-align",
+          "description": "Alignment of event text that wraps onto several lines. Use start with an align of 0 and end with an align of 1.",
+          "default": "center"
         },
         {
           "name": "--ki-message-padding",
@@ -90678,80 +90848,12 @@
         {
           "name": "part",
           "text": "base - The surface around the hierarchy."
-        },
-        {
-          "name": "part",
-          "text": "status - Polite announcements of a reorder. Present only while the tree is reorderable."
         }
       ],
       "usage": {
-        "examples": "# Tree examples\n\nGive the tree a label and put the item text before any nested items. Set\n`expanded` to show a branch's children and `selected` to mark the initial\nselection. The tree defaults to single selection.\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item expanded>\n    src\n    <ki-tree-item selected>ki-dialog.ts</ki-tree-item>\n    <ki-tree-item>ki-menu.ts</ki-tree-item>\n  </ki-tree-item>\n  <ki-tree-item>README.md</ki-tree-item>\n</ki-tree>\n```\n\nSet `selection=\"multiple\"` to show checkboxes. The Reports branch starts\nmixed because Summary is the only checked child. Toggling Reports also\nupdates its enabled descendants. The `ki-selection-change` event reports\nthe committed selection in `detail.selectedItems`, including fully checked\nbranches.\n\n```html\n<ki-tree label=\"Export files\" selection=\"multiple\">\n  <ki-tree-item expanded>\n    Reports\n    <ki-tree-item selected>Summary</ki-tree-item>\n    <ki-tree-item>Appendix</ki-tree-item>\n    <ki-tree-item disabled>Draft</ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nUse `selection=\"none\"` with `href` to build a navigation tree.\n\n```html\n<ki-tree label=\"Documentation\" selection=\"none\">\n  <ki-tree-item expanded>\n    Guides\n    <ki-tree-item href=\"./quick-start/\">Quick start</ki-tree-item>\n    <ki-tree-item href=\"./theming/\">Theming</ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nA lazy branch emits `ki-load` the first time it opens. Append its child\nitems to `event.detail.item` to replace the spinner. Set `item.lazy = false`\nto finish the wait if there are no children.\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item lazy loading-label=\"Loading tokens\">tokens</ki-tree-item>\n</ki-tree>\n```\n\n```js\ndocument.querySelector('ki-tree')?.addEventListener('ki-load', ({ detail: { item } }) => {\n  const child = document.createElement('ki-tree-item');\n  child.textContent = 'palette.tokens.json';\n  item.append(child);\n});\n```\n\nSet `reorderable` to let people reorder items. They drag a row to a new place, or focus a row and press Alt with the arrow keys: Up and Down move it among its siblings, the arrow toward the parent moves it out after the parent, and the arrow toward the children moves it into the previous sibling's children, last. Plain arrows, type-ahead and selection keep working.\n\n```html\n<ki-tree label=\"Chapters\" reorderable>\n  <ki-tree-item>Introduction</ki-tree-item>\n  <ki-tree-item>Setup</ki-tree-item>\n  <ki-tree-item expanded>\n    Reference\n    <ki-tree-item>Components</ki-tree-item>\n    <ki-tree-item>Tokens</ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nThe tree only requests a move. It never rearranges its items, so your markup or data stays the source of truth, as in `ki-board`. The cancelable `ki-move` event carries `{ item, from, to }`. Each position is `{ parent, index }`: `parent` is a `ki-tree-item`, or `null` for the tree itself, and `index` is zero-based among that parent's items. `to.index` counts after the item is taken out. Apply the move to confirm it, or call `preventDefault()` to refuse it. The tree announces both outcomes, and gives focus back to a moved row.\n\n```js\nconst tree = document.querySelector('ki-tree[reorderable]');\ntree?.addEventListener('ki-move', ({ detail: { item, to } }) => {\n  const parent = to.parent ?? tree;\n  const siblings = [...parent.children].filter(\n    (child) => child !== item && child.localName === 'ki-tree-item',\n  );\n  parent.insertBefore(item, siblings[to.index] ?? null);\n});\n```\n\nMoves may cross levels. A row can land before or after any other row, or inside a branch that already has items. A row never lands inside itself or its own items. Touch drags scroll the page, so on a touch screen people reorder with assistive technology or a keyboard. Set `pickup-label`, `destination-label`, `request-label` and `cancel-label` to localize the announcements. They use `{item}`, `{parent}` and `{position}`.\n"
+        "examples": "# Tree examples\n\nGive the tree a label and put the item text before any nested items. Set\n`expanded` to show a branch's children and `selected` to mark the initial\nselection. The tree defaults to single selection.\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item expanded>\n    src\n    <ki-tree-item selected>ki-dialog.ts</ki-tree-item>\n    <ki-tree-item>ki-menu.ts</ki-tree-item>\n  </ki-tree-item>\n  <ki-tree-item>README.md</ki-tree-item>\n</ki-tree>\n```\n\nSet `selection=\"multiple\"` to show checkboxes. The Reports branch starts\nmixed because Summary is the only checked child. Toggling Reports also\nupdates its enabled descendants. The `ki-selection-change` event reports\nthe committed selection in `detail.selectedItems`, including fully checked\nbranches.\n\n```html\n<ki-tree label=\"Export files\" selection=\"multiple\">\n  <ki-tree-item expanded>\n    Reports\n    <ki-tree-item selected>Summary</ki-tree-item>\n    <ki-tree-item>Appendix</ki-tree-item>\n    <ki-tree-item disabled>Draft</ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nUse `selection=\"none\"` with `href` to build a navigation tree.\n\n```html\n<ki-tree label=\"Documentation\" selection=\"none\">\n  <ki-tree-item expanded>\n    Guides\n    <ki-tree-item href=\"./quick-start/\">Quick start</ki-tree-item>\n    <ki-tree-item href=\"./theming/\">Theming</ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nA lazy branch emits `ki-load` the first time it opens. Append its child\nitems to `event.detail.item` to replace the spinner. Set `item.lazy = false`\nto finish the wait if there are no children.\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item lazy loading-label=\"Loading tokens\">tokens</ki-tree-item>\n</ki-tree>\n```\n\n```js\ndocument.querySelector('ki-tree')?.addEventListener('ki-load', ({ detail: { item } }) => {\n  const child = document.createElement('ki-tree-item');\n  child.textContent = 'palette.tokens.json';\n  item.append(child);\n});\n```\n"
       },
       "props": [
-        {
-          "name": "cancelLabel",
-          "type": "string | undefined",
-          "complexType": {
-            "original": "string",
-            "resolved": "string | undefined",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "cancel-label",
-          "reflectToAttr": false,
-          "docs": "Localized announcement of a move that was cancelled or refused. Uses {item}.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Move cancelled: {item}'"
-            }
-          ],
-          "default": "'Move cancelled: {item}'",
-          "values": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": true,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "destinationLabel",
-          "type": "string | undefined",
-          "complexType": {
-            "original": "string",
-            "resolved": "string | undefined",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "destination-label",
-          "reflectToAttr": false,
-          "docs": "Localized announcement of the position a drag points at. Uses {parent} and {position}.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'{parent}, position {position}'"
-            }
-          ],
-          "default": "'{parent}, position {position}'",
-          "values": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": true,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
         {
           "name": "label",
           "type": "string",
@@ -90777,102 +90879,6 @@
             }
           ],
           "optional": false,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "pickupLabel",
-          "type": "string | undefined",
-          "complexType": {
-            "original": "string",
-            "resolved": "string | undefined",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "pickup-label",
-          "reflectToAttr": false,
-          "docs": "Localized announcement when a drag picks up an item. Uses {item}.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Picked up {item}'"
-            }
-          ],
-          "default": "'Picked up {item}'",
-          "values": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": true,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "reorderable",
-          "type": "boolean | undefined",
-          "complexType": {
-            "original": "boolean",
-            "resolved": "boolean | undefined",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "reorderable",
-          "reflectToAttr": true,
-          "docs": "Lets people reorder items by dragging a row or with Alt and the arrow\nkeys. The tree only requests each move. Apply it to your own list of items.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "false"
-            }
-          ],
-          "default": "false",
-          "values": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": true,
-          "required": false,
-          "getter": false,
-          "setter": false
-        },
-        {
-          "name": "requestLabel",
-          "type": "string | undefined",
-          "complexType": {
-            "original": "string",
-            "resolved": "string | undefined",
-            "references": {}
-          },
-          "mutable": false,
-          "attr": "request-label",
-          "reflectToAttr": false,
-          "docs": "Localized announcement of a requested move. Uses {item}, {parent} and {position}.",
-          "docsTags": [
-            {
-              "name": "default",
-              "text": "'Move requested: {item} to {parent}, position {position}'"
-            }
-          ],
-          "default": "'Move requested: {item} to {parent}, position {position}'",
-          "values": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "undefined"
-            }
-          ],
-          "optional": true,
           "required": false,
           "getter": false,
           "setter": false
@@ -90925,26 +90931,6 @@
       "methods": [],
       "events": [
         {
-          "event": "ki-move",
-          "detail": "KiTreeMoveDetail",
-          "bubbles": true,
-          "complexType": {
-            "original": "KiTreeMoveDetail",
-            "resolved": "KiTreeMoveDetail",
-            "references": {
-              "KiTreeMoveDetail": {
-                "location": "local",
-                "path": "src/components/ki-tree/ki-tree.tsx",
-                "id": "src/components/ki-tree/ki-tree.tsx::KiTreeMoveDetail"
-              }
-            }
-          },
-          "cancelable": true,
-          "composed": true,
-          "docs": "Requests moving an item to a new position. Positions are zero-based among\nthe item children of one parent, and `to.index` counts after the item is\ntaken out. The tree does not move anything itself. Reorder your own items\nto confirm. Call `preventDefault()` to refuse the move, which\nannounces its cancellation.",
-          "docsTags": []
-        },
-        {
           "event": "ki-selection-change",
           "detail": "{ selectedItems: HTMLKiTreeItemElement[]; }",
           "bubbles": true,
@@ -90964,14 +90950,7 @@
           "docsTags": []
         }
       ],
-      "listeners": [
-        {
-          "event": "keydown",
-          "target": "document",
-          "capture": true,
-          "passive": false
-        }
-      ],
+      "listeners": [],
       "styles": [],
       "slots": [
         {
@@ -90983,10 +90962,6 @@
         {
           "name": "base",
           "docs": "The surface around the hierarchy."
-        },
-        {
-          "name": "status",
-          "docs": "Polite announcements of a reorder. Present only while the tree is reorderable."
         }
       ],
       "states": [],
@@ -91000,11 +90975,6 @@
         ]
       },
       "cssProperties": [
-        {
-          "name": "--ki-control-border-width",
-          "description": "Stroke width of the boundary of a compact control.",
-          "default": "var(--ki-size-border-hairline)"
-        },
         {
           "name": "--ki-density-space-scale",
           "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
@@ -91093,10 +91063,6 @@
           "text": "- The row label or native destination, and directly nested ki-tree-item children."
         },
         {
-          "name": "slot",
-          "text": "end - A short status word or badge at the end of the row, such as draft or published.\nAssistive technology reads it as the item's description after its name, and it\nnever joins the name or the type-ahead text. Keep it non-interactive."
-        },
-        {
           "name": "managedSlot",
           "text": "children - Direct child items are projected into the branch group by ki-tree."
         },
@@ -91118,15 +91084,11 @@
         },
         {
           "name": "part",
-          "text": "end - The container of the end slot. Hidden while the slot is empty."
-        },
-        {
-          "name": "part",
           "text": "group - The region containing the expanded child items."
         }
       ],
       "usage": {
-        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration.\n\n```html\n<ki-tree label=\"Documentation\" selection=\"none\">\n  <ki-tree-item>\n    <a href=\"/guides\">Guides</a>\n    <ki-tree-item><a href=\"/guides/setup\">Setup</a></ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nThe tree manages the anchor’s tab stop. Arrow keys still move focus and expand or collapse branches. Enter follows the destination, and Space selects or checks the row when selection is enabled. The containing tree item exposes branch and selection state.\n\nWhen a row is disabled, the registered tree marks the authored link as disabled and blocks activation. Without JavaScript, the anchor works like any link.\n\n# Tree item examples\n\nPlace each item directly in a `ki-tree` or another `ki-tree-item`. Put the\nlabel text before the child items. A disabled item stays in the tree's\narrow-key sequence and cannot be activated.\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item expanded>\n    src\n    <ki-tree-item selected>ki-dialog.ts</ki-tree-item>\n    <ki-tree-item disabled>Archived code</ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nImport the decorative glyph before the tree mounts if you set `icon-name`.\n\n```js\nimport '@kimen/elements/icons/file-code';\n```\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item icon-name=\"file-code\">ki-dialog.ts</ki-tree-item>\n</ki-tree>\n```\n\n## Show a status at the end of the row\n\nPut a short word or badge in the `end` slot, such as a draft or published marker. It sits at the end of the row. Assistive technology reads it as the item's description, after the name, so it never changes the name. Type-ahead matches the label only. Keep the content non-interactive.\n\n```html\n<ki-tree label=\"Documents\">\n  <ki-tree-item>Introduction<span slot=\"end\">draft</span></ki-tree-item>\n  <ki-tree-item>Setup<span slot=\"end\">published</span></ki-tree-item>\n</ki-tree>\n```\n"
+        "examples": "## Links that work before registration\n\nUse one direct `a[href]` in the default slot for static pages, search engines and agents that read the initial HTML. Put `href`, `target`, `rel`, `download` and any `aria-current` marker on the anchor. The host `href` form creates a link after registration.\n\n```html\n<ki-tree label=\"Documentation\" selection=\"none\">\n  <ki-tree-item>\n    <a href=\"/guides\">Guides</a>\n    <ki-tree-item><a href=\"/guides/setup\">Setup</a></ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nThe tree manages the anchor’s tab stop. Arrow keys still move focus and expand or collapse branches. Enter follows the destination, and Space selects or checks the row when selection is enabled. The containing tree item exposes branch and selection state.\n\nWhen a row is disabled, the registered tree marks the authored link as disabled and blocks activation. Without JavaScript, the anchor works like any link.\n\n# Tree item examples\n\nPlace each item directly in a `ki-tree` or another `ki-tree-item`. Put the\nlabel text before the child items. A disabled item stays in the tree's\narrow-key sequence and cannot be activated.\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item expanded>\n    src\n    <ki-tree-item selected>ki-dialog.ts</ki-tree-item>\n    <ki-tree-item disabled>Archived code</ki-tree-item>\n  </ki-tree-item>\n</ki-tree>\n```\n\nImport the decorative glyph before the tree mounts if you set `icon-name`.\n\n```js\nimport '@kimen/elements/icons/file-code';\n```\n\n```html\n<ki-tree label=\"Project files\">\n  <ki-tree-item icon-name=\"file-code\">ki-dialog.ts</ki-tree-item>\n</ki-tree>\n```\n"
       },
       "props": [
         {
@@ -91409,10 +91371,6 @@
         {
           "name": "",
           "docs": "The row label or native destination, and directly nested ki-tree-item children."
-        },
-        {
-          "name": "end",
-          "docs": "A short status word or badge at the end of the row, such as draft or published.\nAssistive technology reads it as the item's description after its name, and it\nnever joins the name or the type-ahead text. Keep it non-interactive."
         }
       ],
       "parts": [
@@ -91423,10 +91381,6 @@
         {
           "name": "disclosure",
           "docs": "Leading hit area and direction indicator of a branch."
-        },
-        {
-          "name": "end",
-          "docs": "The container of the end slot. Hidden while the slot is empty."
         },
         {
           "name": "group",
@@ -98917,11 +98871,6 @@
       "declaration": "export interface KiTranscriptSegment {\n  start: number;\n  end: number;\n  speaker?: string;\n  text: string;\n}",
       "docstring": "A spoken cue and its time range, in seconds.",
       "path": "src/components/ki-transcript/ki-transcript.model.ts"
-    },
-    "src/components/ki-tree/ki-tree.tsx::KiTreeMoveDetail": {
-      "declaration": "export interface KiTreeMoveDetail {\n  item: HTMLKiTreeItemElement;\n  from: KiTreePosition;\n  to: KiTreePosition;\n}",
-      "docstring": "",
-      "path": "src/components/ki-tree/ki-tree.tsx"
     },
     "src/components/ki-tree/ki-tree.tsx::KiTreeSelection": {
       "declaration": "export type KiTreeSelection = 'none' | 'single' | 'multiple';",

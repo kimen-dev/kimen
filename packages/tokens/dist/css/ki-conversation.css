@@ -305,6 +305,8 @@
 --ki-message-padding:var(--ki-layout-conversation-bubble-padding);
 --ki-message-assistant-fg:var(--ki-text-high-em);
 --ki-message-event-fg:var(--ki-text-supporting);
+--ki-message-event-align:0.5;
+--ki-message-event-text-align:center;
 --ki-message-avatar-bg:var(--ki-surface-primary-low-em);
 --ki-message-avatar-fg:var(--ki-text-primary-on-primary-light);
 --ki-message-avatar-bg-image:var(--ki-surface-image-none);

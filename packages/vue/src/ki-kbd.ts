@@ -12,6 +12,11 @@ import { defineCustomElement as defineKiKbd } from '@kimen/elements/components/k
 export const KiKbd: StencilVueComponent<JSX.KiKbd> = /*@__PURE__*/ defineContainer<JSX.KiKbd>('ki-kbd', defineKiKbd, [
   'keys',
   'size',
+  'combined',
+  'controlKeyLabel',
+  'shiftKeyLabel',
+  'altKeyLabel',
+  'escapeKeyLabel',
   'commandLabel',
   'controlLabel',
   'optionLabel',

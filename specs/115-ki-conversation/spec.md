@@ -54,6 +54,18 @@ Each interpretation below is the **agent's choice, pending founder confirmation*
   focus to the log if the control held it. Following incoming content remains
   instant.
 
+## Founder amendment · 2026-12-11 (event alignment)
+
+- `ki.message.event.align` places the event text between its two rules as a
+  fraction of the line. The default 0.5 centers it between equal rules, as
+  before. 0 starts the line and removes the leading rule, so the text begins at
+  the leading edge and one trailing rule fills the rest. 1 ends the line and
+  removes the trailing rule. The gap beside a removed rule goes with it. The
+  fraction follows the reading direction.
+- `ki.message.event.text-align` aligns event text that wraps onto several
+  lines (`center` by default). Pair `start` with an align of 0 and `end` with
+  an align of 1.
+
 ## Scenario Family Coverage
 
 | Family | Scenarios | N/A justification |
@@ -62,7 +74,7 @@ Each interpretation below is the **agent's choice, pending founder confirmation*
 | Keyboard path | S8, S17, S18 | |
 | Assistive-tech outcome | S9, S10 | |
 | Form participation | N/A | The transcript and messages do not supply a form value. |
-| Theming | S11, S12, S13, S14, S15, S19 | |
+| Theming | S11, S12, S13, S14, S15, S19, S21, S22 | |
 
 ## Gherkin contract
 
@@ -205,4 +217,19 @@ Feature: A conversation displays and follows a chat transcript
     When the reply is displayed
     Then the heading is readable as a heading and the approved link can be followed
     And the disallowed link remains readable without a navigation action
+
+  # Family: theming (2026-12-11 amendment)
+  # S21
+  Scenario: A theme starts the event line at the leading edge
+    Given a theme assigning the start of the line as the event alignment
+    When an event message is displayed
+    Then the event text begins at the leading edge with no leading rule
+    And one rule fills the rest of the line
+
+  # S22
+  Scenario: A theme ends the event line at the trailing edge
+    Given a theme assigning the end of the line as the event alignment
+    When an event message is displayed
+    Then the event text finishes at the trailing edge with no trailing rule
+    And one rule fills the rest of the line
 ```

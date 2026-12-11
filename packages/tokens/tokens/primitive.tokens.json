@@ -2636,6 +2636,13 @@
           "$value": "scale(0.98)"
         }
       },
+      "alignment": {
+        "$description": "Fractions along a line for component tokens: 0 starts it, 0.5 centers it, 1 ends it.",
+        "center": {
+          "$type": "number",
+          "$value": 0.5
+        }
+      },
       "onmars-v2": {
         "scroller-focus-offset": {
           "$type": "dimension",

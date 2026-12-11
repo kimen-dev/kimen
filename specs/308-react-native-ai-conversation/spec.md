@@ -133,6 +133,8 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S18 | Not applicable | The transcript owns reduced-motion scrolling. |
 | S19 | Not applicable | The transcript owns jump tokens. |
 | S20 | Adapted | As on the web, the host explicitly composes a Markdown child to supply the heading and approved link action. Ordinary slot text stays literal. |
+| S21 | Adapted | The generated event alignment token places the event row at the leading edge and the text alignment token aligns wrapped text. The rule with no share takes no space. |
+| S22 | Adapted | The generated event alignment token places the event row at the trailing edge and the text alignment token aligns wrapped text. The rule with no share takes no space. |
 
 ### ki-message actions
 

@@ -1842,14 +1842,14 @@ export declare interface KiJsonViewer extends Components.KiJsonViewer {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiKbd,
-  inputs: ['altLabel', 'commandLabel', 'controlLabel', 'enterLabel', 'escapeLabel', 'keys', 'metaLabel', 'optionLabel', 'shiftLabel', 'size']
+  inputs: ['altKeyLabel', 'altLabel', 'combined', 'commandLabel', 'controlKeyLabel', 'controlLabel', 'enterLabel', 'escapeKeyLabel', 'escapeLabel', 'keys', 'metaLabel', 'optionLabel', 'shiftKeyLabel', 'shiftLabel', 'size']
 })
 @Component({
   selector: 'ki-kbd',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['altLabel', 'commandLabel', 'controlLabel', 'enterLabel', 'escapeLabel', 'keys', 'metaLabel', 'optionLabel', 'shiftLabel', 'size'],
+  inputs: ['altKeyLabel', 'altLabel', 'combined', 'commandLabel', 'controlKeyLabel', 'controlLabel', 'enterLabel', 'escapeKeyLabel', 'escapeLabel', 'keys', 'metaLabel', 'optionLabel', 'shiftKeyLabel', 'shiftLabel', 'size'],
 })
 export class KiKbd {
   protected el: HTMLKiKbdElement;
@@ -3738,14 +3738,14 @@ export declare interface KiTranscript extends Components.KiTranscript {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiTree,
-  inputs: ['cancelLabel', 'destinationLabel', 'label', 'pickupLabel', 'reorderable', 'requestLabel', 'selection']
+  inputs: ['label', 'selection']
 })
 @Component({
   selector: 'ki-tree',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['cancelLabel', 'destinationLabel', 'label', 'pickupLabel', 'reorderable', 'requestLabel', 'selection'],
+  inputs: ['label', 'selection'],
 })
 export class KiTree {
   protected el: HTMLKiTreeElement;
