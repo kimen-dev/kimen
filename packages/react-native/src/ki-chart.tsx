@@ -15,6 +15,7 @@ import Svg, { Rect } from 'react-native-svg';
 import { chartCellInk, chartInk, paintChartSvg } from './chart-svg-native.js';
 import { resolveKiChartProps } from './generated/ki-chart.js';
 import type { KiChartProps } from './generated/ki-chart.js';
+import { useLocalizer } from './locale-text.js';
 import { navigateNative } from './navigation.js';
 import { DataAction } from './data-action.js';
 import { isDirectHoverPointer, isHoverPointer } from './pointer-hover.js';
@@ -41,7 +42,30 @@ export type {
 
 /** Draws a native chart and exposes its readings as individually traversable text and actions. */
 export function KiChart(props: KiChartProps): ReactElement {
-  const options = resolveKiChartProps(props);
+  const resolved = resolveKiChartProps(props);
+  const localized = useLocalizer('ki-chart');
+  const options = {
+    ...resolved,
+    chartRoleLabel: localized('chartRoleLabel', resolved.chartRoleLabel),
+    conversionLabel: localized('conversionLabel', resolved.conversionLabel),
+    countLabel: localized('countLabel', resolved.countLabel),
+    denseLabel: localized('denseLabel', resolved.denseLabel),
+    dropOffLabel: localized('dropOffLabel', resolved.dropOffLabel),
+    emptyLabel: localized('emptyLabel', resolved.emptyLabel),
+    hideDataLabel: localized('hideDataLabel', resolved.hideDataLabel),
+    legendLabel: localized('legendLabel', resolved.legendLabel),
+    missingValueLabel: localized('missingValueLabel', resolved.missingValueLabel),
+    noDataLabel: localized('noDataLabel', resolved.noDataLabel),
+    otherLabel: localized('otherLabel', resolved.otherLabel),
+    rangeLabel: localized('rangeLabel', resolved.rangeLabel),
+    referenceLabel: localized('referenceLabel', resolved.referenceLabel),
+    shareLabel: localized('shareLabel', resolved.shareLabel),
+    sourceLabel: localized('sourceLabel', resolved.sourceLabel),
+    targetLabel: localized('targetLabel', resolved.targetLabel),
+    totalLabel: localized('totalLabel', resolved.totalLabel),
+    valueLabel: localized('valueLabel', resolved.valueLabel),
+    viewDataLabel: localized('viewDataLabel', resolved.viewDataLabel),
+  };
   const { tokens, typography, direction, theme } = useComponentTheme('ki-chart');
   const { route } = useThemeContext();
   const window = useWindowDimensions();

@@ -8,6 +8,7 @@ import { CitationPopover } from './citation-popover.js';
 import { resolveKiCitationProps } from './generated/ki-citation.js';
 import type { KiCitationProps } from './generated/ki-citation.js';
 import { inlineAnchorPosition, useMeasuredFrame, usePanelLayout } from './overlay-anchor.js';
+import { useLocalizer } from './locale-text.js';
 import { usePointerHover } from './pointer-hover.js';
 import { navigateNative } from './navigation.js';
 import { OverlayAction } from './overlay-content.js';
@@ -19,6 +20,7 @@ const defaults = resolveKiCitationProps({ citationRef: '' });
 
 export function KiCitation(props: KiCitationProps) {
   const resolved = resolveKiCitationProps(props);
+  const localized = useLocalizer('ki-citation');
   const { direction, tokens, typography } = useComponentTheme('ki-sources', 'ki-popover');
   const { route } = useThemeContext();
   const [open, setOpen] = useState(false);
@@ -60,10 +62,13 @@ export function KiCitation(props: KiCitationProps) {
   if (!source) return null;
   const { title, domain, destination, snippet } = source;
   const number = String(index + 1);
-  const label = formatSourceLabel(resolved.labelTemplate || defaults.labelTemplate, {
-    number,
-    title,
-  });
+  const label = formatSourceLabel(
+    localized('labelTemplate', resolved.labelTemplate || defaults.labelTemplate),
+    {
+      number,
+      title,
+    },
+  );
   const target = tokens['ki-control-size-touch'];
   const color = tokens[hovered && !pressed ? 'ki-citation-hover-fg' : 'ki-citation-fg'];
   const marker = tokens[hovered && !pressed ? 'ki-citation-hover-bg' : 'ki-citation-bg'];

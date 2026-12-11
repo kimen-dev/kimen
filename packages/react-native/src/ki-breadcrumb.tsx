@@ -17,6 +17,7 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import type { KiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';
 import { resolveKiBreadcrumbProps } from './generated/ki-breadcrumb.js';
 import type { KiBreadcrumbProps } from './generated/ki-breadcrumb.js';
+import { useLocalizer } from './locale-text.js';
 import { NavigationName } from './navigation-accessibility.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
@@ -88,6 +89,7 @@ export function KiBreadcrumb(props: KiBreadcrumbProps) {
   const { children, closeLabel, label, maxItems, moreLabel, testID } =
     resolveKiBreadcrumbProps(props);
   const { direction, tokens } = useComponentTheme('ki-breadcrumb');
+  const localized = useLocalizer('ki-breadcrumb');
   const items = Children.toArray(children).filter(
     (child): child is ReactElement<KiBreadcrumbItemProps> =>
       isValidElement(child) &&
@@ -99,7 +101,7 @@ export function KiBreadcrumb(props: KiBreadcrumbProps) {
   const overflow = collapsed.length > 0;
   const [open, setOpen] = useState(false);
   const opener = useRef<OverlayFocusTarget>(null);
-  const name = formatMoreLabel(moreLabel, collapsed.length);
+  const name = formatMoreLabel(localized('moreLabel', moreLabel), collapsed.length);
   const firstLink = findFocusableIndex(
     collapsed,
     0,
@@ -133,7 +135,7 @@ export function KiBreadcrumb(props: KiBreadcrumbProps) {
   if (open && !overflow) setOpen(false);
   return (
     <View testID={testID} style={{ direction, backgroundColor: tokens['ki-breadcrumb-bg'] }}>
-      <NavigationName label={label} role="group" />
+      <NavigationName label={localized('label', label)} role="group" />
       <View
         style={{
           direction,
