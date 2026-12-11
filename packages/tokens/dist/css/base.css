@@ -12,7 +12,7 @@
   display: none;
 }
 
-:where(ki-fab-menu, ki-reasoning, ki-user-menu):where(:is(:not(:defined), :not(.hydrated))):where(:not([open])) > :where(*) {
+:where(ki-reasoning, ki-sources, ki-user-menu):where(:is(:not(:defined), :not(.hydrated))):where(:not([open])) > :where(*) {
   display: none;
 }
 
@@ -24,7 +24,7 @@
   display: none;
 }
 
-:where(ki-combobox, ki-command-palette, ki-lightbox, ki-notification-center, ki-select, ki-sources, ki-tour):where(:is(:not(:defined), :not(.hydrated))) > :where(*) {
+:where(ki-combobox, ki-command-palette, ki-lightbox, ki-notification-center, ki-select, ki-tour):where(:is(:not(:defined), :not(.hydrated))) > :where(*) {
   display: none;
 }
 

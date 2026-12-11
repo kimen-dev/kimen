@@ -380,8 +380,10 @@ const hiddenWhile = (tags, condition, child) =>
 const CLOSED_OVERLAY_RULES = [
   // Hosts with no content of their own while closed, text children included.
   hiddenWhile(['ki-dialog', 'ki-drawer', 'ki-menu', 'ki-popover'], '[open]'),
-  // Hosts that render a trigger and keep the panel closed until `open`.
-  hiddenWhile(['ki-fab-menu', 'ki-reasoning', 'ki-user-menu'], '[open]', '*'),
+  // Hosts that render a trigger and keep the panel closed until `open`. The
+  // FAB menu stays out: its items can be native links, readable before
+  // registration (Art. IV).
+  hiddenWhile(['ki-reasoning', 'ki-sources', 'ki-user-menu'], '[open]', '*'),
   hiddenWhile(['ki-details'], '[open]', ':not([slot="summary"])'),
   // A call is open without `open` only while it has failed.
   hiddenWhile(['ki-tool-call'], '[open], [status="failed"]', '*'),
@@ -394,7 +396,6 @@ const CLOSED_OVERLAY_RULES = [
       'ki-lightbox',
       'ki-notification-center',
       'ki-select',
-      'ki-sources',
       'ki-tour',
     ],
     '',

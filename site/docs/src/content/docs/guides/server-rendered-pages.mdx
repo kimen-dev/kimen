@@ -10,9 +10,9 @@ up for frameworks such as Django, Rails or Laravel, with or without htmx. To
 get the files onto the server, see
 [Serving Kimen as static files](/docs/getting-started/#serving-kimen-as-static-files).
 
-The examples serve the package folders from `/static/kimen/`:
-`/static/kimen/elements/` holds `@kimen/elements` and
-`/static/kimen/tokens/` holds the `dist/css` folder of `@kimen/tokens`.
+The examples serve two package folders as static files:
+`/static/kimen-elements/` holds `@kimen/elements` and
+`/static/kimen-tokens/` holds the `dist/css` folder of `@kimen/tokens`.
 
 ## Load the stylesheets
 
@@ -20,10 +20,10 @@ Link the token CSS in the document head, then the page contract `base.css`
 last. Without the tokens the components have no appearance.
 
 ```html
-<link rel="stylesheet" href="/static/kimen/tokens/core.css" />
-<link rel="stylesheet" href="/static/kimen/tokens/ki-button.css" />
-<link rel="stylesheet" href="/static/kimen/tokens/ki-input.css" />
-<link rel="stylesheet" href="/static/kimen/tokens/base.css" />
+<link rel="stylesheet" href="/static/kimen-tokens/core.css" />
+<link rel="stylesheet" href="/static/kimen-tokens/ki-button.css" />
+<link rel="stylesheet" href="/static/kimen-tokens/ki-input.css" />
+<link rel="stylesheet" href="/static/kimen-tokens/base.css" />
 ```
 
 `core.css` carries the shared tokens. Add one `ki-<tag>.css` for every tag your
@@ -39,7 +39,7 @@ fragments add:
 
 ```html
 <script type="module">
-  import { defineCustomElements } from '/static/kimen/elements/loader/index.js';
+  import { defineCustomElements } from '/static/kimen-elements/loader/index.js';
 
   defineCustomElements();
 </script>
@@ -62,9 +62,9 @@ tags in the head so it fetches them while it parses the HTML. Each tag has a
 module at `loader/register/<tag>.js`:
 
 ```html
-<link rel="modulepreload" href="/static/kimen/elements/loader/index.js" />
-<link rel="modulepreload" href="/static/kimen/elements/loader/register/ki-button.js" />
-<link rel="modulepreload" href="/static/kimen/elements/loader/register/ki-input.js" />
+<link rel="modulepreload" href="/static/kimen-elements/loader/index.js" />
+<link rel="modulepreload" href="/static/kimen-elements/loader/register/ki-button.js" />
+<link rel="modulepreload" href="/static/kimen-elements/loader/register/ki-input.js" />
 ```
 
 A modulepreload also fetches the static imports of the module, so one link per
@@ -82,8 +82,8 @@ with their dependencies at startup, before any fragment arrives, using
 
 ```html
 <script type="module">
-  import { defineCustomElements } from '/static/kimen/elements/loader/index.js';
-  import { defineWithDependencies } from '/static/kimen/elements/loader/with-dependencies.js';
+  import { defineCustomElements } from '/static/kimen-elements/loader/index.js';
+  import { defineWithDependencies } from '/static/kimen-elements/loader/with-dependencies.js';
 
   const pageTags = new Set(
     [...document.querySelectorAll('*')]
