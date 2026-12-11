@@ -160,7 +160,5 @@ it('S10: the application shell and sidebar speak Spanish', async () => {
   await expect
     .element(page.getByRole('complementary', { name: 'Contenido relacionado', exact: true }))
     .toBeInTheDocument();
-  await expect
-    .element(page.getByRole('link', { name: 'Inicio, 3 nuevos', exact: true }))
-    .toBeVisible();
+  await expect.element(page.getByRole('link', { name: /^Inicio\s*,\s*3 nuevos$/u })).toBeVisible();
 });

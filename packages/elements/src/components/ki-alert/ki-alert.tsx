@@ -169,12 +169,13 @@ export class KiAlert {
 
   private unwatchLocale: (() => void) | undefined;
 
-  connectedCallback(): void {
+  // Private: a public lifecycle method would change the frozen root signature.
+  private connectedCallback(): void {
     this.unwatchLocale?.();
     this.unwatchLocale = watchLocale(this.host);
   }
 
-  disconnectedCallback(): void {
+  private disconnectedCallback(): void {
     this.unwatchLocale?.();
     this.unwatchLocale = undefined;
   }

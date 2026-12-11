@@ -39,6 +39,16 @@
             "replacement": null,
             "target": "./loader/index.js"
           },
+          "./locale": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./locales/index.js"
+          },
+          "./locales/*": {
+            "deprecatedSince": null,
+            "replacement": null,
+            "target": "./locales/*.js"
+          },
           "./register": {
             "deprecatedSince": null,
             "replacement": null,
@@ -3828,6 +3838,41 @@
               }
             },
             "target": "./loader/index.js"
+          },
+          "./locale": {
+            "declaration": "./locales/index.d.ts",
+            "symbols": {
+              "LocaleMessages": {
+                "kinds": [
+                  "type"
+                ],
+                "signature": "export type LocaleMessages = Readonly<Record<string, Readonly<Record<string, string>>>>;"
+              },
+              "getLocale": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export function getLocale(): string | undefined;"
+              },
+              "registerLocale": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export function registerLocale(tag: string, messages: LocaleMessages): void;"
+              },
+              "setLocale": {
+                "kinds": [
+                  "value"
+                ],
+                "signature": "export function setLocale(tag: string | undefined): void;"
+              }
+            },
+            "target": "./locales/index.js"
+          },
+          "./locales/*": {
+            "declaration": null,
+            "symbols": {},
+            "target": "./locales/*.js"
           },
           "./register": {
             "declaration": "./loader/with-dependencies.d.ts",
@@ -135862,5 +135907,5 @@
       }
     }
   },
-  "surfaceSha256": "7ee202010747900cf042694ffb2add34de5ed3f15a04fb505c55fa8df4d2e572"
+  "surfaceSha256": "46ea48c554c8c74f7d1c1b2a30f8b6e08b0793942e8eda4d5c52f0d8234cbe99"
 }
