@@ -15,7 +15,7 @@ import { tokens as buttonTheme } from '@kimen/react-native/theme/onmars/ki-butto
 import { tokens as form } from '@kimen/react-native/theme/onmars/ki-form';
 import { tokens as prompt } from '@kimen/react-native/theme/onmars/ki-prompt-input';
 import { expect, it, jest } from '@jest/globals';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { execFileSync } from 'node:child_process';
 import { createRef } from 'react';
 import {
@@ -25,10 +25,11 @@ import {
   I18nManager,
   Platform,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
-import { action } from './overlay-support.js';
+import { action, mockScreenReaderTarget } from './overlay-support.js';
 import { announce, first, state, styles } from './support.js';
 
 const label = 'Message Kimen Assistant';
@@ -633,4 +634,130 @@ it('S3 uses the current attachment policy when a host retains the mounted handle
   await view.rerender(navigationThemed(composer('.csv', false), groups));
   await act(() => handle?.addAttachments([csv]));
   expect(action('Remove incidents.csv')).toBeOnTheScreen();
+});
+
+it('S32 S33 shows top content first inside the enclosure and keeps app-owned files working', async () => {
+  const handle = createRef<KiPromptInputAttachmentController>();
+  await renderNavigation(
+    <KiPromptInput
+      label={label}
+      accept=".csv"
+      attachmentRef={handle}
+      top={<Text>In: Part II</Text>}
+    />,
+    groups,
+  );
+  expect(within(composer()).getByText('In: Part II')).toBeOnTheScreen();
+  const tree = JSON.stringify(screen.toJSON());
+  expect(tree.indexOf('In: Part II')).toBeGreaterThan(-1);
+  expect(tree.indexOf('In: Part II')).toBeLessThan(tree.indexOf(label));
+  await act(() => handle.current?.addAttachments([csv]));
+  expect(action('Remove incidents.csv')).toBeOnTheScreen();
+  const withFiles = JSON.stringify(screen.toJSON());
+  expect(withFiles.indexOf('In: Part II')).toBeLessThan(withFiles.indexOf('Remove incidents.csv'));
+});
+
+const hidden = { includeHiddenElements: false };
+const barOf = (
+  status: KiPromptInputProps['status'],
+  extra: Partial<KiPromptInputProps> = {},
+  layout: KiPromptInputProps['busyLayout'] = 'bar',
+) => (
+  <KiPromptInput
+    label={label}
+    busyLayout={layout}
+    status={status}
+    defaultValue="Next message"
+    accept=".csv"
+    pickAttachments={() => [csv]}
+    tools={<Text>Model</Text>}
+    {...extra}
+  />
+);
+
+it.each(['submitted', 'streaming'] as const)(
+  'S34 replaces the editor, list, Attach and tools with the status and Stop while %s',
+  async (status) => {
+    const view = await renderNavigation(barOf('idle'), groups);
+    await fireEvent.press(action('Attach files'));
+    expect(action('Remove incidents.csv')).toBeOnTheScreen();
+    await view.rerender(navigationThemed(barOf(status), groups));
+    expect(screen.queryByLabelText(label, hidden)).toBeNull();
+    expect(screen.queryByLabelText('Attachments', hidden)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Attach files' })).toBeNull();
+    expect(screen.queryByText('Model', hidden)).toBeNull();
+    expect(screen.getByText('Thinking…')).toBeOnTheScreen();
+    expect(action('Stop generating')).toBeOnTheScreen();
+    await view.rerender(navigationThemed(barOf('idle'), groups));
+    expect(field()).toHaveDisplayValue('Next message');
+    expect(action('Remove incidents.csv')).toBeOnTheScreen();
+  },
+);
+
+it('S37 keeps the editor and the writing status in the default layout', async () => {
+  await renderNavigation(barOf('streaming', {}, 'field'), groups);
+  expect(field()).toBeOnTheScreen();
+  expect(screen.getByText('Writing…')).toBeOnTheScreen();
+  expect(screen.queryByText('Thinking…')).toBeNull();
+  expect(screen.getByText('Model')).toBeOnTheScreen();
+});
+
+it('S35 requests screen-reader focus on Stop when the focused editor gives way to the bar', async () => {
+  const view = await renderNavigation(barOf('idle'), groups);
+  await fireEvent(field(), 'focus');
+  const reader = mockScreenReaderTarget('Stop generating');
+  try {
+    await view.rerender(navigationThemed(barOf('submitted'), groups));
+    expect(reader.focus).toHaveBeenCalledWith(reader.nativeTag);
+  } finally {
+    reader.restore();
+  }
+});
+
+it('S35 leaves focus alone when the editor was not focused', async () => {
+  const view = await renderNavigation(barOf('idle'), groups);
+  const reader = mockScreenReaderTarget('Stop generating');
+  try {
+    await view.rerender(navigationThemed(barOf('submitted'), groups));
+    expect(reader.focus).not.toHaveBeenCalled();
+  } finally {
+    reader.restore();
+  }
+});
+
+it('S36 returns focus to the editor with its draft when the response ends', async () => {
+  const view = await renderNavigation(barOf('idle'), groups);
+  await fireEvent(field(), 'focus');
+  await view.rerender(navigationThemed(barOf('streaming'), groups));
+  await fireEvent(action('Stop generating'), 'focus');
+  const focus = jest
+    .spyOn((TextInput as unknown as { prototype: { focus: () => void } }).prototype, 'focus')
+    .mockClear();
+  await view.rerender(navigationThemed(barOf('idle'), groups));
+  expect(
+    focus.mock.instances.filter(
+      (target) =>
+        (target as unknown as { props: { accessibilityLabel?: string } }).props
+          .accessibilityLabel === label,
+    ),
+  ).toHaveLength(1);
+  expect(field()).toHaveDisplayValue('Next message');
+});
+
+it('S38 announces the bar status once from submission through streaming', async () => {
+  const spoken = announce();
+  const view = await renderNavigation(barOf('submitted'), groups);
+  await view.rerender(navigationThemed(barOf('streaming'), groups));
+  const messages = spoken.mock.calls.map(([message]) => message);
+  expect(messages.filter((message) => message === 'Thinking…')).toHaveLength(1);
+  expect(messages).not.toContain('Writing…');
+});
+
+it('S39 stops from the bar with the platform action and preserves the draft', async () => {
+  const stop = jest.fn();
+  const view = await renderNavigation(barOf('submitted', { onKiStop: stop }), groups);
+  await fireEvent(action('Stop generating'), 'accessibilityTap');
+  expect(stop).toHaveBeenCalledTimes(1);
+  await view.rerender(navigationThemed(barOf('idle', { onKiStop: stop }), groups));
+  expect(field()).toHaveDisplayValue('Next message');
 });

@@ -6,6 +6,7 @@ import '#kimen-glyph/x';
 import { arrayData } from '#kimen-shared/array-data';
 import {
   canSendPrompt,
+  isBusyBar,
   promptFileFeedback,
   selectAttachments,
   shouldSubmit,
@@ -40,6 +41,8 @@ import type { KiPromptInputProps, KiPromptMentionSuggestion } from './generated/
 import { NavigationName } from './navigation-accessibility.js';
 import { nativeContent } from './native-content.js';
 import { useOverlayEscape } from './overlay-escape.js';
+import { focusOverlayField, focusOverlayTarget } from './overlay-focus.js';
+import type { OverlayFocusTarget } from './overlay-focus.js';
 import { separatorPaint } from './separator-paint.js';
 import { editedRange } from './text-edits.js';
 import type { DraftSelection } from './text-edits.js';
@@ -95,6 +98,8 @@ export function KiPromptInput(props: KiPromptInputProps) {
     attachmentRef,
     attachments,
     attachmentsLabel,
+    busyLayout,
+    busyMessage,
     closeLabel,
     commandLabel,
     defaultValue,
@@ -123,6 +128,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
     stopLabel,
     submitOn,
     tools,
+    top,
     triggers,
     triggersJson,
     value,
@@ -160,6 +166,9 @@ export function KiPromptInput(props: KiPromptInputProps) {
   const fileFeedback = permitted ? fileBatch.feedback : '';
   if (!permitted && fileBatch !== emptyAttachments) setFileBatch(emptyAttachments);
   const streaming = status === 'streaming';
+  const busyBar = isBusyBar(busyLayout, status);
+  // Stop replaces Send while streaming, and while pending in the bar layout.
+  const stopping = streaming || busyBar;
   const canSend = canSendPrompt(disabled, status, text, files.length);
   const triggerList =
     triggers === undefined && triggersJson === undefined
@@ -171,6 +180,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
   const signature = JSON.stringify(triggerList);
   const results =
     !disabled &&
+    !busyBar &&
     suggestions?.request.draft === text &&
     suggestions.request.triggers === signature &&
     suggestions.items.length > 0
@@ -259,7 +269,26 @@ export function KiPromptInput(props: KiPromptInputProps) {
     sent.current = false;
   });
 
-  useFeedbackAnnouncement(localized('writingMessage', writingMessage), false, streaming);
+  const pendingMessage = busyBar
+    ? localized('busyMessage', busyMessage ?? '')
+    : localized('writingMessage', writingMessage);
+  // The bar keeps one message from submission through streaming, so it is spoken once.
+  useFeedbackAnnouncement(pendingMessage, false, stopping);
+  const stopControl = useRef<OverlayFocusTarget | null>(null);
+  const stopFocused = useRef(false);
+  const fieldFocused = useRef(false);
+  const wasBusyBar = useRef(busyBar);
+  useEffect(() => {
+    if (busyBar === wasBusyBar.current) return;
+    wasBusyBar.current = busyBar;
+    // The editor hides in the bar layout: hand focus to Stop, and take it back afterwards.
+    if (busyBar) {
+      if (fieldFocused.current) focusOverlayTarget(stopControl.current);
+    } else if (stopFocused.current && !disabled) {
+      focusOverlayField(input.current);
+    }
+    stopFocused.current = false;
+  }, [busyBar, disabled]);
   useEffect(() => {
     if (permitted && fileBatch.feedback) announceFeedback(fileBatch.feedback, false);
   }, [fileBatch, permitted]);
@@ -469,7 +498,17 @@ export function KiPromptInput(props: KiPromptInputProps) {
       }}
       style={{ gap, flexShrink: 0 }}
     >
-      {permitted && (files.length > 0 || attachments != null) && (
+      {top != null && (
+        <View
+          importantForAccessibility={disabled ? 'no-hide-descendants' : 'auto'}
+          accessibilityElementsHidden={disabled}
+          pointerEvents={disabled ? 'none' : 'auto'}
+          style={{ flexDirection: 'row', flexWrap: 'wrap', gap, minWidth: zero }}
+        >
+          {nativeContent(top, textStyle)}
+        </View>
+      )}
+      {permitted && !busyBar && (files.length > 0 || attachments != null) && (
         <View role="list" style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
           <NavigationName label={localized('attachmentsLabel', attachmentsLabel)} role="group" />
           {files.map((file, index) => (
@@ -498,7 +537,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
         </View>
       )}
       {/* Reserve the editor's height without letting draft text set the flex line's width. */}
-      <View style={{ height: editorHeight }}>
+      <View style={{ height: editorHeight, display: busyBar ? 'none' : 'flex' }}>
         <TextInput
           ref={input}
           accessibilityLabel={label}
@@ -521,9 +560,11 @@ export function KiPromptInput(props: KiPromptInputProps) {
           }}
           onFocus={() => {
             setFocused(true);
+            fieldFocused.current = true;
           }}
           onBlur={() => {
             setFocused(false);
+            if (!busyBar) fieldFocused.current = false;
           }}
           onSubmitEditing={() => {
             if (keyboardSend && !results) send();
@@ -567,7 +608,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
         </View>
       )}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap }}>
-        {permitted && pickAttachments && (
+        {permitted && pickAttachments && !busyBar && (
           <CompositeAction
             label={localized('attachLabel', attachLabel)}
             paint={actionPaint}
@@ -583,33 +624,52 @@ export function KiPromptInput(props: KiPromptInputProps) {
           importantForAccessibility={disabled ? 'no-hide-descendants' : 'auto'}
           accessibilityElementsHidden={disabled}
           pointerEvents={disabled ? 'none' : 'auto'}
-          style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap, minWidth: zero }}
+          style={{
+            flex: 1,
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            gap,
+            minWidth: zero,
+            display: busyBar ? 'none' : 'flex',
+          }}
         >
           {nativeContent(tools, textStyle)}
         </View>
-        {streaming && (
+        {stopping && (
           <Text
             role="status"
-            style={{ ...textStyle, color: tokens['ki-prompt-input-placeholder-fg'], flexShrink: 1 }}
+            style={{
+              ...textStyle,
+              color: tokens['ki-prompt-input-placeholder-fg'],
+              flexShrink: 1,
+              ...(busyBar ? { flexGrow: 1 } : {}),
+            }}
           >
-            {localized('writingMessage', writingMessage)}
+            {pendingMessage}
           </Text>
         )}
         <CompositeAction
-          label={streaming ? localized('stopLabel', stopLabel) : localized('sendLabel', sendLabel)}
+          label={stopping ? localized('stopLabel', stopLabel) : localized('sendLabel', sendLabel)}
           paint={actionPaint}
-          disabled={streaming ? disabled : !canSend}
+          disabled={stopping ? disabled : !canSend}
+          controlRef={stopControl}
+          onFocus={() => {
+            stopFocused.current = true;
+          }}
+          onBlur={() => {
+            stopFocused.current = false;
+          }}
           onActivate={
-            streaming
+            stopping
               ? () => {
                   if (disabled) return;
                   onKiStop?.();
-                  input.current?.focus();
+                  if (!busyBar) input.current?.focus();
                 }
               : send
           }
         >
-          {(color) => glyph(streaming ? 'square' : 'arrow-up', color)}
+          {(color) => glyph(stopping ? 'square' : 'arrow-up', color)}
         </CompositeAction>
       </View>
       {!!fileFeedback && (
