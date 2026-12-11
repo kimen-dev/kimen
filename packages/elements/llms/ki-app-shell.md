@@ -75,7 +75,7 @@ Dock an inspection panel beside a table. The region opens while a child has `slo
       </tbody>
     </table>
   </main>
-  <div slot="aside" id="panel"><h2>INC-42</h2><p>Investigating</p></div>
+  <aside slot="aside" id="panel" aria-label="Incident details"><h2>INC-42</h2><p>Investigating</p></aside>
 </ki-app-shell>
 ```
 

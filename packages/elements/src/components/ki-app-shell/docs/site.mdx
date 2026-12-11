@@ -44,7 +44,7 @@ Use the region for a panel docked beside a table. The table narrows and the pane
       </tbody>
     </table>
   </main>
-  <div slot="aside" id="panel"><h3>INC-42</h3><p>Investigating</p></div>
+  <aside slot="aside" id="panel" aria-label="Incident details"><h3>INC-42</h3><p>Investigating</p></aside>
 </ki-app-shell>`} />
 
 The server answers the panel request with the fragment to place inside `slot="aside"`. To close the panel, replace the slot element with nothing, or remove it. The region leaves the layout and the table takes the space back.
