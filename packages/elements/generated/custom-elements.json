@@ -37771,6 +37771,15 @@
           "whenNotToUse": "display source code or offer a clickable control.",
           "attributes": [
             {
+              "name": "alt-key-label",
+              "fieldName": "altKeyLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Alt'",
+              "description": "Visible abbreviation for the Alt key outside Apple platforms."
+            },
+            {
               "name": "alt-label",
               "fieldName": "altLabel",
               "type": {
@@ -37780,6 +37789,15 @@
               "description": "Spoken name for the Alt key."
             },
             {
+              "name": "combined",
+              "fieldName": "combined",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "default": "false",
+              "description": "Draw the whole combination in one keycap. Its accessible name stays the\nsequence of spoken key names."
+            },
+            {
               "name": "command-label",
               "fieldName": "commandLabel",
               "type": {
@@ -37787,6 +37805,15 @@
               },
               "default": "'Command'",
               "description": "Spoken name for the Command glyph."
+            },
+            {
+              "name": "control-key-label",
+              "fieldName": "controlKeyLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Ctrl'",
+              "description": "Visible abbreviation for the Control key outside Apple platforms."
             },
             {
               "name": "control-label",
@@ -37805,6 +37832,15 @@
               },
               "default": "'Enter'",
               "description": "Spoken name for the Return glyph."
+            },
+            {
+              "name": "escape-key-label",
+              "fieldName": "escapeKeyLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Esc'",
+              "description": "Visible abbreviation for the Escape key."
             },
             {
               "name": "escape-label",
@@ -37845,6 +37881,15 @@
               "description": "Spoken name for the Option glyph."
             },
             {
+              "name": "shift-key-label",
+              "fieldName": "shiftKeyLabel",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Shift'",
+              "description": "Visible abbreviation for the Shift key outside Apple platforms."
+            },
+            {
               "name": "shift-label",
               "fieldName": "shiftLabel",
               "type": {
@@ -37866,6 +37911,18 @@
           "members": [
             {
               "kind": "field",
+              "name": "altKeyLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Alt'",
+              "description": "Visible abbreviation for the Alt key outside Apple platforms.",
+              "attribute": "alt-key-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "altLabel",
               "privacy": "public",
               "type": {
@@ -37878,6 +37935,18 @@
             },
             {
               "kind": "field",
+              "name": "combined",
+              "privacy": "public",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "default": "false",
+              "description": "Draw the whole combination in one keycap. Its accessible name stays the\nsequence of spoken key names.",
+              "attribute": "combined",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "commandLabel",
               "privacy": "public",
               "type": {
@@ -37886,6 +37955,18 @@
               "default": "'Command'",
               "description": "Spoken name for the Command glyph.",
               "attribute": "command-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "controlKeyLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Ctrl'",
+              "description": "Visible abbreviation for the Control key outside Apple platforms.",
+              "attribute": "control-key-label",
               "reflects": false
             },
             {
@@ -37910,6 +37991,18 @@
               "default": "'Enter'",
               "description": "Spoken name for the Return glyph.",
               "attribute": "enter-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
+              "name": "escapeKeyLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Esc'",
+              "description": "Visible abbreviation for the Escape key.",
+              "attribute": "escape-key-label",
               "reflects": false
             },
             {
@@ -37964,6 +38057,18 @@
             },
             {
               "kind": "field",
+              "name": "shiftKeyLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "default": "'Shift'",
+              "description": "Visible abbreviation for the Shift key outside Apple platforms.",
+              "attribute": "shift-key-label",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "shiftLabel",
               "privacy": "public",
               "type": {
@@ -37992,7 +38097,7 @@
           "cssParts": [
             {
               "name": "key",
-              "description": "Each individual keycap."
+              "description": "Each individual keycap, or the single keycap when combined."
             },
             {
               "name": "shortcut",

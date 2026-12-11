@@ -9,7 +9,7 @@ import { parseShortcut, shortcutKeycap } from './shortcut';
  * @whenToUse name shortcuts in instructions, menus or tooltips.
  * @whenNotToUse display source code or offer a clickable control.
  * @part shortcut - The full shortcut.
- * @part key - Each individual keycap.
+ * @part key - Each individual keycap, or the single keycap when combined.
  */
 @Component({ tag: 'ki-kbd', styleUrl: 'ki-kbd.css', shadow: true })
 export class KiKbd {
@@ -24,6 +24,24 @@ export class KiKbd {
 
   /** Use sm in menus and tooltips or md in running text. */
   @Prop({ reflect: true }) size: 'sm' | 'md' = 'md';
+
+  /**
+   * Draw the whole combination in one keycap. Its accessible name stays the
+   * sequence of spoken key names.
+   */
+  @Prop({ reflect: true }) combined?: boolean = false;
+
+  /** Visible abbreviation for the Control key outside Apple platforms. */
+  @Prop() controlKeyLabel?: string = 'Ctrl';
+
+  /** Visible abbreviation for the Shift key outside Apple platforms. */
+  @Prop() shiftKeyLabel?: string = 'Shift';
+
+  /** Visible abbreviation for the Alt key outside Apple platforms. */
+  @Prop() altKeyLabel?: string = 'Alt';
+
+  /** Visible abbreviation for the Escape key. */
+  @Prop() escapeKeyLabel?: string = 'Esc';
 
   /** Spoken name for the Command glyph. */
   @Prop() commandLabel = 'Command';
@@ -64,18 +82,31 @@ export class KiKbd {
   render() {
     const localize = localizer(this.host, 'ki-kbd');
     const apple = /Mac|iPhone|iPad|iPod/u.test(navigator.platform);
+    const keys = parseShortcut(this.keys).map((key) => {
+      const [glyph, spokenProp, visibleProp] = shortcutKeycap(key, apple);
+      const shown = visibleProp ? localize(visibleProp, this[visibleProp] ?? glyph) : glyph;
+      const spoken = spokenProp ? localize(spokenProp, this[spokenProp]) : shown;
+      return { shown, spoken };
+    });
     return (
       <kbd part="shortcut" class="shortcut" dir="ltr">
-        {parseShortcut(this.keys).map((key, index) => {
-          const [glyph, label] = shortcutKeycap(key, apple);
-          const name = label && localize(label, this[label]);
-          return (
-            <kbd part="key" class="keycap" key={index}>
-              {name && name !== glyph ? <span aria-hidden="true">{glyph}</span> : glyph}
-              {name && name !== glyph && <span class="spoken">{name}</span>}
-            </kbd>
-          );
-        })}
+        {this.combined
+          ? keys.length > 0 && (
+              <kbd part="key" class="keycap combined">
+                <span class="combined-keys" aria-hidden="true">
+                  {keys.map(({ shown }, index) => (
+                    <span key={index}>{shown}</span>
+                  ))}
+                </span>
+                <span class="spoken">{keys.map(({ spoken }) => spoken).join(' ')}</span>
+              </kbd>
+            )
+          : keys.map(({ shown, spoken }, index) => (
+              <kbd part="key" class="keycap" key={index}>
+                {spoken === shown ? shown : <span aria-hidden="true">{shown}</span>}
+                {spoken !== shown && <span class="spoken">{spoken}</span>}
+              </kbd>
+            ))}
       </kbd>
     );
   }

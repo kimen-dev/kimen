@@ -48497,13 +48497,45 @@
         },
         {
           "name": "part",
-          "text": "key - Each individual keycap."
+          "text": "key - Each individual keycap, or the single keycap when combined."
         }
       ],
       "usage": {
-        "examples": "# Using ki-kbd\n\nUse plus signs to separate keys and a trailing double plus for the plus key. Use `Mod+K` for a shortcut that follows the platform. Localize the spoken names with the modifier and key label props.\n\n```html\n<p>On macOS, press <ki-kbd keys=\"Command+K\"></ki-kbd> to search.</p>\n```\n"
+        "examples": "# Using ki-kbd\n\nUse plus signs to separate keys and a trailing double plus for the plus key. Use `Mod+K` for a shortcut that follows the platform. Localize the spoken names with the modifier and key label props. Outside Apple platforms the visible abbreviations follow the page language, and the `control-key-label`, `shift-key-label`, `alt-key-label` and `escape-key-label` props set them directly.\n\n```html\n<p>On macOS, press <ki-kbd keys=\"Command+K\"></ki-kbd> to search.</p>\n```\n\n## One keycap for a whole combination\n\nAdd `combined` to draw the keys of a combination inside a single keycap. Its\naccessible name is still the sequence of spoken key names.\n\n```html\n<p>Press <ki-kbd combined keys=\"Option+Space\"></ki-kbd> to open the launcher.</p>\n```\n"
       },
       "props": [
+        {
+          "name": "altKeyLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "alt-key-label",
+          "reflectToAttr": false,
+          "docs": "Visible abbreviation for the Alt key outside Apple platforms.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Alt'"
+            }
+          ],
+          "default": "'Alt'",
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
         {
           "name": "altLabel",
           "type": "string",
@@ -48534,6 +48566,38 @@
           "setter": false
         },
         {
+          "name": "combined",
+          "type": "boolean | undefined",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "combined",
+          "reflectToAttr": true,
+          "docs": "Draw the whole combination in one keycap. Its accessible name stays the\nsequence of spoken key names.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "commandLabel",
           "type": "string",
           "complexType": {
@@ -48558,6 +48622,38 @@
             }
           ],
           "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "controlKeyLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "control-key-label",
+          "reflectToAttr": false,
+          "docs": "Visible abbreviation for the Control key outside Apple platforms.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Ctrl'"
+            }
+          ],
+          "default": "'Ctrl'",
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
           "required": false,
           "getter": false,
           "setter": false
@@ -48616,6 +48712,38 @@
             }
           ],
           "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "escapeKeyLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "escape-key-label",
+          "reflectToAttr": false,
+          "docs": "Visible abbreviation for the Escape key.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Esc'"
+            }
+          ],
+          "default": "'Esc'",
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
           "required": false,
           "getter": false,
           "setter": false
@@ -48740,6 +48868,38 @@
           "setter": false
         },
         {
+          "name": "shiftKeyLabel",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "shift-key-label",
+          "reflectToAttr": false,
+          "docs": "Visible abbreviation for the Shift key outside Apple platforms.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'Shift'"
+            }
+          ],
+          "default": "'Shift'",
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "shiftLabel",
           "type": "string",
           "complexType": {
@@ -48811,7 +48971,7 @@
       "parts": [
         {
           "name": "key",
-          "docs": "Each individual keycap."
+          "docs": "Each individual keycap, or the single keycap when combined."
         },
         {
           "name": "shortcut",

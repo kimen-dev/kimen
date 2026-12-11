@@ -4524,15 +4524,30 @@ export namespace Components {
      */
     interface KiKbd {
         /**
+          * Visible abbreviation for the Alt key outside Apple platforms.
+          * @default 'Alt'
+         */
+        "altKeyLabel"?: string;
+        /**
           * Spoken name for the Alt key.
           * @default 'Alt'
          */
         "altLabel": string;
         /**
+          * Draw the whole combination in one keycap. Its accessible name stays the sequence of spoken key names.
+          * @default false
+         */
+        "combined"?: boolean;
+        /**
           * Spoken name for the Command glyph.
           * @default 'Command'
          */
         "commandLabel": string;
+        /**
+          * Visible abbreviation for the Control key outside Apple platforms.
+          * @default 'Ctrl'
+         */
+        "controlKeyLabel"?: string;
         /**
           * Spoken name for the Control key.
           * @default 'Control'
@@ -4543,6 +4558,11 @@ export namespace Components {
           * @default 'Enter'
          */
         "enterLabel": string;
+        /**
+          * Visible abbreviation for the Escape key.
+          * @default 'Esc'
+         */
+        "escapeKeyLabel"?: string;
         /**
           * Spoken name for the Escape key.
           * @default 'Escape'
@@ -4564,6 +4584,11 @@ export namespace Components {
           * @default 'Option'
          */
         "optionLabel": string;
+        /**
+          * Visible abbreviation for the Shift key outside Apple platforms.
+          * @default 'Shift'
+         */
+        "shiftKeyLabel"?: string;
         /**
           * Spoken name for the Shift key.
           * @default 'Shift'
@@ -17533,15 +17558,30 @@ declare namespace LocalJSX {
      */
     interface KiKbd {
         /**
+          * Visible abbreviation for the Alt key outside Apple platforms.
+          * @default 'Alt'
+         */
+        "altKeyLabel"?: string;
+        /**
           * Spoken name for the Alt key.
           * @default 'Alt'
          */
         "altLabel"?: string;
         /**
+          * Draw the whole combination in one keycap. Its accessible name stays the sequence of spoken key names.
+          * @default false
+         */
+        "combined"?: boolean;
+        /**
           * Spoken name for the Command glyph.
           * @default 'Command'
          */
         "commandLabel"?: string;
+        /**
+          * Visible abbreviation for the Control key outside Apple platforms.
+          * @default 'Ctrl'
+         */
+        "controlKeyLabel"?: string;
         /**
           * Spoken name for the Control key.
           * @default 'Control'
@@ -17552,6 +17592,11 @@ declare namespace LocalJSX {
           * @default 'Enter'
          */
         "enterLabel"?: string;
+        /**
+          * Visible abbreviation for the Escape key.
+          * @default 'Esc'
+         */
+        "escapeKeyLabel"?: string;
         /**
           * Spoken name for the Escape key.
           * @default 'Escape'
@@ -17573,6 +17618,11 @@ declare namespace LocalJSX {
           * @default 'Option'
          */
         "optionLabel"?: string;
+        /**
+          * Visible abbreviation for the Shift key outside Apple platforms.
+          * @default 'Shift'
+         */
+        "shiftKeyLabel"?: string;
         /**
           * Spoken name for the Shift key.
           * @default 'Shift'
@@ -23473,6 +23523,11 @@ declare namespace LocalJSX {
     interface KiKbdAttributes {
         "keys": string;
         "size": 'sm' | 'md';
+        "combined"?: boolean;
+        "controlKeyLabel"?: string;
+        "shiftKeyLabel"?: string;
+        "altKeyLabel"?: string;
+        "escapeKeyLabel"?: string;
         "commandLabel": string;
         "controlLabel": string;
         "optionLabel": string;

@@ -1,0 +1,74 @@
+{
+  "baselineSha256": "6f67ef689ecccd82eda801ca66dbfa85053901eae95bd9c3aa3e27bb9f1441ee",
+  "baselineVersions": {
+    "@kimen/elements": "0.11.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-kbd/attributes/alt-key-label": {
+      "after": "a50ff5959a14d02ea9560a42db4e35b773756fff697058adedadae028aad3488",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-kbd/attributes/combined": {
+      "after": "3f68a84bab94736de3165af42081a7d6be96ef46346be0dc4dea6c47050c5dbe",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-kbd/attributes/control-key-label": {
+      "after": "5fe6ea6b362ef3f96b9fad1134b1b713abe5effa009c33c906b7cf3c315eb76b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-kbd/attributes/escape-key-label": {
+      "after": "7402caf1e38baedc2a1e0a911b3bd96c96bdea226018ac9fa01c786cff32d4f6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-kbd/attributes/shift-key-label": {
+      "after": "2bddadd45f3a46a6349111b609b23f0df5cb1693b5d4ea4466735f11fe475082",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-kbd/parts/key/description": {
+      "after": "b3d7d836af8aba23150b1fad62fb527d3ef0659a0646a2362fd06423ee41b17d",
+      "before": "85fac04cc89325be344b7f1ea5a44ea86b56f2d51984c36e07a791ea0a09419c"
+    },
+    "/packages/@kimen~1elements/components/ki-kbd/properties/altKeyLabel": {
+      "after": "a50ff5959a14d02ea9560a42db4e35b773756fff697058adedadae028aad3488",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-kbd/properties/combined": {
+      "after": "3f68a84bab94736de3165af42081a7d6be96ef46346be0dc4dea6c47050c5dbe",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-kbd/properties/controlKeyLabel": {
+      "after": "5fe6ea6b362ef3f96b9fad1134b1b713abe5effa009c33c906b7cf3c315eb76b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-kbd/properties/escapeKeyLabel": {
+      "after": "7402caf1e38baedc2a1e0a911b3bd96c96bdea226018ac9fa01c786cff32d4f6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-kbd/properties/shiftKeyLabel": {
+      "after": "2bddadd45f3a46a6349111b609b23f0df5cb1693b5d4ea4466735f11fe475082",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": {
+      "after": "e097d5f0c32c616f9ac586d38de75396372d72b0ef2a461baea917ace8f6d0f7",
+      "before": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": {
+      "after": "7239de9a53ee17f381ab7f145ae809a6d41cb91f6ec5bb3a0224bc37571d2f12",
+      "before": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": {
+      "after": "e097d5f0c32c616f9ac586d38de75396372d72b0ef2a461baea917ace8f6d0f7",
+      "before": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": {
+      "after": "7239de9a53ee17f381ab7f145ae809a6d41cb91f6ec5bb3a0224bc37571d2f12",
+      "before": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "ki-kbd: localizable visible key names and a combined single-keycap mode",
+  "release": "minor",
+  "schemaVersion": 3
+}

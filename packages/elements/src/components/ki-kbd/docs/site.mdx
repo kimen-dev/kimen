@@ -6,9 +6,11 @@ description: Show the keys in a keyboard shortcut.
 import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
 import Demo from '../../../../../../site/docs/src/components/Demo.astro';
 
-Use plus signs to separate keys and a trailing double plus for the plus key. `Mod` follows the platform. Localize the spoken names with the modifier and key label props.
+Use plus signs to separate keys and a trailing double plus for the plus key. `Mod` follows the platform. Localize the spoken names with the modifier and key label props. Outside Apple platforms the visible abbreviations (`Ctrl`, `Shift`, `Alt`, `Esc`) follow the page language and can be set with the `*-key-label` props. Add `combined` to draw the whole combination in one keycap.
 
 <Demo code={`<p>Press <ki-kbd keys="Mod+K"></ki-kbd> to search.</p>`} />
+
+<Demo code={`<p>Press <ki-kbd combined keys="Option+Space"></ki-kbd> to open the launcher.</p>`} />
 
 ## API reference
 

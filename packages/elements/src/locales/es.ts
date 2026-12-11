@@ -393,13 +393,17 @@ const messages: LocaleMessages = {
     rootLabel: 'Raíz',
   },
   'ki-kbd': {
+    altKeyLabel: 'Alt',
     altLabel: 'Alt',
     commandLabel: 'Comando',
+    controlKeyLabel: 'Ctrl',
     controlLabel: 'Control',
     enterLabel: 'Intro',
+    escapeKeyLabel: 'Esc',
     escapeLabel: 'Escape',
     metaLabel: 'Meta',
     optionLabel: 'Opción',
+    shiftKeyLabel: 'Mayús',
     shiftLabel: 'Mayúsculas',
   },
   'ki-lightbox': {
