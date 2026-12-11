@@ -139,6 +139,14 @@
         "required": false,
         "type": null
       },
+      "--ki-meter-indicator-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill corners in the bar form. Set a small value for a flat bar.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-meter-label-gap": {
         "default": null,
         "deprecatedSince": null,
@@ -199,6 +207,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Meter track.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-track-edge-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Track outline width. Set zero for a track with no edge.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-meter-track-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Track corners. Set a small value for a flat bar.",
         "replacement": null,
         "required": false,
         "type": null

@@ -15,6 +15,7 @@ export const KiSparkline: StencilVueComponent<JSX.KiSparkline> = /*@__PURE__*/ d
   'heading',
   'description',
   'tone',
+  'type',
   'area',
   'width',
   'height'

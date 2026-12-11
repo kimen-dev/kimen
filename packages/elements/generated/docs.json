@@ -53521,7 +53521,7 @@
         }
       ],
       "usage": {
-        "examples": "# Meter examples\n\n```html\n<ki-meter label=\"Storage\" value=\"72\" max=\"100\" unit=\"GB\"></ki-meter>\n\n<ki-meter label=\"Response time\" variant=\"bullet\" value=\"380\" max=\"800\"\n  target=\"450\" bands=\"450,600\" unit=\"ms\"></ki-meter>\n\n<ki-meter label=\"Eval score\" variant=\"gauge\" value=\"88\" max=\"100\"\n  target=\"85\" tone=\"success\" status=\"Above target\"></ki-meter>\n```\n\nSet thresholds as a property to update the status with the measurement.\n\n```js\nmeter.thresholds = [\n  { at: 90, tone: 'warning', status: 'Near the monthly limit' },\n  { at: 100, tone: 'danger', status: 'Limit reached' },\n];\n```\n\nThe catalog accepts the same closed threshold records and requires the label\nand value. Use `target-label` to localize the target caption.\n"
+        "examples": "# Meter examples\n\n```html\n<ki-meter label=\"Storage\" value=\"72\" max=\"100\" unit=\"GB\"></ki-meter>\n\n<ki-meter label=\"Response time\" variant=\"bullet\" value=\"380\" max=\"800\"\n  target=\"450\" bands=\"450,600\" unit=\"ms\"></ki-meter>\n\n<ki-meter label=\"Eval score\" variant=\"gauge\" value=\"88\" max=\"100\"\n  target=\"85\" tone=\"success\" status=\"Above target\"></ki-meter>\n```\n\nSet thresholds as a property to update the status with the measurement.\n\n```js\nmeter.thresholds = [\n  { at: 90, tone: 'warning', status: 'Near the monthly limit' },\n  { at: 100, tone: 'danger', status: 'Limit reached' },\n];\n```\n\nThe catalog accepts the same closed threshold records and requires the label\nand value. Use `target-label` to localize the target caption.\n\n## Flat bars\n\nThe bar keeps round ends and a hairline outline by default. For a flat track\nwith square or lightly rounded ends, set the component tokens on the meter or\nan ancestor.\n\n```css\nki-meter {\n  --ki-meter-track-radius: 2px;\n  --ki-meter-indicator-radius: 2px;\n  --ki-meter-track-edge-width: 0px;\n  --ki-meter-track-size: 6px;\n  --ki-meter-track-color: var(--ki-surface-s3);\n}\n```\n\n`--ki-meter-track-radius` and `--ki-meter-indicator-radius` default to the\nshared linear progress radius. `--ki-meter-track-edge-width` defaults to the\ndata hairline. Zero removes the outline. Keep the track against its\nbackground at three to one.\n"
       },
       "props": [
         {
@@ -53987,6 +53987,11 @@
           "default": "var(--ki-chart-1)"
         },
         {
+          "name": "--ki-meter-indicator-radius",
+          "description": "Fill corners in the bar form. Set a small value for a flat bar.",
+          "default": "var(--ki-progress-linear-radius)"
+        },
+        {
           "name": "--ki-meter-label-gap",
           "description": "Meter row gap.",
           "default": "var(--ki-space-sm)"
@@ -54025,6 +54030,16 @@
           "name": "--ki-meter-track-color",
           "description": "Meter track.",
           "default": "var(--ki-progress-track-color)"
+        },
+        {
+          "name": "--ki-meter-track-edge-width",
+          "description": "Track outline width. Set zero for a track with no edge.",
+          "default": "var(--ki-data-graphic-hairline)"
+        },
+        {
+          "name": "--ki-meter-track-radius",
+          "description": "Track corners. Set a small value for a flat bar.",
+          "default": "var(--ki-progress-linear-radius)"
         },
         {
           "name": "--ki-meter-track-size",
@@ -72761,11 +72776,11 @@
         },
         {
           "name": "part",
-          "text": "image - SVG containing the trend."
+          "text": "image - Graphic containing the trend, drawn as a line or as bars."
         }
       ],
       "usage": {
-        "examples": "# Sparkline examples\n\n```html\n<ki-stat label=\"Runs\" value=\"18\" delta=\"3\">\n  <ki-sparkline slot=\"chart\" values=\"5,8,7,9,13,15,18\" height=\"36\"\n    label=\"Runs, last seven days\" area></ki-sparkline>\n</ki-stat>\n```\n\nSet `width` for an inline cell or sentence. Omit it to fill the parent.\nAssign a number array or use a comma-separated attribute. Use a label that\nnames the metric and period. The guarded catalog also requires a heading\nand description so agents provide a subject and finding.\n"
+        "examples": "# Sparkline examples\n\n```html\n<ki-stat label=\"Runs\" value=\"18\" delta=\"3\">\n  <ki-sparkline slot=\"chart\" values=\"5,8,7,9,13,15,18\" height=\"36\"\n    label=\"Runs, last seven days\" area></ki-sparkline>\n</ki-stat>\n```\n\nSet `width` for an inline cell or sentence. Omit it to fill the parent.\nAssign a number array or use a comma-separated attribute. Use a label that\nnames the metric and period. The guarded catalog also requires a heading\nand description so agents provide a subject and finding.\n\n## Bars\n\nSet `type=\"bar\"` to draw one bar per value instead of a line.\n\n```html\n<ki-stat label=\"Net change\" value=\"+4\">\n  <ki-sparkline slot=\"chart\" type=\"bar\" values=\"3,-2,5,-4,6,2,4\" height=\"36\"\n    label=\"Net change, last seven days\"\n    description=\"Gains outweigh losses over the week\"></ki-sparkline>\n</ki-stat>\n```\n\nBars rise from one shared zero baseline. Positive values extend above it and\nnegative values below it, all on one scale. A zero value draws no bar. The area\nfill and the endpoint dot belong to the line form only. The name and the\ndescription match the line form. Set `--ki-sparkline-bar-radius` and\n`--ki-sparkline-bar-gap` to square the corners or change the spacing.\n"
       },
       "props": [
         {
@@ -72951,6 +72966,49 @@
           "setter": false
         },
         {
+          "name": "type",
+          "type": "\"bar\" | \"line\" | undefined",
+          "complexType": {
+            "original": "KiSparklineType",
+            "resolved": "\"bar\" | \"line\" | undefined",
+            "references": {
+              "KiSparklineType": {
+                "location": "local",
+                "path": "src/components/ki-sparkline/ki-sparkline.tsx",
+                "id": "src/components/ki-sparkline/ki-sparkline.tsx::KiSparklineType"
+              }
+            }
+          },
+          "mutable": false,
+          "attr": "type",
+          "reflectToAttr": false,
+          "docs": "Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "'line'"
+            }
+          ],
+          "default": "'line'",
+          "values": [
+            {
+              "value": "bar",
+              "type": "string"
+            },
+            {
+              "value": "line",
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "values",
           "type": "readonly number[] | string",
           "complexType": {
@@ -73025,7 +73083,7 @@
       "parts": [
         {
           "name": "image",
-          "docs": "SVG containing the trend."
+          "docs": "Graphic containing the trend, drawn as a line or as bars."
         }
       ],
       "states": [],
@@ -73037,6 +73095,16 @@
           "name": "--ki-sparkline-area-opacity",
           "description": "Area fill opacity.",
           "default": "var(--ki-data-graphic-area-opacity)"
+        },
+        {
+          "name": "--ki-sparkline-bar-gap",
+          "description": "Space between bars in the bar form.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-sparkline-bar-radius",
+          "description": "Bar corners in the bar form.",
+          "default": "var(--ki-radius-component-xxs)"
         },
         {
           "name": "--ki-sparkline-line-width",
@@ -98491,6 +98559,11 @@
       "declaration": "export type KiSliderOrientation = 'horizontal' | 'vertical';",
       "docstring": "",
       "path": "src/components/ki-slider/ki-slider.tsx"
+    },
+    "src/components/ki-sparkline/ki-sparkline.tsx::KiSparklineType": {
+      "declaration": "export type KiSparklineType = 'line' | 'bar';",
+      "docstring": "",
+      "path": "src/components/ki-sparkline/ki-sparkline.tsx"
     },
     "src/components/ki-split-panel/ki-split-panel.tsx::KiSplitPanelResizeDetail": {
       "declaration": "export interface KiSplitPanelResizeDetail {\n  position: number;\n  collapsed: boolean;\n  /** Present when the end pane is collapsed. */\n  endCollapsed?: true;\n}",

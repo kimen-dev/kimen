@@ -2431,6 +2431,9 @@
   --ki-menu-item-selected-bg:var(--ki-list-item-selected-bg);
   --ki-menu-item-selected-fg:var(--ki-list-item-selected-fg);
   --ki-meter-track-color:var(--ki-progress-track-color);
+  --ki-meter-track-radius:var(--ki-progress-linear-radius);
+  --ki-meter-track-edge-width:var(--ki-data-graphic-hairline);
+  --ki-meter-indicator-radius:var(--ki-progress-linear-radius);
   --ki-meter-track-size:var(--ki-space-md);
   --ki-meter-indicator-color:var(--ki-chart-1);
   --ki-meter-bullet-size:var(--ki-space-xl);
@@ -3113,6 +3116,8 @@
   --ki-sparkline-primary-ink:var(--ki-chart-1);
   --ki-sparkline-neutral-ink:var(--ki-chart-neutral);
   --ki-sparkline-line-width:var(--ki-data-graphic-sparkline-stroke);
+  --ki-sparkline-bar-radius:var(--ki-radius-component-xxs);
+  --ki-sparkline-bar-gap:var(--ki-space-xxs);
   --ki-sparkline-area-opacity:var(--ki-data-graphic-area-opacity);
   --ki-spinner-size:var(--ki-activity-size-ring-md);
   --ki-spinner-size-sm:var(--ki-activity-size-ring-sm);

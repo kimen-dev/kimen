@@ -3,6 +3,8 @@ import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-sparkline-area-opacity": 0.14,
+  "ki-sparkline-bar-gap": 2,
+  "ki-sparkline-bar-radius": 4,
   "ki-sparkline-line-width": 1.75,
   "ki-sparkline-neutral-ink": "#8a847c",
   "ki-sparkline-primary-ink": "#bc4c26",

@@ -88,6 +88,7 @@ import { KiSegmentedControlSize } from "./components/ki-segmented-control/ki-seg
 import { KiSelectSize } from "./components/ki-select/ki-select";
 import { KiShowMoreToggleDetail } from "./components/ki-show-more/ki-show-more";
 import { KiSliderFormat, KiSliderOrientation } from "./components/ki-slider/ki-slider";
+import { KiSparklineType } from "./components/ki-sparkline/ki-sparkline";
 import { KiSplitPanelResizeDetail } from "./components/ki-split-panel/ki-split-panel";
 import { KiStackAlign, KiStackDirection, KiStackJustify } from "./components/ki-stack/ki-stack";
 import { KiStackFrameLocation } from "./components/ki-stack-trace/ki-stack-trace.model";
@@ -206,6 +207,7 @@ export { KiSegmentedControlSize } from "./components/ki-segmented-control/ki-seg
 export { KiSelectSize } from "./components/ki-select/ki-select";
 export { KiShowMoreToggleDetail } from "./components/ki-show-more/ki-show-more";
 export { KiSliderFormat, KiSliderOrientation } from "./components/ki-slider/ki-slider";
+export { KiSparklineType } from "./components/ki-sparkline/ki-sparkline";
 export { KiSplitPanelResizeDetail } from "./components/ki-split-panel/ki-split-panel";
 export { KiStackAlign, KiStackDirection, KiStackJustify } from "./components/ki-stack/ki-stack";
 export { KiStackFrameLocation } from "./components/ki-stack-trace/ki-stack-trace.model";
@@ -6894,6 +6896,11 @@ export namespace Components {
           * @default 'primary'
          */
         "tone": 'primary' | 'neutral';
+        /**
+          * Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it.
+          * @default 'line'
+         */
+        "type"?: KiSparklineType;
         /**
           * Finite observations, oldest first, as a number array or comma-separated attribute.
           * @catalogStructured sparkline-values
@@ -20054,6 +20061,11 @@ declare namespace LocalJSX {
          */
         "tone"?: 'primary' | 'neutral';
         /**
+          * Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it.
+          * @default 'line'
+         */
+        "type"?: KiSparklineType;
+        /**
           * Finite observations, oldest first, as a number array or comma-separated attribute.
           * @catalogStructured sparkline-values
           * @attributeType string
@@ -23948,6 +23960,7 @@ declare namespace LocalJSX {
         "heading": string;
         "description": string;
         "tone": 'primary' | 'neutral';
+        "type"?: KiSparklineType;
         "area": boolean;
         "width": number;
         "height": number;

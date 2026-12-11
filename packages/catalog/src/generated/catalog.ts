@@ -7377,6 +7377,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Ink for the trend. Defaults to primary, the rust categorical mark.";
           readonly default: "primary";
         };
+        readonly type: {
+          readonly type: "enum";
+          readonly values: readonly ["bar", "line"];
+          readonly description: "Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it.";
+          readonly default: "line";
+        };
         readonly values: {
           readonly type: "string";
           readonly structured: "sparkline-values";

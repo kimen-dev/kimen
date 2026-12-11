@@ -2525,6 +2525,7 @@ export const catalogGuidance: CatalogGuidance = {
       "height": "Height in pixels. Defaults to 28.",
       "label": "Name the trend and its period.",
       "tone": "Ink for the trend. Defaults to primary, the rust categorical mark.",
+      "type": "Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it.",
       "values": "Finite observations, oldest first, as a number array or comma-separated attribute.",
       "width": "Width in pixels. Omit to fill the available space."
     },

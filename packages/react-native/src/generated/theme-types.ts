@@ -1962,6 +1962,7 @@ export interface NativeComponentTokens {
   readonly "ki-meter-danger-color": string;
   readonly "ki-meter-gauge-size": number;
   readonly "ki-meter-indicator-color": string;
+  readonly "ki-meter-indicator-radius": number;
   readonly "ki-meter-label-gap": number;
   readonly "ki-meter-marker-inset": number;
   readonly "ki-meter-reading-gap": number;
@@ -1970,6 +1971,8 @@ export interface NativeComponentTokens {
   readonly "ki-meter-target-color": string;
   readonly "ki-meter-target-width": number;
   readonly "ki-meter-track-color": string;
+  readonly "ki-meter-track-edge-width": number;
+  readonly "ki-meter-track-radius": number;
   readonly "ki-meter-track-size": number;
   readonly "ki-meter-warning-color": string;
   readonly "ki-mobile-nav-bg": string;
@@ -2456,6 +2459,8 @@ export interface NativeComponentTokens {
   readonly "ki-sources-summary-pressed-scale": number | null;
   readonly "ki-sources-summary-radius": number;
   readonly "ki-sparkline-area-opacity": number;
+  readonly "ki-sparkline-bar-gap": number;
+  readonly "ki-sparkline-bar-radius": number;
   readonly "ki-sparkline-line-width": number;
   readonly "ki-sparkline-neutral-ink": string;
   readonly "ki-sparkline-primary-ink": string;

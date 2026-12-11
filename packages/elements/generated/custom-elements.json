@@ -41970,6 +41970,11 @@
               "default": "var(--ki-chart-1)"
             },
             {
+              "name": "--ki-meter-indicator-radius",
+              "description": "Fill corners in the bar form. Set a small value for a flat bar.",
+              "default": "var(--ki-progress-linear-radius)"
+            },
+            {
               "name": "--ki-meter-label-gap",
               "description": "Meter row gap.",
               "default": "var(--ki-space-sm)"
@@ -42008,6 +42013,16 @@
               "name": "--ki-meter-track-color",
               "description": "Meter track.",
               "default": "var(--ki-progress-track-color)"
+            },
+            {
+              "name": "--ki-meter-track-edge-width",
+              "description": "Track outline width. Set zero for a track with no edge.",
+              "default": "var(--ki-data-graphic-hairline)"
+            },
+            {
+              "name": "--ki-meter-track-radius",
+              "description": "Track corners. Set a small value for a flat bar.",
+              "default": "var(--ki-progress-linear-radius)"
             },
             {
               "name": "--ki-meter-track-size",
@@ -57031,6 +57046,15 @@
               "description": "Ink for the trend. Defaults to primary, the rust categorical mark."
             },
             {
+              "name": "type",
+              "fieldName": "type",
+              "type": {
+                "text": "\"bar\" | \"line\" | undefined"
+              },
+              "default": "'line'",
+              "description": "Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it."
+            },
+            {
               "name": "values",
               "fieldName": "values",
               "type": {
@@ -57126,6 +57150,18 @@
             },
             {
               "kind": "field",
+              "name": "type",
+              "privacy": "public",
+              "type": {
+                "text": "\"bar\" | \"line\" | undefined"
+              },
+              "default": "'line'",
+              "description": "Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it.",
+              "attribute": "type",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "values",
               "privacy": "public",
               "type": {
@@ -57155,7 +57191,7 @@
           "cssParts": [
             {
               "name": "image",
-              "description": "SVG containing the trend."
+              "description": "Graphic containing the trend, drawn as a line or as bars."
             }
           ],
           "cssProperties": [
@@ -57163,6 +57199,16 @@
               "name": "--ki-sparkline-area-opacity",
               "description": "Area fill opacity.",
               "default": "var(--ki-data-graphic-area-opacity)"
+            },
+            {
+              "name": "--ki-sparkline-bar-gap",
+              "description": "Space between bars in the bar form.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-sparkline-bar-radius",
+              "description": "Bar corners in the bar form.",
+              "default": "var(--ki-radius-component-xxs)"
             },
             {
               "name": "--ki-sparkline-line-width",

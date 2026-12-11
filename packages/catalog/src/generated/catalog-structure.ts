@@ -2823,6 +2823,7 @@ export const catalogStructure: Catalog = {
         "height": {"type":"number","description":"","default":28,"minimum":1},
         "label": {"type":"string","description":""},
         "tone": {"type":"enum","values":["neutral","primary"],"description":"","default":"primary"},
+        "type": {"type":"enum","values":["bar","line"],"description":"","default":"line"},
         "values": {"type":"string","structured":"sparkline-values","description":"","required":true},
         "width": {"type":"number","description":"","minimum":1}
       },
