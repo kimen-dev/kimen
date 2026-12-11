@@ -2,7 +2,7 @@
 
 > Kimen web components (ki-*). Standards-first Stencil components, tokens-only styling, agent-legible by contract.
 
-Describes @kimen/elements 0.11.1, with 159 components.
+Describes @kimen/elements 0.11.1, with 160 components.
 
 Install with `pnpm add @kimen/elements @kimen/tokens`.
 
@@ -8774,21 +8774,35 @@ Examples:
 
 # Using ki-kbd
 
-Use plus signs to separate keys and a trailing double plus for the plus key. Use `Mod+K` for a shortcut that follows the platform. Localize the spoken names with the modifier and key label props.
+Use plus signs to separate keys and a trailing double plus for the plus key. Use `Mod+K` for a shortcut that follows the platform. Localize the spoken names with the modifier and key label props. Outside Apple platforms the visible abbreviations follow the page language, and the `control-key-label`, `shift-key-label`, `alt-key-label` and `escape-key-label` props set them directly.
 
 ```html
 <p>On macOS, press <ki-kbd keys="Command+K"></ki-kbd> to search.</p>
 ```
 
+## One keycap for a whole combination
+
+Add `combined` to draw the keys of a combination inside a single keycap. Its
+accessible name is still the sequence of spoken key names.
+
+```html
+<p>Press <ki-kbd combined keys="Option+Space"></ki-kbd> to open the launcher.</p>
+```
+
 Attributes:
+- `alt-key-label` (string | undefined, default 'Alt'): Visible abbreviation for the Alt key outside Apple platforms.
 - `alt-label` (string, default 'Alt'): Spoken name for the Alt key.
+- `combined` (boolean | undefined, default false): Draw the whole combination in one keycap. Its accessible name stays the sequence of spoken key names.
 - `command-label` (string, default 'Command'): Spoken name for the Command glyph.
+- `control-key-label` (string | undefined, default 'Ctrl'): Visible abbreviation for the Control key outside Apple platforms.
 - `control-label` (string, default 'Control'): Spoken name for the Control key.
 - `enter-label` (string, default 'Enter'): Spoken name for the Return glyph.
+- `escape-key-label` (string | undefined, default 'Esc'): Visible abbreviation for the Escape key.
 - `escape-label` (string, default 'Escape'): Spoken name for the Escape key.
 - `keys` (string, required, default ''): A key or plus-separated chord. Mod resolves to Command on Apple platforms and Control elsewhere. Use Ctrl++ for Control and the plus key.
 - `meta-label` (string, default 'Meta'): Spoken name for the Meta key on non-Apple platforms.
 - `option-label` (string, default 'Option'): Spoken name for the Option glyph.
+- `shift-key-label` (string | undefined, default 'Shift'): Visible abbreviation for the Shift key outside Apple platforms.
 - `shift-label` (string, default 'Shift'): Spoken name for the Shift key.
 - `size` ("md" | "sm", default 'md'): Use sm in menus and tooltips or md in running text.
 
@@ -8797,7 +8811,7 @@ JavaScript properties: none
 Slots: none
 
 Parts:
-- `key`: Each individual keycap.
+- `key`: Each individual keycap, or the single keycap when combined.
 - `shortcut`: The full shortcut.
 
 Events: none
@@ -9794,6 +9808,20 @@ Examples:
 <ki-message message-role="event" icon-name="search">Found the export guide</ki-message>
 ```
 
+## Start-aligned event
+
+An event is centered between two rules by default. Set the align token to `0`
+to start the line at the leading edge, which removes the leading rule, or to
+`1` to end it at the trailing edge. Add the text alignment token so wrapped
+lines follow the same edge.
+
+```html
+<ki-message
+  message-role="event"
+  style="--ki-message-event-align: 0; --ki-message-event-text-align: start"
+>Seed updated</ki-message>
+```
+
 ## Assistant reply with an avatar and action
 
 The `author` prop names the article. Put formatted content in the default
@@ -9902,7 +9930,9 @@ CSS custom properties:
 - `--ki-message-avatar-bg`: Solid primary container of the default assistant avatar. Default: `var(--ki-surface-primary-low-em)`.
 - `--ki-message-avatar-bg-image`: Optional image over the default assistant avatar background. Default: `var(--ki-surface-image-none)`.
 - `--ki-message-avatar-fg`: Glyph ink inside the default assistant avatar. Default: `var(--ki-text-primary-on-primary-light)`.
+- `--ki-message-event-align`: Position of the event text between its two rules as a fraction of the line: 0 starts the line and removes the leading rule, 0.5 centers it between both rules, 1 ends the line and removes the trailing rule. Default: `0.5`.
 - `--ki-message-event-fg`: Text and icon ink of a system event on the page surface. Default: `var(--ki-text-supporting)`.
+- `--ki-message-event-text-align`: Alignment of event text that wraps onto several lines. Use start with an align of 0 and end with an align of 1. Default: `center`.
 - `--ki-message-padding`: Block and inline padding inside a user bubble, in that order. Default: `var(--ki-layout-conversation-bubble-padding)`.
 - `--ki-message-radius`: Radius of the user bubble corners. Default: `var(--ki-layout-conversation-bubble-radius)`.
 - `--ki-message-user-backdrop-filter`: Complete filter behind the user bubble. Default: `var(--ki-effect-component-no-backdrop-filter)`.
@@ -9952,6 +9982,27 @@ meter.thresholds = [
 The catalog accepts the same closed threshold records and requires the label
 and value. Use `target-label` to localize the target caption.
 
+## Flat bars
+
+The bar keeps round ends and a hairline outline by default. For a flat track
+with square or lightly rounded ends, set the component tokens on the meter or
+an ancestor.
+
+```css
+ki-meter {
+  --ki-meter-track-radius: 2px;
+  --ki-meter-indicator-radius: 2px;
+  --ki-meter-track-edge-width: 0px;
+  --ki-meter-track-size: 6px;
+  --ki-meter-track-color: var(--ki-surface-s3);
+}
+```
+
+`--ki-meter-track-radius` and `--ki-meter-indicator-radius` default to the
+shared linear progress radius. `--ki-meter-track-edge-width` defaults to the
+data hairline. Zero removes the outline. Keep the track against its
+background at three to one.
+
 Attributes:
 - `bands` (string, default ''): Up to two distinct interior bullet band edges, separated by commas.
 - `label` (string, required): Visible and accessible name of the measurement.
@@ -9990,6 +10041,7 @@ CSS custom properties:
 - `--ki-meter-danger-color`: Danger fill. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-meter-gauge-size`: Gauge width unit. Default: `var(--ki-space-12xl)`.
 - `--ki-meter-indicator-color`: Meter fill. Default: `var(--ki-chart-1)`.
+- `--ki-meter-indicator-radius`: Fill corners in the bar form. Set a small value for a flat bar. Default: `var(--ki-progress-linear-radius)`.
 - `--ki-meter-label-gap`: Meter row gap. Default: `var(--ki-space-sm)`.
 - `--ki-meter-marker-inset`: Bullet marker inset. Default: `var(--ki-space-xxs)`.
 - `--ki-meter-reading-gap`: Gap between label and reading. Default: `var(--ki-space-xl)`.
@@ -9998,6 +10050,8 @@ CSS custom properties:
 - `--ki-meter-target-color`: Reference marker. Default: `var(--ki-text-high-em)`.
 - `--ki-meter-target-width`: Reference marker width. Default: `var(--ki-data-graphic-stroke)`.
 - `--ki-meter-track-color`: Meter track. Default: `var(--ki-progress-track-color)`.
+- `--ki-meter-track-edge-width`: Track outline width. Set zero for a track with no edge. Default: `var(--ki-data-graphic-hairline)`.
+- `--ki-meter-track-radius`: Track corners. Set a small value for a flat bar. Default: `var(--ki-progress-linear-radius)`.
 - `--ki-meter-track-size`: Bar thickness. Default: `var(--ki-space-md)`.
 - `--ki-meter-warning-color`: Warning fill. Default: `var(--ki-text-warning-high-em)`.
 - `--ki-progress-linear-radius`: dimension used by the progress component for linear radius. Default: `var(--ki-radius-round)`.
@@ -10686,6 +10740,15 @@ Never author selection on the option — assign `ki-select.value` and the first 
 </script>
 ```
 
+An option can show a status word or badge after its label with the `end` slot. It never becomes part of the option's name: the label stays the name and the end content is read as its description:
+
+```html
+<ki-select label="Model" name="model">
+  <ki-option value="a">Model A<span slot="end">connected</span></ki-option>
+  <ki-option value="b">Model B<span slot="end">draft</span></ki-option>
+</ki-select>
+```
+
 Attributes:
 - `description` (string | undefined): Secondary text shown below the label in a combobox choice row.
 - `disabled` (boolean, default false): Makes this option unavailable. Disabled options cannot be selected, are skipped by keyboard highlight, and are exposed unavailable by the select.
@@ -10695,7 +10758,64 @@ JavaScript properties: none
 
 Slots:
 - (default): Text label mirrored by the owning choice field.
+- `end`: A status word or badge shown after the label in a select row. It never becomes part of the option's name: assistive technology reads it as the option's description, and the label stays the accessible name and the typeahead text.
 - `start`: Decorative content shown before the label in a combobox row.
+
+Parts: none
+
+Events: none
+
+Methods: none
+
+CSS custom properties: none
+
+### ki-option-group
+
+A named group of options in a `ki-select`, shown under a heading. Like `ki-option`, it is declarative data: the owning `ki-select` paints the heading and the options, announces them as a group named by the label, and skips the heading in keyboard navigation and typeahead. Grouping changes neither the order, the values nor the submitted value.
+
+When to use: split a long `ki-select` list into named sections, such as the
+parts of a document or the families of a model list.
+When NOT to use: `ki-option-group` outside a `ki-select`, nesting it inside
+another group, using it in `ki-combobox` (which keeps a flat list), or for a
+heading that should be selectable (declare an option instead).
+
+Examples:
+
+A group names a section of a `ki-select` list. Its `label` is the visible heading and the accessible name of the group; the options keep their own values:
+
+```html
+<ki-select label="Chapter" name="chapter" placeholder="Choose a chapter">
+  <ki-option-group label="Part one">
+    <ki-option value="intro">Introduction</ki-option>
+    <ki-option value="scope">Scope</ki-option>
+  </ki-option-group>
+  <ki-option-group label="Part two">
+    <ki-option value="method">Method</ki-option>
+  </ki-option-group>
+</ki-select>
+```
+
+An option takes an `end` slot for a status word or badge, a `ki-divider` between options draws a rule, and a `footer` slot on the select adds a note below the list. The end content is read as the option's description, never as part of its name:
+
+```html
+<ki-select label="Model" name="model" placeholder="Choose a model">
+  <ki-option value="a">Model A<span slot="end">connected</span></ki-option>
+  <ki-option value="b">Model B<span slot="end">draft</span></ki-option>
+  <ki-divider></ki-divider>
+  <ki-option value="c">Model C</ki-option>
+  <span slot="footer">Draft models are not billed.</span>
+</ki-select>
+```
+
+Do not use a group in `ki-combobox`, which keeps a flat list, and do not nest groups.
+
+Attributes:
+- `label` (string, required): Heading shown above the group's options and the accessible name of the group in the list. When NOT to use: do not leave it empty; an unnamed group is announced without a name.
+
+JavaScript properties: none
+
+Slots:
+- (default): `ki-option` children of the group, and `ki-divider` children that separate them. They do not paint here; the select mirrors them.
 
 Parts: none
 
@@ -11316,6 +11436,31 @@ In modifier mode, Control+Enter and Command+Enter send. Shift+Enter always inser
 
 The application sets `status` to `submitted` while awaiting a response and to `streaming` when output begins. It handles `ki-stop` and sets `status` to `idle` when the response ends or stops.
 
+## Context above the field
+
+```html
+<ki-prompt-input label="Message Kimen Assistant" placeholder="Ask about the selection">
+  <div slot="top" role="group" aria-label="Context">
+    <ki-chip>In: Part II</ki-chip>
+  </div>
+  <q slot="top">The passage the person selected.</q>
+</ki-prompt-input>
+```
+
+The `top` slot sits inside the composer, above the attachment list and the text field, and is hidden while empty. It has no role of its own, so give its content a name, as the labelled group does here. Files dropped or pasted still attach. A disabled composer makes the slot inert.
+
+## A waiting bar while the assistant answers
+
+```html
+<ki-prompt-input
+  label="Message Kimen Assistant"
+  busy-layout="bar"
+  status="submitted"
+></ki-prompt-input>
+```
+
+By default the field stays in place while a response is pending. With `busy-layout="bar"`, `submitted` and `streaming` hide the field, the attachment list, Attach files and the tools, and leave a bar with the status (`busy-message`, "Thinking…" by default) and Stop. The draft and any attachments are kept. Focus moves to Stop when the field hides with focus inside it, and returns to the field when the response ends. The `busy` part styles the bar. Files dropped while the bar is shown are not accepted.
+
 ## Mentions and commands
 
 Typing `@` or `/` at the start of a word requests suggestions from the application through `ki-suggest`. Call `event.detail.respond(matches)` with items that have an `id`, `kind` and `label`. Items can also have a `group`. The current request owns its results. Responses to superseded queries are ignored.
@@ -11328,6 +11473,8 @@ Attributes:
 - `accept` (string | undefined, default ''): Comma-separated extensions or MIME types. Empty hides the attachment surface.
 - `attach-label` (string, default 'Attach files'): Accessible name of the file picker button.
 - `attachments-label` (string, default 'Attachments'): Accessible name of the attachment list.
+- `busy-layout` ("bar" | "field" | undefined, default 'field'): What replaces the field while a response is pending. The default keeps the field in place. The bar layout hides the field, the attachments and the tools, and leaves the status and Stop.
+- `busy-message` (string | undefined, default 'Thinking…'): Visible polite status in the bar layout while a response is pending.
 - `command-label` (string, default 'Command'): Name of the default / suggestion list.
 - `disabled` (boolean, default false): Excludes the composer from interaction and native form data.
 - `file-count-message` (string, default '{name} exceeds the maximum number of attachments.'): Localized count rejection. The {name} marker is replaced with the file name.
@@ -11358,11 +11505,13 @@ JavaScript properties:
 Slots:
 - `attachments`: Supplemental list items, visible when accept is set. Composer-managed files appear in the same list and alone contribute to ki-submit.
 - `tools`: Application-owned toolbar controls, such as a model-picker trigger. Use non-submitting controls.
+- `top`: Context above the field inside the composer, such as context chips or a quoted passage. It sits before the attachment list and the text field in reading order and has no role of its own: give its content its own accessible name, for example a labelled list. Drops and pastes still attach files, and a disabled composer makes it inert.
 
 Parts:
 - `actions`: The toolbar with attachment, tool and message actions.
 - `attach`: The native file-picker button.
 - `attachments`: The labelled attachment list.
+- `busy`: Also set on the toolbar while the bar layout replaces the field, which leaves only the status and Stop.
 - `feedback`: The polite announcement for rejected attachments.
 - `field`: The painted composer enclosure.
 - `send`: The native Send button.
@@ -11373,6 +11522,7 @@ Parts:
 - `textarea`: The native growing text control.
 - `token`: The highlighted span marking a mention in the draft.
 - `tools`: The container for the tools slot.
+- `top`: The container for the top slot, hidden while the slot is empty.
 
 Events:
 - `ki-stop` (CustomEvent<void>): Requests that the application stop its streaming response.
@@ -12744,7 +12894,7 @@ CSS custom properties:
 
 ### ki-select
 
-A form-associated select-only combobox for choosing one option from declarative `ki-option` children. Like a native field, it answers `checkValidity()`, `reportValidity()`, `setCustomValidity(message)`, `validity`, `validationMessage` and `willValidate` synchronously on a defined custom element. On web, closed-state typeahead opens the list on the matching enabled option. Typing refines the highlighted choice by prefix. Enter or Space commits it.
+A form-associated select-only combobox for choosing one option from declarative `ki-option` children. Like a native field, it answers `checkValidity()`, `reportValidity()`, `setCustomValidity(message)`, `validity`, `validationMessage` and `willValidate` synchronously on a defined custom element. On web, closed-state typeahead opens the list on the matching enabled option. Typing refines the highlighted choice by prefix. Enter or Space commits it. Options may sit under a `ki-option-group` heading. A heading is announced as the name of its group and is never highlighted, chosen or matched by typeahead. Grouping changes neither the order of the options nor their values.
 
 When to use: choose exactly one value from a known closed list, especially
 when there are roughly five or more choices or space is limited.
@@ -12805,6 +12955,23 @@ name; help and error text stay visible. Keep the required `label`.
 </ki-select>
 ```
 
+## Group, label and annotate the options
+
+Put related options under a `ki-option-group` heading. A heading is announced as the name of its group and is never highlighted or chosen; the arrow keys and typeahead skip it. Add a `ki-divider` between options or groups, an `end` slot on an option for a status word, and a `footer` slot for a note below the list:
+
+```html
+<ki-select label="Model" name="model" placeholder="Choose a model">
+  <ki-option-group label="Connected">
+    <ki-option value="a">Model A<span slot="end">ready</span></ki-option>
+  </ki-option-group>
+  <ki-divider></ki-divider>
+  <ki-option-group label="Drafts">
+    <ki-option value="b">Model B<span slot="end">draft</span></ki-option>
+  </ki-option-group>
+  <span slot="footer">Draft models are not billed.</span>
+</ki-select>
+```
+
 Attributes:
 - `custom-error` (string | undefined): An error of the application's own, such as a server-side verdict on the submitted choice ("We do not ship there"). While it holds text the select is invalid, blocks its form, shows the text in place of the help text at once and is announced as invalid. It stops counting when the person chooses another option, or when the form is reset, so it never blocks the corrected answer. It outranks `error-text` and an error set with `setCustomValidity`. When to use: report a verdict from a declarative spec, a live update or a framework binding. Remove it when a new attempt starts. When NOT to use: do not use it for a `required` select left without a choice; `error-text` words that. Setting the same text again while the prop still holds it shows nothing: remove it first, then set it again.
 - `disabled` (boolean, default false): Prevents opening, removes the trigger from keyboard reach, and excludes the select from form submission.
@@ -12822,16 +12989,22 @@ Attributes:
 JavaScript properties: none
 
 Slots:
-- (default): `ki-option` data children. They do not paint; rows are mirrored.
+- (default): `ki-option` data children, optionally under `ki-option-group` headings and with `ki-divider` rules between them. They do not paint; rows are mirrored.
+- `footer`: A short note below the options, such as a footnote. It is not an option and cannot be focused or chosen; the combobox reads it as part of its description. Keep it to text.
 
 Parts:
 - `error`: Error line shown in place of the help text while the select is invalid after the person chose or submitted; a polite live region, starting with a decorative error symbol.
+- `footer`: The note below the options.
+- `group`: A group of options under a heading, named by its heading.
+- `group-label`: The heading of a group; it is not an option.
 - `help`: Help line under the trigger, read as the combobox description.
 - `indicator`: Decorative dropdown indicator.
 - `label`: Visible label and accessible-name source.
 - `label-hint`: The `label-hint` text after the label text, inside the label and part of the accessible name of the combobox and its listbox; rendered only while a hint is set.
 - `listbox`: Popup listbox surface.
 - `option`: Mirrored option row rendered in this shadow root.
+- `option-end`: The end content of an option row, after its label.
+- `separator`: The rule a `ki-divider` draws between options.
 - `trigger`: Native button carrying the combobox role.
 - `value`: Displayed selection or placeholder.
 
@@ -12855,7 +13028,14 @@ Other CSS custom properties:
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
 - `--ki-option-disabled-bg`: color used by the option component for disabled background. Default: `var(--ki-surface-disabled-base-em)`.
 - `--ki-option-disabled-fg`: color used by the option component for disabled foreground. Default: onmars `var(--ki-text-low-em)`, material3 `var(--ki-outline-strong)`.
+- `--ki-option-end-fg`: Ink of the end content (a status word or badge) after the label of an option in a select list. Default: `var(--ki-text-supporting)`.
+- `--ki-option-end-font-size`: Type size of the end content of an option. Default: `var(--ki-typography-size-caption-1)`.
 - `--ki-option-font-size`: dimension used by the option component for font size. Default: `var(--ki-typography-size-body-1)`.
+- `--ki-option-group-label-fg`: Ink of the group heading shown above the options of a group in a select list. Default: `var(--ki-text-supporting)`.
+- `--ki-option-group-label-font-size`: Type size of the group heading. Default: `var(--ki-typography-size-caption-1)`.
+- `--ki-option-group-label-font-weight`: Weight of the group heading. Default: `var(--ki-typography-weight-body-medium)`.
+- `--ki-option-group-label-line-height`: Line height of the group heading. Default: `var(--ki-typography-line-height-caption-1)`.
+- `--ki-option-group-label-padding-block`: Space above and below the group heading. Default: `var(--ki-space-xs)`.
 - `--ki-option-highlight-bg`: Keyboard-highlight background for the active option. Set the selected background separately. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-primary-base-em)`.
 - `--ki-option-highlight-fg`: color used by the option component for highlight foreground. Default: `var(--ki-text-high-em)`.
 - `--ki-option-hover-bg`: Hover overlay painted over the listbox surface. Default: onmars `var(--ki-surface-hover-overlay-inverse)`, material3 `var(--ki-surface-s3)`.
@@ -12874,6 +13054,10 @@ Other CSS custom properties:
 - `--ki-select-border-width`: Width of the trigger border (1px). Keep the border color visible against surrounding surfaces. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-xxs)`.
 - `--ki-select-font-size`: dimension used by the select component for font size. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-select-font-weight`: Font weight of the selected value in the trigger (600). Default: onmars `var(--ki-typography-weight-body-medium)`, material3 `var(--ki-typography-weight-body-normal)`.
+- `--ki-select-footer-fg`: Ink of the note below the options in the listbox. Default: `var(--ki-text-supporting)`.
+- `--ki-select-footer-font-size`: Type size of the note below the options. Default: `var(--ki-typography-size-caption-1)`.
+- `--ki-select-footer-line-height`: Line height of the note below the options. Default: `var(--ki-typography-line-height-caption-1)`.
+- `--ki-select-footer-padding-block`: Space above and below the note below the options. Default: `var(--ki-space-xs)`.
 - `--ki-select-gap`: dimension used by the select component for gap. Default: `var(--ki-space-xs)`.
 - `--ki-select-height`: dimension used by the select component for height. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-space-14xl)`.
 - `--ki-select-indicator-glyph-size`: 8px chevron box inside the 18px indicator slot. Default: `var(--ki-space-md)`.
@@ -12907,6 +13091,9 @@ Other CSS custom properties:
 - `--ki-select-padding-inline`: dimension used by the select component for padding inline. Default: `var(--ki-space-lg)`.
 - `--ki-select-placeholder-fg`: color used by the select component for placeholder foreground. Default: `var(--ki-text-supporting)`.
 - `--ki-select-radius`: 10px trigger corner radius, linked to the component radius scale. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-component-xs)`.
+- `--ki-select-separator-color`: Color of the rule a ki-divider draws between options in the listbox. Default: `var(--ki-outline-base-em)`.
+- `--ki-select-separator-margin-block`: Space above and below the rule between options in the listbox. Default: `var(--ki-space-xs)`.
+- `--ki-select-separator-thickness`: Thickness of the rule between options in the listbox. Default: `var(--ki-size-border-hairline)`.
 - `--ki-select-sm-font-size`: dimension used by the select component for sm font size: caption-2 (Input-cell 8016:286 sm, composed by Dropdown 12041:1595). Default: `var(--ki-typography-size-caption-2)`.
 - `--ki-select-sm-height`: dimension used by the select component for sm height (Input-cell 8016:286 sm, composed by Dropdown 12041:1595: 32px). Default: `var(--ki-space-10xl)`.
 - `--ki-select-sm-indicator-size`: dimension used by the select component for the sm indicator box (Input-cell 8016:286 sm, composed by Dropdown 12041:1595: icon 16px). Default: `var(--ki-space-3xl)`.
@@ -13779,6 +13966,24 @@ Assign a number array or use a comma-separated attribute. Use a label that
 names the metric and period. The guarded catalog also requires a heading
 and description so agents provide a subject and finding.
 
+## Bars
+
+Set `type="bar"` to draw one bar per value instead of a line.
+
+```html
+<ki-stat label="Net change" value="+4">
+  <ki-sparkline slot="chart" type="bar" values="3,-2,5,-4,6,2,4" height="36"
+    label="Net change, last seven days"
+    description="Gains outweigh losses over the week"></ki-sparkline>
+</ki-stat>
+```
+
+Bars rise from one shared zero baseline. Positive values extend above it and
+negative values below it, all on one scale. A zero value draws no bar. The area
+fill and the endpoint dot belong to the line form only. The name and the
+description match the line form. Set `--ki-sparkline-bar-radius` and
+`--ki-sparkline-bar-gap` to square the corners or change the spacing.
+
 Attributes:
 - `area` (boolean, default false): Fill below the trend line. Defaults to false.
 - `description` (string | undefined, required): Finding to announce with an agent-generated trend.
@@ -13786,6 +13991,7 @@ Attributes:
 - `height` (number, default 28, minimum 1): Height in pixels. Defaults to 28.
 - `label` (string | undefined): Name the trend and its period.
 - `tone` ("neutral" | "primary", default 'primary'): Ink for the trend. Defaults to primary, the rust categorical mark.
+- `type` ("bar" | "line" | undefined, default 'line'): Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it.
 - `values` (string, required): Finite observations, oldest first, as a number array or comma-separated attribute.
 - `width` (number | undefined, minimum 1): Width in pixels. Omit to fill the available space.
 
@@ -13794,7 +14000,7 @@ JavaScript properties: none
 Slots: none
 
 Parts:
-- `image`: SVG containing the trend.
+- `image`: Graphic containing the trend, drawn as a line or as bars.
 
 Events: none
 
@@ -13802,6 +14008,8 @@ Methods: none
 
 CSS custom properties:
 - `--ki-sparkline-area-opacity`: Area fill opacity. Default: `var(--ki-data-graphic-area-opacity)`.
+- `--ki-sparkline-bar-gap`: Space between bars in the bar form. Default: `var(--ki-space-xxs)`.
+- `--ki-sparkline-bar-radius`: Bar corners in the bar form. Default: `var(--ki-radius-component-xxs)`.
 - `--ki-sparkline-line-width`: Trend stroke width. Default: `var(--ki-data-graphic-sparkline-stroke)`.
 - `--ki-sparkline-neutral-ink`: Neutral trend ink. Default: `var(--ki-chart-neutral)`.
 - `--ki-sparkline-primary-ink`: Primary trend ink. Default: `var(--ki-chart-1)`.
@@ -17489,8 +17697,42 @@ document.querySelector('ki-tree')?.addEventListener('ki-load', ({ detail: { item
 });
 ```
 
+Set `reorderable` to let people reorder items. They drag a row to a new place, or focus a row and press Alt with the arrow keys: Up and Down move it among its siblings, the arrow toward the parent moves it out after the parent, and the arrow toward the children moves it into the previous sibling's children, last. Plain arrows, type-ahead and selection keep working.
+
+```html
+<ki-tree label="Chapters" reorderable>
+  <ki-tree-item>Introduction</ki-tree-item>
+  <ki-tree-item>Setup</ki-tree-item>
+  <ki-tree-item expanded>
+    Reference
+    <ki-tree-item>Components</ki-tree-item>
+    <ki-tree-item>Tokens</ki-tree-item>
+  </ki-tree-item>
+</ki-tree>
+```
+
+The tree only requests a move. It never rearranges its items, so your markup or data stays the source of truth, as in `ki-board`. The cancelable `ki-move` event carries `{ item, from, to }`. Each position is `{ parent, index }`: `parent` is a `ki-tree-item`, or `null` for the tree itself, and `index` is zero-based among that parent's items. `to.index` counts after the item is taken out. Apply the move to confirm it, or call `preventDefault()` to refuse it. The tree announces both outcomes, and gives focus back to a moved row.
+
+```js
+const tree = document.querySelector('ki-tree[reorderable]');
+tree?.addEventListener('ki-move', ({ detail: { item, to } }) => {
+  const parent = to.parent ?? tree;
+  const siblings = [...parent.children].filter(
+    (child) => child !== item && child.localName === 'ki-tree-item',
+  );
+  parent.insertBefore(item, siblings[to.index] ?? null);
+});
+```
+
+Moves may cross levels. A row can land before or after any other row, or inside a branch that already has items. A row never lands inside itself or its own items. Touch drags scroll the page, so on a touch screen people reorder with assistive technology or a keyboard. Set `pickup-label`, `destination-label`, `request-label` and `cancel-label` to localize the announcements. They use `{item}`, `{parent}` and `{position}`.
+
 Attributes:
+- `cancel-label` (string | undefined, default 'Move cancelled: {item}'): Localized announcement of a move that was cancelled or refused. Uses {item}.
+- `destination-label` (string | undefined, default '{parent}, position {position}'): Localized announcement of the position a drag points at. Uses {parent} and {position}.
 - `label` (string, default 'Tree'): Accessible name of the hierarchy. Localize it and make it distinct among nearby trees.
+- `pickup-label` (string | undefined, default 'Picked up {item}'): Localized announcement when a drag picks up an item. Uses {item}.
+- `reorderable` (boolean | undefined, default false): Lets people reorder items by dragging a row or with Alt and the arrow keys. The tree only requests each move. Apply it to your own list of items.
+- `request-label` (string | undefined, default 'Move requested: {item} to {parent}, position {position}'): Localized announcement of a requested move. Uses {item}, {parent} and {position}.
 - `selection` ("multiple" | "none" | "single", default 'single'): Use none for navigation, single for one selected item, or multiple for checkable branches.
 
 JavaScript properties: none
@@ -17502,6 +17744,7 @@ Parts:
 - `base`: The surface around the hierarchy.
 
 Events:
+- `ki-move` (CustomEvent<KiTreeMoveDetail>): Requests moving an item to a new position. Positions are zero-based among the item children of one parent, and `to.index` counts after the item is taken out. The tree does not move anything itself. Reorder your own items to confirm. Call `preventDefault()` to refuse the move, which announces its cancellation.
 - `ki-selection-change` (CustomEvent<{ selectedItems: HTMLKiTreeItemElement[] }>): Emitted after a user selection changes. Selected items are in tree order.
 
 Methods: none
@@ -17577,6 +17820,16 @@ import '@kimen/elements/icons/file-code';
 </ki-tree>
 ```
 
+## Show a status at the end of the row
+
+Put a short word or badge in the `end` slot, such as a draft or published marker. It sits at the end of the row. Assistive technology reads it as the item's description, after the name, so it never changes the name. Type-ahead matches the label only. Keep the content non-interactive.
+
+```html
+<ki-tree label="Documents">
+  <ki-tree-item>Introduction<span slot="end">draft</span></ki-tree-item>
+</ki-tree>
+```
+
 Attributes:
 - `disabled` (boolean, default false): Keep the row discoverable by keyboard while preventing user activation.
 - `expanded` (boolean, default false): Whether a branch reveals its children. Has no visible effect on a leaf.
@@ -17590,10 +17843,12 @@ JavaScript properties: none
 
 Slots:
 - (default): The row label or native destination, and directly nested ki-tree-item children.
+- `end`: A short status word or badge at the end of the row, such as draft or published. Assistive technology reads it as the item's description after its name, and it never joins the name or the type-ahead text. Keep it non-interactive.
 
 Parts:
 - `checkbox`: Check-state indicator and hit area in multiple selection.
 - `disclosure`: Leading hit area and direction indicator of a branch.
+- `end`: The container of the end slot. Hidden while the slot is empty.
 - `group`: The region containing the expanded child items.
 - `label`: Visible row text or native destination link.
 - `row`: The painted and focus-highlighted item row.

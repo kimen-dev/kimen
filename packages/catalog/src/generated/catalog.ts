@@ -4820,15 +4820,30 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly description: "Displays the keys in a keyboard shortcut using native keyboard-input markup.";
       readonly events: {};
       readonly props: {
+        readonly "alt-key-label": {
+          readonly type: "string";
+          readonly description: "Visible abbreviation for the Alt key outside Apple platforms.";
+          readonly default: "Alt";
+        };
         readonly "alt-label": {
           readonly type: "string";
           readonly description: "Spoken name for the Alt key.";
           readonly default: "Alt";
         };
+        readonly combined: {
+          readonly type: "boolean";
+          readonly description: "Draw the whole combination in one keycap. Its accessible name stays the\nsequence of spoken key names.";
+          readonly default: false;
+        };
         readonly "command-label": {
           readonly type: "string";
           readonly description: "Spoken name for the Command glyph.";
           readonly default: "Command";
+        };
+        readonly "control-key-label": {
+          readonly type: "string";
+          readonly description: "Visible abbreviation for the Control key outside Apple platforms.";
+          readonly default: "Ctrl";
         };
         readonly "control-label": {
           readonly type: "string";
@@ -4839,6 +4854,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Spoken name for the Return glyph.";
           readonly default: "Enter";
+        };
+        readonly "escape-key-label": {
+          readonly type: "string";
+          readonly description: "Visible abbreviation for the Escape key.";
+          readonly default: "Esc";
         };
         readonly "escape-label": {
           readonly type: "string";
@@ -4860,6 +4880,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Spoken name for the Option glyph.";
           readonly default: "Option";
+        };
+        readonly "shift-key-label": {
+          readonly type: "string";
+          readonly description: "Visible abbreviation for the Shift key outside Apple platforms.";
+          readonly default: "Shift";
         };
         readonly "shift-label": {
           readonly type: "string";
@@ -5777,6 +5802,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly slots: {
         readonly "": "Text label mirrored by the owning choice field.";
+        readonly end: "A status word or badge shown after the label in a select row. It\nnever becomes part of the option's name: assistive technology reads it as the\noption's description, and the label stays the accessible name and the\ntypeahead text.";
         readonly start: "Decorative content shown before the label in a combobox row.";
       };
       readonly tag: "ki-option";
@@ -6147,6 +6173,17 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Accessible name of the attachment list.";
           readonly default: "Attachments";
         };
+        readonly "busy-layout": {
+          readonly type: "enum";
+          readonly values: readonly ["bar", "field"];
+          readonly description: "What replaces the field while a response is pending. The default keeps the field in place.\nThe bar layout hides the field, the attachments and the tools, and leaves the status and Stop.";
+          readonly default: "field";
+        };
+        readonly "busy-message": {
+          readonly type: "string";
+          readonly description: "Visible polite status in the bar layout while a response is pending.";
+          readonly default: "Thinking…";
+        };
         readonly "command-label": {
           readonly type: "string";
           readonly description: "Name of the default / suggestion list.";
@@ -6263,6 +6300,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly slots: {
         readonly attachments: "Supplemental list items, visible when accept is set. Composer-managed files appear in the same list and alone contribute to ki-submit.";
         readonly tools: "Application-owned toolbar controls, such as a model-picker trigger. Use non-submitting controls.";
+        readonly top: "Context above the field inside the composer, such as context chips or a quoted passage. It sits before the attachment list and the text field in reading order and has no role of its own: give its content its own accessible name, for example a labelled list. Drops and pastes still attach files, and a disabled composer makes it inert.";
       };
       readonly tag: "ki-prompt-input";
       readonly whenNotToUse: "Ordinary multiline form input without a send or stop interaction (`ki-textarea`), file uploads, or rich text editing.";
@@ -6940,7 +6978,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "apply a chart range, view mode, or another immediate setting.";
     };
     readonly "ki-select": {
-      readonly description: "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.";
+      readonly description: "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.\n\nOptions may sit under a `ki-option-group` heading. A heading is announced as\nthe name of its group and is never highlighted, chosen or matched by typeahead.\nGrouping changes neither the order of the options nor their values.";
       readonly events: {
         readonly change: "Fired once after the user commits a different option, composed\nacross the shadow boundary and preceded by `input`; `value` is already\ncurrent when listeners run. When to use: react to the committed choice.\nWhen NOT to use: do not expect it for programmatic `value` writes, which\nare silent.";
       };
@@ -7003,7 +7041,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
-        readonly "": "`ki-option` data children. They do not paint; rows are mirrored.";
+        readonly "": "`ki-option` data children, optionally under `ki-option-group` headings and\nwith `ki-divider` rules between them. They do not paint; rows are mirrored.";
+        readonly footer: "A short note below the options, such as a footnote. It is not an\noption and cannot be focused or chosen; the combobox reads it as part of its\ndescription. Keep it to text.";
       };
       readonly tag: "ki-select";
       readonly whenNotToUse: "`ki-radio-group` for a few always-visible choices,\n`ki-input` for free or searchable text, `ki-checkbox`/`ki-switch` for\nbinary decisions, or multiselect and command menus.";
@@ -7376,6 +7415,12 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly values: readonly ["neutral", "primary"];
           readonly description: "Ink for the trend. Defaults to primary, the rust categorical mark.";
           readonly default: "primary";
+        };
+        readonly type: {
+          readonly type: "enum";
+          readonly values: readonly ["bar", "line"];
+          readonly description: "Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it.";
+          readonly default: "line";
         };
         readonly values: {
           readonly type: "string";
@@ -9071,13 +9116,39 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     readonly "ki-tree": {
       readonly description: "A named hierarchy with collapsible branches and independent keyboard focus.";
       readonly events: {
+        readonly "ki-move": "Requests moving an item to a new position. Positions are zero-based among\nthe item children of one parent, and `to.index` counts after the item is\ntaken out. The tree does not move anything itself. Reorder your own items\nto confirm. Call `preventDefault()` to refuse the move, which\nannounces its cancellation.";
         readonly "ki-selection-change": "Emitted after a user selection changes. Selected items are in tree order.";
       };
       readonly props: {
+        readonly "cancel-label": {
+          readonly type: "string";
+          readonly description: "Localized announcement of a move that was cancelled or refused. Uses {item}.";
+          readonly default: "Move cancelled: {item}";
+        };
+        readonly "destination-label": {
+          readonly type: "string";
+          readonly description: "Localized announcement of the position a drag points at. Uses {parent} and {position}.";
+          readonly default: "{parent}, position {position}";
+        };
         readonly label: {
           readonly type: "string";
           readonly description: "Accessible name of the hierarchy. Localize it and make it distinct among nearby trees.";
           readonly default: "Tree";
+        };
+        readonly "pickup-label": {
+          readonly type: "string";
+          readonly description: "Localized announcement when a drag picks up an item. Uses {item}.";
+          readonly default: "Picked up {item}";
+        };
+        readonly reorderable: {
+          readonly type: "boolean";
+          readonly description: "Lets people reorder items by dragging a row or with Alt and the arrow\nkeys. The tree only requests each move. Apply it to your own list of items.";
+          readonly default: false;
+        };
+        readonly "request-label": {
+          readonly type: "string";
+          readonly description: "Localized announcement of a requested move. Uses {item}, {parent} and {position}.";
+          readonly default: "Move requested: {item} to {parent}, position {position}";
         };
         readonly selection: {
           readonly type: "enum";
@@ -9138,6 +9209,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly slots: {
         readonly "": "The row label or native destination, and directly nested ki-tree-item children.";
+        readonly end: "A short status word or badge at the end of the row, such as draft or published.\nAssistive technology reads it as the item's description after its name, and it\nnever joins the name or the type-ahead text. Keep it non-interactive.";
       };
       readonly tag: "ki-tree-item";
       readonly whenNotToUse: "standalone controls, form checkboxes, or a row with other\ninteractive descendants.";
