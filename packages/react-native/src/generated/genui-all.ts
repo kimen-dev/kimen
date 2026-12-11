@@ -211,7 +211,7 @@ export const nativeGenUiRegistry: GenUiRegistry = Object.freeze({
   "ki-search-suggestion": Object.freeze({ component: KiSearchSuggestion, themeGroups: Object.freeze(["ki-search-suggestion"] as const) }),
   "ki-segment": Object.freeze({ component: KiSegment, themeGroups: Object.freeze(["ki-segment","ki-segmented-control"] as const) }),
   "ki-segmented-control": Object.freeze({ component: KiSegmentedControl, themeGroups: Object.freeze(["ki-segment","ki-segmented-control"] as const) }),
-  "ki-select": Object.freeze({ component: KiSelect, themeGroups: Object.freeze(["ki-option","ki-select"] as const) }),
+  "ki-select": Object.freeze({ component: KiSelect, themeGroups: Object.freeze(["ki-divider","ki-option","ki-option-group","ki-select"] as const) }),
   "ki-show-more": Object.freeze({ component: KiShowMore, themeGroups: Object.freeze(["ki-show-more"] as const) }),
   "ki-skeleton": Object.freeze({ component: KiSkeleton, themeGroups: Object.freeze(["ki-skeleton"] as const) }),
   "ki-slider": Object.freeze({ component: KiSlider, themeGroups: Object.freeze(["ki-slider"] as const) }),

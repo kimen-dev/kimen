@@ -47,6 +47,15 @@ Never author selection on the option — assign `ki-select.value` and the first 
 </script>
 ```
 
+An option can show a status word or badge after its label with the `end` slot. It never becomes part of the option's name: the label stays the name and the end content is read as its description:
+
+```html
+<ki-select label="Model" name="model">
+  <ki-option value="a">Model A<span slot="end">connected</span></ki-option>
+  <ki-option value="b">Model B<span slot="end">draft</span></ki-option>
+</ki-select>
+```
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-option`: the default, only the tokens ki-option needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -67,6 +76,7 @@ None.
 ## Slots
 
 - (default): Text label mirrored by the owning choice field.
+- `end`: A status word or badge shown after the label in a select row. It never becomes part of the option's name: assistive technology reads it as the option's description, and the label stays the accessible name and the typeahead text.
 - `start`: Decorative content shown before the label in a combobox row.
 
 ## Parts

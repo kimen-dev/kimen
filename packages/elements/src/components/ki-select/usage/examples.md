@@ -48,3 +48,20 @@ name; help and error text stay visible. Keep the required `label`.
   <ki-option value="invoice">Invoice</ki-option>
 </ki-select>
 ```
+
+## Group, label and annotate the options
+
+Put related options under a `ki-option-group` heading. A heading is announced as the name of its group and is never highlighted or chosen; the arrow keys and typeahead skip it. Add a `ki-divider` between options or groups, an `end` slot on an option for a status word, and a `footer` slot for a note below the list:
+
+```html
+<ki-select label="Model" name="model" placeholder="Choose a model">
+  <ki-option-group label="Connected">
+    <ki-option value="a">Model A<span slot="end">ready</span></ki-option>
+  </ki-option-group>
+  <ki-divider></ki-divider>
+  <ki-option-group label="Drafts">
+    <ki-option value="b">Model B<span slot="end">draft</span></ki-option>
+  </ki-option-group>
+  <span slot="footer">Draft models are not billed.</span>
+</ki-select>
+```

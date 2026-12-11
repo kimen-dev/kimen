@@ -94,6 +94,7 @@ import { defineCustomElement as defineKiNotification } from '@kimen/elements/com
 import { defineCustomElement as defineKiNotificationCenter } from '@kimen/elements/components/ki-notification-center.js';
 import { defineCustomElement as defineKiNumberInput } from '@kimen/elements/components/ki-number-input.js';
 import { defineCustomElement as defineKiOption } from '@kimen/elements/components/ki-option.js';
+import { defineCustomElement as defineKiOptionGroup } from '@kimen/elements/components/ki-option-group.js';
 import { defineCustomElement as defineKiPageHeader } from '@kimen/elements/components/ki-page-header.js';
 import { defineCustomElement as defineKiPagination } from '@kimen/elements/components/ki-pagination.js';
 import { defineCustomElement as defineKiPlan } from '@kimen/elements/components/ki-plan.js';
@@ -2288,6 +2289,29 @@ export class KiOption {
 
 
 export declare interface KiOption extends Components.KiOption {}
+
+
+@ProxyCmp({
+  defineCustomElementFn: defineKiOptionGroup,
+  inputs: ['label']
+})
+@Component({
+  selector: 'ki-option-group',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<ng-content></ng-content>',
+  // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
+  inputs: [{ name: 'label', required: true }],
+})
+export class KiOptionGroup {
+  protected el: HTMLKiOptionGroupElement;
+  constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
+    c.detach();
+    this.el = r.nativeElement;
+  }
+}
+
+
+export declare interface KiOptionGroup extends Components.KiOptionGroup {}
 
 
 @ProxyCmp({

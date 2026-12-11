@@ -791,6 +791,15 @@
     ],
     "type": "ServerComponent<ComponentProps<typeof Client.KiOption>>"
   },
+  "KiOptionGroup": {
+    "signatures": [
+      {
+        "effectiveProps": "238c306ac29128229b9bc9e61ec1002d8df8df0cc3bfa086b72faf3ef0428a47",
+        "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
+      }
+    ],
+    "type": "ServerComponent<ComponentProps<typeof Client.KiOptionGroup>>"
+  },
   "KiPageHeader": {
     "signatures": [
       {

@@ -14,6 +14,10 @@ import { resolvePropDefaults } from "../resolve-prop-defaults.js";
  * On web, closed-state typeahead opens the list on the matching enabled option.
  * Typing refines the highlighted choice by prefix. Enter or Space commits it.
  *
+ * Options may sit under a `ki-option-group` heading. A heading is announced as
+ * the name of its group and is never highlighted, chosen or matched by typeahead.
+ * Grouping changes neither the order of the options nor their values.
+ *
  * When to use: choose exactly one value from a known closed list, especially
  * when there are roughly five or more choices or space is limited.
  *
@@ -123,9 +127,16 @@ export interface KiSelectProps {
    */
   value?: string;
   /**
-   * `ki-option` data children. They do not paint; rows are mirrored.
+   * `ki-option` data children, optionally under `ki-option-group` headings and
+   * with `ki-divider` rules between them. They do not paint; rows are mirrored.
    */
   children?: ReactNode;
+  /**
+   * A short note below the options, such as a footnote. It is not an
+   * option and cannot be focused or chosen; the combobox reads it as part of its
+   * description. Keep it to text.
+   */
+  footer?: ReactNode;
   /**
    * After the user commits a different value.
    */

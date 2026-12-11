@@ -372,6 +372,34 @@
           "$value": "{ki.typography.line-height.body-2}",
           "$description": "dimension used by the select component for the xl label line height (body-2, Input-label lg)."
         }
+      },
+      "separator-color": {
+        "$value": "{ki.outline.base-em}",
+        "$description": "Color of the rule a ki-divider draws between options in the listbox."
+      },
+      "separator-thickness": {
+        "$value": "{ki.size.border.hairline}",
+        "$description": "Thickness of the rule between options in the listbox."
+      },
+      "separator-margin-block": {
+        "$value": "{ki.space.xs}",
+        "$description": "Space above and below the rule between options in the listbox."
+      },
+      "footer-fg": {
+        "$value": "{ki.text.supporting}",
+        "$description": "Ink of the note below the options in the listbox."
+      },
+      "footer-font-size": {
+        "$value": "{ki.typography.size.caption-1}",
+        "$description": "Type size of the note below the options."
+      },
+      "footer-line-height": {
+        "$value": "{ki.typography.line-height.caption-1}",
+        "$description": "Line height of the note below the options."
+      },
+      "footer-padding-block": {
+        "$value": "{ki.space.xs}",
+        "$description": "Space above and below the note below the options."
       }
     },
     "contrast-more": {
@@ -380,6 +408,11 @@
           "$type": "color",
           "$value": "{ki.text.supporting}",
           "$description": "--ki-select-placeholder-fg under more contrast: the strengthened neutral ink."
+        },
+        "separator-color": {
+          "$type": "color",
+          "$value": "{ki.outline.strong}",
+          "$description": "--ki-select-separator-color under more contrast: the rule at 3:1 or more against the listbox."
         }
       }
     }

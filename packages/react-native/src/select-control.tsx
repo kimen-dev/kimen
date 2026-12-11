@@ -21,7 +21,9 @@ import { fieldHint, FieldMessage, fieldName, useFieldError } from './field-ui.js
 import { useAuthoredField, useFormDisabled } from './form-controller.js';
 import type { resolveKiSelectProps } from './generated/ki-select.js';
 import type { OptionContext } from './option-context.js';
+import { OptionGroupHeading } from './option-group-heading.js';
 import { focusOverlayTarget } from './overlay-focus.js';
+import { overlayTextRuns } from './overlay-text.js';
 import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
 import { useLocalizer } from './locale-text.js';
@@ -41,13 +43,21 @@ export interface OptionRow {
   disabled: boolean;
 }
 
+/** What the picker paints in order: rows, group headings and rules between them. */
+export type ListEntry =
+  | { kind: 'option'; identity: string }
+  | { kind: 'heading'; key: string; label: string }
+  | { kind: 'separator'; key: string };
+
 export function SelectControl({
   options,
   roster,
+  outline,
   schemaOwned = false,
 }: {
   options: ReturnType<typeof resolveKiSelectProps>;
   roster: readonly OptionRow[];
+  outline?: readonly ListEntry[];
   schemaOwned?: boolean;
 }): ReactElement {
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-select');
@@ -194,6 +204,57 @@ export function SelectControl({
     },
     children: text,
   };
+
+  const rows = roster.map((choice, index) => {
+    const presentation: OptionContext = {
+      label: choice.hideCaption ? `${options.label} ${String(index + 1)}` : choice.accessibleLabel,
+      children: choice.content ?? choice.label,
+      hideCaption: choice.hideCaption,
+      surface: tokens['ki-select-listbox-bg'],
+      selected: index === selectedIndex,
+      // Opening highlights the current option; with nothing chosen, only a
+      // typed match is active, so the first row does not look chosen.
+      highlighted: index === highlight && (selectedIndex >= 0 || activeRow !== undefined),
+      onActivate: () => {
+        commit(index);
+      },
+      target: (node) => {
+        if (node) targets.current.set(index, node);
+        else targets.current.delete(index);
+        if (index === first) initialRow.current = node;
+      },
+    };
+    return (
+      choice.render?.(presentation) ?? (
+        <ChoiceRow key={choice.identity} disabled={choice.disabled} {...presentation} />
+      )
+    );
+  });
+  // Group headings and rules sit between the rows the outline places. Without
+  // an outline the rows stand alone, as in a flat list.
+  const painted = outline
+    ? outline.flatMap((entry) => {
+        if (entry.kind === 'option') {
+          const row = rows[roster.findIndex(({ identity }) => identity === entry.identity)];
+          return row ? [row] : [];
+        }
+        return entry.kind === 'heading'
+          ? [<OptionGroupHeading key={entry.key} label={entry.label} />]
+          : [
+              <View
+                key={entry.key}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                pointerEvents="none"
+                style={{
+                  height: tokens['ki-select-separator-thickness'],
+                  marginVertical: tokens['ki-select-separator-margin-block'],
+                  backgroundColor: tokens['ki-select-separator-color'],
+                }}
+              />,
+            ];
+      })
+    : rows;
 
   return (
     <View testID={options.testID} style={{ direction, gap: tokens['ki-select-label-gap'] }}>
@@ -346,33 +407,35 @@ export function SelectControl({
           )
         }
       >
-        {roster.map((choice, index) => {
-          const presentation: OptionContext = {
-            label: choice.hideCaption
-              ? `${options.label} ${String(index + 1)}`
-              : choice.accessibleLabel,
-            children: choice.content ?? choice.label,
-            hideCaption: choice.hideCaption,
-            surface: tokens['ki-select-listbox-bg'],
-            selected: index === selectedIndex,
-            // Opening highlights the current option; with nothing chosen, only a
-            // typed match is active, so the first row does not look chosen.
-            highlighted: index === highlight && (selectedIndex >= 0 || activeRow !== undefined),
-            onActivate: () => {
-              commit(index);
-            },
-            target: (node) => {
-              if (node) targets.current.set(index, node);
-              else targets.current.delete(index);
-              if (index === first) initialRow.current = node;
-            },
-          };
-          return (
-            choice.render?.(presentation) ?? (
-              <ChoiceRow key={choice.identity} disabled={choice.disabled} {...presentation} />
-            )
-          );
-        })}
+        {painted}
+        {options.footer != null && (
+          // A note, not a row: spoken as plain text and never focused or chosen.
+          <View
+            style={{
+              paddingStart: tokens['ki-layout-spacing-sm'],
+              paddingEnd: tokens['ki-layout-spacing-sm'],
+              paddingVertical: tokens['ki-select-footer-padding-block'],
+            }}
+          >
+            {overlayTextRuns(options.footer).map((run, index) =>
+              typeof run === 'string' ? (
+                <Text
+                  key={index}
+                  style={{
+                    color: tokens['ki-select-footer-fg'],
+                    fontFamily: tokens['ki-typography-family-base'],
+                    fontSize: tokens['ki-select-footer-font-size'],
+                    lineHeight: tokens['ki-select-footer-line-height'],
+                  }}
+                >
+                  {run}
+                </Text>
+              ) : (
+                run.node
+              ),
+            )}
+          </View>
+        )}
       </PickerModal>
     </View>
   );

@@ -2196,6 +2196,7 @@ export const catalogStructure: Catalog = {
       },
       "slots": {
         "": "",
+        "end": "",
         "start": ""
       },
       "tag": "ki-option",
@@ -2659,7 +2660,8 @@ export const catalogStructure: Catalog = {
         "value": {"type":"string","description":"","default":""}
       },
       "slots": {
-        "": ""
+        "": "",
+        "footer": ""
       },
       "tag": "ki-select",
       "whenNotToUse": "",

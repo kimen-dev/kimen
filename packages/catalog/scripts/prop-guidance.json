@@ -9418,6 +9418,7 @@
       "props.disabled": [0, 1],
       "props.value": [0, 1],
       "slots.": [0],
+      "slots.end": [0, 1],
       "slots.start": [0]
     },
     "ki-page-header": {
@@ -9619,7 +9620,7 @@
       "props.value": [1, 2, 3]
     },
     "ki-select": {
-      "description": [0, 1, 2],
+      "description": [0, 1, 2, 5, 7],
       "whenNotToUse": [0],
       "props.custom-error": [0, 1, 2, 6],
       "props.disabled": [0],
@@ -9634,6 +9635,7 @@
       "props.size": [0, 1, 2, 4],
       "props.value": [0, 1],
       "slots.": [0],
+      "slots.footer": [0, 1],
       "events.change": [0]
     },
     "ki-show-more": {

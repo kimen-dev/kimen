@@ -90,6 +90,7 @@ export const DIRECTIVES = [
   d.KiNotificationCenter,
   d.KiNumberInput,
   d.KiOption,
+  d.KiOptionGroup,
   d.KiPageHeader,
   d.KiPagination,
   d.KiPlan,

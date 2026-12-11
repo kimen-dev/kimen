@@ -1928,6 +1928,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "slots": {
       "": "Text label mirrored by the owning choice field.",
+      "end": "A status word or badge shown after the label in a select row. It\nnever becomes part of the option's name: assistive technology reads it as the\noption's description, and the label stays the accessible name and the\ntypeahead text.",
       "start": "Decorative content shown before the label in a combobox row."
     },
     "whenNotToUse": "`ki-option` standalone, authoring selection\non an option, or expecting it to paint its own row.",
@@ -2351,7 +2352,7 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "apply a chart range, view mode, or another immediate setting."
   },
   "ki-select": {
-    "description": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.",
+    "description": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.\n\nOptions may sit under a `ki-option-group` heading. A heading is announced as\nthe name of its group and is never highlighted, chosen or matched by typeahead.\nGrouping changes neither the order of the options nor their values.",
     "events": {
       "change": "Fired once after the user commits a different option, composed\nacross the shadow boundary and preceded by `input`; `value` is already\ncurrent when listeners run. When to use: react to the committed choice.\nWhen NOT to use: do not expect it for programmatic `value` writes, which\nare silent."
     },
@@ -2370,7 +2371,8 @@ export const catalogGuidance: CatalogGuidance = {
       "value": "Live projection of the selected option value, or `\"\"` when unselected.\nAn equal write preserves the selected option.\nOtherwise the first matching `ki-option` is selected silently.\nThe attribute declares the initial and reset value."
     },
     "slots": {
-      "": "`ki-option` data children. They do not paint; rows are mirrored."
+      "": "`ki-option` data children, optionally under `ki-option-group` headings and\nwith `ki-divider` rules between them. They do not paint; rows are mirrored.",
+      "footer": "A short note below the options, such as a footnote. It is not an\noption and cannot be focused or chosen; the combobox reads it as part of its\ndescription. Keep it to text."
     },
     "whenNotToUse": "`ki-radio-group` for a few always-visible choices,\n`ki-input` for free or searchable text, `ki-checkbox`/`ki-switch` for\nbinary decisions, or multiselect and command menus.",
     "whenToUse": "choose exactly one value from a known closed list, especially\nwhen there are roughly five or more choices or space is limited."

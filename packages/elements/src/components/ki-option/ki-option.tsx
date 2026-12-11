@@ -10,6 +10,10 @@ import { Component, h, Prop } from '@stencil/core';
  *
  * @slot - Text label mirrored by the owning choice field.
  * @slot start - Decorative content shown before the label in a combobox row.
+ * @slot end - A status word or badge shown after the label in a select row. It
+ * never becomes part of the option's name: assistive technology reads it as the
+ * option's description, and the label stays the accessible name and the
+ * typeahead text.
  */
 @Component({
   tag: 'ki-option',
@@ -41,6 +45,6 @@ export class KiOption {
   // The owning ki-select derives the effective value when it reads the option.
 
   render() {
-    return [<slot key="label" />, <slot key="start" name="start" />];
+    return [<slot key="label" />, <slot key="start" name="start" />, <slot key="end" name="end" />];
   }
 }

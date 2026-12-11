@@ -1,0 +1,69 @@
+---
+title: ki-option-group
+description: A named group of options in a ki-select, shown under a heading.
+---
+
+import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
+
+Use Option Group to split a long [ki-select](/docs/components/select/) list into
+named sections, such as the parts of a document. Like `ki-option`, it is
+declarative data: the select paints the heading and the options.
+
+<Demo
+  layout="block"
+  code={`<ki-select label="Chapter" name="chapter" placeholder="Choose a chapter">
+  <ki-option-group label="Part one">
+    <ki-option value="intro">Introduction</ki-option>
+    <ki-option value="scope">Scope</ki-option>
+  </ki-option-group>
+  <ki-option-group label="Part two">
+    <ki-option value="method">Method</ki-option>
+  </ki-option-group>
+</ki-select>`}
+/>
+
+Grouping changes neither the order of the options, their values nor the
+submitted value. A heading is not an option: it cannot be highlighted or
+chosen, the arrow keys and typeahead skip it, and the select announces each
+group by its `label`.
+
+## End content, separators and a footer
+
+Put a status word or badge after an option's label with the `end` slot. It is
+read as the option's description, and the label stays its name. Add a
+`ki-divider` between options or groups for a rule, and a `footer` slot on the
+select for a short note below the list. The footer is not an option and the
+select reads it as part of its description.
+
+<Demo
+  layout="block"
+  code={`<ki-select label="Model" name="model" placeholder="Choose a model">
+  <ki-option value="a">Model A<span slot="end">connected</span></ki-option>
+  <ki-option value="b">Model B<span slot="end">draft</span></ki-option>
+  <ki-divider></ki-divider>
+  <ki-option value="c">Model C</ki-option>
+  <span slot="footer">Draft models are not billed.</span>
+</ki-select>`}
+/>
+
+## Customization
+
+Restyle the heading with `--ki-option-group-label-fg` and its type tokens, the
+end content with `--ki-option-end-fg` and `--ki-option-end-font-size`, and the
+rule and note with `--ki-select-separator-*` and `--ki-select-footer-*`.
+
+## Accessibility
+
+The list follows the WAI-ARIA listbox pattern. Each group is a group named by
+its heading and holds only options. Separators and the footer are decorative
+inside the list; the footer text is read as the select's description.
+`ki-combobox` keeps a flat list and ignores groups.
+
+## API reference
+
+<CemApi tag="ki-option-group" />
+
+## Workshop
+
+[Open ki-option-group in Storybook](/storybook/?path=/docs/docs-components-ki-option-group--docs)

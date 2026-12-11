@@ -1,0 +1,8 @@
+:where(:root),
+:where([data-ki-theme]) {
+--ki-option-group-label-fg:var(--ki-text-supporting);
+--ki-option-group-label-font-size:var(--ki-typography-size-caption-1);
+--ki-option-group-label-line-height:var(--ki-typography-line-height-caption-1);
+--ki-option-group-label-font-weight:var(--ki-typography-weight-body-medium);
+--ki-option-group-label-padding-block:var(--ki-space-xs);
+}

@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Docs/Components/ki-option-group" />
+
+# ki-option-group
+
+Group the options of a `ki-select` under named headings.
+
+```html
+<ki-select label="Chapter" name="chapter" placeholder="Choose a chapter">
+  <ki-option-group label="Part one">
+    <ki-option value="intro">Introduction</ki-option>
+    <ki-option value="scope">Scope</ki-option>
+  </ki-option-group>
+  <ki-option-group label="Part two">
+    <ki-option value="method">Method</ki-option>
+  </ki-option-group>
+</ki-select>
+```
+
+A heading is not an option: it is never highlighted or chosen, and keyboard
+navigation and typeahead skip it. Each group is announced by its `label`.
+Give an option an `end` slot for a status word or badge, add a `ki-divider`
+for a rule and a `footer` slot on the select for a note below the list.
+
+Restyle the heading with `--ki-option-group-label-fg`, the end content with
+`--ki-option-end-fg`, and the rule and note with `--ki-select-separator-color`
+and `--ki-select-footer-fg`.
