@@ -474,7 +474,13 @@ test('packed MCP Apps fits the refreshed bundled-zlib measurement plus metadata 
   assert.ok(packageContentBudget('@kimen/adapter-mcp-apps').packed >= measured + 64);
 });
 
-test('the legacy Elements loader application has zero bundle size growth', async () => {
+// Since #865 the loader carries the registration graph, so a scan fetches a
+// component's internal dependencies with it and defines them together. Against
+// the legacy loader that costs 3,682 B minified, 1,351 B gzip and 1,165 B
+// Brotli (CI zlib); the allowance keeps 64 B above each measurement.
+const LOADER_GRAPH_ALLOWANCE = { minified: 3_746, gzip: 1_415, brotli: 1_229 };
+
+test('the legacy Elements loader application grows only by the registration graph', async () => {
   const elementsRoot = join(workspaceRoot, 'packages/elements');
   const [template, barrel, shims] = await Promise.all([
     readFile(new URL('fixtures/elements-legacy-loader.js.txt', import.meta.url), 'utf8'),
@@ -534,9 +540,15 @@ test('the legacy Elements loader application has zero bundle size growth', async
       },
     ],
   });
-  const measured = measure(await esbuild.build(options));
-  for (const [metric, limit] of Object.entries(measure(reference))) {
-    assert.ok(measured[metric] <= limit, `${metric} grew from ${limit} B to ${measured[metric]} B`);
+  const measured = await measure(await esbuild.build(options));
+  const legacy = await measure(reference);
+  assert.deepEqual(Object.keys(measured), ['minified', 'gzip', 'brotli']);
+  for (const [metric, bytes] of Object.entries(legacy)) {
+    const limit = bytes + LOADER_GRAPH_ALLOWANCE[metric];
+    assert.ok(
+      measured[metric] <= limit,
+      `${metric} grew from ${bytes} B to ${measured[metric]} B, over the ${limit} B limit`,
+    );
   }
 });
 
