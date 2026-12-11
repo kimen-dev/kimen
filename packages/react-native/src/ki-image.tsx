@@ -21,6 +21,7 @@ import { focusOverlayTarget } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { OverlayContent } from './overlay-content.js';
 import { overlayTextRuns } from './overlay-text.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiImageProps } from './generated/ki-image.js';
@@ -49,6 +50,7 @@ function ImageAttempt({
   src,
   testID,
 }: ImageAttemptProps): ReactElement {
+  const text = useLocalizer('ki-image');
   const { boldText, direction, tokens } = useComponentTheme('ki-image');
   const requested = src.trim();
   const refused =
@@ -140,7 +142,7 @@ function ImageAttempt({
               ? undefined
               : showImage
                 ? alt
-                : imageFallbackName(fallbackLabel, alt),
+                : imageFallbackName(text('fallbackLabel', fallbackLabel), alt),
           )}
           style={{
             overflow: 'hidden',
@@ -178,7 +180,7 @@ function ImageAttempt({
             accessible
             focusable
             accessibilityRole="button"
-            accessibilityLabel={openImageLabel.replaceAll('{alt}', alt)}
+            accessibilityLabel={text('openImageLabel', openImageLabel).replaceAll('{alt}', alt)}
             onPress={enlarge}
             onAccessibilityTap={enlarge}
             {...focusEvents}

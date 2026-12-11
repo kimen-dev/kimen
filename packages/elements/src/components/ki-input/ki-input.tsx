@@ -9,6 +9,7 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import {
   applyFieldLengthLimit,
@@ -559,7 +560,20 @@ export class KiInput {
     this.hasAiLabel = slot.assignedElements().some((element) => element.localName === aiLabelTag);
   };
 
+  private unwatchLocale: (() => void) | undefined;
+
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const text = localizer(this.host, 'ki-input');
     const minimum = normalizeLengthLimit(this.minlength);
     const type = normalizeKiInputType(this.type);
     const maximum = normalizeLengthLimit(this.maxlength);
@@ -567,7 +581,9 @@ export class KiInput {
     if (!Build.isBrowser && !this.effectiveDisabled) error = fieldText(this.customError);
     const messages = { help: fieldText(this.helpText), error };
 
-    const suggestion = this.hasAiLabel ? fieldText(this.aiSuggestionText) : '';
+    const suggestion = this.hasAiLabel
+      ? fieldText(text('aiSuggestionText', this.aiSuggestionText))
+      : '';
     const messageId = countedFieldDescription(messages, this.countLimit);
     const description = [messageId, suggestion && aiSuggestionId].filter(Boolean).join(' ');
 

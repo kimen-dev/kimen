@@ -20,6 +20,7 @@ import type { KiFilterBarProps, KiFilterState, KiFilterValue } from './generated
 import { focusOverlayField } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 import { singleLineInput } from './single-line-input.js';
 
@@ -64,6 +65,7 @@ const SegmentedRange = lazy(async () => {
 
 export function KiFilterBar(props: KiFilterBarProps): ReactElement {
   const options = resolveKiFilterBarProps(props);
+  const text = useLocalizer('ki-filter-bar');
   const { tokens, typography, direction } = useComponentTheme('ki-filter-bar');
   const [picked, setPicked] = useState<{ source: string | undefined; value: KiFilterValue }>();
   const [menuKey, setMenuKey] = useState<string>();
@@ -86,13 +88,18 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
   const largeRangeList = ranges.length > SEGMENT_LIMIT;
   const menu =
     menuKey === 'timeRange' && largeRangeList
-      ? { key: 'timeRange', label: options.timeRangeLabel, options: ranges, multiple: false }
+      ? {
+          key: 'timeRange',
+          label: text('timeRangeLabel', options.timeRangeLabel),
+          options: ranges,
+          multiple: false,
+        }
       : menus.find(({ key }) => key === menuKey);
   const presentation = usePickerPresentation(menu?.key);
   const count = options.results;
   const results =
     typeof count === 'number' && Number.isFinite(count) && count >= 0
-      ? options.resultsLabel.replaceAll('{count}', String(Math.floor(count)))
+      ? text('resultsLabel', options.resultsLabel).replaceAll('{count}', String(Math.floor(count)))
       : undefined;
   useAnnouncement(results);
 
@@ -239,7 +246,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
     <View
       testID={options.testID}
       role="region"
-      accessibilityLabel={options.label}
+      accessibilityLabel={text('label', options.label)}
       style={{
         direction,
         backgroundColor: tokens['ki-filter-bar-bg'],
@@ -271,8 +278,8 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
           <TextInput
             ref={search}
             role="searchbox"
-            accessibilityLabel={options.searchLabel}
-            placeholder={options.searchLabel}
+            accessibilityLabel={text('searchLabel', options.searchLabel)}
+            placeholder={text('searchLabel', options.searchLabel)}
             value={state.search}
             onFocus={() => {
               setFocused('search');
@@ -280,8 +287,8 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
             onBlur={() => {
               setFocused(undefined);
             }}
-            onChangeText={(text) => {
-              write({ ...state, search: text });
+            onChangeText={(value) => {
+              write({ ...state, search: value });
             }}
             style={{
               ...typography['body-1'],
@@ -310,17 +317,17 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
         {largeRangeList &&
           button(
             'timeRange',
-            selectedRange?.label ?? options.timeRangeLabel,
+            selectedRange?.label ?? text('timeRangeLabel', options.timeRangeLabel),
             () => {
               activate('timeRange');
             },
             icon('chevron-down'),
-            options.timeRangeLabel,
+            text('timeRangeLabel', options.timeRangeLabel),
           )}
         {!largeRangeList && ranges.length > 0 && (
           <Suspense fallback={null}>
             <SegmentedRange
-              label={options.timeRangeLabel}
+              label={text('timeRangeLabel', options.timeRangeLabel)}
               value={state.timeRange}
               ranges={ranges}
               onChange={({ value }) => {
@@ -346,13 +353,13 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
           <Suspense fallback={null}>
             <Applied
               applied={applied}
-              label={options.appliedLabel}
-              removeLabel={options.removeLabel}
+              label={text('appliedLabel', options.appliedLabel)}
+              removeLabel={text('removeLabel', options.removeLabel)}
               actions={appliedActions.current}
               onRemove={remove}
             />
           </Suspense>
-          {button('clear', options.clearLabel, () => {
+          {button('clear', text('clearLabel', options.clearLabel), () => {
             focusOverlayField(search.current);
             write({});
           })}
@@ -365,7 +372,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
       )}
       <PickerModal
         open={menu !== undefined}
-        label={menu?.label ?? options.label}
+        label={menu?.label ?? text('label', options.label)}
         closeLabel={options.closeLabel}
         restoreFocus={() => {
           if (returnKey.current !== null) focusOverlayField(buttons.current.get(returnKey.current));

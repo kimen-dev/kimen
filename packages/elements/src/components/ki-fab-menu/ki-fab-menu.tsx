@@ -12,6 +12,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { anchorChild } from '../../utils/anchor-child';
 import { resolveOverlayPosition } from '../../utils/anchored-overlay-position';
 import { isServer } from '../../utils/is-server';
@@ -110,7 +111,11 @@ export class KiFabMenu {
     | undefined;
   private focusFrame: number | undefined;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.syncItems();
     this.observer = new MutationObserver(this.syncItems);
     this.observer.observe(this.host, {
@@ -126,6 +131,8 @@ export class KiFabMenu {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.cancelItemFocus();
     if (this.pendingFocus?.onPanel) this.pendingFocus = undefined;
     this.observer?.disconnect();
@@ -367,6 +374,7 @@ export class KiFabMenu {
   };
 
   render() {
+    const text = localizer(this.host, 'ki-fab-menu');
     const open = this.open && this.hasActions;
     return (
       <Host onFocusout={this.onFocusOut}>
@@ -386,7 +394,7 @@ export class KiFabMenu {
           type="button"
           tabIndex={0}
           disabled={!this.hasActions}
-          aria-label={open ? this.closeLabel : this.label}
+          aria-label={open ? text('closeLabel', this.closeLabel) : this.label}
           aria-haspopup={open ? undefined : 'menu'}
           aria-expanded={open ? 'true' : 'false'}
           aria-controls={open ? menuId : undefined}

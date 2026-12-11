@@ -24,6 +24,7 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { useFeedbackAnnouncement } from './feedback-announcement.js';
 import { resolveKiFileCardProps } from './generated/ki-file-card.js';
 import type { KiFileCardProps } from './generated/ki-file-card.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type {
@@ -34,24 +35,16 @@ export type {
 
 export function KiFileCard(props: KiFileCardProps) {
   const resolved = resolveKiFileCardProps(props);
+  const text = useLocalizer('ki-file-card');
+  const errorLabel = text('errorLabel', resolved.errorLabel);
+  const uploadingLabel = text('uploadingLabel', resolved.uploadingLabel);
   const { direction, reducedMotion, tokens, typography } = useComponentTheme(
     'ki-file-card',
     'ki-button',
     'ki-progress',
   );
-  const {
-    name,
-    type,
-    size,
-    state,
-    locale,
-    action,
-    onOpen,
-    onKiFileAction,
-    errorLabel,
-    uploadingLabel,
-    thumbnailBlob,
-  } = resolved;
+  const { name, type, size, state, locale, action, onOpen, onKiFileAction, thumbnailBlob } =
+    resolved;
   const source = resolved.thumbnail?.trim();
   const [failedUrl, setFailedUrl] = useState<string>();
   const [blobPreview, setBlobPreview] = useState<{ blob: Blob; uri: string }>();
@@ -231,7 +224,7 @@ export function KiFileCard(props: KiFileCardProps) {
       </View>
       {(action === 'remove' || action === 'download') && (
         <DisclosureAction
-          label={`${action === 'remove' ? resolved.removeLabel : resolved.downloadLabel} ${name}`}
+          label={`${action === 'remove' ? text('removeLabel', resolved.removeLabel) : text('downloadLabel', resolved.downloadLabel)} ${name}`}
           onActivate={() => {
             onKiFileAction?.({ action, name });
           }}

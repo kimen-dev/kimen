@@ -3,6 +3,7 @@ import '../../../icons/circle-alert.js';
 import '../../../icons/copy.js';
 import { Component, Element, type EventEmitter, Event, Host, h, Prop, State } from '@stencil/core';
 
+import { localizer, watchLocale } from '../../utils/locale';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
@@ -96,8 +97,11 @@ export class KiCopyButton {
   private attempt = 0;
   private pending = false;
   private feedbackTimer: number | undefined;
+  private unwatchLocale: (() => void) | undefined;
 
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     // Reset feedback where a render can run against a connected host.
     this.feedback = undefined;
     this.updateLabel();
@@ -112,6 +116,8 @@ export class KiCopyButton {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.labelObserver?.disconnect();
     this.labelObserver = undefined;
     this.attempt += 1;
@@ -178,8 +184,9 @@ export class KiCopyButton {
   };
 
   render() {
+    const text = localizer(this.host, 'ki-copy-button');
     const feedback = this.feedback;
-    const iconLabel = (this.label || '').trim() || DEFAULT_LABEL;
+    const iconLabel = text('label', (this.label || '').trim() || DEFAULT_LABEL);
     // Keep the fixed control and status region identities stable as feedback changes.
     return (
       <Host key="copy-button" tone="neutral">
@@ -210,7 +217,9 @@ export class KiCopyButton {
         <span key="status" aria-atomic="true" aria-live="polite" class="status" role="status">
           {feedback && (
             <span key={feedback.attempt}>
-              {feedback.result === 'success' ? this.copiedLabel : this.copyErrorLabel}
+              {feedback.result === 'success'
+                ? text('copiedLabel', this.copiedLabel)
+                : text('copyErrorLabel', this.copyErrorLabel)}
             </span>
           )}
         </span>

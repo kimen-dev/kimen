@@ -25,6 +25,7 @@ import type { KiConversationProps } from './generated/ki-conversation.js';
 import { nativeContent } from './native-content.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiConversationProps } from './generated/ki-conversation.js';
@@ -75,6 +76,7 @@ function useTranscriptAnnouncements(
 export function KiConversation(props: KiConversationProps) {
   const { children, jumpLabel, label, replyAnnouncementLabel, stickToBottom, testID } =
     resolveKiConversationProps(props);
+  const text = useLocalizer('ki-conversation');
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-conversation', 'ki-button');
   const { events: viewportFocus, outline } = useFocusOutline();
   const list = useRef<FlatList<TranscriptItem>>(null);
@@ -180,7 +182,7 @@ export function KiConversation(props: KiConversationProps) {
           accessible
           focusable={false}
           accessibilityRole="text"
-          accessibilityLabel={label}
+          accessibilityLabel={text('label', label)}
           pointerEvents="none"
           style={{
             position: 'absolute',
@@ -196,7 +198,7 @@ export function KiConversation(props: KiConversationProps) {
         accessible={false}
         focusable={stickToBottom}
         role="log"
-        accessibilityLabel={ios ? undefined : label}
+        accessibilityLabel={ios ? undefined : text('label', label)}
         importantForAccessibility={Platform.OS === 'android' ? 'yes' : undefined}
         testID="kimen-conversation-viewport"
         {...(stickToBottom && viewportFocus)}
@@ -242,7 +244,7 @@ export function KiConversation(props: KiConversationProps) {
           }}
         >
           <CompositeAction
-            label={jumpLabel}
+            label={text('jumpLabel', jumpLabel)}
             paint={{
               fill: tokens['ki-button-secondary-neutral-rest-bg'],
               ink: tokens['ki-button-secondary-neutral-rest-fg'],
@@ -261,7 +263,7 @@ export function KiConversation(props: KiConversationProps) {
                   strokeWidth={tokens['ki-glyph-stroke-width']}
                 />
                 <Text style={{ color: ink, fontSize: tokens['ki-typography-size-body'] }}>
-                  {jumpLabel}
+                  {text('jumpLabel', jumpLabel)}
                 </Text>
               </>
             )}

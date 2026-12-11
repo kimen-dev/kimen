@@ -8,6 +8,7 @@ import '../../../icons/table.js';
 import '../../../icons/video.js';
 import '../../../icons/x.js';
 import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { offendingScheme } from '../../utils/url-scheme';
 import { clampValue } from '../ki-progress/ki-progress.math';
 import {
@@ -94,11 +95,17 @@ export class KiFileCard {
   @State() private failedThumbnail: string | undefined;
   @State() private blobUrl: string | undefined;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.updateBlobPreview();
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.releaseBlobPreview();
   }
 
@@ -126,6 +133,7 @@ export class KiFileCard {
   }
 
   render() {
+    const text = localizer(this.host, 'ki-file-card');
     const uploading = this.state === 'uploading';
     const error = this.state === 'error';
     const knownProgress = this.progress !== undefined && Number.isFinite(this.progress);
@@ -166,10 +174,10 @@ export class KiFileCard {
           <span part="status" role="status" aria-atomic="true">
             {error && <ki-icon name="circle-alert" size="sm" aria-hidden="true" />}
             {error
-              ? this.errorLabel
+              ? text('errorLabel', this.errorLabel)
               : uploading
                 ? [
-                    this.uploadingLabel,
+                    text('uploadingLabel', this.uploadingLabel),
                     knownProgress ? formatFileProgress(progress, this.locale) : '',
                   ]
                     .filter(Boolean)
@@ -178,7 +186,7 @@ export class KiFileCard {
           </span>
           {uploading && (
             <ki-progress
-              label={`${this.uploadingLabel} ${this.name}`}
+              label={`${text('uploadingLabel', this.uploadingLabel)} ${this.name}`}
               value={progress}
               indeterminate={!knownProgress}
             />
@@ -188,7 +196,7 @@ export class KiFileCard {
           <ki-icon-button
             size="xs"
             variant="quaternary"
-            label={`${action === 'remove' ? this.removeLabel : this.downloadLabel} ${this.name}`}
+            label={`${action === 'remove' ? text('removeLabel', this.removeLabel) : text('downloadLabel', this.downloadLabel)} ${this.name}`}
             onClick={() => this.kiFileAction.emit({ action, name: this.name })}
           >
             <ki-icon name={action === 'remove' ? 'x' : 'download'} />

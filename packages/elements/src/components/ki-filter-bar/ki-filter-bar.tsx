@@ -1,6 +1,7 @@
 import '../../../icons/chevron-down.js';
 import '../../../icons/search.js';
-import { Build, Component, Event, h, Prop, State, Watch } from '@stencil/core';
+import { Build, Component, Element, Event, h, Prop, State, Watch } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { focusThroughShadow } from '../../utils/shadow-focus';
 import { focusAfterChipRemoval, isChip, parentChipGroup } from '../ki-chip/ki-chip.dom';
 import type { KiMenuSelectDetail } from '../ki-menu/ki-menu';
@@ -60,6 +61,8 @@ function choice(state: KiFilterState, key: string): KiFilterValue[string] | unde
  */
 @Component({ tag: 'ki-filter-bar', styleUrl: 'ki-filter-bar.css', shadow: true })
 export class KiFilterBar {
+  @Element() private readonly host!: HTMLElement;
+
   /** Menu definitions supplied as a JavaScript property. */
   @Prop({ attribute: null }) filters?: readonly KiFilterDefinition[];
 
@@ -260,7 +263,20 @@ export class KiFilterBar {
     return applied;
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const text = localizer(this.host, 'ki-filter-bar');
     const menus = this.menus;
     const ranges = this.ranges;
     const state = normalizeFilterState(this.authoredValue ?? this.valueJson, menus, ranges);
@@ -268,15 +284,15 @@ export class KiFilterBar {
     const count = this.results;
     const hasCount = typeof count === 'number' && Number.isFinite(count) && count >= 0;
     return (
-      <div part="bar" role="search" aria-label={this.label}>
+      <div part="bar" role="search" aria-label={text('label', this.label)}>
         <div part="controls">
           <ki-input
             id="filter-search"
             size="sm"
             type="search"
-            label={this.searchLabel}
+            label={text('searchLabel', this.searchLabel)}
             labelHidden={true}
-            placeholder={this.searchLabel}
+            placeholder={text('searchLabel', this.searchLabel)}
             value={state.search}
             onInput={this.onSearch}
             ref={(field) => {
@@ -316,7 +332,7 @@ export class KiFilterBar {
           {ranges.length > SEGMENT_LIMIT && (
             <Select
               size="sm"
-              label={this.timeRangeLabel}
+              label={text('timeRangeLabel', this.timeRangeLabel)}
               value={state.timeRange}
               onChange={this.onSelectRange}
             >
@@ -330,7 +346,7 @@ export class KiFilterBar {
           {ranges.length > 0 && ranges.length <= SEGMENT_LIMIT && (
             <SegmentedControl
               size="sm"
-              label={this.timeRangeLabel}
+              label={text('timeRangeLabel', this.timeRangeLabel)}
               value={state.timeRange}
               onKi-change={this.onRange}
             >
@@ -346,7 +362,7 @@ export class KiFilterBar {
           {applied.length > 0 && [
             <ChipGroup
               key="chips"
-              label={this.appliedLabel}
+              label={text('appliedLabel', this.appliedLabel)}
               type="input"
               focusTarget="filter-search"
             >
@@ -358,7 +374,10 @@ export class KiFilterBar {
                     value={key}
                     size="sm"
                     removable={true}
-                    removeAriaLabel={this.removeLabel.replaceAll('{label}', () => chip.label)}
+                    removeAriaLabel={text('removeLabel', this.removeLabel).replaceAll(
+                      '{label}',
+                      () => chip.label,
+                    )}
                     onKi-remove={(event) => {
                       this.remove(event, chip);
                     }}
@@ -369,11 +388,16 @@ export class KiFilterBar {
               })}
             </ChipGroup>,
             <Button key="clear" type="button" size="sm" variant="quaternary" onClick={this.clear}>
-              {this.clearLabel}
+              {text('clearLabel', this.clearLabel)}
             </Button>,
           ]}
           <span part="results" role="status">
-            {hasCount ? this.resultsLabel.replaceAll('{count}', String(Math.floor(count))) : ''}
+            {hasCount
+              ? text('resultsLabel', this.resultsLabel).replaceAll(
+                  '{count}',
+                  String(Math.floor(count)),
+                )
+              : ''}
           </span>
         </div>
       </div>

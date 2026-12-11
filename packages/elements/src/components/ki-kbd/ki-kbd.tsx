@@ -1,4 +1,5 @@
-import { Component, Prop, h } from '@stencil/core';
+import { Component, Element, h, Prop } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 
 import { parseShortcut, shortcutKeycap } from './shortcut';
 
@@ -12,6 +13,8 @@ import { parseShortcut, shortcutKeycap } from './shortcut';
  */
 @Component({ tag: 'ki-kbd', styleUrl: 'ki-kbd.css', shadow: true })
 export class KiKbd {
+  @Element() private readonly host!: HTMLElement;
+
   /**
    * A key or plus-separated chord. Mod resolves to Command on Apple platforms
    * and Control elsewhere. Use Ctrl++ for Control and the plus key.
@@ -46,17 +49,30 @@ export class KiKbd {
   /** Spoken name for the Escape key. */
   @Prop() escapeLabel = 'Escape';
 
+  private unwatchLocale: (() => void) | undefined;
+
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const localize = localizer(this.host, 'ki-kbd');
     const apple = /Mac|iPhone|iPad|iPod/u.test(navigator.platform);
     return (
       <kbd part="shortcut" class="shortcut" dir="ltr">
         {parseShortcut(this.keys).map((key, index) => {
-          const [text, label] = shortcutKeycap(key, apple);
-          const name = label && this[label];
+          const [glyph, label] = shortcutKeycap(key, apple);
+          const name = label && localize(label, this[label]);
           return (
             <kbd part="key" class="keycap" key={index}>
-              {name && name !== text ? <span aria-hidden="true">{text}</span> : text}
-              {name && name !== text && <span class="spoken">{name}</span>}
+              {name && name !== glyph ? <span aria-hidden="true">{glyph}</span> : glyph}
+              {name && name !== glyph && <span class="spoken">{name}</span>}
             </kbd>
           );
         })}

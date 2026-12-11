@@ -1,4 +1,5 @@
 import { Build, Component, Element, Event, type EventEmitter, h, Prop, Watch } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { syncButtonAria } from '../../utils/button-aria';
 import type { KiDialogCommand } from '../../utils/dialog-invoker';
 import {
@@ -242,7 +243,20 @@ export class KiIconButton {
     }
   };
 
+  private unwatchLocale: (() => void) | undefined;
+
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const text = localizer(this.host, 'ki-icon-button');
     // Not form-associated (FR-008): no ElementInternals, and the internal
     // native button is type="button" inside the shadow root, so activation
     // can never submit or reset an enclosing form.
@@ -300,7 +314,7 @@ export class KiIconButton {
         <slot key="counter" name="counter" />
       </span>,
       <span key="status" class="status" role="status">
-        {loading ? this.loadingLabel : null}
+        {loading ? text('loadingLabel', this.loadingLabel) : null}
       </span>,
     ];
   }
