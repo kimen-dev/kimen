@@ -9499,11 +9499,14 @@ Declarative tools can bind each item without relaying the menu's event. This
 htmx example gives each action its own request:
 
 ```html
-<ki-menu id="row-menu" anchor="row-actions">
-  <ki-menu-item value="inspect" hx-get="/resources/42" hx-trigger="ki-activate" hx-target="#detail">Inspect</ki-menu-item>
-  <ki-menu-item value="delete" tone="danger" hx-get="/resources/42/delete" hx-trigger="ki-activate" hx-target="#dialog-slot">Delete…</ki-menu-item>
+<ki-button id="row-actions" type="button">Actions</ki-button>
+<ki-menu anchor="row-actions" label="Row actions">
+  <ki-menu-item value="inspect" data-hx-get="/resources/42" data-hx-trigger="ki-activate" data-hx-target="#detail">Inspect</ki-menu-item>
+  <ki-menu-item value="delete" tone="danger" data-hx-get="/resources/42/delete" data-hx-trigger="ki-activate" data-hx-target="#dialog-slot">Delete…</ki-menu-item>
 </ki-menu>
 ```
+
+htmx also reads the `data-hx-*` spelling of its attributes.
 
 Alpine reads it the same way with `@ki-activate="open('inspect')"` on the item.
 
@@ -9669,10 +9672,13 @@ Give each item a value and a visible label. Use `type="checkbox"` for independen
 
 ## React to one item
 
-An enabled item dispatches `ki-activate` with `{ value }` when someone chooses it by pointer or keyboard, just before the menu's `ki-select`. It bubbles and is composed, so `hx-trigger="ki-activate"` or Alpine's `@ki-activate` binds the item directly.
+An enabled item dispatches `ki-activate` with `{ value }` when someone chooses it by pointer or keyboard, just before the menu's `ki-select`. It bubbles and is composed, so `data-hx-trigger="ki-activate"` (or `hx-trigger`) or Alpine's `@ki-activate` binds the item directly.
 
 ```html
-<ki-menu-item value="delete" hx-get="/resources/42/delete" hx-trigger="ki-activate">Delete…</ki-menu-item>
+<ki-button id="row-actions" type="button">Actions</ki-button>
+<ki-menu anchor="row-actions" label="Row actions">
+  <ki-menu-item value="delete" data-hx-get="/resources/42/delete" data-hx-trigger="ki-activate">Delete…</ki-menu-item>
+</ki-menu>
 ```
 
 Attributes:

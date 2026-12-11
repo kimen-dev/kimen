@@ -1136,6 +1136,20 @@ const emitters: readonly EventCase[] = [
     },
   },
   {
+    tag: 'ki-menu-item',
+    type: 'ki-activate',
+    flags: notice,
+    trigger: async () => {
+      await mount(
+        '<button id="actions" type="button">Actions</button>' +
+          '<ki-menu anchor="actions"><ki-menu-item value="rename">Rename</ki-menu-item></ki-menu>',
+      );
+      await expect.element(button('Actions')).toHaveAttribute('aria-expanded', 'false');
+      await button('Actions').click();
+      await page.getByRole('menuitem', { name: 'Rename' }).click();
+    },
+  },
+  {
     tag: 'ki-message',
     type: 'ki-branch-change',
     flags: notice,
