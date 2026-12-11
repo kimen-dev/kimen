@@ -476,7 +476,7 @@ export class KiSelect {
         // even while its value still matches the selection seen by listeners.
         if (this.committing?.desired) return undefined;
         const element = this.selectedOption?.identity;
-        const slot = this.host.shadowRoot?.querySelector('slot');
+        const slot = this.host.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
         return element && slot?.assignedElements({ flatten: true }).includes(element)
           ? optionValue(childValue(element), optionLabelText(element))
           : null;
@@ -614,7 +614,7 @@ export class KiSelect {
   }
 
   private resetOption(value: string): HTMLElement | null {
-    const slot = this.host.shadowRoot?.querySelector('slot');
+    const slot = this.host.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
     return slot
       ? findResetOption(slot.assignedElements({ flatten: true }), value, true)
       : findResetOption(this.host.children, value);
@@ -736,7 +736,7 @@ export class KiSelect {
       this.committing.rosterChanged = true;
       return;
     }
-    const slot = this.host.shadowRoot?.querySelector('slot');
+    const slot = this.host.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
     if (Build.isBrowser && !slot) {
       if (request !== undefined) this.selection = selectRequest(request, this.selection);
       return;
