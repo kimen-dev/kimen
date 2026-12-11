@@ -577,7 +577,10 @@ const exercises = {
       visible(text('Portugal')),
     ],
   },
-  'ki-sparkline': { 'state-2': [passive(role('image', 'Deploys, last week'))] },
+  'ki-sparkline': {
+    'state-2': [passive(role('image', 'Deploys, last week'))],
+    'state-4': [passive(role('image', 'Runs, last five days'))],
+  },
   'ki-spinner': { default: [passive(role('progressbar', 'Saving changes'))] },
   'ki-stat': { 'state-1': [passive(label('Active surfaces, 1,284, up 12% vs last week'))] },
   'ki-step': {

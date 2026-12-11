@@ -102,7 +102,10 @@ export const matrixStateLinks = {
     ...rows('099-ki-search', [11], 'recent-searches'),
   },
   'ki-select': rows('005-ki-select', [22], 'disabled-country'),
-  'ki-sparkline': rows('181-ki-sparkline', [3], 'state-2'),
+  'ki-sparkline': {
+    ...rows('181-ki-sparkline', [3], 'state-2'),
+    ...rows('181-ki-sparkline', [9], 'state-4'),
+  },
   'ki-stat': rows('088-ki-stat', [5], 'state-1'),
   'ki-step': rows('092-ki-stepper', [6, 15], 'state-1'),
   'ki-stepper': rows('092-ki-stepper', [6], 'state-3'),
