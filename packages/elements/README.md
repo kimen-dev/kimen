@@ -159,6 +159,37 @@ Every visual value is a `--ki-*` custom property; themes reassign tokens, not
 component CSS. Details in the
 [`@kimen/tokens` README](https://github.com/kimen-dev/kimen/blob/main/packages/tokens/README.md).
 
+## Languages
+
+The text a component writes on its own (the skip link, the close, copy and
+collapse buttons, region names) is English by default. A locale pack
+translates it. Spanish ships first and covers every built-in string:
+
+```js
+import '@kimen/elements/locales/es'; // registers the Spanish pack
+import { setLocale } from '@kimen/elements/locale';
+
+setLocale('es'); // the page default
+```
+
+For each string of an instance, the first rule that applies wins:
+
+1. A `*-label` attribute or property you set (`skip-label="Ir al contenido"`).
+2. The pack of the nearest `lang` (`es-ES` and `es-419` use `es`). A `lang`
+   with no pack is ignored, and `lang="en"` keeps English.
+3. The page locale set with `setLocale`.
+4. English.
+
+A nearer `lang` wins over `setLocale`, so a Spanish page can quote an English
+block. Components render again when a pack registers or `setLocale` changes. A
+later change of a `lang` attribute applies at the component's next render. On
+a server that renders several languages, declare `lang` per request:
+`setLocale` is process-wide. Another language is a pack of your own:
+`registerLocale('de', { 'ki-dialog': { closeLabel: 'Schließen' } })` from
+`@kimen/elements/locale`. The keys are component tags and property names, and
+a key you leave out stays English. Components migrate to packs gradually; the
+[Languages guide](https://kimen.dev/docs/guides/languages/) lists them.
+
 ## Server-side rendering
 
 The components are client-side custom elements. Importing a `ki-*` subpath is
