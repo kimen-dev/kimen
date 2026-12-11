@@ -36,6 +36,14 @@
       "types": "./dist/types/react-native/src/locale-subdivisions.d.ts",
       "default": "./dist/locale-subdivisions.js"
     },
+    "./locale": {
+      "types": "./dist/types/react-native/src/locale.d.ts",
+      "default": "./dist/locale.js"
+    },
+    "./locales/es": {
+      "types": "./dist/types/react-native/src/locales/es.d.ts",
+      "default": "./dist/locales/es.js"
+    },
     "./ki-accordion": {
       "types": "./dist/types/react-native/src/ki-accordion.d.ts",
       "default": "./dist/ki-accordion.js"
@@ -1523,6 +1531,7 @@
   },
   "sideEffects": [
     "./dist/icons/*.js",
+    "./dist/locales/*.js",
     "./dist/chunks/*.js"
   ],
   "scripts": {

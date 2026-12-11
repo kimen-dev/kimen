@@ -190,6 +190,14 @@ test('safe package contract permits only the declared package targets', () => {
       types: './icons/_glyph.d.ts',
       import: './icons/*.js',
     },
+    './locale': {
+      types: './locales/index.d.ts',
+      import: './locales/index.js',
+    },
+    './locales/*': {
+      types: './locales/_pack.d.ts',
+      import: './locales/*.js',
+    },
   };
 
   assert.doesNotThrow(() => validatePackageExportContract(valid));

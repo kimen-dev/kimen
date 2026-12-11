@@ -226,6 +226,10 @@ test('packaging type-checks all elements and representative glyph entrypoints', 
     entrypoints.filter((path) => path.startsWith('./icons/')),
     ['./icons/circle-check', './icons/alert-triangle'],
   );
+  assert.deepEqual(
+    entrypoints.filter((path) => path.startsWith('./locale')),
+    ['./locale', './locales/es'],
+  );
   assert.equal(args.includes('--ignore-rules'), false, args.join(' '));
 });
 

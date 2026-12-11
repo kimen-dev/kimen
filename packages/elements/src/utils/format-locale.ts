@@ -1,6 +1,7 @@
 import { canonicalFormatLocale } from './format-locale.language';
 
-function languageOf(host: HTMLElement): string | undefined {
+/** The closest `lang` declaration: ancestors, slotted content and shadow hosts. */
+export function languageOf(host: HTMLElement): string | undefined {
   let element: Element | null = host;
   while (element) {
     const lang = element.getAttribute('lang');
