@@ -14,6 +14,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { setOverlayOpen } from '../../utils/anchored-overlay';
 import { arrayData } from '../../utils/array-data';
 import {
@@ -241,7 +242,21 @@ export class KiPromptInput {
     this.syncValue();
   }
 
+  private localize(key: string, value: string): string {
+    return localizer(this.host, 'ki-prompt-input')(key, value);
+  }
+
+  private unwatchLocale: (() => void) | undefined;
+
+  // Private: a public lifecycle method would change the frozen root signature.
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.closeSuggestions();
   }
 
@@ -309,8 +324,8 @@ export class KiPromptInput {
   private get mentionTriggers(): readonly KiPromptMentionTrigger[] {
     if (this.triggers === undefined && this.triggersJson === undefined) {
       return [
-        { char: '@', label: this.mentionLabel },
-        { char: '/', label: this.commandLabel },
+        { char: '@', label: this.localize('mentionLabel', this.mentionLabel) },
+        { char: '/', label: this.localize('commandLabel', this.commandLabel) },
       ];
     }
     return arrayData(this.triggers, this.triggersJson).filter(isMentionTrigger);
@@ -445,10 +460,10 @@ export class KiPromptInput {
     const removed = this.tokens.find((token) => token.start >= from && token.end <= to);
     this.replaceDraft(field, '', from, to);
     if (removed)
-      this.mentionAnnouncement = this.mentionRemovedLabel.replaceAll(
-        '{label}',
-        () => removed.label,
-      );
+      this.mentionAnnouncement = this.localize(
+        'mentionRemovedLabel',
+        this.mentionRemovedLabel,
+      ).replaceAll('{label}', () => removed.label);
   }
 
   private replaceDraft(
@@ -511,7 +526,10 @@ export class KiPromptInput {
       start: query.start,
       end,
     });
-    this.mentionAnnouncement = this.mentionAddedLabel.replaceAll('{label}', () => label);
+    this.mentionAnnouncement = this.localize(
+      'mentionAddedLabel',
+      this.mentionAddedLabel,
+    ).replaceAll('{label}', () => label);
     field.focus();
   }
 
@@ -650,7 +668,7 @@ export class KiPromptInput {
           )}
         </div>
         <div class="mention-keys" aria-hidden="true">
-          {this.mentionKeysLabel}
+          {this.localize('mentionKeysLabel', this.mentionKeysLabel)}
         </div>
       </div>
     );
@@ -761,9 +779,9 @@ export class KiPromptInput {
     );
     this.attachments = this.attachments.concat(accepted);
     this.feedback = promptFileFeedback(rejected, {
-      type: this.fileTypeMessage,
-      size: this.fileSizeMessage,
-      count: this.fileCountMessage,
+      type: this.localize('fileTypeMessage', this.fileTypeMessage),
+      size: this.localize('fileSizeMessage', this.fileSizeMessage),
+      count: this.localize('fileCountMessage', this.fileCountMessage),
     });
     return true;
   }
@@ -813,6 +831,7 @@ export class KiPromptInput {
   }
 
   render() {
+    const localized = localizer(this.host, 'ki-prompt-input');
     const disabled = this.effectiveDisabled;
     const streaming = this.status === 'streaming';
     const attachmentsEnabled = this.attachmentsEnabled;
@@ -827,7 +846,7 @@ export class KiPromptInput {
             key="files"
             part="attachments"
             role={listRole}
-            aria-label={this.attachmentsLabel}
+            aria-label={localized('attachmentsLabel', this.attachmentsLabel)}
             hidden={this.attachments.length === 0 && !this.hasAttachmentSlot}
             {...(!Build.isBrowser && { inert: disabled })}
           >
@@ -838,7 +857,7 @@ export class KiPromptInput {
                   type="input"
                   removable
                   disabled={disabled}
-                  removeLabel={this.removeLabel}
+                  removeLabel={localized('removeLabel', this.removeLabel)}
                   onKi-remove={(event) => {
                     this.removeAttachment(index, event);
                   }}
@@ -896,7 +915,10 @@ export class KiPromptInput {
         {expanded && this.renderSuggestions()}
         <span key="mention-status" class="mention-status" role="status">
           {expanded
-            ? this.mentionResultsLabel.replaceAll('{list}', () => this.suggestionLabel)
+            ? localized('mentionResultsLabel', this.mentionResultsLabel).replaceAll(
+                '{list}',
+                () => this.suggestionLabel,
+              )
             : this.mentionAnnouncement}
         </span>
         <div key="actions" part="actions">
@@ -906,7 +928,7 @@ export class KiPromptInput {
               tabindex={0}
               key="attach"
               part="attach"
-              aria-label={this.attachLabel}
+              aria-label={localized('attachLabel', this.attachLabel)}
               disabled={disabled}
               onKeyDown={startKeyboardPress}
               onKeyUp={releaseKeyboardPress}
@@ -920,14 +942,18 @@ export class KiPromptInput {
             <slot key="slot-tools" name="tools" />
           </div>
           <span key="status" part="status" role="status" aria-live="polite">
-            {streaming && this.writingMessage}
+            {streaming && localized('writingMessage', this.writingMessage)}
           </span>
           <button
             type="button"
             tabindex={0}
             key="request"
             part={streaming ? 'stop' : 'send'}
-            aria-label={streaming ? this.stopLabel : this.sendLabel}
+            aria-label={
+              streaming
+                ? localized('stopLabel', this.stopLabel)
+                : localized('sendLabel', this.sendLabel)
+            }
             disabled={streaming ? disabled : !this.canSend}
             onKeyDown={startKeyboardPress}
             onKeyUp={releaseKeyboardPress}

@@ -14,6 +14,7 @@ import { SvgXml } from 'react-native-svg';
 import { adjustableValue } from './adjustable-value.js';
 import { accessibleGraphic } from './accessible-graphic.js';
 import { resolveKiRatingProps } from './generated/ki-rating.js';
+import { useLocalizer } from './locale-text.js';
 import type { KiRatingProps } from './generated/ki-rating.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -21,6 +22,8 @@ export type { KiRatingProps } from './generated/ki-rating.js';
 
 export function KiRating(props: KiRatingProps): ReactElement {
   const options = resolveKiRatingProps(props);
+  const localized = useLocalizer('ki-rating');
+  const requiredMessage = localized('requiredMessage', options.requiredMessage);
   const { tokens, direction, typography } = useComponentTheme('ki-rating');
   const disabled = useFormDisabled(options.disabled);
   const targetRef = useRef<ComponentRef<typeof View>>(null);
@@ -58,7 +61,7 @@ export function KiRating(props: KiRatingProps): ReactElement {
           ? 'ki-rating-primary-on-fg'
           : 'ki-rating-on-fg'
     ];
-  const score = ratingLabel(options.scoreLabel, value, max);
+  const score = ratingLabel(localized('scoreLabel', options.scoreLabel), value, max);
 
   const pending = useRef<{ value: number }>(null);
   const field = useAuthoredField({
@@ -67,7 +70,7 @@ export function KiRating(props: KiRatingProps): ReactElement {
     target: targetRef,
     disabled,
     value: value > 0 ? value : undefined,
-    invalid: options.required && !options.readonly && value === 0 ? options.requiredMessage : false,
+    invalid: options.required && !options.readonly && value === 0 ? requiredMessage : false,
     reset: () => {
       pending.current = null;
       if (!options.controlled && !options.provided.value) setPicked(initial.current);
@@ -142,7 +145,7 @@ export function KiRating(props: KiRatingProps): ReactElement {
   }
 
   const accessibility = options.readonly
-    ? accessibleGraphic(ratingLabel(options.ratedLabel, value, max))
+    ? accessibleGraphic(ratingLabel(localized('ratedLabel', options.ratedLabel), value, max))
     : {
         accessible: Platform.OS !== 'android' || !disabled,
         screenReaderFocusable: disabled && Platform.OS === 'android',
@@ -150,7 +153,7 @@ export function KiRating(props: KiRatingProps): ReactElement {
         focusable: !disabled,
         accessibilityRole: 'adjustable' as const,
         accessibilityLabel: options.label,
-        accessibilityHint: options.required && value === 0 ? options.requiredMessage : undefined,
+        accessibilityHint: options.required && value === 0 ? requiredMessage : undefined,
         accessibilityState: { disabled: disabled },
         accessibilityValue: adjustableValue(
           { min: 0, max, now: value, text: score },

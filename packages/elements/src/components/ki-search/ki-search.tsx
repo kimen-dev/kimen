@@ -15,6 +15,7 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { setOverlayOpen } from '../../utils/anchored-overlay';
@@ -167,7 +168,15 @@ export class KiSearch {
     return this.rows.filter((row) => !row.recent);
   }
 
+  private localize(key: string, value: string): string {
+    return localizer(this.host, 'ki-search')(key, value);
+  }
+
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.readRows();
     if (isServer) return;
     this.media = this.host.ownerDocument.defaultView?.matchMedia(COMPACT_VIEWPORT);
@@ -194,6 +203,8 @@ export class KiSearch {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.media?.removeEventListener('change', this.handleMedia);
     this.observer?.disconnect();
     this.syncDock(false);
@@ -494,14 +505,14 @@ export class KiSearch {
         class="bar"
         part={modal ? 'dialog-bar' : 'bar'}
         role="search"
-        aria-label={this.label}
+        aria-label={this.localize('label', this.label)}
         inert={inactive}
       >
         {modal ? (
           <button
             type="button"
             class="icon-action back"
-            aria-label={this.backLabel}
+            aria-label={this.localize('backLabel', this.backLabel)}
             tabIndex={0}
             onClick={this.closeToBar}
           >
@@ -516,7 +527,7 @@ export class KiSearch {
           part="input"
           type={expanded ? 'text' : 'search'}
           {...semantics}
-          aria-label={this.label}
+          aria-label={this.localize('label', this.label)}
           autocomplete="off"
           enterKeyHint="search"
           inputMode="search"
@@ -537,7 +548,7 @@ export class KiSearch {
             <button
               class="icon-action"
               type="button"
-              aria-label={this.clearLabel}
+              aria-label={this.localize('clearLabel', this.clearLabel)}
               tabIndex={0}
               onClick={this.clear}
             >
@@ -555,8 +566,11 @@ export class KiSearch {
     const count = suggestions.length;
     const announcement =
       count === 1
-        ? this.suggestionCountSingular
-        : this.suggestionCountPlural.replaceAll('{count}', String(count));
+        ? this.localize('suggestionCountSingular', this.suggestionCountSingular)
+        : this.localize('suggestionCountPlural', this.suggestionCountPlural).replaceAll(
+            '{count}',
+            String(count),
+          );
     return (
       <div class="view-content">
         <span class="sr-only" role="status" aria-live="polite">
@@ -564,11 +578,19 @@ export class KiSearch {
         </span>
         {this.loading && (
           <div class="loading">
-            <ki-spinner size="sm" label={this.loadingLabel} showLabel />
+            <ki-spinner
+              size="sm"
+              label={this.localize('loadingLabel', this.loadingLabel)}
+              showLabel
+            />
           </div>
         )}
         {count > 0 && (
-          <div role="listbox" id={LIST_ID} aria-label={this.suggestionsLabel}>
+          <div
+            role="listbox"
+            id={LIST_ID}
+            aria-label={this.localize('suggestionsLabel', this.suggestionsLabel)}
+          >
             {suggestions.map((row, index) => (
               // Keyboard activation belongs to the combobox via aria-activedescendant.
               // eslint-disable-next-line jsx-a11y/click-events-have-key-events
@@ -596,7 +618,7 @@ export class KiSearch {
         {recent.length > 0 && (
           <div role="group" part="recent" aria-labelledby="recent-label">
             <p id="recent-label" class="recent-label">
-              {this.recentLabel}
+              {this.localize('recentLabel', this.recentLabel)}
             </p>
             {recent.map((row, index) => (
               <div class="recent-row" key={index}>
@@ -615,7 +637,10 @@ export class KiSearch {
                   type="button"
                   class="icon-action"
                   tabIndex={0}
-                  aria-label={this.removeRecentLabel.replaceAll('{value}', () => row.title)}
+                  aria-label={this.localize('removeRecentLabel', this.removeRecentLabel).replaceAll(
+                    '{value}',
+                    () => row.title,
+                  )}
                   onClick={() => {
                     this.removeRecent(row);
                   }}
@@ -634,6 +659,7 @@ export class KiSearch {
   }
 
   render() {
+    const text = localizer(this.host, 'ki-search');
     const suggestions = this.suggestions;
     if (isServer)
       return [
@@ -651,7 +677,7 @@ export class KiSearch {
         <dialog
           class="modal"
           part="view"
-          aria-label={this.label}
+          aria-label={text('label', this.label)}
           onCancel={this.handleCancel}
           ref={(node) => {
             this.dialog = node;

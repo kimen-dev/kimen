@@ -8,6 +8,7 @@ import { canonicalGenUiViews } from './genui-registry.js';
 import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
 import { plainText } from './ai-content.js';
 import { resolveKiPlanStepProps } from './generated/ki-plan-step.js';
+import { useLocalizer } from './locale-text.js';
 import type { KiPlanStepProps } from './generated/ki-plan-step.js';
 import { KiIcon } from './ki-icon.js';
 import { useComponentTheme } from './theme-context.js';
@@ -16,18 +17,20 @@ export type { KiPlanStepProps } from './generated/ki-plan-step.js';
 
 export function KiPlanStep(props: KiPlanStepProps): ReactElement {
   const resolved = resolveKiPlanStepProps(props);
+  const localized = useLocalizer('ki-plan-step');
   const { direction, tokens, typography } = useComponentTheme('ki-plan-step');
   const [open, toggle, setOpen] = useDisclosure(undefined);
   const title = resolved.text ?? plainText(resolved.children);
+  const pending = localized('pendingLabel', resolved.pendingLabel);
   const labels: Partial<Record<string, string>> = {
-    pending: resolved.pendingLabel,
-    todo: resolved.pendingLabel,
-    running: resolved.runningLabel,
-    done: resolved.doneLabel,
-    failed: resolved.failedLabel,
-    skipped: resolved.skippedLabel,
+    pending,
+    todo: pending,
+    running: localized('runningLabel', resolved.runningLabel),
+    done: localized('doneLabel', resolved.doneLabel),
+    failed: localized('failedLabel', resolved.failedLabel),
+    skipped: localized('skippedLabel', resolved.skippedLabel),
   };
-  const status = labels[resolved.state] ?? resolved.pendingLabel;
+  const status = labels[resolved.state] ?? pending;
   const statusColor =
     resolved.state === 'failed'
       ? tokens['ki-plan-step-danger-fg']

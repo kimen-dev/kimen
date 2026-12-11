@@ -399,10 +399,12 @@ const messages: LocaleMessages = {
     "label": "Main"
   },
   "ki-mobile-nav-item": {
-    "countLabel": "{count} new"
+    "countLabel": "{count} new",
+    "fallbackLabel": "Destination {destination}"
   },
   "ki-notification-center": {
     "allLabel": "All",
+    "closeLabel": "Close",
     "emptyLabel": "No notifications.",
     "filterLabel": "Show notifications",
     "heading": "Notifications",
@@ -450,6 +452,7 @@ const messages: LocaleMessages = {
   "ki-prompt-input": {
     "attachLabel": "Attach files",
     "attachmentsLabel": "Attachments",
+    "closeLabel": "Close",
     "commandLabel": "Command",
     "fileCountMessage": "{name} exceeds the maximum number of attachments.",
     "fileSizeMessage": "{name} exceeds the file size limit.",

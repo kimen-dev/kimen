@@ -35,6 +35,7 @@ import { announceFeedback, useFeedbackAnnouncement } from './feedback-announceme
 import { formInk } from './form-contrast.js';
 import { useFormDisabled, useKiFormField } from './form-controller.js';
 import { resolveKiPromptInputProps } from './generated/ki-prompt-input.js';
+import { useLocalizer } from './locale-text.js';
 import type { KiPromptInputProps, KiPromptMentionSuggestion } from './generated/ki-prompt-input.js';
 import { NavigationName } from './navigation-accessibility.js';
 import { nativeContent } from './native-content.js';
@@ -127,6 +128,11 @@ export function KiPromptInput(props: KiPromptInputProps) {
     value,
     writingMessage,
   } = options;
+  const localized = useLocalizer('ki-prompt-input');
+  const typeMessage = localized('fileTypeMessage', fileTypeMessage);
+  const sizeMessage = localized('fileSizeMessage', fileSizeMessage);
+  const countMessage = localized('fileCountMessage', fileCountMessage);
+  const closeText = localized('closeLabel', closeLabel);
   const disabled = useFormDisabled(ownDisabled);
   const { direction, fontScale, tokens, typography } = useComponentTheme('ki-prompt-input');
   const input = useRef<ComponentRef<typeof TextInput>>(null);
@@ -158,8 +164,8 @@ export function KiPromptInput(props: KiPromptInputProps) {
   const triggerList =
     triggers === undefined && triggersJson === undefined
       ? [
-          { char: '@', label: mentionLabel },
-          { char: '/', label: commandLabel },
+          { char: '@', label: localized('mentionLabel', mentionLabel) },
+          { char: '/', label: localized('commandLabel', commandLabel) },
         ]
       : arrayData(triggers, triggersJson).filter(isMentionTrigger);
   const signature = JSON.stringify(triggerList);
@@ -176,9 +182,9 @@ export function KiPromptInput(props: KiPromptInputProps) {
     maxFiles,
     maxSize,
     signature,
-    fileTypeMessage,
-    fileSizeMessage,
-    fileCountMessage,
+    fileTypeMessage: typeMessage,
+    fileSizeMessage: sizeMessage,
+    fileCountMessage: countMessage,
   });
 
   const addAttachments = useCallback((incoming: readonly PromptFile[]) => {
@@ -221,19 +227,19 @@ export function KiPromptInput(props: KiPromptInputProps) {
       maxFiles,
       maxSize,
       signature,
-      fileTypeMessage,
-      fileSizeMessage,
-      fileCountMessage,
+      fileTypeMessage: typeMessage,
+      fileSizeMessage: sizeMessage,
+      fileCountMessage: countMessage,
     };
     if (disabled || !permitted) picker.current = undefined;
     if (disabled || request.current?.draft !== text || request.current.triggers !== signature)
       request.current = undefined;
   }, [
     accept,
+    countMessage,
     disabled,
-    fileCountMessage,
-    fileSizeMessage,
-    fileTypeMessage,
+    sizeMessage,
+    typeMessage,
     maxFiles,
     maxSize,
     permitted,
@@ -253,12 +259,17 @@ export function KiPromptInput(props: KiPromptInputProps) {
     sent.current = false;
   });
 
-  useFeedbackAnnouncement(writingMessage, false, streaming);
+  useFeedbackAnnouncement(localized('writingMessage', writingMessage), false, streaming);
   useEffect(() => {
     if (permitted && fileBatch.feedback) announceFeedback(fileBatch.feedback, false);
   }, [fileBatch, permitted]);
   useFeedbackAnnouncement(
-    results ? mentionResultsLabel.replaceAll('{list}', () => results.request.label) : '',
+    results
+      ? localized('mentionResultsLabel', mentionResultsLabel).replaceAll(
+          '{list}',
+          () => results.request.label,
+        )
+      : '',
     false,
     Boolean(results),
   );
@@ -334,7 +345,10 @@ export function KiPromptInput(props: KiPromptInputProps) {
       setSelection({ start: caret, end: caret });
       if (removed)
         announceFeedback(
-          mentionRemovedLabel.replaceAll('{label}', () => removed.label),
+          localized('mentionRemovedLabel', mentionRemovedLabel).replaceAll(
+            '{label}',
+            () => removed.label,
+          ),
           false,
         );
     }
@@ -357,7 +371,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
     changeDraft(updated, nextRanges);
     setSelection({ start: caret, end: caret });
     announceFeedback(
-      mentionAddedLabel.replaceAll('{label}', () => item.label),
+      localized('mentionAddedLabel', mentionAddedLabel).replaceAll('{label}', () => item.label),
       false,
     );
     input.current?.focus();
@@ -457,11 +471,11 @@ export function KiPromptInput(props: KiPromptInputProps) {
     >
       {permitted && (files.length > 0 || attachments != null) && (
         <View role="list" style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
-          <NavigationName label={attachmentsLabel} role="group" />
+          <NavigationName label={localized('attachmentsLabel', attachmentsLabel)} role="group" />
           {files.map((file, index) => (
             <CompositeAction
               key={`${file.uri}:${String(index)}`}
-              label={`${removeLabel} ${file.name}`}
+              label={`${localized('removeLabel', removeLabel)} ${file.name}`}
               disabled={disabled}
               paint={actionPaint}
               onActivate={() => {
@@ -547,15 +561,15 @@ export function KiPromptInput(props: KiPromptInputProps) {
               {(color) => <Text style={{ ...textStyle, color, flexShrink: 1 }}>{item.label}</Text>}
             </CompositeAction>
           ))}
-          <CompositeAction label={closeLabel} paint={actionPaint} onActivate={dismiss}>
-            {(color) => <Text style={{ ...textStyle, color }}>{closeLabel}</Text>}
+          <CompositeAction label={closeText} paint={actionPaint} onActivate={dismiss}>
+            {(color) => <Text style={{ ...textStyle, color }}>{closeText}</Text>}
           </CompositeAction>
         </View>
       )}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap }}>
         {permitted && pickAttachments && (
           <CompositeAction
-            label={attachLabel}
+            label={localized('attachLabel', attachLabel)}
             paint={actionPaint}
             disabled={disabled}
             onActivate={() => {
@@ -578,11 +592,11 @@ export function KiPromptInput(props: KiPromptInputProps) {
             role="status"
             style={{ ...textStyle, color: tokens['ki-prompt-input-placeholder-fg'], flexShrink: 1 }}
           >
-            {writingMessage}
+            {localized('writingMessage', writingMessage)}
           </Text>
         )}
         <CompositeAction
-          label={streaming ? stopLabel : sendLabel}
+          label={streaming ? localized('stopLabel', stopLabel) : localized('sendLabel', sendLabel)}
           paint={actionPaint}
           disabled={streaming ? disabled : !canSend}
           onActivate={

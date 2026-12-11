@@ -1,5 +1,6 @@
 import '../../../icons/list-ordered.js';
 import { Component, Element, Event, type EventEmitter, h, Prop, State } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { arrayData } from '../../utils/array-data';
 import type { KiPlanStepState } from '../ki-plan-step/ki-plan-step';
 import { completedSteps, isStep, runningSteps } from './ki-plan.behavior';
@@ -79,7 +80,11 @@ export class KiPlan {
   private observer?: MutationObserver;
   private previousRunning?: string;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.observer = new MutationObserver(this.readChildren);
     this.observer.observe(this.host, {
       childList: true,
@@ -92,6 +97,8 @@ export class KiPlan {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
   }
 
@@ -115,13 +122,15 @@ export class KiPlan {
 
   componentDidRender(): void {
     const steps = (this.dataSteps ?? this.declaredSteps).filter(isStep);
-    const running = runningSteps(steps, this.runningLabel);
+    const text = localizer(this.host, 'ki-plan');
+    const running = runningSteps(steps, text('runningLabel', this.runningLabel));
     if (this.previousRunning !== undefined && this.previousRunning !== running)
       this.announcement = running;
     this.previousRunning = running;
   }
 
   render() {
+    const text = localizer(this.host, 'ki-plan');
     const supplied = this.dataSteps;
     const displayed = (supplied ?? this.declaredSteps).filter(isStep);
     const validProposal =
@@ -129,31 +138,44 @@ export class KiPlan {
     const listRole = 'list';
     const proposed = this.state === 'proposed';
     const completed = completedSteps(displayed);
-    const count = this.countLabel
+    const heading = text('heading', this.heading);
+    const count = text('countLabel', this.countLabel)
       .replaceAll('{done}', String(completed))
       .replaceAll('{total}', String(displayed.length));
     const actions = [
-      { event: this.kiPlanApprove, label: this.approveLabel, variant: 'primary' },
-      { event: this.kiPlanEdit, label: this.editLabel, variant: 'secondary' },
-      { event: this.kiPlanReject, label: this.rejectLabel, variant: 'quaternary' },
+      {
+        event: this.kiPlanApprove,
+        label: text('approveLabel', this.approveLabel),
+        variant: 'primary',
+      },
+      { event: this.kiPlanEdit, label: text('editLabel', this.editLabel), variant: 'secondary' },
+      {
+        event: this.kiPlanReject,
+        label: text('rejectLabel', this.rejectLabel),
+        variant: 'quaternary',
+      },
     ] as const;
     return (
-      <section part="card" aria-label={this.heading}>
+      <section part="card" aria-label={heading}>
         <div class="plan-heading">
           <ki-icon name="list-ordered" aria-hidden="true" />
-          <strong dir="auto">{this.heading}</strong>
+          <strong dir="auto">{heading}</strong>
           {proposed ? (
             <ki-badge size="sm" tone="warning">
-              {this.approvalLabel}
+              {text('approvalLabel', this.approvalLabel)}
             </ki-badge>
           ) : (
             displayed.length > 0 && <span class="count">{count}</span>
           )}
         </div>
         {!proposed && displayed.length > 0 && (
-          <ki-progress label={this.progressLabel} value={completed} max={displayed.length} />
+          <ki-progress
+            label={text('progressLabel', this.progressLabel)}
+            value={completed}
+            max={displayed.length}
+          />
         )}
-        <ol role={listRole} aria-label={this.heading} part="steps">
+        <ol role={listRole} aria-label={heading} part="steps">
           {supplied ? (
             displayed.map((step, index) => (
               <ki-plan-step
@@ -177,7 +199,7 @@ export class KiPlan {
                 variant={variant}
                 onClick={() => event.emit({ heading: this.heading })}
               >
-                {label.replaceAll('{plan}', () => this.heading)}
+                {label.replaceAll('{plan}', () => heading)}
               </ki-button>
             ))}
           </div>
@@ -186,7 +208,7 @@ export class KiPlan {
           class="sr-only"
           part="status"
           role="status"
-          aria-label={this.updatesLabel}
+          aria-label={text('updatesLabel', this.updatesLabel)}
           aria-atomic="true"
         >
           {this.announcement}

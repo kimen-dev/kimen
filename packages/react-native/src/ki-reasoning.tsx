@@ -11,6 +11,7 @@ import { announceNative } from './activity.js';
 import { renderTextContent } from './ai-content.js';
 import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
 import { resolveKiReasoningProps } from './generated/ki-reasoning.js';
+import { useLocalizer } from './locale-text.js';
 import type { KiReasoningProps } from './generated/ki-reasoning.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiIcon } from './ki-icon.js';
@@ -20,6 +21,7 @@ export type { KiReasoningProps, KiReasoningToggleDetail } from './generated/ki-r
 
 export function KiReasoning(props: KiReasoningProps): ReactElement {
   const resolved = resolveKiReasoningProps(props);
+  const text = useLocalizer('ki-reasoning');
   const { tokens, typography, direction } = useComponentTheme('ki-reasoning', 'ki-icon');
   const [open, toggle, setOpen] = useDisclosure(props.open, resolved.open, (next) => {
     resolved.onKiToggle?.({ open: next });
@@ -27,11 +29,11 @@ export function KiReasoning(props: KiReasoningProps): ReactElement {
   const done = resolved.status === 'done';
   const label = done
     ? formatElapsedTime(resolved.duration, {
-        done: resolved.doneLabel,
-        singular: resolved.singularDurationLabel,
-        plural: resolved.durationLabel,
+        done: text('doneLabel', resolved.doneLabel),
+        singular: text('singularDurationLabel', resolved.singularDurationLabel),
+        plural: text('durationLabel', resolved.durationLabel),
       })
-    : resolved.thinkingLabel;
+    : text('thinkingLabel', resolved.thinkingLabel);
   const previous = useRef(done);
   useEffect(() => {
     if (done !== previous.current && label) announceNative(label);

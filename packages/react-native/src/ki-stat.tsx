@@ -8,6 +8,7 @@ import { Text, View } from 'react-native';
 import { accessibleGraphic } from './accessible-graphic.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiStatProps } from './generated/ki-stat.js';
+import { useLocalizer } from './locale-text.js';
 import type { KiStatProps } from './generated/ki-stat.js';
 import { OverlayContent } from './overlay-content.js';
 import { useComponentTheme } from './theme-context.js';
@@ -31,6 +32,7 @@ export function KiStat(props: KiStatProps): ReactElement {
     value,
     testID,
   } = resolveKiStatProps(props);
+  const localized = useLocalizer('ki-stat');
   const theme = useComponentTheme('ki-stat');
   const { boldText, tokens } = theme;
   const reading = formatStatNumber(value, lang, unit, format);
@@ -41,8 +43,8 @@ export function KiStat(props: KiStatProps): ReactElement {
   const trend = !comparison?.icon
     ? undefined
     : comparison.icon === 'trending-up'
-      ? upLabel
-      : downLabel;
+      ? localized('upLabel', upLabel)
+      : localized('downLabel', downLabel);
   const phrase = [label.trim(), reading, [trend, amount, reference].filter(Boolean).join(' ')]
     .filter(Boolean)
     .join(', ');

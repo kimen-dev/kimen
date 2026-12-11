@@ -31,6 +31,14 @@ const TEXT_NAMES = new Set([
 // Properties that match but hold no words (none today), as `tag.prop`.
 const NOT_TEXT = new Set();
 
+// Built-in text the native components carry and the web components do not, so
+// docs.json cannot list it. The English matches the native default.
+const NATIVE_ONLY = {
+  'ki-mobile-nav-item': { fallbackLabel: 'Destination {destination}' },
+  'ki-notification-center': { closeLabel: 'Close' },
+  'ki-prompt-input': { closeLabel: 'Close' },
+};
+
 const LITERAL = /^'((?:[^'\\]|\\.)*)'$|^"((?:[^"\\]|\\.)*)"$/su;
 
 /** `{ 'ki-alert': { dismissLabel: 'Dismiss' } }` from the component docs. */
@@ -51,7 +59,10 @@ export function deriveLocaleBase(docs) {
       }
       entries[prop.name] = text;
     }
-    if (Object.keys(entries).length > 0) base[component.tag] = entries;
+    const all = Object.entries({ ...entries, ...NATIVE_ONLY[component.tag] }).sort(([a], [b]) =>
+      byName(a, b),
+    );
+    if (all.length > 0) base[component.tag] = Object.fromEntries(all);
   }
   return base;
 }
