@@ -106,3 +106,49 @@ Feature: The lazy loader registers each component from its own module
       Given a page whose application started the loader and shows no ki-dialog
       When the application appends a ki-dialog to the page
       Then ki-dialog, ki-button and ki-icon are defined at the same moment
+
+  Rule: The loader imports the glyph a page names, once, when the page first names it
+
+    # S15
+    Scenario: A glyph named in the page's markup is drawn without an import
+      Given a page whose markup holds a ki-icon named telescope and whose application imported no glyph
+      When the application starts the loader
+      Then the icon draws the telescope glyph
+
+    # S16
+    Scenario: A glyph named by a component added later is drawn
+      Given a page whose application started the loader and imported no glyph
+      When the application appends a ki-icon named anchor to the page
+      Then the icon draws the anchor glyph
+
+    # S17
+    Scenario: A glyph named by a renamed icon is drawn
+      Given a page whose application started the loader and shows a ki-icon named cat
+      When the application renames that icon to dog
+      Then the icon draws the dog glyph
+
+    # S18
+    Scenario: A glyph named by an icon-name attribute is drawn
+      Given a page whose application started the loader and imported no glyph
+      When the application appends a ki-empty-state whose icon-name is tractor
+      Then the empty state draws the tractor glyph
+
+    # S19
+    Scenario: A name that is not a glyph name is never requested
+      Given a page whose application started the loader
+      When the application appends a ki-icon named "../dist/index" and a ki-icon named telescope
+      Then the telescope icon draws its glyph
+      And the page requests no module for the other name
+
+    # S20
+    Scenario: A glyph that cannot be loaded leaves the rest of the page working
+      Given a page with a ki-icon named kimen-no-such-glyph and a ki-button
+      When the application starts the loader
+      Then the ki-button renders
+      And the icon draws nothing
+
+    # S21
+    Scenario: A name the loader could not load is reported once in development
+      Given a development build of a page whose application started the loader
+      When the application appends two ki-icon elements named kimen-no-such-glyph
+      Then the console warns once, naming kimen-no-such-glyph

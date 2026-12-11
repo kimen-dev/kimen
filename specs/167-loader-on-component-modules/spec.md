@@ -12,7 +12,9 @@
 **Status**: The founder approved scenarios S1–S11 on 2026-11-26 and chose
 to release the loader change as a breaking change in 0.5.0. The all-107 page
 must fit within the current payload in both bundlers. Scenarios S12–S14
-(batched definition, issue #865) await the founder's approval.
+(batched definition, issue #865) await the founder's approval. Scenarios
+S15–S21 (glyphs on demand, issue #866) were approved as a goal by the founder
+for 0.12.0.
 
 **Input**: step 3 of the Stencil-vs-Lit report (2026-11-26) and opportunity
 10 of the weight report (2026-11-25), both in the founder's `internal/`.
@@ -71,6 +73,32 @@ configured a runtime that no longer exists.
   others from being defined; the scan then rejects with that error. Shadow
   roots are still watched, so conditional children register on demand. The
   graph lives in `loader/index.js`; `loader/with-dependencies.js` reuses it.
+- **Glyphs on demand (S15–S21).** The package's loader, and only that one,
+  also watches `ki-icon[name]` and every `[icon-name]` in the roots it
+  searches. Each scan collects those names from the elements it visits;
+  the observer adds the two attributes (`name` and `icon-name` only) so a
+  rename is found too. The names go to `loader/icons.js`, a module of its
+  own that the loader imports the first time a page names a glyph, so a
+  page without icons pays one fetch of nothing. `loader/icons.js` accepts
+  only kebab-case names (`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`, the pattern the
+  icon inventory is generated under), skips names already registered, and
+  imports `icons/<name>.js` once per name, with a URL resolved against
+  `loader/icons.js`. A page that serves the package as static files
+  requests only the glyphs it names. The import is not a literal
+  `../icons/${name}.js`: measured on 2026-12-11, that form makes esbuild and
+  Vite pack all 2,193 glyph modules as chunks of every loader app (2,524 and
+  2,471 output files instead of 329 and 277) and add a map of them, 26 KB
+  Brotli in esbuild and 42 KB in Vite, to every page that names an icon. The
+  URL form carries `@vite-ignore` and `webpackIgnore` comments, so bundlers
+  leave it alone: a bundled app imports the glyphs it uses, as before. A failed import is swallowed,
+  never retried, and never rejects a scan. The loader does not warn: it is
+  plain JavaScript with no development flag. `ki-icon` does (S21, spec 069
+  S17): it waits for the loads the loader published under
+  `Symbol.for('kimen.icon-loading.v1')` before it reports a name. The loader
+  reads attributes only; a framework that sets `name` as a property
+  imports the glyph itself. Hosts with a guarded catalog surface keep the
+  catalog's own selection (`selectSpecIcons`, spec 069 S18): the loader
+  registers glyphs for the page, never for a spec.
 - **`observeRoot(root)`** is the one new export: it searches a root the
   application owns (an open or closed shadow root, or any element) and keeps
   watching it. It returns a promise that resolves once the components
@@ -245,6 +273,52 @@ Feature: The lazy loader registers each component from its own module
       Given a page whose application started the loader and shows no ki-dialog
       When the application appends a ki-dialog to the page
       Then ki-dialog, ki-button and ki-icon are defined at the same moment
+
+  Rule: The loader imports the glyph a page names, once, when the page first names it
+
+    # S15
+    Scenario: A glyph named in the page's markup is drawn without an import
+      Given a page whose markup holds a ki-icon named telescope and whose application imported no glyph
+      When the application starts the loader
+      Then the icon draws the telescope glyph
+
+    # S16
+    Scenario: A glyph named by a component added later is drawn
+      Given a page whose application started the loader and imported no glyph
+      When the application appends a ki-icon named anchor to the page
+      Then the icon draws the anchor glyph
+
+    # S17
+    Scenario: A glyph named by a renamed icon is drawn
+      Given a page whose application started the loader and shows a ki-icon named cat
+      When the application renames that icon to dog
+      Then the icon draws the dog glyph
+
+    # S18
+    Scenario: A glyph named by an icon-name attribute is drawn
+      Given a page whose application started the loader and imported no glyph
+      When the application appends a ki-empty-state whose icon-name is tractor
+      Then the empty state draws the tractor glyph
+
+    # S19
+    Scenario: A name that is not a glyph name is never requested
+      Given a page whose application started the loader
+      When the application appends a ki-icon named "../dist/index" and a ki-icon named telescope
+      Then the telescope icon draws its glyph
+      And the page requests no module for the other name
+
+    # S20
+    Scenario: A glyph that cannot be loaded leaves the rest of the page working
+      Given a page with a ki-icon named kimen-no-such-glyph and a ki-button
+      When the application starts the loader
+      Then the ki-button renders
+      And the icon draws nothing
+
+    # S21
+    Scenario: A name the loader could not load is reported once in development
+      Given a development build of a page whose application started the loader
+      When the application appends two ki-icon elements named kimen-no-such-glyph
+      Then the console warns once, naming kimen-no-such-glyph
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -254,7 +328,7 @@ own contract; the loader changes when its tag is defined.
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14 | |
+| Core behavior | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21 | |
 | Keyboard path | | N/A — the loader adds no interaction; each component keeps its keyboard contract |
 | Assistive-tech outcome | | N/A — the loader exposes nothing to the accessibility tree |
 | Form participation | | N/A — each form control keeps its contract; S10 shows its synchronous validity on a loader host |
