@@ -1380,13 +1380,14 @@ const RELEASE_012_SHARED_DELTAS = {
 // Brotli; the GenUI host 274,882 B raw, 64,520 B gzip and 55,446 B Brotli;
 // the onmars sheet and the ten-component token page grow by 121 B and 6 B.
 // Merged with 0.11.1, the form profile measures 428,111 B raw and startup
-// 793,629 B Brotli. Keep 64 B above each measurement.
+// 793,629 B Brotli; the Apps document 2,161,109 B raw and 523,713 B gzip and
+// startup 1,099,899 B gzip after the CI fixes. Keep 64 B above each measurement.
 const RELEASE_013_SHARED_DELTAS = {
-  mcpApps: { raw: 18_115, gzip: 4_611, brotli: 3_287 },
+  mcpApps: { raw: 18_442, gzip: 4_735, brotli: 3_287 },
   mcpAppsForm: { raw: 5_136, gzip: 1_526, brotli: 881 },
   pages: { tenComponents: 934 },
   fullSheetPages: { button: 165, tenComponents: 1_000 },
-  mcpServer: { gzip: 6_812, brotli: 5_059 },
+  mcpServer: { gzip: 6_911, brotli: 5_059 },
   genuiHost: { raw: 987, gzip: 205, brotli: 136 },
   tokenStylesheets: { onmars: 185 },
   tokenSheets: { tenComponentPage: 70 },

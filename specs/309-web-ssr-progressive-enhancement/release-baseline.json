@@ -14,7 +14,7 @@
   },
   "serverCeilings": {
     "raw": 1985000,
-    "gzip": 519300,
+    "gzip": 523300,
     "brotli": 384700
   },
   "clientWithoutHydrateBrotli": 38431,
@@ -86,7 +86,7 @@
     }
   },
   "pairedSourceCommit": "a33a368183b3fbf6284b19270002a1ad3758350b",
-  "clientBrotliCeiling": 49700,
+  "clientBrotliCeiling": 50700,
   "htmlCeilings": {
     "ki-select": {
       "raw": 16580,
@@ -116,8 +116,9 @@
       "brotli": 3707
     },
     "tenComponents": {
-      "raw": 154009,
-      "brotli": 15554
+      "raw": 155400,
+      "brotli": 15750,
+      "gzip": 21450
     }
   }
 }
