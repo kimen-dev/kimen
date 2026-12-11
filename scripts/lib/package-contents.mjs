@@ -63,7 +63,9 @@ export const packageContentRules = Object.freeze({
     // Leaving the 249 component source maps out (#827) brings the staged
     // tarball from 3,692,793 to 2,329,762 B packed with pinned gzip and from
     // 15,552,593 to 10,980,586 B unpacked. The caps keep the same headroom.
-    budget: Object.freeze({ packed: 2_333_000, unpacked: 10_995_000 }),
+    // The 0.12 train (label-hidden, ki-activate, app shell aside) measures
+    // 2,334,092 B packed in CI; the cap keeps the same headroom.
+    budget: Object.freeze({ packed: 2_338_000, unpacked: 10_995_000 }),
   }),
   '@kimen/tokens': Object.freeze({
     assets: Object.freeze(['fonts/InstrumentSans-OFL.txt', 'fonts/Newsreader-OFL.txt']),

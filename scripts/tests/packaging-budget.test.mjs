@@ -623,7 +623,7 @@ test('Spec 005 caps the startup pair and managed-position entry independently', 
         path: '/tmp/ki-select-composite.ts',
         entry: ['ki-select-composite'],
         ignore: ['./stencil-client.js'],
-        limit: '9066 B',
+        limit: '9165 B',
       },
       {
         path: '/tmp/ki-select-composite.ts',
@@ -647,7 +647,7 @@ test('Number Input uses its reviewed Brotli caps with the SSR runtime allowance'
 test('calendar and form consumer caps reserve 64 bytes above their reviewed Brotli measurements', async () => {
   const measurements = {
     'ki-calendar': [25_473, 31_183],
-    'ki-date-picker': [10_921, 20_408],
+    'ki-date-picker': [11_015, 20_537],
     'ki-form': [45_041, 54_289],
     'ki-wizard': [45_744, 55_065],
   };
