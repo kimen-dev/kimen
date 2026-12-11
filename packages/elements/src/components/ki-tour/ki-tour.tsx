@@ -10,6 +10,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import {
   AnchoredOverlay,
   resolveOverlayAnchor,
@@ -148,7 +149,11 @@ export class KiTour {
   private startupDeadline = 0;
   private startupTimer = 0;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.initiallyOpen ??= this.open;
     if (this.panel) this.syncSurfaces();
   }
@@ -258,6 +263,8 @@ export class KiTour {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
     this.stopTracking();
     this.hideSurfaces();
@@ -417,6 +424,7 @@ export class KiTour {
   }
 
   render() {
+    const text = localizer(this.host, 'ki-tour');
     if (!Build.isBrowser && this.open) {
       const steps = this.declaredSteps();
       const step = steps[this.current] ?? steps[0];
@@ -444,7 +452,7 @@ export class KiTour {
     const step = this.resolved[position];
     const previous = this.resolved[position - 1];
     const next = this.resolved[position + 1];
-    const progress = this.progressLabel
+    const progress = text('progressLabel', this.progressLabel)
       .replace('{step}', String(position + 1))
       .replace('{total}', String(this.resolved.length));
     return (
@@ -481,7 +489,7 @@ export class KiTour {
               <ki-icon-button
                 size="xs"
                 variant="quaternary"
-                label={this.skipLabel}
+                label={text('skipLabel', this.skipLabel)}
                 onClick={() => {
                   this.end('skip');
                 }}
@@ -497,7 +505,7 @@ export class KiTour {
             </p>
             <div part="actions">
               <ki-indicator
-                label={this.indicatorLabel}
+                label={text('indicatorLabel', this.indicatorLabel)}
                 aria-hidden={this.resolved.length > 20 ? 'true' : undefined}
                 count={this.resolved.length}
                 current={position + 1}
@@ -511,7 +519,7 @@ export class KiTour {
                     this.go(previous);
                   }}
                 >
-                  {this.backLabel}
+                  {text('backLabel', this.backLabel)}
                 </ki-button>
               )}
               <ki-button
@@ -523,7 +531,7 @@ export class KiTour {
                   else this.end('finish');
                 }}
               >
-                {next ? this.nextLabel : this.finishLabel}
+                {next ? text('nextLabel', this.nextLabel) : text('finishLabel', this.finishLabel)}
               </ki-button>
             </div>
           </div>

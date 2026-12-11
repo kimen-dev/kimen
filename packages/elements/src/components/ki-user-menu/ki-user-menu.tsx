@@ -4,6 +4,7 @@ import '../../../icons/monitor.js';
 import '../../../icons/moon.js';
 import '../../../icons/sun.js';
 import { Build, Component, Element, Event, type EventEmitter, h, Prop, Watch } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { AnchoredOverlay } from '../../utils/anchored-overlay';
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
 import {
@@ -134,7 +135,11 @@ export class KiUserMenu {
     },
   };
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.syncOverlay();
   }
 
@@ -144,6 +149,8 @@ export class KiUserMenu {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.cancelEntryFocus();
     this.overlay.hide();
   }
@@ -294,16 +301,21 @@ export class KiUserMenu {
   }
 
   render() {
+    const text = localizer(this.host, 'ki-user-menu');
     const [src, initials] = accountAvatar(
       this.name,
       this.avatar,
       this.avatarSrc,
       this.avatarInitials,
     );
-    const labels = { light: this.lightLabel, dark: this.darkLabel, system: this.systemLabel };
+    const labels = {
+      light: text('lightLabel', this.lightLabel),
+      dark: text('darkLabel', this.darkLabel),
+      system: text('systemLabel', this.systemLabel),
+    };
     const triggerLabel = this.name
-      ? this.triggerLabel.replace('{name}', () => this.name)
-      : this.menuLabel;
+      ? text('triggerLabel', this.triggerLabel).replace('{name}', () => this.name)
+      : text('menuLabel', this.menuLabel);
     return (
       <div>
         <div class="avatar-trigger">
@@ -346,7 +358,7 @@ export class KiUserMenu {
             part="menu"
             id="account-menu"
             role="menu"
-            aria-label={this.menuLabel}
+            aria-label={text('menuLabel', this.menuLabel)}
             tabIndex={-1}
             ref={(element) => {
               this.menu = element;
@@ -372,8 +384,8 @@ export class KiUserMenu {
               </ki-menu-item>
             )}
             {this.theme && (
-              <div part="theme" role="group" aria-label={this.themeLabel}>
-                <span aria-hidden="true">{this.themeLabel}</span>
+              <div part="theme" role="group" aria-label={text('themeLabel', this.themeLabel)}>
+                <span aria-hidden="true">{text('themeLabel', this.themeLabel)}</span>
                 {accountThemes.map(({ value, icon }) => (
                   <button
                     key={value}
@@ -400,7 +412,7 @@ export class KiUserMenu {
             />
             <ki-menu-item part="sign-out" data-account-item="" value="sign-out">
               <ki-icon slot="start" name="log-out" />
-              {this.signOutLabel}
+              {text('signOutLabel', this.signOutLabel)}
             </ki-menu-item>
           </div>
         </div>

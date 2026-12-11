@@ -1,4 +1,5 @@
 import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 
 import '../../../icons/chevron-down.js';
 import '../../../icons/wrench.js';
@@ -119,7 +120,11 @@ export class KiToolCall {
     | { click: Event; details: HTMLDetailsElement; syncOnCancel: boolean }
     | undefined;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     if (isServer) {
       this.populatedSlots = new Set(
         Array.from(this.host.children, (child) => child.getAttribute('slot') ?? ''),
@@ -160,12 +165,13 @@ export class KiToolCall {
   }
 
   private labelFor(status: KiToolCallStatus): string {
+    const text = localizer(this.host, 'ki-tool-call');
     const labels = {
-      pending: this.pendingLabel,
-      running: this.runningLabel,
-      done: this.doneLabel,
-      failed: this.failedLabel,
-      approval: this.approvalLabel,
+      pending: text('pendingLabel', this.pendingLabel),
+      running: text('runningLabel', this.runningLabel),
+      done: text('doneLabel', this.doneLabel),
+      failed: text('failedLabel', this.failedLabel),
+      approval: text('approvalLabel', this.approvalLabel),
     };
     return labels[status];
   }
@@ -242,7 +248,13 @@ export class KiToolCall {
     );
   }
 
+  disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const text = localizer(this.host, 'ki-tool-call');
     const status = visibleStatus(this.status);
     const label = this.labelFor(status);
     const elapsed =
@@ -290,15 +302,15 @@ export class KiToolCall {
           {interactive && <ki-icon key="chevron" class="glyph chevron" name="chevron-down" />}
         </Summary>
         <div key="body" part="body" hidden={!hasContent}>
-          {this.renderPayload('input', this.inputLabel)}
-          {this.renderPayload('output', this.outputLabel)}
+          {this.renderPayload('input', text('inputLabel', this.inputLabel))}
+          {this.renderPayload('output', text('outputLabel', this.outputLabel))}
           <div key="error" part="error" hidden={!showError}>
-            <div class="caption">{this.errorLabel}</div>
+            <div class="caption">{text('errorLabel', this.errorLabel)}</div>
             <slot name="error" onSlotchange={this.syncSlot} />
           </div>
           {showRetry && (
             <button key="retry" part="retry" type="button" tabindex="0" onClick={this.requestRetry}>
-              {this.retryLabel}
+              {text('retryLabel', this.retryLabel)}
             </button>
           )}
         </div>

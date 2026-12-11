@@ -16,6 +16,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { isServer } from '../../utils/is-server';
 
 import {
@@ -274,7 +275,15 @@ export class KiWorkflow {
   private pinch: { midpoint: Point; distance: number; view: View } | undefined;
   private focusAfterRender: string | undefined;
 
+  private unwatchLocale: (() => void) | undefined;
+
+  private text(key: string, value: string): string {
+    return localizer(this.host, 'ki-workflow')(key, value);
+  }
+
   connectedCallback() {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     if (isServer) return;
     this.observer = new MutationObserver(() => {
       this.syncGraph();
@@ -301,6 +310,8 @@ export class KiWorkflow {
   }
 
   disconnectedCallback() {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
     this.cancelGesture();
     this.unobserveLayout();
@@ -612,7 +623,12 @@ export class KiWorkflow {
   }
 
   private announceZoom() {
-    this.announce(this.zoomLabel.replace('{percent}', String(Math.round(this.view.scale * 100))));
+    this.announce(
+      this.text('zoomLabel', this.zoomLabel).replace(
+        '{percent}',
+        String(Math.round(this.view.scale * 100)),
+      ),
+    );
   }
 
   private announce(text: string) {
@@ -800,7 +816,7 @@ export class KiWorkflow {
         this.selectedEdge = '';
         this.selected = id;
         this.current = id;
-        this.proposePosition(gesture.node, draft, this.moveLabel);
+        this.proposePosition(gesture.node, draft, this.text('moveLabel', this.moveLabel));
       } else if (!gesture.moved) this.openStep(id);
       this.focusStep(id);
     } else if (gesture.kind === 'connect' && target && gesture.moved) {
@@ -856,7 +872,7 @@ export class KiWorkflow {
       revision: this.revision,
       focus,
       select,
-      message: this.updatedLabel.replace('{action}', action),
+      message: this.text('updatedLabel', this.updatedLabel).replace('{action}', action),
     });
     this.change.emit(graph);
   }
@@ -870,7 +886,11 @@ export class KiWorkflow {
     );
   }
 
-  private moveStep(node: KiWorkflowNodeData, direction: Point, label = this.moveLabel) {
+  private moveStep(
+    node: KiWorkflowNodeData,
+    direction: Point,
+    label = this.text('moveLabel', this.moveLabel),
+  ) {
     this.proposePosition(
       node,
       { x: node.x + direction.x * GRID, y: node.y + direction.y * GRID },
@@ -910,14 +930,14 @@ export class KiWorkflow {
     }
     const node = {
       id,
-      type: this.newStepType,
-      title: this.newStepLabel.replace('{number}', String(number)),
+      type: this.text('newStepType', this.newStepType),
+      title: this.text('newStepLabel', this.newStepLabel).replace('{number}', String(number)),
       ...location,
     };
     this.propose(
       [...nodes, node],
       selected ? [...edges, { from: selected.id, to: id }] : edges,
-      this.addLabel,
+      this.text('addLabel', this.addLabel),
       id,
       id,
     );
@@ -929,7 +949,11 @@ export class KiWorkflow {
 
   private connect(from: string, to: string) {
     if (!this.canConnect(from, to)) return;
-    this.propose(this.graph.nodes, [...this.graph.edges, { from, to }], this.connectLabel);
+    this.propose(
+      this.graph.nodes,
+      [...this.graph.edges, { from, to }],
+      this.text('connectLabel', this.connectLabel),
+    );
   }
 
   private deleteStep(id: string) {
@@ -940,7 +964,7 @@ export class KiWorkflow {
     this.propose(
       nodes.filter((node) => node.id !== id),
       edges.filter(({ from, to }) => from !== id && to !== id),
-      this.deleteStepLabel,
+      this.text('deleteStepLabel', this.deleteStepLabel),
       next?.id ?? '',
     );
   }
@@ -949,7 +973,7 @@ export class KiWorkflow {
     this.propose(
       this.graph.nodes,
       this.graph.edges.filter((edge) => edgeKey(edge) !== key),
-      this.deleteConnectionLabel,
+      this.text('deleteConnectionLabel', this.deleteConnectionLabel),
     );
   }
 
@@ -960,10 +984,10 @@ export class KiWorkflow {
 
   private directionActions(): [Direction, string][] {
     return [
-      ['ArrowLeft', this.moveLeftLabel],
-      ['ArrowRight', this.moveRightLabel],
-      ['ArrowUp', this.moveUpLabel],
-      ['ArrowDown', this.moveDownLabel],
+      ['ArrowLeft', this.text('moveLeftLabel', this.moveLeftLabel)],
+      ['ArrowRight', this.text('moveRightLabel', this.moveRightLabel)],
+      ['ArrowUp', this.text('moveUpLabel', this.moveUpLabel)],
+      ['ArrowDown', this.text('moveDownLabel', this.moveDownLabel)],
     ];
   }
 
@@ -989,10 +1013,10 @@ export class KiWorkflow {
 
   private status(node: KiWorkflowNodeData) {
     return workflowStatus(node.status, node.statusText, {
-      done: this.doneLabel,
-      running: this.runningLabel,
-      waiting: this.waitingLabel,
-      failed: this.failedLabel,
+      done: this.text('doneLabel', this.doneLabel),
+      running: this.text('runningLabel', this.runningLabel),
+      waiting: this.text('waitingLabel', this.waitingLabel),
+      failed: this.text('failedLabel', this.failedLabel),
     });
   }
 
@@ -1011,7 +1035,7 @@ export class KiWorkflow {
         part="canvas"
         class="viewport"
         role="region"
-        aria-label={this.label}
+        aria-label={this.text('label', this.label)}
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Pan and zoom are available when the canvas region has focus.
         tabIndex={0}
         ref={(element) => {
@@ -1028,7 +1052,9 @@ export class KiWorkflow {
         onPointerCancel={this.onPointerCancel}
         onLostPointerCapture={this.onPointerCancel}
       >
-        {!this.graph.nodes.length && <p class="empty">{this.emptyLabel}</p>}
+        {!this.graph.nodes.length && (
+          <p class="empty">{this.text('emptyLabel', this.emptyLabel)}</p>
+        )}
         <span
           class="direction-probe"
           aria-hidden="true"
@@ -1109,10 +1135,10 @@ export class KiWorkflow {
                   iconName: node.icon,
                   status: node.status,
                   statusText: this.status(node),
-                  doneLabel: this.doneLabel,
-                  runningLabel: this.runningLabel,
-                  waitingLabel: this.waitingLabel,
-                  failedLabel: this.failedLabel,
+                  doneLabel: this.text('doneLabel', this.doneLabel),
+                  runningLabel: this.text('runningLabel', this.runningLabel),
+                  waitingLabel: this.text('waitingLabel', this.waitingLabel),
+                  failedLabel: this.text('failedLabel', this.failedLabel),
                   selected,
                   'data-editable': this.editable ? '' : undefined,
                   'aria-hidden': 'true',
@@ -1130,8 +1156,10 @@ export class KiWorkflow {
   private renderList() {
     return (
       <div key="list" class="list">
-        {!this.graph.nodes.length && <p class="empty">{this.emptyLabel}</p>}
-        <ol part="list" aria-label={this.label}>
+        {!this.graph.nodes.length && (
+          <p class="empty">{this.text('emptyLabel', this.emptyLabel)}</p>
+        )}
+        <ol part="list" aria-label={this.text('label', this.label)}>
           {this.graph.nodes.map((node) => {
             const outgoing = this.outgoing.get(node.id);
             return (
@@ -1166,16 +1194,16 @@ export class KiWorkflow {
                   {[node.type, this.status(node)].filter(Boolean).join(' · ')}
                 </span>
                 {outgoing && (
-                  <ul aria-label={this.connectionsLabel}>
+                  <ul aria-label={this.text('connectionsLabel', this.connectionsLabel)}>
                     {outgoing.map((edge) => (
                       <li key={edgeKey(edge)}>
                         {[
                           this.titles.get(edge.to),
                           edge.label,
                           edge.state === 'active'
-                            ? this.activeLabel
+                            ? this.text('activeLabel', this.activeLabel)
                             : edge.state === 'done'
-                              ? this.doneLabel
+                              ? this.text('doneLabel', this.doneLabel)
                               : '',
                         ]
                           .filter(Boolean)
@@ -1194,21 +1222,33 @@ export class KiWorkflow {
 
   private renderEditor() {
     const selected = this.graph.nodes.find(({ id }) => id === this.selected);
-    const deleteLabel = this.selectedEdge ? this.deleteConnectionLabel : this.deleteStepLabel;
+    const deleteLabel = this.selectedEdge
+      ? this.text('deleteConnectionLabel', this.deleteConnectionLabel)
+      : this.text('deleteStepLabel', this.deleteStepLabel);
     const targets = selected ? this.graph.nodes.filter(({ id }) => id !== selected.id) : [];
     const free = selected ? targets.filter(({ id }) => this.canConnect(selected.id, id)) : [];
     const linked = selected ? targets.filter(({ id }) => !this.canConnect(selected.id, id)) : [];
     return (
-      <div part="edit-controls" class="controls" role="group" aria-label={this.editControlsLabel}>
+      <div
+        part="edit-controls"
+        class="controls"
+        role="group"
+        aria-label={this.text('editControlsLabel', this.editControlsLabel)}
+      >
         <ki-button size="sm" variant="quaternary" type="button" onClick={this.addStep}>
           <ki-icon slot="start" name="plus" />
-          {this.addLabel}
+          {this.text('addLabel', this.addLabel)}
         </ki-button>
-        {this.toolButton(EDIT_ANCHOR, 'ellipsis-vertical', this.actionsLabel, 'sm')}
+        {this.toolButton(
+          EDIT_ANCHOR,
+          'ellipsis-vertical',
+          this.text('actionsLabel', this.actionsLabel),
+          'sm',
+        )}
         <ki-menu anchor={EDIT_ANCHOR} onKi-select={this.chooseAction}>
-          <ki-menu-item value="add">{this.addLabel}</ki-menu-item>
+          <ki-menu-item value="add">{this.text('addLabel', this.addLabel)}</ki-menu-item>
           {selected && (
-            <ki-menu-group label={this.moveLabel}>
+            <ki-menu-group label={this.text('moveLabel', this.moveLabel)}>
               {this.directionActions().map(([key, label]) => (
                 <ki-menu-item value={`move:${key}`} key={key}>
                   {label}
@@ -1217,7 +1257,7 @@ export class KiWorkflow {
             </ki-menu-group>
           )}
           {free.length > 0 && (
-            <ki-menu-group label={this.connectLabel}>
+            <ki-menu-group label={this.text('connectLabel', this.connectLabel)}>
               {free.map(({ id, title }) => (
                 <ki-menu-item value={`connect:${id}`} key={id}>
                   {title}
@@ -1226,7 +1266,7 @@ export class KiWorkflow {
             </ki-menu-group>
           )}
           {linked.length > 0 && (
-            <ki-menu-group label={this.disconnectLabel}>
+            <ki-menu-group label={this.text('disconnectLabel', this.disconnectLabel)}>
               {linked.map(({ id, title }) => (
                 <ki-menu-item value={`disconnect:${id}`} key={id}>
                   {title}
@@ -1290,21 +1330,41 @@ export class KiWorkflow {
             part="view-controls"
             class="controls"
             role="group"
-            aria-label={this.viewControlsLabel}
+            aria-label={this.text('viewControlsLabel', this.viewControlsLabel)}
           >
             {!this.listView && [
-              this.toolButton('zoom-in', 'zoom-in', this.zoomInLabel, 'xs', () => {
-                this.zoom(1.25);
-              }),
-              this.toolButton('zoom-out', 'zoom-out', this.zoomOutLabel, 'xs', () => {
-                this.zoom(0.8);
-              }),
-              this.toolButton('fit-view', 'maximize-2', this.fitLabel, 'xs', this.fit),
+              this.toolButton(
+                'zoom-in',
+                'zoom-in',
+                this.text('zoomInLabel', this.zoomInLabel),
+                'xs',
+                () => {
+                  this.zoom(1.25);
+                },
+              ),
+              this.toolButton(
+                'zoom-out',
+                'zoom-out',
+                this.text('zoomOutLabel', this.zoomOutLabel),
+                'xs',
+                () => {
+                  this.zoom(0.8);
+                },
+              ),
+              this.toolButton(
+                'fit-view',
+                'maximize-2',
+                this.text('fitLabel', this.fitLabel),
+                'xs',
+                this.fit,
+              ),
             ]}
             {this.toolButton(
               'toggle-view',
               this.listView ? 'maximize-2' : 'list',
-              this.listView ? this.canvasLabel : this.listLabel,
+              this.listView
+                ? this.text('canvasLabel', this.canvasLabel)
+                : this.text('listLabel', this.listLabel),
               'xs',
               this.toggleView,
             )}

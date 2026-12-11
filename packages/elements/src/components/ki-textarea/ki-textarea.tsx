@@ -22,12 +22,13 @@ import {
 } from '../../utils/field-count';
 import { fieldInvalid, fieldText } from '../../utils/field-message';
 import { LabelHint } from '../../utils/label-hint';
+import { localizer, watchLocale } from '../../utils/locale';
 import { pendingTextareaEdit, setTextareaServerDefault } from '../../utils/textarea-initial-value';
 import {
   defaultMaxlengthErrorText,
+  localizedTextareaMessages,
   normalizeKiTextareaNewlines,
   normalizeKiTextareaRows,
-  textareaValidationMessages,
 } from './ki-textarea.form';
 
 export type KiTextareaSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -456,8 +457,20 @@ export class KiTextarea {
     this.syncValidity();
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
   private connectedCallback(): void {
     if (Build.isBrowser) this.connected = true;
+    // The messages written to the form internals are written again.
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host, () => {
+      this.syncValidity();
+    });
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
   }
 
   private componentWillLoad(): void {
@@ -636,12 +649,13 @@ export class KiTextarea {
       length > 0 &&
       (length < minimum || (nativeValueMatches && nativeValidity.tooShort));
     const nativeMessage = this.textarea.validationMessage;
+    const messages = localizedTextareaMessages(localizer(this.host, 'ki-textarea'));
     let message = nativeMessage;
     if (tooLong) {
       const authored = authoredValidationMessage(this.authoredMaximumMessage);
       message =
         authored?.replaceAll('{max}', String(normalizeLengthLimit(this.maxlength) ?? '')) ??
-        textareaValidationMessages.tooLong;
+        messages.tooLong;
     } else if (
       (tooShort || valueMissing) &&
       // Kimen's English text stands in where the browser has no message.
@@ -649,9 +663,7 @@ export class KiTextarea {
         !nativeValueMatches ||
         !(tooShort ? nativeValidity.tooShort : nativeValidity.valueMissing))
     ) {
-      message = tooShort
-        ? textareaValidationMessages.tooShort(minimum)
-        : textareaValidationMessages.required;
+      message = tooShort ? messages.tooShort(minimum) : messages.required;
     }
 
     this.internals.setValidity(
