@@ -2113,6 +2113,11 @@ export namespace Components {
          */
         "label": string;
         /**
+          * Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
+          * @default false
+         */
+        "labelHidden"?: boolean;
+        /**
           * Replaces visible options with a loading indicator while a search is pending.
           * @default false
          */
@@ -2925,6 +2930,11 @@ export namespace Components {
           * Visible text and accessible name of the date field. Provide a label for every field.
          */
         "label": string;
+        /**
+          * Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
+          * @default false
+         */
+        "labelHidden"?: boolean;
         /**
           * BCP 47 language tag for localized dates and weekday order. Defaults to the page language.
          */
@@ -5305,6 +5315,11 @@ export namespace Components {
          */
         "label": string;
         /**
+          * Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
+          * @default false
+         */
+        "labelHidden"?: boolean;
+        /**
           * Maximum permitted numeric value. Omit for an unbounded maximum.
          */
         "max"?: number;
@@ -6499,6 +6514,11 @@ export namespace Components {
           * Visible label and accessible-name source for the combobox trigger. When NOT to use: do not omit it; unlabeled selects are invalid usage.
          */
         "label": string;
+        /**
+          * Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
+          * @default false
+         */
+        "labelHidden"?: boolean;
         /**
           * Short text shown after the label and read with it as part of the combobox name, so people know before submitting whether to choose: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
          */
@@ -7707,6 +7727,11 @@ export namespace Components {
          */
         "label": string;
         /**
+          * Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
+          * @default false
+         */
+        "labelHidden"?: boolean;
+        /**
           * Short text shown after the label and read with it as part of the field's name, so people know before submitting whether to answer: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions or length limits in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
          */
         "labelHint"?: string;
@@ -7809,6 +7834,11 @@ export namespace Components {
           * Visible text naming the time field. Provide it for every use.
          */
         "label": string;
+        /**
+          * Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
+          * @default false
+         */
+        "labelHidden"?: boolean;
         /**
           * Accessible name of the suggestion listbox.
           * @default 'Suggested times'
@@ -9503,6 +9533,10 @@ export interface KiListCustomEvent<T> extends CustomEvent<T> {
 export interface KiMenuCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLKiMenuElement;
+}
+export interface KiMenuItemCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLKiMenuItemElement;
 }
 export interface KiMessageCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -11233,12 +11267,23 @@ declare global {
         prototype: HTMLKiMenuGroupElement;
         new (): HTMLKiMenuGroupElement;
     };
+    interface HTMLKiMenuItemElementEventMap {
+        "ki-activate": { value: string };
+    }
     /**
      * A pointer and keyboard action within a ki-menu.
      * @whenToUse a command, independent checkbox action, or exclusive radio action in a menu.
      * @whenNotToUse standalone controls, navigational links, or form options.
      */
     interface HTMLKiMenuItemElement extends Components.KiMenuItem, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLKiMenuItemElementEventMap>(type: K, listener: (this: HTMLKiMenuItemElement, ev: KiMenuItemCustomEvent<HTMLKiMenuItemElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLKiMenuItemElementEventMap>(type: K, listener: (this: HTMLKiMenuItemElement, ev: KiMenuItemCustomEvent<HTMLKiMenuItemElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     }
     var HTMLKiMenuItemElement: {
         prototype: HTMLKiMenuItemElement;
@@ -14941,6 +14986,11 @@ declare namespace LocalJSX {
          */
         "label": string;
         /**
+          * Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
+          * @default false
+         */
+        "labelHidden"?: boolean;
+        /**
           * Replaces visible options with a loading indicator while a search is pending.
           * @default false
          */
@@ -15817,6 +15867,11 @@ declare namespace LocalJSX {
           * Visible text and accessible name of the date field. Provide a label for every field.
          */
         "label": string;
+        /**
+          * Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
+          * @default false
+         */
+        "labelHidden"?: boolean;
         /**
           * BCP 47 language tag for localized dates and weekday order. Defaults to the page language.
          */
@@ -17863,6 +17918,10 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
+          * Reports the action this item represents when someone chooses it by pointer or keyboard. Disabled items stay silent. It fires on the item itself, before `ki-select` on the parent. It bubbles and is composed, so declarative tools can bind each item.
+         */
+        "onKi-activate"?: (event: KiMenuItemCustomEvent<{ value: string }>) => void;
+        /**
           * Display-only keyboard shortcut. Applications own shortcut registration.
           * @default ''
          */
@@ -18300,6 +18359,11 @@ declare namespace LocalJSX {
           * Visible accessible name. Supply a meaningful label in the page language.
          */
         "label": string;
+        /**
+          * Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
+          * @default false
+         */
+        "labelHidden"?: boolean;
         /**
           * Maximum permitted numeric value. Omit for an unbounded maximum.
          */
@@ -19598,6 +19662,11 @@ declare namespace LocalJSX {
          */
         "label": string;
         /**
+          * Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
+          * @default false
+         */
+        "labelHidden"?: boolean;
+        /**
           * Short text shown after the label and read with it as part of the combobox name, so people know before submitting whether to choose: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
          */
         "labelHint"?: string;
@@ -20849,6 +20918,11 @@ declare namespace LocalJSX {
          */
         "label": string;
         /**
+          * Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
+          * @default false
+         */
+        "labelHidden"?: boolean;
+        /**
           * Short text shown after the label and read with it as part of the field's name, so people know before submitting whether to answer: "(optional)" on the few optional fields of a mostly required form, or "(required)" the other way round, in the page's own language. It changes no validation; set `required` for that, and keep the two consistent. When NOT to use: do not put instructions or length limits in it (use `help-text`), errors (use `error-text`), or a repeat of the label.
          */
         "labelHint"?: string;
@@ -20955,6 +21029,11 @@ declare namespace LocalJSX {
           * Visible text naming the time field. Provide it for every use.
          */
         "label": string;
+        /**
+          * Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
+          * @default false
+         */
+        "labelHidden"?: boolean;
         /**
           * Accessible name of the suggestion listbox.
           * @default 'Suggested times'
@@ -22905,6 +22984,7 @@ declare namespace LocalJSX {
     }
     interface KiComboboxAttributes {
         "label": string;
+        "labelHidden"?: boolean;
         "placeholder": string;
         "helpText": string;
         "errorText": string;
@@ -23062,6 +23142,7 @@ declare namespace LocalJSX {
     }
     interface KiDatePickerAttributes {
         "label": string;
+        "labelHidden"?: boolean;
         "helpText": string;
         "errorText": string;
         "customError": string;
@@ -23541,6 +23622,7 @@ declare namespace LocalJSX {
     }
     interface KiNumberInputAttributes {
         "label": string;
+        "labelHidden"?: boolean;
         "helpText": string;
         "errorText": string;
         "customError": string;
@@ -23786,6 +23868,7 @@ declare namespace LocalJSX {
     interface KiSelectAttributes {
         "label": string;
         "labelHint": string;
+        "labelHidden"?: boolean;
         "placeholder": string;
         "size": KiSelectSize;
         "name": string;
@@ -24026,6 +24109,7 @@ declare namespace LocalJSX {
         "maxlengthErrorText": string;
         "label": string;
         "labelHint": string;
+        "labelHidden"?: boolean;
         "placeholder": string;
         "value": string;
         "name": string;
@@ -24041,6 +24125,7 @@ declare namespace LocalJSX {
     }
     interface KiTimeInputAttributes {
         "label": string;
+        "labelHidden"?: boolean;
         "helpText": string;
         "errorText": string;
         "customError": string;

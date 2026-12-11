@@ -58,7 +58,7 @@ export const WORST_CASE_CEILING = 12_199;
 
 // Number Input uses reviewed entry budgets. The standalone check adds
 // the same shared SSR runtime allowance as all other components.
-export const NUMBER_INPUT_ENTRY_CEILINGS = { marginal: 5_915, worstCase: 12_182 };
+export const NUMBER_INPUT_ENTRY_CEILINGS = { marginal: 6_014, worstCase: 12_290 };
 const entryCeilings = { 'ki-number-input': NUMBER_INPUT_ENTRY_CEILINGS };
 const SUBDIVISION_MODULE = 'ki-date-picker.subdivisions';
 const weekDataConsumers = new Set(['ki-calendar', 'ki-date-picker', 'ki-form', 'ki-wizard']);
@@ -165,7 +165,7 @@ export function createSizeLimitConfig({
         ? { entry: [path].flat().map((entryPath) => parse(entryPath).name) }
         : {};
     const gzipCeiling = Math.min(
-      selectEntry ? 9_066 : Infinity,
+      selectEntry ? 9_165 : Infinity,
       ...subject.members.map(
         (tag) => metadataByTag.get(tag)?.sizeBudget?.marginal?.gzip ?? Infinity,
       ),

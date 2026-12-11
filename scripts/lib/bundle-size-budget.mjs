@@ -1346,6 +1346,17 @@ const REVIEW_011_SHARED_DELTAS = {
   mcpServer: { brotli: 366 },
 };
 
+// 0.12 (#867, #868, #869): label-hidden on six fields, ki-activate on menu
+// items and the app shell's aside tokens reach the MCP Apps document, the
+// MCP server's embedded data and the GenUI host. With the CI zlib the Apps
+// document measures 2,108,640 B raw and 512,645 B gzip, startup 1,087,479 B
+// gzip and the GenUI host 273,895 B raw. Keep 64 B above each measurement.
+const RELEASE_012_SHARED_DELTAS = {
+  mcpApps: { raw: 2_477, gzip: 482 },
+  mcpServer: { gzip: 598 },
+  genuiHost: { raw: 364 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1485,6 +1496,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DESIGN_REVIEW_0101_SHARED_DELTAS,
     FEEDBACK_011_SHARED_DELTAS,
     REVIEW_011_SHARED_DELTAS,
+    RELEASE_012_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
