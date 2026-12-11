@@ -344,6 +344,13 @@ it('S3 leaves the page banner outside an embedded shell with an app bar', async 
 const complementary = () => page.getByRole('complementary');
 const part = (shell: HTMLElement, name: string) =>
   shell.shadowRoot?.querySelector<HTMLElement>(`[part="${name}"]`) ?? null;
+// The region lives in the shadow tree, so its own text is empty. Read what the slot projects.
+const asideText = (shell: HTMLElement) =>
+  part(shell, 'aside')
+    ?.querySelector('slot')
+    ?.assignedNodes()
+    .map((node) => node.textContent)
+    .join('') ?? '';
 
 it('S10 opens the aside region when content arrives in its slot', async () => {
   const shell = mount({ asideContent: false });
@@ -353,9 +360,8 @@ it('S10 opens the aside region when content arrives in its slot', async () => {
 
   shell.insertAdjacentHTML('beforeend', '<div slot="aside" id="panel">Incident 42</div>');
 
-  await expect
-    .element(page.getByRole('complementary', { name: 'Related content' }))
-    .toHaveTextContent('Incident 42');
+  await expect.element(page.getByRole('complementary', { name: 'Related content' })).toBeVisible();
+  expect(asideText(shell)).toBe('Incident 42');
   // The application never toggled the attribute.
   expect(shell.hasAttribute('aside')).toBe(false);
 });
@@ -370,7 +376,8 @@ it('S10 opens the region for an element that is moved into the aside slot', asyn
 
   panel.slot = 'aside';
 
-  await expect.element(complementary()).toHaveTextContent('Moved panel');
+  await expect.element(complementary()).toBeVisible();
+  expect(asideText(shell)).toBe('Moved panel');
 });
 
 it('S11 closes the aside region when its content is removed', async () => {
@@ -383,7 +390,8 @@ it('S11 closes the aside region when its content is removed', async () => {
   expect(part(shell, 'aside')).toBeNull();
 
   shell.insertAdjacentHTML('beforeend', '<p slot="aside">Back again</p>');
-  await expect.element(complementary()).toHaveTextContent('Back again');
+  await expect.element(complementary()).toBeVisible();
+  expect(asideText(shell)).toBe('Back again');
 });
 
 it('S11 stops watching the slot once the shell leaves the document', async () => {
@@ -409,7 +417,8 @@ it('S12 keeps the region open with the aside attribute and an empty slot', async
   shell.insertAdjacentHTML('beforeend', '<p slot="aside">Notes</p>');
   shell.aside = false;
   // Content keeps the region open when the attribute is switched off.
-  await expect.element(complementary()).toHaveTextContent('Notes');
+  await expect.element(complementary()).toBeVisible();
+  expect(asideText(shell)).toBe('Notes');
 });
 
 it('S14 insets the aside with its own token and follows the content inset by default', async () => {
