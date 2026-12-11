@@ -426,13 +426,13 @@ const messages: LocaleMessages = {
     filterResultsLabel: 'Acciones coincidentes: {count}',
   },
   'ki-message': {
-    assistantAuthor: 'El asistente dijo',
+    assistantAuthor: 'El asistente ha dicho',
     branchStatusLabel: 'Respuesta {index} de {count}',
     eventAuthor: 'Evento del sistema',
     nextBranchLabel: 'Respuesta siguiente',
     previousBranchLabel: 'Respuesta anterior',
     showActionsLabel: 'Mostrar acciones de la respuesta',
-    userAuthor: 'Dijiste',
+    userAuthor: 'Has dicho',
   },
   'ki-meter': {
     targetLabel: 'Objetivo',
