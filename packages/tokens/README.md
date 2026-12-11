@@ -133,6 +133,19 @@ list, tab, tree, step, timeline, sidebar and mobile-nav items. The rule is
 `:where(…):where(:not(:defined)) { display: block }`: no paint, zero
 specificity, nothing once the tag is defined.
 
+The same window must not show what a closed component hides. Until the tag is
+defined and has rendered, the page contract hides the content that the
+registered component also keeps hidden while closed: the items of a `ki-menu`
+and of `ki-user-menu` and `ki-fab-menu`, the options of `ki-select` and
+`ki-combobox`, the content of `ki-dialog`, `ki-drawer` and `ki-popover`, the
+body of `ki-details`, `ki-reasoning` and `ki-tool-call`, the suggestions of
+`ki-search`, and the data children of `ki-command-palette`, `ki-lightbox`,
+`ki-notification-center`, `ki-sources` and `ki-tour`. Markup with `open` stays
+visible, a summary or trigger the component renders visibly stays visible, a
+failed `ki-tool-call` stays open, and a page rule always wins. Without this,
+a table with a row menu per row reserves every menu item, then collapses them
+all when the tag registers.
+
 A visible standalone `ki-avatar` reserves a square from its
 `--ki-avatar-<size>-size` token until its first render. Load the avatar sheet
 alongside the core and base sheets, or use the full token sheet plus base.

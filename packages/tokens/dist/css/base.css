@@ -8,6 +8,34 @@
   display: block;
 }
 
+:where(ki-dialog, ki-drawer, ki-menu, ki-popover):where(:is(:not(:defined), :not(.hydrated))):where(:not([open])) {
+  display: none;
+}
+
+:where(ki-fab-menu, ki-reasoning, ki-user-menu):where(:is(:not(:defined), :not(.hydrated))):where(:not([open])) > :where(*) {
+  display: none;
+}
+
+:where(ki-details):where(:is(:not(:defined), :not(.hydrated))):where(:not([open])) > :where(:not([slot="summary"])) {
+  display: none;
+}
+
+:where(ki-tool-call):where(:is(:not(:defined), :not(.hydrated))):where(:not([open], [status="failed"])) > :where(*) {
+  display: none;
+}
+
+:where(ki-combobox, ki-command-palette, ki-lightbox, ki-notification-center, ki-select, ki-sources, ki-tour):where(:is(:not(:defined), :not(.hydrated))) > :where(*) {
+  display: none;
+}
+
+:where(ki-search):where(:is(:not(:defined), :not(.hydrated))) > :where(:not([slot])) {
+  display: none;
+}
+
+:where(ki-search):where(:is(:not(:defined), :not(.hydrated))):where(:not([open])) > :where([slot="results"]) {
+  display: none;
+}
+
 :where(ki-avatar:is(:not(:defined), :not(.hydrated)):not([hidden], ki-avatar-group > ki-avatar)) {
   display: inline-flex;
   flex: none;
