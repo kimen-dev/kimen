@@ -13,9 +13,9 @@
     "brotli": 357203
   },
   "serverCeilings": {
-    "raw": 1969000,
+    "raw": 1985000,
     "gzip": 519300,
-    "brotli": 381650
+    "brotli": 384700
   },
   "clientWithoutHydrateBrotli": 38431,
   "html": {
@@ -88,6 +88,11 @@
   "pairedSourceCommit": "a33a368183b3fbf6284b19270002a1ad3758350b",
   "clientBrotliCeiling": 49700,
   "htmlCeilings": {
+    "ki-select": {
+      "raw": 16580,
+      "gzip": 3420,
+      "brotli": 2890
+    },
     "ki-dialog": {
       "gzip": 2439,
       "brotli": 2049

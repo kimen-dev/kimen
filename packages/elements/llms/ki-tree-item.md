@@ -66,7 +66,6 @@ Put a short word or badge in the `end` slot, such as a draft or published marker
 ```html
 <ki-tree label="Documents">
   <ki-tree-item>Introduction<span slot="end">draft</span></ki-tree-item>
-  <ki-tree-item>Setup<span slot="end">published</span></ki-tree-item>
 </ki-tree>
 ```
 
