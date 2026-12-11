@@ -10,7 +10,7 @@ import { catalogStructure } from './catalog-structure.js';
 export const catalogData = /* @__PURE__ */ withGuidance(
   catalogStructure,
   catalogGuidance,
-  "0.11.0",
+  "0.11.1",
 ) as {
   readonly catalogSchemaVersion: "1.12.0";
   readonly components: {
@@ -346,7 +346,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly props: {
         readonly aside: {
           readonly type: "boolean";
-          readonly description: "Shows the complementary region even when it has no content.\nOtherwise the region opens by itself while it has content.";
+          readonly description: "Shows the complementary region.";
           readonly default: false;
         };
         readonly "aside-label": {
@@ -392,7 +392,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       };
       readonly slots: {
         readonly "": "A main element or the contents of the main landmark.";
-        readonly aside: "Supporting content in the complementary region, which opens while it has content.";
+        readonly aside: "Supporting content in the complementary region.";
         readonly header: "Header content, a native header or a ki-top-nav.";
         readonly "mobile-nav": "Optional ki-mobile-nav with primary destinations.";
         readonly nav: "A ki-sidebar with the application's full navigation.";
@@ -2245,11 +2245,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Visible label and accessible name. Supply it even when placeholder text is also set.";
           readonly required: true;
         };
-        readonly "label-hidden": {
-          readonly type: "boolean";
-          readonly description: "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.";
-          readonly default: false;
-        };
         readonly loading: {
           readonly type: "boolean";
           readonly description: "Replaces visible options with a loading indicator while a search is pending.";
@@ -3166,11 +3161,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Visible text and accessible name of the date field. Provide a label for every field.";
           readonly required: true;
-        };
-        readonly "label-hidden": {
-          readonly type: "boolean";
-          readonly description: "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.";
-          readonly default: false;
         };
         readonly locale: {
           readonly type: "string";
@@ -5204,9 +5194,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
     };
     readonly "ki-menu-item": {
       readonly description: "A pointer and keyboard action within a ki-menu.";
-      readonly events: {
-        readonly "ki-activate": "Reports the action this item represents when someone chooses it by\npointer or keyboard. Disabled items stay silent. It fires on the item\nitself, before `ki-select` on the parent. It bubbles and is composed, so\ndeclarative tools can bind each item.";
-      };
+      readonly events: {};
       readonly props: {
         readonly checked: {
           readonly type: "boolean";
@@ -5700,11 +5688,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Visible accessible name. Supply a meaningful label in the page language.";
           readonly required: true;
-        };
-        readonly "label-hidden": {
-          readonly type: "boolean";
-          readonly description: "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.";
-          readonly default: false;
         };
         readonly max: {
           readonly type: "number";
@@ -6967,11 +6950,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Visible label and accessible-name source for the combobox trigger.\nWhen NOT to use: do not omit it; unlabeled selects are invalid usage.";
           readonly required: true;
         };
-        readonly "label-hidden": {
-          readonly type: "boolean";
-          readonly description: "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.";
-          readonly default: false;
-        };
         readonly "label-hint": {
           readonly type: "string";
           readonly description: "Short text shown after the label and read with it as part of the\ncombobox name, so people know before submitting whether to choose:\n\"(optional)\" on the few optional fields of a mostly required form, or\n\"(required)\" the other way round, in the page's own language. It changes\nno validation; set `required` for that, and keep the two consistent.\nWhen NOT to use: do not put instructions in it (use `help-text`), errors\n(use `error-text`), or a repeat of the label.";
@@ -8222,11 +8200,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Visible label rendered by the component and used as the accessible name.\nWhen to use: always provide a concise label for the requested long-form\ntext. When NOT to use: do not substitute placeholder text for the label.";
           readonly required: true;
         };
-        readonly "label-hidden": {
-          readonly type: "boolean";
-          readonly description: "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.";
-          readonly default: false;
-        };
         readonly "label-hint": {
           readonly type: "string";
           readonly description: "Short text shown after the label and read with it as part of the field's\nname, so people know before submitting whether to answer: \"(optional)\" on\nthe few optional fields of a mostly required form, or \"(required)\" the\nother way round, in the page's own language. It changes no validation;\nset `required` for that, and keep the two consistent.\nWhen NOT to use: do not put instructions or length limits in it (use\n`help-text`), errors (use `error-text`), or a repeat of the label.";
@@ -8332,11 +8305,6 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly description: "Visible text naming the time field. Provide it for every use.";
           readonly required: true;
-        };
-        readonly "label-hidden": {
-          readonly type: "boolean";
-          readonly description: "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.";
-          readonly default: false;
         };
         readonly "list-label": {
           readonly type: "string";
@@ -10150,5 +10118,5 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Hold one record, or the header row, inside a thead or a tbody.";
     };
   };
-  readonly elementsVersion: "0.11.0";
+  readonly elementsVersion: "0.11.1";
 };

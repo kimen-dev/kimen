@@ -7,7 +7,7 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
-## [Unreleased]
+## [0.11.1] - 2026-12-11
 
 ### Added
 
@@ -27,6 +27,7 @@ are generated through [the release pull request](./docs/releasing.md).
 - **elements:** fields keep their label, help text and value start-aligned inside a centred container such as the dialog body ([#870](https://github.com/kimen-dev/kimen/issues/870))
 - **tokens:** `check-theme --contrast` on a partial override says it checks a complete theme and how to check an override instead ([#872](https://github.com/kimen-dev/kimen/issues/872))
 - **docs:** a guide for server-rendered pages (Django, Rails, Laravel, htmx) and the folders to serve when Kimen is served as static files ([#865](https://github.com/kimen-dev/kimen/issues/865), [#871](https://github.com/kimen-dev/kimen/issues/871))
+- 0.11.1 — no flash on server-rendered pages, fields in dialogs, check-theme guidance ([#873](https://github.com/kimen-dev/kimen/pull/873))
 
 ## [0.11.0] - 2026-12-09
 
