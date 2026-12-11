@@ -89,6 +89,8 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S18 | Adapted | Reduced motion jumps immediately and requests screen-reader focus on the transcript. Stock React Native owns keyboard focus for generic views. |
 | S19 | Adapted | Native jump offset and shadow tokens set the floating placement. |
 | S20 | Not applicable | Message content is composed by the host. |
+| S21 | Not applicable | The message owns its event alignment. |
+| S22 | Not applicable | The message owns its event alignment. |
 
 ### ki-conversation-list
 

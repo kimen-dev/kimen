@@ -11440,14 +11440,14 @@ The application sets `status` to `submitted` while awaiting a response and to `s
 
 ```html
 <ki-prompt-input label="Message Kimen Assistant" placeholder="Ask about the selection">
-  <ul slot="top" aria-label="Context">
-    <li><ki-chip>In: Part II</ki-chip></li>
-  </ul>
+  <div slot="top" role="group" aria-label="Context">
+    <ki-chip>In: Part II</ki-chip>
+  </div>
   <q slot="top">The passage the person selected.</q>
 </ki-prompt-input>
 ```
 
-The `top` slot sits inside the composer, above the attachment list and the text field, and is hidden while empty. It has no role of its own, so give its content a name, as the labelled list does here. Files dropped or pasted still attach. A disabled composer makes the slot inert.
+The `top` slot sits inside the composer, above the attachment list and the text field, and is hidden while empty. It has no role of its own, so give its content a name, as the labelled group does here. Files dropped or pasted still attach. A disabled composer makes the slot inert.
 
 ## A waiting bar while the assistant answers
 

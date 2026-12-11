@@ -9,7 +9,7 @@ export default {
     '<ki-prompt-input data-gallery-draft label="Draft with attachments" accept=".csv" value="Summarise the incidents and flag recurring ones."><ki-button slot="tools" variant="quaternary" size="sm">Model: Standard</ki-button></ki-prompt-input>',
     '<ki-prompt-input data-gallery-focus label="Focused draft" value="Compare the latest results"></ki-prompt-input>',
     '<ki-prompt-input label="Next message" accept=".csv" status="streaming" placeholder="Prepare your next message"></ki-prompt-input>',
-    '<ki-prompt-input label="Draft with context" placeholder="Ask about the selection"><ul slot="top" aria-label="Context"><li><ki-chip>In: Part II</ki-chip></li></ul><q slot="top">The passage the person selected.</q></ki-prompt-input>',
+    '<ki-prompt-input label="Draft with context" placeholder="Ask about the selection"><div slot="top" role="group" aria-label="Context"><ki-chip>In: Part II</ki-chip></div><q slot="top">The passage the person selected.</q></ki-prompt-input>',
     '<ki-prompt-input label="Waiting for a reply" busy-layout="bar" status="streaming"></ki-prompt-input>',
     '<ki-prompt-input label="Right-to-left draft" value="Review the report" accept=".csv" dir="rtl"></ki-prompt-input>',
     '<ki-prompt-input data-gallery-mention label="Draft with a file mention"></ki-prompt-input>',

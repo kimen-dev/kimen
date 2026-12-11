@@ -41,11 +41,9 @@ export const Streaming: Story = {
 export const Context: Story = {
   render: (args) => (
     <ki-prompt-input {...args}>
-      <ul slot="top" aria-label="Context">
-        <li>
-          <ki-chip>In: Part II</ki-chip>
-        </li>
-      </ul>
+      <div slot="top" role="group" aria-label="Context">
+        <ki-chip>In: Part II</ki-chip>
+      </div>
       <q slot="top">The passage the person selected.</q>
     </ki-prompt-input>
   ),

@@ -1381,13 +1381,15 @@ const RELEASE_012_SHARED_DELTAS = {
 // the onmars sheet and the ten-component token page grow by 121 B and 6 B.
 // Merged with 0.11.1, the form profile measures 428,111 B raw and startup
 // 793,629 B Brotli; the Apps document 2,161,109 B raw and 523,713 B gzip and
-// startup 1,099,899 B gzip after the CI fixes. Keep 64 B above each measurement.
+// startup 1,099,899 B gzip after the CI fixes. With the select list-kind
+// markers the Apps document measures 2,161,189 B raw and startup 1,099,969 B
+// gzip and 793,852 B Brotli. Keep 64 B above each measurement.
 const RELEASE_013_SHARED_DELTAS = {
-  mcpApps: { raw: 18_442, gzip: 4_735, brotli: 3_287 },
+  mcpApps: { raw: 18_522, gzip: 4_735, brotli: 3_351 },
   mcpAppsForm: { raw: 5_136, gzip: 1_526, brotli: 881 },
   pages: { tenComponents: 934 },
   fullSheetPages: { button: 165, tenComponents: 1_000 },
-  mcpServer: { gzip: 6_911, brotli: 5_059 },
+  mcpServer: { gzip: 6_981, brotli: 5_282 },
   genuiHost: { raw: 987, gzip: 205, brotli: 136 },
   tokenStylesheets: { onmars: 185 },
   tokenSheets: { tenComponentPage: 70 },
