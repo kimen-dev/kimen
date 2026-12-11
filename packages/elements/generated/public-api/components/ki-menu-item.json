@@ -285,7 +285,16 @@
       }
     },
     "description": "A pointer and keyboard action within a ki-menu.",
-    "events": {},
+    "events": {
+      "ki-activate": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Reports the action this item represents when someone chooses it by\npointer or keyboard. Disabled items stay silent. It fires on the item\nitself, before `ki-select` on the parent. It bubbles and is composed, so\ndeclarative tools can bind each item.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<{ value: string }>"
+      }
+    },
     "methods": {},
     "parts": {
       "check": {

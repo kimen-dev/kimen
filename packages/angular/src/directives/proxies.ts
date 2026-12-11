@@ -921,14 +921,14 @@ export declare interface KiColorPicker extends Components.KiColorPicker {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiCombobox,
-  inputs: ['addLabel', 'allowCustom', 'customError', 'disabled', 'emptyLabel', 'errorText', 'filter', 'helpText', 'label', 'loading', 'loadingLabel', 'multiple', 'name', 'placeholder', 'removeLabel', 'required', 'resultCountLabel', 'resultOneLabel', 'value']
+  inputs: ['addLabel', 'allowCustom', 'customError', 'disabled', 'emptyLabel', 'errorText', 'filter', 'helpText', 'label', 'labelHidden', 'loading', 'loadingLabel', 'multiple', 'name', 'placeholder', 'removeLabel', 'required', 'resultCountLabel', 'resultOneLabel', 'value']
 })
 @Component({
   selector: 'ki-combobox',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['addLabel', 'allowCustom', 'customError', 'disabled', 'emptyLabel', 'errorText', 'filter', 'helpText', { name: 'label', required: true }, 'loading', 'loadingLabel', 'multiple', 'name', 'placeholder', 'removeLabel', 'required', 'resultCountLabel', 'resultOneLabel', 'value'],
+  inputs: ['addLabel', 'allowCustom', 'customError', 'disabled', 'emptyLabel', 'errorText', 'filter', 'helpText', { name: 'label', required: true }, 'labelHidden', 'loading', 'loadingLabel', 'multiple', 'name', 'placeholder', 'removeLabel', 'required', 'resultCountLabel', 'resultOneLabel', 'value'],
 })
 export class KiCombobox {
   protected el: HTMLKiComboboxElement;
@@ -1167,14 +1167,14 @@ export declare interface KiDataTable extends Components.KiDataTable {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiDatePicker,
-  inputs: ['applyLabel', 'cancelLabel', 'changeLabel', 'chooseLabel', 'confirm', 'customError', 'disabled', 'errorText', 'firstDayOfWeek', 'helpText', 'invalidDateLabel', 'label', 'locale', 'max', 'min', 'mode', 'name', 'nextMonthLabel', 'previousMonthLabel', 'required', 'value']
+  inputs: ['applyLabel', 'cancelLabel', 'changeLabel', 'chooseLabel', 'confirm', 'customError', 'disabled', 'errorText', 'firstDayOfWeek', 'helpText', 'invalidDateLabel', 'label', 'labelHidden', 'locale', 'max', 'min', 'mode', 'name', 'nextMonthLabel', 'previousMonthLabel', 'required', 'value']
 })
 @Component({
   selector: 'ki-date-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['applyLabel', 'cancelLabel', 'changeLabel', 'chooseLabel', 'confirm', 'customError', 'disabled', 'errorText', 'firstDayOfWeek', 'helpText', 'invalidDateLabel', { name: 'label', required: true }, 'locale', 'max', 'min', 'mode', 'name', 'nextMonthLabel', 'previousMonthLabel', 'required', 'value'],
+  inputs: ['applyLabel', 'cancelLabel', 'changeLabel', 'chooseLabel', 'confirm', 'customError', 'disabled', 'errorText', 'firstDayOfWeek', 'helpText', 'invalidDateLabel', { name: 'label', required: true }, 'labelHidden', 'locale', 'max', 'min', 'mode', 'name', 'nextMonthLabel', 'previousMonthLabel', 'required', 'value'],
 })
 export class KiDatePicker {
   protected el: HTMLKiDatePickerElement;
@@ -2074,7 +2074,9 @@ export class KiMenuItem {
 }
 
 
-export declare interface KiMenuItem extends Components.KiMenuItem {}
+
+export declare interface KiMenuItem extends Components.KiMenuItem {
+}
 
 
 @ProxyCmp({
@@ -2244,14 +2246,14 @@ export declare interface KiNotificationCenter extends Components.KiNotificationC
 
 @ProxyCmp({
   defineCustomElementFn: defineKiNumberInput,
-  inputs: ['customError', 'decreaseLabel', 'disabled', 'errorText', 'format', 'helpText', 'increaseLabel', 'invalidNumberMessage', 'label', 'max', 'maximumMessage', 'min', 'minimumMessage', 'name', 'required', 'step', 'steppers', 'unit', 'value']
+  inputs: ['customError', 'decreaseLabel', 'disabled', 'errorText', 'format', 'helpText', 'increaseLabel', 'invalidNumberMessage', 'label', 'labelHidden', 'max', 'maximumMessage', 'min', 'minimumMessage', 'name', 'required', 'step', 'steppers', 'unit', 'value']
 })
 @Component({
   selector: 'ki-number-input',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['customError', 'decreaseLabel', 'disabled', 'errorText', 'format', 'helpText', 'increaseLabel', 'invalidNumberMessage', { name: 'label', required: true }, 'max', 'maximumMessage', 'min', 'minimumMessage', 'name', 'required', 'step', 'steppers', 'unit', 'value'],
+  inputs: ['customError', 'decreaseLabel', 'disabled', 'errorText', 'format', 'helpText', 'increaseLabel', 'invalidNumberMessage', { name: 'label', required: true }, 'labelHidden', 'max', 'maximumMessage', 'min', 'minimumMessage', 'name', 'required', 'step', 'steppers', 'unit', 'value'],
 })
 export class KiNumberInput {
   protected el: HTMLKiNumberInputElement;
@@ -2743,14 +2745,14 @@ export declare interface KiSegmentedControl extends Components.KiSegmentedContro
 
 @ProxyCmp({
   defineCustomElementFn: defineKiSelect,
-  inputs: ['customError', 'disabled', 'errorText', 'helpText', 'label', 'labelHint', 'name', 'placeholder', 'required', 'size', 'value']
+  inputs: ['customError', 'disabled', 'errorText', 'helpText', 'label', 'labelHidden', 'labelHint', 'name', 'placeholder', 'required', 'size', 'value']
 })
 @Component({
   selector: 'ki-select',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['customError', 'disabled', 'errorText', 'helpText', { name: 'label', required: true }, 'labelHint', 'name', 'placeholder', 'required', 'size', 'value'],
+  inputs: ['customError', 'disabled', 'errorText', 'helpText', { name: 'label', required: true }, 'labelHidden', 'labelHint', 'name', 'placeholder', 'required', 'size', 'value'],
 })
 export class KiSelect {
   protected el: HTMLKiSelectElement;
@@ -3378,14 +3380,14 @@ export declare interface KiTestResults extends Components.KiTestResults {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiTextarea,
-  inputs: ['appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', 'label', 'labelHint', 'maxlength', 'maxlengthErrorText', 'maxlengthMode', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'rows', 'showCount', 'size', 'value']
+  inputs: ['appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', 'label', 'labelHidden', 'labelHint', 'maxlength', 'maxlengthErrorText', 'maxlengthMode', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'rows', 'showCount', 'size', 'value']
 })
 @Component({
   selector: 'ki-textarea',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', { name: 'label', required: true }, 'labelHint', 'maxlength', 'maxlengthErrorText', 'maxlengthMode', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'rows', 'showCount', 'size', 'value'],
+  inputs: ['appearance', 'autocomplete', 'customError', 'disabled', 'errorText', 'helpText', { name: 'label', required: true }, 'labelHidden', 'labelHint', 'maxlength', 'maxlengthErrorText', 'maxlengthMode', 'minlength', 'name', 'placeholder', 'readonly', 'required', 'rows', 'showCount', 'size', 'value'],
 })
 export class KiTextarea {
   protected el: HTMLKiTextareaElement;
@@ -3401,14 +3403,14 @@ export declare interface KiTextarea extends Components.KiTextarea {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiTimeInput,
-  inputs: ['customError', 'disabled', 'errorText', 'helpText', 'invalidTimeText', 'label', 'listLabel', 'max', 'min', 'name', 'pickerLabel', 'required', 'step', 'timeZone', 'value']
+  inputs: ['customError', 'disabled', 'errorText', 'helpText', 'invalidTimeText', 'label', 'labelHidden', 'listLabel', 'max', 'min', 'name', 'pickerLabel', 'required', 'step', 'timeZone', 'value']
 })
 @Component({
   selector: 'ki-time-input',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['customError', 'disabled', 'errorText', 'helpText', 'invalidTimeText', { name: 'label', required: true }, 'listLabel', 'max', 'min', 'name', 'pickerLabel', 'required', 'step', 'timeZone', 'value'],
+  inputs: ['customError', 'disabled', 'errorText', 'helpText', 'invalidTimeText', { name: 'label', required: true }, 'labelHidden', 'listLabel', 'max', 'min', 'name', 'pickerLabel', 'required', 'step', 'timeZone', 'value'],
 })
 export class KiTimeInput {
   protected el: HTMLKiTimeInputElement;

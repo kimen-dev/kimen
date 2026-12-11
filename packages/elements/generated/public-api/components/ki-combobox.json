@@ -73,6 +73,14 @@
         "required": true,
         "type": "string"
       },
+      "label-hidden": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
+      },
       "loading": {
         "default": "false",
         "deprecatedSince": null,
@@ -706,6 +714,14 @@
         "replacement": null,
         "required": true,
         "type": "string"
+      },
+      "labelHidden": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
       },
       "loading": {
         "default": "false",

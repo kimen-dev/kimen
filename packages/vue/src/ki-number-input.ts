@@ -11,6 +11,7 @@ import { defineCustomElement as defineKiNumberInput } from '@kimen/elements/comp
 
 export const KiNumberInput: StencilVueComponent<JSX.KiNumberInput, JSX.KiNumberInput["value"]> = /*@__PURE__*/ defineContainer<JSX.KiNumberInput, JSX.KiNumberInput["value"]>('ki-number-input', defineKiNumberInput, [
   'label',
+  'labelHidden',
   'helpText',
   'errorText',
   'customError',

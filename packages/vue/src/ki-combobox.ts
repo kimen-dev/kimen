@@ -11,6 +11,7 @@ import { defineCustomElement as defineKiCombobox } from '@kimen/elements/compone
 
 export const KiCombobox: StencilVueComponent<JSX.KiCombobox, JSX.KiCombobox["value"]> = /*@__PURE__*/ defineContainer<JSX.KiCombobox, JSX.KiCombobox["value"]>('ki-combobox', defineKiCombobox, [
   'label',
+  'labelHidden',
   'placeholder',
   'helpText',
   'errorText',

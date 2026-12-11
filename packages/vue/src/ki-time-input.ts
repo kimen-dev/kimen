@@ -11,6 +11,7 @@ import { defineCustomElement as defineKiTimeInput } from '@kimen/elements/compon
 
 export const KiTimeInput: StencilVueComponent<JSX.KiTimeInput, JSX.KiTimeInput["value"]> = /*@__PURE__*/ defineContainer<JSX.KiTimeInput, JSX.KiTimeInput["value"]>('ki-time-input', defineKiTimeInput, [
   'label',
+  'labelHidden',
   'helpText',
   'errorText',
   'customError',
