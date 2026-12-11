@@ -624,3 +624,43 @@ it('keeps checked menu rows visible and focuses inside the row', async () => {
   );
   expectFocusRing(rename, { inset: true });
 });
+
+function recordActivations(menu: HTMLElement) {
+  const log: unknown[] = [];
+  fixture.addEventListener('ki-activate', (event) => {
+    const { target, detail } = event as CustomEvent<unknown>;
+    log.push(['ki-activate', (target as HTMLElement).localName, detail]);
+  });
+  menu.addEventListener('ki-select', (event) =>
+    log.push(['ki-select', (event as CustomEvent<unknown>).detail]),
+  );
+  return log;
+}
+
+it.each([
+  ['pointer', async () => action('Rename').click()],
+  ['Enter', async () => userEvent.keyboard('{Enter}')],
+  ['Space', async () => userEvent.keyboard(' ')],
+])('S24 the chosen item reports itself before the menu does by %s', async (_input, choose) => {
+  const { menu } = mount();
+  const log = recordActivations(menu);
+  await openMenu();
+  await choose();
+  await expectClosed(menu);
+  expect(log).toEqual([
+    ['ki-activate', 'ki-menu-item', { value: 'rename' }],
+    ['ki-select', { value: 'rename' }],
+  ]);
+});
+
+it('S25 a disabled item reports nothing, to the item or to the menu', async () => {
+  const { menu } = mount();
+  const log = recordActivations(menu);
+  await openMenu();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.poll(() => action('Move to…').query()?.matches(':focus')).toBe(true);
+  await userEvent.keyboard('{Enter} ');
+  (action('Move to…').element() as HTMLButtonElement).click();
+  expect(log).toEqual([]);
+  await expect.element(popup()).toBeVisible();
+});

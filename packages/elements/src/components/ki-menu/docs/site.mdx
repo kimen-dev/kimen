@@ -34,6 +34,11 @@ Listen for `ki-select` on the menu to receive `{ value, checked? }`. Checkboxes
 keep the menu open. Plain and radio actions dismiss it. The radio group is
 scoped to its `ki-menu-group`, with ungrouped radios forming their own set.
 
+Each chosen `ki-menu-item` also dispatches `ki-activate` with `{ value }`, just
+before the menu's `ki-select`. It bubbles, is composed and stays silent for a
+disabled item, so `hx-trigger="ki-activate"` or Alpine's `@ki-activate` can bind
+each item from markup.
+
 Use the `header` slot for informational content and the `start` slot of an
 item for an icon or avatar. A `shortcut` displays the application's shortcut
 hint.
