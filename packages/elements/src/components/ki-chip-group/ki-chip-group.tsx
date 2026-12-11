@@ -13,12 +13,15 @@ import {
 import { chipControl, isChip, type KiChipType } from '../ki-chip/ki-chip.dom.js';
 import { gapPosition } from './ki-chip-group.drag.js';
 import { adjacentIndex, positionAnnouncement } from './ki-chip-group.keyboard.js';
+import { localizer, watchLocale } from '../../utils/locale';
 
 export interface KiChipReorderDetail {
   value: string;
   fromIndex: number;
   toIndex: number;
 }
+
+type ChipGroupText = 'reorderAnnouncement';
 
 /**
  * A named collection of filter, input or assist chips, with optional ordering.
@@ -61,6 +64,8 @@ export class KiChipGroup {
   private marked: HTMLElement | undefined;
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.resetMove();
   }
 
@@ -130,7 +135,7 @@ export class KiChipGroup {
     this.host.insertBefore(source, placeAfter ? target.nextSibling : target);
     (active instanceof HTMLElement ? active : control).focus();
     this.announcement = positionAnnouncement(
-      this.reorderAnnouncement,
+      this.t('reorderAnnouncement'),
       label,
       toIndex,
       chips.length,
@@ -276,7 +281,22 @@ export class KiChipGroup {
     this.markDrop();
   }
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: ChipGroupText): string {
+    this.localized ??= localizer(this.host, 'ki-chip-group');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-chip-group');
     return (
       <>
         <div

@@ -22,6 +22,7 @@ import { submitImplicitly } from '../../utils/implicit-submit';
 import { type ComboboxFilter, normalizedValues, sameSelection } from './ki-combobox.options';
 
 import { chooseComboboxValue, comboboxChoices } from './ki-combobox.selection.js';
+import { localizer, watchLocale } from '../../utils/locale';
 
 interface Option {
   id: string;
@@ -35,6 +36,14 @@ interface Option {
 type Choice = Option & { match?: readonly [number, number] };
 
 const OPTION_TAG = ['ki', 'option'].join('-');
+
+type ComboboxText =
+  | 'addLabel'
+  | 'emptyLabel'
+  | 'loadingLabel'
+  | 'removeLabel'
+  | 'resultCountLabel'
+  | 'resultOneLabel';
 
 /**
  * An editable, form-associated combobox with local or remote filtering,
@@ -174,6 +183,8 @@ export class KiCombobox {
   private customErrorWithdrawn = false;
 
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.observer = new MutationObserver(() => {
       this.readOptions();
     });
@@ -203,6 +214,8 @@ export class KiCombobox {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
     this.dismiss();
   }
@@ -227,7 +240,7 @@ export class KiCombobox {
       this.query ?? '',
       this.filter,
       this.selected,
-      this.allowCustom ? this.addLabel : undefined,
+      this.allowCustom ? this.t('addLabel') : undefined,
       this.loading,
     );
   }
@@ -581,7 +594,17 @@ export class KiCombobox {
     );
   }
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: ComboboxText): string {
+    this.localized ??= localizer(this.host, 'ki-combobox');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-combobox');
     const selected = this.selected;
     const display = this.query ?? this.committedText;
     const choices = this.open ? this.choices : [];
@@ -597,10 +620,10 @@ export class KiCombobox {
     const count = choices.length;
     let status = '';
     if (this.open) {
-      if (this.loading) status = this.loadingLabel;
-      else if (count === 0) status = this.emptyLabel;
-      else if (count === 1) status = this.resultOneLabel;
-      else status = this.resultCountLabel.replace('{count}', String(count));
+      if (this.loading) status = this.t('loadingLabel');
+      else if (count === 0) status = this.t('emptyLabel');
+      else if (count === 1) status = this.t('resultOneLabel');
+      else status = this.t('resultCountLabel').replace('{count}', String(count));
     }
     // Stable keys keep the input and live regions mounted during option updates.
     return (
@@ -626,7 +649,7 @@ export class KiCombobox {
                     tabIndex={0}
                     part="remove"
                     disabled={this.unavailable}
-                    aria-label={this.removeLabel.replace('{label}', () => label)}
+                    aria-label={this.t('removeLabel').replace('{label}', () => label)}
                     onClick={() => {
                       this.remove(value);
                     }}
@@ -708,12 +731,12 @@ export class KiCombobox {
                 role="option"
                 aria-selected="false"
                 aria-disabled="true"
-                aria-label={this.loading ? this.loadingLabel : this.emptyLabel}
+                aria-label={this.loading ? this.t('loadingLabel') : this.t('emptyLabel')}
               >
                 {this.loading ? (
-                  <ki-spinner label={this.loadingLabel} showLabel aria-hidden="true" />
+                  <ki-spinner label={this.t('loadingLabel')} showLabel aria-hidden="true" />
                 ) : (
-                  this.emptyLabel
+                  this.t('emptyLabel')
                 )}
               </div>
             ))}

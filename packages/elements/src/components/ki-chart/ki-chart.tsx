@@ -52,6 +52,7 @@ import type {
   ChartValue,
   MeasureChannel,
 } from './chart-types';
+import { localizer, watchLocale } from '../../utils/locale';
 
 /** Complete input for a chart, discriminated by plot type. */
 export type KiChartSpec = ChartSpec;
@@ -91,6 +92,28 @@ function swatchStyle(slot: number) {
     '--_swatch-step': `${String(spacing)}px`,
   };
 }
+
+type ChartText =
+  | 'chartRoleLabel'
+  | 'conversionLabel'
+  | 'countLabel'
+  | 'denseLabel'
+  | 'dropOffLabel'
+  | 'emptyLabel'
+  | 'hideDataLabel'
+  | 'keyboardLabel'
+  | 'legendLabel'
+  | 'missingValueLabel'
+  | 'noDataLabel'
+  | 'otherLabel'
+  | 'rangeLabel'
+  | 'referenceLabel'
+  | 'shareLabel'
+  | 'sourceLabel'
+  | 'targetLabel'
+  | 'totalLabel'
+  | 'valueLabel'
+  | 'viewDataLabel';
 
 /**
  * Displays data in a responsive SVG with keyboard inspection and a data table.
@@ -358,11 +381,17 @@ export class KiChart {
   }
 
   connectedCallback() {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host, () => {
+      this.updateData();
+    });
     if (this.plot) this.observer?.observe(this.plot);
     if (this.targetProbe) this.observer?.observe(this.targetProbe);
   }
 
   disconnectedCallback() {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
   }
 
@@ -395,7 +424,12 @@ export class KiChart {
     this.clear();
     const data = this.data;
     const rows = data?.rows ?? (data?.source ? this.resolveSource?.(data.source) : undefined);
-    this.model = prepareChart(Array.isArray(rows) ? rows : [], this, this.palette, this.otherLabel);
+    this.model = prepareChart(
+      Array.isArray(rows) ? rows : [],
+      this,
+      this.palette,
+      this.t('otherLabel'),
+    );
   }
 
   private showTable = () => {
@@ -431,8 +465,47 @@ export class KiChart {
       this.scroller.scrollBy({ left: position - nearest, behavior: 'instant' });
   }
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: ChartText): string {
+    this.localized ??= localizer(this.host, 'ki-chart');
+    return this.localized(key, this[key]);
+  }
+
+  /** The options of the plot and its data reading, with built-in text localized. */
+  private options() {
+    return {
+      type: this.type,
+      orientation: this.orientation,
+      stacked: this.stacked,
+      highlight: this.highlight,
+      centerLabel: this.centerLabel,
+      size: this.size,
+      label: this.label,
+      color: this.color,
+      summary: this.summary,
+      noDataLabel: this.t('noDataLabel'),
+      missingValueLabel: this.t('missingValueLabel'),
+      legendLabel: this.t('legendLabel'),
+      rangeLabel: this.t('rangeLabel'),
+      countLabel: this.t('countLabel'),
+      referenceLabel: this.t('referenceLabel'),
+      sourceLabel: this.t('sourceLabel'),
+      targetLabel: this.t('targetLabel'),
+      valueLabel: this.t('valueLabel'),
+      shareLabel: this.t('shareLabel'),
+      conversionLabel: this.t('conversionLabel'),
+      dropOffLabel: this.t('dropOffLabel'),
+      totalLabel: this.t('totalLabel'),
+    };
+  }
+
   render() {
-    const { type, model, color, noDataLabel } = this;
+    this.localized = localizer(this.host, 'ki-chart');
+    const { type, model, color } = this;
+    const options = this.options();
     const { x, y } = model ?? {};
     const grid = model?.grid;
     const tracker = type === 'tracker';
@@ -443,15 +516,15 @@ export class KiChart {
     const xText = x ? channelFormatter(x, locale) : String;
     const yText = y ? channelFormatter(y, locale) : String;
     const valueText = (value: number | undefined) =>
-      value === undefined ? this.missingValueLabel : yText(value);
+      value === undefined ? this.t('missingValueLabel') : yText(value);
     const measure = color && 'type' in color ? channelFormatter(color, locale) : String;
     const matrixLegend =
       grid && !grid.tooDense
-        ? gridLegend(grid, tracker, noDataLabel, measure, this.lowLabel, this.highLabel)
+        ? gridLegend(grid, tracker, options.noDataLabel, measure, this.lowLabel, this.highLabel)
         : [];
     const donut =
       type === 'donut' && model && x && y
-        ? donutParts(model.bands, this.otherLabel, x, y)
+        ? donutParts(model.bands, this.t('otherLabel'), x, y)
         : undefined;
     const activeIndex = this.pointerIndex >= 0 ? this.pointerIndex : this.keyboardIndex;
     const width = Math.max(1, this.width);
@@ -462,7 +535,7 @@ export class KiChart {
         : undefined;
     const plot =
       context && x && y
-        ? drawPlot(context, this, x, y, activeIndex, donut, model, this.minTargetSize)
+        ? drawPlot(context, options, x, y, activeIndex, donut, model, this.minTargetSize)
         : undefined;
     const plotWidth = plot?.width ?? width;
     const plotBlockSize = plot?.height ?? height;
@@ -490,7 +563,7 @@ export class KiChart {
               (model?.overlay?.size ?? 0) > 0 ||
               model?.bands.some((band) => band.values.length > 0) === true);
     const { columns, legend, tableRows, details } = chartReading(
-      this,
+      options,
       model,
       donut,
       this.tableOpen,
@@ -554,7 +627,7 @@ export class KiChart {
       role: 'group',
       'aria-labelledby': 'heading',
       'aria-describedby': hasMarks ? 'description instructions' : 'description',
-      'aria-roledescription': this.chartRoleLabel,
+      'aria-roledescription': this.t('chartRoleLabel'),
     };
     return (
       <div part="card">
@@ -570,7 +643,7 @@ export class KiChart {
           {matrixLegend.length > 0 && (
             <ul
               part="legend"
-              aria-label={this.legendLabel}
+              aria-label={this.t('legendLabel')}
               class={{ 'matrix-legend': true, scale: !tracker }}
             >
               {matrixLegend.map(({ label, color: ink, tone, mark }, index) => {
@@ -595,7 +668,7 @@ export class KiChart {
             </ul>
           )}
           {legend.length > 0 && (
-            <ul aria-label={this.legendLabel} part="legend">
+            <ul aria-label={this.t('legendLabel')} part="legend">
               {legend.map(({ slot, label, value, line }) => (
                 <li key={slot}>
                   <span
@@ -752,7 +825,7 @@ export class KiChart {
                 </svg>
               </div>
             ) : (
-              <p class="empty">{grid?.tooDense ? this.denseLabel : this.emptyLabel}</p>
+              <p class="empty">{grid?.tooDense ? this.t('denseLabel') : this.t('emptyLabel')}</p>
             )}
             {active && (
               <div
@@ -777,7 +850,7 @@ export class KiChart {
           </div>
         </div>
         <span class="sr" id="instructions">
-          {this.keyboardLabel}
+          {this.t('keyboardLabel')}
         </span>
         <span class="sr" aria-live="polite" aria-atomic="true">
           {this.announced}
@@ -793,7 +866,7 @@ export class KiChart {
               onKeyUp={releaseKeyboardPress}
               onBlur={endKeyboardPress}
             >
-              {this.tableOpen ? this.hideDataLabel : this.viewDataLabel}
+              {this.tableOpen ? this.t('hideDataLabel') : this.t('viewDataLabel')}
             </button>
             <div id="data" hidden={!this.tableOpen}>
               {this.tableOpen && (

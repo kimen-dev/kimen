@@ -15,6 +15,7 @@ import {
 } from '@stencil/core';
 import { artifactPreviewUrl } from '../../utils/url-scheme';
 import { inlinePreview } from './inline-preview';
+import { localizer, watchLocale } from '../../utils/locale';
 
 export type KiArtifactView = 'preview' | 'code';
 
@@ -28,6 +29,21 @@ interface DisplayedRevision extends KiArtifactAction {
   src: string | undefined;
   srcdoc: string | undefined;
 }
+
+type ArtifactText =
+  | 'codeLabel'
+  | 'copiedLabel'
+  | 'copyErrorLabel'
+  | 'copyLabel'
+  | 'downloadLabel'
+  | 'emptyLabel'
+  | 'label'
+  | 'nextLabel'
+  | 'openLabel'
+  | 'previewLabel'
+  | 'previousLabel'
+  | 'versionLabel'
+  | 'viewLabel';
 
 /**
  * Frame a versioned artifact with preview, original source and host actions.
@@ -165,6 +181,8 @@ export class KiArtifact {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.copyAttempt = undefined;
   }
 
@@ -236,17 +254,32 @@ export class KiArtifact {
     return this.inlineDocument ?? '';
   }
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: ArtifactText): string {
+    this.localized ??= localizer(this.host, 'ki-artifact');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-artifact');
     if (!this.displayed) return;
     const { heading, kind, version, src, srcdoc } = this.displayed;
     const revision = { heading, kind, version };
-    const name = heading || this.label;
+    const name = heading || this.t('label');
     const count = this.versionCount;
     const source = src ? artifactPreviewUrl(src) : undefined;
     const hasInline = Boolean(srcdoc?.trim());
     const hasPreview = this.hasPreviewSlot || source !== undefined || hasInline;
     const code = !this.previewOnly && (this.view === 'code' || !hasPreview);
-    const versionText = this.versionLabel
+    const versionText = this.t('versionLabel')
       .replaceAll('{version}', String(version))
       .replaceAll('{versions}', String(count));
     const preview = !code && !this.hasPreviewSlot && (source !== undefined || hasInline);
@@ -268,15 +301,15 @@ export class KiArtifact {
           {hasPreview && !this.previewOnly && (
             <ki-segmented-control
               size="xs"
-              label={this.viewLabel}
+              label={this.t('viewLabel')}
               value={code ? 'code' : 'preview'}
               onKi-change={(event) => {
                 event.stopPropagation();
                 this.view = event.detail.value === 'code' ? 'code' : 'preview';
               }}
             >
-              <ki-segment value="preview">{this.previewLabel}</ki-segment>
-              <ki-segment value="code">{this.codeLabel}</ki-segment>
+              <ki-segment value="preview">{this.t('previewLabel')}</ki-segment>
+              <ki-segment value="code">{this.t('codeLabel')}</ki-segment>
             </ki-segmented-control>
           )}
           {count > 1 && (
@@ -284,7 +317,7 @@ export class KiArtifact {
               <ki-icon-button
                 size="sm"
                 variant="quaternary"
-                label={this.previousLabel}
+                label={this.t('previousLabel')}
                 data-artifact-action="previous"
                 disabled={version <= 1}
                 ref={(button) => {
@@ -299,7 +332,7 @@ export class KiArtifact {
               <ki-icon-button
                 size="sm"
                 variant="quaternary"
-                label={this.nextLabel}
+                label={this.t('nextLabel')}
                 data-artifact-action="next"
                 disabled={version >= count}
                 ref={(button) => {
@@ -318,10 +351,10 @@ export class KiArtifact {
               <span hidden={srcdoc === undefined}>
                 <ki-copy-button
                   size="sm"
-                  label={this.copyLabel}
+                  label={this.t('copyLabel')}
                   value={srcdoc ?? ''}
-                  copiedLabel={this.copiedLabel}
-                  copyErrorLabel={this.copyErrorLabel}
+                  copiedLabel={this.t('copiedLabel')}
+                  copyErrorLabel={this.t('copyErrorLabel')}
                   ref={(button) => {
                     this.copyButton = button;
                   }}
@@ -340,7 +373,7 @@ export class KiArtifact {
             <ki-icon-button
               size="sm"
               variant="quaternary"
-              label={this.downloadLabel}
+              label={this.t('downloadLabel')}
               data-artifact-action="download"
               onClick={() => this.kiDownload.emit(revision)}
             >
@@ -350,7 +383,7 @@ export class KiArtifact {
               <ki-icon-button
                 size="sm"
                 variant="quaternary"
-                label={this.openLabel}
+                label={this.t('openLabel')}
                 data-artifact-action="open"
                 onClick={() => this.kiOpen.emit(revision)}
               >
@@ -372,7 +405,7 @@ export class KiArtifact {
               {preview && (
                 <iframe
                   key={source === undefined ? 'inline' : 'external'}
-                  title={`${this.previewLabel} · ${name}`}
+                  title={`${this.t('previewLabel')} · ${name}`}
                   sandbox=""
                   loading="lazy"
                   referrerPolicy="no-referrer"
@@ -383,13 +416,13 @@ export class KiArtifact {
               )}
             </slot>
           </div>
-          {this.previewOnly && !hasPreview && <p>{this.emptyLabel}</p>}
+          {this.previewOnly && !hasPreview && <p>{this.t('emptyLabel')}</p>}
           {code &&
             (srcdoc === undefined ? (
-              <p>{this.emptyLabel}</p>
+              <p>{this.t('emptyLabel')}</p>
             ) : (
               <ki-code-block
-                label={this.codeLabel}
+                label={this.t('codeLabel')}
                 language={kind}
                 headerHidden
                 copyable={false}

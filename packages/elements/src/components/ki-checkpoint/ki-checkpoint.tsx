@@ -2,6 +2,9 @@ import '../../../icons/history.js';
 import '../../../icons/rotate-ccw.js';
 import { Component, Element, Event, type EventEmitter, h, Prop, State } from '@stencil/core';
 import { restoreTarget } from './ki-checkpoint.behavior';
+import { localizer, watchLocale } from '../../utils/locale';
+
+type CheckpointText = 'cancelLabel' | 'confirmationLabel' | 'restoreLabel';
 
 /**
  * A named conversation checkpoint with optional confirmed restoration.
@@ -72,7 +75,27 @@ export class KiCheckpoint {
     this.kiRestore.emit({ id });
   };
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: CheckpointText): string {
+    this.localized ??= localizer(this.host, 'ki-checkpoint');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-checkpoint');
     const target = this.restoreTarget;
     return (
       <div part="row">
@@ -92,7 +115,7 @@ export class KiCheckpoint {
             }}
           >
             <ki-icon slot="start" name="rotate-ccw" />
-            {this.restoreLabel}
+            {this.t('restoreLabel')}
           </ki-button>
         )}
         <span part="line" aria-hidden="true" />
@@ -100,7 +123,7 @@ export class KiCheckpoint {
           {this.resultLabel}
         </span>
         <ki-dialog
-          heading={this.confirmationLabel}
+          heading={this.t('confirmationLabel')}
           open={this.confirming && !!target}
           ref={(element) => {
             this.dialog = element;
@@ -114,8 +137,8 @@ export class KiCheckpoint {
             <ki-confirmation
               heading={this.label}
               action={target}
-              approveLabel={this.restoreLabel}
-              denyLabel={this.cancelLabel}
+              approveLabel={this.t('restoreLabel')}
+              denyLabel={this.t('cancelLabel')}
               tone="danger"
               {...(this.consequence ? { consequence: this.consequence } : {})}
               onKi-approve={this.restore}

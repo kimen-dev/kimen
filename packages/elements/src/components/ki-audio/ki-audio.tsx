@@ -16,6 +16,7 @@ import {
 
 import { offendingScheme } from '../../utils/url-scheme';
 import { DEFAULT_RATES, formatPlaybackTime, parsePlaybackRates } from './ki-audio.media';
+import { localizer, watchLocale } from '../../utils/locale';
 
 const DEFAULT_TITLE = 'Audio player';
 const DEFAULT_TIME_LABEL = '{elapsed} of {duration}';
@@ -26,6 +27,16 @@ function safeUrl(value?: string): string | undefined {
   const url = value?.trim();
   return url && offendingScheme(url) === null ? url : undefined;
 }
+
+type AudioText =
+  | 'errorLabel'
+  | 'muteLabel'
+  | 'pauseLabel'
+  | 'playLabel'
+  | 'seekLabel'
+  | 'speedLabel'
+  | 'transcriptLabel'
+  | 'unmuteLabel';
 
 /**
  * A recording player with play, pause, a seek timeline, elapsed and total time,
@@ -130,6 +141,8 @@ export class KiAudio {
   private pendingSeeks: { seconds: number; resolve: () => void }[] = [];
 
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.syncTranscript();
     this.transcriptObserver = new MutationObserver(this.syncTranscript);
     this.transcriptObserver.observe(this.host, {
@@ -144,6 +157,8 @@ export class KiAudio {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.transcriptObserver?.disconnect();
     this.finishSeeks();
     this.playRequest = undefined;
@@ -351,7 +366,17 @@ export class KiAudio {
     this.seekTo(media.currentTime + direction * delta);
   };
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: AudioText): string {
+    this.localized ??= localizer(this.host, 'ki-audio');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-audio');
     const source = safeUrl(this.src);
     const transcript = safeUrl(this.transcriptHref);
     const elapsed = formatPlaybackTime(this.elapsed);
@@ -391,7 +416,7 @@ export class KiAudio {
             part="play"
             type="button"
             tabindex={0}
-            aria-label={this.playing ? this.pauseLabel : this.playLabel}
+            aria-label={this.playing ? this.t('pauseLabel') : this.t('playLabel')}
             disabled={!source}
             onClick={this.togglePlayback}
           >
@@ -410,7 +435,7 @@ export class KiAudio {
                 class="seek"
                 type="range"
                 tabindex={0}
-                aria-label={this.seekLabel}
+                aria-label={this.t('seekLabel')}
                 aria-valuetext={timeText}
                 disabled={this.duration <= 0}
                 min="0"
@@ -432,7 +457,7 @@ export class KiAudio {
             <select
               part="speed"
               tabindex={0}
-              aria-label={this.speedLabel}
+              aria-label={this.t('speedLabel')}
               disabled={!source}
               ref={(select) => {
                 // Stencil runs the ref after patching the options.
@@ -451,7 +476,7 @@ export class KiAudio {
               part="mute"
               type="button"
               tabindex={0}
-              aria-label={this.muted ? this.unmuteLabel : this.muteLabel}
+              aria-label={this.muted ? this.t('unmuteLabel') : this.t('muteLabel')}
               disabled={!source}
               onClick={this.toggleMuted}
             >
@@ -464,13 +489,13 @@ export class KiAudio {
         ) : (
           transcript && (
             <a part="transcript" tabindex={0} href={transcript}>
-              {this.transcriptLabel}
+              {this.t('transcriptLabel')}
             </a>
           )
         )}
         {this.failed && (
           <div part="status" role="alert">
-            {this.errorLabel}
+            {this.t('errorLabel')}
           </div>
         )}
       </div>

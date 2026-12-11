@@ -23,6 +23,7 @@ import {
   type KiChipType,
   parentChipGroup,
 } from './ki-chip.dom.js';
+import { localizer, watchLocale } from '../../utils/locale';
 
 export type KiChipSize = 'sm' | 'md';
 
@@ -31,6 +32,8 @@ const glyphs = {
   remove: 'm6 6 12 12M18 6 6 18',
   grip: 'M8 5h.01M8 12h.01M8 19h.01M16 5h.01M16 12h.01M16 19h.01',
 };
+
+type ChipText = 'removeLabel' | 'reorderHelp' | 'reorderLabel';
 
 /**
  * A compact filter toggle, removable picked value, or contextual action.
@@ -105,6 +108,8 @@ export class KiChip {
   private groupObserver?: MutationObserver;
 
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     const group = parentChipGroup(this.host);
     const syncGroup = (): void => {
       this.groupType = group ? chipType(group.getAttribute('type')) : undefined;
@@ -121,6 +126,8 @@ export class KiChip {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.groupObserver?.disconnect();
   }
 
@@ -199,7 +206,17 @@ export class KiChip {
     );
   }
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: ChipText): string {
+    this.localized ??= localizer(this.host, 'ki-chip');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-chip');
     const kind = this.kind;
     const input = kind === 'input';
     const checked = kind === 'filter' && this.selected;
@@ -249,7 +266,7 @@ export class KiChip {
                 onBlur={endKeyboardPress}
               >
                 <span id="remove-label" hidden>
-                  {this.removeLabel}
+                  {this.t('removeLabel')}
                 </span>
                 {this.glyph('remove')}
               </button>
@@ -274,7 +291,7 @@ export class KiChip {
           </button>
         )}
         {shortcuts &&
-          reorderGrip(this.glyph('grip'), this.reorderLabel, this.reorderHelp, shortcuts)}
+          reorderGrip(this.glyph('grip'), this.t('reorderLabel'), this.t('reorderHelp'), shortcuts)}
       </Host>
     );
   }

@@ -29,11 +29,25 @@ import {
   parseColor,
   unit,
 } from './ki-color-picker.math';
+import { localizer, watchLocale } from '../../utils/locale';
 
 const INITIAL_COLOR: Hsv = { hue: 0, saturation: 0, brightness: 1 };
 const HUE_STOPS = [0, 60, 120, 180, 240, 300, 360]
   .map((hue) => `hsl(${String(hue)} 100% 50%)`)
   .join(', ');
+
+type ColorPickerText =
+  | 'areaLabel'
+  | 'areaValueLabel'
+  | 'brightnessLabel'
+  | 'chooseLabel'
+  | 'hueLabel'
+  | 'inputLabel'
+  | 'invalidLabel'
+  | 'label'
+  | 'requiredLabel'
+  | 'saturationLabel'
+  | 'swatchesLabel';
 
 /**
  * A colour field with a palette, a two-dimensional area, and three sliders.
@@ -135,6 +149,8 @@ export class KiColorPicker {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     if (this.inputFrame !== undefined) cancelAnimationFrame(this.inputFrame);
     this.inputFrame = undefined;
   }
@@ -184,7 +200,7 @@ export class KiColorPicker {
     } else {
       this.internals.setValidity(
         { badInput: bad, valueMissing: missing, customError: Boolean(customError) },
-        customError || (bad ? this.invalidLabel : this.requiredLabel),
+        customError || (bad ? this.t('invalidLabel') : this.t('requiredLabel')),
         anchor,
       );
     }
@@ -366,7 +382,7 @@ export class KiColorPicker {
 
   private renderPanel(error?: string) {
     const { hue, saturation, brightness } = this.color;
-    const valueText = this.areaValueLabel
+    const valueText = this.t('areaValueLabel')
       .replace('{saturation}', String(Math.round(saturation * 100)))
       .replace('{brightness}', String(Math.round(brightness * 100)));
     const selections = new Map<string, Hsv>();
@@ -376,7 +392,7 @@ export class KiColorPicker {
     }
     const selected = this.value && formatColor(this.color);
     return (
-      <div class="editor" role="group" aria-label={this.inline ? this.label : undefined}>
+      <div class="editor" role="group" aria-label={this.inline ? this.t('label') : undefined}>
         <div
           part="area"
           aria-hidden="true"
@@ -400,12 +416,17 @@ export class KiColorPicker {
             }}
           />
         </div>
-        <div class="axes" role="group" aria-label={this.areaLabel} aria-describedby="axes-value">
+        <div
+          class="axes"
+          role="group"
+          aria-label={this.t('areaLabel')}
+          aria-describedby="axes-value"
+        >
           <span id="axes-value" hidden>
             {valueText}
           </span>
           <ki-slider
-            label={this.saturationLabel}
+            label={this.t('saturationLabel')}
             step={2}
             value={saturation * 100}
             disabled={this.unavailable}
@@ -418,7 +439,7 @@ export class KiColorPicker {
             }}
           />
           <ki-slider
-            label={this.brightnessLabel}
+            label={this.t('brightnessLabel')}
             step={2}
             value={brightness * 100}
             disabled={this.unavailable}
@@ -430,7 +451,7 @@ export class KiColorPicker {
         </div>
         <ki-slider
           class="hue"
-          label={this.hueLabel}
+          label={this.t('hueLabel')}
           min={0}
           max={360}
           step={1}
@@ -443,7 +464,7 @@ export class KiColorPicker {
           style={{ '--_hue-stops': HUE_STOPS }}
         />
         <ki-input
-          label={this.inputLabel}
+          label={this.t('inputLabel')}
           ref={(editor: HTMLKiInputElement | undefined) => {
             this.editor = editor;
           }}
@@ -461,7 +482,7 @@ export class KiColorPicker {
           }}
         />
         {selections.size > 0 && (
-          <div class="swatches" role="group" aria-label={this.swatchesLabel}>
+          <div class="swatches" role="group" aria-label={this.t('swatchesLabel')}>
             {[...selections].map(([hex, color]) => (
               <button
                 key={hex}
@@ -485,7 +506,24 @@ export class KiColorPicker {
     );
   }
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host, () => {
+      this.syncForm();
+    });
+  }
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: ColorPickerText): string {
+    this.localized ??= localizer(this.host, 'ki-color-picker');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-color-picker');
     const error =
       (!this.unavailable &&
         (this.applicationError || (this.showError ? this.internals.validationMessage : ''))) ||
@@ -494,7 +532,7 @@ export class KiColorPicker {
     const color = this.value && parseColor(this.value) ? formatColor(this.color, this.format) : '';
     return [
       <span class="label" id="label">
-        {this.label}
+        {this.t('label')}
       </span>,
       <button
         type="button"
@@ -512,14 +550,14 @@ export class KiColorPicker {
       >
         <span class="chip" aria-hidden="true" style={{ backgroundColor: color }} />
         <span id="value" class="value">
-          {color || this.chooseLabel}
+          {color || this.t('chooseLabel')}
         </span>
         <ki-icon name="chevron-down" aria-hidden="true" />
       </button>,
       <span role="status" id="error" class="error">
         {error}
       </span>,
-      <ki-popover for="trigger" label={this.label} arrow={false}>
+      <ki-popover for="trigger" label={this.t('label')} arrow={false}>
         {this.renderPanel(error)}
       </ki-popover>,
     ];
