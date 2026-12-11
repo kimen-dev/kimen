@@ -8,6 +8,9 @@ import {
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press';
+import { localizer, watchLocale } from '../../utils/locale';
+
+type BoardCardText = 'instructionsLabel' | 'menuLabel' | 'moveLabel' | 'noMovesLabel';
 
 /**
  * A work item with keyboard, drag, and menu movement controls.
@@ -68,16 +71,36 @@ export class KiBoardCard {
     this.menu = request;
   };
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: BoardCardText): string {
+    this.localized ??= localizer(this.host, 'ki-board-card');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-board-card');
     const title = this.heading?.trim() ? this.heading.trim() : this.content;
-    const menuLabel = this.menuLabel.replaceAll('{card}', title);
+    const menuLabel = this.t('menuLabel').replaceAll('{card}', title);
     return (
       <article part="card">
         <div class="top">
           <button
             type="button"
             part="handle"
-            aria-label={this.moveLabel.replaceAll('{card}', title)}
+            aria-label={this.t('moveLabel').replaceAll('{card}', title)}
             aria-describedby="instructions"
             aria-keyshortcuts="Space Enter ArrowLeft ArrowRight ArrowUp ArrowDown Escape"
             tabIndex={0}
@@ -106,7 +129,7 @@ export class KiBoardCard {
           <slot name="assignee" />
         </div>
         <span hidden id="instructions">
-          {this.instructionsLabel}
+          {this.t('instructionsLabel')}
         </span>
         <ki-popover
           for="move"
@@ -131,7 +154,7 @@ export class KiBoardCard {
                   {choice.label}
                 </ki-button>
               ))
-            : this.noMovesLabel}
+            : this.t('noMovesLabel')}
         </ki-popover>
       </article>
     );

@@ -5,8 +5,11 @@ import { formatSourceLabel } from '../ki-sources/sources-model';
 import { type CitationTarget, connectCitation, sameSource } from '../ki-sources/sources-scope';
 
 import { citationDisclosureOpen } from './ki-citation.disclosure';
+import { localizer, watchLocale } from '../../utils/locale';
 
 const DEFAULT_LABEL = 'Source {number}: {title}';
+
+type CitationText = 'labelTemplate';
 
 /**
  * A numbered inline reference from an answer to a source card.
@@ -56,6 +59,8 @@ export class KiCitation {
   };
 
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.disconnect = connectCitation(this.host, this.update);
   }
 
@@ -64,6 +69,8 @@ export class KiCitation {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.disconnect?.();
     this.overlay.hide();
     this.pointerInside = false;
@@ -171,7 +178,17 @@ export class KiCitation {
     }
   };
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: CitationText): string {
+    this.localized ??= localizer(this.host, 'ki-citation');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-citation');
     const source = this.target?.source;
     if (!source) {
       return <Host data-unresolved />;
@@ -187,7 +204,7 @@ export class KiCitation {
           part="link"
           {...(source.href === undefined ? { type: 'button' } : { href: source.href })}
           tabIndex={0}
-          aria-label={formatSourceLabel(this.labelTemplate || DEFAULT_LABEL, {
+          aria-label={formatSourceLabel(this.t('labelTemplate') || DEFAULT_LABEL, {
             number: String(source.number),
             title: source.title,
           })}

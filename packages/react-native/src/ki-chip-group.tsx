@@ -17,6 +17,7 @@ import type { KiChipProps } from './generated/ki-chip.js';
 import { KiChip } from './ki-chip.js';
 import { focusOverlayField } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiChipGroupProps, KiChipReorderDetail } from './generated/ki-chip-group.js';
@@ -35,6 +36,7 @@ interface Drag {
 export function KiChipGroup(props: KiChipGroupProps): ReactElement {
   const options = resolveKiChipGroupProps(props);
   const { tokens, direction, typography } = useComponentTheme('ki-chip-group');
+  const localized = useLocalizer('ki-chip-group');
   const authored = Children.toArray(options.children).flatMap((child) =>
     isValidElement<KiChipProps>(child) && child.type === KiChip && child.key !== null
       ? [{ child, id: child.key, chip: resolveKiChipProps(child.props) }]
@@ -108,7 +110,14 @@ export function KiChipGroup(props: KiChipGroupProps): ReactElement {
     order.splice(toIndex, 0, id);
     pendingMove.current = { value: entry.chip.value, fromIndex, toIndex };
     setRoster((current) => ({ ...current, order }));
-    setMessage(positionAnnouncement(options.reorderAnnouncement, label, toIndex, order.length));
+    setMessage(
+      positionAnnouncement(
+        localized('reorderAnnouncement', options.reorderAnnouncement),
+        label,
+        toIndex,
+        order.length,
+      ),
+    );
   }
 
   function destination(session: Drag, pageX: number, pageY: number): Insertion | undefined {

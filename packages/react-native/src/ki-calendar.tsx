@@ -43,6 +43,7 @@ import type {
 } from './generated/ki-calendar.js';
 import type { NativeTokens } from './generated/theme-types.js';
 import { GroupedControl } from './grouped-control.js';
+import { useLocalizer } from './locale-text.js';
 import type { ResolveControlInk } from './grouped-control.js';
 import { KiCalendarEvent } from './ki-calendar-event.js';
 import { useComponentTheme } from './theme-context.js';
@@ -405,7 +406,22 @@ function CalendarDay({
 
 /** Browses a local month, week or day and activates scheduled events. */
 export function KiCalendar(props: KiCalendarProps): ReactElement {
-  const calendar = resolveKiCalendarProps(props);
+  const resolved = resolveKiCalendarProps(props);
+  const localized = useLocalizer('ki-calendar');
+  const calendar = {
+    ...resolved,
+    allDayLabel: localized('allDayLabel', resolved.allDayLabel),
+    continuesLabel: localized('continuesLabel', resolved.continuesLabel),
+    continuesUntilLabel: localized('continuesUntilLabel', resolved.continuesUntilLabel),
+    dayLabel: localized('dayLabel', resolved.dayLabel),
+    monthLabel: localized('monthLabel', resolved.monthLabel),
+    moreLabel: localized('moreLabel', resolved.moreLabel),
+    nextLabel: localized('nextLabel', resolved.nextLabel),
+    previousLabel: localized('previousLabel', resolved.previousLabel),
+    todayLabel: localized('todayLabel', resolved.todayLabel),
+    viewLabel: localized('viewLabel', resolved.viewLabel),
+    weekLabel: localized('weekLabel', resolved.weekLabel),
+  };
   const { date, view, locale, firstDayOfWeek, events, children, onKiRangeChange } = calendar;
   const { tokens, typography, direction, scheme } = useComponentTheme(
     'ki-calendar',

@@ -23,10 +23,21 @@ export interface CarouselSlideChangeDetail {
 }
 
 import type { SlideSize } from './ki-carousel.position';
+import { localizer, watchLocale } from '../../utils/locale';
 
 const ITEM_TAG = ['ki', 'carousel', 'item'].join('-');
 const INDICATOR_LIMIT = 20;
 const SCROLL_SETTLE_MS = 150;
+
+type CarouselText =
+  | 'carouselRoleDescription'
+  | 'nextLabel'
+  | 'pauseLabel'
+  | 'playLabel'
+  | 'positionLabel'
+  | 'previousLabel'
+  | 'slideLabel'
+  | 'slideRoleDescription';
 
 /**
  * An ordered, swipeable sequence with previous and next controls and position feedback.
@@ -143,6 +154,10 @@ export class KiCarousel {
   private alignAfterRender = false;
 
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host, () => {
+      this.syncSlides();
+    });
     if (isServer) {
       this.items = Array.from(this.host.children).filter(
         (element): element is HTMLElement => element.localName === ITEM_TAG,
@@ -185,6 +200,8 @@ export class KiCarousel {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.resizeObserver?.disconnect();
     this.viewport?.removeEventListener('scrollend', this.onScrollEnd);
     this.viewport?.removeEventListener('keydown', this.onViewportKey);
@@ -327,7 +344,7 @@ export class KiCarousel {
   };
 
   private positionText(index: number): string {
-    return carouselPositionText(this.slideLabel, index, this.count);
+    return carouselPositionText(this.t('slideLabel'), index, this.count);
   }
 
   private sizeAt(index: number): SlideSize {
@@ -345,7 +362,7 @@ export class KiCarousel {
       // DOM-based accessibility queries do not all account for inert.
       item.ariaHidden = visible ? null : 'true';
       item.role = 'group';
-      item.ariaRoleDescription = this.slideRoleDescription;
+      item.ariaRoleDescription = this.t('slideRoleDescription');
       item.ariaLabel = this.positionText(index);
       item.dataset.kiCarouselSize = this.sizeAt(index);
     }
@@ -548,7 +565,17 @@ export class KiCarousel {
     this.move(1);
   };
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: CarouselText): string {
+    this.localized ??= localizer(this.host, 'ki-carousel');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-carousel');
     const pagination = this.pagination && this.count > 1;
     const largeSequence = this.count > INDICATOR_LIMIT;
     const windowStart = Math.floor((this.position - 1) / INDICATOR_LIMIT) * INDICATOR_LIMIT;
@@ -557,7 +584,7 @@ export class KiCarousel {
         key="carousel"
         role={this.label ? 'region' : undefined}
         aria-label={this.label || undefined}
-        aria-roledescription={this.label ? this.carouselRoleDescription : undefined}
+        aria-roledescription={this.label ? this.t('carouselRoleDescription') : undefined}
         onFocusin={this.onFocusIn}
         onPointerEnter={this.onPointerEnter}
         onPointerLeave={this.onPointerLeave}
@@ -572,7 +599,7 @@ export class KiCarousel {
             onPointerDown={this.rememberRotationIntent}
             onClick={this.toggleRotation}
           >
-            {this.wantsRotation && !this.reducedMotion ? this.pauseLabel : this.playLabel}
+            {this.wantsRotation && !this.reducedMotion ? this.t('pauseLabel') : this.t('playLabel')}
           </button>
         )}
         <div
@@ -594,7 +621,7 @@ export class KiCarousel {
                     key="indicator"
                     count={Math.min(INDICATOR_LIMIT, this.count - windowStart)}
                     current={this.position - windowStart}
-                    label={this.positionLabel}
+                    label={this.t('positionLabel')}
                   ></ki-indicator>
                 </div>
                 {largeSequence && (
@@ -609,7 +636,7 @@ export class KiCarousel {
                   type="button"
                   part="previous"
                   tabIndex={0}
-                  aria-label={this.previousLabel}
+                  aria-label={this.t('previousLabel')}
                   aria-disabled={String(this.limit === 1 || (!this.loop && this.position === 1))}
                   onClick={this.onPrevious}
                 >
@@ -620,7 +647,7 @@ export class KiCarousel {
                   type="button"
                   part="next"
                   tabIndex={0}
-                  aria-label={this.nextLabel}
+                  aria-label={this.t('nextLabel')}
                   aria-disabled={String(
                     this.limit === 1 || (!this.loop && this.position === this.limit),
                   )}

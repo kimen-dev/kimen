@@ -25,6 +25,7 @@ import {
   type KiCommandMatch,
   matchesShortcut,
 } from './ki-command-palette.search';
+import { localizer, watchLocale } from '../../utils/locale';
 
 export interface KiCommandDetail {
   /** Identifier of the command the user ran. */
@@ -39,6 +40,18 @@ function committingComposition(
   // Safari can report the keystroke that commits IME text as non-composing.
   return event.isComposing || event.keyCode === 229;
 }
+
+type CommandPaletteText =
+  | 'closeLabel'
+  | 'emptyLabel'
+  | 'escapeLabel'
+  | 'heading'
+  | 'moveLabel'
+  | 'placeholder'
+  | 'recentLabel'
+  | 'resultsLabel'
+  | 'runLabel'
+  | 'searchLabel';
 
 /**
  * A modal keyboard entry point to application commands.
@@ -122,6 +135,8 @@ export class KiCommandPalette {
   private scrollSelection = false;
 
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.declarationObserver = new MutationObserver(this.readCommands);
     this.declarationObserver.observe(this.host, {
       childList: true,
@@ -136,6 +151,8 @@ export class KiCommandPalette {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.declarationObserver?.disconnect();
     this.shortcutListener?.abort();
     this.pendingCommand = undefined;
@@ -318,7 +335,7 @@ export class KiCommandPalette {
   private escapeKey() {
     return (
       <kbd class="keycap" part="key" dir="ltr" aria-hidden="true">
-        {this.escapeLabel}
+        {this.t('escapeLabel')}
       </kbd>
     );
   }
@@ -334,15 +351,25 @@ export class KiCommandPalette {
     return [...segments, label.slice(from)];
   }
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: CommandPaletteText): string {
+    this.localized ??= localizer(this.host, 'ki-command-palette');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-command-palette');
     const commands = this.commands ?? this.declarations;
-    const groups = commandGroups(commands, this.query, this.recent, this.recentLabel);
+    const groups = commandGroups(commands, this.query, this.recent, this.t('recentLabel'));
     const entries = [...groups.values()].flat();
     const hasIcons = commands.some(({ icon }) => Boolean(icon));
     return (
       <ki-dialog
         open={this.open}
-        heading={this.heading}
+        heading={this.t('heading')}
         closeOnBackdrop
         exportparts="dialog"
         ref={(element) => {
@@ -359,7 +386,7 @@ export class KiCommandPalette {
             part="input"
             type="text"
             role="combobox"
-            aria-label={this.searchLabel}
+            aria-label={this.t('searchLabel')}
             aria-autocomplete="list"
             aria-controls="commands"
             aria-expanded={String(this.open && entries.length > 0)}
@@ -367,7 +394,7 @@ export class KiCommandPalette {
               this.open && entries[this.active] ? `option-${String(this.active)}` : undefined
             }
             autocomplete="off"
-            placeholder={this.placeholder}
+            placeholder={this.t('placeholder')}
             value={this.query}
             onInput={this.onInput}
             onKeyDown={(event) => {
@@ -377,7 +404,7 @@ export class KiCommandPalette {
           <button
             type="button"
             class="close"
-            aria-label={`${this.closeLabel}, ${this.escapeLabel}`}
+            aria-label={`${this.t('closeLabel')}, ${this.t('escapeLabel')}`}
             onKeyDown={startKeyboardPress}
             onKeyUp={releaseKeyboardPress}
             onBlur={endKeyboardPress}
@@ -392,7 +419,7 @@ export class KiCommandPalette {
           id="commands"
           part="listbox"
           role="listbox"
-          aria-label={this.resultsLabel}
+          aria-label={this.t('resultsLabel')}
           hidden={!entries.length}
           tabIndex={-1}
         >
@@ -438,20 +465,20 @@ export class KiCommandPalette {
           ))}
         </div>
         <div role="status" part="empty" class={{ 'has-results': entries.length > 0 }}>
-          {!entries.length && this.open ? this.emptyLabel : ''}
+          {!entries.length && this.open ? this.t('emptyLabel') : ''}
         </div>
         <div part="footer" aria-hidden="true">
           <span>
             {this.keys('↑+↓')}
-            {this.moveLabel}
+            {this.t('moveLabel')}
           </span>
           <span>
             {this.keys('↵')}
-            {this.runLabel}
+            {this.t('runLabel')}
           </span>
           <span>
             {this.escapeKey()}
-            {this.closeLabel}
+            {this.t('closeLabel')}
           </span>
         </div>
       </ki-dialog>

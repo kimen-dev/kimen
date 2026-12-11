@@ -3,8 +3,17 @@ import { Component, Element, Event, type EventEmitter, Prop, State, Watch, h } f
 import { AnchoredOverlay } from '../../utils/anchored-overlay';
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
 import { provenanceText } from './ki-ai-label.provenance';
+import { localizer, watchLocale } from '../../utils/locale';
 
 export type KiAiLabelSize = 'sm' | 'md';
+
+type AiLabelText =
+  | 'generatedAtLabel'
+  | 'label'
+  | 'modelLabel'
+  | 'popoverLabel'
+  | 'revertLabel'
+  | 'triggerLabel';
 
 /**
  * A compact provenance mark for AI-generated content, with optional details
@@ -91,6 +100,8 @@ export class KiAiLabel {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.close();
   }
 
@@ -136,12 +147,27 @@ export class KiAiLabel {
     this.kiRevert.emit();
   };
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.hostElement);
+  }
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: AiLabelText): string {
+    this.localized ??= localizer(this.hostElement, 'ki-ai-label');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.hostElement, 'ki-ai-label');
     const explanation = provenanceText(this.explanation);
     const mark = (
       <span part="label">
         <ki-icon part="icon" name="sparkles" aria-hidden="true" />
-        <span>{this.label}</span>
+        <span>{this.t('label')}</span>
       </span>
     );
     if (!explanation) {
@@ -156,7 +182,7 @@ export class KiAiLabel {
         part="trigger"
         type="button"
         tabIndex={0}
-        aria-label={this.triggerLabel}
+        aria-label={this.t('triggerLabel')}
         aria-haspopup="dialog"
         aria-expanded={String(this.open)}
         ref={(element) => {
@@ -171,7 +197,7 @@ export class KiAiLabel {
         key="provenance"
         part="popover"
         role="dialog"
-        aria-label={this.popoverLabel}
+        aria-label={this.t('popoverLabel')}
         aria-describedby="explanation"
         tabIndex={-1}
         popover="manual"
@@ -187,19 +213,19 @@ export class KiAiLabel {
           <p part="metadata">
             {model ? (
               <span>
-                {this.modelLabel} <bdi>{model}</bdi>
+                {this.t('modelLabel')} <bdi>{model}</bdi>
               </span>
             ) : null}
             {generatedAt ? (
               <span>
-                {this.generatedAtLabel} <bdi>{generatedAt}</bdi>
+                {this.t('generatedAtLabel')} <bdi>{generatedAt}</bdi>
               </span>
             ) : null}
           </p>
         ) : null}
         {this.revertible ? (
           <button part="revert" type="button" tabIndex={0} onClick={this.revert}>
-            {this.revertLabel}
+            {this.t('revertLabel')}
           </button>
         ) : null}
       </div>,

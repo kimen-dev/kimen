@@ -10,6 +10,7 @@ import { ConfirmationModal } from './confirmation-modal.js';
 import { useFeedbackAnnouncement } from './feedback-announcement.js';
 import type { KiConfirmationProps } from './generated/ki-confirmation.js';
 import { resolveKiConfirmationProps } from './generated/ki-confirmation.js';
+import { useLocalizer } from './locale-text.js';
 import { OverlayContent } from './overlay-content.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -21,26 +22,31 @@ const ConfirmationActions = lazy(async () => ({
 
 export function KiConfirmation(props: KiConfirmationProps) {
   const request = resolveKiConfirmationProps(props);
+  const localized = useLocalizer('ki-confirmation');
   const {
     action,
     approveLabel,
-    approvedLabel,
+    approvedLabel: approvedLabelProp,
     children,
     closeLabel,
     consequence,
     denyLabel,
-    deniedLabel,
-    expiredLabel,
+    deniedLabel: deniedLabelProp,
+    expiredLabel: expiredLabelProp,
     heading,
     onKiApprove,
     onKiDeny,
     remember,
-    rememberLabel,
+    rememberLabel: rememberLabelProp,
     resolvedAt,
     resolvedBy,
     state,
     tone,
   } = request;
+  const approvedLabel = localized('approvedLabel', approvedLabelProp);
+  const deniedLabel = localized('deniedLabel', deniedLabelProp);
+  const expiredLabel = localized('expiredLabel', expiredLabelProp);
+  const rememberLabel = localized('rememberLabel', rememberLabelProp);
   const { direction, tokens } = useComponentTheme('ki-confirmation');
   const [previous, setPrevious] = useState({ action, state, revision: 0 });
   const [dismissed, setDismissed] = useState(false);
