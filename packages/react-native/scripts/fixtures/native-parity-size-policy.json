@@ -3,16 +3,16 @@
     "main": 200379,
     "train": {
       "mergedCap": 236054,
-      "bundled": 234544,
-      "pinned": 243353
+      "bundled": 236301,
+      "pinned": 245447
     }
   },
   "genui:ten-tag-app": {
     "main": 119152,
     "train": {
       "mergedCap": 128500,
-      "bundled": 126578,
-      "pinned": 130637
+      "bundled": 127622,
+      "pinned": 131775
     }
   },
   "./ki-avatar": {
@@ -158,8 +158,8 @@
     ],
     "train": {
       "mergedCap": 8282,
-      "bundled": 10866,
-      "pinned": 11312
+      "bundled": 11705,
+      "pinned": 12218
     }
   },
   "./ki-combobox": {
@@ -178,8 +178,8 @@
     ],
     "train": {
       "mergedCap": 10847,
-      "bundled": 12673,
-      "pinned": 13183
+      "bundled": 12837,
+      "pinned": 13358
     }
   },
   "./ki-search": {
@@ -207,7 +207,12 @@
         "name": "inlineLabel",
         "minifiedBytes": 258
       }
-    ]
+    ],
+    "train": {
+      "mergedCap": 3528,
+      "bundled": 3526,
+      "pinned": 3585
+    }
   },
   "./ki-card": {
     "main": 4501,
@@ -264,16 +269,16 @@
     "main": 7937,
     "train": {
       "mergedCap": 8197,
-      "bundled": 8574,
-      "pinned": 8870
+      "bundled": 8912,
+      "pinned": 9218
     }
   },
   "./ki-filter-bar": {
     "main": 10307,
     "train": {
       "mergedCap": 11124,
-      "bundled": 12523,
-      "pinned": 13001
+      "bundled": 12632,
+      "pinned": 13128
     }
   },
   "./ki-toolbar": {
@@ -312,8 +317,8 @@
     "main": 73471,
     "train": {
       "mergedCap": 74715,
-      "bundled": 72041,
-      "pinned": 74515
+      "bundled": 72368,
+      "pinned": 74850
     }
   },
   "./ki-button": {
@@ -368,8 +373,8 @@
     "main": 1200,
     "train": {
       "mergedCap": 1524,
-      "bundled": 1433,
-      "pinned": 1460
+      "bundled": 1514,
+      "pinned": 1535
     }
   },
   "./theme/onmars/ki-button": {
@@ -784,16 +789,16 @@
     "main": 12723,
     "train": {
       "mergedCap": 13472,
-      "bundled": 16035,
-      "pinned": 16730
+      "bundled": 16565,
+      "pinned": 17296
     }
   },
   "./theme/onmars/ki-select": {
     "main": 1350,
     "train": {
       "mergedCap": 1426,
-      "bundled": 1334,
-      "pinned": 1362
+      "bundled": 1428,
+      "pinned": 1464
     }
   },
   "./theme/onmars/ki-search": {
@@ -808,8 +813,8 @@
     "main": 1250,
     "train": {
       "mergedCap": 1338,
-      "bundled": 1245,
-      "pinned": 1274
+      "bundled": 1332,
+      "pinned": 1364
     }
   },
   "./ki-description": {
@@ -912,16 +917,16 @@
     "main": 16138,
     "train": {
       "mergedCap": 16932,
-      "bundled": 19713,
-      "pinned": 20583
+      "bundled": 20196,
+      "pinned": 21114
     }
   },
   "./ki-wizard-step": {
     "main": 13314,
     "train": {
       "mergedCap": 14030,
-      "bundled": 16608,
-      "pinned": 17339
+      "bundled": 17117,
+      "pinned": 17877
     }
   },
   "./ki-ai-label": {
@@ -1008,16 +1013,16 @@
     "main": 2622,
     "train": {
       "mergedCap": 2622,
-      "bundled": 2928,
-      "pinned": 3006
+      "bundled": 3742,
+      "pinned": 3837
     }
   },
   "./ki-tree-item": {
     "main": 3141,
     "train": {
       "mergedCap": 3141,
-      "bundled": 3391,
-      "pinned": 3446
+      "bundled": 3672,
+      "pinned": 3745
     }
   },
   "./ki-time-slot-picker": {
@@ -1034,6 +1039,38 @@
       "mergedCap": 23300,
       "bundled": 23045,
       "pinned": 23880
+    }
+  },
+  "./ki-option": {
+    "main": 2813,
+    "train": {
+      "mergedCap": 2813,
+      "bundled": 2987,
+      "pinned": 3046
+    }
+  },
+  "./ki-sparkline": {
+    "main": 1400,
+    "train": {
+      "mergedCap": 1400,
+      "bundled": 1571,
+      "pinned": 1578
+    }
+  },
+  "./theme/onmars/ki-option": {
+    "main": 650,
+    "train": {
+      "mergedCap": 650,
+      "bundled": 655,
+      "pinned": 659
+    }
+  },
+  "./theme/material3/ki-option": {
+    "main": 650,
+    "train": {
+      "mergedCap": 650,
+      "bundled": 660,
+      "pinned": 665
     }
   }
 }

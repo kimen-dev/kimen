@@ -76,7 +76,7 @@ import { KiPlanState, KiPlanStepData } from "./components/ki-plan/ki-plan";
 import { KiPlanStepState } from "./components/ki-plan-step/ki-plan-step";
 import { KiPopoverAppearance, KiPopoverKind, KiPopoverPlacement } from "./components/ki-popover/ki-popover";
 import { KiProgressShape } from "./components/ki-progress/ki-progress";
-import { KiPromptInputStatus, KiPromptInputSubmitDetail, KiPromptInputSubmitOn } from "./components/ki-prompt-input/ki-prompt-input";
+import { KiPromptInputBusyLayout, KiPromptInputStatus, KiPromptInputSubmitDetail, KiPromptInputSubmitOn } from "./components/ki-prompt-input/ki-prompt-input";
 import { KiPromptMentionTrigger, KiPromptSuggestDetail } from "./components/ki-prompt-input/ki-prompt-input.mentions";
 import { KiRadioGroupSize } from "./components/ki-radio-group/ki-radio-group";
 import { KiRatingTone } from "./components/ki-rating/ki-rating";
@@ -116,7 +116,7 @@ import { TopNavScrollBehavior, TopNavTitleAlign, TopNavVariant } from "./compone
 import { TopNavSize } from "./components/ki-top-nav/ki-top-nav.layout";
 import { KiTourEndDetail, KiTourEntry, KiTourStepChangeDetail } from "./components/ki-tour/ki-tour";
 import { KiTranscriptSegment } from "./components/ki-transcript/ki-transcript.model";
-import { KiTreeSelection } from "./components/ki-tree/ki-tree";
+import { KiTreeMoveDetail, KiTreeSelection } from "./components/ki-tree/ki-tree";
 import { KiUserMenuSelectDetail, KiUserMenuTheme } from "./components/ki-user-menu/ki-user-menu";
 import { KiVoiceInputState } from "./components/ki-voice-input/ki-voice-input";
 import { KiWizardItem } from "./components/ki-wizard/ki-wizard";
@@ -195,7 +195,7 @@ export { KiPlanState, KiPlanStepData } from "./components/ki-plan/ki-plan";
 export { KiPlanStepState } from "./components/ki-plan-step/ki-plan-step";
 export { KiPopoverAppearance, KiPopoverKind, KiPopoverPlacement } from "./components/ki-popover/ki-popover";
 export { KiProgressShape } from "./components/ki-progress/ki-progress";
-export { KiPromptInputStatus, KiPromptInputSubmitDetail, KiPromptInputSubmitOn } from "./components/ki-prompt-input/ki-prompt-input";
+export { KiPromptInputBusyLayout, KiPromptInputStatus, KiPromptInputSubmitDetail, KiPromptInputSubmitOn } from "./components/ki-prompt-input/ki-prompt-input";
 export { KiPromptMentionTrigger, KiPromptSuggestDetail } from "./components/ki-prompt-input/ki-prompt-input.mentions";
 export { KiRadioGroupSize } from "./components/ki-radio-group/ki-radio-group";
 export { KiRatingTone } from "./components/ki-rating/ki-rating";
@@ -235,7 +235,7 @@ export { TopNavScrollBehavior, TopNavTitleAlign, TopNavVariant } from "./compone
 export { TopNavSize } from "./components/ki-top-nav/ki-top-nav.layout";
 export { KiTourEndDetail, KiTourEntry, KiTourStepChangeDetail } from "./components/ki-tour/ki-tour";
 export { KiTranscriptSegment } from "./components/ki-transcript/ki-transcript.model";
-export { KiTreeSelection } from "./components/ki-tree/ki-tree";
+export { KiTreeMoveDetail, KiTreeSelection } from "./components/ki-tree/ki-tree";
 export { KiUserMenuSelectDetail, KiUserMenuTheme } from "./components/ki-user-menu/ki-user-menu";
 export { KiVoiceInputState } from "./components/ki-voice-input/ki-voice-input";
 export { KiWizardItem } from "./components/ki-wizard/ki-wizard";
@@ -4526,15 +4526,30 @@ export namespace Components {
      */
     interface KiKbd {
         /**
+          * Visible abbreviation for the Alt key outside Apple platforms.
+          * @default 'Alt'
+         */
+        "altKeyLabel"?: string;
+        /**
           * Spoken name for the Alt key.
           * @default 'Alt'
          */
         "altLabel": string;
         /**
+          * Draw the whole combination in one keycap. Its accessible name stays the sequence of spoken key names.
+          * @default false
+         */
+        "combined"?: boolean;
+        /**
           * Spoken name for the Command glyph.
           * @default 'Command'
          */
         "commandLabel": string;
+        /**
+          * Visible abbreviation for the Control key outside Apple platforms.
+          * @default 'Ctrl'
+         */
+        "controlKeyLabel"?: string;
         /**
           * Spoken name for the Control key.
           * @default 'Control'
@@ -4545,6 +4560,11 @@ export namespace Components {
           * @default 'Enter'
          */
         "enterLabel": string;
+        /**
+          * Visible abbreviation for the Escape key.
+          * @default 'Esc'
+         */
+        "escapeKeyLabel"?: string;
         /**
           * Spoken name for the Escape key.
           * @default 'Escape'
@@ -4566,6 +4586,11 @@ export namespace Components {
           * @default 'Option'
          */
         "optionLabel": string;
+        /**
+          * Visible abbreviation for the Shift key outside Apple platforms.
+          * @default 'Shift'
+         */
+        "shiftKeyLabel"?: string;
         /**
           * Spoken name for the Shift key.
           * @default 'Shift'
@@ -5390,6 +5415,24 @@ export namespace Components {
         "value"?: string;
     }
     /**
+     * A named group of options in a `ki-select`, shown under a heading.
+     * Like `ki-option`, it is declarative data: the owning `ki-select` paints the
+     * heading and the options, announces them as a group named by the label, and
+     * skips the heading in keyboard navigation and typeahead. Grouping changes
+     * neither the order, the values nor the submitted value.
+     * @whenToUse split a long `ki-select` list into named sections, such as the
+     * parts of a document or the families of a model list.
+     * @whenNotToUse `ki-option-group` outside a `ki-select`, nesting it inside
+     * another group, using it in `ki-combobox` (which keeps a flat list), or for a
+     * heading that should be selectable (declare an option instead).
+     */
+    interface KiOptionGroup {
+        /**
+          * Heading shown above the group's options and the accessible name of the group in the list. When NOT to use: do not leave it empty; an unnamed group is announced without a name.
+         */
+        "label": string;
+    }
+    /**
      * Arranges a page title with its location, supporting details and actions.
      * @whenToUse give a page a consistent heading and place for navigation and actions.
      * @whenNotToUse title dialogs or cards. Use their own heading APIs.
@@ -5718,6 +5761,16 @@ export namespace Components {
           * @default 'Attachments'
          */
         "attachmentsLabel": string;
+        /**
+          * What replaces the field while a response is pending. The default keeps the field in place. The bar layout hides the field, the attachments and the tools, and leaves the status and Stop.
+          * @default 'field'
+         */
+        "busyLayout"?: KiPromptInputBusyLayout;
+        /**
+          * Visible polite status in the bar layout while a response is pending.
+          * @default 'Thinking…'
+         */
+        "busyMessage"?: string;
         /**
           * Name of the default / suggestion list.
           * @default 'Command'
@@ -6483,6 +6536,9 @@ export namespace Components {
      * `willValidate` synchronously on a defined custom element.
      * On web, closed-state typeahead opens the list on the matching enabled option.
      * Typing refines the highlighted choice by prefix. Enter or Space commits it.
+     * Options may sit under a `ki-option-group` heading. A heading is announced as
+     * the name of its group and is never highlighted, chosen or matched by typeahead.
+     * Grouping changes neither the order of the options nor their values.
      * @whenToUse choose exactly one value from a known closed list, especially
      * when there are roughly five or more choices or space is limited.
      * @whenNotToUse `ki-radio-group` for a few always-visible choices,
@@ -8542,10 +8598,35 @@ export namespace Components {
      */
     interface KiTree {
         /**
+          * Localized announcement of a move that was cancelled or refused. Uses {item}.
+          * @default 'Move cancelled: {item}'
+         */
+        "cancelLabel"?: string;
+        /**
+          * Localized announcement of the position a drag points at. Uses {parent} and {position}.
+          * @default '{parent}, position {position}'
+         */
+        "destinationLabel"?: string;
+        /**
           * Accessible name of the hierarchy. Localize it and make it distinct among nearby trees.
           * @default 'Tree'
          */
         "label": string;
+        /**
+          * Localized announcement when a drag picks up an item. Uses {item}.
+          * @default 'Picked up {item}'
+         */
+        "pickupLabel"?: string;
+        /**
+          * Lets people reorder items by dragging a row or with Alt and the arrow keys. The tree only requests each move. Apply it to your own list of items.
+          * @default false
+         */
+        "reorderable"?: boolean;
+        /**
+          * Localized announcement of a requested move. Uses {item}, {parent} and {position}.
+          * @default 'Move requested: {item} to {parent}, position {position}'
+         */
+        "requestLabel"?: string;
         /**
           * Use none for navigation, single for one selected item, or multiple for checkable branches.
           * @default 'single'
@@ -11432,6 +11513,24 @@ declare global {
         new (): HTMLKiOptionElement;
     };
     /**
+     * A named group of options in a `ki-select`, shown under a heading.
+     * Like `ki-option`, it is declarative data: the owning `ki-select` paints the
+     * heading and the options, announces them as a group named by the label, and
+     * skips the heading in keyboard navigation and typeahead. Grouping changes
+     * neither the order, the values nor the submitted value.
+     * @whenToUse split a long `ki-select` list into named sections, such as the
+     * parts of a document or the families of a model list.
+     * @whenNotToUse `ki-option-group` outside a `ki-select`, nesting it inside
+     * another group, using it in `ki-combobox` (which keeps a flat list), or for a
+     * heading that should be selectable (declare an option instead).
+     */
+    interface HTMLKiOptionGroupElement extends Components.KiOptionGroup, HTMLStencilElement {
+    }
+    var HTMLKiOptionGroupElement: {
+        prototype: HTMLKiOptionGroupElement;
+        new (): HTMLKiOptionGroupElement;
+    };
+    /**
      * Arranges a page title with its location, supporting details and actions.
      * @whenToUse give a page a consistent heading and place for navigation and actions.
      * @whenNotToUse title dialogs or cards. Use their own heading APIs.
@@ -11812,6 +11911,9 @@ declare global {
      * `willValidate` synchronously on a defined custom element.
      * On web, closed-state typeahead opens the list on the matching enabled option.
      * Typing refines the highlighted choice by prefix. Enter or Space commits it.
+     * Options may sit under a `ki-option-group` heading. A heading is announced as
+     * the name of its group and is never highlighted, chosen or matched by typeahead.
+     * Grouping changes neither the order of the options nor their values.
      * @whenToUse choose exactly one value from a known closed list, especially
      * when there are roughly five or more choices or space is limited.
      * @whenNotToUse `ki-radio-group` for a few always-visible choices,
@@ -12592,6 +12694,7 @@ declare global {
     };
     interface HTMLKiTreeElementEventMap {
         "ki-selection-change": { selectedItems: HTMLKiTreeItemElement[] };
+        "ki-move": KiTreeMoveDetail;
     }
     /**
      * A named hierarchy with collapsible branches and independent keyboard focus.
@@ -12905,6 +13008,7 @@ declare global {
         "ki-notification-center": HTMLKiNotificationCenterElement;
         "ki-number-input": HTMLKiNumberInputElement;
         "ki-option": HTMLKiOptionElement;
+        "ki-option-group": HTMLKiOptionGroupElement;
         "ki-page-header": HTMLKiPageHeaderElement;
         "ki-pagination": HTMLKiPaginationElement;
         "ki-plan": HTMLKiPlanElement;
@@ -17540,15 +17644,30 @@ declare namespace LocalJSX {
      */
     interface KiKbd {
         /**
+          * Visible abbreviation for the Alt key outside Apple platforms.
+          * @default 'Alt'
+         */
+        "altKeyLabel"?: string;
+        /**
           * Spoken name for the Alt key.
           * @default 'Alt'
          */
         "altLabel"?: string;
         /**
+          * Draw the whole combination in one keycap. Its accessible name stays the sequence of spoken key names.
+          * @default false
+         */
+        "combined"?: boolean;
+        /**
           * Spoken name for the Command glyph.
           * @default 'Command'
          */
         "commandLabel"?: string;
+        /**
+          * Visible abbreviation for the Control key outside Apple platforms.
+          * @default 'Ctrl'
+         */
+        "controlKeyLabel"?: string;
         /**
           * Spoken name for the Control key.
           * @default 'Control'
@@ -17559,6 +17678,11 @@ declare namespace LocalJSX {
           * @default 'Enter'
          */
         "enterLabel"?: string;
+        /**
+          * Visible abbreviation for the Escape key.
+          * @default 'Esc'
+         */
+        "escapeKeyLabel"?: string;
         /**
           * Spoken name for the Escape key.
           * @default 'Escape'
@@ -17580,6 +17704,11 @@ declare namespace LocalJSX {
           * @default 'Option'
          */
         "optionLabel"?: string;
+        /**
+          * Visible abbreviation for the Shift key outside Apple platforms.
+          * @default 'Shift'
+         */
+        "shiftKeyLabel"?: string;
         /**
           * Spoken name for the Shift key.
           * @default 'Shift'
@@ -18440,6 +18569,24 @@ declare namespace LocalJSX {
         "value"?: string;
     }
     /**
+     * A named group of options in a `ki-select`, shown under a heading.
+     * Like `ki-option`, it is declarative data: the owning `ki-select` paints the
+     * heading and the options, announces them as a group named by the label, and
+     * skips the heading in keyboard navigation and typeahead. Grouping changes
+     * neither the order, the values nor the submitted value.
+     * @whenToUse split a long `ki-select` list into named sections, such as the
+     * parts of a document or the families of a model list.
+     * @whenNotToUse `ki-option-group` outside a `ki-select`, nesting it inside
+     * another group, using it in `ki-combobox` (which keeps a flat list), or for a
+     * heading that should be selectable (declare an option instead).
+     */
+    interface KiOptionGroup {
+        /**
+          * Heading shown above the group's options and the accessible name of the group in the list. When NOT to use: do not leave it empty; an unnamed group is announced without a name.
+         */
+        "label": string;
+    }
+    /**
      * Arranges a page title with its location, supporting details and actions.
      * @whenToUse give a page a consistent heading and place for navigation and actions.
      * @whenNotToUse title dialogs or cards. Use their own heading APIs.
@@ -18798,6 +18945,16 @@ declare namespace LocalJSX {
           * @default 'Attachments'
          */
         "attachmentsLabel"?: string;
+        /**
+          * What replaces the field while a response is pending. The default keeps the field in place. The bar layout hides the field, the attachments and the tools, and leaves the status and Stop.
+          * @default 'field'
+         */
+        "busyLayout"?: KiPromptInputBusyLayout;
+        /**
+          * Visible polite status in the bar layout while a response is pending.
+          * @default 'Thinking…'
+         */
+        "busyMessage"?: string;
         /**
           * Name of the default / suggestion list.
           * @default 'Command'
@@ -19631,6 +19788,9 @@ declare namespace LocalJSX {
      * `willValidate` synchronously on a defined custom element.
      * On web, closed-state typeahead opens the list on the matching enabled option.
      * Typing refines the highlighted choice by prefix. Enter or Space commits it.
+     * Options may sit under a `ki-option-group` heading. A heading is announced as
+     * the name of its group and is never highlighted, chosen or matched by typeahead.
+     * Grouping changes neither the order of the options nor their values.
      * @whenToUse choose exactly one value from a known closed list, especially
      * when there are roughly five or more choices or space is limited.
      * @whenNotToUse `ki-radio-group` for a few always-visible choices,
@@ -21782,14 +21942,43 @@ declare namespace LocalJSX {
      */
     interface KiTree {
         /**
+          * Localized announcement of a move that was cancelled or refused. Uses {item}.
+          * @default 'Move cancelled: {item}'
+         */
+        "cancelLabel"?: string;
+        /**
+          * Localized announcement of the position a drag points at. Uses {parent} and {position}.
+          * @default '{parent}, position {position}'
+         */
+        "destinationLabel"?: string;
+        /**
           * Accessible name of the hierarchy. Localize it and make it distinct among nearby trees.
           * @default 'Tree'
          */
         "label"?: string;
         /**
+          * Requests moving an item to a new position. Positions are zero-based among the item children of one parent, and `to.index` counts after the item is taken out. The tree does not move anything itself. Reorder your own items to confirm. Call `preventDefault()` to refuse the move, which announces its cancellation.
+         */
+        "onKi-move"?: (event: KiTreeCustomEvent<KiTreeMoveDetail>) => void;
+        /**
           * Emitted after a user selection changes. Selected items are in tree order.
          */
         "onKi-selection-change"?: (event: KiTreeCustomEvent<{ selectedItems: HTMLKiTreeItemElement[] }>) => void;
+        /**
+          * Localized announcement when a drag picks up an item. Uses {item}.
+          * @default 'Picked up {item}'
+         */
+        "pickupLabel"?: string;
+        /**
+          * Lets people reorder items by dragging a row or with Alt and the arrow keys. The tree only requests each move. Apply it to your own list of items.
+          * @default false
+         */
+        "reorderable"?: boolean;
+        /**
+          * Localized announcement of a requested move. Uses {item}, {parent} and {position}.
+          * @default 'Move requested: {item} to {parent}, position {position}'
+         */
+        "requestLabel"?: string;
         /**
           * Use none for navigation, single for one selected item, or multiple for checkable branches.
           * @default 'single'
@@ -23485,6 +23674,11 @@ declare namespace LocalJSX {
     interface KiKbdAttributes {
         "keys": string;
         "size": 'sm' | 'md';
+        "combined"?: boolean;
+        "controlKeyLabel"?: string;
+        "shiftKeyLabel"?: string;
+        "altKeyLabel"?: string;
+        "escapeKeyLabel"?: string;
         "commandLabel": string;
         "controlLabel": string;
         "optionLabel": string;
@@ -23659,6 +23853,9 @@ declare namespace LocalJSX {
         "disabled": boolean;
         "description": string;
     }
+    interface KiOptionGroupAttributes {
+        "label": string;
+    }
     interface KiPageHeaderAttributes {
         "heading": string;
         "headingLevel": '1' | '2' | '3';
@@ -23731,12 +23928,14 @@ declare namespace LocalJSX {
         "maxFiles": number;
         "maxSize": number;
         "submitOn": KiPromptInputSubmitOn;
+        "busyLayout"?: KiPromptInputBusyLayout;
         "attachLabel": string;
         "attachmentsLabel": string;
         "removeLabel": string;
         "sendLabel": string;
         "stopLabel": string;
         "writingMessage": string;
+        "busyMessage"?: string;
         "fileTypeMessage": string;
         "fileSizeMessage": string;
         "fileCountMessage": string;
@@ -24282,6 +24481,11 @@ declare namespace LocalJSX {
     interface KiTreeAttributes {
         "label": string;
         "selection": KiTreeSelection;
+        "reorderable"?: boolean;
+        "pickupLabel"?: string;
+        "destinationLabel"?: string;
+        "requestLabel"?: string;
+        "cancelLabel"?: string;
     }
     interface KiTreeItemAttributes {
         "expanded": boolean;
@@ -24528,6 +24732,7 @@ declare namespace LocalJSX {
         "ki-notification-center": Omit<KiNotificationCenter, keyof KiNotificationCenterAttributes> & { [K in keyof KiNotificationCenter & keyof KiNotificationCenterAttributes]?: KiNotificationCenter[K] } & { [K in keyof KiNotificationCenter & keyof KiNotificationCenterAttributes as `attr:${K}`]?: KiNotificationCenterAttributes[K] } & { [K in keyof KiNotificationCenter & keyof KiNotificationCenterAttributes as `prop:${K}`]?: KiNotificationCenter[K] };
         "ki-number-input": Omit<KiNumberInput, keyof KiNumberInputAttributes> & { [K in keyof KiNumberInput & keyof KiNumberInputAttributes]?: KiNumberInput[K] } & { [K in keyof KiNumberInput & keyof KiNumberInputAttributes as `attr:${K}`]?: KiNumberInputAttributes[K] } & { [K in keyof KiNumberInput & keyof KiNumberInputAttributes as `prop:${K}`]?: KiNumberInput[K] } & OneOf<"label", KiNumberInput["label"], KiNumberInputAttributes["label"]>;
         "ki-option": Omit<KiOption, keyof KiOptionAttributes> & { [K in keyof KiOption & keyof KiOptionAttributes]?: KiOption[K] } & { [K in keyof KiOption & keyof KiOptionAttributes as `attr:${K}`]?: KiOptionAttributes[K] } & { [K in keyof KiOption & keyof KiOptionAttributes as `prop:${K}`]?: KiOption[K] };
+        "ki-option-group": Omit<KiOptionGroup, keyof KiOptionGroupAttributes> & { [K in keyof KiOptionGroup & keyof KiOptionGroupAttributes]?: KiOptionGroup[K] } & { [K in keyof KiOptionGroup & keyof KiOptionGroupAttributes as `attr:${K}`]?: KiOptionGroupAttributes[K] } & { [K in keyof KiOptionGroup & keyof KiOptionGroupAttributes as `prop:${K}`]?: KiOptionGroup[K] } & OneOf<"label", KiOptionGroup["label"], KiOptionGroupAttributes["label"]>;
         "ki-page-header": Omit<KiPageHeader, keyof KiPageHeaderAttributes> & { [K in keyof KiPageHeader & keyof KiPageHeaderAttributes]?: KiPageHeader[K] } & { [K in keyof KiPageHeader & keyof KiPageHeaderAttributes as `attr:${K}`]?: KiPageHeaderAttributes[K] } & { [K in keyof KiPageHeader & keyof KiPageHeaderAttributes as `prop:${K}`]?: KiPageHeader[K] };
         "ki-pagination": Omit<KiPagination, keyof KiPaginationAttributes> & { [K in keyof KiPagination & keyof KiPaginationAttributes]?: KiPagination[K] } & { [K in keyof KiPagination & keyof KiPaginationAttributes as `attr:${K}`]?: KiPaginationAttributes[K] } & { [K in keyof KiPagination & keyof KiPaginationAttributes as `prop:${K}`]?: KiPagination[K] };
         "ki-plan": Omit<KiPlan, keyof KiPlanAttributes> & { [K in keyof KiPlan & keyof KiPlanAttributes]?: KiPlan[K] } & { [K in keyof KiPlan & keyof KiPlanAttributes as `attr:${K}`]?: KiPlanAttributes[K] } & { [K in keyof KiPlan & keyof KiPlanAttributes as `prop:${K}`]?: KiPlan[K] };
@@ -25373,6 +25578,19 @@ declare module "@stencil/core" {
              */
             "ki-option": LocalJSX.IntrinsicElements["ki-option"] & JSXBase.HTMLAttributes<HTMLKiOptionElement>;
             /**
+             * A named group of options in a `ki-select`, shown under a heading.
+             * Like `ki-option`, it is declarative data: the owning `ki-select` paints the
+             * heading and the options, announces them as a group named by the label, and
+             * skips the heading in keyboard navigation and typeahead. Grouping changes
+             * neither the order, the values nor the submitted value.
+             * @whenToUse split a long `ki-select` list into named sections, such as the
+             * parts of a document or the families of a model list.
+             * @whenNotToUse `ki-option-group` outside a `ki-select`, nesting it inside
+             * another group, using it in `ki-combobox` (which keeps a flat list), or for a
+             * heading that should be selectable (declare an option instead).
+             */
+            "ki-option-group": LocalJSX.IntrinsicElements["ki-option-group"] & JSXBase.HTMLAttributes<HTMLKiOptionGroupElement>;
+            /**
              * Arranges a page title with its location, supporting details and actions.
              * @whenToUse give a page a consistent heading and place for navigation and actions.
              * @whenNotToUse title dialogs or cards. Use their own heading APIs.
@@ -25558,6 +25776,9 @@ declare module "@stencil/core" {
              * `willValidate` synchronously on a defined custom element.
              * On web, closed-state typeahead opens the list on the matching enabled option.
              * Typing refines the highlighted choice by prefix. Enter or Space commits it.
+             * Options may sit under a `ki-option-group` heading. A heading is announced as
+             * the name of its group and is never highlighted, chosen or matched by typeahead.
+             * Grouping changes neither the order of the options nor their values.
              * @whenToUse choose exactly one value from a known closed list, especially
              * when there are roughly five or more choices or space is limited.
              * @whenNotToUse `ki-radio-group` for a few always-visible choices,

@@ -27,10 +27,10 @@
   },
   "sizeBudget": {
     "marginal": {
-      "brotli": 41317
+      "brotli": 42279
     },
     "worstCase": {
-      "brotli": 48168
+      "brotli": 49153
     },
     "mcpApps": {
       "raw": 12337,
@@ -70,7 +70,7 @@
       "tenComponents": 39
     },
     "tokenTagSheet": {
-      "brotli": 1775
+      "brotli": 1881
     }
   }
 }

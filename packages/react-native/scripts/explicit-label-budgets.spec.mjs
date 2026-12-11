@@ -5,9 +5,9 @@ import { bundleNativeEntry, measureGzipSize } from './size.mjs';
 
 // Reviewed caps for the combined native entries.
 it.each([
-  ['./ki-form', 16_794],
-  ['./ki-wizard', 20_647],
-  ['./ki-wizard-step', 17_403],
+  ['./ki-form', 17_360],
+  ['./ki-wizard', 21_178],
+  ['./ki-wizard-step', 17_941],
   ['./ki-markdown', 13_819],
   ['./ki-transcript', 14_413],
 ])('keeps the production %s consumer within the reviewed train cap', (entry, limit) => {

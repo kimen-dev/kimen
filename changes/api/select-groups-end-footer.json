@@ -121,14 +121,6 @@
       "after": "6684638896a6abc975adb0ede945dcebf0f5eef0dd7c445af96521e76eefd9ab",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": {
-      "after": "b45a0ffc9bd9d14e3a29ee95b83a549a0eaa94b38e0eb289066f7c937c8e6489",
-      "before": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": {
-      "after": "c82ca61ff2ea66a7401a67e796656e17b0458193c8beed60b03b69b67c991502",
-      "before": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6"
-    },
     "/packages/@kimen~1elements/modules/.~1ki-option-group": {
       "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
@@ -148,14 +140,6 @@
     "/packages/@kimen~1elements/modules/.~1ki-option-group/target": {
       "after": "91ae51b9160a21a9d0bff91a6e4be02c6c081c0a61b8b0308d20626e89be4a34",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": {
-      "after": "b45a0ffc9bd9d14e3a29ee95b83a549a0eaa94b38e0eb289066f7c937c8e6489",
-      "before": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": {
-      "after": "c82ca61ff2ea66a7401a67e796656e17b0458193c8beed60b03b69b67c991502",
-      "before": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-contrast-more-select-separator-color": {
       "after": "f46e36484cd60b877c0963080a99597a58e7d3a1c4a8b3b731e8476be9d908b3",

@@ -15,6 +15,13 @@ are generated through [the release pull request](./docs/releasing.md).
 - **elements, react-native:** `label-hidden` on Select, Textarea, Combobox, Number input, Date picker and Time input, as on Input: the label leaves the screen and keeps naming the field ([#867](https://github.com/kimen-dev/kimen/issues/867))
 - **elements:** the chosen menu item fires its own bubbling `ki-activate` on pointer and keyboard activation, before the menu's `ki-select`, so htmx, Alpine or Stimulus can bind each item ([#868](https://github.com/kimen-dev/kimen/issues/868))
 - **tokens, elements:** `--ki-app-shell-aside-padding` and `--ki-app-shell-aside-size` set the app shell's aside region, defaulting to today's values ([#869](https://github.com/kimen-dev/kimen/issues/869))
+- **elements, react-native:** Select groups its options under headings with `ki-option-group`, takes a separator and a `footer` slot, and `ki-option` gains an `end` slot for a status word that is described, not named ([#875](https://github.com/kimen-dev/kimen/issues/875))
+- **elements, react-native:** Prompt input takes a `top` slot above the field, and `busy-layout="bar"` swaps the field for a waiting bar with Stop while a response is on its way; focus moves to Stop and back ([#876](https://github.com/kimen-dev/kimen/issues/876))
+- **elements, react-native:** a `reorderable` tree moves items by pointer and keyboard and asks the app with a cancelable `ki-move`; tree items take an `end` slot ([#877](https://github.com/kimen-dev/kimen/issues/877))
+- **elements:** Kbd's visible key names follow the page language (`Mayús` in Spanish) and `combined` draws a combination in one keycap ([#878](https://github.com/kimen-dev/kimen/issues/878))
+- **tokens, elements, react-native:** `--ki-message-event-align` places a message's event line at the start, centre or end ([#879](https://github.com/kimen-dev/kimen/issues/879))
+- **tokens, elements, react-native:** meter tokens for the track's radius and edge and the indicator's radius draw flat bars, and Sparkline draws bars with `type="bar"` ([#880](https://github.com/kimen-dev/kimen/issues/880))
+- **docs:** an end-to-end testing guide for WebDriver and Playwright ([#881](https://github.com/kimen-dev/kimen/issues/881))
 
 ### Changed
 

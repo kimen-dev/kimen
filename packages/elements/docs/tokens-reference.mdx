@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 615 semantic and 3039
+The value tables list 615 semantic and 3056
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1965,7 +1965,9 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-message-avatar-bg` | `#ffebe5` | Solid primary container of the default assistant avatar. |
 | `--ki-message-avatar-bg-image` | `none` | Optional image over the default assistant avatar background. |
 | `--ki-message-avatar-fg` | `#9a3715` | Glyph ink inside the default assistant avatar. |
+| `--ki-message-event-align` | `0.5` | Position of the event text between its two rules as a fraction of the line: 0 starts the line and removes the leading rule, 0.5 centers it between both rules, 1 ends the line and removes the trailing rule. |
 | `--ki-message-event-fg` | `#5e5953` | Text and icon ink of a system event on the page surface. |
+| `--ki-message-event-text-align` | `center` | Alignment of event text that wraps onto several lines. Use start with an align of 0 and end with an align of 1. |
 | `--ki-message-padding` | `0.5rem 0.75rem` | Block and inline padding inside a user bubble, in that order. |
 | `--ki-message-radius` | `16px` | Radius of the user bubble corners. |
 | `--ki-message-user-backdrop-filter` | `none` | Complete filter behind the user bubble. |
@@ -3062,6 +3064,8 @@ aliases is recomputed only on the root and on theme roots.
 | --- | --- | --- |
 | `--ki-option-disabled-bg` | `#f3f0eb` | color used by the option component for disabled background. |
 | `--ki-option-disabled-fg` | `#6b665f` | color used by the option component for disabled foreground. |
+| `--ki-option-end-fg` | `#5e5953` | Ink of the end content (a status word or badge) after the label of an option in a select list. |
+| `--ki-option-end-font-size` | `0.6875rem` | Type size of the end content of an option. |
 | `--ki-option-font-size` | `0.8125rem` | dimension used by the option component for font size. |
 | `--ki-option-highlight-bg` | `rgba(0, 0, 0, 0.03)` | Keyboard-highlight background for the active option. Set the selected background separately. |
 | `--ki-option-highlight-fg` | `#181613` | color used by the option component for highlight foreground. |
@@ -3074,6 +3078,16 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-option-rest-fg` | `#181613` | color used by the option component for rest foreground. |
 | `--ki-option-selected-bg` | `#ffebe5` | color used by the option component for selected background. |
 | `--ki-option-selected-fg` | `#181613` | color used by the option component for selected foreground. |
+
+### `ki-option-group`
+
+| Token | Value (onmars light) | Description |
+| --- | --- | --- |
+| `--ki-option-group-label-fg` | `#5e5953` | Ink of the group heading shown above the options of a group in a select list. |
+| `--ki-option-group-label-font-size` | `0.6875rem` | Type size of the group heading. |
+| `--ki-option-group-label-font-weight` | `600` | Weight of the group heading. |
+| `--ki-option-group-label-line-height` | `1rem` | Line height of the group heading. |
+| `--ki-option-group-label-padding-block` | `0.25rem` | Space above and below the group heading. |
 
 ### `ki-page-header`
 
@@ -3490,6 +3504,7 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-contrast-more-select-placeholder-fg` | `#5e5953` | --ki-select-placeholder-fg under more contrast: the strengthened neutral ink. |
+| `--ki-contrast-more-select-separator-color` | `rgba(0, 0, 0, 0.48)` | --ki-select-separator-color under more contrast: the rule at 3:1 or more against the listbox. |
 | `--ki-select-border-block-end-width` | `1px` | dimension used by the select component for border block end width. |
 | `--ki-select-border-block-start-width` | `1px` | dimension used by the select component for border block start width. |
 | `--ki-select-border-inline-end-width` | `1px` | dimension used by the select component for border inline end width. |
@@ -3509,6 +3524,10 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-select-focus-ring-width` | `0.125rem` | dimension used by the select component for focus ring width. |
 | `--ki-select-font-size` | `0.8125rem` | dimension used by the select component for font size. |
 | `--ki-select-font-weight` | `600` | Font weight of the selected value in the trigger (600). |
+| `--ki-select-footer-fg` | `#5e5953` | Ink of the note below the options in the listbox. |
+| `--ki-select-footer-font-size` | `0.6875rem` | Type size of the note below the options. |
+| `--ki-select-footer-line-height` | `1rem` | Line height of the note below the options. |
+| `--ki-select-footer-padding-block` | `0.25rem` | Space above and below the note below the options. |
 | `--ki-select-gap` | `0.25rem` | dimension used by the select component for gap. |
 | `--ki-select-height` | `2.5rem` | dimension used by the select component for height. |
 | `--ki-select-hover-bg` | `#ffffff` | Trigger fill on hover, beneath the hover wash. |
@@ -3551,6 +3570,9 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-select-rest-border` | `#86827b` | color used by the select component for rest border. |
 | `--ki-select-rest-fg` | `#181613` | color used by the select component for rest foreground. |
 | `--ki-select-rest-label-fg` | `#5e5953` | color used by the select component for rest label foreground. |
+| `--ki-select-separator-color` | `rgba(24, 22, 19, 0.1)` | Color of the rule a ki-divider draws between options in the listbox. |
+| `--ki-select-separator-margin-block` | `0.25rem` | Space above and below the rule between options in the listbox. |
+| `--ki-select-separator-thickness` | `1px` | Thickness of the rule between options in the listbox. |
 | `--ki-select-sm-font-size` | `0.75rem` | dimension used by the select component for sm font size: caption-2 (Input-cell 8016:286 sm, composed by Dropdown 12041:1595). |
 | `--ki-select-sm-height` | `2rem` | dimension used by the select component for sm height (Input-cell 8016:286 sm, composed by Dropdown 12041:1595: 32px). |
 | `--ki-select-sm-indicator-size` | `1rem` | dimension used by the select component for the sm indicator box (Input-cell 8016:286 sm, composed by Dropdown 12041:1595: icon 16px). |
@@ -4726,6 +4748,7 @@ carrying, `[data-ki-contrast='more']`.
 | `--ki-scene-ink-muted` | `--ki-contrast-more-scene-ink-muted` | `var(--ki-text-high-em)` |
 | `--ki-scene-ink-subtle` | `--ki-contrast-more-scene-ink-subtle` | `var(--ki-text-high-em)` |
 | `--ki-select-placeholder-fg` | `--ki-contrast-more-select-placeholder-fg` | `light-dark(var(--ki-text-supporting), var(--ki-inverse-white-alpha-80))` |
+| `--ki-select-separator-color` | `--ki-contrast-more-select-separator-color` | `var(--ki-outline-strong)` |
 | `--ki-tabs-divider-color` | `--ki-contrast-more-tabs-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-text-supporting` | `--ki-contrast-more-text-supporting` | `var(--ki-inverse-white-alpha-72)` |
 | `--ki-timeline-dot-fg` | `--ki-contrast-more-timeline-dot-fg` | `var(--ki-text-supporting)` |

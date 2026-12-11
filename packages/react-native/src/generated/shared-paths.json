@@ -658,6 +658,9 @@
       "@kimen/react-native/theme/onmars/ki-option": [
         "./tokens/onmars/ki-option.ts"
       ],
+      "@kimen/react-native/theme/onmars/ki-option-group": [
+        "./tokens/onmars/ki-option-group.ts"
+      ],
       "@kimen/react-native/theme/onmars/ki-page-header": [
         "./tokens/onmars/ki-page-header.ts"
       ],
@@ -1026,6 +1029,9 @@
       ],
       "@kimen/react-native/theme/material3/ki-option": [
         "./tokens/material3/ki-option.ts"
+      ],
+      "@kimen/react-native/theme/material3/ki-option-group": [
+        "./tokens/material3/ki-option-group.ts"
       ],
       "@kimen/react-native/theme/material3/ki-page-header": [
         "./tokens/material3/ki-page-header.ts"

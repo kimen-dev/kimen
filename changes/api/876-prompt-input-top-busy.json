@@ -32,14 +32,6 @@
       "after": "3aae6bdddcee7559f0305f81d53f85346b64020c799e1108a0274e39b52186a6",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": {
-      "after": "975aef968a14f557616558c2cba67e370b0120bdb42a92011090800b3206b432",
-      "before": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": {
-      "after": "de910bb206452a397dc264d65955d05c8ccf059b118764cb53bf98509a46c7cb",
-      "before": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6"
-    },
     "/packages/@kimen~1elements/modules/.~1components/symbols/KiPromptInputBusyLayout": {
       "after": "9be004fae57b3b53fd04d57e7f8280fd1c2119b2ddec365943442a86ac78edc3",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
@@ -47,14 +39,6 @@
     "/packages/@kimen~1elements/modules/.~1ki-prompt-input/symbols/KiPromptInputBusyLayout": {
       "after": "9be004fae57b3b53fd04d57e7f8280fd1c2119b2ddec365943442a86ac78edc3",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": {
-      "after": "975aef968a14f557616558c2cba67e370b0120bdb42a92011090800b3206b432",
-      "before": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": {
-      "after": "de910bb206452a397dc264d65955d05c8ccf059b118764cb53bf98509a46c7cb",
-      "before": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6"
     },
     "/packages/@kimen~1elements/modules/.~1loader/symbols/KiPromptInputBusyLayout": {
       "after": "9be004fae57b3b53fd04d57e7f8280fd1c2119b2ddec365943442a86ac78edc3",

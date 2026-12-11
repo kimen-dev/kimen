@@ -5,9 +5,9 @@ import { bundleNativeEntry } from './size.mjs';
 
 // Reviewed caps for the combined native entries.
 it.each([
-  ['./ki-form', 16_794],
-  ['./ki-wizard', 20_647],
-  ['./ki-wizard-step', 17_403],
+  ['./ki-form', 17_360],
+  ['./ki-wizard', 21_178],
+  ['./ki-wizard-step', 17_941],
   ['./ki-calendar', 13_464],
   ['./ki-date-picker', 16_774],
 ])('enforces the %s consumer cap', (entry, cap) => {

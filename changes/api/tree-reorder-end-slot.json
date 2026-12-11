@@ -64,14 +64,6 @@
       "after": "3fa24324acd55536bda133582292bca966535f3d844cbd557f1fefda9a98e9ff",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": {
-      "after": "af5c3e8ee1515bb39fb951b1d51e651e34ecf30a9efa0b744a8090075fb250ad",
-      "before": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5"
-    },
-    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": {
-      "after": "1c9b4792937a7b4136801b1fea95817512ebfc2aaad982faa9906f071b072c95",
-      "before": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6"
-    },
     "/packages/@kimen~1elements/modules/.~1components/symbols/KiTreeMoveDetail": {
       "after": "2f263c61f8d3e0553652829d45db27d027f916888b3625b6e2be728f7b5e6e7c",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
@@ -83,14 +75,6 @@
     "/packages/@kimen~1elements/modules/.~1ki-tree/symbols/KiTreePosition": {
       "after": "ef83e45dcb191dc888ac040fa46d6e3441be562dd79a59143b4c41837bc5ca84",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": {
-      "after": "af5c3e8ee1515bb39fb951b1d51e651e34ecf30a9efa0b744a8090075fb250ad",
-      "before": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5"
-    },
-    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": {
-      "after": "1c9b4792937a7b4136801b1fea95817512ebfc2aaad982faa9906f071b072c95",
-      "before": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6"
     },
     "/packages/@kimen~1elements/modules/.~1loader/symbols/KiTreeMoveDetail": {
       "after": "2f263c61f8d3e0553652829d45db27d027f916888b3625b6e2be728f7b5e6e7c",

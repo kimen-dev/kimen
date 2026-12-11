@@ -165,7 +165,7 @@ export function createSizeLimitConfig({
         ? { entry: [path].flat().map((entryPath) => parse(entryPath).name) }
         : {};
     const gzipCeiling = Math.min(
-      selectEntry ? 9_165 : Infinity,
+      selectEntry ? 10_134 : Infinity,
       ...subject.members.map(
         (tag) => metadataByTag.get(tag)?.sizeBudget?.marginal?.gzip ?? Infinity,
       ),

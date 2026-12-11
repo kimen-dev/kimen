@@ -1368,6 +1368,27 @@ const RELEASE_012_SHARED_DELTAS = {
   genuiHost: { raw: 364 },
 };
 
+// 0.13 (#875-#880): select option groups, the prompt input's top slot and
+// busy bar, tree reordering, kbd key labels, the message event alignment and
+// flat meter and sparkline bars. With the CI zlib the Apps document measures
+// 2,159,554 B raw, 523,336 B gzip and 389,977 B Brotli; the form profile
+// 427,136 B raw, 102,108 B gzip and 85,548 B Brotli; the ten-component page
+// 62,541 B (core and tag sheets) and 74,383 B (full sheet), the button page
+// 39,160 B (full sheet); MCP server startup 1,099,572 B gzip and 793,100 B
+// Brotli; the GenUI host 274,882 B raw, 64,520 B gzip and 55,446 B Brotli;
+// the onmars sheet and the ten-component token page grow by 121 B and 6 B.
+// Keep 64 B above each measurement.
+const RELEASE_013_SHARED_DELTAS = {
+  mcpApps: { raw: 18_115, gzip: 4_611, brotli: 3_287 },
+  mcpAppsForm: { raw: 4_312, gzip: 1_526, brotli: 881 },
+  pages: { tenComponents: 934 },
+  fullSheetPages: { button: 165, tenComponents: 1_000 },
+  mcpServer: { gzip: 6_812, brotli: 4_530 },
+  genuiHost: { raw: 987, gzip: 205, brotli: 136 },
+  tokenStylesheets: { onmars: 185 },
+  tokenSheets: { tenComponentPage: 70 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1508,6 +1529,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     FEEDBACK_011_SHARED_DELTAS,
     REVIEW_011_SHARED_DELTAS,
     RELEASE_012_SHARED_DELTAS,
+    RELEASE_013_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

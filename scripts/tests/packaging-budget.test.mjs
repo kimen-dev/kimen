@@ -627,7 +627,7 @@ test('Spec 005 caps the startup pair and managed-position entry independently', 
         path: '/tmp/ki-select-composite.ts',
         entry: ['ki-select-composite'],
         ignore: ['./stencil-client.js'],
-        limit: '9165 B',
+        limit: '9500 B',
       },
       {
         path: '/tmp/ki-select-composite.ts',
