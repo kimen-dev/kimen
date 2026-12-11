@@ -259,7 +259,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S37 | Applies | Without the reorderable setting, rows expose no move action. |
 | S38 | Not applicable | Hardware arrow keys and focus traversal belong to the platform. |
 | S39 | Applies | Pressing a row still selects it and reports no move. |
-| S40 | Adapted | Move actions carry localized names. Hardware shortcuts belong to the platform. |
+| S40 | Adapted | Move actions carry localized names. Key shortcuts belong to the platform. |
 | S41 | Applies | A disabled row exposes no move action. |
 | S42 | Not applicable | Without a pointer drag, no drop can land inside the moving row. The actions only enter the previous sibling. |
 | S43 | Applies | The end content renders after the label. |
@@ -310,7 +310,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S37 | Applies | Without the reorderable setting, rows expose no move action. |
 | S38 | Not applicable | Hardware arrow keys and focus traversal belong to the platform. |
 | S39 | Applies | Pressing a row still selects it and reports no move. |
-| S40 | Adapted | Move actions carry localized names. Hardware shortcuts belong to the platform. |
+| S40 | Adapted | Move actions carry localized names. Key shortcuts belong to the platform. |
 | S41 | Applies | A disabled row exposes no move action. |
 | S42 | Not applicable | Without a pointer drag, no drop can land inside the moving row. The actions only enter the previous sibling. |
 | S43 | Applies | The end content renders after the label. |
