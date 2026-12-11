@@ -22,6 +22,7 @@ import { useKiFormField } from './form-controller.js';
 import { resolveKiTimeSlotPickerProps } from './generated/ki-time-slot-picker.js';
 import type { KiTimeSlotPickerProps } from './generated/ki-time-slot-picker.js';
 import { markInteractive } from './interactive-mark.js';
+import { useLocalizer } from './locale-text.js';
 import { PickerChoice } from './picker-choice.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -41,6 +42,7 @@ function supportedLocale(locale: string | undefined): string | undefined {
 /** Chooses and confirms an available appointment in the displayed time zone. */
 export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
   const options = resolveKiTimeSlotPickerProps(props);
+  const localized = useLocalizer('ki-time-slot-picker');
   const { tokens, typography, direction } = useComponentTheme('ki-time-slot-picker', 'ki-button');
   const target = useRef<ComponentRef<typeof View>>(null);
   const firstSlot = useRef<ComponentRef<typeof View>>(null);
@@ -92,11 +94,11 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
   const first = appointmentFocus(slots, -1, 'first');
   const invalid =
     !selected && (options.required || value)
-      ? (fieldHint(options.invalidLabel) ?? defaultInvalidLabel)
+      ? localized('invalidLabel', fieldHint(options.invalidLabel) ?? defaultInvalidLabel)
       : undefined;
   const { error, onLayout } = useKiFormField({
     name: options.name ?? '',
-    label: options.label,
+    label: localized('label', options.label),
     value: selected?.start,
     disabled: options.disabled,
     layoutTarget: target,
@@ -112,7 +114,7 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
       ? `${selectedDay.name} · ${formats.range(selected)} ${timeZone}`
       : first
         ? undefined
-        : options.emptyLabel;
+        : localized('emptyLabel', options.emptyLabel);
   useAnnouncement(summary);
 
   useLayoutEffect(() => {
@@ -122,7 +124,7 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
   }, [pending, options.onKiChange]);
 
   const text = { ...typography['body-1'], color: tokens['ki-text-high-em'] };
-  const zoneDescription = [options.timeZoneLabel, timeZone].join(': ');
+  const zoneDescription = [localized('timeZoneLabel', options.timeZoneLabel), timeZone].join(': ');
   const gap = tokens['ki-time-slot-picker-gap'];
   const row = { direction, flexDirection: 'row', flexWrap: 'wrap', gap } as const;
   const fill = tokens['ki-surface-primary-med-em'];
@@ -155,10 +157,14 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
       style={{ direction, gap }}
     >
       <Text accessibilityRole="header" style={text}>
-        {options.label}
+        {localized('label', options.label)}
       </Text>
       {zones.length > 1 ? (
-        <View role="group" accessibilityLabel={options.timeZoneLabel} style={row}>
+        <View
+          role="group"
+          accessibilityLabel={localized('timeZoneLabel', options.timeZoneLabel)}
+          style={row}
+        >
           {zones.map((item) => (
             <PickerChoice
               key={item}
@@ -179,7 +185,7 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
         <Text style={text}>{zoneDescription}</Text>
       )}
       {days.length > 1 && (
-        <View role="group" accessibilityLabel={options.dayLabel} style={row}>
+        <View role="group" accessibilityLabel={localized('dayLabel', options.dayLabel)} style={row}>
           {days.map((item) => (
             <PickerChoice
               key={item.id}
@@ -200,7 +206,9 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
       <View
         role="group"
         accessibilityLabel={
-          day ? options.slotsLabel.replaceAll('{date}', () => day.name) : options.emptyLabel
+          day
+            ? localized('slotsLabel', options.slotsLabel).replaceAll('{date}', () => day.name)
+            : localized('emptyLabel', options.emptyLabel)
         }
         style={row}
       >
@@ -227,8 +235,8 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
       {summary && <Text style={text}>{summary}</Text>}
       <FieldMessage error={invalid && error !== undefined ? invalid : undefined} />
       <PickerChoice
-        label={options.confirmLabel}
-        fallbackName={defaultConfirmLabel}
+        label={localized('confirmLabel', options.confirmLabel)}
+        fallbackName={localized('confirmLabel', defaultConfirmLabel)}
         filled={!options.disabled && selected !== undefined}
         disabled={options.disabled || selected === undefined}
         selectedFill={tokens['ki-button-primary-neutral-rest-bg']}

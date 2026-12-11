@@ -14,6 +14,7 @@ import type { KiStepperProps } from './generated/ki-stepper.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiIcon } from './ki-icon.js';
 import { KiStep } from './ki-step.js';
+import { useLocalizer } from './locale-text.js';
 import type { KiStepProps } from './ki-step.js';
 import { StepContext, stepperLabels } from './step-context.js';
 import { useComponentTheme } from './theme-context.js';
@@ -31,7 +32,16 @@ export function KiStepper(props: KiStepperProps): ReactElement {
   const focus = useFocusOutline();
   const [width, setWidth] = useState(0);
   const [expanded, setExpanded] = useState(false);
-  const labels = stepperLabels(resolved);
+  const localized = useLocalizer('ki-stepper');
+  const english = stepperLabels(resolved);
+  const labels = {
+    done: localized('doneLabel', english.done),
+    current: localized('currentLabel', english.current),
+    upcoming: localized('upcomingLabel', english.upcoming),
+    error: localized('errorLabel', english.error),
+    summary: localized('summaryLabel', english.summary),
+    count: localized('countLabel', english.count),
+  };
   let current = 0;
   const steps = Children.toArray(children)
     .filter(isStep)

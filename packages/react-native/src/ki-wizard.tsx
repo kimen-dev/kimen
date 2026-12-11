@@ -23,6 +23,7 @@ import type { KiNativeFormValues } from './form-controller.js';
 import { resolveKiWizardProps } from './generated/ki-wizard.js';
 import type { KiWizardProps } from './generated/ki-wizard.js';
 import { CompositeAction } from './composite-action.js';
+import { useLocalizer } from './locale-text.js';
 import { NavigationName } from './navigation-accessibility.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { formInk } from './form-contrast.js';
@@ -52,6 +53,9 @@ const AuthoredStep = lazy(async () => ({
 
 export function KiWizard(props: KiWizardProps) {
   const options = resolveKiWizardProps(props);
+  const localized = useLocalizer('ki-wizard');
+  const currentLabel = localized('currentLabel', options.currentLabel);
+  const errorLabel = localized('errorLabel', options.errorLabel);
   const { direction, tokens, typography } = useComponentTheme('ki-wizard', 'ki-card');
   const [current, setCurrent] = useOverlayValue(options.current, options.current !== undefined);
   const [steps, setSteps] = useState<ReadonlyMap<string, WizardRegistration>>(() => new Map());
@@ -91,15 +95,15 @@ export function KiWizard(props: KiWizardProps) {
   const visibleSteps = active ? roster : (definitions ?? []);
   const visibleIndex = active ? index : wizardActiveIndex(visibleSteps, current);
   const preview = active ? undefined : definitions?.[visibleIndex];
-  const count = options.countLabel
+  const count = localized('countLabel', options.countLabel)
     .replaceAll('{current}', String(visibleIndex + 1))
     .replaceAll('{total}', String(visibleSteps.length));
   const status = options.statusLabel ? `${count} · ${options.statusLabel}` : count;
   const stateLabel = {
-    current: options.currentLabel,
-    done: options.doneLabel,
-    error: options.errorLabel,
-    upcoming: options.upcomingLabel,
+    current: currentLabel,
+    done: localized('doneLabel', options.doneLabel),
+    error: errorLabel,
+    upcoming: localized('upcomingLabel', options.upcomingLabel),
   };
   const paint = tokens['ki-card-bg'];
 
@@ -120,19 +124,19 @@ export function KiWizard(props: KiWizardProps) {
       if (active?.identity !== transition.step.identity) return;
       void active.controller.focusStep(transition.invalid);
       announceNative(
-        `${active.label}, ${transition.invalid ? options.errorLabel : options.currentLabel}, ${count}`,
+        `${active.label}, ${transition.invalid ? errorLabel : currentLabel}, ${count}`,
       );
       options.onKiStepChange?.({ current: active.id });
     } else if (changed && previous && active && previous !== active.identity) {
       void active.controller.focusStep();
-      announceNative(`${active.label}, ${options.currentLabel}, ${count}`);
+      announceNative(`${active.label}, ${currentLabel}, ${count}`);
     }
   }, [
     active,
     count,
     options.current,
-    options.currentLabel,
-    options.errorLabel,
+    currentLabel,
+    errorLabel,
     options.onKiStepChange,
     transition,
   ]);
@@ -260,10 +264,10 @@ export function KiWizard(props: KiWizardProps) {
               label={label}
               description={description}
               schema={schema}
-              chooseLabel={options.chooseLabel}
-              integerLabel={options.integerLabel}
-              maxLengthLabel={options.maxLengthLabel}
-              minLengthLabel={options.minLengthLabel}
+              chooseLabel={localized('chooseLabel', options.chooseLabel)}
+              integerLabel={localized('integerLabel', options.integerLabel)}
+              maxLengthLabel={localized('maxLengthLabel', options.maxLengthLabel)}
+              minLengthLabel={localized('minLengthLabel', options.minLengthLabel)}
             />
           </Suspense>
         ),
@@ -292,7 +296,7 @@ export function KiWizard(props: KiWizardProps) {
         <View
           style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-md'] }}
         >
-          <NavigationName label={options.label} role="group" />
+          <NavigationName label={localized('label', options.label)} role="group" />
           {visibleSteps.map((step, position) => {
             const { id, label } = step;
             return (
@@ -305,7 +309,7 @@ export function KiWizard(props: KiWizardProps) {
                 {[
                   label,
                   stateLabel[wizardStepState(id, position === visibleIndex, invalid, completed)],
-                  position === visibleIndex && invalid === id ? options.errorLabel : undefined,
+                  position === visibleIndex && invalid === id ? errorLabel : undefined,
                 ]
                   .filter(Boolean)
                   .join(', ')}
@@ -334,9 +338,16 @@ export function KiWizard(props: KiWizardProps) {
           <View
             style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-md'] }}
           >
-            {footerAction(options.backLabel, goBack, false, !active || index === 0)}
             {footerAction(
-              visibleIndex === visibleSteps.length - 1 ? options.finishLabel : options.nextLabel,
+              localized('backLabel', options.backLabel),
+              goBack,
+              false,
+              !active || index === 0,
+            )}
+            {footerAction(
+              visibleIndex === visibleSteps.length - 1
+                ? localized('finishLabel', options.finishLabel)
+                : localized('nextLabel', options.nextLabel),
               () => {
                 void goForward();
               },
