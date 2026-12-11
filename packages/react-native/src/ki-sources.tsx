@@ -10,6 +10,7 @@ import { contentItems } from './ai-content.js';
 import { DisclosureAction, DisclosureBody, useDisclosure } from './ai-disclosure.js';
 import { sourceFields, SourceEntry } from './ai-source.js';
 import { resolveKiSourcesProps } from './generated/ki-sources.js';
+import { useLocalizer } from './locale-text.js';
 import type { KiSourcesProps } from './generated/ki-sources.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiIcon } from './ki-icon.js';
@@ -23,6 +24,7 @@ const defaults = resolveKiSourcesProps({});
 
 export function KiSources(props: KiSourcesProps): ReactElement | null {
   const resolved = resolveKiSourcesProps(props);
+  const localized = useLocalizer('ki-sources');
   const { tokens, typography, direction, reducedMotion } = useComponentTheme(
     'ki-sources',
     'ki-icon',
@@ -47,8 +49,8 @@ export function KiSources(props: KiSourcesProps): ReactElement | null {
   if (count === 0) return null;
   const template =
     count === 1
-      ? resolved.sourceCountLabel || defaults.sourceCountLabel
-      : resolved.sourcesCountLabel || defaults.sourcesCountLabel;
+      ? localized('sourceCountLabel', resolved.sourceCountLabel) || defaults.sourceCountLabel
+      : localized('sourcesCountLabel', resolved.sourcesCountLabel) || defaults.sourcesCountLabel;
   const label = formatSourceLabel(template, { count: String(count) });
   const fg = tokens['ki-sources-summary-fg'];
   const scale = tokens['ki-sources-summary-pressed-scale'];

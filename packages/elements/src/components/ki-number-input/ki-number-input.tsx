@@ -9,6 +9,7 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import {
@@ -283,7 +284,10 @@ export class KiNumberInput {
     const fallback =
       valueMissing && input?.validationMessage
         ? input.validationMessage
-        : this.invalidNumberMessage;
+        : localizer(this.host, 'ki-number-input')(
+            'invalidNumberMessage',
+            this.invalidNumberMessage,
+          );
     this.message = fieldValidationMessage(customError, this.errorText, fallback) || ' ';
     this.internals.setValidity(
       { badInput, rangeUnderflow, rangeOverflow, valueMissing, customError: hasCustomError },
@@ -419,7 +423,11 @@ export class KiNumberInput {
     const clamped = clampNumber(value, min, max);
     const adjusted = value !== clamped;
     if (clamped !== undefined && adjusted) {
-      const template = min === clamped ? this.minimumMessage : this.maximumMessage;
+      const text = localizer(this.host, 'ki-number-input');
+      const template =
+        min === clamped
+          ? text('minimumMessage', this.minimumMessage)
+          : text('maximumMessage', this.maximumMessage);
       this.adjustment = template.replaceAll('{value}', () => this.#codec.display(clamped));
       this.#setValue(clamped);
     }
@@ -502,9 +510,11 @@ export class KiNumberInput {
     }
   };
 
-  #renderStepper(increase: boolean, disabled: boolean) {
+  #renderStepper(increase: boolean, disabled: boolean, text: ReturnType<typeof localizer>) {
     const glyph = increase ? increaseGlyph : decreaseGlyph;
-    const template = increase ? this.increaseLabel : this.decreaseLabel;
+    const template = increase
+      ? text('increaseLabel', this.increaseLabel)
+      : text('decreaseLabel', this.decreaseLabel);
     const accessibleName = template.replaceAll('{label}', () => fieldText(this.label)).trim();
     return (
       <button
@@ -534,7 +544,24 @@ export class KiNumberInput {
     );
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
+  // Private: a public lifecycle method would change the frozen root signature.
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    // The validation message is written outside render, so it follows the locale too.
+    this.unwatchLocale = watchLocale(this.host, () => {
+      this.syncForm();
+    });
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const text = localizer(this.host, 'ki-number-input');
     const unit = fieldText(this.unit);
     const disabled = this.#effectiveDisabled;
     const value = finiteNumber(this.value);
@@ -556,6 +583,7 @@ export class KiNumberInput {
             this.#renderStepper(
               false,
               disabled || (min !== undefined && value !== undefined && value <= min),
+              text,
             )}
           <input
             ref={(input) => {
@@ -596,6 +624,7 @@ export class KiNumberInput {
             this.#renderStepper(
               true,
               disabled || (max !== undefined && value !== undefined && value >= max),
+              text,
             )}
         </div>
         <FieldMessage {...messages} />

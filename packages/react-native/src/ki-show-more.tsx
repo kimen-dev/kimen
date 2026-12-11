@@ -8,6 +8,7 @@ import { CompositeAction } from './composite-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import type { KiShowMoreProps } from './generated/ki-show-more.js';
 import { resolveKiShowMoreProps } from './generated/ki-show-more.js';
+import { useLocalizer } from './locale-text.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { useOverlayValue } from './overlay-value.js';
 import { useComponentTheme } from './theme-context.js';
@@ -30,6 +31,7 @@ export function KiShowMore(props: KiShowMoreProps) {
     variant,
     testID,
   } = resolveKiShowMoreProps(props);
+  const localized = useLocalizer('ki-show-more');
   const { tokens, direction, reducedMotion } = useComponentTheme('ki-show-more');
   const [open, setOpen] = useOverlayValue(requested, provided.open);
   const [toggle, reportToggle] = useState<boolean>();
@@ -44,10 +46,13 @@ export function KiShowMore(props: KiShowMoreProps) {
   const visibleCode = open ? codeText : codeText.split(/\r?\n/u).slice(0, limit).join('\n');
   const overflows = lineCount > limit;
   const label = open
-    ? lessLabel
+    ? localized('lessLabel', lessLabel)
     : code
-      ? (allLinesLabel || defaults.allLinesLabel).replaceAll('{count}', String(lineCount))
-      : moreLabel;
+      ? (localized('allLinesLabel', allLinesLabel) || defaults.allLinesLabel).replaceAll(
+          '{count}',
+          String(lineCount),
+        )
+      : localized('moreLabel', moreLabel);
   const text = {
     color: tokens['ki-show-more-content-fg'],
     fontFamily: tokens[code ? 'ki-typography-family-mono' : 'ki-typography-family-body'],
@@ -89,7 +94,9 @@ export function KiShowMore(props: KiShowMoreProps) {
         <ScrollView horizontal>
           <Text
             nativeID={bodyId}
-            accessibilityLabel={codePreviewLabel || defaults.codePreviewLabel}
+            accessibilityLabel={
+              localized('codePreviewLabel', codePreviewLabel) || defaults.codePreviewLabel
+            }
             style={text}
           >
             {visibleCode}

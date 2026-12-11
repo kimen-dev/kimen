@@ -2,6 +2,7 @@ import '../../../icons/circle-check.js';
 import '../../../icons/circle-x.js';
 import '../../../icons/minus.js';
 import { Component, Element, Host, h, Prop } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 
 export type KiPlanStepState = 'pending' | 'todo' | 'running' | 'done' | 'failed' | 'skipped';
 
@@ -44,21 +45,37 @@ export class KiPlanStep {
   /** Localized skipped status. */
   @Prop() skippedLabel = 'Skipped';
 
+  private unwatchLocale: (() => void) | undefined;
+
+  // Private: a public lifecycle method would change the frozen root signature.
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const text = localizer(this.host, 'ki-plan-step');
+    const pending = text('pendingLabel', this.pendingLabel);
+    const running = text('runningLabel', this.runningLabel);
     const labels: Record<string, string> = {
-      pending: this.pendingLabel,
-      todo: this.pendingLabel,
-      running: this.runningLabel,
-      done: this.doneLabel,
-      failed: this.failedLabel,
-      skipped: this.skippedLabel,
+      pending,
+      todo: pending,
+      running,
+      done: text('doneLabel', this.doneLabel),
+      failed: text('failedLabel', this.failedLabel),
+      skipped: text('skippedLabel', this.skippedLabel),
     };
     return (
       <Host role={this.host.parentElement?.matches('ol, ki-plan') ? 'listitem' : undefined}>
         <div part="step">
           <span class="marker" aria-hidden="true">
             {this.state === 'running' ? (
-              <ki-spinner size="sm" label={this.runningLabel} />
+              <ki-spinner size="sm" label={running} />
             ) : this.state === 'done' ? (
               <ki-icon name="circle-check" />
             ) : this.state === 'failed' ? (
@@ -71,7 +88,7 @@ export class KiPlanStep {
           </span>
           <div class="content">
             <span part="status" class="sr-only">
-              {labels[this.state] ?? this.pendingLabel}
+              {labels[this.state] ?? pending}
             </span>
             <span class="text" dir="auto">
               {this.text ?? <slot />}

@@ -1,4 +1,5 @@
 import { Component, Element, Prop, State, h } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 
 export type KiLinkVariant = 'primary' | 'neutral';
 export type KiLinkUnderline = 'always' | 'hover';
@@ -75,13 +76,19 @@ export class KiLink {
 
   private observer?: MutationObserver;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.syncNativeAnchor();
     this.observer = new MutationObserver(this.syncNativeAnchor);
     this.observer.observe(this.host, { childList: true, subtree: true, attributeFilter: ['href'] });
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
   }
 
@@ -96,6 +103,7 @@ export class KiLink {
   }
 
   render() {
+    const text = localizer(this.host, 'ki-link');
     if (this.hasNativeAnchor) return <slot />;
 
     const target = this.external ? '_blank' : this.target;
@@ -121,7 +129,9 @@ export class KiLink {
             <path d="M11 2h7v7h-2V5.4l-6.3 6.3-1.4-1.4L14.6 4H11V2ZM4 5h5v2H5v8h8v-4h2v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" />
           </svg>
         )}
-        {this.external && <span class="external-label">{` ${this.externalLabel}`}</span>}
+        {this.external && (
+          <span class="external-label">{` ${text('externalLabel', this.externalLabel)}`}</span>
+        )}
       </a>
     );
   }

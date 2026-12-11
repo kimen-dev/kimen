@@ -1,4 +1,5 @@
 import { AttachInternals, Component, Element, h, Listen, Prop, State, Watch } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { normalizeLengthLimit } from '../../utils/field-count';
@@ -364,8 +365,9 @@ export class KiRichTextEditor {
     const customError = this.editable && this.customValidity !== '';
     const error = valueMissing || tooLong || customError;
     const fallback = valueMissing
-      ? this.requiredLabel || 'Enter text.'
-      : this.maxlengthLabel || 'Shorten the text to fit the character limit.';
+      ? this.localize('requiredLabel', this.requiredLabel) || 'Enter text.'
+      : this.localize('maxlengthLabel', this.maxlengthLabel) ||
+        'Shorten the text to fit the character limit.';
     const message = error
       ? fieldValidationMessage(customError ? this.customValidity : '', this.errorText, fallback)
       : '';
@@ -728,27 +730,27 @@ export class KiRichTextEditor {
   private toolLabel(tool: Tool): string {
     switch (tool) {
       case 'bold':
-        return this.boldLabel;
+        return this.localize('boldLabel', this.boldLabel);
       case 'italic':
-        return this.italicLabel;
+        return this.localize('italicLabel', this.italicLabel);
       case 'code':
-        return this.codeLabel;
+        return this.localize('codeLabel', this.codeLabel);
       case 'link':
-        return this.linkLabel;
+        return this.localize('linkLabel', this.linkLabel);
       case 'undo':
-        return this.undoLabel;
+        return this.localize('undoLabel', this.undoLabel);
       case 'redo':
-        return this.redoLabel;
+        return this.localize('redoLabel', this.redoLabel);
       case 'p':
-        return this.paragraphLabel;
+        return this.localize('paragraphLabel', this.paragraphLabel);
       case 'ul':
-        return this.bulletListLabel;
+        return this.localize('bulletListLabel', this.bulletListLabel);
       case 'ol':
-        return this.orderedListLabel;
+        return this.localize('orderedListLabel', this.orderedListLabel);
       case 'blockquote':
-        return this.quoteLabel;
+        return this.localize('quoteLabel', this.quoteLabel);
       default:
-        return this.headingLabel.replace('{level}', tool.slice(1));
+        return this.localize('headingLabel', this.headingLabel).replace('{level}', tool.slice(1));
     }
   }
 
@@ -784,9 +786,9 @@ export class KiRichTextEditor {
     if (!this.linkEditor) return null;
     const { address, error, removable } = this.linkEditor;
     return (
-      <div part="link-editor" role="group" aria-label={this.linkLabel}>
+      <div part="link-editor" role="group" aria-label={this.localize('linkLabel', this.linkLabel)}>
         <label class="address">
-          {this.linkUrlLabel}
+          {this.localize('linkUrlLabel', this.linkUrlLabel)}
           <input
             type="text"
             inputMode="url"
@@ -810,7 +812,7 @@ export class KiRichTextEditor {
             this.setLink();
           }}
         >
-          {this.applyLinkLabel}
+          {this.localize('applyLinkLabel', this.applyLinkLabel)}
         </button>
         {removable && (
           <button
@@ -820,27 +822,49 @@ export class KiRichTextEditor {
               this.setLink(true);
             }}
           >
-            {this.removeLinkLabel}
+            {this.localize('removeLinkLabel', this.removeLinkLabel)}
           </button>
         )}
         <button type="button" {...keyboardPress} onClick={this.closeLink}>
-          {this.cancelLinkLabel}
+          {this.localize('cancelLinkLabel', this.cancelLinkLabel)}
         </button>
         <span class="link-error" id="link-error" aria-live="polite">
-          {error ? this.linkErrorLabel : ''}
+          {error ? this.localize('linkErrorLabel', this.linkErrorLabel) : ''}
         </span>
       </div>
     );
   }
 
+  private localize(key: string, value: string): string {
+    return localizer(this.host, 'ki-rich-text-editor')(key, value);
+  }
+
+  private unwatchLocale: (() => void) | undefined;
+
+  // Private: a public lifecycle method would change the frozen root signature.
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    // The validation message is written outside render, so it follows the locale too.
+    this.unwatchLocale = watchLocale(this.host, () => {
+      this.syncForm();
+    });
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const text = localizer(this.host, 'ki-rich-text-editor');
     const actions = toolbarActions(this.toolbar);
     const messages = { help: fieldText(this.helpText), error: this.showError ? this.message : '' };
     const words = this.plain.trim().match(/\S+/gu)?.length ?? 0;
-    const count = (words === 1 ? this.wordCountSingularLabel : this.wordCountLabel).replace(
-      '{count}',
-      words.toLocaleString(),
-    );
+    const count = (
+      words === 1
+        ? text('wordCountSingularLabel', this.wordCountSingularLabel)
+        : text('wordCountLabel', this.wordCountLabel)
+    ).replace('{count}', words.toLocaleString());
     return (
       <div class="layout" onFocusout={this.onFocusOut}>
         <div part="label" id="label">
@@ -848,7 +872,11 @@ export class KiRichTextEditor {
         </div>
         <div part="field">
           {actions.length > 0 && (
-            <ki-toolbar part="toolbar" variant="inline" label={this.toolbarLabel}>
+            <ki-toolbar
+              part="toolbar"
+              variant="inline"
+              label={text('toolbarLabel', this.toolbarLabel)}
+            >
               {actions.map((tool, index) => this.renderTool(tool, index))}
             </ki-toolbar>
           )}
@@ -885,7 +913,11 @@ export class KiRichTextEditor {
             onClick={this.onSurfaceClick}
           />
           <div part="footer">
-            <span>{this.markdown ? this.markdownLabel : this.htmlLabel}</span>
+            <span>
+              {this.markdown
+                ? text('markdownLabel', this.markdownLabel)
+                : text('htmlLabel', this.htmlLabel)}
+            </span>
             <span>{count}</span>
           </div>
         </div>

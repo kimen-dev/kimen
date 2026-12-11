@@ -1,5 +1,6 @@
 import '../../../icons/chevron-down.js';
-import { Component, h, Prop, State, Watch } from '@stencil/core';
+import { Component, Element, h, Prop, State, Watch } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
@@ -19,6 +20,8 @@ import { type KiStackFrameLocation, parseStackTrace } from './ki-stack-trace.mod
  */
 @Component({ tag: 'ki-stack-trace', styleUrl: 'ki-stack-trace.css', shadow: true })
 export class KiStackTrace {
+  @Element() private readonly host!: HTMLElement;
+
   /**
    * The original Node stack trace as plain text.
    * @catalogRequired
@@ -57,22 +60,36 @@ export class KiStackTrace {
     this.expanded = !this.expanded;
   };
 
+  private unwatchLocale: (() => void) | undefined;
+
+  // Private: a public lifecycle method would change the frozen root signature.
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const text = localizer(this.host, 'ki-stack-trace');
     // WebKit removes list semantics when CSS removes the markers.
     const listRole = 'list';
     const frames = parseStackTrace(this.trace);
     const folded = frames.filter((frame) => frame.internal).length;
     if (!frames.length) return null;
     return (
-      <section part="trace" aria-label={this.label}>
+      <section part="trace" aria-label={text('label', this.label)}>
         <ki-copy-button
           size="sm"
-          label={this.copyLabel}
+          label={text('copyLabel', this.copyLabel)}
           value={this.trace}
-          copiedLabel={this.copiedLabel}
-          copyErrorLabel={this.copyErrorLabel}
+          copiedLabel={text('copiedLabel', this.copiedLabel)}
+          copyErrorLabel={text('copyErrorLabel', this.copyErrorLabel)}
         />
-        <ol part="frames" role={listRole} aria-label={this.label}>
+        <ol part="frames" role={listRole} aria-label={text('label', this.label)}>
           {frames.map((frame, index) => {
             if (frame.internal && !this.expanded) return null;
             const candidate = frame.location
@@ -101,8 +118,11 @@ export class KiStackTrace {
           >
             <ki-icon name="chevron-down" aria-hidden="true" size="sm" />
             {this.expanded
-              ? this.hideInternalLabel
-              : this.showInternalLabel.replace('{count}', String(folded))}
+              ? text('hideInternalLabel', this.hideInternalLabel)
+              : text('showInternalLabel', this.showInternalLabel).replace(
+                  '{count}',
+                  String(folded),
+                )}
           </button>
         )}
       </section>

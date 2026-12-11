@@ -11,6 +11,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import type { EventEmitter } from '@stencil/core';
 import { afterCanceledClick } from '../../utils/after-canceled-click';
 import { consumeRepeatedEnter, getKeyboardIntent } from '../../utils/keyboard-intent';
@@ -173,7 +174,8 @@ export class KiRating {
       const anchor = this.host.shadowRoot?.querySelector('input') ?? undefined;
       this.internals.setValidity(
         { valueMissing: true },
-        this.requiredMessage || 'Select a rating.',
+        localizer(this.host, 'ki-rating')('requiredMessage', this.requiredMessage) ||
+          'Select a rating.',
         anchor,
       );
     } else {
@@ -204,9 +206,16 @@ export class KiRating {
     return this.disabled || this.formDisabled;
   }
 
-  private format(pattern: string | null, fallback: string, value: number, max: number): string {
+  private format(
+    key: string,
+    pattern: string | null,
+    fallback: string,
+    value: number,
+    max: number,
+  ): string {
     // Stencil delivers null when the attribute that supplied a pattern is removed.
-    return ratingLabel(pattern ?? fallback, value, max);
+    const text = localizer(this.host, 'ki-rating');
+    return ratingLabel(text(key, pattern ?? fallback), value, max);
   }
 
   private syncRadioSelection = (): void => {
@@ -343,8 +352,8 @@ export class KiRating {
   private renderChoice(value: number, tabStop: number, max: number) {
     const label =
       value === 1
-        ? this.format(this.optionSingularLabel, '{value} star', value, max)
-        : this.format(this.optionLabel, '{value} stars', value, max);
+        ? this.format('optionSingularLabel', this.optionSingularLabel, '{value} star', value, max)
+        : this.format('optionLabel', this.optionLabel, '{value} stars', value, max);
     return (
       <input
         key={value}
@@ -367,6 +376,22 @@ export class KiRating {
         onPointerLeave={this.endChoicePress}
       />
     );
+  }
+
+  private unwatchLocale: (() => void) | undefined;
+
+  // Private: a public lifecycle method would change the frozen root signature.
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    // The validation message is written outside render, so it follows the locale too.
+    this.unwatchLocale = watchLocale(this.host, () => {
+      this.syncForm();
+    });
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
   }
 
   render() {
@@ -393,7 +418,13 @@ export class KiRating {
             key="image"
             part="scale"
             role="img"
-            aria-label={this.format(this.ratedLabel, 'Rated {value} out of {max}', this.value, max)}
+            aria-label={this.format(
+              'ratedLabel',
+              this.ratedLabel,
+              'Rated {value} out of {max}',
+              this.value,
+              max,
+            )}
             aria-describedby="rating-context"
           >
             <span key="glyphs" class="marks" aria-hidden="true">
@@ -433,7 +464,7 @@ export class KiRating {
             ))}
           </span>
           <span key="score" part="score" aria-hidden="true">
-            {this.format(this.scoreLabel, '{value} of {max}', this.value, max)}
+            {this.format('scoreLabel', this.scoreLabel, '{value} of {max}', this.value, max)}
           </span>
         </div>
       </div>

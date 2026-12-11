@@ -1,6 +1,7 @@
 import '../../../icons/ellipsis.js';
 
 import { Component, Element, Event, Prop, h, type EventEmitter } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import {
@@ -111,13 +112,19 @@ export class KiSplitPanel {
   private autoEnd: Element | undefined;
   private drag: Drag | undefined;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.syncPanes();
     this.observer ??= new MutationObserver(this.syncPanes);
     this.observer.observe(this.host, { childList: true, subtree: true, attributeFilter: ['slot'] });
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
     this.cancelDrag();
   }
@@ -323,15 +330,25 @@ export class KiSplitPanel {
     this.restoreDrag(drag);
   };
 
-  private renderResizeMenu() {
+  private renderResizeMenu(text: ReturnType<typeof localizer>) {
     const presets = [
-      ['0', this.minimumLabel],
-      ['25', this.position25Label],
-      ['50', this.position50Label],
-      ['75', this.position75Label],
-      ['100', this.maximumLabel],
-      ['start', this.collapsed ? this.restoreStartLabel : this.collapseStartLabel],
-      ['end', this.collapsedAtEnd ? this.restoreEndLabel : this.collapseEndLabel],
+      ['0', text('minimumLabel', this.minimumLabel)],
+      ['25', text('position25Label', this.position25Label)],
+      ['50', text('position50Label', this.position50Label)],
+      ['75', text('position75Label', this.position75Label)],
+      ['100', text('maximumLabel', this.maximumLabel)],
+      [
+        'start',
+        this.collapsed
+          ? text('restoreStartLabel', this.restoreStartLabel)
+          : text('collapseStartLabel', this.collapseStartLabel),
+      ],
+      [
+        'end',
+        this.collapsedAtEnd
+          ? text('restoreEndLabel', this.restoreEndLabel)
+          : text('collapseEndLabel', this.collapseEndLabel),
+      ],
     ] as const;
     return [
       <button
@@ -339,7 +356,7 @@ export class KiSplitPanel {
         part="menu-trigger"
         type="button"
         tabIndex={0}
-        aria-label={this.menuLabel}
+        aria-label={text('menuLabel', this.menuLabel)}
         onKeyDown={startKeyboardPress}
         onKeyUp={releaseKeyboardPress}
         onBlur={endKeyboardPress}
@@ -358,6 +375,7 @@ export class KiSplitPanel {
 
   /* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- A focusable separator is the ARIA window splitter control. */
   render() {
+    const text = localizer(this.host, 'ki-split-panel');
     const position = this.visiblePosition;
     const startHidden = position === 0;
     const endHidden = position === 100;
@@ -376,7 +394,7 @@ export class KiSplitPanel {
             part="separator"
             role="separator"
             tabIndex={0}
-            aria-label={this.handleLabel}
+            aria-label={text('handleLabel', this.handleLabel)}
             aria-controls="start"
             aria-orientation={this.vertical ? 'horizontal' : 'vertical'}
             aria-valuemin={0}
@@ -391,7 +409,7 @@ export class KiSplitPanel {
           >
             <span part="grip" aria-hidden="true" />
           </div>
-          {this.renderResizeMenu()}
+          {this.renderResizeMenu(text)}
         </div>
         <div class="pane" part="end" id="end" hidden={endHidden} inert={endHidden}>
           <slot name="end" />
