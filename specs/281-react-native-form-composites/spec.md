@@ -355,6 +355,60 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S33 | Not applicable | The native option contract has no per-option language or direction props. |
 | S34 | Not applicable | The companion `ki-select` resolves the value and exposes the selected label. |
 
+### ki-select option lists
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | The native picker shows each group heading above its own rows. |
+| S2 | Adapted | A heading is exposed as a header and each row keeps its own name and selected state. Native views have no group role. |
+| S3 | Applies | A heading is a plain view with no press or selection. |
+| S4 | Adapted | Platform focus traversal replaces the arrow keys, and a heading takes no focus. |
+| S5 | Adapted | The shared prefix match runs over the option rows only, whatever their group. |
+| S6 | Applies | Choosing a row inside a group commits its value once and submits it under the field name. |
+| S7 | Applies | End content shows after the label of a row. |
+| S8 | Adapted | End content is hidden from the row name and spoken as the row hint with its description. |
+| S9 | Adapted | A divider child draws a hairline between rows and is hidden from assistive technology. |
+| S10 | Applies | A footer shows below the rows in the picker. |
+| S11 | Adapted | The footer is static text in the picker, outside the option rows, and takes no focus. |
+| S12 | Adapted | The generated native theme supplies the heading ink from the `ki-option-group` token group. |
+| S13 | Not applicable | Native has no scriptless first paint and no native select fallback. |
+
+### ki-option end content
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Not applicable | The companion `ki-select` covers this scenario. |
+| S2 | Not applicable | The companion `ki-select` covers this scenario. |
+| S3 | Not applicable | The companion `ki-select` covers this scenario. |
+| S4 | Not applicable | The companion `ki-select` covers this scenario. |
+| S5 | Not applicable | The companion `ki-select` covers this scenario. |
+| S6 | Not applicable | The companion `ki-select` covers this scenario. |
+| S7 | Applies | End content shows after the label of a row. |
+| S8 | Adapted | End content is hidden from the row name and spoken as the row hint with its description. |
+| S9 | Not applicable | The companion `ki-select` covers this scenario. |
+| S10 | Not applicable | The companion `ki-select` covers this scenario. |
+| S11 | Not applicable | The companion `ki-select` covers this scenario. |
+| S12 | Not applicable | The companion `ki-select` covers this scenario. |
+| S13 | Not applicable | The companion `ki-select` covers this scenario. |
+
+### ki-option-group
+
+| Web S-ID | Native applicability | Outcome or reason |
+| --- | --- | --- |
+| S1 | Adapted | The native picker shows each group heading above its own rows. |
+| S2 | Adapted | A heading is exposed as a header and each row keeps its own name and selected state. Native views have no group role. |
+| S3 | Applies | A heading is a plain view with no press or selection. |
+| S4 | Adapted | Platform focus traversal replaces the arrow keys, and a heading takes no focus. |
+| S5 | Adapted | The shared prefix match runs over the option rows only, whatever their group. |
+| S6 | Applies | Choosing a row inside a group commits its value once and submits it under the field name. |
+| S7 | Not applicable | The companion `ki-select` and `ki-option` cover this scenario. |
+| S8 | Not applicable | The companion `ki-select` and `ki-option` cover this scenario. |
+| S9 | Not applicable | The companion `ki-select` and `ki-option` cover this scenario. |
+| S10 | Not applicable | The companion `ki-select` and `ki-option` cover this scenario. |
+| S11 | Not applicable | The companion `ki-select` and `ki-option` cover this scenario. |
+| S12 | Adapted | The generated native theme supplies the heading ink from the `ki-option-group` token group. |
+| S13 | Not applicable | The companion `ki-select` covers this scenario. |
+
 ### ki-combobox
 
 **Adapted iOS focus.** Full Keyboard Access paints focus for suggestion rows, chip removal and the close action. Where native view focus events are available, the generated theme supplies the custom rings.
