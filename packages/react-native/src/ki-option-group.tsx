@@ -8,6 +8,7 @@ export type { KiOptionGroupProps } from './generated/ki-option-group.js';
  * `KiSelect` paints the heading and the rows, so the element renders nothing.
  */
 export function KiOptionGroup(props: KiOptionGroupProps): null {
-  resolveKiOptionGroupProps(props);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- The group is data: the select reads it.
+  const options = resolveKiOptionGroupProps(props);
   return null;
 }

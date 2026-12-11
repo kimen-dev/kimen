@@ -82,7 +82,8 @@ const rows = (select: KiSelectElement) => [
 const active = (select: KiSelectElement) =>
   shadow(select)
     .getElementById(trigger(select).getAttribute('aria-activedescendant') ?? '')
-    ?.textContent.trim();
+    // The label is the first child; the end content only describes the row.
+    ?.firstElementChild?.textContent.trim();
 
 async function open(select: KiSelectElement): Promise<void> {
   trigger(select).click();
