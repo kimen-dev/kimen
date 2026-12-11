@@ -32,6 +32,7 @@ import type { KiTimelineItemProps } from './generated/ki-timeline-item.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { GroupedControl } from './grouped-control.js';
 import { KiIcon } from './ki-icon.js';
+import { useLocalizer } from './locale-text.js';
 import { nativeContent } from './native-content.js';
 import { useComponentTheme } from './theme-context.js';
 import { registerTimelineItemType, TimelineContext } from './timeline-context.js';
@@ -145,6 +146,7 @@ function SummaryContent({ children, style }: { children: ReactNode; style: TextS
 export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
   const { datetime, tone, iconName, start, children, details, detailsLabel, testID } =
     resolveKiTimelineItemProps(props);
+  const localized = useLocalizer('ki-timeline-item');
   const { tokens, direction, typography, increasedContrast, boldText } =
     useComponentTheme('ki-timeline');
   const timeline = use(TimelineContext);
@@ -191,7 +193,9 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
   const hasDetails = hasSlot(details);
   const hasStart = hasSlot(start);
   // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Blank labels use the contract default.
-  const detailName = detailsLabel?.trim() || resolveKiTimelineItemProps({}).detailsLabel;
+  const authoredName = detailsLabel?.trim() || resolveKiTimelineItemProps({}).detailsLabel;
+  const detailName =
+    authoredName === undefined ? undefined : localized('detailsLabel', authoredName);
   return (
     <View
       testID={testID}

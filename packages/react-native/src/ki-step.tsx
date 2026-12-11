@@ -15,6 +15,7 @@ import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiIcon } from './ki-icon.js';
 import { NavigationName } from './navigation-accessibility.js';
 import { navigateNative } from './navigation.js';
+import { useLocalizer } from './locale-text.js';
 import { StepContext, defaultStepLabels } from './step-context.js';
 import { textContent } from './text-content.js';
 import { useFocusOutline } from './content-focus.js';
@@ -38,6 +39,7 @@ function authoredLink(children: ReactNode): ReactElement<LinkProps> | null {
 
 export function KiStep(props: KiStepProps): ReactElement {
   const { children, description, href, state, testID } = resolveKiStepProps(props);
+  const localized = useLocalizer('ki-stepper');
   const row = use(StepContext);
   const focus = useFocusOutline();
   const { route } = useThemeContext();
@@ -48,7 +50,7 @@ export function KiStep(props: KiStepProps): ReactElement {
   );
   const status = row?.state ?? state;
   const isCurrent = status === 'current';
-  const label = row?.label ?? defaultStepLabels[status];
+  const label = row?.label ?? localized(`${status}Label`, defaultStepLabels[status]);
   const accessibleName = [textContent(children), label].filter(Boolean).join(', ');
   const authored = authoredLink(children);
   const destination = completedStepHref(status, href, authored !== null);

@@ -10,6 +10,7 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { fieldText } from '../../utils/field-message';
 import { getKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
 import {
@@ -116,6 +117,16 @@ export class KiTimeSlotPicker {
   private readonly buttons = new Map<string, HTMLButtonElement>();
   private formats: ReturnType<typeof appointmentFormats> | undefined;
 
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    // The validity message is written outside render: write it again.
+    this.unwatchLocale = watchLocale(this.host, () => {
+      this.syncForm();
+    });
+  }
+
   componentWillLoad(): void {
     this.updateSchedule();
     this.original = this.value;
@@ -168,9 +179,10 @@ export class KiTimeSlotPicker {
     const selected = this.selected;
     this.internals.setFormValue(this.unavailable ? null : (selected?.start ?? null), this.value);
     if (!this.unavailable && !selected && (this.required || this.value)) {
+      const text = localizer(this.host, 'ki-time-slot-picker');
       this.internals.setValidity(
         this.value ? { customError: true } : { valueMissing: true },
-        this.invalidLabel,
+        text('invalidLabel', this.invalidLabel),
         this.validationAnchor(),
       );
     } else {
@@ -256,7 +268,13 @@ export class KiTimeSlotPicker {
     if (!this.unavailable && this.selected) this.kiConfirm.emit({ value: this.value });
   };
 
+  disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const text = localizer(this.host, 'ki-time-slot-picker');
     const day = this.days.find(({ id }) => id === this.dayId);
     const slots = day?.slots ?? [];
     const tabIndex = slots.findIndex(({ start }) => start === this.tabStop);
@@ -274,13 +292,13 @@ export class KiTimeSlotPicker {
     const selected = this.selected;
     const selectedDay = selected && this.days.find(({ slots }) => slots.includes(selected));
     return (
-      <section class="picker" aria-label={this.label}>
+      <section class="picker" aria-label={text('label', this.label)}>
         <div class="picker-heading">
-          <h2>{this.label}</h2>
+          <h2>{text('label', this.label)}</h2>
           {zones.length > 1 ? (
             <ki-select
               size="sm"
-              label={this.timeZoneLabel}
+              label={text('timeZoneLabel', this.timeZoneLabel)}
               value={zone}
               disabled={this.unavailable}
               onChange={this.selectZone}
@@ -293,13 +311,13 @@ export class KiTimeSlotPicker {
             </ki-select>
           ) : (
             <span class="zone">
-              {this.timeZoneLabel}: {zone}
+              {text('timeZoneLabel', this.timeZoneLabel)}: {zone}
             </span>
           )}
         </div>
         {this.days.length > 0 && (
           <ki-segmented-control
-            label={this.dayLabel}
+            label={text('dayLabel', this.dayLabel)}
             value={this.dayId ?? ''}
             size="sm"
             fullWidth
@@ -315,7 +333,11 @@ export class KiTimeSlotPicker {
         <div
           part="slots"
           role="group"
-          aria-label={day ? this.slotsLabel.replace('{date}', day.name) : this.emptyLabel}
+          aria-label={
+            day
+              ? text('slotsLabel', this.slotsLabel).replace('{date}', day.name)
+              : text('emptyLabel', this.emptyLabel)
+          }
           tabIndex={-1}
           ref={(el) => {
             this.anchor = el;
@@ -357,7 +379,7 @@ export class KiTimeSlotPicker {
               : this.showError && !this.internals.validity.valid
                 ? this.internals.validationMessage
                 : !slots.some(({ available }) => available)
-                  ? this.emptyLabel
+                  ? text('emptyLabel', this.emptyLabel)
                   : ''}
           </span>
           <ki-button
@@ -366,7 +388,7 @@ export class KiTimeSlotPicker {
             disabled={this.unavailable || !selected}
             onClick={this.confirm}
           >
-            {this.confirmLabel}
+            {text('confirmLabel', this.confirmLabel)}
           </ki-button>
         </div>
       </section>

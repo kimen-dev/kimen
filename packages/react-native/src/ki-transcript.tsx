@@ -18,6 +18,7 @@ import { resolveKiTranscriptProps } from './generated/ki-transcript.js';
 import type { KiTranscriptProps } from './generated/ki-transcript.js';
 import { NamedCopyButton } from './copy-control.js';
 import { KiInput } from './ki-input.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiTranscriptProps, KiTranscriptSegment } from './generated/ki-transcript.js';
@@ -74,6 +75,7 @@ function useCaptions(
 
 export function KiTranscript(props: KiTranscriptProps) {
   const resolved = resolveKiTranscriptProps(props);
+  const localized = useLocalizer('ki-transcript');
   const { direction, typography, tokens } = useComponentTheme('ki-transcript', 'ki-button');
   const { cues, state } = useCaptions(resolved.segments, resolved.src, resolved.loadCaptions);
   const [query, setQuery] = useState('');
@@ -95,13 +97,13 @@ export function KiTranscript(props: KiTranscriptProps) {
 
   const status =
     state === 'loading'
-      ? resolved.loadingLabel
+      ? localized('loadingLabel', resolved.loadingLabel)
       : state === 'error'
-        ? resolved.errorLabel
+        ? localized('errorLabel', resolved.errorLabel)
         : cues.length === 0
-          ? resolved.emptyLabel
+          ? localized('emptyLabel', resolved.emptyLabel)
           : matches.size === 0
-            ? resolved.noResultsLabel
+            ? localized('noResultsLabel', resolved.noResultsLabel)
             : '';
   useFeedbackAnnouncement(status, false, Platform.OS === 'ios');
 
@@ -127,14 +129,14 @@ export function KiTranscript(props: KiTranscriptProps) {
     >
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap }}>
         <Text accessibilityRole="header" style={{ ...heading, flexShrink: 1 }}>
-          {resolved.heading}
+          {localized('heading', resolved.heading)}
         </Text>
         {resolved.writeClipboard && copy ? (
           <NamedCopyButton
             size="sm"
-            label={resolved.copyLabel}
-            copyErrorLabel={resolved.copyErrorLabel}
-            copiedLabel={resolved.copiedLabel}
+            label={localized('copyLabel', resolved.copyLabel)}
+            copyErrorLabel={localized('copyErrorLabel', resolved.copyErrorLabel)}
+            copiedLabel={localized('copiedLabel', resolved.copiedLabel)}
             value={copy}
             writeClipboard={resolved.writeClipboard}
           />
@@ -142,11 +144,11 @@ export function KiTranscript(props: KiTranscriptProps) {
       </View>
       {resolved.searchable && (
         <KiInput
-          label={resolved.searchLabel}
+          label={localized('searchLabel', resolved.searchLabel)}
           labelHidden
           type="search"
           size="sm"
-          placeholder={resolved.searchPlaceholderLabel}
+          placeholder={localized('searchPlaceholderLabel', resolved.searchPlaceholderLabel)}
           value={query}
           onInput={({ value }) => {
             setQuery(value);
@@ -169,11 +171,15 @@ export function KiTranscript(props: KiTranscriptProps) {
       </Text>
       {matches.size > 0 && (
         <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1 }}>
-          <View role="list" accessibilityLabel={resolved.heading}>
+          <View role="list" accessibilityLabel={localized('heading', resolved.heading)}>
             {cues.map((cue, index) => {
               if (!matches.has(cue)) return null;
               const active = cue === selected;
-              const { label, time, seek: request } = transcriptCueAction(cue, resolved.seekLabel);
+              const {
+                label,
+                time,
+                seek: request,
+              } = transcriptCueAction(cue, localized('seekLabel', resolved.seekLabel));
               const ink = active ? tokens['ki-transcript-current-fg'] : panelInk;
               const timestamp = (
                 <Text

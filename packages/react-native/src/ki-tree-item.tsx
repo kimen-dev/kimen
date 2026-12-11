@@ -13,6 +13,7 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { useFeedbackAnnouncement } from './feedback-announcement.js';
 import { resolveKiTreeItemProps } from './generated/ki-tree-item.js';
 import type { KiTreeItemProps } from './generated/ki-tree-item.js';
+import { useLocalizer } from './locale-text.js';
 import { navigateNative } from './navigation.js';
 import { disabledAndroidFocus } from './navigation-accessibility.js';
 import { OverlayContent } from './overlay-content.js';
@@ -36,19 +37,22 @@ export function KiTreeItem(props: KiTreeItemProps) {
     selectLabel,
     testID,
   } = resolveKiTreeItemProps(props);
+  const localized = useLocalizer('ki-tree-item');
   const row = use(TreeItemContext);
   const { route } = useThemeContext();
   const { direction, tokens } = useComponentTheme('ki-tree');
   const [focused, setFocused] = useState(false);
   const [disclosureFocus, setDisclosureFocus] = useState(false);
-  useFeedbackAnnouncement(loadingLabel, false, row?.loading === true);
+  useFeedbackAnnouncement(localized('loadingLabel', loadingLabel), false, row?.loading === true);
   const multiple = row?.mode === 'multiple';
   const selectable = row !== null && row.mode !== 'none';
   const selected = selectable && row.checked === 'true';
   const link = !selectable && href !== undefined;
   const branch = row?.branch === true;
   const action = row?.expanded ? 'collapse' : 'expand';
-  const actionLabel = row?.expanded ? collapseLabel : expandLabel;
+  const actionLabel = row?.expanded
+    ? localized('collapseLabel', collapseLabel)
+    : localized('expandLabel', expandLabel);
   const role = multiple ? 'checkbox' : link ? 'link' : 'button';
   const ink = tokens[selected ? 'ki-tree-selected-fg' : 'ki-tree-fg'];
   const target = Math.max(
@@ -65,7 +69,7 @@ export function KiTreeItem(props: KiTreeItemProps) {
     ? []
     : [
         ...(branch ? [{ name: action, label: actionLabel }] : []),
-        ...(selectable ? [{ name: 'select', label: selectLabel }] : []),
+        ...(selectable ? [{ name: 'select', label: localized('selectLabel', selectLabel) }] : []),
       ];
   const interactive = branch || selectable || link;
   const indicator = row?.expanded
@@ -145,7 +149,12 @@ export function KiTreeItem(props: KiTreeItemProps) {
             selected: selectable && !multiple ? selected : undefined,
             checked: multiple ? (row.checked === 'mixed' ? 'mixed' : selected) : undefined,
           }}
-          accessibilityValue={{ text: levelLabel.replaceAll('{level}', String(row?.level ?? 1)) }}
+          accessibilityValue={{
+            text: localized('levelLabel', levelLabel).replaceAll(
+              '{level}',
+              String(row?.level ?? 1),
+            ),
+          }}
           accessibilityActions={actions}
           onAccessibilityAction={accessibilityAction}
           disabled={disabled || !interactive}
@@ -221,7 +230,7 @@ export function KiTreeItem(props: KiTreeItemProps) {
           accessibilityState={{ busy: true }}
           style={{ marginStart: target, color: ink, fontSize: tokens['ki-typography-size-body'] }}
         >
-          {loadingLabel}
+          {localized('loadingLabel', loadingLabel)}
         </Text>
       )}
     </View>

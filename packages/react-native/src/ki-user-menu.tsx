@@ -16,6 +16,7 @@ import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import { resolveKiUserMenuProps } from './generated/ki-user-menu.js';
 import type { KiUserMenuProps } from './generated/ki-user-menu.js';
 import { KiAvatar } from './ki-avatar.js';
+import { useLocalizer } from './locale-text.js';
 import { MenuAnchor, menuAnchorAction } from './menu-anchor.js';
 import { MenuHostChecked } from './menu-selection.js';
 import { overlayTextRuns } from './overlay-text.js';
@@ -35,24 +36,33 @@ export function KiUserMenu(props: KiUserMenuProps) {
     avatarInitials,
     avatarSrc,
     children,
-    closeLabel,
-    darkLabel,
+    closeLabel: authoredCloseLabel,
+    darkLabel: authoredDarkLabel,
     email,
-    lightLabel,
-    menuLabel,
+    lightLabel: authoredLightLabel,
+    menuLabel: authoredMenuLabel,
     name,
     onKiSelect,
     open,
     portal,
     provided,
-    signOutLabel,
-    systemLabel,
+    signOutLabel: authoredSignOutLabel,
+    systemLabel: authoredSystemLabel,
     theme: requestedTheme,
-    themeLabel,
-    triggerLabel,
+    themeLabel: authoredThemeLabel,
+    triggerLabel: authoredTriggerLabel,
     workspace,
     testID,
   } = resolveKiUserMenuProps(props);
+  const localized = useLocalizer('ki-user-menu');
+  const closeLabel = localized('closeLabel', authoredCloseLabel);
+  const darkLabel = localized('darkLabel', authoredDarkLabel);
+  const lightLabel = localized('lightLabel', authoredLightLabel);
+  const menuLabel = localized('menuLabel', authoredMenuLabel);
+  const signOutLabel = localized('signOutLabel', authoredSignOutLabel);
+  const systemLabel = localized('systemLabel', authoredSystemLabel);
+  const themeLabel = localized('themeLabel', authoredThemeLabel);
+  const triggerLabel = localized('triggerLabel', authoredTriggerLabel);
   const { tokens } = useComponentTheme('ki-user-menu', 'ki-avatar', 'ki-menu');
   const nativeTheme = useThemeContext();
   const [expanded, setExpanded] = useOverlayValue(open, provided.open);

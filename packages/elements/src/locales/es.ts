@@ -563,7 +563,17 @@ const messages: LocaleMessages = {
     downLabel: 'bajada',
     upLabel: 'subida',
   },
+  'ki-stepper': {
+    countLabel: 'Pasos ({total})',
+    currentLabel: 'Actual',
+    doneLabel: 'Completado',
+    errorLabel: 'Error',
+    summaryLabel: 'Paso {current} de {total}',
+    upcomingLabel: 'Sin empezar',
+  },
   'ki-table': {
+    ascendingLabel: 'Ascendente',
+    descendingLabel: 'Descendente',
     rowSelectionLabel: 'Seleccionar {row}',
     selectAllLabel: 'Seleccionar todas las filas',
   },
@@ -596,7 +606,13 @@ const messages: LocaleMessages = {
     skippedLabel: 'omitidos',
     summaryLabel: 'Resumen',
   },
+  'ki-textarea': {
+    maxlengthErrorText: 'Acorta el texto para ajustarlo al límite de caracteres.',
+    requiredText: 'Rellena este campo.',
+    tooShortText: 'Escribe al menos {min} caracteres.',
+  },
   'ki-time-input': {
+    closeLabel: 'Cerrar',
     invalidTimeText: 'Introduce una hora válida dentro del intervalo permitido.',
     listLabel: 'Horas sugeridas',
     pickerLabel: 'Elegir hora',
@@ -609,6 +625,9 @@ const messages: LocaleMessages = {
     label: 'Elige una hora',
     slotsLabel: 'Horas del {date}',
     timeZoneLabel: 'Zona horaria',
+  },
+  'ki-timeline-item': {
+    detailsLabel: 'Detalles',
   },
   'ki-toast': {
     dismissLabel: 'Descartar',
@@ -660,9 +679,14 @@ const messages: LocaleMessages = {
     label: 'Árbol',
   },
   'ki-tree-item': {
+    collapseLabel: 'Contraer',
+    expandLabel: 'Expandir',
+    levelLabel: 'Nivel {level}',
     loadingLabel: 'Cargando',
+    selectLabel: 'Seleccionar',
   },
   'ki-user-menu': {
+    closeLabel: 'Cerrar',
     darkLabel: 'Oscuro',
     lightLabel: 'Claro',
     menuLabel: 'Cuenta',

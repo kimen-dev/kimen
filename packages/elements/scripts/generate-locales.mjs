@@ -28,6 +28,38 @@ const TEXT_NAMES = new Set([
   'suggestionCountSingular',
   'newStepType',
 ]);
+// Text a component writes that no `string` property documents, by tag.
+// `ki-textarea` writes its three validation messages itself (the maximum one
+// is typed `string | undefined`); ki-textarea.form.ts keeps the same English
+// and ki-textarea.form.spec.ts compares them. The native table names its sort
+// direction with the two props of KiTableContent, which the web table has not;
+// the native time input, tree item and user menu carry host-only labels. The
+// stepper and the timeline item type their text `string | undefined`.
+const EXTRA_TEXT = {
+  'ki-stepper': {
+    countLabel: 'Steps ({total})',
+    currentLabel: 'Current',
+    doneLabel: 'Completed',
+    errorLabel: 'Error',
+    summaryLabel: 'Step {current} of {total}',
+    upcomingLabel: 'Not started',
+  },
+  'ki-table': { ascendingLabel: 'Ascending', descendingLabel: 'Descending' },
+  'ki-time-input': { closeLabel: 'Close' },
+  'ki-timeline-item': { detailsLabel: 'Details' },
+  'ki-tree-item': {
+    collapseLabel: 'Collapse',
+    expandLabel: 'Expand',
+    levelLabel: 'Level {level}',
+    selectLabel: 'Select',
+  },
+  'ki-user-menu': { closeLabel: 'Close' },
+  'ki-textarea': {
+    maxlengthErrorText: 'Shorten the text to fit the character limit.',
+    requiredText: 'Fill out this field.',
+    tooShortText: 'Enter at least {min} characters.',
+  },
+};
 // Properties that match but hold no words (none today), as `tag.prop`.
 const NOT_TEXT = new Set();
 
@@ -59,10 +91,12 @@ export function deriveLocaleBase(docs) {
       }
       entries[prop.name] = text;
     }
-    const all = Object.entries({ ...entries, ...NATIVE_ONLY[component.tag] }).sort(([a], [b]) =>
-      byName(a, b),
-    );
-    if (all.length > 0) base[component.tag] = Object.fromEntries(all);
+    Object.assign(entries, EXTRA_TEXT[component.tag], NATIVE_ONLY[component.tag]);
+    if (Object.keys(entries).length > 0) {
+      base[component.tag] = Object.fromEntries(
+        Object.entries(entries).sort(([a], [b]) => byName(a, b)),
+      );
+    }
   }
   return base;
 }

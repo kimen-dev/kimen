@@ -399,12 +399,10 @@ const messages: LocaleMessages = {
     "label": "Main"
   },
   "ki-mobile-nav-item": {
-    "countLabel": "{count} new",
-    "fallbackLabel": "Destination {destination}"
+    "countLabel": "{count} new"
   },
   "ki-notification-center": {
     "allLabel": "All",
-    "closeLabel": "Close",
     "emptyLabel": "No notifications.",
     "filterLabel": "Show notifications",
     "heading": "Notifications",
@@ -452,7 +450,6 @@ const messages: LocaleMessages = {
   "ki-prompt-input": {
     "attachLabel": "Attach files",
     "attachmentsLabel": "Attachments",
-    "closeLabel": "Close",
     "commandLabel": "Command",
     "fileCountMessage": "{name} exceeds the maximum number of attachments.",
     "fileSizeMessage": "{name} exceeds the file size limit.",
@@ -559,7 +556,17 @@ const messages: LocaleMessages = {
     "downLabel": "down",
     "upLabel": "up"
   },
+  "ki-stepper": {
+    "countLabel": "Steps ({total})",
+    "currentLabel": "Current",
+    "doneLabel": "Completed",
+    "errorLabel": "Error",
+    "summaryLabel": "Step {current} of {total}",
+    "upcomingLabel": "Not started"
+  },
   "ki-table": {
+    "ascendingLabel": "Ascending",
+    "descendingLabel": "Descending",
     "rowSelectionLabel": "Select {row}",
     "selectAllLabel": "Select all rows"
   },
@@ -592,7 +599,13 @@ const messages: LocaleMessages = {
     "skippedLabel": "skipped",
     "summaryLabel": "Summary"
   },
+  "ki-textarea": {
+    "maxlengthErrorText": "Shorten the text to fit the character limit.",
+    "requiredText": "Fill out this field.",
+    "tooShortText": "Enter at least {min} characters."
+  },
   "ki-time-input": {
+    "closeLabel": "Close",
     "invalidTimeText": "Enter a valid time within the allowed range.",
     "listLabel": "Suggested times",
     "pickerLabel": "Choose time"
@@ -605,6 +618,9 @@ const messages: LocaleMessages = {
     "label": "Choose a time",
     "slotsLabel": "Times on {date}",
     "timeZoneLabel": "Time zone"
+  },
+  "ki-timeline-item": {
+    "detailsLabel": "Details"
   },
   "ki-toast": {
     "dismissLabel": "Dismiss"
@@ -656,9 +672,14 @@ const messages: LocaleMessages = {
     "label": "Tree"
   },
   "ki-tree-item": {
-    "loadingLabel": "Loading"
+    "collapseLabel": "Collapse",
+    "expandLabel": "Expand",
+    "levelLabel": "Level {level}",
+    "loadingLabel": "Loading",
+    "selectLabel": "Select"
   },
   "ki-user-menu": {
+    "closeLabel": "Close",
     "darkLabel": "Dark",
     "lightLabel": "Light",
     "menuLabel": "Account",

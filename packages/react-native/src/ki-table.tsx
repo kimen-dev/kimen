@@ -342,9 +342,9 @@ export function KiTable(props: KiTableProps): ReactElement | null {
           const request = sortRequest(sortKey, sortDirection);
           const sortText =
             sortDirection === 'ascending'
-              ? ascendingLabel
+              ? localized('ascendingLabel', ascendingLabel)
               : sortDirection === 'descending'
-                ? descendingLabel
+                ? localized('descendingLabel', descendingLabel)
                 : undefined;
           const style = {
             ...cell,

@@ -1,5 +1,6 @@
 import '../../../icons/terminal.js';
-import { Component, Prop, h } from '@stencil/core';
+import { Element, Component, Prop, h } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { ansiLines } from './ansi';
 
 export type KiTerminalStatus = 'running' | 'success' | 'error';
@@ -15,6 +16,8 @@ export type KiTerminalStatus = 'running' | 'success' | 'error';
  */
 @Component({ tag: 'ki-terminal', styleUrl: 'ki-terminal.css', shadow: true })
 export class KiTerminal {
+  @Element() private readonly host!: HTMLElement;
+
   /**
    * Command shown in the header and available to copy.
    * @catalogRequired
@@ -66,24 +69,41 @@ export class KiTerminal {
   /** Unit for the displayed duration. */
   @Prop() secondsLabel = 's';
 
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const text = localizer(this.host, 'ki-terminal');
     const running = this.status !== 'success' && this.status !== 'error';
     const failed = this.status === 'error';
-    const state = running ? this.runningLabel : failed ? this.errorLabel : this.successLabel;
+    const state = running
+      ? text('runningLabel', this.runningLabel)
+      : failed
+        ? text('errorLabel', this.errorLabel)
+        : text('successLabel', this.successLabel);
     const exit =
       !running && Number.isFinite(this.exitCode)
-        ? `${this.exitLabel} ${String(this.exitCode)}`
+        ? `${text('exitLabel', this.exitLabel)} ${String(this.exitCode)}`
         : '';
     const duration = this.duration;
     const elapsed =
       !running && duration !== undefined && Number.isFinite(duration) && duration >= 0
-        ? `${String(Number((duration / 1000).toFixed(2)))} ${this.secondsLabel}`
+        ? `${String(Number((duration / 1000).toFixed(2)))} ${text('secondsLabel', this.secondsLabel)}`
         : '';
     const lines = ansiLines(this.lines ?? this.output.split(/\r?\n/u));
     // The native scrollable region must be reachable by keyboard.
     const focusability = { tabindex: '0' };
     return (
-      <section part="frame" aria-label={this.label}>
+      <section part="frame" aria-label={text('label', this.label)}>
         <div part="header">
           <ki-icon name="terminal" />
           <bdi>{this.command}</bdi>
@@ -95,14 +115,20 @@ export class KiTerminal {
           {this.command && (
             <ki-copy-button
               size="xs"
-              label={this.copyLabel}
+              label={text('copyLabel', this.copyLabel)}
               value={this.command}
-              copiedLabel={this.copiedLabel}
-              copyErrorLabel={this.copyErrorLabel}
+              copiedLabel={text('copiedLabel', this.copiedLabel)}
+              copyErrorLabel={text('copyErrorLabel', this.copyErrorLabel)}
             />
           )}
         </div>
-        <pre part="output" role="region" aria-label={this.outputLabel} {...focusability} dir="ltr">
+        <pre
+          part="output"
+          role="region"
+          aria-label={text('outputLabel', this.outputLabel)}
+          {...focusability}
+          dir="ltr"
+        >
           {lines.map((line, index) => (
             <span>
               {line.map(({ text, tone }) => (tone ? <span data-tone={tone}>{text}</span> : text))}
