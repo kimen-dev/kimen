@@ -70,3 +70,13 @@ again while it is still set shows nothing.
 ```html
 <ki-textarea label="Bio" name="bio" value="Call me at 555-0100" custom-error="Remove the phone number from your bio."></ki-textarea>
 ```
+
+## Hide the label in a toolbar
+
+Use `label-hidden` when the layout already identifies the field, such as one
+control in a filter row. The label leaves the screen but stays the accessible
+name; help and error text stay visible. Keep the required `label`.
+
+```html
+<ki-textarea label="Reply" label-hidden placeholder="Write a reply" help-text="Visible to the whole team"></ki-textarea>
+```

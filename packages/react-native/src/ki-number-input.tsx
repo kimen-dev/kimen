@@ -237,20 +237,22 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
 
   return (
     <View testID={options.testID} style={{ direction, gap: tokens['ki-number-input-label-gap'] }}>
-      <Text
-        accessibilityState={disabled ? { disabled } : undefined}
-        style={{
-          ...theme.typography['body-1'],
-          color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-high-em'],
-          fontSize: tokens['ki-number-input-label-font-size'],
-          lineHeight: tokens['ki-number-input-label-line-height'],
-          fontWeight: boldText
-            ? tokens['ki-typography-weight-body-bold']
-            : tokens['ki-number-input-label-font-weight'],
-        }}
-      >
-        {options.label}
-      </Text>
+      {!options.labelHidden && (
+        <Text
+          accessibilityState={disabled ? { disabled } : undefined}
+          style={{
+            ...theme.typography['body-1'],
+            color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-high-em'],
+            fontSize: tokens['ki-number-input-label-font-size'],
+            lineHeight: tokens['ki-number-input-label-line-height'],
+            fontWeight: boldText
+              ? tokens['ki-typography-weight-body-bold']
+              : tokens['ki-number-input-label-font-weight'],
+          }}
+        >
+          {options.label}
+        </Text>
+      )}
       <View
         style={{
           direction,

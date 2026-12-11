@@ -184,6 +184,14 @@ export class KiTextarea {
   @Prop({ reflect: true }) labelHint?: string;
 
   /**
+   * Hides the label visually while keeping it as the field's accessible name.
+   * When to use: the layout already identifies the field, such as a table filter.
+   *
+   * @default false
+   */
+  @Prop({ reflect: true }) labelHidden?: boolean = false;
+
+  /**
    * Hint shown while the textarea is empty.
    * When to use: add an example or short formatting hint. When NOT to use: do
    * not use placeholder as the accessible name or required instruction.
@@ -727,7 +735,11 @@ export class KiTextarea {
 
     return (
       <div class="root" data-user-invalid={messages.error ? '' : undefined}>
-        <label part="label" htmlFor={this.controlId}>
+        <label
+          part="label"
+          htmlFor={this.controlId}
+          {...(this.labelHidden && { class: 'visually-hidden' })}
+        >
           {this.label}
           <LabelHint hint={fieldText(this.labelHint)} />
         </label>

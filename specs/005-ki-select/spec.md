@@ -462,7 +462,7 @@ Feature: Select
 |---|---|---|
 | Core behavior | S1, S2, S3, S4, S5, S20, S25, S28, S32 | |
 | Keyboard path | S6, S7, S8, S9, S10, S21, S22, S23, S27 | |
-| Assistive-tech outcome | S11, S12, S33 | |
+| Assistive-tech outcome | S11, S12, S33, S35 | |
 | Form participation | S13, S14, S15, S16, S24, S34 | |
 | Theming | S17, S18, S19, S29, S30, S31 | |
 
@@ -738,3 +738,11 @@ Feature: Select
   validation participates natively and the platform reports validity.
 - Option grouping (an optgroup analog) and a `ki-` prefixed open/close event
   are out of v1 scope (Art. VII — no scenario requires them).
+
+## Amendment (2026-12-11)
+
+`label-hidden` is an optional boolean attribute, off by default, with the
+same behaviour as on `ki-input`. It removes the label from view while it
+stays rendered, so it remains the field's accessible name. Help and error
+text keep their usual visibility. S35 covers it; it adds no keyboard,
+form-participation or theming behaviour.

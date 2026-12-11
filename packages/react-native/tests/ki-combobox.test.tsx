@@ -577,3 +577,14 @@ it('[095 S24] keeps the selected tint while another native option has focus', as
   expect(tint).toBe(expected);
   expect(tint).not.toBe(styles(other).backgroundColor);
 });
+
+it('[095 S26] hides the label from view and keeps it as the field name', async () => {
+  await renderThemed(
+    <KiCombobox label="Assignee" labelHidden>
+      {options}
+    </KiCombobox>,
+    { groups },
+  );
+  expect(screen.queryByText('Assignee')).toBeNull();
+  expect(screen.getByRole('combobox', { name: 'Assignee' })).toBeOnTheScreen();
+});

@@ -12,6 +12,7 @@ import { singleLineInput } from './single-line-input.js';
 interface PickerFieldProps {
   testID?: string | undefined;
   readonly label: string;
+  readonly labelHidden?: boolean | undefined;
   readonly triggerLabel: string;
   readonly help?: string | undefined;
   readonly error?: string | undefined;
@@ -33,6 +34,7 @@ interface PickerFieldProps {
 
 export function PickerField({
   label,
+  labelHidden,
   triggerLabel,
   help,
   error,
@@ -73,19 +75,21 @@ export function PickerField({
       onLayout={onLayout}
       style={{ direction, gap: tokens['ki-input-label-gap'] }}
     >
-      <Text
-        accessible={false}
-        importantForAccessibility="no"
-        accessibilityState={disabled ? { disabled } : undefined}
-        style={{
-          ...typography['body-1'],
-          color: tokens[`ki-input-${state}-label-fg`],
-          fontWeight:
-            tokens[boldText ? 'ki-typography-weight-body-bold' : 'ki-input-label-font-weight'],
-        }}
-      >
-        {label}
-      </Text>
+      {!labelHidden && (
+        <Text
+          accessible={false}
+          importantForAccessibility="no"
+          accessibilityState={disabled ? { disabled } : undefined}
+          style={{
+            ...typography['body-1'],
+            color: tokens[`ki-input-${state}-label-fg`],
+            fontWeight:
+              tokens[boldText ? 'ki-typography-weight-body-bold' : 'ki-input-label-font-weight'],
+          }}
+        >
+          {label}
+        </Text>
+      )}
       <View
         ref={shell}
         collapsable={false}

@@ -72,7 +72,7 @@ function languageOf(element: Element): string | undefined {
  */
 @Component({
   tag: 'ki-date-picker',
-  styleUrl: 'ki-date-picker.css',
+  styleUrls: ['ki-date-picker.css', '../../utils/label-hidden.css'],
   shadow: { delegatesFocus: true },
   formAssociated: true,
 })
@@ -103,6 +103,14 @@ export class KiDatePicker {
 
   /** Visible text and accessible name of the date field. Provide a label for every field. */
   @Prop({ reflect: true }) label!: string;
+
+  /**
+   * Hides the label visually while keeping it as the field's accessible name.
+   * When to use: the layout already identifies the field, such as a table filter.
+   *
+   * @default false
+   */
+  @Prop({ reflect: true }) labelHidden?: boolean = false;
   /** A format hint or explanation read with the field. It is replaced by a visible error. */
   @Prop({ reflect: true }) helpText?: string;
   /** Overrides the message shown when a date is missing, invalid or outside the bounds. A `custom-error` outranks it. */
@@ -587,7 +595,12 @@ export class KiDatePicker {
         : (this.customError?.trim() ?? '');
     const help = this.helpText?.trim();
     return [
-      <label key="label" part="label" htmlFor="input">
+      <label
+        key="label"
+        part="label"
+        htmlFor="input"
+        {...(this.labelHidden && { class: 'visually-hidden' })}
+      >
         {this.label}
       </label>,
       <div key="field" part="field">

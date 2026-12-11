@@ -688,3 +688,9 @@ it('S19 fits seven native touch targets in a 320 dp wide calendar', async () => 
     viewport.mockRestore();
   }
 });
+
+it('S31 hides the label from view and keeps it as the field name', async () => {
+  await renderData(<KiDatePicker label="Departure" labelHidden />, groups);
+  expect(screen.queryByText('Departure')).toBeNull();
+  expect(screen.getByLabelText('Departure')).toBeOnTheScreen();
+});

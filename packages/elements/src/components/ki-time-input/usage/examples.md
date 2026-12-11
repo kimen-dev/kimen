@@ -44,3 +44,13 @@ the same text again while it is still set shows nothing.
 ```html
 <ki-time-input label="Start time" name="start" lang="en-GB" value="09:30" custom-error="That slot was just booked."></ki-time-input>
 ```
+
+## Hide the label in a toolbar
+
+Use `label-hidden` when the layout already identifies the field, such as one
+control in a filter row. The label leaves the screen but stays the accessible
+name; help and error text stay visible. Keep the required `label`.
+
+```html
+<ki-time-input label="Start time" label-hidden name="start" help-text="Local office time"></ki-time-input>
+```

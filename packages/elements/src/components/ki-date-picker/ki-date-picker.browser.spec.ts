@@ -593,3 +593,20 @@ it('matches Input field height, surface and focus across densities', async () =>
     delete fixture.dataset.kiDensity;
   }
 });
+
+it('S31 a hidden label leaves the screen, keeps naming the field and spares the help text', async () => {
+  const { picker } = mount(`${savedDate} label-hidden help-text="Local time"`);
+
+  await expect.element(field()).toBeInTheDocument();
+  const label = picker.shadowRoot?.querySelector('[part="label"]');
+  if (!(label instanceof HTMLElement)) throw new Error('missing label part');
+  await expect
+    .poll(() => getComputedStyle(label).clipPath, { message: 'the label is out of view' })
+    .toBe('inset(50%)');
+  // Still rendered (never display: none), so it keeps naming the control.
+  expect(label.getClientRects()).toHaveLength(1);
+  await expect.element(page.getByText('Local time', { exact: true })).toBeVisible();
+
+  picker.removeAttribute('label-hidden');
+  await expect.poll(() => getComputedStyle(label).clipPath).toBe('none');
+});

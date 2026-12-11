@@ -287,13 +287,15 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
 
   return (
     <View testID={options.testID} style={{ direction, gap: tokens['ki-layout-spacing-xs'] }}>
-      <Text
-        accessible={false}
-        importantForAccessibility="no"
-        style={{ ...typography['body-1'], color: tokens['ki-combobox-field-fg'] }}
-      >
-        {options.label}
-      </Text>
+      {!options.labelHidden && (
+        <Text
+          accessible={false}
+          importantForAccessibility="no"
+          style={{ ...typography['body-1'], color: tokens['ki-combobox-field-fg'] }}
+        >
+          {options.label}
+        </Text>
+      )}
       {options.multiple && selected.length > 0 && (
         <View
           style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-xs'] }}

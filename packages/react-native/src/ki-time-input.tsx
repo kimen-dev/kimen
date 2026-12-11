@@ -95,6 +95,7 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
       <PickerField
         testID={options.testID}
         label={options.label}
+        labelHidden={options.labelHidden}
         triggerLabel={options.pickerLabel}
         help={fieldHint(options.helpText, options.timeZone)}
         error={field.error}
