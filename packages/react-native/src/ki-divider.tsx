@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { resolveKiDividerProps } from './generated/ki-divider.js';
 import type { KiDividerProps } from './generated/ki-divider.js';
+import { dividerKind, markKind } from './list-kinds.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiDividerProps } from './generated/ki-divider.js';
@@ -35,3 +36,5 @@ export function KiDivider(props: KiDividerProps): ReactElement {
     />
   );
 }
+
+markKind(KiDivider, dividerKind);

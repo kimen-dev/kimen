@@ -7,9 +7,8 @@ import { resolveKiOptionProps } from './generated/ki-option.js';
 import type { KiOptionProps } from './generated/ki-option.js';
 import { resolveKiSelectProps } from './generated/ki-select.js';
 import type { KiSelectProps } from './generated/ki-select.js';
-import { KiDivider } from './ki-divider.js';
 import { KiOption } from './ki-option.js';
-import { KiOptionGroup } from './ki-option-group.js';
+import { dividerKind, hasKind, optionGroupKind } from './list-kinds.js';
 import { NativeOption, optionContent } from './option-context.js';
 import { OptionCaption } from './option-caption.js';
 import { plainSlotText } from './overlay-text.js';
@@ -26,7 +25,7 @@ type Child = ReturnType<typeof authoredChildren>[number];
 // prefix, so their keys stay unique among the select's own.
 function listChildren(children: ReactNode): Child[] {
   return authoredChildren(children).flatMap((child) =>
-    isValidElement<KiOptionGroupProps>(child) && child.type === KiOptionGroup
+    isValidElement<KiOptionGroupProps>(child) && hasKind(child.type, optionGroupKind)
       ? [
           child,
           ...authoredChildren(child.props.children).map((inner) =>
@@ -47,11 +46,11 @@ export function KiSelect(props: KiSelectProps): ReactElement {
   // them. Navigation and typeahead walk the rows only.
   const outline: ListEntry[] = [];
   for (const child of listChildren(options.children)) {
-    if (isValidElement<KiOptionGroupProps>(child) && child.type === KiOptionGroup) {
+    if (isValidElement<KiOptionGroupProps>(child) && hasKind(child.type, optionGroupKind)) {
       outline.push({ kind: 'heading', key: String(child.key), label: child.props.label });
       continue;
     }
-    if (isValidElement(child) && child.type === KiDivider) {
+    if (isValidElement(child) && hasKind(child.type, dividerKind)) {
       outline.push({ kind: 'separator', key: String(child.key) });
       continue;
     }
