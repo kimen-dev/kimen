@@ -1,5 +1,6 @@
 import '../../../icons/download.js';
 import { Component, Element, h, Prop, State } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { authoredText } from '../../utils/authored-text';
 
 import { resolveHeadingLevel } from '../../utils/heading-level';
@@ -117,7 +118,11 @@ export class KiDiagram {
   private observer: MutationObserver | undefined;
   private cached?: { source: string; layout?: DiagramLayout; errorLine?: number };
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.readSource();
     // An embedding surface can supply its own file-saving service, or
     // explicitly disable saving. An ordinary page uses the browser download.
@@ -131,6 +136,8 @@ export class KiDiagram {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
     this.observer = undefined;
   }
@@ -162,6 +169,7 @@ export class KiDiagram {
   };
 
   render() {
+    const text = localizer(this.host, 'ki-diagram');
     const heading = this.heading?.trim() ?? '';
     const description = this.description?.trim() ?? '';
     const source = this.source ?? this.authoredSource;
@@ -174,10 +182,10 @@ export class KiDiagram {
     // Reach the scrolling drawing with the keyboard, including in browsers without auto-tabindex.
     const focusability = { tabindex: '0' };
     const error = !complete
-      ? this.missingMetadataLabel
+      ? text('missingMetadataLabel', this.missingMetadataLabel)
       : errorLine === 0
-        ? this.sourceLimitLabel
-        : this.invalidSourceLabel;
+        ? text('sourceLimitLabel', this.sourceLimitLabel)
+        : text('invalidSourceLabel', this.invalidSourceLabel);
 
     return (
       <div part="frame">
@@ -192,13 +200,13 @@ export class KiDiagram {
           </div>
           {drawing && (
             <ki-segmented-control
-              label={this.viewLabel}
+              label={text('viewLabel', this.viewLabel)}
               size="xs"
               value={showSource ? 'source' : 'diagram'}
               onKi-change={this.changeView}
             >
-              <ki-segment value="diagram">{this.diagramLabel}</ki-segment>
-              <ki-segment value="source">{this.sourceLabel}</ki-segment>
+              <ki-segment value="diagram">{text('diagramLabel', this.diagramLabel)}</ki-segment>
+              <ki-segment value="source">{text('sourceLabel', this.sourceLabel)}</ki-segment>
             </ki-segmented-control>
           )}
         </div>
@@ -217,17 +225,19 @@ export class KiDiagram {
           <div part="error" role="alert">
             <strong>{error}</strong>
             {complete && errorLine ? (
-              <span>{this.errorLineLabel.replace('{line}', String(errorLine))}</span>
+              <span>
+                {text('errorLineLabel', this.errorLineLabel).replace('{line}', String(errorLine))}
+              </span>
             ) : null}
           </div>
         )}
         {showSource && (
           <ki-code-block
             part="source"
-            label={[this.sourceLabel, heading].filter(Boolean).join(' · ')}
-            copyLabel={this.copyLabel}
-            copiedLabel={this.copiedLabel}
-            copyErrorLabel={this.copyErrorLabel}
+            label={[text('sourceLabel', this.sourceLabel), heading].filter(Boolean).join(' · ')}
+            copyLabel={text('copyLabel', this.copyLabel)}
+            copiedLabel={text('copiedLabel', this.copiedLabel)}
+            copyErrorLabel={text('copyErrorLabel', this.copyErrorLabel)}
             copyable={!oversized}
             wrap
           >
@@ -239,9 +249,9 @@ export class KiDiagram {
             <ki-copy-button
               size="xs"
               value={source}
-              label={this.copyLabel}
-              copiedLabel={this.copiedLabel}
-              copyErrorLabel={this.copyErrorLabel}
+              label={text('copyLabel', this.copyLabel)}
+              copiedLabel={text('copiedLabel', this.copiedLabel)}
+              copyErrorLabel={text('copyErrorLabel', this.copyErrorLabel)}
             />
           </div>
         )}
@@ -249,7 +259,7 @@ export class KiDiagram {
           <div part="footer">
             <ki-button size="xs" variant="quaternary" type="button" onClick={this.download}>
               <ki-icon slot="start" name="download" aria-hidden="true" />
-              {this.downloadLabel}
+              {text('downloadLabel', this.downloadLabel)}
             </ki-button>
           </div>
         )}

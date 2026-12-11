@@ -17,6 +17,7 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { isRtl, isServer } from '../../utils/is-server';
 
 import {
@@ -103,7 +104,13 @@ export class KiLightbox {
     | { id: number; x: number; y: number; pan?: { left: number; top: number } }
     | undefined;
 
+  private unwatchLocale: (() => void) | undefined;
+  // Set at the start of each render, for the node helpers it calls.
+  private text: ReturnType<typeof localizer> = (_key, value) => value;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     if (isServer) {
       this.readDeclarations();
       return;
@@ -119,6 +126,8 @@ export class KiLightbox {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
     this.clearGesture();
     this.invoker = undefined;
@@ -284,17 +293,18 @@ export class KiLightbox {
   };
 
   private formatCounter(index: number, count: number): string {
-    return this.counterLabel
+    return this.text('counterLabel', this.counterLabel)
       .replaceAll('{index}', String(index + 1))
       .replaceAll('{count}', String(count));
   }
 
   render() {
+    this.text = localizer(this.host, 'ki-lightbox');
     const images = this.images;
     const count = images.length;
     const index = this.normalizedIndex(count);
     const image = images[index];
-    const heading = image?.alt.trim() ? image.alt : this.label;
+    const heading = image?.alt.trim() ? image.alt : this.text('label', this.label);
     const download = image?.src.trim() && offendingScheme(image.src) === null;
     return (
       <ki-dialog
@@ -315,7 +325,11 @@ export class KiLightbox {
               <ki-icon-button
                 size="sm"
                 variant="quaternary"
-                label={this.zoomed ? this.zoomOutLabel : this.zoomInLabel}
+                label={
+                  this.zoomed
+                    ? this.text('zoomOutLabel', this.zoomOutLabel)
+                    : this.text('zoomInLabel', this.zoomInLabel)
+                }
                 onClick={() => {
                   this.clearGesture();
                   this.zoomed = !this.zoomed;
@@ -324,14 +338,19 @@ export class KiLightbox {
                 <ki-icon name={this.zoomed ? 'zoom-out' : 'zoom-in'} />
               </ki-icon-button>
               {download && (
-                <a class="download" href={image.src} download="" aria-label={this.downloadLabel}>
+                <a
+                  class="download"
+                  href={image.src}
+                  download=""
+                  aria-label={this.text('downloadLabel', this.downloadLabel)}
+                >
                   <ki-icon name="download" size="sm" />
                 </a>
               )}
               <ki-icon-button
                 size="sm"
                 variant="quaternary"
-                label={this.closeLabel}
+                label={this.text('closeLabel', this.closeLabel)}
                 autofocus
                 onClick={() => {
                   void this.hide();
@@ -343,7 +362,7 @@ export class KiLightbox {
             <div class="main">
               <ki-icon-button
                 variant="quaternary"
-                label={this.previousLabel}
+                label={this.text('previousLabel', this.previousLabel)}
                 disabled={index === 0}
                 onClick={() => {
                   this.select(index - 1);
@@ -379,7 +398,7 @@ export class KiLightbox {
               </div>
               <ki-icon-button
                 variant="quaternary"
-                label={this.nextLabel}
+                label={this.text('nextLabel', this.nextLabel)}
                 disabled={index + 1 === count}
                 onClick={() => {
                   this.select(index + 1);
@@ -389,7 +408,11 @@ export class KiLightbox {
               </ki-icon-button>
             </div>
             {count > 1 && (
-              <div part="thumbnails" role="group" aria-label={this.thumbnailsLabel}>
+              <div
+                part="thumbnails"
+                role="group"
+                aria-label={this.text('thumbnailsLabel', this.thumbnailsLabel)}
+              >
                 {images.map((item, position) => (
                   <button
                     key={position}

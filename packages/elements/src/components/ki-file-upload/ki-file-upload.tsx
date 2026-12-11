@@ -13,6 +13,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { fieldText } from '../../utils/field-message';
 import { clampValue } from '../ki-progress/ki-progress.math';
 import { type FileRejection, validateFileBatch } from './file-upload.validation';
@@ -201,7 +202,10 @@ export class KiFileUpload {
 
   private get fieldError(): string {
     if (this.disabledForUser) return '';
-    return this.applicationError || (this.showRequiredError ? this.requiredMessage : '');
+    return (
+      this.applicationError ||
+      (this.showRequiredError ? this.text('requiredMessage', this.requiredMessage) : '')
+    );
   }
 
   private get applicationError(): string {
@@ -211,6 +215,8 @@ export class KiFileUpload {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.clearDrag();
   }
 
@@ -230,13 +236,15 @@ export class KiFileUpload {
       for (const [key, row] of nextRows) {
         const previous = this.rows.get(key);
         if (row.status === 'done' && previous?.status !== 'done') {
-          messages.push(`${row.name}. ${this.doneLabel}.`);
+          messages.push(`${row.name}. ${this.text('doneLabel', this.doneLabel)}.`);
         }
         if (
           row.status === 'error' &&
           (previous?.status !== 'error' || row.error !== previous.error)
         ) {
-          messages.push(`${row.name}. ${fieldText(row.error) || this.failedLabel}`);
+          messages.push(
+            `${row.name}. ${fieldText(row.error) || this.text('failedLabel', this.failedLabel)}`,
+          );
         }
       }
       if (messages.length) {
@@ -296,7 +304,7 @@ export class KiFileUpload {
     // An invalid form-associated element always needs a non-empty message.
     this.internals.setValidity(
       { valueMissing: missing, customError: Boolean(error) },
-      error || this.requiredMessage || ' ',
+      error || this.text('requiredMessage', this.requiredMessage) || ' ',
       this.browse,
     );
   }
@@ -319,7 +327,11 @@ export class KiFileUpload {
   }
 
   private rejectionText(rejection: FileRejection): string {
-    return { type: this.typeError, size: this.sizeError, count: this.countError }[rejection];
+    return {
+      type: this.text('typeError', this.typeError),
+      size: this.text('sizeError', this.sizeError),
+      count: this.text('countError', this.countError),
+    }[rejection];
   }
 
   private addFiles(files: readonly File[]): void {
@@ -412,14 +424,14 @@ export class KiFileUpload {
     const error = file.status === 'error';
     const progress = file.progress === undefined ? undefined : clampValue(file.progress, 100);
     const status = error
-      ? fieldText(file.error) || this.failedLabel
+      ? fieldText(file.error) || this.text('failedLabel', this.failedLabel)
       : uploading
         ? progress === undefined
           ? ''
           : percentages.format(progress / 100)
         : file.status === 'done'
-          ? this.doneLabel
-          : this.queuedLabel;
+          ? this.text('doneLabel', this.doneLabel)
+          : this.text('queuedLabel', this.queuedLabel);
 
     return (
       <li key={key} part="row" data-status={file.status}>
@@ -428,7 +440,12 @@ export class KiFileUpload {
           type="button"
           part="action"
           disabled={this.disabledForUser}
-          aria-label={withFilename(uploading ? this.cancelLabel : this.removeLabel, file)}
+          aria-label={withFilename(
+            uploading
+              ? this.text('cancelLabel', this.cancelLabel)
+              : this.text('removeLabel', this.removeLabel),
+            file,
+          )}
           onClick={(event) => {
             this.activateRow(file, index, event.currentTarget as HTMLButtonElement);
           }}
@@ -438,7 +455,7 @@ export class KiFileUpload {
         {uploading && (
           <ki-progress
             part="progress"
-            label={withFilename(this.uploadingLabel, file)}
+            label={withFilename(this.text('uploadingLabel', this.uploadingLabel), file)}
             value={progress ?? 0}
             indeterminate={progress === undefined}
           />
@@ -448,6 +465,20 @@ export class KiFileUpload {
         </p>
       </li>
     );
+  }
+
+  private unwatchLocale: (() => void) | undefined;
+
+  private text(key: string, value: string): string {
+    return localizer(this.host, 'ki-file-upload')(key, value);
+  }
+
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    // The validation message is written to the form, outside render.
+    this.unwatchLocale = watchLocale(this.host, () => {
+      this.syncForm();
+    });
   }
 
   render() {
@@ -464,9 +495,11 @@ export class KiFileUpload {
       >
         <div key="label" part="label">
           <span key="label-text" id="label">
-            {this.label}
+            {this.text('label', this.label)}
           </span>
-          {this.required && <span class="required"> {this.requiredLabel}</span>}
+          {this.required && (
+            <span class="required"> {this.text('requiredLabel', this.requiredLabel)}</span>
+          )}
         </div>
         <div
           key="drop-zone"
@@ -478,7 +511,7 @@ export class KiFileUpload {
           onDrop={this.onDrop}
         >
           <div key="instruction">
-            {this.dropLabel}{' '}
+            {this.text('dropLabel', this.dropLabel)}{' '}
             <button
               type="button"
               key="browse"
@@ -489,7 +522,7 @@ export class KiFileUpload {
               }}
               onClick={this.openPicker}
             >
-              {this.browseLabel}
+              {this.text('browseLabel', this.browseLabel)}
             </button>
           </div>
           <input
@@ -518,7 +551,7 @@ export class KiFileUpload {
           </div>
         </div>
         {this.rows.size > 0 && (
-          <ul part="list" aria-label={this.listLabel}>
+          <ul part="list" aria-label={this.text('listLabel', this.listLabel)}>
             {Array.from(this.rows, ([key, file], index) => this.renderRow(file, index, key))}
           </ul>
         )}

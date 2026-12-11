@@ -9,6 +9,7 @@ import { markInteractive } from './interactive-mark.js';
 import { Control, controlSize, controlTone, controlVariant, useSelection } from './control.js';
 import { resolveKiIconButtonProps } from './generated/ki-icon-button.js';
 import type { KiIconButtonProps } from './generated/ki-icon-button.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiIconButtonProps } from './generated/ki-icon-button.js';
@@ -36,6 +37,7 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
     type,
     testID,
   } = resolveKiIconButtonProps(props);
+  const text = useLocalizer('ki-icon-button');
   const disabled = useFormDisabled(ownDisabled);
   const theme = useComponentTheme('ki-icon-button');
   const selection = useSelection(selected, toggle, onKiChange);
@@ -52,7 +54,7 @@ export function KiIconButton(props: KiIconButtonProps): ReactElement {
   }
 
   const disclosure = useStandaloneDisclosure(expanded, disabled, loading, label, activate);
-  useAnnouncement(loading && !disabled ? loadingLabel : undefined);
+  useAnnouncement(loading && !disabled ? text('loadingLabel', loadingLabel) : undefined);
   return (
     <Control
       testID={testID}

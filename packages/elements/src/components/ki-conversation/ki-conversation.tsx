@@ -1,6 +1,7 @@
 import '../../../icons/arrow-down.js';
 
-import { Component, h, Prop, State, Watch } from '@stencil/core';
+import { Component, Element, h, Prop, State, Watch } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { isServer } from '../../utils/is-server';
 import {
   conversationAwayFromEnd,
@@ -29,6 +30,8 @@ const SCROLL_SETTLE_MS = 150;
   shadow: true,
 })
 export class KiConversation {
+  @Element() private readonly host!: HTMLElement;
+
   /** Accessible name of the transcript. Supply a distinct label when several logs share a page. */
   @Prop() label = 'Conversation';
 
@@ -48,7 +51,11 @@ export class KiConversation {
   private jumpTarget: number | undefined;
   private jumpTimer: number | undefined;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.observeTranscript();
   }
 
@@ -57,6 +64,8 @@ export class KiConversation {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.resizeObserver?.disconnect();
     this.stopTrackingJump();
   }
@@ -159,6 +168,7 @@ export class KiConversation {
   };
 
   render() {
+    const text = localizer(this.host, 'ki-conversation');
     // The named scrollport is a keyboard stop so its native scrolling keys work.
     const scrollFocus = { tabindex: '0' };
     // Explicit keys keep Stencil's automatic key sequence stable for other tags.
@@ -168,7 +178,7 @@ export class KiConversation {
           key="log"
           part="log"
           role="log"
-          aria-label={this.label}
+          aria-label={text('label', this.label)}
           aria-live="polite"
           {...scrollFocus}
           onScroll={this.onScroll}
@@ -200,7 +210,7 @@ export class KiConversation {
             }}
           >
             <ki-icon key="jump-icon" name="arrow-down" slot="start" />
-            {this.jumpLabel}
+            {text('jumpLabel', this.jumpLabel)}
           </ki-button>
         )}
       </div>

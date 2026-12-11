@@ -1,11 +1,12 @@
 import '../../../icons/minimize-2.js';
-import { Component, Event, type EventEmitter, h, Prop } from '@stencil/core';
+import { Component, Element, Event, type EventEmitter, h, Prop } from '@stencil/core';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press';
 import { arrayData } from '../../utils/array-data';
+import { localizer, watchLocale } from '../../utils/locale';
 import {
   normalizeContext,
   normalizeSegments,
@@ -26,6 +27,8 @@ const listRole = 'list';
  */
 @Component({ tag: 'ki-context-meter', styleUrl: 'ki-context-meter.css', shadow: true })
 export class KiContextMeter {
+  @Element() private readonly host!: HTMLElement;
+
   /**
    * Number of context tokens used.
    * @catalogRequired
@@ -75,16 +78,32 @@ export class KiContextMeter {
   @Event({ eventName: 'ki-compact', cancelable: false })
   kiCompact!: EventEmitter<void>;
 
+  private unwatchLocale: (() => void) | undefined;
+
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const text = localizer(this.host, 'ki-context-meter');
+    const label = text('label', this.label);
+    const breakdownLabel = text('breakdownLabel', this.breakdownLabel);
+    const warningLabel = text('warningLabel', this.warningLabel);
     const { capacity, value, share } = normalizeContext(this.used, this.max);
     const format = (amount: number) => compactCount.format(amount);
     const percent = percentage.format(share);
-    const summary = this.usageLabel
+    const summary = text('usageLabel', this.usageLabel)
       .replaceAll('{percent}', () => percent)
       .replaceAll('{max}', () => format(capacity));
     const segments = normalizeSegments(arrayData(this.segments, this.segmentsJson), value);
     const other = value - segments.reduce((sum, segment) => sum + segment.value, 0);
-    if (other > 0) segments.push({ label: this.otherLabel, value: other });
+    if (other > 0) segments.push({ label: text('otherLabel', this.otherLabel), value: other });
     const warning =
       capacity > 0 &&
       share >= (Number.isFinite(this.warnAt) ? Math.min(1, Math.max(0, this.warnAt)) : 0.85);
@@ -93,7 +112,7 @@ export class KiContextMeter {
         key="meter"
         class="sr-only"
         role="meter"
-        aria-label={this.label}
+        aria-label={label}
         aria-valuemin={0}
         aria-valuemax={capacity || 1}
         aria-valuenow={value}
@@ -111,11 +130,11 @@ export class KiContextMeter {
         onKeyDown={startKeyboardPress}
         onKeyUp={releaseKeyboardPress}
         onBlur={endKeyboardPress}
-        aria-label={`${this.label}: ${percent}${warning ? ` ${this.warningLabel}` : ''}`}
+        aria-label={`${label}: ${percent}${warning ? ` ${warningLabel}` : ''}`}
         aria-describedby="context-summary"
       >
         <ki-progress
-          label={this.label}
+          label={label}
           class="ring"
           data-warning={warning ? '' : undefined}
           shape="circular"
@@ -124,11 +143,11 @@ export class KiContextMeter {
           max={capacity}
         />
         {warning ? `${percent} ` : percent}
-        {warning && <span part="warning">{this.warningLabel}</span>}
+        {warning && <span part="warning">{warningLabel}</span>}
       </button>,
-      <ki-popover key="popover" for="context-trigger" label={this.breakdownLabel} arrow={false}>
+      <ki-popover key="popover" for="context-trigger" label={breakdownLabel} arrow={false}>
         <div part="breakdown">
-          <strong>{this.breakdownLabel}</strong>
+          <strong>{breakdownLabel}</strong>
           <div part="bar" aria-hidden="true">
             {segments.map((segment, index) => (
               <span
@@ -148,7 +167,7 @@ export class KiContextMeter {
             ))}
             <li>
               <span class="swatch" aria-hidden="true" />
-              <span>{this.freeLabel}</span>
+              <span>{text('freeLabel', this.freeLabel)}</span>
               <span>{format(capacity - value)}</span>
             </li>
           </ul>
@@ -160,7 +179,7 @@ export class KiContextMeter {
               onClick={() => this.kiCompact.emit()}
             >
               <ki-icon slot="start" name="minimize-2" />
-              {this.compactLabel}
+              {text('compactLabel', this.compactLabel)}
             </ki-button>
           )}
         </div>

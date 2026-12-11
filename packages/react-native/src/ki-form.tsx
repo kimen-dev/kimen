@@ -43,6 +43,7 @@ import { resolveKiFormProps } from './generated/ki-form.js';
 import type { KiFormContent, KiFormProps } from './generated/ki-form.js';
 import { focusOverlayField } from './overlay-focus.js';
 import { overlayTextRuns } from './overlay-text.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export { useKiForm, useKiFormField } from './form-controller.js';
@@ -110,7 +111,23 @@ interface FieldError {
 }
 
 export function KiForm(props: KiFormProps): ReactElement {
-  const options = resolveKiFormProps(props);
+  const resolved = resolveKiFormProps(props);
+  const text = useLocalizer('ki-form');
+  const options = {
+    ...resolved,
+    cancelLabel: text('cancelLabel', resolved.cancelLabel),
+    cancelledLabel: text('cancelledLabel', resolved.cancelledLabel),
+    chooseLabel: text('chooseLabel', resolved.chooseLabel),
+    declineLabel: text('declineLabel', resolved.declineLabel),
+    declinedLabel: text('declinedLabel', resolved.declinedLabel),
+    errorsLabel: text('errorsLabel', resolved.errorsLabel),
+    integerLabel: text('integerLabel', resolved.integerLabel),
+    maxLengthLabel: text('maxLengthLabel', resolved.maxLengthLabel),
+    minLengthLabel: text('minLengthLabel', resolved.minLengthLabel),
+    resetLabel: text('resetLabel', resolved.resetLabel),
+    submitLabel: text('submitLabel', resolved.submitLabel),
+    submittedLabel: text('submittedLabel', resolved.submittedLabel),
+  };
   const request = use(FormSubmitRequest);
   const submitRequest = request?.target === options.formRef ? request?.submit : undefined;
   const { tokens, direction, typography } = useComponentTheme('ki-form');

@@ -2,6 +2,7 @@
 import '../../../icons/chevron-right.js';
 import '../../../icons/route.js';
 import { Component, Element, Prop, State, Watch, h } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { childPointer, parseJson } from './json-value';
 
 const PAGE_SIZE = 25;
@@ -125,8 +126,8 @@ export class KiJsonViewer {
         value={source}
         label={label}
         {...(iconName === undefined ? {} : { iconName })}
-        copiedLabel={this.copiedLabel}
-        copyErrorLabel={this.copyErrorLabel}
+        copiedLabel={this.text('copiedLabel', this.copiedLabel)}
+        copyErrorLabel={this.text('copyErrorLabel', this.copyErrorLabel)}
       />
     );
   }
@@ -140,7 +141,7 @@ export class KiJsonViewer {
           this.pages = new Map(this.pages).set(path, page + 1);
         }}
       >
-        {this.moreLabel}
+        {this.text('moreLabel', this.moreLabel)}
       </ki-button>
     );
   }
@@ -151,7 +152,9 @@ export class KiJsonViewer {
     const page = this.pages.get(path) ?? 1;
     const keys = branch ? Object.keys(value) : [];
     const size = PAGE_SIZE * page;
-    const scalar = branch ? '' : (this.copyValue(value) ?? this.invalidLabel);
+    const scalar = branch
+      ? ''
+      : (this.copyValue(value) ?? this.text('invalidLabel', this.invalidLabel));
     const clipped = typeof value === 'string' && scalar.length > STRING_PAGE * page;
     return (
       <li key={path}>
@@ -161,7 +164,11 @@ export class KiJsonViewer {
               type="button"
               class="disclosure"
               aria-expanded={String(open)}
-              aria-label={name === undefined ? this.rootLabel : name.trim() || JSON.stringify(name)}
+              aria-label={
+                name === undefined
+                  ? this.text('rootLabel', this.rootLabel)
+                  : name.trim() || JSON.stringify(name)
+              }
               onClick={() => {
                 this.disclosures = new Map(this.disclosures).set(path, !open);
               }}
@@ -190,8 +197,15 @@ export class KiJsonViewer {
           {clipped && this.more(path, page)}
           {this.copyable && path !== '' && (
             <span class="clipboard">
-              {this.copy(path, `${this.copyPathLabel} ${path}`, 'route')}
-              {this.copy(this.copyValue(value), `${this.copyLabel} ${path}`)}
+              {this.copy(
+                path,
+                `${this.text('copyPathLabel', this.copyPathLabel)} ${path}`,
+                'route',
+              )}
+              {this.copy(
+                this.copyValue(value),
+                `${this.text('copyLabel', this.copyLabel)} ${path}`,
+              )}
             </span>
           )}
         </div>
@@ -213,15 +227,31 @@ export class KiJsonViewer {
     );
   }
 
+  private unwatchLocale: (() => void) | undefined;
+  // Set at the start of each render, for the node helpers it calls.
+  private text: ReturnType<typeof localizer> = (_key, value) => value;
+
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    this.text = localizer(this.host, 'ki-json-viewer');
     return (
-      <section part="frame" aria-label={this.label}>
+      <section part="frame" aria-label={this.text('label', this.label)}>
         <div part="header">
-          <span>{this.label}</span>
-          {this.copyable && this.copy(this.copyValue(this.data), this.copyLabel)}
+          <span>{this.text('label', this.label)}</span>
+          {this.copyable &&
+            this.copy(this.copyValue(this.data), this.text('copyLabel', this.copyLabel))}
         </div>
         {this.data === undefined ? (
-          <p>{this.invalidLabel}</p>
+          <p>{this.text('invalidLabel', this.invalidLabel)}</p>
         ) : (
           <ul role="list">{this.renderValue(this.data, '')}</ul>
         )}
