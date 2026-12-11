@@ -175,13 +175,14 @@ setLocale('es'); // the page default
 For each string of an instance, the first rule that applies wins:
 
 1. A `*-label` attribute or property you set (`skip-label="Ir al contenido"`).
-2. The pack of the nearest `lang` (`es-ES` and `es-419` use `es`). A `lang`
-   with no pack is ignored, and `lang="en"` keeps English.
-3. The page locale set with `setLocale`.
+2. The pack of the nearest `lang` below the `<html>` element (`es-ES` and
+   `es-419` use `es`). A `lang` with no pack is ignored, and `lang="en"` on an
+   element keeps English there.
+3. The page locale set with `setLocale`. It replaces the `<html lang>`.
 4. English.
 
-A nearer `lang` wins over `setLocale`, so a Spanish page can quote an English
-block. Components render again when a pack registers or `setLocale` changes. A
+A `lang` on an element inside the page wins over `setLocale`, so a Spanish
+page can quote an English block. Without `setLocale`, the `<html lang>` decides. Components render again when a pack registers or `setLocale` changes. A
 later change of a `lang` attribute applies at the component's next render. On
 a server that renders several languages, declare `lang` per request:
 `setLocale` is process-wide. Another language is a pack of your own:

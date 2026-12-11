@@ -132,7 +132,7 @@ const cases: readonly Group2Case[] = [
   {
     tag: 'ki-fab-menu',
     markup: (attrs) =>
-      `<ki-fab-menu label="Crear" open ${attrs}><ki-fab-menu-item value="a">Uno</ki-fab-menu-item></ki-fab-menu>`,
+      `<ki-fab-menu label="Crear" open ${attrs}><ki-fab-menu-item value="a">Uno</ki-fab-menu-item><ki-fab-menu-item value="b">Dos</ki-fab-menu-item></ki-fab-menu>`,
     attr: 'close-label="Plegar"',
     spanish: () => present(exactButton('Cerrar el menú')),
     explicit: async () => {

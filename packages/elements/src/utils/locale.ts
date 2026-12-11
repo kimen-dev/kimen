@@ -1,7 +1,7 @@
 import { forceUpdate } from '@stencil/core';
 import { languageOf } from './format-locale';
 import { isServer } from './is-server';
-import { localizeText, subscribeLocale } from './locale-registry';
+import { getLocale, localizeText, subscribeLocale } from './locale-registry';
 
 /**
  * The text of one component's built-in strings for the host's nearest `lang`.
@@ -9,7 +9,9 @@ import { localizeText, subscribeLocale } from './locale-registry';
  * something other than its English default, else the translated default.
  */
 export function localizer(host: HTMLElement, component: string) {
-  const lang = languageOf(host);
+  // `setLocale` is the page language and replaces the `<html lang>`; a `lang`
+  // on any element inside the page still wins.
+  const lang = languageOf(host, getLocale() !== undefined);
   return (key: string, value: string): string => localizeText(component, key, value, lang);
 }
 

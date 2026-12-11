@@ -36,18 +36,21 @@ For each string of an instance, the first rule that applies wins:
 1. **An explicit label.** A `*-label` attribute or property whose value is not
    the English default. It stays the per-instance override, with the same name
    and default as before. A value equal to the English default counts as the
-   default: to keep English on a Spanish page, declare `lang="en"` on the
-   element or an ancestor.
-2. **The pack of the nearest `lang`.** The walk is the one that picks the
+   default: to keep English inside a Spanish page, declare `lang="en"` on
+   the element or an ancestor below `<html>`.
+2. **The pack of the nearest `lang`.** With a page locale set, the walk stops
+   below the `<html>` element. The walk is the one that picks the
    number and date format: ancestors, slotted content and shadow hosts. A
    regional subtag uses its language (`es-ES`, `es-419` use `es`). `lang`
    chooses English itself (`en`, `en-GB`), and any language with a registered
    pack. A language with no pack is ignored.
-3. **The page locale** from `setLocale`. `setLocale(undefined)` clears it.
+3. **The page locale** from `setLocale`. It is the page language set by the
+   app, so it replaces the `<html lang>`. `setLocale(undefined)` clears it.
 4. **English.**
 
-A nearer `lang` wins over `setLocale`, so a page in Spanish can quote an
-English block.
+A `lang` on an element inside the page wins over `setLocale`, so a page in
+Spanish can quote an English block. With no `setLocale`, the `<html lang>`
+decides.
 
 ## Updates
 

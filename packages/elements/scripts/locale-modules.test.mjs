@@ -138,3 +138,13 @@ test('@spec:322-built-in-text-locales#S2 the generated modules register a pack o
   assert.equal(api.getLocale(), 'es');
   assert.equal(registry.localizeText('ki-dialog', 'closeLabel', 'Close'), 'Cerrar');
 });
+
+test('@spec:322-built-in-text-locales#S11 native imports the same registry and packs in place', async () => {
+  const native = new URL('../react-native/', elements);
+  const shared = JSON.parse(await readFile(new URL('shared-modules.json', native), 'utf8'));
+  assert.equal(shared['locale-registry'], 'packages/elements/src/utils/locale-registry.ts');
+  assert.equal(shared['locale-en'], 'packages/elements/src/locales/en.ts');
+  assert.equal(shared['locale-es'], 'packages/elements/src/locales/es.ts');
+  const { exports } = JSON.parse(await readFile(new URL('package.json', native), 'utf8'));
+  assert.ok(exports['./locale'] && exports['./locales/es'], 'native locale entries');
+});

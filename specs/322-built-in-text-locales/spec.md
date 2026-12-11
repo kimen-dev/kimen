@@ -20,8 +20,10 @@ For each built-in string of an instance, the first rule that applies wins:
    the English default. The attribute stays the per-instance override and its
    name and default do not change. A value equal to the English default is the
    default: to keep English on a Spanish page, declare `lang="en"` on the
-   element or an ancestor.
-2. **The pack of the nearest `lang`.** The walk is the one that already
+   element or an ancestor below `<html>`.
+2. **The pack of the nearest `lang`.** With a page locale set, the walk stops
+   below the `<html>` element, because `setLocale` is the page language and
+   replaces `<html lang>`. The walk is the one that already
    drives number and date formatting (ancestors, slotted content and shadow
    hosts). A regional subtag falls back to its language (`es-ES`, `es-419` to
    `es`). `lang` selects English itself (`en`, `en-GB`) and any language that
@@ -30,7 +32,7 @@ For each built-in string of an instance, the first rule that applies wins:
 3. **The page locale** set with `setLocale(tag)`.
 4. **English.**
 
-A nearer `lang` therefore wins over `setLocale`, so a Spanish page can quote
+A `lang` on an element inside the page therefore wins over `setLocale`, so a Spanish page can quote
 an English block. `setLocale` is the default for content that declares no
 language the library can serve. `setLocale(undefined)` clears it.
 

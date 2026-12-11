@@ -183,7 +183,7 @@ const cases: readonly Case[] = [
     tag: 'ki-user-menu',
     markup: (attrs) => `<ki-user-menu name="Ana" theme="system" ${attrs}></ki-user-menu>`,
     spanish: 'Cerrar sesión',
-    also: ['Cuenta: Ana', 'Tema', 'Oscuro'],
+    also: ['Cuenta: Ana, A', 'Tema', 'Oscuro'],
     attr: 'sign-out-label="Salir"',
     custom: 'Salir',
   },
@@ -281,10 +281,10 @@ it.each(cases.filter(({ tag }) => ['ki-top-nav', 'ki-transcript', 'ki-user-menu'
   },
 );
 
-it('S9: the account button names the person, whatever the language', async () => {
+it('S9: the account button names the person, then the avatar initials, whatever the language', async () => {
   await loadSpanish();
   const menu = mount(inSpanish('<ki-user-menu name="Ana"></ki-user-menu>'), 'ki-user-menu');
-  await expect.poll(() => texts(menu)).toContain('Cuenta: Ana');
+  await expect.poll(() => texts(menu)).toContain('Cuenta: Ana, A');
 });
 
 it('S3: a step validation message is Spanish and keeps its limit', async () => {
