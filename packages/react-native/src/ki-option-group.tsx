@@ -1,5 +1,6 @@
 import { resolveKiOptionGroupProps } from './generated/ki-option-group.js';
 import type { KiOptionGroupProps } from './generated/ki-option-group.js';
+import { markKind, optionGroupKind } from './list-kinds.js';
 
 export type { KiOptionGroupProps } from './generated/ki-option-group.js';
 
@@ -12,3 +13,5 @@ export function KiOptionGroup(props: KiOptionGroupProps): null {
   const options = resolveKiOptionGroupProps(props);
   return null;
 }
+
+markKind(KiOptionGroup, optionGroupKind);
