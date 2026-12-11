@@ -1346,6 +1346,22 @@ const REVIEW_011_SHARED_DELTAS = {
   mcpServer: { brotli: 366 },
 };
 
+// 0.11.1 (#864, #865, #870): the page contract hides the content of closed
+// overlays before registration, the loader carries the dependency graph to
+// define each scan's tags together, and fields start-align their text. With
+// the CI zlib the page contract measures 668 B Brotli, the button and
+// ten-component pages 23,576 B and 61,297 B (core and tag sheets) and
+// 38,740 B and 73,096 B (full sheet, CI), the Apps document 2,106,871 B raw and
+// 512,228 B gzip, and the data profile 259,943 B raw, 72,384 B gzip and
+// 62,841 B Brotli. Keep 64 B above each measurement.
+const PATCH_0111_SHARED_DELTAS = {
+  tokenStylesheets: { base: 148 },
+  pages: { button: 221, tenComponents: 282 },
+  fullSheetPages: { button: 195, tenComponents: 305 },
+  mcpApps: { raw: 708, gzip: 65 },
+  mcpAppsData: { raw: 879, gzip: 168, brotli: 153 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1485,6 +1501,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DESIGN_REVIEW_0101_SHARED_DELTAS,
     FEEDBACK_011_SHARED_DELTAS,
     REVIEW_011_SHARED_DELTAS,
+    PATCH_0111_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

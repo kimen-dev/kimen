@@ -5,9 +5,9 @@
     "brotli": 14662
   },
   "loader": {
-    "raw": 2420,
-    "gzip": 971,
-    "brotli": 830
+    "raw": 4481,
+    "gzip": 1244,
+    "brotli": 1086
   },
   "sceneSheet": {
     "raw": 36161,

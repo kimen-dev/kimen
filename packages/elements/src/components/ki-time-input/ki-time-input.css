@@ -9,6 +9,7 @@
   min-inline-size: 0;
   max-inline-size: 100%;
   font-family: var(--ki-typography-family-body);
+  text-align: start;
 }
 
 :host([hidden]) {

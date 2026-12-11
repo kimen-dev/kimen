@@ -1,9 +1,9 @@
 // @spec:313-consumer-theme-build
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -205,6 +205,23 @@ test('S5 S6: rejects a transparent base independently and preserves both validat
 
   const incomplete = await project(t, {}, { base: null });
   failed(incomplete.build(), /missing.*public token/iu);
+});
+
+test('S11: explains how to check a partial override instead of only counting missing tokens', async (t) => {
+  const fixture = await project(t);
+  // Nothing has been built, so the output folder does not exist yet.
+  await mkdir(dirname(fixture.css), { recursive: true });
+  await writeFile(fixture.css, "[data-ki-theme='brand'] {\n  --ki-color-brand-500: #0b6e4f;\n}\n");
+  const result = fixture.run('check-theme', '--contrast', fixture.css);
+  failed(result, /theme: missing \d+ public token\(s\): --ki-/u);
+  failed(result, /--contrast checks a complete theme/u);
+  failed(result, /check-theme without --contrast/u);
+  failed(result, /"base": "onmars".*build-theme/u);
+  passed(fixture.run('check-theme', fixture.css));
+
+  const incomplete = await project(t, {}, { base: null });
+  const compiled = incomplete.build();
+  assert.doesNotMatch(compiled.stderr + compiled.stdout, /--contrast checks a complete theme/u);
 });
 
 test('S4: composite a translucent page once when checking a transparent card', async (t) => {

@@ -362,6 +362,51 @@ const PRE_REGISTRATION_BLOCKS = [
   'ki-sidebar-item',
   'ki-mobile-nav-item',
 ];
+// A component that renders its content hidden while closed (a menu, a select's
+// options, a dialog, a disclosure's body) must not show that content as plain
+// page text before it registers: it would take room, then vanish at
+// registration and shift everything below it. Until the tag is defined and has
+// rendered (the same window as the pending avatar), the content a closed
+// component also hides is hidden here, and nothing more:
+//   - markup with `open` stays visible, as server-rendered output shows it;
+//   - a trigger or a label the component renders visibly stays visible.
+const PENDING = ':where(:is(:not(:defined), :not(.hydrated)))';
+const hiddenWhile = (tags, condition, child) =>
+  `:where(${tags.join(', ')})${PENDING}${condition ? `:where(:not(${condition}))` : ''}${
+    child ? ` > :where(${child})` : ''
+  } {
+  display: none;
+}`;
+const CLOSED_OVERLAY_RULES = [
+  // Hosts with no content of their own while closed, text children included.
+  hiddenWhile(['ki-dialog', 'ki-drawer', 'ki-menu', 'ki-popover'], '[open]'),
+  // Hosts that render a trigger and keep the panel closed until `open`. The
+  // FAB menu stays out: its items can be native links, readable before
+  // registration (Art. IV).
+  hiddenWhile(['ki-reasoning', 'ki-sources', 'ki-user-menu'], '[open]', '*'),
+  hiddenWhile(['ki-details'], '[open]', ':not([slot="summary"])'),
+  // A call is open without `open` only while it has failed.
+  hiddenWhile(['ki-tool-call'], '[open], [status="failed"]', '*'),
+  // Children these components never render in their own markup, or render
+  // only inside a popup that starts closed: options, commands, steps, items.
+  hiddenWhile(
+    [
+      'ki-combobox',
+      'ki-command-palette',
+      'ki-lightbox',
+      'ki-notification-center',
+      'ki-select',
+      'ki-tour',
+    ],
+    '',
+    '*',
+  ),
+  // The search field slots its leading and trailing content in the bar, and
+  // its results in a view that starts closed.
+  hiddenWhile(['ki-search'], '', ':not([slot])'),
+  hiddenWhile(['ki-search'], '[open]', '[slot="results"]'),
+];
+
 // Registration can precede Stencil's first render. Keep the reservation
 // until the hydrated component takes over the same token-sized box.
 const pendingAvatar =
@@ -381,6 +426,8 @@ const pageContractCss = `:root {
 :where(${PRE_REGISTRATION_BLOCKS.join(', ')}):where(:not(:defined)) {
   display: block;
 }
+
+${CLOSED_OVERLAY_RULES.join('\n\n')}
 
 :where(${pendingAvatar}) {
   display: inline-flex;

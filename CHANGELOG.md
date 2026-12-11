@@ -7,6 +7,19 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
+## [Unreleased]
+
+### Changed
+
+- **elements:** the lazy loader fetches a component's internal dependencies together with it and defines the tags of each scan at once, so a server-rendered page settles in one step instead of one layout change per module ([#865](https://github.com/kimen-dev/kimen/issues/865))
+
+### Fixed
+
+- **tokens:** before registration, the page contract hides the content of components that start closed (menu items, select and combobox options, closed dialogs, drawers, popovers and disclosures), so it no longer shows and then vanishes ([#864](https://github.com/kimen-dev/kimen/issues/864))
+- **elements:** fields keep their label, help text and value start-aligned inside a centred container such as the dialog body ([#870](https://github.com/kimen-dev/kimen/issues/870))
+- **tokens:** `check-theme --contrast` on a partial override says it checks a complete theme and how to check an override instead ([#872](https://github.com/kimen-dev/kimen/issues/872))
+- **docs:** a guide for server-rendered pages (Django, Rails, Laravel, htmx) and the folders to serve when Kimen is served as static files ([#865](https://github.com/kimen-dev/kimen/issues/865), [#871](https://github.com/kimen-dev/kimen/issues/871))
+
 ## [0.11.0] - 2026-12-09
 
 ### Added

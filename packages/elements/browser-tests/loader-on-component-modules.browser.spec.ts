@@ -51,6 +51,29 @@ async function freshRealm(importRoot = false) {
   return realm;
 }
 
+// Tags defined during one synchronous run belong to one pass. The microtask
+// that closes a pass cannot run before the loop that defines them ends.
+function recordPasses(realm: Realm) {
+  const passes: string[][] = [];
+  let open = false;
+  const define = realm.customElements.define.bind(realm.customElements);
+  realm.customElements.define = (tag: string, component: CustomElementConstructor) => {
+    if (!open) {
+      open = true;
+      passes.push([]);
+      queueMicrotask(() => {
+        open = false;
+      });
+    }
+    passes.at(-1)?.push(tag);
+    define(tag, component);
+  };
+  return passes;
+}
+
+const passesWith = (passes: string[][], tags: string[]) =>
+  passes.filter((pass) => tags.some((tag) => pass.includes(tag))).map((pass) => [...pass].sort());
+
 function appendButton(root: HTMLElement | ShadowRoot) {
   const host = root.ownerDocument.createElement('ki-button');
   host.textContent = 'Continue';
@@ -196,5 +219,39 @@ describe('the loader over per-component modules', () => {
     const realm = await freshRealm(true);
 
     expect(realm.kimenRoot.KiButton).toBe(realm.kimenButton.KiButton);
+  });
+
+  it('S12: defines the components already on the page in one pass', async () => {
+    const realm = await freshRealm();
+    const passes = recordPasses(realm);
+    const tags = ['ki-badge', 'ki-button', 'ki-card'];
+    for (const tag of tags) realm.document.body.append(realm.document.createElement(tag));
+
+    await realm.kimenLoader.defineCustomElements();
+
+    expect(passesWith(passes, tags)).toEqual([tags]);
+  });
+
+  it('S13: defines the components of one mutation batch in one pass', async () => {
+    const realm = await freshRealm();
+    await realm.kimenLoader.defineCustomElements();
+    const passes = recordPasses(realm);
+    const tags = ['ki-badge', 'ki-button', 'ki-card'];
+
+    realm.document.body.append(...tags.map((tag) => realm.document.createElement(tag)));
+
+    await Promise.all(tags.map((tag) => realm.customElements.whenDefined(tag)));
+    expect(passesWith(passes, tags)).toEqual([tags]);
+  });
+
+  it('S14: defines a dialog in the same pass as the components it renders', async () => {
+    const realm = await freshRealm();
+    await realm.kimenLoader.defineCustomElements();
+    const passes = recordPasses(realm);
+
+    realm.document.body.append(realm.document.createElement('ki-dialog'));
+
+    await realm.customElements.whenDefined('ki-dialog');
+    expect(passesWith(passes, ['ki-dialog'])).toEqual([['ki-button', 'ki-dialog', 'ki-icon']]);
   });
 });

@@ -6,6 +6,10 @@
 // blocks until their tags register, and leaves registered components exactly
 // as their own styles lay them out.
 //
+// S19: the same window must not show what a closed component hides once it
+// registers. A row menu, a select's options, a dialog and a disclosure body
+// would otherwise take room, then vanish at registration and shift the page.
+//
 // The tests run in file order on purpose: every test before the last one
 // needs the tags unregistered, and the last one registers them.
 import { afterEach, describe, expect, it } from 'vitest';
@@ -35,9 +39,28 @@ function load(css: string, id: string): void {
   document.head.append(style);
 }
 
-function mount(): HTMLElement {
+// Closed overlays and the content they hide until they open. The tooltip
+// trigger and the failed call stay visible once registered, so they stay
+// visible here too.
+const CLOSED_MARKUP =
+  '<ki-menu><ki-menu-item value="edit">Edit row</ki-menu-item><ki-menu-item value="remove">Remove row</ki-menu-item></ki-menu>' +
+  '<ki-select label="Pick"><ki-option value="a">Alpha</ki-option><ki-option value="b">Beta</ki-option></ki-select>' +
+  '<ki-combobox label="Find"><ki-option value="c">Gamma</ki-option></ki-combobox>' +
+  '<ki-dialog heading="Confirm">Are you sure?</ki-dialog>' +
+  '<ki-drawer heading="Filters">Drawer text</ki-drawer>' +
+  '<ki-details><span slot="summary">More</span><p>Details body</p></ki-details>' +
+  '<ki-tool-call name="lookup" status="done"><pre slot="output">Done output</pre></ki-tool-call>';
+const KEPT_MARKUP =
+  '<ki-tooltip label="Help"><button type="button">Trigger</button></ki-tooltip>' +
+  '<ki-tool-call name="lookup" status="failed"><pre slot="error">Failure text</pre></ki-tool-call>';
+const OPEN_MARKUP =
+  '<ki-menu open><ki-menu-item value="edit">Edit row</ki-menu-item></ki-menu>' +
+  '<ki-dialog open heading="Confirm">Are you sure?</ki-dialog>' +
+  '<ki-details open><span slot="summary">More</span><p>Details body</p></ki-details>';
+
+function mount(markup = MARKUP): HTMLElement {
   const main = document.createElement('main');
-  main.innerHTML = MARKUP;
+  main.innerHTML = markup;
   document.body.replaceChildren(main);
   return main;
 }
@@ -56,6 +79,12 @@ function layoutOf(main: HTMLElement): string[] {
     const box = [top, left, width, height].map(String).join(' ');
     return `${element.localName} ${getComputedStyle(element).display} ${box}`;
   });
+}
+
+/** Whether the element generates any box: false when it or an ancestor is display: none. */
+function takesRoom(element: Element | null): boolean {
+  if (element === null) throw new Error('the markup under test is missing an element');
+  return element.getClientRects().length > 0;
 }
 
 async function nextFrame(): Promise<void> {
@@ -100,6 +129,72 @@ describe('unregistered group items', () => {
     }
     const tags = (selector[1] ?? '').split(',').map((tag) => tag.trim());
     const known = new Set<string>(componentTags);
+
+    expect(tags.length).toBeGreaterThan(0);
+    expect(tags.filter((tag) => !known.has(tag))).toEqual([]);
+  });
+});
+
+describe('unregistered closed overlays', () => {
+  it('S19 takes room for the content of closed overlays without the page contract', () => {
+    // The failure the page contract answers, so the next test cannot pass
+    // vacuously on a page where the content is already out of the way.
+    load(onmarsCss, TOKENS_ID);
+    const main = mount(CLOSED_MARKUP);
+
+    expect(customElements.get('ki-menu')).toBeUndefined();
+    for (const selector of ['ki-menu-item', 'ki-option', 'ki-drawer', 'ki-details p']) {
+      expect(takesRoom(main.querySelector(selector)), `${selector} before the contract`).toBe(true);
+    }
+  });
+
+  it('S19 hides the content of closed overlays with the page contract', () => {
+    load(onmarsCss, TOKENS_ID);
+    load(pageContractCss, PAGE_CONTRACT_ID);
+    const main = mount(CLOSED_MARKUP);
+
+    for (const selector of [
+      'ki-menu',
+      'ki-menu-item',
+      'ki-select ki-option',
+      'ki-combobox ki-option',
+      'ki-dialog',
+      'ki-drawer',
+      'ki-details p',
+      'ki-tool-call pre',
+    ]) {
+      for (const element of main.querySelectorAll(selector)) {
+        expect(takesRoom(element), `${selector} stays out of the way`).toBe(false);
+      }
+    }
+    // What the registered disclosure also shows while closed.
+    expect(takesRoom(main.querySelector('ki-details [slot="summary"]'))).toBe(true);
+  });
+
+  it('S19 keeps the content of open markup visible', () => {
+    load(onmarsCss, TOKENS_ID);
+    load(pageContractCss, PAGE_CONTRACT_ID);
+    const main = mount(OPEN_MARKUP);
+
+    for (const selector of ['ki-menu', 'ki-menu-item', 'ki-dialog', 'ki-details p']) {
+      expect(takesRoom(main.querySelector(selector)), `${selector} is open`).toBe(true);
+    }
+  });
+
+  it('S19 keeps visible what the registered component also shows while closed', () => {
+    load(onmarsCss, TOKENS_ID);
+    load(pageContractCss, PAGE_CONTRACT_ID);
+    const main = mount(KEPT_MARKUP);
+
+    // The tooltip wraps its trigger; a failed call opens itself.
+    expect(takesRoom(main.querySelector('ki-tooltip button'))).toBe(true);
+    expect(takesRoom(main.querySelector('ki-tool-call pre'))).toBe(true);
+  });
+
+  it('S19 hides only Kimen tags, so other custom elements keep their own default', () => {
+    const lists = [...pageContractCss.matchAll(/:where\(([^)]*)\):where\(:is\(/gu)];
+    const known = new Set<string>(componentTags);
+    const tags = lists.flatMap((list) => (list[1] ?? '').split(',').map((tag) => tag.trim()));
 
     expect(tags.length).toBeGreaterThan(0);
     expect(tags.filter((tag) => !known.has(tag))).toEqual([]);
