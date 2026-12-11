@@ -65,7 +65,6 @@ The `top` slot sits inside the composer, above the attachment list and the text 
   label="Message Kimen Assistant"
   busy-layout="bar"
   status="submitted"
-  value="Next message"
 ></ki-prompt-input>
 ```
 
