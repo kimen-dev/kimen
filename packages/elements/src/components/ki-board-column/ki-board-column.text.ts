@@ -1,7 +1,7 @@
 /**
  * The English singular wording of the card count, by state. The three
  * `singular*Label` props default to undefined, so this text lives only here
- * and in the English base the packs translate (spec 322); the locale key of a
+ * and in the English base the packs translate; the locale key of a
  * state is `singularCountLabel`, `singularLimitLabel` or `singularOverLimitLabel`.
  */
 export const singularLabels = {

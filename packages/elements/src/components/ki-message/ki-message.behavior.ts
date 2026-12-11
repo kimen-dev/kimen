@@ -1,11 +1,11 @@
-/** The English names of the roles, by locale key (spec 322). */
+/** The English names of the roles, by locale key. */
 export const authorLabels = {
   user: 'You said',
   assistant: 'Assistant said',
   event: 'System event',
 } as const;
 
-/** The English wording of the reply branch picker, by locale key (spec 322). */
+/** The English wording of the reply branch picker, by locale key. */
 export const branchLabels = {
   previous: 'Previous response',
   next: 'Next response',
