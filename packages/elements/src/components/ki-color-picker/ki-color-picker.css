@@ -4,6 +4,7 @@
   gap: var(--ki-select-label-gap);
   color: var(--ki-text-high-em);
   font-family: var(--ki-typography-family-body);
+  text-align: start;
 }
 
 :host([hidden]) {

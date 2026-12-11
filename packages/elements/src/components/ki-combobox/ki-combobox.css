@@ -4,6 +4,7 @@
   gap: var(--ki-layout-spacing-xs);
   min-inline-size: 0;
   font-family: var(--ki-typography-family-body);
+  text-align: start;
 }
 
 :host([hidden]) {

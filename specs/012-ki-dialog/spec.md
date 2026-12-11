@@ -369,13 +369,20 @@ Feature: Dialog
     When the user tabs to a footer action
     Then the footer has 16 px of padding above and below the actions
     And the focused action's outline is fully visible
+
+  # S26
+  Scenario: A form inside a dialog keeps its fields' labels and help text start-aligned
+    Given a dialog whose body centres its text and a form with an input and a select that have help text
+    When the dialog opens
+    Then the labels and help text of both fields are aligned to the start
+    And the dialog's own description and confirmation text stay centred
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S4, S5, S15, S17, S19, S25 | |
+| Core behavior | S1, S2, S3, S4, S5, S15, S17, S19, S25, S26 | |
 | Keyboard path | S6, S7, S8, S21, S22, S23, S24 | |
 | Assistive-tech outcome | S9, S10, S20 | |
 | Form participation | | N/A — ki-dialog is not a form control and carries no name/value; the charter's form-associated set for this batch is input, textarea, select, checkbox, radio-group and switch. Forms compose inside the dialog's slots and keep their native behavior untouched. |
