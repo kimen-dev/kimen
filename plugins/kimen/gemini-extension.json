@@ -1,11 +1,11 @@
 {
   "name": "kimen",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "description": "Kimen agent skills (kimen-components, kimen-genui, kimen-animation) and the kimen-mcp server for Kimen UI and narrated scenes.",
   "mcpServers": {
     "kimen": {
       "command": "npx",
-      "args": ["-y", "-p", "@kimen/mcp-server@0.11.0", "kimen-mcp"]
+      "args": ["-y", "-p", "@kimen/mcp-server@0.11.1", "kimen-mcp"]
     }
   },
   "contextFileName": "gemini-context.md"
