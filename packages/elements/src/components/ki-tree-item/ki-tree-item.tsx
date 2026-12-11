@@ -281,7 +281,7 @@ export class KiTreeItem {
             <slot />
           </span>
         )}
-        <span id="end" part="end" hidden={!this.hasEnd}>
+        <span id="end" part="end" aria-hidden="true" hidden={!this.hasEnd}>
           <slot name="end" onSlotchange={this.readEnd} />
         </span>
       </div>,
