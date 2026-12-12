@@ -88,6 +88,7 @@ Feature: Native date and time composites
 | S28 | Not applicable | Native registers subdivision data locally and has no browser module downloads. |
 | S29 | Not applicable | Native applies registered subdivision data locally without a deferred browser redraw during a press. |
 | S30 | Adapted | The native input and change callbacks receive the ISO date once per commit. |
+| S31 | Applies | `labelHidden` hides the label from view and keeps it as the field's accessibility label. |
 
 ### ki-time-input
 
@@ -105,6 +106,7 @@ Feature: Native date and time composites
 | S8 | Adapted | The generated theme supplies selected fill and ink. |
 | S12 | Not applicable | A2UI adapter mapping belongs to the native GenUI lot. |
 | S13 | Applies | The picker action opens suggestions and a choice commits and closes. |
+| S14 | Applies | `labelHidden` hides the label from view and keeps it as the field's accessibility label. |
 
 ### ki-time-slot-picker
 

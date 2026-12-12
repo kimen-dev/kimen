@@ -7,6 +7,7 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiAiLabelProps } from './generated/ki-ai-label.js';
 import type { KiAiLabelProps } from './generated/ki-ai-label.js';
+import { useLocalizer } from './locale-text.js';
 import { DisclosurePopover } from './popover-view.js';
 import { OverlayAction } from './overlay-content.js';
 import { usePointerHover } from './pointer-hover.js';
@@ -22,6 +23,7 @@ export function KiAiLabel(props: KiAiLabelProps) {
     'ki-ai-label',
     'ki-popover',
   );
+  const localized = useLocalizer('ki-ai-label');
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(false);
   const [pressed, setPressed] = useState(false);
@@ -30,9 +32,9 @@ export function KiAiLabel(props: KiAiLabelProps) {
   const stockDisclosure = !resolved.provided.label && !resolved.provided.triggerLabel;
   const name =
     resolved.provided.triggerLabel && resolved.triggerLabel.trim()
-      ? resolved.triggerLabel
+      ? localized('triggerLabel', resolved.triggerLabel)
       : stockDisclosure || !resolved.label.trim()
-        ? fallbackLabel
+        ? localized('triggerLabel', fallbackLabel)
         : undefined;
   const model = provenanceText(resolved.model);
   const generatedAt = provenanceText(resolved.generatedAt);
@@ -89,7 +91,7 @@ export function KiAiLabel(props: KiAiLabelProps) {
           ink={ink}
           strokeWidth={tokens['ki-glyph-stroke-width']}
         />
-        <Text style={{ ...text, flexShrink: 1 }}>{resolved.label}</Text>
+        <Text style={{ ...text, flexShrink: 1 }}>{localized('label', resolved.label)}</Text>
       </View>
     );
   }
@@ -104,8 +106,8 @@ export function KiAiLabel(props: KiAiLabelProps) {
   return (
     <DisclosurePopover
       open={open}
-      closeLabel={resolved.closeLabel}
-      label={resolved.popoverLabel}
+      closeLabel={localized('closeLabel', resolved.closeLabel)}
+      label={localized('popoverLabel', resolved.popoverLabel)}
       onKiOpen={() => {
         setOpen(true);
       }}
@@ -151,17 +153,17 @@ export function KiAiLabel(props: KiAiLabelProps) {
         <Text style={detail}>{explanation}</Text>
         {model ? (
           <Text style={detail}>
-            {resolved.modelLabel} {model}
+            {localized('modelLabel', resolved.modelLabel)} {model}
           </Text>
         ) : null}
         {generatedAt ? (
           <Text style={detail}>
-            {resolved.generatedAtLabel} {generatedAt}
+            {localized('generatedAtLabel', resolved.generatedAtLabel)} {generatedAt}
           </Text>
         ) : null}
         {resolved.revertible && (
           <OverlayAction
-            label={resolved.revertLabel}
+            label={localized('revertLabel', resolved.revertLabel)}
             color={detail.color}
             onPress={() => {
               setOpen(false);

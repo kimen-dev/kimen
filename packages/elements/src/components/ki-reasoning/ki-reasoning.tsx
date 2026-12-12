@@ -1,7 +1,8 @@
 import '../../../icons/chevron-down.js';
 import '../../../icons/sparkles.js';
 
-import { Build, Component, Event, type EventEmitter, Prop, Watch, h } from '@stencil/core';
+import { Build, Component, Element, Event, type EventEmitter, Prop, Watch, h } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { initialDisclosureOpen } from '../../utils/ssr-disclosure';
 
 import { formatElapsedTime } from './ki-reasoning.duration';
@@ -29,6 +30,8 @@ export interface KiReasoningToggleDetail {
   shadow: { delegatesFocus: true },
 })
 export class KiReasoning {
+  @Element() private readonly host!: HTMLElement;
+
   /** Use thinking while steps arrive and done once the assistant finishes. */
   @Prop({ reflect: true }) status: KiReasoningStatus = 'thinking';
 
@@ -65,14 +68,15 @@ export class KiReasoning {
   }
 
   componentWillRender(): void {
+    const text = localizer(this.host, 'ki-reasoning');
     const status = this.status === 'done' ? 'done' : 'thinking';
     this.summary =
       status === 'thinking'
-        ? this.thinkingLabel
+        ? text('thinkingLabel', this.thinkingLabel)
         : formatElapsedTime(this.duration, {
-            done: this.doneLabel,
-            singular: this.singularDurationLabel,
-            plural: this.durationLabel,
+            done: text('doneLabel', this.doneLabel),
+            singular: text('singularDurationLabel', this.singularDurationLabel),
+            plural: text('durationLabel', this.durationLabel),
           });
 
     // Keep the live region mounted. Step and duration-only updates leave its text alone.
@@ -88,6 +92,19 @@ export class KiReasoning {
     this.open = this.details.open;
     this.kiToggle.emit({ open: this.open });
   };
+
+  private unwatchLocale: (() => void) | undefined;
+
+  // Private: a public lifecycle method would change the frozen root signature.
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
 
   render() {
     const thinking = this.status !== 'done';

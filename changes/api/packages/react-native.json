@@ -846,7 +846,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiComboboxProps {\n    addLabel?: string;\n    allowCustom?: boolean;\n    customError?: string | undefined;\n    disabled?: boolean;\n    emptyLabel?: string;\n    errorText?: string | undefined;\n    filter?: \"contains\" | \"none\" | \"starts-with\";\n    helpText?: string | undefined;\n    label: string;\n    loading?: boolean;\n    loadingLabel?: string;\n    multiple?: boolean;\n    name?: string | undefined;\n    placeholder?: string;\n    removeLabel?: string;\n    required?: boolean;\n    resultCountLabel?: string;\n    resultOneLabel?: string;\n    value?: string | string[];\n    onKiInput?: (detail: {\n        value: string;\n    }) => void;\n    children?: ReactNode;\n    onChange?: (detail: {\n        value: string | string[];\n    }) => void;\n    onInput?: (detail: {\n        value: string | string[];\n    }) => void;\n    defaultValue?: string | string[];\n    closeLabel?: string;\n    testID?: string | undefined;\n}"
+          "signature": "interface KiComboboxProps {\n    addLabel?: string;\n    allowCustom?: boolean;\n    customError?: string | undefined;\n    disabled?: boolean;\n    emptyLabel?: string;\n    errorText?: string | undefined;\n    filter?: \"contains\" | \"none\" | \"starts-with\";\n    helpText?: string | undefined;\n    label: string;\n    labelHidden?: boolean | undefined;\n    loading?: boolean;\n    loadingLabel?: string;\n    multiple?: boolean;\n    name?: string | undefined;\n    placeholder?: string;\n    removeLabel?: string;\n    required?: boolean;\n    resultCountLabel?: string;\n    resultOneLabel?: string;\n    value?: string | string[];\n    onKiInput?: (detail: {\n        value: string;\n    }) => void;\n    children?: ReactNode;\n    onChange?: (detail: {\n        value: string | string[];\n    }) => void;\n    onInput?: (detail: {\n        value: string | string[];\n    }) => void;\n    defaultValue?: string | string[];\n    closeLabel?: string;\n    testID?: string | undefined;\n}"
         }
       },
       "target": "./dist/ki-combobox.js"
@@ -990,7 +990,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiDatePickerProps {\n    applyLabel?: string;\n    cancelLabel?: string;\n    changeLabel?: string;\n    chooseLabel?: string;\n    confirm?: boolean;\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    firstDayOfWeek?: number | undefined;\n    helpText?: string | undefined;\n    invalidDateLabel?: string;\n    label: string;\n    locale?: string | undefined;\n    max?: string | undefined;\n    min?: string | undefined;\n    mode?: \"range\" | \"single\";\n    name?: string | undefined;\n    nextMonthLabel?: string;\n    previousMonthLabel?: string;\n    required?: boolean;\n    value?: string;\n    onKiChange?: (detail: DatePickerChangeDetail) => void;\n    onChange?: (detail: {\n        value: string;\n    }) => void;\n    onInput?: (detail: {\n        value: string;\n    }) => void;\n    testID?: string | undefined;\n}"
+          "signature": "interface KiDatePickerProps {\n    applyLabel?: string;\n    cancelLabel?: string;\n    changeLabel?: string;\n    chooseLabel?: string;\n    confirm?: boolean;\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    firstDayOfWeek?: number | undefined;\n    helpText?: string | undefined;\n    invalidDateLabel?: string;\n    label: string;\n    labelHidden?: boolean | undefined;\n    locale?: string | undefined;\n    max?: string | undefined;\n    min?: string | undefined;\n    mode?: \"range\" | \"single\";\n    name?: string | undefined;\n    nextMonthLabel?: string;\n    previousMonthLabel?: string;\n    required?: boolean;\n    value?: string;\n    onKiChange?: (detail: DatePickerChangeDetail) => void;\n    onChange?: (detail: {\n        value: string;\n    }) => void;\n    onInput?: (detail: {\n        value: string;\n    }) => void;\n    testID?: string | undefined;\n}"
         }
       },
       "target": "./dist/ki-date-picker.js"
@@ -1716,7 +1716,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiMenuItemProps {\n    checked?: boolean;\n    disabled?: boolean;\n    shortcut?: string;\n    tone?: \"danger\" | \"neutral\";\n    type?: \"checkbox\" | \"item\" | \"radio\";\n    value?: string;\n    children?: ReactNode;\n    start?: ReactNode;\n    onClick?: () => void;\n    testID?: string | undefined;\n}"
+          "signature": "interface KiMenuItemProps {\n    checked?: boolean;\n    disabled?: boolean;\n    shortcut?: string;\n    tone?: \"danger\" | \"neutral\";\n    type?: \"checkbox\" | \"item\" | \"radio\";\n    value?: string;\n    onKiActivate?: (detail: {\n        value: string;\n    }) => void;\n    children?: ReactNode;\n    start?: ReactNode;\n    onClick?: () => void;\n    testID?: string | undefined;\n}"
         }
       },
       "target": "./dist/ki-menu-item.js"
@@ -1884,7 +1884,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiNumberInputProps {\n    customError?: string | undefined;\n    decreaseLabel?: string;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    format?: Intl.NumberFormatOptions | undefined;\n    helpText?: string | undefined;\n    increaseLabel?: string;\n    invalidNumberMessage?: string;\n    label: string;\n    max?: number | undefined;\n    maximumMessage?: string;\n    min?: number | undefined;\n    minimumMessage?: string;\n    name?: string | undefined;\n    required?: boolean;\n    step?: number;\n    steppers?: boolean;\n    unit?: string | undefined;\n    value?: number | undefined;\n    onChange?: (detail: {\n        value: number | undefined;\n    }) => void;\n    onInput?: (detail: {\n        value: number | undefined;\n    }) => void;\n    defaultValue?: number;\n    lang?: string;\n    testID?: string | undefined;\n}"
+          "signature": "interface KiNumberInputProps {\n    customError?: string | undefined;\n    decreaseLabel?: string;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    format?: Intl.NumberFormatOptions | undefined;\n    helpText?: string | undefined;\n    increaseLabel?: string;\n    invalidNumberMessage?: string;\n    label: string;\n    labelHidden?: boolean | undefined;\n    max?: number | undefined;\n    maximumMessage?: string;\n    min?: number | undefined;\n    minimumMessage?: string;\n    name?: string | undefined;\n    required?: boolean;\n    step?: number;\n    steppers?: boolean;\n    unit?: string | undefined;\n    value?: number | undefined;\n    onChange?: (detail: {\n        value: number | undefined;\n    }) => void;\n    onInput?: (detail: {\n        value: number | undefined;\n    }) => void;\n    defaultValue?: number;\n    lang?: string;\n    testID?: string | undefined;\n}"
         }
       },
       "target": "./dist/ki-number-input.js"
@@ -2292,7 +2292,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiSelectProps {\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    label: string;\n    labelHint?: string | undefined;\n    name?: string | undefined;\n    placeholder?: string;\n    required?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    value?: string;\n    children?: ReactNode;\n    onChange?: (detail: {\n        value: string;\n    }) => void;\n    onInput?: (detail: {\n        value: string;\n    }) => void;\n    defaultValue?: string;\n    closeLabel?: string;\n    openerRef?: RefObject<ComponentRef<typeof View> | null>;\n    testID?: string | undefined;\n}"
+          "signature": "interface KiSelectProps {\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    label: string;\n    labelHidden?: boolean | undefined;\n    labelHint?: string | undefined;\n    name?: string | undefined;\n    placeholder?: string;\n    required?: boolean;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    value?: string;\n    children?: ReactNode;\n    onChange?: (detail: {\n        value: string;\n    }) => void;\n    onInput?: (detail: {\n        value: string;\n    }) => void;\n    defaultValue?: string;\n    closeLabel?: string;\n    openerRef?: RefObject<ComponentRef<typeof View> | null>;\n    testID?: string | undefined;\n}"
         }
       },
       "target": "./dist/ki-select.js"
@@ -2706,7 +2706,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiTextareaProps {\n    appearance?: \"default\" | \"filled\" | \"outlined\" | undefined;\n    autocomplete?: string | undefined;\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    label: string;\n    labelHint?: string | undefined;\n    maxlength?: number | undefined;\n    maxlengthErrorText?: string | undefined;\n    maxlengthMode?: \"hard\" | \"soft\" | undefined;\n    minlength?: number | undefined;\n    name?: string | undefined;\n    placeholder?: string | undefined;\n    readonly?: boolean;\n    required?: boolean;\n    rows?: number;\n    showCount?: boolean | undefined;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    value?: string;\n    onChange?: (detail: {\n        value: string;\n    }) => void;\n    onInput?: (detail: {\n        value: string;\n    }) => void;\n    defaultValue?: string;\n    testID?: string | undefined;\n}"
+          "signature": "interface KiTextareaProps {\n    appearance?: \"default\" | \"filled\" | \"outlined\" | undefined;\n    autocomplete?: string | undefined;\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    label: string;\n    labelHidden?: boolean | undefined;\n    labelHint?: string | undefined;\n    maxlength?: number | undefined;\n    maxlengthErrorText?: string | undefined;\n    maxlengthMode?: \"hard\" | \"soft\" | undefined;\n    minlength?: number | undefined;\n    name?: string | undefined;\n    placeholder?: string | undefined;\n    readonly?: boolean;\n    required?: boolean;\n    rows?: number;\n    showCount?: boolean | undefined;\n    size?: \"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\";\n    value?: string;\n    onChange?: (detail: {\n        value: string;\n    }) => void;\n    onInput?: (detail: {\n        value: string;\n    }) => void;\n    defaultValue?: string;\n    testID?: string | undefined;\n}"
         }
       },
       "target": "./dist/ki-textarea.js"
@@ -2730,7 +2730,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiTimeInputProps {\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    invalidTimeText?: string;\n    label: string;\n    listLabel?: string;\n    max?: string | undefined;\n    min?: string | undefined;\n    name?: string | undefined;\n    pickerLabel?: string;\n    required?: boolean;\n    step?: number;\n    timeZone?: string | undefined;\n    value?: string;\n    onKiChange?: (detail: KiTimeInputChangeDetail) => void;\n    start?: ReactNode;\n    onChange?: (detail: {\n        value: string;\n    }) => void;\n    onInput?: (detail: {\n        value: string;\n    }) => void;\n    lang?: string;\n    closeLabel?: string;\n    testID?: string | undefined;\n}"
+          "signature": "interface KiTimeInputProps {\n    customError?: string | undefined;\n    disabled?: boolean;\n    errorText?: string | undefined;\n    helpText?: string | undefined;\n    invalidTimeText?: string;\n    label: string;\n    labelHidden?: boolean | undefined;\n    listLabel?: string;\n    max?: string | undefined;\n    min?: string | undefined;\n    name?: string | undefined;\n    pickerLabel?: string;\n    required?: boolean;\n    step?: number;\n    timeZone?: string | undefined;\n    value?: string;\n    onKiChange?: (detail: KiTimeInputChangeDetail) => void;\n    start?: ReactNode;\n    onChange?: (detail: {\n        value: string;\n    }) => void;\n    onInput?: (detail: {\n        value: string;\n    }) => void;\n    lang?: string;\n    closeLabel?: string;\n    testID?: string | undefined;\n}"
         }
       },
       "target": "./dist/ki-time-input.js"
@@ -3053,6 +3053,36 @@
       },
       "target": "./dist/ki-wizard-step.js"
     },
+    "./locale": {
+      "declaration": "./dist/types/react-native/src/locale.d.ts",
+      "symbols": {
+        "LocaleMessages": {
+          "kinds": [
+            "type"
+          ],
+          "signature": "export type LocaleMessages = Readonly<Record<string, Readonly<Record<string, string>>>>;"
+        },
+        "getLocale": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function getLocale(): string | undefined;"
+        },
+        "registerLocale": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function registerLocale(tag: string, messages: LocaleMessages): void;"
+        },
+        "setLocale": {
+          "kinds": [
+            "value"
+          ],
+          "signature": "export declare function setLocale(tag: string | undefined): void;"
+        }
+      },
+      "target": "./dist/locale.js"
+    },
     "./locale-subdivisions": {
       "declaration": "./dist/types/react-native/src/locale-subdivisions.d.ts",
       "symbols": {
@@ -3064,6 +3094,11 @@
         }
       },
       "target": "./dist/locale-subdivisions.js"
+    },
+    "./locales/es": {
+      "declaration": "./dist/types/react-native/src/locales/es.d.ts",
+      "symbols": {},
+      "target": "./dist/locales/es.js"
     },
     "./theme": {
       "declaration": "./dist/types/react-native/src/theme.d.ts",

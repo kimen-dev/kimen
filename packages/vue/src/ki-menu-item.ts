@@ -15,6 +15,9 @@ export const KiMenuItem: StencilVueComponent<JSX.KiMenuItem> = /*@__PURE__*/ def
   'checked',
   'disabled',
   'tone',
-  'shortcut'
+  'shortcut',
+  'ki-activate'
+], [
+  'ki-activate'
 ]);
 

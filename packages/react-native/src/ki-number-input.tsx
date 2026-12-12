@@ -20,6 +20,7 @@ import { useAnnouncement } from './activity.js';
 import { focusOutline } from './content-focus.js';
 import { fieldHint, FieldMessage, useFieldError } from './field-ui.js';
 import { resolveKiNumberInputProps } from './generated/ki-number-input.js';
+import { useLocalizer } from './locale-text.js';
 import type { KiNumberInputProps } from './generated/ki-number-input.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -30,6 +31,8 @@ export type { KiNumberInputProps } from './generated/ki-number-input.js';
 
 export function KiNumberInput(props: KiNumberInputProps): ReactElement {
   const options = resolveKiNumberInputProps(props);
+  const localized = useLocalizer('ki-number-input');
+  const invalidMessage = localized('invalidNumberMessage', options.invalidNumberMessage);
   const theme = useComponentTheme('ki-number-input');
   const { tokens, direction, boldText } = theme;
   const codec = useMemo(
@@ -67,7 +70,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
     ((min !== undefined && candidate < min) || (max !== undefined && candidate > max));
   const message =
     touched && invalid
-      ? (fieldHint(options.errorText) ?? options.invalidNumberMessage)
+      ? (fieldHint(options.errorText) ?? invalidMessage)
       : touched && options.required && candidate === undefined
         ? options.errorText?.trim()
         : undefined;
@@ -80,7 +83,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
     invalid:
       custom.error ??
       (invalid || outsideRange
-        ? (options.errorText ?? options.invalidNumberMessage)
+        ? (options.errorText ?? invalidMessage)
         : options.required && candidate === undefined
           ? (options.errorText ?? true)
           : false),
@@ -132,7 +135,10 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
     const clamped = clampNumber(candidate, min, max);
     setDraft(invalid ? draft : undefined);
     if (clamped !== undefined && clamped !== candidate) {
-      const template = clamped === min ? options.minimumMessage : options.maximumMessage;
+      const template =
+        clamped === min
+          ? localized('minimumMessage', options.minimumMessage)
+          : localized('maximumMessage', options.maximumMessage);
       const adjusted = codec.display(clamped);
       setAdjustment(template.replaceAll('{value}', () => adjusted));
       options.onInput?.({ value: clamped });
@@ -155,8 +161,8 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
 
   function stepper(up: boolean): ReactElement {
     const [buttonLabel, next, available] = up
-      ? ([options.increaseLabel, increase, canIncrease] as const)
-      : ([options.decreaseLabel, decrease, canDecrease] as const);
+      ? ([localized('increaseLabel', options.increaseLabel), increase, canIncrease] as const)
+      : ([localized('decreaseLabel', options.decreaseLabel), decrease, canDecrease] as const);
     const label = buttonLabel.replaceAll('{label}', () => options.label.trim()).trim();
     const glyph = getIcon(up ? 'plus' : 'minus');
     const ink =
@@ -237,20 +243,22 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
 
   return (
     <View testID={options.testID} style={{ direction, gap: tokens['ki-number-input-label-gap'] }}>
-      <Text
-        accessibilityState={disabled ? { disabled } : undefined}
-        style={{
-          ...theme.typography['body-1'],
-          color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-high-em'],
-          fontSize: tokens['ki-number-input-label-font-size'],
-          lineHeight: tokens['ki-number-input-label-line-height'],
-          fontWeight: boldText
-            ? tokens['ki-typography-weight-body-bold']
-            : tokens['ki-number-input-label-font-weight'],
-        }}
-      >
-        {options.label}
-      </Text>
+      {!options.labelHidden && (
+        <Text
+          accessibilityState={disabled ? { disabled } : undefined}
+          style={{
+            ...theme.typography['body-1'],
+            color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-high-em'],
+            fontSize: tokens['ki-number-input-label-font-size'],
+            lineHeight: tokens['ki-number-input-label-line-height'],
+            fontWeight: boldText
+              ? tokens['ki-typography-weight-body-bold']
+              : tokens['ki-number-input-label-font-weight'],
+          }}
+        >
+          {options.label}
+        </Text>
+      )}
       <View
         style={{
           direction,

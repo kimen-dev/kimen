@@ -13,12 +13,20 @@ const content = `<ki-card><strong slot="header">Runs today</strong><p>24 complet
 
 export const applicationPages = [
   `
-  <ki-app-shell collapse-at="600px" label="Workspace" aside>
+  <ki-app-shell collapse-at="600px" label="Workspace">
     ${nav}
     <header slot="header"><ki-breadcrumb label="Location"><ki-breadcrumb-item href="#workspace">Workspace</ki-breadcrumb-item><ki-breadcrumb-item current>Overview</ki-breadcrumb-item></ki-breadcrumb></header>
     <h1>Overview</h1>
     ${content}
     <p slot="aside">Recent activity</p>
+  </ki-app-shell>`,
+  `
+  <ki-app-shell collapse-at="600px" label="Inspection panel" aside-label="Incident details" style="--ki-app-shell-aside-size:14rem;--ki-app-shell-aside-padding:var(--ki-space-3xl)">
+    ${nav}
+    <ki-top-nav slot="header" variant="app-bar" title="Incidents"></ki-top-nav>
+    <h1>Incidents</h1>
+    ${content}
+    <div slot="aside"><strong>INC-42</strong><p>Investigating</p></div>
   </ki-app-shell>`,
   `
   <ki-app-shell collapse-at="600px" label="Workspace icon rail" collapsed>

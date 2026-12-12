@@ -1,0 +1,10 @@
+/* label-hidden: the label leaves the screen but stays rendered, so it keeps
+ * naming the control for assistive technology. Help and error text stay. */
+.visually-hidden {
+  position: absolute;
+  inline-size: var(--ki-typography-visually-hidden-size);
+  block-size: var(--ki-typography-visually-hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

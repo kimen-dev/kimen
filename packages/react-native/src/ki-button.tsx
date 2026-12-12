@@ -14,6 +14,7 @@ import { resolveKiButtonProps } from './generated/ki-button.js';
 import type { KiButtonProps } from './generated/ki-button.js';
 import { GroupedControl } from './grouped-control.js';
 import { allowsNavigation, navigateNative } from './navigation.js';
+import { useLocalizer } from './locale-text.js';
 import { plainText } from './plain-text.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
@@ -22,6 +23,7 @@ export type { KiButtonProps } from './generated/ki-button.js';
 /** A text action, toggle or link styled by the native Kimen theme. */
 export function KiButton(props: KiButtonProps): ReactElement {
   const resolved = resolveKiButtonProps(props);
+  const localized = useLocalizer('ki-button');
   const {
     children,
     start,
@@ -77,7 +79,7 @@ export function KiButton(props: KiButtonProps): ReactElement {
     label ?? (disclosureState === undefined ? undefined : plainText(children, 'text')?.trim()),
     activate,
   );
-  useAnnouncement(loading && !disabled ? loadingLabel : undefined);
+  useAnnouncement(loading && !disabled ? localized('loadingLabel', loadingLabel) : undefined);
   return (
     <Control
       testID={resolved.testID}

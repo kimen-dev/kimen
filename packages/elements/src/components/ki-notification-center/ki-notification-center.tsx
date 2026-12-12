@@ -13,6 +13,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { AnchoredOverlay, resolveOverlayAnchor } from '../../utils/anchored-overlay';
 import { anchoredOverlayPosition } from '../../utils/anchored-overlay-layout';
 import {
@@ -173,7 +174,11 @@ export class KiNotificationCenter {
     },
   };
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.itemsObserver = new MutationObserver(this.readDeclarations);
     this.itemsObserver.observe(this.host, {
       childList: true,
@@ -202,6 +207,8 @@ export class KiNotificationCenter {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.cancelEntryFocus();
     this.itemsObserver?.disconnect();
     this.anchorObserver?.disconnect();
@@ -381,7 +388,10 @@ export class KiNotificationCenter {
     const readIds = unread.map((item) => item.id);
     this.readIds = new Set([...this.readIds, ...readIds]);
     this.announcement = {
-      text: this.markedLabel.replace('{count}', String(readIds.length)),
+      text: localizer(this.host, 'ki-notification-center')('markedLabel', this.markedLabel).replace(
+        '{count}',
+        String(readIds.length),
+      ),
       revision: this.announcement.revision + 1,
     };
     this.report({ value: 'mark-all-read', readIds });
@@ -392,7 +402,7 @@ export class KiNotificationCenter {
     this.selection.emit(detail);
   }
 
-  private renderItem(item: KiNotificationItem) {
+  private renderItem(item: KiNotificationItem, text: ReturnType<typeof localizer>) {
     const unread = isNotificationUnread(item, this.readIds);
     const rowText = [item.actor, item.title, item.body, item.time].filter(Boolean).join(' ');
     return (
@@ -402,7 +412,11 @@ export class KiNotificationCenter {
           class="row-action"
           part="row-action"
           tabIndex={0}
-          aria-label={unread ? this.unreadLabel.replace('{title}', () => rowText) : undefined}
+          aria-label={
+            unread
+              ? text('unreadLabel', this.unreadLabel).replace('{title}', () => rowText)
+              : undefined
+          }
           onKeyDown={startKeyboardPress}
           onKeyUp={releaseKeyboardPress}
           onBlur={endKeyboardPress}
@@ -418,9 +432,9 @@ export class KiNotificationCenter {
             </ki-feature-icon>
           )}
           <span class="row-content">
-            <strong>{` ${item.title}`}</strong>
-            {item.body && <span class="supporting">{` ${item.body}`}</span>}
-            {item.time && <span class="timestamp">{` ${item.time}`}</span>}
+            <strong> {item.title}</strong>
+            {item.body && <span class="supporting"> {item.body}</span>}
+            {item.time && <span class="timestamp"> {item.time}</span>}
           </span>
           {unread && <span class="unread-dot" aria-hidden="true" />}
         </button>
@@ -449,6 +463,7 @@ export class KiNotificationCenter {
   }
 
   render() {
+    const text = localizer(this.host, 'ki-notification-center');
     const seen = new Set<string>();
     const source = (this.items ?? this.declarations).filter((item) => {
       if (!item.id || !item.title || seen.has(item.id)) return false;
@@ -470,6 +485,7 @@ export class KiNotificationCenter {
       groups.set(name, group);
     }
     const count = String(unread.length);
+    const heading = text('heading', this.heading);
     return (
       <div>
         <div hidden>
@@ -482,10 +498,10 @@ export class KiNotificationCenter {
             aria-haspopup="dialog"
             label={
               unread.length > 0
-                ? this.triggerLabel
-                    .replace('{heading}', () => this.heading)
+                ? text('triggerLabel', this.triggerLabel)
+                    .replace('{heading}', () => heading)
                     .replace('{count}', count)
-                : this.heading
+                : heading
             }
             expanded={this.open}
             onClick={this.toggle}
@@ -513,7 +529,7 @@ export class KiNotificationCenter {
           }}
         >
           <div part="header">
-            <h2 id="heading">{this.heading}</h2>
+            <h2 id="heading">{heading}</h2>
             <button
               type="button"
               class="feed-action"
@@ -527,7 +543,7 @@ export class KiNotificationCenter {
               }}
             >
               <ki-icon size="sm" name="check-check" aria-hidden="true" />
-              {this.markAllLabel}
+              {text('markAllLabel', this.markAllLabel)}
             </button>
             {this.settingsLabel && (
               <ki-icon-button
@@ -546,27 +562,27 @@ export class KiNotificationCenter {
             part="filters"
             size="xs"
             fullWidth
-            label={this.filterLabel}
+            label={text('filterLabel', this.filterLabel)}
             value={this.filter}
             onKi-change={(event) => {
               event.stopPropagation();
               this.filter = event.detail.value as KiNotificationFilter;
             }}
           >
-            <ki-segment value="all">{this.allLabel}</ki-segment>
-            <ki-segment value="mentions">{this.mentionsLabel}</ki-segment>
+            <ki-segment value="all">{text('allLabel', this.allLabel)}</ki-segment>
+            <ki-segment value="mentions">{text('mentionsLabel', this.mentionsLabel)}</ki-segment>
             <ki-segment value="unread">
-              {this.unreadFilterLabel.replace('{count}', count)}
+              {text('unreadFilterLabel', this.unreadFilterLabel).replace('{count}', count)}
             </ki-segment>
           </ki-segmented-control>
           <div part="feed">
-            {!visible.length && <p class="empty">{this.emptyLabel}</p>}
+            {!visible.length && <p class="empty">{text('emptyLabel', this.emptyLabel)}</p>}
             {[...groups].map(([group, entries]) => (
               <section key={group} aria-label={group || undefined}>
                 {group && <h3>{group}</h3>}
                 {/* Safari preserves list semantics with list-style: none when the role is explicit. */}
                 {/* eslint-disable-next-line jsx-a11y/no-redundant-roles */}
-                <ul role="list">{entries.map((item) => this.renderItem(item))}</ul>
+                <ul role="list">{entries.map((item) => this.renderItem(item, text))}</ul>
               </section>
             ))}
           </div>

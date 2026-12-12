@@ -20,7 +20,7 @@ export type KiComboboxEvents = {
 export const KiCombobox: StencilReactComponent<KiComboboxElement, KiComboboxEvents, Components.KiCombobox, 'label'> = /*@__PURE__*/ createComponent<KiComboboxElement, KiComboboxEvents, Components.KiCombobox, 'label'>({
     tagName: 'ki-combobox',
     mutableProps: ["value"],
-    propResetData: "{\"defaults\":{\"addLabel\":\"Add “{text}”\",\"allowCustom\":false,\"disabled\":false,\"emptyLabel\":\"No results\",\"filter\":\"contains\",\"loading\":false,\"loadingLabel\":\"Loading results\",\"multiple\":false,\"placeholder\":\"\",\"removeLabel\":\"Remove {label}\",\"required\":false,\"resultCountLabel\":\"{count} results\",\"resultOneLabel\":\"1 result\"},\"attributes\":{}}",
+    propResetData: "{\"defaults\":{\"addLabel\":\"Add “{text}”\",\"allowCustom\":false,\"disabled\":false,\"emptyLabel\":\"No results\",\"filter\":\"contains\",\"labelHidden\":false,\"loading\":false,\"loadingLabel\":\"Loading results\",\"multiple\":false,\"placeholder\":\"\",\"removeLabel\":\"Remove {label}\",\"required\":false,\"resultCountLabel\":\"{count} results\",\"resultOneLabel\":\"1 result\"},\"attributes\":{}}",
     elementClass: KiComboboxElement,
     events: {
       onKiInput: 'ki-input'

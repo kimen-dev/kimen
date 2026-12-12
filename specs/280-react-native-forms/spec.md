@@ -307,6 +307,7 @@ Feature: Native form controls participate in mobile accessibility
 | S27 | Adapted | The generated native theme supplies the rendered tokens. The provider accepts scheme, density and token overrides. |
 | S28 | Adapted | An authored error uses the field danger tokens. |
 | S29 | Adapted | The system language stands in for the page language: the default stays English, and `maxlengthErrorText` takes its place with `{max}` replaced by the maximum. |
+| S30 | Applies | `labelHidden` hides the label from view and keeps it as the field's accessibility label. |
 
 ### ki-textarea length modes
 
@@ -343,6 +344,7 @@ Feature: Native form controls participate in mobile accessibility
 | S14 | Adapted | The editor and steppers stay still under reduced motion. |
 | S15 | Applies | Invalid text remains available for correction. |
 | S16 | Adapted | A long unit wraps and leaves space for the editor in a narrow layout. |
+| S17 | Applies | `labelHidden` hides the label from view and keeps it as the field's accessibility label. |
 
 ## Constitution impact
 

@@ -120,12 +120,12 @@ it.each([
   ['./ki-indicator', 2_637, 1_271],
   ['./ki-status', 2_682, 1_374],
   ['./ki-checkbox', 8_347, 3_502],
-  ['./ki-number-input', 11_887, 4_989],
+  ['./ki-number-input', 12_919, 5_431],
   ['./ki-radio-group', 10_075, 4_116],
   ['./ki-switch', 8_543, 3_573],
   ['./ki-description', 4_595, 2_021],
   ['./ki-description-list', 5_851, 2_462],
-  ['./ki-image', 7_062, 3_130],
+  ['./ki-image', 7_733, 3_524],
 ])(
   'preserves the %s footprint when unused passive focus helpers are removed',
   async (entry, rawCap, gzipCap) => {
@@ -184,7 +184,7 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
   });
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(8_732);
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(9_183);
 });
 
 it('keeps expanded-trigger accessibility actions out of the production Tooltip bundle', async () => {
@@ -219,7 +219,7 @@ it.each(['./ki-button', './ki-popover', './ki-menu'])(
 
 it.each([
   ['./ki-relative-time', 1_600],
-  ['./ki-timeline-item', 6_413],
+  ['./ki-timeline-item', 6_863],
 ])('keeps %s close to its original gzip budget', async (entry, cap) => {
   const { bundleNativeEntry, measureGzipSize } = await import('./size.mjs');
   const { contents } = bundleNativeEntry(entry).outputFiles[0];

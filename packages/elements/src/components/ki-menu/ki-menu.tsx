@@ -27,6 +27,7 @@ import {
   getVerticalKeyboardIntent,
   isNavigationIntent,
 } from '../../utils/keyboard-intent';
+import { localizer, watchLocale } from '../../utils/locale';
 import { focusThroughShadow, shadowFocusTarget } from '../../utils/shadow-focus';
 import { extendTypeahead, typeaheadIndex } from '../../utils/typeahead';
 import {
@@ -121,8 +122,11 @@ export class KiMenu {
   private typed = '';
   private lastTypedAt = 0;
   private shown = false;
+  private unwatchLocale: (() => void) | undefined;
 
   connectedCallback() {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     if (this.panel) this.connect();
   }
 
@@ -131,6 +135,8 @@ export class KiMenu {
   }
 
   disconnectedCallback() {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.anchorObserver?.disconnect();
     this.itemObserver?.disconnect();
     this.hide();
@@ -528,6 +534,7 @@ export class KiMenu {
   }
 
   render() {
+    const text = localizer(this.host, 'ki-menu');
     const initialAnchor =
       !Build.isBrowser && this.open && this.anchor && resolveOverlayAnchor(this.host, this.anchor);
     const inFlow = initialAnchor && initialAnchor !== this.host;
@@ -568,14 +575,17 @@ export class KiMenu {
                 type="button"
                 class="clear"
                 tabIndex={0}
-                aria-label={this.clearLabel}
+                aria-label={text('clearLabel', this.clearLabel)}
                 onClick={this.clearFilter}
               >
                 <ki-icon name="x" aria-hidden="true" />
               </button>
             </div>
             <span key="status" class="status" role="status" aria-live="polite" aria-atomic="true">
-              {this.filterResultsLabel.replace('{count}', String(this.matchCount))}
+              {text('filterResultsLabel', this.filterResultsLabel).replace(
+                '{count}',
+                String(this.matchCount),
+              )}
             </span>
           </div>
         )}

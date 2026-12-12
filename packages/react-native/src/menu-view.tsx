@@ -29,6 +29,7 @@ import { MenuSurface } from './menu-surface.js';
 import type { MenuSurfaceProps } from './menu-surface.js';
 import { OverlayContent } from './overlay-content.js';
 import { useOverlayValue } from './overlay-value.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 function menuContent(
@@ -165,10 +166,10 @@ export function useMenuView(
     anchor,
     accessibilityLabel,
     children,
-    clearLabel,
-    closeLabel,
+    clearLabel: authoredClearLabel,
+    closeLabel: authoredCloseLabel,
     filterLabel,
-    filterResultsLabel,
+    filterResultsLabel: authoredFilterResultsLabel,
     header,
     label,
     onKiSelect,
@@ -178,6 +179,10 @@ export function useMenuView(
     provided,
   } = resolved;
   const { tokens } = useComponentTheme('ki-menu');
+  const localized = useLocalizer('ki-menu');
+  const clearLabel = localized('clearLabel', authoredClearLabel);
+  const closeLabel = localized('closeLabel', authoredCloseLabel);
+  const filterResultsLabel = localized('filterResultsLabel', authoredFilterResultsLabel);
   const [open, setOpen] = useOverlayValue(requested, provided.open);
   const [query, setQuery] = useState('');
   const [filterFocused, setFilterFocused] = useState(false);

@@ -24,6 +24,33 @@ Listen for `ki-app-shell-change` to receive `{ collapsed }` after a sidebar togg
 
 An authored `<aside slot="aside">` keeps its accessible name. The shell uses `aside-label` when the authored landmark has no name.
 
+## Aside region and inspection panel
+
+The complementary region opens by itself while the shell has a child with `slot="aside"` and closes when the last one is removed. Server-rendered markup includes the region in the first paint. Set the `aside` attribute to keep the region open even when the slot is empty. The attribute never hides content that is present.
+
+Use the region for a panel docked beside a table. The table narrows and the panel sits next to it. Below `collapse-at` the panel moves under the content. A server fragment can fill and empty the slot, for example with htmx, and the shell follows without any script of your own.
+
+<Demo code={`<ki-app-shell collapse-at="480px" label="Incidents" style="--ki-app-shell-aside-size: 18rem; --ki-app-shell-aside-padding: var(--ki-space-3xl)">
+  <header slot="header">Incidents</header>
+  <ki-sidebar slot="nav" label="Incident routes">
+    <ki-sidebar-item icon-name="inbox"><a href="#open" aria-current="page">Open</a></ki-sidebar-item>
+  </ki-sidebar>
+  <main id="open" tabindex="-1">
+    <h2>Open incidents</h2>
+    <table>
+      <thead><tr><th scope="col">Incident</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><td><a href="/incidents/42" hx-get="/incidents/42/panel" hx-target="#panel" hx-swap="innerHTML">INC-42</a></td><td>Investigating</td></tr>
+      </tbody>
+    </table>
+  </main>
+  <aside slot="aside" id="panel" aria-label="Incident details"><h3>INC-42</h3><p>Investigating</p></aside>
+</ki-app-shell>`} />
+
+The server answers the panel request with the fragment to place inside `slot="aside"`. To close the panel, replace the slot element with nothing, or remove it. The region leaves the layout and the table takes the space back.
+
+Two tokens shape the region. `--ki-app-shell-aside-padding` insets its content and follows `--ki-app-shell-content-padding` by default. `--ki-app-shell-aside-size` sets the inline size of its column in the wide layout. The default `auto` sizes the column to its content. The size applies only while the region is open.
+
 ## API reference
 
 <CemApi tag="ki-app-shell" />

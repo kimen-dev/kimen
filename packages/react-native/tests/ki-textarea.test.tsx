@@ -235,3 +235,9 @@ it('S29 keeps the English maximum message on a Spanish device until one with {ma
     locale.mockRestore();
   }
 });
+
+it('S30 hides the label from view and keeps it as the field name', async () => {
+  await renderFields(<KiTextarea label="Instructions" labelHidden />, [tokens]);
+  expect(screen.queryByText('Instructions')).toBeNull();
+  expect(editor()).toBeOnTheScreen();
+});

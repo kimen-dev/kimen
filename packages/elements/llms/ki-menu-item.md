@@ -23,6 +23,17 @@ Give each item a value and a visible label. Use `type="checkbox"` for independen
 </ki-menu>
 ```
 
+## React to one item
+
+An enabled item dispatches `ki-activate` with `{ value }` when someone chooses it by pointer or keyboard, just before the menu's `ki-select`. It bubbles and is composed, so `data-hx-trigger="ki-activate"` (or `hx-trigger`) or Alpine's `@ki-activate` binds the item directly.
+
+```html
+<ki-button id="row-actions" type="button">Actions</ki-button>
+<ki-menu anchor="row-actions" label="Row actions">
+  <ki-menu-item value="delete" data-hx-get="/resources/42/delete" data-hx-trigger="ki-activate">Delete…</ki-menu-item>
+</ki-menu>
+```
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-menu-item`: the default, only the tokens ki-menu-item needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -56,7 +67,7 @@ None.
 
 ## Events
 
-None.
+- `ki-activate` (CustomEvent<{ value: string }>): Reports the action this item represents when someone chooses it by pointer or keyboard. Disabled items stay silent. It fires on the item itself, before `ki-select` on the parent. It bubbles and is composed, so declarative tools can bind each item.
 
 ## Methods
 

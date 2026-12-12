@@ -1346,6 +1346,31 @@ const REVIEW_011_SHARED_DELTAS = {
   mcpServer: { brotli: 366 },
 };
 
+// 0.12 (#863, #867, #868, #869): built-in text in other languages (every
+// component resolves its strings through the locale registry and the English
+// base), label-hidden on six fields, ki-activate on menu items and the app
+// shell's aside tokens. With the CI zlib the Apps document measures
+// 2,141,338 B raw, 518,725 B gzip and 386,690 B Brotli; the data profile
+// 260,410 B raw, 72,677 B gzip and 63,122 B Brotli; the form profile
+// 100,582 B gzip and 84,504 B Brotli; the button and ten-component pages
+// 23,858 B and 61,607 B (core and tag sheets) and 38,995 B and 73,383 B (full
+// sheet); MCP server startup 1,092,760 B gzip and 788,298 B Brotli; and the
+// GenUI host 273,895 B raw. Later CI measurements (Apps 2,141,439 B raw,
+// data 260,511 B raw, form 84,667 B Brotli, startup 788,570 B Brotli) are
+// folded in, and so is the merge with 0.11.1 (Apps 2,142,667 B raw, 518,978 B
+// gzip, 386,920 B Brotli; form 422,975 B raw, 100,783 B gzip, 84,748 B Brotli;
+// startup 1,092,988 B gzip). After the 0.11.1 release commit, startup
+// measures 788,754 B Brotli. Keep 64 B above each measurement.
+const RELEASE_012_SHARED_DELTAS = {
+  mcpApps: { raw: 35_796, gzip: 6_750, brotli: 4_084 },
+  mcpAppsData: { raw: 1_447, gzip: 461, brotli: 434 },
+  mcpAppsForm: { raw: 151, gzip: 601, brotli: 480 },
+  pages: { button: 503, tenComponents: 592 },
+  fullSheetPages: { button: 450, tenComponents: 592 },
+  mcpServer: { gzip: 6_107, brotli: 4_861 },
+  genuiHost: { raw: 364 },
+};
+
 // 0.11.1 (#864, #865, #870): the page contract hides the content of closed
 // overlays before registration, the loader carries the dependency graph to
 // define each scan's tags together, and fields start-align their text. With
@@ -1501,6 +1526,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DESIGN_REVIEW_0101_SHARED_DELTAS,
     FEEDBACK_011_SHARED_DELTAS,
     REVIEW_011_SHARED_DELTAS,
+    RELEASE_012_SHARED_DELTAS,
     PATCH_0111_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {

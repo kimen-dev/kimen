@@ -1,5 +1,6 @@
 import { Component, Element, type EventEmitter, Event, h, Prop, State } from '@stencil/core';
 
+import { localizer, watchLocale } from '../../utils/locale';
 import { codeBlockName, resolveHighlights, tokenizeCode } from './ki-code-block.behavior';
 
 const DEFAULT_LABEL = 'Code';
@@ -85,14 +86,19 @@ export class KiCodeBlock {
   private sourceObserver: MutationObserver | undefined;
   private scrollArea: HTMLElement | undefined;
   private scrollObserver: ResizeObserver | undefined;
+  private unwatchLocale: (() => void) | undefined;
 
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.readSource();
     this.sourceObserver ??= new MutationObserver(this.readSource);
     this.sourceObserver.observe(this.host, { characterData: true, childList: true, subtree: true });
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.sourceObserver?.disconnect();
     this.sourceObserver = undefined;
     this.scrollObserver?.disconnect();
@@ -132,10 +138,13 @@ export class KiCodeBlock {
   };
 
   render() {
+    const text = localizer(this.host, 'ki-code-block');
     const metadata = [this.language?.trim(), this.filename?.trim()].filter(Boolean);
-    const fallback = this.label?.trim() ?? '';
-    const caption = metadata.join(' · ') || fallback || DEFAULT_LABEL;
-    const name = codeBlockName(this.language, this.filename, this.label, DEFAULT_LABEL);
+    const defaultLabel = text('label', DEFAULT_LABEL);
+    const label = this.label === undefined ? undefined : text('label', this.label);
+    const fallback = label?.trim() ?? '';
+    const caption = metadata.join(' · ') || fallback || defaultLabel;
+    const name = codeBlockName(this.language, this.filename, label, defaultLabel);
     const Header = this.headerHidden ? 'div' : 'figcaption';
     const lines = tokenizeCode(this.source, this.language);
     const gutterWidth = `${String(String(lines.length).length)}ch`;
@@ -164,9 +173,9 @@ export class KiCodeBlock {
                 variant="quaternary"
                 value={this.source}
                 {...(this.writeClipboard ? { writeClipboard: this.writeClipboard } : {})}
-                label={this.copyLabel}
-                copiedLabel={this.copiedLabel}
-                copyErrorLabel={this.copyErrorLabel}
+                label={text('copyLabel', this.copyLabel)}
+                copiedLabel={text('copiedLabel', this.copiedLabel)}
+                copyErrorLabel={text('copyErrorLabel', this.copyErrorLabel)}
                 onKi-copy={this.handleCopy}
                 onKi-copy-error={this.handleCopyError}
               />
@@ -220,7 +229,7 @@ export class KiCodeBlock {
         </pre>
         {description.length > 0 && (
           <span key="highlights" id="highlights" hidden>
-            {this.highlightLabel}: {description.join(', ')}
+            {text('highlightLabel', this.highlightLabel)}: {description.join(', ')}
           </span>
         )}
       </figure>

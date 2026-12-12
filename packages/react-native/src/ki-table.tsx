@@ -33,6 +33,7 @@ import type { KiTableProps, KiTableSortDirection } from './generated/ki-table.js
 import { nativeContent } from './native-content.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { separatorBoundary } from './separator-paint.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type {
@@ -113,6 +114,7 @@ function contextualContent(
 /** Renders authored data in a horizontally scrollable native table. */
 export function KiTable(props: KiTableProps): ReactElement | null {
   const options = resolveKiTableProps(props);
+  const localized = useLocalizer('ki-table');
   const { direction, increasedContrast, reducedTransparency, tokens, typography } =
     useComponentTheme('ki-table');
   const window = useWindowDimensions();
@@ -265,7 +267,11 @@ export function KiTable(props: KiTableProps): ReactElement | null {
               checkbox(
                 selectableKey,
                 checked,
-                tableRowLabel(options.rowSelectionLabel, selectableKey, rowHeaderLabel),
+                tableRowLabel(
+                  localized('rowSelectionLabel', options.rowSelectionLabel),
+                  selectableKey,
+                  rowHeaderLabel,
+                ),
               )
             ))}
           {columns.map(({ label, rowHeader, numeric, meta }, index) => {
@@ -330,14 +336,15 @@ export function KiTable(props: KiTableProps): ReactElement | null {
       }}
     >
       <View role="row" style={{ flexDirection: 'row', direction }}>
-        {options.selectable && checkbox(null, selectionStatus, options.selectAllLabel)}
+        {options.selectable &&
+          checkbox(null, selectionStatus, localized('selectAllLabel', options.selectAllLabel))}
         {columns.map(({ label, sortKey, sortDirection, numeric }, index) => {
           const request = sortRequest(sortKey, sortDirection);
           const sortText =
             sortDirection === 'ascending'
-              ? ascendingLabel
+              ? localized('ascendingLabel', ascendingLabel)
               : sortDirection === 'descending'
-                ? descendingLabel
+                ? localized('descendingLabel', descendingLabel)
                 : undefined;
           const style = {
             ...cell,

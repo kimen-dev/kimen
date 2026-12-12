@@ -17,7 +17,7 @@ export type KiTextareaEvents = NonNullable<unknown>;
 export const KiTextarea: StencilReactComponent<KiTextareaElement, KiTextareaEvents, Components.KiTextarea, 'label'> = /*@__PURE__*/ createComponent<KiTextareaElement, KiTextareaEvents, Components.KiTextarea, 'label'>({
     tagName: 'ki-textarea',
     mutableProps: ["value"],
-    propResetData: "{\"defaults\":{\"appearance\":\"default\",\"disabled\":false,\"maxlengthErrorText\":\"Shorten the text to fit the character limit.\",\"maxlengthMode\":\"soft\",\"readonly\":false,\"required\":false,\"rows\":2,\"showCount\":false,\"size\":\"md\"},\"attributes\":{}}",
+    propResetData: "{\"defaults\":{\"appearance\":\"default\",\"disabled\":false,\"labelHidden\":false,\"maxlengthErrorText\":\"Shorten the text to fit the character limit.\",\"maxlengthMode\":\"soft\",\"readonly\":false,\"required\":false,\"rows\":2,\"showCount\":false,\"size\":\"md\"},\"attributes\":{}}",
     elementClass: KiTextareaElement,
     events: {} as KiTextareaEvents,
     defineCustomElement: defineKiTextarea,

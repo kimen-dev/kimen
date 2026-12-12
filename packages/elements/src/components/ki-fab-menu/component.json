@@ -12,7 +12,7 @@
   },
   "sizeBudget": {
     "worstCase": {
-      "brotli": 12281
+      "brotli": 12699
     },
     "mcpApps": {
       "raw": 9532,
@@ -29,9 +29,6 @@
       "raw": 27403,
       "gzip": 5112,
       "brotli": 328
-    },
-    "worstCase": {
-      "brotli": 12291
     },
     "tokenStylesheets": {
       "onmars": 183,

@@ -30,6 +30,16 @@ const ICON_TARGET = Object.freeze({
   types: './icons/_glyph.d.ts',
   import: './icons/*.js',
 });
+// The shared locale registry and its public declarations (spec 322).
+const LOCALE_TARGET = Object.freeze({
+  types: './locales/index.d.ts',
+  import: './locales/index.js',
+});
+// Every locale pack shares one empty declaration.
+const LOCALE_PACK_TARGET = Object.freeze({
+  types: './locales/_pack.d.ts',
+  import: './locales/*.js',
+});
 const compareText = (left, right) => (left < right ? -1 : left > right ? 1 : 0);
 
 const frozenValue = (name, tag) => ({
@@ -582,6 +592,8 @@ export function validatePackageExportContract(packageExports) {
     './icons/*',
     './ki-*',
     './loader',
+    './locale',
+    './locales/*',
     './register',
   ];
   const unexpected = keys.filter((key) => !expectedKeys.includes(key));
@@ -605,6 +617,12 @@ export function validatePackageExportContract(packageExports) {
   assertExportTarget(packageExports['./loader'], LOADER_TARGET, 'Loader package export');
   assertExportTarget(packageExports['./register'], REGISTER_TARGET, 'Registration package export');
   assertExportTarget(packageExports['./icons/*'], ICON_TARGET, 'Icon package export');
+  assertExportTarget(packageExports['./locale'], LOCALE_TARGET, 'Locale package export');
+  assertExportTarget(
+    packageExports['./locales/*'],
+    LOCALE_PACK_TARGET,
+    'Locale pack package export',
+  );
   try {
     assertExportTarget(packageExports[COMPONENT_WILDCARD], WILDCARD_TARGET, 'Component wildcard');
   } catch (error) {

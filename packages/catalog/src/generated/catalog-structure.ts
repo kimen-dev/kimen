@@ -898,6 +898,7 @@ export const catalogStructure: Catalog = {
         "filter": {"type":"enum","values":["contains","none","starts-with"],"description":"","default":"contains"},
         "help-text": {"type":"string","description":""},
         "label": {"type":"string","description":"","required":true},
+        "label-hidden": {"type":"boolean","description":"","default":false},
         "loading": {"type":"boolean","description":"","default":false},
         "loading-label": {"type":"string","description":"","default":"Loading results"},
         "multiple": {"type":"boolean","description":"","default":false},
@@ -1190,6 +1191,7 @@ export const catalogStructure: Catalog = {
         "help-text": {"type":"string","description":""},
         "invalid-date-label": {"type":"string","description":"","default":"Enter a valid date within the allowed range."},
         "label": {"type":"string","description":"","required":true},
+        "label-hidden": {"type":"boolean","description":"","default":false},
         "locale": {"type":"string","description":""},
         "max": {"type":"string","description":""},
         "min": {"type":"string","description":""},
@@ -1980,7 +1982,9 @@ export const catalogStructure: Catalog = {
     },
     "ki-menu-item": {
       "description": "",
-      "events": {},
+      "events": {
+        "ki-activate": ""
+      },
       "props": {
         "checked": {"type":"boolean","description":"","default":false},
         "disabled": {"type":"boolean","description":"","default":false},
@@ -2165,6 +2169,7 @@ export const catalogStructure: Catalog = {
         "increase-label": {"type":"string","description":"","default":"Increase {label}"},
         "invalid-number-message": {"type":"string","description":"","default":"Enter a number."},
         "label": {"type":"string","description":"","required":true},
+        "label-hidden": {"type":"boolean","description":"","default":false},
         "max": {"type":"number","description":""},
         "maximum-message": {"type":"string","description":"","default":"Value adjusted to the maximum of {value}."},
         "min": {"type":"number","description":""},
@@ -2645,6 +2650,7 @@ export const catalogStructure: Catalog = {
         "error-text": {"type":"string","description":""},
         "help-text": {"type":"string","description":""},
         "label": {"type":"string","description":"","required":true},
+        "label-hidden": {"type":"boolean","description":"","default":false},
         "label-hint": {"type":"string","description":""},
         "name": {"type":"string","description":""},
         "placeholder": {"type":"string","description":"","default":""},
@@ -3166,6 +3172,7 @@ export const catalogStructure: Catalog = {
         "error-text": {"type":"string","description":""},
         "help-text": {"type":"string","description":""},
         "label": {"type":"string","description":"","required":true},
+        "label-hidden": {"type":"boolean","description":"","default":false},
         "label-hint": {"type":"string","description":""},
         "maxlength": {"type":"number","description":"","minimum":0,"maximum":2147483647},
         "maxlength-error-text": {"type":"string","description":"","default":"Shorten the text to fit the character limit."},
@@ -3198,6 +3205,7 @@ export const catalogStructure: Catalog = {
         "help-text": {"type":"string","description":""},
         "invalid-time-text": {"type":"string","description":"","default":"Enter a valid time within the allowed range."},
         "label": {"type":"string","description":"","required":true},
+        "label-hidden": {"type":"boolean","description":"","default":false},
         "list-label": {"type":"string","description":"","default":"Suggested times"},
         "max": {"type":"string","description":""},
         "min": {"type":"string","description":""},

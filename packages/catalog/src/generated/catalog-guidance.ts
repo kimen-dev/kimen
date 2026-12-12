@@ -67,7 +67,7 @@ export const catalogGuidance: CatalogGuidance = {
       "ki-app-shell-change": "Reports the reflected collapsed state after the sidebar is toggled by the user."
     },
     "props": {
-      "aside": "Shows the complementary region.",
+      "aside": "Shows the complementary region even when it has no content.\nOtherwise the region opens by itself while it has content.",
       "aside-label": "Label for the complementary region.",
       "close-navigation-label": "Accessible name of the drawer's dismissal button.",
       "collapse-at": "CSS inline size below which the full navigation moves to the drawer.",
@@ -79,7 +79,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "slots": {
       "": "A main element or the contents of the main landmark.",
-      "aside": "Supporting content in the complementary region.",
+      "aside": "Supporting content in the complementary region, which opens while it has content.",
       "header": "Header content, a native header or a ki-top-nav.",
       "mobile-nav": "Optional ki-mobile-nav with primary destinations.",
       "nav": "A ki-sidebar with the application's full navigation.",
@@ -712,6 +712,7 @@ export const catalogGuidance: CatalogGuidance = {
       "filter": "Filters by label. Set to none when the application provides results from a remote search.",
       "help-text": "Guidance shown below the field and read as its description.",
       "label": "Visible label and accessible name. Supply it even when placeholder text is also set.",
+      "label-hidden": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
       "loading": "Replaces visible options with a loading indicator while a search is pending.",
       "loading-label": "Localizable status while waiting for a result set.",
       "multiple": "Enables ordered multiple selection and renders selected values as tags.",
@@ -977,6 +978,7 @@ export const catalogGuidance: CatalogGuidance = {
       "help-text": "A format hint or explanation read with the field. It is replaced by a visible error.",
       "invalid-date-label": "Localized fallback message for an impossible, incomplete or out-of-bounds date.",
       "label": "Visible text and accessible name of the date field. Provide a label for every field.",
+      "label-hidden": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
       "locale": "BCP 47 language tag for localized dates and weekday order. Defaults to the page language.",
       "max": "Latest selectable date, inclusive. Use YYYY-MM-DD.",
       "min": "Earliest selectable date, inclusive. Use YYYY-MM-DD.",
@@ -1725,7 +1727,9 @@ export const catalogGuidance: CatalogGuidance = {
   },
   "ki-menu-item": {
     "description": "A pointer and keyboard action within a ki-menu.",
-    "events": {},
+    "events": {
+      "ki-activate": "Reports the action this item represents when someone chooses it by\npointer or keyboard. Disabled items stay silent. It fires on the item\nitself, before `ki-select` on the parent. It bubbles and is composed, so\ndeclarative tools can bind each item."
+    },
     "props": {
       "checked": "Checked state for checkbox and radio actions.",
       "disabled": "Disabled actions remain discoverable via menu navigation.",
@@ -1898,6 +1902,7 @@ export const catalogGuidance: CatalogGuidance = {
       "increase-label": "Stepper's accessible name. The field label replaces {label}.",
       "invalid-number-message": "Default validation message for text that cannot be read as a number.",
       "label": "Visible accessible name. Supply a meaningful label in the page language.",
+      "label-hidden": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
       "max": "Maximum permitted numeric value. Omit for an unbounded maximum.",
       "maximum-message": "Polite adjustment message after exceeding the maximum. The formatted bound replaces {value}.",
       "min": "Minimum permitted numeric value. Omit for an unbounded minimum.",
@@ -2356,6 +2361,7 @@ export const catalogGuidance: CatalogGuidance = {
       "error-text": "Message shown in place of the help text once a `required` select is left\nwithout a choice, and its `validationMessage` (\"Choose a country\").\nWithout it the browser's own message shows, in the browser's language. An\nerror set with `custom-error` or `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.",
       "help-text": "One line of help under the trigger, read with it as the combobox\ndescription: what the choice decides. While an error shows, the error\ntakes its place.\nWhen NOT to use: do not repeat the label, and do not use it for error\nmessages; use `error-text`.",
       "label": "Visible label and accessible-name source for the combobox trigger.\nWhen NOT to use: do not omit it; unlabeled selects are invalid usage.",
+      "label-hidden": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
       "label-hint": "Short text shown after the label and read with it as part of the\ncombobox name, so people know before submitting whether to choose:\n\"(optional)\" on the few optional fields of a mostly required form, or\n\"(required)\" the other way round, in the page's own language. It changes\nno validation; set `required` for that, and keep the two consistent.\nWhen NOT to use: do not put instructions in it (use `help-text`), errors\n(use `error-text`), or a repeat of the label.",
       "name": "Form-data key used when a selected option contributes its value.\nWhen NOT to use: omit it when the select should not submit data.",
       "placeholder": "Text shown while no option is selected.\nWhen NOT to use: do not use it as a replacement for `label`.",
@@ -2849,6 +2855,7 @@ export const catalogGuidance: CatalogGuidance = {
       "error-text": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, a missing or short answer shows\nthe browser's message, or English text where the browser has none, and\nan answer over the maximum shows `maxlength-error-text`. Set it to word\nevery constraint in the page's language. An error set with\n`custom-error` or `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.",
       "help-text": "One line of help under the field, read with it as its description: what\nto write, or how long. While an error shows, the error takes its place.\nWhen NOT to use: do not repeat the label, and do not use it for error\nmessages; use `error-text`.",
       "label": "Visible label rendered by the component and used as the accessible name.\nWhen to use: always provide a concise label for the requested long-form\ntext. When NOT to use: do not substitute placeholder text for the label.",
+      "label-hidden": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
       "label-hint": "Short text shown after the label and read with it as part of the field's\nname, so people know before submitting whether to answer: \"(optional)\" on\nthe few optional fields of a mostly required form, or \"(required)\" the\nother way round, in the page's own language. It changes no validation;\nset `required` for that, and keep the two consistent.\nWhen NOT to use: do not put instructions or length limits in it (use\n`help-text`), errors (use `error-text`), or a repeat of the label.",
       "maxlength": "Maximum length in UTF-16 code units. In soft mode, longer edits are kept\nand fail form validation with `validity.tooLong`. Assigned values are\npreserved and validated in both modes.",
       "maxlength-error-text": "Message for an over-limit value; `{max}` is replaced by the maximum.\nWithout it the message is the English default, whatever the page\nlanguage. `error-text` and `setCustomValidity()` take precedence.\nWhen to use: translate the maximum message or name the limit in it.",
@@ -2880,6 +2887,7 @@ export const catalogGuidance: CatalogGuidance = {
       "help-text": "Guidance read with the field until a validation error replaces it.",
       "invalid-time-text": "Fallback validation message for invalid time syntax or bounds.",
       "label": "Visible text naming the time field. Provide it for every use.",
+      "label-hidden": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
       "list-label": "Accessible name of the suggestion listbox.",
       "max": "Latest allowed wall-clock time in HH:mm, inclusive.",
       "min": "Earliest allowed wall-clock time in HH:mm, inclusive.",

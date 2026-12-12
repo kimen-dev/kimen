@@ -5,7 +5,7 @@ Use spec 223 for a responsive application frame with persistent access to its ro
 ## Public API
 
 - `collapse-at` is a CSS length and defaults to `760px`. The available inline size controls the change. The desktop layout begins at the breakpoint.
-- `aside` shows the trailing complementary region. `label` names the application group when supplied. `aside-label` names the aside.
+- The trailing complementary region shows while the host has a child with `slot="aside"` (observed, and read from the server markup, so the first paint includes it) or while the `aside` attribute is set. The attribute forces the region even when the slot is empty; removing the content hides it only when the attribute is off. `--ki-app-shell-aside-padding` insets its content (default the content padding) and `--ki-app-shell-aside-size` sets its column's inline size (default `auto`, the track's content size). `label` names the application group when supplied. `aside-label` names the aside.
 - The default slot accepts a native `main` or content for the shell's main landmark. Named slots are `header`, `nav`, `mobile-nav`, `aside` and `skip`. A `ki-sidebar` in `nav` supplies the wide navigation and is projected into the compact drawer. The optional `ki-mobile-nav` shows primary routes on compact screens alongside the drawer trigger.
 - `collapsed` is the reflected sidebar state. A shell write sets the sidebar state silently. A sidebar toggle also emits `ki-app-shell-change` with `{ collapsed }`.
 - `skip-label` and `navigation-label` localize the built-in skip link, drawer name and drawer trigger. `close-navigation-label` localizes the close action.
@@ -30,11 +30,11 @@ The built-in onmars top bar uses the 56px shell header height. The skip action u
 
 | Family | Scenarios | Justification if N/A |
 | --- | --- | --- |
-| Core behavior | S1, S4, S7, S8, S9 | |
+| Core behavior | S1, S4, S7, S8, S9, S10, S11, S12, S13, S16 | |
 | Keyboard path | S2, S5, S8, S9 | |
 | Assistive-tech outcome | S3 | |
 | Form participation | N/A | Application regions and navigation carry no form value. |
-| Theming | S6 | |
+| Theming | S6, S14, S15 | |
 
 ## Gherkin scenarios
 
@@ -100,4 +100,46 @@ Feature: ki-app-shell frames a multi-screen application
     Given a sidebar destination has focus in a wide application
     When the application becomes narrower than its collapse breakpoint
     Then that destination keeps focus in the navigation drawer
+
+  # S10
+  Scenario: The aside region opens when content arrives
+    Given a shell with no aside content
+    When the application adds content to the aside slot
+    Then the complementary region appears with that content
+
+  # S11
+  Scenario: The aside region closes when its content is removed
+    Given a shell showing aside content without the aside attribute
+    When the application removes the aside content
+    Then the complementary region disappears
+
+  # S12
+  Scenario: The aside attribute shows the region without content
+    Given a shell with the aside attribute and an empty aside slot
+    When the user views the application
+    Then the complementary region is shown
+
+  # S13
+  Scenario: Server markup includes the aside region
+    Given server-rendered markup with aside content and no aside attribute
+    When the markup is rendered before any script runs
+    Then the complementary region is already in the first paint
+
+  # S14
+  Scenario: The aside padding follows its token
+    Given a shell showing aside content and a customized aside padding
+    When the user views the application
+    Then the aside content is inset by the customized padding rather than the main area's
+
+  # S15
+  Scenario: The aside size follows its token
+    Given a shell showing aside content and a customized aside size
+    When the user views the application
+    Then the aside column takes the customized inline size
+
+  # S16
+  Scenario: The aside content moves under the main area at narrow widths
+    Given a shell showing aside content in a wide layout
+    When the application becomes narrower than its collapse breakpoint
+    Then the aside region sits below the main area
 ```

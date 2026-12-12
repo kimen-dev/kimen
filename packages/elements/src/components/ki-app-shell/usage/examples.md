@@ -43,3 +43,27 @@ Author the native layout when the page must work before registration. Keep the s
   <main id="content" tabindex="-1"><h1>Overview</h1></main>
 </ki-app-shell>
 ```
+
+Dock an inspection panel beside a table. The region opens while a child has `slot="aside"` and closes when it is removed, so a server fragment can fill and empty it. Set the `aside` attribute only to keep the region open with an empty slot. Size and pad the region with its tokens.
+
+```html
+<ki-app-shell style="--ki-app-shell-aside-size: 22rem; --ki-app-shell-aside-padding: var(--ki-space-3xl)">
+  <a slot="skip" href="#open">Skip to main content</a>
+  <header slot="header">Incidents</header>
+  <ki-sidebar slot="nav" label="Incident routes">
+    <ki-sidebar-item icon-name="inbox"><a href="#open">Open</a></ki-sidebar-item>
+  </ki-sidebar>
+  <main id="open" tabindex="-1">
+    <h1>Open incidents</h1>
+    <table>
+      <thead><tr><th scope="col">Incident</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><td><a href="/incidents/42" hx-get="/incidents/42/panel" hx-target="#panel" hx-swap="outerHTML">INC-42</a></td><td>Investigating</td></tr>
+      </tbody>
+    </table>
+  </main>
+  <aside slot="aside" id="panel" aria-label="Incident details"><h2>INC-42</h2><p>Investigating</p></aside>
+</ki-app-shell>
+```
+
+The panel request returns an element with `slot="aside"`. Answer with nothing to close it, or swap the element out.

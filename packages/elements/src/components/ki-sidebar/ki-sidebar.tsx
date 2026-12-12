@@ -3,6 +3,7 @@ import {
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press';
+import { localizer, watchLocale } from '../../utils/locale';
 import '../../../icons/panel-left.js';
 import { Component, Element, Event, Prop, h } from '@stencil/core';
 
@@ -67,6 +68,18 @@ export class KiSidebar {
     return key ? `kimen.sidebar:${key}` : undefined;
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   componentWillLoad(): void {
     const key = this.preferenceKey;
     if (!key) return;
@@ -95,8 +108,9 @@ export class KiSidebar {
   };
 
   render() {
+    const text = localizer(this.host, 'ki-sidebar');
     return (
-      <nav part="nav" aria-label={this.label}>
+      <nav part="nav" aria-label={text('label', this.label)}>
         <div part="header">
           <div part="brand" hidden={this.collapsed}>
             <slot name="brand" />
@@ -106,7 +120,11 @@ export class KiSidebar {
               part="toggle"
               type="button"
               tabIndex={0}
-              aria-label={this.collapsed ? this.expandLabel : this.collapseLabel}
+              aria-label={
+                this.collapsed
+                  ? text('expandLabel', this.expandLabel)
+                  : text('collapseLabel', this.collapseLabel)
+              }
               aria-expanded={String(!this.collapsed)}
               aria-controls="sidebar-list"
               onClick={this.toggle}

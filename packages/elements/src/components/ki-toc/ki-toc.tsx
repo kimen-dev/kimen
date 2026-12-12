@@ -1,4 +1,5 @@
 import { Build, Component, Element, Prop, State, Watch, h } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { endKeyboardPress, KEYBOARD_PRESSED_ATTRIBUTE } from '../../utils/keyboard-press';
@@ -70,7 +71,11 @@ export class KiToc {
   private resizeObserver?: ResizeObserver;
   private frame = 0;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.root = this.host.getRootNode() as Document | ShadowRoot;
     if (Build.isBrowser) {
       this.rootObserver = new MutationObserver(this.connectTarget);
@@ -86,6 +91,8 @@ export class KiToc {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.rootObserver?.disconnect();
     this.contentObserver?.disconnect();
     this.resizeObserver?.disconnect();
@@ -232,12 +239,13 @@ export class KiToc {
   }
 
   render() {
+    const text = localizer(this.host, 'ki-toc');
     if (!this.entries.length) return <slot />;
     const firstLevel = Math.min(...this.entries.map(({ level }) => level));
     return (
       <nav part="navigation" aria-labelledby="caption">
         <p part="caption" id="caption">
-          {this.label}
+          {text('label', this.label)}
         </p>
         {/* eslint-disable-next-line jsx-a11y/no-redundant-roles -- WebKit can omit list semantics with list-style none. */}
         <ol part="list" role="list">

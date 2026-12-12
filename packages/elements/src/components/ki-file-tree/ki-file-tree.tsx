@@ -3,7 +3,8 @@ import '../../../icons/file-text.js';
 import '../../../icons/file.js';
 import '../../../icons/folder-open.js';
 import '../../../icons/folder.js';
-import { Component, type EventEmitter, Event, Prop, State, Watch, h } from '@stencil/core';
+import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { type FileNode, type KiFileTreeFile, fileHierarchy, readFiles } from './file-hierarchy';
 
 const fileIcon = (name: string): string => {
@@ -24,6 +25,8 @@ const fileIcon = (name: string): string => {
  */
 @Component({ tag: 'ki-file-tree', styleUrl: 'ki-file-tree.css', shadow: true })
 export class KiFileTree {
+  @Element() private readonly host!: HTMLElement;
+
   /** Project-relative paths and optional text previews, supplied through JavaScript. */
   @Prop({ attribute: null }) files?: readonly KiFileTreeFile[];
 
@@ -139,11 +142,23 @@ export class KiFileTree {
     const status = file?.status;
     const badge =
       status === 'added'
-        ? ([this.addedLabel, this.addedMarkerLabel, 'success'] as const)
+        ? ([
+            this.text('addedLabel', this.addedLabel),
+            this.text('addedMarkerLabel', this.addedMarkerLabel),
+            'success',
+          ] as const)
         : status === 'modified'
-          ? ([this.modifiedLabel, this.modifiedMarkerLabel, 'warning'] as const)
+          ? ([
+              this.text('modifiedLabel', this.modifiedLabel),
+              this.text('modifiedMarkerLabel', this.modifiedMarkerLabel),
+              'warning',
+            ] as const)
           : status === 'deleted'
-            ? ([this.deletedLabel, this.deletedMarkerLabel, 'danger'] as const)
+            ? ([
+                this.text('deletedLabel', this.deletedLabel),
+                this.text('deletedMarkerLabel', this.deletedMarkerLabel),
+                'danger',
+              ] as const)
             : undefined;
     return (
       <ki-tree-item
@@ -166,15 +181,30 @@ export class KiFileTree {
     );
   }
 
+  private unwatchLocale: (() => void) | undefined;
+  // Set at the start of each render, for the node helpers it calls.
+  private text: ReturnType<typeof localizer> = (_key, value) => value;
+
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    this.text = localizer(this.host, 'ki-file-tree');
     const file = this.filesByPath.get(this.selected);
     return (
       <div part="frame">
-        <section part="files" aria-label={this.label}>
-          <div class="tree-heading">{this.label}</div>
+        <section part="files" aria-label={this.text('label', this.label)}>
+          <div class="tree-heading">{this.text('label', this.label)}</div>
           {this.nodes.length ? (
             <ki-tree
-              label={this.label}
+              label={this.text('label', this.label)}
               ref={(element) => {
                 this.tree = element;
               }}
@@ -185,14 +215,14 @@ export class KiFileTree {
               {this.nodes.map((node) => this.renderNode(node))}
             </ki-tree>
           ) : (
-            <p>{this.emptyLabel}</p>
+            <p>{this.text('emptyLabel', this.emptyLabel)}</p>
           )}
         </section>
         {this.preview && (
-          <section part="preview" aria-label={this.previewLabel}>
+          <section part="preview" aria-label={this.text('previewLabel', this.previewLabel)}>
             <slot name="preview">
               {file?.content === undefined ? (
-                <p>{this.emptyPreviewLabel}</p>
+                <p>{this.text('emptyPreviewLabel', this.emptyPreviewLabel)}</p>
               ) : (
                 <ki-code-block
                   filename={file.path}

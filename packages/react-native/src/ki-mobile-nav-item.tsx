@@ -8,6 +8,7 @@ import { accessibleIconName } from './accessible-icon-name.js';
 import { readAccessibleContent } from './accessible-name.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiMobileNavItemProps } from './generated/ki-mobile-nav-item.js';
+import { useLocalizer } from './locale-text.js';
 import type { KiMobileNavItemProps } from './generated/ki-mobile-nav-item.js';
 import { MobileNavRoute } from './mobile-nav-context.js';
 import { navigateNative } from './navigation.js';
@@ -29,6 +30,7 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
     onDestinationSelect,
     testID,
   } = resolveKiMobileNavItemProps(props);
+  const localized = useLocalizer('ki-mobile-nav-item');
   const { route } = useThemeContext();
   const onSelect = use(MobileNavRoute) ?? onDestinationSelect ?? route;
   const { fontScale, theme, tokens } = useComponentTheme('ki-mobile-nav', 'ki-mobile-nav-item');
@@ -56,7 +58,11 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
     : captionSource.opaque
       ? undefined
       : (
-          text || fallbackLabel.replaceAll('{destination}', href?.split(/[?#]/u, 1)[0] ?? '')
+          text ||
+          localized('fallbackLabel', fallbackLabel).replaceAll(
+            '{destination}',
+            href?.split(/[?#]/u, 1)[0] ?? '',
+          )
         ).trim() || undefined;
   const badge = formatCount(count);
   const full = formatCount(count, Number.MAX_VALUE);
@@ -87,7 +93,9 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
         accessibilityLabel={name}
         accessibilityState={{ selected: active }}
         accessibilityValue={
-          full === undefined ? undefined : { text: countLabel.replaceAll('{count}', full) }
+          full === undefined
+            ? undefined
+            : { text: localized('countLabel', countLabel).replaceAll('{count}', full) }
         }
         onPress={activate}
         onAccessibilityTap={activate}

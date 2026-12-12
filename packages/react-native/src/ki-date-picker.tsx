@@ -29,6 +29,7 @@ import { PickerField } from './picker-field.js';
 import { usePickerField } from './picker-field-state.js';
 import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { DatePickerChangeDetail, KiDatePickerProps } from './generated/ki-date-picker.js';
@@ -69,7 +70,18 @@ const {
 
 /** Collects a date or range with localized entry and a native calendar. */
 export function KiDatePicker(props: KiDatePickerProps): ReactElement {
-  const options = resolveKiDatePickerProps(props);
+  const resolved = resolveKiDatePickerProps(props);
+  const text = useLocalizer('ki-date-picker');
+  const options = {
+    ...resolved,
+    applyLabel: text('applyLabel', resolved.applyLabel),
+    cancelLabel: text('cancelLabel', resolved.cancelLabel),
+    changeLabel: text('changeLabel', resolved.changeLabel),
+    chooseLabel: text('chooseLabel', resolved.chooseLabel),
+    invalidDateLabel: text('invalidDateLabel', resolved.invalidDateLabel),
+    nextMonthLabel: text('nextMonthLabel', resolved.nextMonthLabel),
+    previousMonthLabel: text('previousMonthLabel', resolved.previousMonthLabel),
+  };
   const { tokens } = useComponentTheme('ki-date-picker', 'ki-input');
   const { width } = useWindowDimensions();
   const daySize = Math.max(tokens['ki-control-size-touch'], tokens['ki-date-picker-day-size']);
@@ -94,9 +106,10 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
   const field = usePickerField(
     options,
     {
-      invalid: fieldHint(options.invalidDateLabel) ?? defaultInvalidDateLabel,
+      invalid:
+        fieldHint(options.invalidDateLabel) ?? text('invalidDateLabel', defaultInvalidDateLabel),
       normalize,
-      parse: (text) => parseEntry(text, options.mode, locale, ...bounds),
+      parse: (entry) => parseEntry(entry, options.mode, locale, ...bounds),
       format: (value) => {
         const normalized = normalize(value);
         return normalized === undefined ? value : formatValue(normalized, locale);
@@ -144,6 +157,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
       <PickerField
         testID={options.testID}
         label={options.label}
+        labelHidden={options.labelHidden}
         triggerLabel={triggerLabel}
         help={options.helpText}
         error={field.error}
@@ -195,7 +209,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
         closeAction={(target) => (
           <PickerChoice
             label={options.cancelLabel}
-            fallbackName={defaultCancelLabel}
+            fallbackName={text('cancelLabel', defaultCancelLabel)}
             target={target}
             onSelect={dismiss}
           />
@@ -224,7 +238,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
             {options.confirm && (
               <PickerChoice
                 label={options.applyLabel}
-                fallbackName={defaultApplyLabel}
+                fallbackName={text('applyLabel', defaultApplyLabel)}
                 disabled={complete === undefined}
                 onSelect={() => {
                   if (complete !== undefined) apply(complete);

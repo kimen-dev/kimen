@@ -13,6 +13,7 @@ import {
   Prop,
   Watch,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import tableStyles from './ki-table.css';
 import { TableSelection } from './ki-table.selection-dom';
 import { sortGlyph, sortRequest } from './ki-table.sort';
@@ -102,8 +103,13 @@ export class KiTable {
   private resize?: ResizeObserver;
   private frameTabStop = false;
   private frameLabel: string | undefined;
+  private unwatchLocale: (() => void) | undefined;
 
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host, () => {
+      this.sync();
+    });
     if (!Build.isBrowser) return;
     // Adopt the component's static CSS into the native table's root. A
     // runtime-injected style element is blocked by hash-only policies.
@@ -140,6 +146,8 @@ export class KiTable {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.mutations?.disconnect();
     this.resize?.disconnect();
   }
@@ -190,7 +198,14 @@ export class KiTable {
       const rows = Array.from(table.tBodies)
         .filter((body) => body !== this.placeholder)
         .flatMap((body) => Array.from(body.rows));
-      this.selection.sync(rows, head, table.tFoot, this.selectAllLabel, this.rowSelectionLabel);
+      const text = localizer(this.host, 'ki-table');
+      this.selection.sync(
+        rows,
+        head,
+        table.tFoot,
+        text('selectAllLabel', this.selectAllLabel),
+        text('rowSelectionLabel', this.rowSelectionLabel),
+      );
     } else {
       this.selection.clear();
     }

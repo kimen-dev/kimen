@@ -5,6 +5,7 @@ import {
   isNativeAnchorFocusVisible,
 } from '../../utils/default-slot-anchor';
 import { getIcon } from '../../utils/icon-registry.mjs';
+import { localizer, watchLocale } from '../../utils/locale';
 import {
   DEFAULT_COUNT_LABEL,
   normalizeSidebarCount,
@@ -67,8 +68,11 @@ export class KiSidebarItem {
   @State() private nativeFocusVisible = false;
 
   private observer?: MutationObserver;
+  private unwatchLocale: (() => void) | undefined;
 
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     const sidebar = this.host.closest(sidebarTag);
     this.readContent();
     const readMode = () => {
@@ -98,6 +102,8 @@ export class KiSidebarItem {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
   }
 
@@ -137,7 +143,7 @@ export class KiSidebarItem {
     const [before, after] = sidebarCountLabelParts(
       this.name,
       this.nativeLink ? undefined : count,
-      this.countLabel,
+      localizer(this.host, 'ki-sidebar-item')('countLabel', this.countLabel),
     );
     const icon = this.iconName && getIcon(this.iconName) ? this.iconName : undefined;
     const isLink = !this.nativeLink && typeof this.href === 'string';

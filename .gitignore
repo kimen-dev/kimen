@@ -16,6 +16,7 @@ packages/tokens/dist/*
 # Stencil build artifacts (generated/docs.json IS committed, Art. I)
 packages/elements/loader/
 packages/elements/icons/
+packages/elements/locales/
 packages/elements/www/
 .stencil/
 

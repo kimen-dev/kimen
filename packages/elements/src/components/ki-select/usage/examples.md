@@ -35,3 +35,16 @@ again while it is still set shows nothing.
   <ki-option value="ch">Switzerland</ki-option>
 </ki-select>
 ```
+
+## Hide the label in a toolbar
+
+Use `label-hidden` when the layout already identifies the field, such as one
+control in a filter row. The label leaves the screen but stays the accessible
+name; help and error text stay visible. Keep the required `label`.
+
+```html
+<ki-select label="Type" label-hidden placeholder="All types" help-text="Filters the list below">
+  <ki-option value="all">All types</ki-option>
+  <ki-option value="invoice">Invoice</ki-option>
+</ki-select>
+```

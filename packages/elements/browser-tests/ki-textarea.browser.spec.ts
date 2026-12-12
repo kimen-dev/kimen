@@ -63,7 +63,9 @@ async function mount(
     Record<
       | 'autocomplete'
       | 'disabled'
+      | 'help-text'
       | 'label'
+      | 'label-hidden'
       | 'name'
       | 'placeholder'
       | 'readonly'
@@ -382,6 +384,30 @@ describe('ki-textarea in a real browser', () => {
     await mount({ label: 'Delivery notes' });
 
     await expect.element(page.getByRole('textbox', { name: 'Delivery notes' })).toBeInTheDocument();
+  });
+
+  it('S30 a hidden label leaves the screen, keeps naming the field and spares the help text', async () => {
+    cleanup();
+    const el = await mount({
+      label: 'Reply',
+      'label-hidden': true,
+      'help-text': 'Visible to the whole team',
+    });
+
+    await expect.element(page.getByRole('textbox', { name: 'Reply' })).toBeInTheDocument();
+    const label = el.shadowRoot?.querySelector('[part="label"]');
+    if (!(label instanceof HTMLElement)) throw new Error('missing label part');
+    await expect
+      .poll(() => getComputedStyle(label).clipPath, { message: 'the label is out of view' })
+      .toBe('inset(50%)');
+    // Still rendered (never display: none), so it keeps naming the control.
+    expect(label.getClientRects()).toHaveLength(1);
+    await expect
+      .element(page.getByText('Visible to the whole team', { exact: true }))
+      .toBeVisible();
+
+    el.removeAttribute('label-hidden');
+    await expect.poll(() => getComputedStyle(label).clipPath).toBe('none');
   });
 
   it('S10 exposes required state', async () => {

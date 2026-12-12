@@ -6,7 +6,7 @@ Issue #388. `<ki-time-input>` collects a wall-clock time, supports locale-aware 
 | --- | --- | --- |
 | Core behavior | S1, S2, S12, S13 | |
 | Keyboard path | S3, S4 | |
-| Assistive-tech outcome | S5 | |
+| Assistive-tech outcome | S5, S14 | |
 | Form participation | S6, S7 | |
 | Theming | S8 | |
 
@@ -86,4 +86,19 @@ Feature: ki-time-input collects a local time of day
     Given a time field suggests "09:30" between "09:00" and "10:00"
     When the person uses Choose time to pick "09:30"
     Then the field commits "09:30" and closes the list
+
+  # S14
+  Scenario: A hidden label still names the field
+    Given a time field labeled "Start time" with help text "Local office time" whose label is hidden
+    When the accessibility tree is queried
+    Then it exposes the field named after its label
+    And the label is out of view while the help text stays visible
 ```
+
+## Amendment (2026-12-11)
+
+`label-hidden` is an optional boolean attribute, off by default, with the
+same behaviour as on `ki-input`. It removes the label from view while it
+stays rendered, so it remains the field's accessible name. Help and error
+text keep their usual visibility. S14 covers it; it adds no keyboard,
+form-participation or theming behaviour.

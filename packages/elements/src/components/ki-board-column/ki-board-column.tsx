@@ -10,14 +10,12 @@ import {
   State,
   h,
 } from '@stencil/core';
-
-const singularLabels = {
-  count: '{count} card',
-  limit: '{count} card, limit {limit}',
-  overLimit: '{count} card, limit {limit}, over limit',
-};
+import { localizer, watchLocale } from '../../utils/locale';
+import { singularKey, singularLabels } from './ki-board-column.text';
 
 type CountLabelProp = `${keyof typeof singularLabels}Label`;
+
+type BoardColumnText = 'addLabel' | 'countLabel' | 'limitLabel' | 'overLimitLabel';
 
 /**
  * A named workflow lane with a count and optional work-in-progress limit.
@@ -133,7 +131,27 @@ export class KiBoardColumn {
     this.count = this.host.querySelectorAll(':scope > ki-board-card').length;
   };
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: BoardColumnText): string {
+    this.localized ??= localizer(this.host, 'ki-board-column');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-board-column');
     const limit = this.wipLimit;
     const limited = limit !== undefined && Number.isInteger(limit) && limit >= 0;
     const over = limited && this.count > limit;
@@ -146,8 +164,10 @@ export class KiBoardColumn {
         : this.singularCountLabel;
     const template =
       this.count === 1
-        ? (singular ?? this.suppliedLabels?.[prop] ?? singularLabels[state])
-        : this[prop];
+        ? (singular ??
+          this.suppliedLabels?.[prop] ??
+          localizer(this.host, 'ki-board-column')(singularKey(state), singularLabels[state]))
+        : this.t(prop);
     const label = template
       .replaceAll('{count}', String(this.count))
       .replaceAll('{limit}', String(limit));
@@ -166,7 +186,7 @@ export class KiBoardColumn {
             <ki-icon-button
               size="xs"
               variant="quaternary"
-              label={this.addLabel.replaceAll('{column}', this.label)}
+              label={this.t('addLabel').replaceAll('{column}', this.label)}
               onClick={() => this.kiCardAdd.emit({ column: this.columnId ?? this.host.id })}
             >
               <ki-icon name="plus" />

@@ -765,3 +765,14 @@ it('[005 S22] draws the shared focus ring on the open typeahead field', async ()
   await fireEvent(editor, 'blur');
   expect(styles(editor).outlineWidth).toBeUndefined();
 });
+
+it('[005 S35] hides the label from view and keeps it as the field name', async () => {
+  await renderThemed(
+    <KiSelect label="Request kind" labelHidden>
+      <KiOption value="a">Invoice</KiOption>
+    </KiSelect>,
+    { groups },
+  );
+  expect(screen.queryByText('Request kind')).toBeNull();
+  expect(screen.getByRole('combobox', { name: 'Request kind' })).toBeOnTheScreen();
+});

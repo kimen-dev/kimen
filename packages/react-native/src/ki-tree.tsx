@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 import { resolveKiTreeProps } from './generated/ki-tree.js';
 import type { KiTreeProps } from './generated/ki-tree.js';
+import { useLocalizer } from './locale-text.js';
 import { NavigationName } from './navigation-accessibility.js';
 import { useComponentTheme } from './theme-context.js';
 import { TreeItemContext } from './tree-item-context.js';
@@ -16,6 +17,7 @@ type Notice = { key: string; expanded: boolean } | { selectedItems: readonly { k
 
 export function KiTree(props: KiTreeProps) {
   const { children, label, onKiSelectionChange, selection, testID } = resolveKiTreeProps(props);
+  const localized = useLocalizer('ki-tree');
   const { direction, tokens } = useComponentTheme('ki-tree');
   const { width: windowWidth } = useWindowDimensions();
   const [width, setWidth] = useState<number>();
@@ -114,7 +116,7 @@ export function KiTree(props: KiTreeProps) {
         borderWidth: border,
       }}
     >
-      <NavigationName label={label} role="group" />
+      <NavigationName label={localized('label', label)} role="group" />
       {rows
         .filter((row) => row.visible)
         .map((row) => (

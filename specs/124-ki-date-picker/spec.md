@@ -61,7 +61,7 @@ known distant dates. Use a time field for times.
 | --- | --- |
 | Core behavior | S1, S2, S3, S4, S5, S20, S22, S23, S24, S29 |
 | Keyboard path | S6, S7, S8, S9, S16, S21 |
-| Assistive-tech outcome | S10, S11, S17, S20, S27, S28 |
+| Assistive-tech outcome | S10, S11, S17, S20, S27, S28, S31 |
 | Form participation | S12, S13, S14, S30 |
 | Theming | S15, S17, S18, S19, S25, S26, S27 |
 
@@ -289,4 +289,19 @@ Feature: ki-date-picker selects a date or date range
       | editor   |
       | calendar |
       | text     |
+
+  # S31
+  Scenario: A hidden label still names the field
+    Given a date picker labeled "Departure" with help text "Local time" whose label is hidden
+    When the accessibility tree is queried
+    Then it exposes the field named after its label
+    And the label is out of view while the help text stays visible
 ```
+
+## Amendment (2026-12-11)
+
+`label-hidden` is an optional boolean attribute, off by default, with the
+same behaviour as on `ki-input`. It removes the label from view while it
+stays rendered, so it remains the field's accessible name. Help and error
+text keep their usual visibility. S31 covers it; it adds no keyboard,
+form-participation or theming behaviour.

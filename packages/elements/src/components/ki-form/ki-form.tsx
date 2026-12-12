@@ -13,6 +13,7 @@ import {
   h,
 } from '@stencil/core';
 import { submitImplicitly } from '../../utils/implicit-submit';
+import { localizer, watchLocale } from '../../utils/locale';
 import { AuthoredForm, formControls, isFieldEnter } from './ki-form.owner';
 import {
   type KiFormContent,
@@ -99,6 +100,7 @@ export class KiForm {
   @State() private announcement = '';
 
   private schemaForm: HTMLFormElement | undefined;
+  private unwatchLocale: (() => void) | undefined;
   private authoredForm: AuthoredForm | undefined;
 
   private get form(): HTMLFormElement | undefined {
@@ -108,19 +110,40 @@ export class KiForm {
   }
 
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.syncFormOwner();
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+    this.releaseAuthoredForm();
+  }
+
+  private releaseAuthoredForm(): void {
     this.authoredForm?.disconnect();
     this.authoredForm = undefined;
+  }
+
+  private text(key: string, value: string): string {
+    return localizer(this.host, 'ki-form')(key, value);
+  }
+
+  // The schema checks read the error templates through this object.
+  private get errorLabels() {
+    return {
+      integerLabel: this.text('integerLabel', this.integerLabel),
+      minLengthLabel: this.text('minLengthLabel', this.minLengthLabel),
+      maxLengthLabel: this.text('maxLengthLabel', this.maxLengthLabel),
+    };
   }
 
   @Watch('schema')
   syncFormOwner(): void {
     if (!Build.isBrowser) return;
     if (this.schema) {
-      this.disconnectedCallback();
+      this.releaseAuthoredForm();
     } else if (this.host.isConnected && !this.authoredForm) {
       this.authoredForm = new AuthoredForm(this.host);
       const form = this.authoredForm.element;
@@ -172,7 +195,7 @@ export class KiForm {
 
   private validateFields(focus: boolean, form = this.form): boolean {
     if (!form) return false;
-    checkSchemaFields(form, this.schema, this);
+    checkSchemaFields(form, this.schema, this.errorLabels);
     const invalid = invalidFormFields(form);
     this.errors = invalid;
     const first = invalid[0];
@@ -252,13 +275,16 @@ export class KiForm {
     const content = this.schema ? this.value : undefined;
     this.kiSubmit.emit({ formData });
     if (content) this.kiRespond.emit({ action: 'accept', content });
-    this.announcement = this.submittedLabel;
+    this.announcement = this.text('submittedLabel', this.submittedLabel);
   }
 
   private respond(action: 'decline' | 'cancel'): void {
     this.errors = [];
     this.kiRespond.emit({ action });
-    this.announcement = action === 'decline' ? this.declinedLabel : this.cancelledLabel;
+    this.announcement =
+      action === 'decline'
+        ? this.text('declinedLabel', this.declinedLabel)
+        : this.text('cancelledLabel', this.cancelledLabel);
   }
 
   @Listen('ki-change')
@@ -271,7 +297,7 @@ export class KiForm {
     if (this.errors.length === 0) return;
     const form = this.form;
     if (!form) return;
-    checkSchemaFields(form, this.schema, this);
+    checkSchemaFields(form, this.schema, this.errorLabels);
     const controls = formControls(form);
     const relevant = this.errors.filter(
       (field) => field.matches(':invalid') && Array.prototype.includes.call(controls, field),
@@ -290,7 +316,7 @@ export class KiForm {
           }}
         >
           <ki-button variant="primary" type="button" onClick={this.submitBuiltIn}>
-            {this.submitLabel}
+            {this.text('submitLabel', this.submitLabel)}
           </ki-button>
           {this.schema ? (
             [
@@ -301,7 +327,7 @@ export class KiForm {
                   this.respond('decline');
                 }}
               >
-                {this.declineLabel}
+                {this.text('declineLabel', this.declineLabel)}
               </ki-button>,
               <ki-button
                 variant="quaternary"
@@ -310,12 +336,12 @@ export class KiForm {
                   this.respond('cancel');
                 }}
               >
-                {this.cancelLabel}
+                {this.text('cancelLabel', this.cancelLabel)}
               </ki-button>,
             ]
           ) : (
             <ki-button variant="secondary" type="button" onClick={this.resetBuiltIn}>
-              {this.resetLabel}
+              {this.text('resetLabel', this.resetLabel)}
             </ki-button>
           )}
         </slot>
@@ -340,7 +366,7 @@ export class KiForm {
         )}
         <div role="alert">
           {this.errors.length > 0 && (
-            <ki-alert tone="danger" heading={this.errorsLabel}>
+            <ki-alert tone="danger" heading={this.text('errorsLabel', this.errorsLabel)}>
               <ul>
                 {this.errors.map((field) => (
                   <li>
@@ -354,7 +380,7 @@ export class KiForm {
                       {field.getAttribute('label') ??
                         field.getAttribute('aria-label') ??
                         field.getAttribute('name') ??
-                        this.errorsLabel}
+                        this.text('errorsLabel', this.errorsLabel)}
                     </ki-button>
                   </li>
                 ))}
@@ -380,7 +406,7 @@ export class KiForm {
                 this.initialValues && Object.hasOwn(this.initialValues, name)
                   ? this.initialValues[name]
                   : field.default,
-                this.chooseLabel,
+                this.text('chooseLabel', this.chooseLabel),
               ),
             )}
           </form>

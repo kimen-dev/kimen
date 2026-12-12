@@ -19,6 +19,7 @@ import { NavigationName, disabledAndroidFocus } from './navigation-accessibility
 import { OverlayContent } from './overlay-content.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { overlayTextRuns } from './overlay-text.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 import type { ToolbarOverflow } from './toolbar-overflow.js';
 import { ToolbarControl } from './toolbar-control.js';
@@ -176,6 +177,7 @@ export function KiToolbar(props: KiToolbarProps) {
     testID,
   } = resolveKiToolbarProps(props);
   const { tokens, direction, reducedMotion } = useComponentTheme('ki-toolbar');
+  const localized = useLocalizer('ki-toolbar');
   const docked = variant === 'docked';
   const floating = variant === 'floating';
   const vertical = !docked && orientation === 'vertical';
@@ -370,8 +372,8 @@ export function KiToolbar(props: KiToolbarProps) {
         </ScrollView>
         {hasOverflow && Overflow && (
           <Overflow
-            label={overflowLabel}
-            closeLabel={closeLabel}
+            label={localized('overflowLabel', overflowLabel)}
+            closeLabel={localized('closeLabel', closeLabel)}
             docked={docked}
             compact={zero}
             fill={fill}

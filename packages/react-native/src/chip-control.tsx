@@ -10,6 +10,7 @@ import { ChipGroupItemContext } from './chip-group-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { FormFocusRing } from './form-focus-ring.js';
 import type { resolveKiChipProps } from './generated/ki-chip.js';
+import { useLocalizer } from './locale-text.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -21,6 +22,7 @@ export function ChipControl({
   label: string;
 }): ReactElement | null {
   const { tokens, direction, boldText } = useComponentTheme('ki-chip');
+  const localized = useLocalizer('ki-chip');
   const group = use(ChipGroupItemContext);
   const [picked, setPicked] = useState(options.selected);
   const [removed, setRemoved] = useState(false);
@@ -135,8 +137,8 @@ export function ChipControl({
       {Grip && (
         <Grip
           label={label}
-          reorderLabel={options.reorderLabel}
-          reorderHelp={options.reorderHelp}
+          reorderLabel={localized('reorderLabel', options.reorderLabel)}
+          reorderHelp={localized('reorderHelp', options.reorderHelp)}
           actionRef={input && !removable ? group.actionRef : undefined}
         />
       )}
@@ -198,7 +200,10 @@ export function ChipControl({
           importantForAccessibility="yes"
           focusable={!disabled}
           accessibilityRole="button"
-          accessibilityLabel={options.removeAriaLabel ?? `${options.removeLabel} ${label}`.trim()}
+          accessibilityLabel={
+            options.removeAriaLabel ??
+            `${localized('removeLabel', options.removeLabel)} ${label}`.trim()
+          }
           accessibilityState={{ disabled }}
           disabled={disabled}
           onPress={remove}

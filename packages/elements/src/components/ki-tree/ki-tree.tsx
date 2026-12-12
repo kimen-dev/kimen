@@ -1,4 +1,5 @@
 import { Component, Element, Event, Host, Prop, Watch, h } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { defaultSlotAnchor } from '../../utils/default-slot-anchor';
 import {
   consumeRepeatedEnter,
@@ -78,7 +79,11 @@ export class KiTree {
     return this.selection === 'none' || this.selection === 'multiple' ? this.selection : 'single';
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     rowReady.set(this.host, (item) => {
       const row = this.rows.find((entry) => entry.item === item);
       if (row) this.updateRow(row);
@@ -112,6 +117,8 @@ export class KiTree {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
     rowReady.delete(this.host);
     for (const item of this.nativeTabStops.keys()) this.restoreNativeTabStop(item);
@@ -408,10 +415,11 @@ export class KiTree {
   };
 
   render() {
+    const text = localizer(this.host, 'ki-tree');
     return (
       <Host
         role="tree"
-        aria-label={this.label || 'Tree'}
+        aria-label={text('label', this.label || 'Tree')}
         aria-multiselectable={this.mode === 'multiple' ? 'true' : undefined}
         onFocusin={this.onFocusIn}
         onClick={this.onClick}

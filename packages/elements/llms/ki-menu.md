@@ -45,6 +45,26 @@ new checked state and keeps the popup open. A radio selection emits
 `checked: true`, clears its peer radios and closes the popup. Place independent
 radio sets in distinct groups.
 
+## Bind each item from markup
+
+The chosen `ki-menu-item` also dispatches its own `ki-activate` event with
+`{ value }`, for pointer and keyboard activation alike. It bubbles, is composed,
+never fires for a disabled item and arrives just before the menu's `ki-select`.
+Declarative tools can bind each item without relaying the menu's event. This
+htmx example gives each action its own request:
+
+```html
+<ki-button id="row-actions" type="button">Actions</ki-button>
+<ki-menu anchor="row-actions" label="Row actions">
+  <ki-menu-item value="inspect" data-hx-get="/resources/42" data-hx-trigger="ki-activate" data-hx-target="#detail">Inspect</ki-menu-item>
+  <ki-menu-item value="delete" tone="danger" data-hx-get="/resources/42/delete" data-hx-trigger="ki-activate" data-hx-target="#dialog-slot">Delete…</ki-menu-item>
+</ki-menu>
+```
+
+htmx also reads the `data-hx-*` spelling of its attributes.
+
+Alpine reads it the same way with `@ki-activate="open('inspect')"` on the item.
+
 ## Account menu
 
 ```html

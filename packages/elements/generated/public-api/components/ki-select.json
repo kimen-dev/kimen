@@ -41,6 +41,14 @@
         "required": true,
         "type": "string"
       },
+      "label-hidden": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
+      },
       "label-hint": {
         "default": null,
         "deprecatedSince": null,
@@ -1043,6 +1051,14 @@
         "required": false,
         "type": null
       },
+      "--ki-typography-visually-hidden-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Nonzero edge for clipped text available to assistive technology.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-weight-body-medium": {
         "default": null,
         "deprecatedSince": null,
@@ -1186,6 +1202,14 @@
         "replacement": null,
         "required": true,
         "type": "string"
+      },
+      "labelHidden": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
       },
       "labelHint": {
         "default": null,

@@ -11,6 +11,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { resolveOverlayAnchor } from '../../utils/anchored-overlay';
 import { formatPlaybackTime } from '../ki-audio/ki-audio.media';
 
@@ -113,11 +114,20 @@ export class KiVoiceInput {
   private active: Capture | undefined;
   private appliedTranscript: string | undefined;
 
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
   componentWillLoad(): void {
     this.appendTranscript();
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     if (!this.active) return;
     this.releaseCapture(this.active);
     this.state = 'idle';
@@ -274,6 +284,7 @@ export class KiVoiceInput {
   }
 
   render() {
+    const text = localizer(this.host, 'ki-voice-input');
     const listening = this.state === 'listening';
     const busy = this.state === 'permission' || this.state === 'transcribing';
     const level = Number.isFinite(this.level)
@@ -282,14 +293,14 @@ export class KiVoiceInput {
     const status = {
       idle:
         this.feedback === 'added'
-          ? this.addedLabel
+          ? text('addedLabel', this.addedLabel)
           : this.feedback === 'unavailable'
-            ? this.unavailableLabel
+            ? text('unavailableLabel', this.unavailableLabel)
             : '',
-      permission: this.permissionLabel,
-      listening: this.listeningLabel,
-      transcribing: this.transcribingLabel,
-      denied: this.deniedLabel,
+      permission: text('permissionLabel', this.permissionLabel),
+      listening: text('listeningLabel', this.listeningLabel),
+      transcribing: text('transcribingLabel', this.transcribingLabel),
+      denied: text('deniedLabel', this.deniedLabel),
     }[this.state];
     return (
       <div class="voice">
@@ -301,7 +312,7 @@ export class KiVoiceInput {
                 class="meter"
                 part="meter"
                 role="meter"
-                aria-label={this.levelLabel}
+                aria-label={text('levelLabel', this.levelLabel)}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={level}
@@ -323,7 +334,9 @@ export class KiVoiceInput {
             key="capture"
             size={listening ? 'sm' : 'lg'}
             variant={listening ? 'primary' : 'secondary'}
-            label={listening ? this.stopLabel : this.startLabel}
+            label={
+              listening ? text('stopLabel', this.stopLabel) : text('startLabel', this.startLabel)
+            }
             loading={busy}
             loadingLabel=""
             onClick={this.activate}

@@ -29,6 +29,7 @@ import { focusOverlayTarget } from './overlay-focus.js';
 import { OverlayModal } from './overlay-modal.js';
 import { useOverlayMotion } from './overlay-motion.js';
 import { useOverlayValue } from './overlay-value.js';
+import { useLocalizer } from './locale-text.js';
 import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiFabMenuProps, KiFabMenuSelectDetail } from './generated/ki-fab-menu.js';
@@ -51,6 +52,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
     variant,
     testID,
   } = resolveKiFabMenuProps(props);
+  const text = useLocalizer('ki-fab-menu');
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-fab-menu', 'ki-fab');
   const theme = useThemeContext();
   const scrimColor = tokens['ki-fab-menu-scrim-bg'];
@@ -359,7 +361,7 @@ export function KiFabMenu(props: KiFabMenuProps) {
                 <View style={{ ...spacing, maxHeight: tokens['ki-fab-menu-trigger-gap'] }} />
                 <FabControl
                   controlRef={closeRef}
-                  label={closeLabel}
+                  label={text('closeLabel', closeLabel)}
                   iconName="x"
                   size="md"
                   variant="primary"

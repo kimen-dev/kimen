@@ -20,7 +20,7 @@ it('keeps literal Conversation within the train cap and excludes the Markdown pa
       );
   expect(includesParser(markdown)).toBe(true);
   expect(includesParser(conversation)).toBe(false);
-  expect(measure(conversation)).toBeLessThanOrEqual(4286);
+  expect(measure(conversation)).toBeLessThanOrEqual(4743);
 });
 
 it('keeps literal Message below 10 KB and leaves Markdown to the composed consumer', () => {

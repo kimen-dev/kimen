@@ -34,8 +34,16 @@ function mount({
   width = 900,
   collapseAt = '760px',
   aside = false,
+  asideContent,
   mobile = false,
   connect = true,
+}: {
+  width?: number;
+  collapseAt?: string;
+  aside?: boolean;
+  asideContent?: boolean;
+  mobile?: boolean;
+  connect?: boolean;
 } = {}) {
   const shell = document.createElement('ki-app-shell');
   shell.style.inlineSize = `${String(width)}px`;
@@ -48,7 +56,7 @@ function mount({
       <ki-sidebar-item icon-name="inbox"><a href="#runs">Runs</a></ki-sidebar-item>
     </ki-sidebar>
     <main id="overview" tabindex="-1"><h1>Overview</h1></main>
-    <p slot="aside">Recent activity</p>
+    ${(asideContent ?? aside) ? '<p slot="aside">Recent activity</p>' : ''}
     ${mobile ? '<ki-mobile-nav slot="mobile-nav" label="Primary routes"><ki-mobile-nav-item icon-name="house"><a href="#overview">Home</a></ki-mobile-nav-item></ki-mobile-nav>' : ''}
   `;
   if (connect) fixture.append(shell);
@@ -331,4 +339,140 @@ it('S3 leaves the page banner outside an embedded shell with an app bar', async 
   fixture.append(banner, shell);
   await expect.element(page.getByRole('navigation', { name: 'Workspace routes' })).toBeVisible();
   expect(page.getByRole('banner').elements()).toEqual([banner]);
+});
+
+const complementary = () => page.getByRole('complementary');
+const part = (shell: HTMLElement, name: string) =>
+  shell.shadowRoot?.querySelector<HTMLElement>(`[part="${name}"]`) ?? null;
+// The region lives in the shadow tree, so its own text is empty. Read what the slot projects.
+const asideText = (shell: HTMLElement) =>
+  part(shell, 'aside')
+    ?.querySelector('slot')
+    ?.assignedNodes()
+    .map((node) => node.textContent)
+    .join('') ?? '';
+
+it('S10 opens the aside region when content arrives in its slot', async () => {
+  const shell = mount({ asideContent: false });
+  await expect.element(page.getByRole('main')).toBeVisible();
+  expect(shell.aside).toBe(false);
+  expect(part(shell, 'aside')).toBeNull();
+
+  shell.insertAdjacentHTML('beforeend', '<div slot="aside" id="panel">Incident 42</div>');
+
+  await expect.element(page.getByRole('complementary', { name: 'Related content' })).toBeVisible();
+  expect(asideText(shell)).toBe('Incident 42');
+  // The application never toggled the attribute.
+  expect(shell.hasAttribute('aside')).toBe(false);
+});
+
+it('S10 opens the region for an element that is moved into the aside slot', async () => {
+  const shell = mount({ asideContent: false });
+  const panel = document.createElement('div');
+  panel.textContent = 'Moved panel';
+  shell.append(panel);
+  await expect.element(page.getByRole('main')).toBeVisible();
+  expect(part(shell, 'aside')).toBeNull();
+
+  panel.slot = 'aside';
+
+  await expect.element(complementary()).toBeVisible();
+  expect(asideText(shell)).toBe('Moved panel');
+});
+
+it('S11 closes the aside region when its content is removed', async () => {
+  const shell = mount({ asideContent: true });
+  await expect.element(complementary()).toBeVisible();
+
+  shell.querySelector('[slot="aside"]')?.remove();
+
+  await expect.element(complementary()).not.toBeInTheDocument();
+  expect(part(shell, 'aside')).toBeNull();
+
+  shell.insertAdjacentHTML('beforeend', '<p slot="aside">Back again</p>');
+  await expect.element(complementary()).toBeVisible();
+  expect(asideText(shell)).toBe('Back again');
+});
+
+it('S11 stops watching the slot once the shell leaves the document', async () => {
+  const shell = mount({ asideContent: false });
+  await expect.element(page.getByRole('main')).toBeVisible();
+  shell.remove();
+  shell.insertAdjacentHTML('beforeend', '<p slot="aside">Detached</p>');
+  await new Promise((resolve) => {
+    setTimeout(resolve, 50);
+  });
+  expect(part(shell, 'aside')).toBeNull();
+});
+
+it('S12 keeps the region open with the aside attribute and an empty slot', async () => {
+  const shell = mount({ aside: true, asideContent: false });
+  await expect.element(complementary()).toBeVisible();
+  expect(part(shell, 'aside')).not.toBeNull();
+
+  shell.aside = false;
+  await expect.element(complementary()).not.toBeInTheDocument();
+
+  shell.aside = true;
+  shell.insertAdjacentHTML('beforeend', '<p slot="aside">Notes</p>');
+  shell.aside = false;
+  // Content keeps the region open when the attribute is switched off.
+  await expect.element(complementary()).toBeVisible();
+  expect(asideText(shell)).toBe('Notes');
+});
+
+it('S14 insets the aside with its own token and follows the content inset by default', async () => {
+  const shell = mount({ aside: true });
+  await expect.element(complementary()).toBeVisible();
+  const aside = () => part(shell, 'aside');
+  const padding = (element: HTMLElement | null) =>
+    element ? getComputedStyle(element).paddingInlineStart : '';
+  await expect.poll(() => padding(aside())).toBe(padding(part(shell, 'main')));
+  expect(padding(aside())).not.toBe('0px');
+
+  shell.style.setProperty('--ki-app-shell-aside-padding', '40px');
+
+  await expect.poll(() => padding(aside())).toBe('40px');
+  expect(padding(part(shell, 'main'))).not.toBe('40px');
+});
+
+it('S15 sizes the aside column with its token and keeps an empty column collapsed', async () => {
+  const shell = mount({ aside: true });
+  await expect.element(complementary()).toBeVisible();
+  const width = () => part(shell, 'aside')?.getBoundingClientRect().width ?? 0;
+  const automatic = width();
+
+  shell.style.setProperty('--ki-app-shell-aside-size', '300px');
+  await expect.poll(width).toBe(300);
+  expect(automatic).not.toBe(300);
+
+  const mainWidth = () => part(shell, 'main')?.getBoundingClientRect().width ?? 0;
+  const narrowed = mainWidth();
+  shell.aside = false;
+  shell.querySelector('[slot="aside"]')?.remove();
+  await expect.element(complementary()).not.toBeInTheDocument();
+  // The configured size belongs to an open region: closing it frees the whole column.
+  await expect.poll(mainWidth).toBeGreaterThan(narrowed + 200);
+});
+
+it('S16 moves the aside under the main area below the breakpoint', async () => {
+  const shell = mount({ asideContent: true });
+  await expect.element(complementary()).toBeVisible();
+  const beside = () => {
+    const main = part(shell, 'main')?.getBoundingClientRect();
+    const aside = part(shell, 'aside')?.getBoundingClientRect();
+    return Boolean(main && aside && aside.left >= main.right - 1);
+  };
+  expect(beside()).toBe(true);
+
+  shell.style.inlineSize = '380px';
+
+  await expect
+    .poll(() => {
+      const main = part(shell, 'main')?.getBoundingClientRect();
+      const aside = part(shell, 'aside')?.getBoundingClientRect();
+      return Boolean(main && aside && aside.top >= main.bottom - 1 && aside.left <= main.left + 1);
+    })
+    .toBe(true);
+  await expect.element(complementary()).toBeVisible();
 });

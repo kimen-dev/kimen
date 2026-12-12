@@ -57,6 +57,13 @@ export interface KiTimeInputProps {
    */
   label: string;
   /**
+   * Hides the label visually while keeping it as the field's accessible name.
+   * When to use: the layout already identifies the field, such as a table filter.
+   *
+   * @defaultValue false
+   */
+  labelHidden?: boolean | undefined;
+  /**
    * Accessible name of the suggestion listbox.
    *
    * @defaultValue 'Suggested times'
@@ -143,6 +150,7 @@ export interface KiTimeInputProps {
 const KiTimeInputDefaults = {
   disabled: false,
   invalidTimeText: "Enter a valid time within the allowed range.",
+  labelHidden: false,
   listLabel: "Suggested times",
   pickerLabel: "Choose time",
   required: false,

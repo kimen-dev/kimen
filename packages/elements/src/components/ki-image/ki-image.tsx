@@ -9,6 +9,7 @@ import {
   Watch,
   h,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 
 import { resolveOverlayAnchor } from '../../utils/anchored-overlay';
 import {
@@ -124,11 +125,17 @@ export class KiImage {
   private galleryObserver?: MutationObserver;
   private viewer?: LightboxViewer | undefined;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.watchGallery();
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.disconnectGallery();
   }
 
@@ -222,11 +229,15 @@ export class KiImage {
   };
 
   render() {
+    const text = localizer(this.host, 'ki-image');
     const alt = this.alt?.trim() ?? '';
     const src = this.src;
     const fallbackSemantics = this.decorative
       ? {}
-      : { role: 'img', 'aria-label': imageFallbackName(this.fallbackLabel, alt) };
+      : {
+          role: 'img',
+          'aria-label': imageFallbackName(text('fallbackLabel', this.fallbackLabel), alt),
+        };
     const attempt = this.attempt;
 
     const frame = (
@@ -270,7 +281,7 @@ export class KiImage {
             part="invoker"
             tabIndex={0}
             aria-haspopup="dialog"
-            aria-label={this.openImageLabel.replaceAll('{alt}', alt)}
+            aria-label={text('openImageLabel', this.openImageLabel).replaceAll('{alt}', alt)}
             onClick={this.openViewer}
             onKeyDown={startKeyboardPress}
             onKeyUp={releaseKeyboardPress}

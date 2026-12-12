@@ -1,6 +1,7 @@
 import '../../../icons/check-circle-2.js';
 import '../../../icons/square-dashed.js';
-import { Component, h, Prop } from '@stencil/core';
+import { Element, Component, h, Prop } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 
 import { type KiWorkflowNodeStatus, workflowStatus } from './workflow-node-status';
 
@@ -19,6 +20,8 @@ import { type KiWorkflowNodeStatus, workflowStatus } from './workflow-node-statu
  */
 @Component({ tag: 'ki-workflow-node', styleUrl: 'ki-workflow-node.css', shadow: true })
 export class KiWorkflowNode {
+  @Element() private readonly host!: HTMLElement;
+
   /**
    * Stable ID within the owning workflow. Connect edges to this ID.
    * @catalogRequired Supply a stable graph key.
@@ -64,12 +67,25 @@ export class KiWorkflowNode {
   /** Default text for status failed. */
   @Prop() failedLabel = 'Failed';
 
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const text = localizer(this.host, 'ki-workflow-node');
     const status = workflowStatus(this.status, this.statusText, {
-      done: this.doneLabel,
-      running: this.runningLabel,
-      waiting: this.waitingLabel,
-      failed: this.failedLabel,
+      done: text('doneLabel', this.doneLabel),
+      running: text('runningLabel', this.runningLabel),
+      waiting: text('waitingLabel', this.waitingLabel),
+      failed: text('failedLabel', this.failedLabel),
     });
     return (
       <div part="card">

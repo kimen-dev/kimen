@@ -1,6 +1,7 @@
 import '../../../icons/chevron-down.js';
 
 import { Build, Component, Element, Prop, State, Watch, h } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { initialDisclosureOpen } from '../../utils/ssr-disclosure';
 import { formatSourceLabel } from './sources-model';
 import { connectSources, type NumberedSource, sameSource } from './sources-scope';
@@ -52,11 +53,17 @@ export class KiSources {
   private disconnect: (() => void) | undefined;
   private readonly assignedSlots = new Map<HTMLElement, string>();
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.disconnect = connectSources(this.host, { update: this.update, reveal: this.reveal });
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.disconnect?.();
     this.assignSourceSlots([]);
   }
@@ -167,9 +174,12 @@ export class KiSources {
   }
 
   render() {
+    const text = localizer(this.host, 'ki-sources');
     const count = this.sources.length;
     const template =
-      count === 1 ? this.sourceCountLabel || DEFAULT_ONE : this.sourcesCountLabel || DEFAULT_MANY;
+      count === 1
+        ? text('sourceCountLabel', this.sourceCountLabel || DEFAULT_ONE)
+        : text('sourcesCountLabel', this.sourcesCountLabel || DEFAULT_MANY);
     const summary = formatSourceLabel(template, { count: String(count) });
     return [
       <slot key="definitions" />,

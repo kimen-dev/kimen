@@ -4,8 +4,10 @@ import '../../../icons/search.js';
 
 import { Component, Element, Event, type EventEmitter, h, Prop, Watch } from '@stencil/core';
 import { getKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
+import { localizer, watchLocale } from '../../utils/locale';
 import { rovingFocusIndex, rovingTabIndex } from '../../utils/roving-focus';
 import {
+  branchLabels,
   messageAction,
   messageAuthor,
   replyBranchAction,
@@ -21,11 +23,6 @@ const buttonGroupTag = ['ki', 'button-group'].join('-');
 const iconButtonTag = ['ki', 'icon-button'].join('-');
 const actionControls = ['button', 'ki-button', iconButtonTag, 'ki-copy-button'].join(',');
 const actionAttribute = 'data-message-action';
-const branchLabels = {
-  previous: 'Previous response',
-  next: 'Next response',
-  status: 'Response {index} of {count}',
-};
 
 /**
  * A user message, assistant reply or event.
@@ -112,7 +109,11 @@ export class KiMessage {
   private stops: HTMLElement[] = [];
   private activeStop: HTMLElement | undefined;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.observeActions();
     this.syncActions();
     this.syncReplyOrder();
@@ -129,6 +130,8 @@ export class KiMessage {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.actionsObserver?.disconnect();
     this.releaseTabStops([]);
     this.releaseReplyOrder();
@@ -322,9 +325,10 @@ export class KiMessage {
         type="button"
         class="branch-button"
         aria-disabled={target === undefined ? 'true' : undefined}
-        aria-label={
-          (previous ? this.previousBranchLabel : this.nextBranchLabel) ?? branchLabels[direction]
-        }
+        aria-label={localizer(this.host, 'ki-message')(
+          previous ? 'previousBranchLabel' : 'nextBranchLabel',
+          (previous ? this.previousBranchLabel : this.nextBranchLabel) ?? branchLabels[direction],
+        )}
         tabIndex={0}
         onClick={() => {
           if (target !== undefined) this.branchChange.emit({ index: target });
@@ -340,9 +344,15 @@ export class KiMessage {
     const toolbarLabel = this.toolbarLabel;
     const branches = this.branches;
     const branchStatus = branches
-      ? replyBranchStatus(branches, this.branchStatusLabel ?? branchLabels.status)
+      ? replyBranchStatus(
+          branches,
+          localizer(this.host, 'ki-message')(
+            'branchStatusLabel',
+            this.branchStatusLabel ?? branchLabels.status,
+          ),
+        )
       : '';
-    const author = messageAuthor(role, this.author);
+    const author = messageAuthor(role, this.author, localizer(this.host, 'ki-message'));
     const hasReplyActions = Boolean(toolbarLabel ?? branches);
 
     return (

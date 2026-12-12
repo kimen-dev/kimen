@@ -36,6 +36,7 @@ import {
   nativeName,
 } from './accessibility-props.js';
 import { plainText } from './plain-text.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 import { isDirectHoverPointer } from './pointer-hover.js';
 
@@ -74,6 +75,7 @@ export function KiTooltip(props: KiTooltipProps) {
   const { children, closeLabel, heading, label, placement } = resolved;
   const slot = tooltipTriggerSlot(resolved);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-tooltip');
+  const localized = useLocalizer('ki-tooltip');
   const { window, insets } = useOverlayInsets();
   const measureInsets = Platform.OS === 'ios' && !insets;
   const group = use(GroupedAnchorPresentation);
@@ -230,7 +232,7 @@ export function KiTooltip(props: KiTooltipProps) {
             },
             accessibilityActions: [
               ...(original.accessibilityActions ?? []).filter(({ name }) => name !== 'dismiss'),
-              { name: 'dismiss', label: closeLabel },
+              { name: 'dismiss', label: localized('closeLabel', closeLabel) },
             ],
             onAccessibilityAction: (
               event: Parameters<NonNullable<TriggerProps['onAccessibilityAction']>>[0],

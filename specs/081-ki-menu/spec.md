@@ -12,8 +12,8 @@ or page for a long action list.
 
 | Family | Scenarios | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S16, S19 | |
-| Keyboard path | S5, S6, S7, S8, S9, S10, S12, S20 | |
+| Core behavior | S1, S2, S3, S4, S16, S19, S24, S25 | |
+| Keyboard path | S5, S6, S7, S8, S9, S10, S12, S20, S24 | |
 | Assistive-tech outcome | S11, S13, S14, S19, S20, S23 | |
 | Form participation | N/A | Menu actions report events and do not represent form values. |
 | Theming | S15, S17, S18, S21, S22 | |
@@ -233,4 +233,30 @@ Feature: Menu runs actions from an anchored popup
     Given an Actions button with a menu labeled "Row actions"
     When the menu opens
     Then assistive technology announces the menu as "Row actions"
+
+  # S24
+  Scenario Outline: A chosen item reports itself before the menu does
+    Given the Actions menu is open and both Rename and the menu are listened to
+    When the user chooses Rename with the <input>
+    Then Rename reports the value "rename" and then the menu reports "rename"
+
+    Examples:
+      | input    |
+      | pointer  |
+      | keyboard |
+
+  # S25
+  Scenario: A disabled item reports nothing
+    Given the Actions menu is open and Move to is disabled and listened to
+    When the user activates Move to
+    Then neither Move to nor the menu reports an action
 ```
+
+## Amendment (2026-12-11)
+
+The chosen `ki-menu-item` also dispatches `ki-activate`, the library's
+activation event name, with `{ value }`. It bubbles, is composed, fires for
+pointer and keyboard activation alike, never fires for a disabled item and
+arrives before the menu's own `ki-select`, which is unchanged. Declarative
+tools such as htmx and Alpine can therefore bind each item. S24 covers the
+order and both input modes; S25 covers disabled items.

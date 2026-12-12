@@ -15,6 +15,7 @@ import {
   isDecisionAvailable,
   warnIfDecisionLabelsMissing,
 } from './ki-confirmation.request';
+import { localizer, watchLocale } from '../../utils/locale';
 
 export type KiConfirmationState = 'pending' | 'approved' | 'denied' | 'expired';
 export type KiConfirmationTone = 'neutral' | 'danger';
@@ -22,6 +23,8 @@ export type KiConfirmationTone = 'neutral' | 'danger';
 function stopClick(event: Event): void {
   event.stopPropagation();
 }
+
+type ConfirmationText = 'approvedLabel' | 'deniedLabel' | 'expiredLabel' | 'rememberLabel';
 
 /**
  * An inline prompt for a decision about a proposed assistant action.
@@ -107,11 +110,11 @@ export class KiConfirmation {
   get #outcome(): string | undefined {
     switch (this.state) {
       case 'approved':
-        return this.approvedLabel;
+        return this.t('approvedLabel');
       case 'denied':
-        return this.deniedLabel;
+        return this.t('deniedLabel');
       case 'expired':
-        return this.expiredLabel;
+        return this.t('expiredLabel');
       default:
         return undefined;
     }
@@ -194,7 +197,7 @@ export class KiConfirmation {
           <svg class="remember-box" viewBox="0 0 18 18" aria-hidden="true">
             <path d="M4 9.5 7.5 13 14 5" stroke="currentColor" />
           </svg>
-          <span>{this.rememberLabel}</span>
+          <span>{this.t('rememberLabel')}</span>
         </label>
       ),
       <div key="decisions" part="decisions">
@@ -254,7 +257,27 @@ export class KiConfirmation {
     ];
   }
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: ConfirmationText): string {
+    this.localized ??= localizer(this.host, 'ki-confirmation');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-confirmation');
     warnIfDecisionLabelsMissing(this);
     if (!hasText(this.heading)) return null;
     const outcome = this.#outcome;

@@ -8,6 +8,7 @@ import '../../../icons/chevron-down.js';
 import '../../../icons/circle-alert.js';
 import { Component, Element, Prop, State, h } from '@stencil/core';
 import { anchorChild } from '../../utils/anchor-child';
+import { localizer, watchLocale } from '../../utils/locale';
 import type { KiStepState } from '../ki-step/ki-step';
 import {
   completedStepHref,
@@ -131,7 +132,11 @@ export class KiStepper {
   private observer: MutationObserver | undefined;
   private readonly slotByStep = new WeakMap<HTMLElement, string>();
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.syncSteps();
     this.observer = new MutationObserver((records) => {
       if (
@@ -154,6 +159,8 @@ export class KiStepper {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
     this.observer = undefined;
     this.listFocused = false;
@@ -204,7 +211,8 @@ export class KiStepper {
       upcoming: this.upcomingLabel,
       error: this.errorLabel,
     };
-    return stepTextOrDefault(labels[state], STATE_LABELS[state]);
+    const text = localizer(this.host, 'ki-stepper');
+    return text(`${state}Label`, stepTextOrDefault(labels[state], STATE_LABELS[state]));
   }
 
   private renderStep(step: Step, index: number) {
@@ -261,12 +269,13 @@ export class KiStepper {
   };
 
   render() {
+    const text = localizer(this.host, 'ki-stepper');
     const horizontal = this.orientation !== 'vertical';
     const summary = formatStepSummary(
       this.steps.findIndex(({ state }) => state === 'current') + 1,
       this.steps.length,
-      stepTextOrDefault(this.summaryLabel, SUMMARY_LABEL),
-      stepTextOrDefault(this.countLabel, COUNT_LABEL),
+      text('summaryLabel', stepTextOrDefault(this.summaryLabel, SUMMARY_LABEL)),
+      text('countLabel', stepTextOrDefault(this.countLabel, COUNT_LABEL)),
     );
     return [
       horizontal && this.steps.length > 0 && (

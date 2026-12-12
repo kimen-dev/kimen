@@ -1,0 +1,97 @@
+---
+title: Languages
+description: Translate the text components write on their own with locale packs, setLocale and the nearest lang.
+---
+
+Components write some text themselves: the skip link of `ki-app-shell`, the
+close button of `ki-dialog`, the copy button of `ki-code-block`, the collapse
+button of `ki-sidebar`, region names. It is English by default. Until now the
+only translation path was a `*-label` attribute on every instance. A locale
+pack translates the defaults for the whole page.
+
+## Switch a language on
+
+```js
+import '@kimen/elements/locales/es'; // registers the Spanish pack
+import { setLocale } from '@kimen/elements/locale';
+
+setLocale('es');
+```
+
+Or declare the language in the markup and skip `setLocale`:
+
+```html
+<html lang="es">
+  <ki-code-block>…</ki-code-block> <!-- "Copiar código" -->
+</html>
+```
+
+English needs no import. The Spanish pack holds a translation for every
+built-in string, so it already covers components that do not read it yet.
+
+## Which text wins
+
+For each string of an instance, the first rule that applies wins:
+
+1. **An explicit label.** A `*-label` attribute or property whose value is not
+   the English default. It stays the per-instance override, with the same name
+   and default as before. A value equal to the English default counts as the
+   default: to keep English inside a Spanish page, declare `lang="en"` on
+   the element or an ancestor below `<html>`.
+2. **The pack of the nearest `lang`.** With a page locale set, the walk stops
+   below the `<html>` element. The walk is the one that picks the
+   number and date format: ancestors, slotted content and shadow hosts. A
+   regional subtag uses its language (`es-ES`, `es-419` use `es`). `lang`
+   chooses English itself (`en`, `en-GB`), and any language with a registered
+   pack. A language with no pack is ignored.
+3. **The page locale** from `setLocale`. It is the page language set by the
+   app, so it replaces the `<html lang>`. `setLocale(undefined)` clears it.
+4. **English.**
+
+A `lang` on an element inside the page wins over `setLocale`, so a page in
+Spanish can quote an English block. With no `setLocale`, the `<html lang>`
+decides.
+
+## Updates
+
+Components subscribe while connected, and render again when a pack registers
+or `setLocale` changes. A pack imported after first paint updates what is on
+the page. A change of a `lang` attribute is not observed: it applies at the
+component's next render.
+
+On a server, `setLocale` is process-wide state. A server that renders several
+languages declares `lang` on each page instead.
+
+## Your own language
+
+```js
+import { registerLocale, setLocale } from '@kimen/elements/locale';
+
+registerLocale('de', {
+  'ki-dialog': { closeLabel: 'Schließen' },
+  'ki-code-block': { copyLabel: 'Code kopieren' },
+});
+setLocale('de');
+```
+
+Keys are component tags and property names. A key you leave out stays English.
+Text with a placeholder keeps it: `'Seite {page} von {pages}'`.
+
+## Native
+
+`@kimen/react-native` reads the same packs. There is no `lang` to walk, so
+`setLocale` and the registered packs decide, and an explicit prop wins:
+
+```js
+import '@kimen/react-native/locales/es';
+import { setLocale } from '@kimen/react-native/locale';
+
+setLocale('es');
+```
+
+## Coverage
+
+Migrated components follow the rules above today: `ki-app-shell`, `ki-sidebar`,
+`ki-sidebar-item`, `ki-table`, `ki-data-table`, `ki-menu`, `ki-dialog`,
+`ki-code-block`, `ki-toaster`, `ki-toast` and `ki-alert`. The others keep
+their `*-label` attributes and are migrated in later releases.

@@ -5,6 +5,7 @@ import {
   nextTimelineRefresh,
   parseTimelineDate,
 } from '../ki-timeline/ki-timeline.time';
+import { localizer, watchLocale } from '../../utils/locale';
 
 const DEFAULT_DETAILS_LABEL = 'Details';
 
@@ -71,7 +72,11 @@ export class KiTimelineItem {
   private observer?: MutationObserver;
   private timer?: ReturnType<typeof setTimeout>;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.observer = new MutationObserver(this.readSlots);
     this.observer.observe(this.host, {
       childList: true,
@@ -97,6 +102,8 @@ export class KiTimelineItem {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
     clearTimeout(this.timer);
   }
@@ -122,7 +129,9 @@ export class KiTimelineItem {
   }
 
   render() {
-    const detailsLabel = this.detailsLabel?.trim() ?? '';
+    const text = localizer(this.host, 'ki-timeline-item');
+    // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- A blank label uses the default.
+    const detailsLabel = text('detailsLabel', this.detailsLabel?.trim() || DEFAULT_DETAILS_LABEL);
     const value = this.datetime;
     const timestamp = parseTimelineDate(value);
     return [
@@ -144,7 +153,7 @@ export class KiTimelineItem {
         {this.hasDetails && (
           <details key="details" part="details">
             <summary part="summary" tabIndex={0}>
-              {detailsLabel || DEFAULT_DETAILS_LABEL}
+              {detailsLabel}
               <ki-icon class="details-chevron" name="chevron-down" aria-hidden="true" />
             </summary>
             <div class="details-content">

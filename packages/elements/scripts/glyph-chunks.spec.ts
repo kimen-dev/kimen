@@ -56,6 +56,7 @@ describe('glyph chunk names', () => {
     ) as { sideEffects: string[] };
     expect(manifest.sideEffects).toEqual([
       './icons/*.js',
+      './locales/*.js',
       `./dist/components/${GLYPH_CHUNK_PREFIX}*.js`,
     ]);
   });

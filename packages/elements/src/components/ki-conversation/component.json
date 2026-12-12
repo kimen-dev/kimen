@@ -27,10 +27,10 @@
       "onmars": 151
     },
     "marginal": {
-      "brotli": 9834
+      "brotli": 10353
     },
     "worstCase": {
-      "brotli": 16206
+      "brotli": 16745
     }
   }
 }

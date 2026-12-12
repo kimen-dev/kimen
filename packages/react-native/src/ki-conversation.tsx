@@ -5,6 +5,7 @@ import {
   isAtConversationEnd,
   shouldFollowConversation,
 } from '#kimen-shared/ki-conversation-scroll';
+import { localizeText } from '#kimen-shared/locale-registry';
 import { messageAuthor } from '#kimen-shared/ki-message-behavior';
 import { isAssistantReplyRole } from '#kimen-shared/ki-message-reply-order';
 import { isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -25,6 +26,7 @@ import type { KiConversationProps } from './generated/ki-conversation.js';
 import { nativeContent } from './native-content.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiConversationProps } from './generated/ki-conversation.js';
@@ -39,6 +41,11 @@ function transcriptMessage(item: TranscriptItem) {
 function itemKey(item: TranscriptItem, index: number): string {
   return isValidElement(item) && item.key !== null ? item.key : String(index);
 }
+
+// A role's name in the page locale. A stable function: the announcement effect
+// must not run again when only the render does.
+const localizeAuthor = (key: string, value: string): string =>
+  localizeText('ki-message', key, value);
 
 function useTranscriptAnnouncements(
   items: readonly TranscriptItem[],
@@ -62,7 +69,7 @@ function useTranscriptAnnouncements(
         return;
       }
       const role = props.messageRole ?? 'assistant';
-      const name = messageAuthor(role, props.author);
+      const name = messageAuthor(role, props.author, localizeAuthor);
       const body = props.announcementText ?? messageSourceText(props.children);
       announceFeedback(
         body ? `${name}. ${body}` : isAssistantReplyRole(role) ? replyAnnouncementLabel : name,
@@ -75,6 +82,7 @@ function useTranscriptAnnouncements(
 export function KiConversation(props: KiConversationProps) {
   const { children, jumpLabel, label, replyAnnouncementLabel, stickToBottom, testID } =
     resolveKiConversationProps(props);
+  const text = useLocalizer('ki-conversation');
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-conversation', 'ki-button');
   const { events: viewportFocus, outline } = useFocusOutline();
   const list = useRef<FlatList<TranscriptItem>>(null);
@@ -93,7 +101,7 @@ export function KiConversation(props: KiConversationProps) {
   });
   const [away, setAway] = useState(false);
   const items = useMemo(() => authoredChildren(children), [children]);
-  useTranscriptAnnouncements(items, replyAnnouncementLabel);
+  useTranscriptAnnouncements(items, text('replyAnnouncementLabel', replyAnnouncementLabel));
   let latest = -1;
   items.forEach((item, index) => {
     const message = transcriptMessage(item);
@@ -180,7 +188,7 @@ export function KiConversation(props: KiConversationProps) {
           accessible
           focusable={false}
           accessibilityRole="text"
-          accessibilityLabel={label}
+          accessibilityLabel={text('label', label)}
           pointerEvents="none"
           style={{
             position: 'absolute',
@@ -196,7 +204,7 @@ export function KiConversation(props: KiConversationProps) {
         accessible={false}
         focusable={stickToBottom}
         role="log"
-        accessibilityLabel={ios ? undefined : label}
+        accessibilityLabel={ios ? undefined : text('label', label)}
         importantForAccessibility={Platform.OS === 'android' ? 'yes' : undefined}
         testID="kimen-conversation-viewport"
         {...(stickToBottom && viewportFocus)}
@@ -242,7 +250,7 @@ export function KiConversation(props: KiConversationProps) {
           }}
         >
           <CompositeAction
-            label={jumpLabel}
+            label={text('jumpLabel', jumpLabel)}
             paint={{
               fill: tokens['ki-button-secondary-neutral-rest-bg'],
               ink: tokens['ki-button-secondary-neutral-rest-fg'],
@@ -261,7 +269,7 @@ export function KiConversation(props: KiConversationProps) {
                   strokeWidth={tokens['ki-glyph-stroke-width']}
                 />
                 <Text style={{ color: ink, fontSize: tokens['ki-typography-size-body'] }}>
-                  {jumpLabel}
+                  {text('jumpLabel', jumpLabel)}
                 </Text>
               </>
             )}

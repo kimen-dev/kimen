@@ -11,6 +11,7 @@ import { resolveKiCopyButtonProps } from './generated/ki-copy-button.js';
 import type { KiCopyButtonProps } from './generated/ki-copy-button.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiIcon } from './ki-icon.js';
+import { useLocalizer } from './locale-text.js';
 import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 
 export const copyDefaultLabel = resolveKiCopyButtonProps({}).label;
@@ -27,7 +28,12 @@ export function CopyControl({
 }): ReactElement {
   const context = useThemeContext();
   const { tokens, typography, theme } = useComponentTheme('ki-button', 'ki-copy-button', 'ki-icon');
-  const { copy, feedback } = useCopyFeedback(resolved);
+  const text = useLocalizer('ki-copy-button');
+  const { copy, feedback } = useCopyFeedback({
+    ...resolved,
+    copiedLabel: text('copiedLabel', resolved.copiedLabel),
+    copyErrorLabel: text('copyErrorLabel', resolved.copyErrorLabel),
+  });
   const visible = caption !== undefined;
   const size = controlSize(resolved.size);
   const iconSize = tokens[`ki-button-${size}-icon-size`];

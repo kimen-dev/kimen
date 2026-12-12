@@ -5,6 +5,7 @@ import '../../../icons/search.js';
 import '../../../icons/square-pen.js';
 import '../../../icons/trash-2.js';
 import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import {
   endKeyboardPress,
   releaseKeyboardPress,
@@ -251,6 +252,7 @@ export class KiConversationList {
   }
 
   private row(item: KiConversationHistoryItem, anchor: string) {
+    const text = localizer(this.host, 'ki-conversation-list');
     const current = isCurrentConversation(item, this.current);
     const href = conversationHref(item, Array.isArray(this.items));
     const metadata = conversationMetadata(item);
@@ -274,7 +276,7 @@ export class KiConversationList {
             class="row-control"
             size="sm"
             labelHidden
-            label={this.nameLabel}
+            label={text('nameLabel', this.nameLabel)}
             data-history-editor=""
             value={this.renaming.draft}
             onInput={(event) => {
@@ -307,7 +309,7 @@ export class KiConversationList {
             </span>
           </Control>
         )}
-        {item.running && <ki-spinner size="sm" label={this.runningLabel} />}
+        {item.running && <ki-spinner size="sm" label={text('runningLabel', this.runningLabel)} />}
         {!this.readOnly && [
           <ki-icon-button
             id={anchor}
@@ -315,7 +317,7 @@ export class KiConversationList {
             data-conversation-id={item.id}
             size="xs"
             variant="quaternary"
-            label={`${this.optionsLabel} ${item.title}${metadata ? `, ${metadata}` : ''}`}
+            label={`${text('optionsLabel', this.optionsLabel)} ${item.title}${metadata ? `, ${metadata}` : ''}`}
           >
             <ki-icon name="ellipsis" />
           </ki-icon-button>,
@@ -328,15 +330,15 @@ export class KiConversationList {
           >
             <ki-menu-item value="rename">
               <ki-icon name="pencil" slot="start" />
-              {this.renameLabel}
+              {text('renameLabel', this.renameLabel)}
             </ki-menu-item>
             <ki-menu-item value="pin">
               <ki-icon name="pin" slot="start" />
-              {item.pinned ? this.unpinLabel : this.pinLabel}
+              {item.pinned ? text('unpinLabel', this.unpinLabel) : text('pinLabel', this.pinLabel)}
             </ki-menu-item>
             <ki-menu-item value="delete" tone="danger">
               <ki-icon name="trash-2" slot="start" />
-              {this.deleteLabel}
+              {text('deleteLabel', this.deleteLabel)}
             </ki-menu-item>
           </ki-menu>,
         ]}
@@ -344,7 +346,20 @@ export class KiConversationList {
     );
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const text = localizer(this.host, 'ki-conversation-list');
     const groups = groupConversations(
       arrayData(this.items, this.itemsJson),
       this.searchable ? this.query : '',
@@ -353,19 +368,21 @@ export class KiConversationList {
     );
     const listRole = 'list';
     const labels: Record<string, string> = {
-      pinned: this.pinnedLabel,
-      today: this.todayLabel,
-      yesterday: this.yesterdayLabel,
-      recent: this.recentLabel,
+      pinned: text('pinnedLabel', this.pinnedLabel),
+      today: text('todayLabel', this.todayLabel),
+      yesterday: text('yesterdayLabel', this.yesterdayLabel),
+      recent: text('recentLabel', this.recentLabel),
     };
+    const label = text('label', this.label);
+    const searchLabel = text('searchLabel', this.searchLabel);
     return (
-      <nav part="history" aria-label={this.label}>
+      <nav part="history" aria-label={label}>
         <div part="actions">
-          <strong>{this.label}</strong>
+          <strong>{label}</strong>
           <ki-icon-button
             size="sm"
             variant="quaternary"
-            label={this.newLabel}
+            label={text('newLabel', this.newLabel)}
             data-history-new=""
             onClick={() => this.kiNewConversation.emit()}
           >
@@ -378,8 +395,8 @@ export class KiConversationList {
             data-history-search=""
             size="sm"
             labelHidden
-            label={this.searchLabel}
-            placeholder={this.searchLabel}
+            label={searchLabel}
+            placeholder={searchLabel}
             onInput={(event) => {
               this.query = (event.currentTarget as HTMLKiInputElement).value;
             }}
@@ -389,15 +406,15 @@ export class KiConversationList {
         )}
         {groups.length === 0 && (
           <span class="empty" role="status">
-            {this.emptyLabel}
+            {text('emptyLabel', this.emptyLabel)}
           </span>
         )}
         {groups.map((group, groupIndex) => {
-          const label = group.month ?? labels[group.key];
+          const groupLabel = group.month ?? labels[group.key];
           return (
             <section key={group.key}>
-              <div part="group-label">{label}</div>
-              <ul role={listRole} aria-label={label}>
+              <div part="group-label">{groupLabel}</div>
+              <ul role={listRole} aria-label={groupLabel}>
                 {group.items.map((item, index) =>
                   this.row(item, `conversation-options-${String(groupIndex)}-${String(index)}`),
                 )}
@@ -407,7 +424,7 @@ export class KiConversationList {
         })}
         {!this.readOnly && (
           <ki-dialog
-            heading={this.confirmDeleteLabel}
+            heading={text('confirmDeleteLabel', this.confirmDeleteLabel)}
             open={this.deleting !== undefined}
             ref={(element) => {
               this.dialog = element;
@@ -418,8 +435,8 @@ export class KiConversationList {
               <ki-confirmation
                 heading={this.deleting.title}
                 action={this.deleting.id}
-                approveLabel={this.deleteLabel}
-                denyLabel={this.cancelLabel}
+                approveLabel={text('deleteLabel', this.deleteLabel)}
+                denyLabel={text('cancelLabel', this.cancelLabel)}
                 tone="danger"
                 onKi-approve={this.confirmDelete}
                 onKi-deny={this.closeConfirmation}

@@ -10,6 +10,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { resolveOverlayAnchor } from '../../utils/anchored-overlay';
 import {
   endKeyboardPress,
@@ -121,7 +122,11 @@ export class KiTranscript {
   private request = 0;
   private seconds = -1;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     if (Build.isBrowser) {
       this.binding = new MutationObserver(this.bindPlayer);
       this.binding.observe(this.host.getRootNode(), {
@@ -136,6 +141,8 @@ export class KiTranscript {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.binding?.disconnect();
     this.binding = undefined;
     this.sourceRequest?.abort();
@@ -246,35 +253,36 @@ export class KiTranscript {
   };
 
   render() {
+    const text = localizer(this.host, 'ki-transcript');
     // WebKit removes list semantics when CSS removes the markers.
     const listRole = 'list';
     const matches = transcriptMatches(this.cues, this.query);
     const copy = transcriptCopyText(this.cues);
     const status =
       this.sourceState === 'loading'
-        ? this.loadingLabel
+        ? text('loadingLabel', this.loadingLabel)
         : this.sourceState === 'error'
-          ? this.errorLabel
+          ? text('errorLabel', this.errorLabel)
           : this.cues.length === 0
-            ? this.emptyLabel
+            ? text('emptyLabel', this.emptyLabel)
             : !matches.length
-              ? this.noResultsLabel
+              ? text('noResultsLabel', this.noResultsLabel)
               : '';
     return (
       <section
         part="panel"
-        aria-label={this.heading}
+        aria-label={text('heading', this.heading)}
         aria-busy={this.sourceState === 'loading' ? 'true' : undefined}
       >
         <div part="toolbar">
-          <strong>{this.heading}</strong>
+          <strong>{text('heading', this.heading)}</strong>
           {this.searchable && (
             <ki-input
               type="search"
               size="sm"
-              label={this.searchLabel}
+              label={text('searchLabel', this.searchLabel)}
               labelHidden
-              placeholder={this.searchPlaceholderLabel}
+              placeholder={text('searchPlaceholderLabel', this.searchPlaceholderLabel)}
               value={this.query}
               onInput={this.search}
             >
@@ -284,10 +292,10 @@ export class KiTranscript {
           {copy && (
             <ki-copy-button
               size="sm"
-              label={this.copyLabel}
+              label={text('copyLabel', this.copyLabel)}
               value={copy}
-              copiedLabel={this.copiedLabel}
-              copyErrorLabel={this.copyErrorLabel}
+              copiedLabel={text('copiedLabel', this.copiedLabel)}
+              copyErrorLabel={text('copyErrorLabel', this.copyErrorLabel)}
             />
           )}
         </div>
@@ -295,9 +303,12 @@ export class KiTranscript {
           {status}
         </div>
         {matches.length > 0 && (
-          <ol part="list" role={listRole} aria-label={this.heading}>
+          <ol part="list" role={listRole} aria-label={text('heading', this.heading)}>
             {matches.map((cue, index) => {
-              const { time, label, seek } = transcriptCueAction(cue, this.seekLabel);
+              const { time, label, seek } = transcriptCueAction(
+                cue,
+                text('seekLabel', this.seekLabel),
+              );
               const initials = cue.speaker
                 ?.trim()
                 .split(/\s+/u)

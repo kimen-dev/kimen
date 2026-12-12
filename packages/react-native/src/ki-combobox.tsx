@@ -18,6 +18,7 @@ import { resolveKiOptionProps } from './generated/ki-option.js';
 import type { KiOptionProps } from './generated/ki-option.js';
 import { isPlainCaption } from './inline-label.js';
 import { KiOption } from './ki-option.js';
+import { useLocalizer } from './locale-text.js';
 import { optionContent } from './option-context.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { useOverlayEscape } from './overlay-escape.js';
@@ -40,6 +41,7 @@ interface ChoiceLabel {
 
 export function KiCombobox(props: KiComboboxProps): ReactElement {
   const options = resolveKiComboboxProps(props);
+  const localized = useLocalizer('ki-combobox');
   const { tokens, direction, typography } = useComponentTheme('ki-combobox');
   const disabled = useFormDisabled(options.disabled);
   const initial = useRef<Selection>(options.defaultValue ?? '');
@@ -100,7 +102,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     query ?? '',
     options.filter,
     selected,
-    options.allowCustom ? options.addLabel : undefined,
+    options.allowCustom ? localized('addLabel', options.addLabel) : undefined,
     options.loading,
   );
   const presented = open && !disabled;
@@ -108,9 +110,12 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
   useOverlayEscape(presented && !pickerReady, dismiss);
   const count =
     choices.length === 1
-      ? options.resultOneLabel
-      : options.resultCountLabel.replaceAll('{count}', String(choices.length));
-  const status = options.loading ? options.loadingLabel : count;
+      ? localized('resultOneLabel', options.resultOneLabel)
+      : localized('resultCountLabel', options.resultCountLabel).replaceAll(
+          '{count}',
+          String(choices.length),
+        );
+  const status = options.loading ? localized('loadingLabel', options.loadingLabel) : count;
   useAnnouncement(presented ? status : undefined);
   const field = useAuthoredField({
     name: options.name,
@@ -287,13 +292,15 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
 
   return (
     <View testID={options.testID} style={{ direction, gap: tokens['ki-layout-spacing-xs'] }}>
-      <Text
-        accessible={false}
-        importantForAccessibility="no"
-        style={{ ...typography['body-1'], color: tokens['ki-combobox-field-fg'] }}
-      >
-        {options.label}
-      </Text>
+      {!options.labelHidden && (
+        <Text
+          accessible={false}
+          importantForAccessibility="no"
+          style={{ ...typography['body-1'], color: tokens['ki-combobox-field-fg'] }}
+        >
+          {options.label}
+        </Text>
+      )}
       {options.multiple && selected.length > 0 && (
         <View
           style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-xs'] }}
@@ -312,8 +319,9 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
                   removable: true,
                   disabled: disabled,
                   children: display,
-                  removeAriaLabel: options.removeLabel.replaceAll('{label}', () =>
-                    collision ? value : name,
+                  removeAriaLabel: localized('removeLabel', options.removeLabel).replaceAll(
+                    '{label}',
+                    () => (collision ? value : name),
                   ),
                   onKiRemove: () => {
                     if (!disabled) {

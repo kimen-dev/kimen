@@ -47,6 +47,13 @@ export interface KiMenuItemProps {
    */
   value?: string;
   /**
+   * Reports the action this item represents when someone chooses it by
+   * pointer or keyboard. Disabled items stay silent. It fires on the item
+   * itself, before `ki-select` on the parent. It bubbles and is composed, so
+   * declarative tools can bind each item.
+   */
+  onKiActivate?: (detail: { value: string }) => void;
+  /**
    * The action's visible label.
    */
   children?: ReactNode;

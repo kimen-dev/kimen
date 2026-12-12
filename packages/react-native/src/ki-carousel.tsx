@@ -26,6 +26,7 @@ import type { ComponentRef, ReactElement } from 'react';
 import { AccessibilityInfo, PixelRatio, Platform, ScrollView, Text, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
+import { useLocalizer } from './locale-text.js';
 import { passiveAccessibility } from './passive-focus.js';
 import { CarouselControl } from './carousel-control.js';
 import { carouselItem, CarouselItemContext } from './carousel-item-context.js';
@@ -51,29 +52,38 @@ export function KiCarousel(props: KiCarouselProps) {
   const {
     autoplay,
     carouselRef,
-    carouselRoleDescription,
+    carouselRoleDescription: carouselRoleDescriptionProp,
     children,
     current,
     label,
     layout,
     loop,
     navigation,
-    nextLabel,
+    nextLabel: nextLabelProp,
     onKiSlideChange,
     pagination,
-    pauseLabel,
-    playLabel,
-    positionLabel,
-    previousLabel,
+    pauseLabel: pauseLabelProp,
+    playLabel: playLabelProp,
+    positionLabel: positionLabelProp,
+    previousLabel: previousLabelProp,
     provided,
-    slideLabel,
-    slideRoleDescription,
+    slideLabel: slideLabelProp,
+    slideRoleDescription: slideRoleDescriptionProp,
     slidesPerMove,
     slidesPerView,
     testID,
   } = resolveKiCarouselProps(props);
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-carousel', 'ki-carousel-item');
   const zero = tokens['ki-layout-spacing-zero'];
+  const localized = useLocalizer('ki-carousel');
+  const carouselRoleDescription = localized('carouselRoleDescription', carouselRoleDescriptionProp);
+  const nextLabel = localized('nextLabel', nextLabelProp);
+  const pauseLabel = localized('pauseLabel', pauseLabelProp);
+  const playLabel = localized('playLabel', playLabelProp);
+  const positionLabel = localized('positionLabel', positionLabelProp);
+  const previousLabel = localized('previousLabel', previousLabelProp);
+  const slideLabel = localized('slideLabel', slideLabelProp);
+  const slideRoleDescription = localized('slideRoleDescription', slideRoleDescriptionProp);
   const [width, setWidth] = useState(zero);
   const [pageHeights, setPageHeights] = useState<ReadonlyMap<string, number>>(() => new Map());
   const [screenReader, setScreenReader] = useState<boolean | null>(null);

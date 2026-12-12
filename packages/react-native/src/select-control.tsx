@@ -24,6 +24,7 @@ import type { OptionContext } from './option-context.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
+import { useLocalizer } from './locale-text.js';
 import { usePointerHover } from './pointer-hover.js';
 import { useComponentTheme } from './theme-context.js';
 import { singleLineInput } from './single-line-input.js';
@@ -50,6 +51,7 @@ export function SelectControl({
   schemaOwned?: boolean;
 }): ReactElement {
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-select');
+  const localized = useLocalizer('ki-select');
   const disabled = useFormDisabled(options.disabled);
   const initial = useRef(options.defaultValue);
   const opener = useRef<ComponentRef<typeof View>>(null);
@@ -195,25 +197,27 @@ export function SelectControl({
 
   return (
     <View testID={options.testID} style={{ direction, gap: tokens['ki-select-label-gap'] }}>
-      <Text
-        accessible={false}
-        accessibilityState={options.disabled ? { disabled: true } : undefined}
-        importantForAccessibility="no"
-        style={{
-          fontFamily: tokens['ki-typography-family-base'],
-          fontSize: tokens[`${size}-label-font-size`],
-          lineHeight: tokens[`${size}-label-line-height`],
-          fontWeight: boldText
-            ? tokens['ki-typography-weight-body-bold']
-            : tokens['ki-select-label-font-weight'],
-          color: tokens[`ki-select-${visual}-label-fg`],
-        }}
-      >
-        {options.label}
-        {options.labelHint ? (
-          <Text style={{ color: tokens['ki-select-label-hint-fg'] }}> {options.labelHint}</Text>
-        ) : null}
-      </Text>
+      {!options.labelHidden && (
+        <Text
+          accessible={false}
+          accessibilityState={options.disabled ? { disabled: true } : undefined}
+          importantForAccessibility="no"
+          style={{
+            fontFamily: tokens['ki-typography-family-base'],
+            fontSize: tokens[`${size}-label-font-size`],
+            lineHeight: tokens[`${size}-label-line-height`],
+            fontWeight: boldText
+              ? tokens['ki-typography-weight-body-bold']
+              : tokens['ki-select-label-font-weight'],
+            color: tokens[`ki-select-${visual}-label-fg`],
+          }}
+        >
+          {options.label}
+          {options.labelHint ? (
+            <Text style={{ color: tokens['ki-select-label-hint-fg'] }}> {options.labelHint}</Text>
+          ) : null}
+        </Text>
+      )}
       <Pressable
         ref={bindOpener}
         {...pointer}
@@ -286,7 +290,7 @@ export function SelectControl({
       <PickerModal
         open={presented}
         label={name}
-        closeLabel={options.closeLabel}
+        closeLabel={localized('closeLabel', options.closeLabel)}
         opener={opener}
         initialFocus={initialRow}
         onClose={dismiss}

@@ -14,6 +14,10 @@ value is common. Use `unit` for a separate suffix such as seconds.
 
 <Demo code={`<ki-number-input label="Timeout" value="30" min="0" unit="seconds"></ki-number-input>`} />
 
+Set `label-hidden` when the layout already names the field, such as in a
+filter row. The label leaves the screen but stays the accessible name, and
+help and error text stay visible.
+
 ## Localized display and form values
 
 Set `format` to `Intl.NumberFormatOptions` in JavaScript or to a JSON object in

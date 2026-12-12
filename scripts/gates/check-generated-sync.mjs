@@ -137,6 +137,7 @@ const surfaces = Object.freeze([
   'packages/elements/generated/custom-elements.json',
   'packages/elements/generated/docs.d.ts',
   'packages/elements/generated/docs.json',
+  'packages/elements/src/locales/en.ts',
   `${publicApiDirectory}/index.json`,
   ...wrapperTags.map((tag) => `${publicApiDirectory}/components/${tag}.json`),
   'packages/elements/llms.txt',
@@ -213,6 +214,7 @@ export const generatedGroups = Object.freeze({
       'packages/elements/llms',
       'packages/elements/llms.txt',
       'packages/elements/src/components.d.ts',
+      'packages/elements/src/locales/en.ts',
     ]),
   }),
   catalog: Object.freeze({

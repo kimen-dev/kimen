@@ -357,3 +357,20 @@ it('opens the material3 suggestions without running motion when reduced motion i
     await browserCommands.emulateReducedMotion(null);
   }
 });
+
+it('S14 a hidden label leaves the screen, keeps naming the field and spares the help text', async () => {
+  const host = await mount('label-hidden help-text="Local office time"');
+
+  await expect.element(field()).toBeInTheDocument();
+  const label = host.shadowRoot?.querySelector('[part="label"]');
+  if (!(label instanceof HTMLElement)) throw new Error('missing label part');
+  await expect
+    .poll(() => getComputedStyle(label).clipPath, { message: 'the label is out of view' })
+    .toBe('inset(50%)');
+  // Still rendered (never display: none), so it keeps naming the control.
+  expect(label.getClientRects()).toHaveLength(1);
+  await expect.element(page.getByText('Local office time', { exact: true })).toBeVisible();
+
+  host.removeAttribute('label-hidden');
+  await expect.poll(() => getComputedStyle(label).clipPath).toBe('none');
+});

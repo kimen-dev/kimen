@@ -86,6 +86,16 @@ if (discount) {
 }
 ```
 
+## Hide the label in a toolbar
+
+Use `label-hidden` when the layout already identifies the field, such as one
+control in a filter row. The label leaves the screen but stays the accessible
+name; help and error text stay visible. Keep the required `label`.
+
+```html
+<ki-number-input label="Seats" label-hidden value="3" min="1" max="50" help-text="Between 1 and 50"></ki-number-input>
+```
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-number-input`: the default, only the tokens ki-number-input needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -104,6 +114,7 @@ if (discount) {
 - `increase-label` (string, default 'Increase {label}'): Stepper's accessible name. The field label replaces {label}.
 - `invalid-number-message` (string, default 'Enter a number.'): Default validation message for text that cannot be read as a number.
 - `label` (string, required): Visible accessible name. Supply a meaningful label in the page language.
+- `label-hidden` (boolean | undefined, default false): Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
 - `max` (number | undefined): Maximum permitted numeric value. Omit for an unbounded maximum.
 - `maximum-message` (string, default 'Value adjusted to the maximum of {value}.'): Polite adjustment message after exceeding the maximum. The formatted bound replaces {value}.
 - `min` (number | undefined): Minimum permitted numeric value. Omit for an unbounded minimum.
@@ -189,4 +200,5 @@ None.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
 - `--ki-typography-line-height-caption-2`: semantic dimension for typography line height caption 2. Default: `var(--ki-font-line-height-caption-2)`.
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
+- `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
 - `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.

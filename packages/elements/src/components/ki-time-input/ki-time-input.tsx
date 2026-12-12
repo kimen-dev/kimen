@@ -12,6 +12,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { isOutsideOverlay, setOverlayOpen } from '../../utils/anchored-overlay';
@@ -70,7 +71,7 @@ const keepListFocus = (event: MouseEvent): void => {
  */
 @Component({
   tag: 'ki-time-input',
-  styleUrls: ['../../utils/field-message.css', 'ki-time-input.css'],
+  styleUrls: ['../../utils/field-message.css', 'ki-time-input.css', '../../utils/label-hidden.css'],
   shadow: { delegatesFocus: true },
   formAssociated: true,
 })
@@ -80,6 +81,14 @@ export class KiTimeInput {
 
   /** Visible text naming the time field. Provide it for every use. */
   @Prop({ reflect: true }) label!: string;
+
+  /**
+   * Hides the label visually while keeping it as the field's accessible name.
+   * When to use: the layout already identifies the field, such as a table filter.
+   *
+   * @default false
+   */
+  @Prop({ reflect: true }) labelHidden?: boolean = false;
 
   /** Guidance read with the field until a validation error replaces it. */
   @Prop({ reflect: true }) helpText?: string;
@@ -194,7 +203,19 @@ export class KiTimeInput {
     this.#syncForm();
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    // The validity message is written outside render: write it again.
+    this.unwatchLocale = watchLocale(this.host, () => {
+      this.#syncForm();
+    });
+  }
+
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.#closeList();
   }
 
@@ -314,7 +335,11 @@ export class KiTimeInput {
     const canonical = committedTime(this.#draftMinutes);
     this.internals.setFormValue(invalid || disabled ? null : canonical);
     const browserMessage = issue === 'valueMissing' ? (this.#input?.validationMessage ?? '') : '';
-    const fallback = browserMessage || fieldText(this.invalidTimeText) || invalidTimeMessage;
+    const text = localizer(this.host, 'ki-time-input');
+    const fallback =
+      browserMessage ||
+      fieldText(text('invalidTimeText', this.invalidTimeText)) ||
+      invalidTimeMessage;
     const message = invalid
       ? fieldValidationMessage(applicationError, this.errorText, fallback)
       : '';
@@ -446,6 +471,7 @@ export class KiTimeInput {
   };
 
   render() {
+    const text = localizer(this.host, 'ki-time-input');
     const messages = {
       help: [fieldText(this.helpText), fieldText(this.timeZone)].filter(Boolean).join(' · '),
       error: this.shownError,
@@ -454,7 +480,11 @@ export class KiTimeInput {
     const selected = parseCanonicalTime(this.value);
     return (
       <div class="root">
-        <label part="label" htmlFor={inputId}>
+        <label
+          part="label"
+          htmlFor={inputId}
+          {...(this.labelHidden && { class: 'visually-hidden' })}
+        >
           {this.label}
         </label>
         <div part="field">
@@ -487,7 +517,7 @@ export class KiTimeInput {
             type="button"
             part="trigger"
             tabindex="-1"
-            aria-label={this.pickerLabel}
+            aria-label={text('pickerLabel', this.pickerLabel)}
             aria-haspopup="listbox"
             aria-expanded={String(this.expanded)}
             disabled={this.#effectiveDisabled}
@@ -508,7 +538,7 @@ export class KiTimeInput {
           ref={(element) => {
             this.#list = element;
           }}
-          aria-label={this.listLabel}
+          aria-label={text('listLabel', this.listLabel)}
           onMouseDown={keepListFocus}
         >
           {this.expanded &&

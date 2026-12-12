@@ -16,6 +16,7 @@ import type { KiNativeFormController } from './form-controller.js';
 import { resolveKiWizardStepProps } from './generated/ki-wizard-step.js';
 import type { KiWizardStepProps } from './generated/ki-wizard-step.js';
 import { KiForm } from './ki-form.js';
+import { useLocalizer } from './locale-text.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
 import { WizardPosition } from './wizard-owner.js';
@@ -43,6 +44,7 @@ export function KiWizardStep(props: KiWizardStepProps) {
     wizardStepRef,
     testID,
   } = resolveKiWizardStepProps(props);
+  const localized = useLocalizer('ki-wizard-step');
   const { direction, tokens, typography } = useComponentTheme('ki-wizard-step');
   const owner = use(WizardPosition);
   const identity = useId();
@@ -116,10 +118,10 @@ export function KiWizardStep(props: KiWizardStepProps) {
         }
       >
         <KiForm
-          chooseLabel={chooseLabel}
-          integerLabel={integerLabel}
-          minLengthLabel={minLengthLabel}
-          maxLengthLabel={maxLengthLabel}
+          chooseLabel={localized('chooseLabel', chooseLabel)}
+          integerLabel={localized('integerLabel', integerLabel)}
+          minLengthLabel={localized('minLengthLabel', minLengthLabel)}
+          maxLengthLabel={localized('maxLengthLabel', maxLengthLabel)}
           schema={schema}
           showActions={false}
           formRef={form}

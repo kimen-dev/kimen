@@ -400,6 +400,14 @@ Feature: Textarea
       | supplied                                                  | shown                                        |
       | no maximum message                                        | Shorten the text to fit the character limit. |
       | the maximum message "Acorta el texto a {max} caracteres." | Acorta el texto a 140 caracteres.            |
+
+  # Family: assistive-tech outcome
+  # S30
+  Scenario: A hidden label still names the field
+    Given a textarea labeled "Reply" with help text "Visible to the whole team" whose label is hidden
+    When the accessibility tree is queried
+    Then it exposes the field named after its label
+    And the label is out of view while the help text stays visible
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
@@ -408,7 +416,7 @@ Feature: Textarea
 |---|---|---|
 | Core behavior | S1, S2, S3, S4, S5, S6, S19, S20 | |
 | Keyboard path | S7, S8, S21 | |
-| Assistive-tech outcome | S9, S10, S11, S22, S25 | |
+| Assistive-tech outcome | S9, S10, S11, S22, S25, S30 | |
 | Form participation | S12, S13, S14, S15, S16, S23 | |
 | Theming | S17, S18, S24, S26, S27, S28 | |
 
@@ -646,3 +654,11 @@ Feature: Textarea
   otherwise still stands on the M3 inventory plus the batch charter, and no
   functional requirement, scenario or acceptance criterion in this spec is
   changed by this correction.
+
+## Amendment (2026-12-11)
+
+`label-hidden` is an optional boolean attribute, off by default, with the
+same behaviour as on `ki-input`. It removes the label from view while it
+stays rendered, so it remains the field's accessible name. Help and error
+text keep their usual visibility. S30 covers it; it adds no keyboard,
+form-participation or theming behaviour.

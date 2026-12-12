@@ -1,4 +1,5 @@
 import { Component, Element, Prop, h } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import '../../../icons/trending-down.js';
 import '../../../icons/trending-up.js';
 
@@ -82,7 +83,7 @@ export class KiStat {
    */
   @Prop() downLabel = 'down';
 
-  private renderComparison(locale: string | undefined) {
+  private renderComparison(locale: string | undefined, text: ReturnType<typeof localizer>) {
     const delta = this.delta;
     const amount = formatStatNumber(
       delta,
@@ -97,7 +98,12 @@ export class KiStat {
 
     const { icon, tone } = deltaPresentation(delta, this.direction);
     const reference = this.deltaLabel?.trim();
-    const trend = delta > 0 ? this.upLabel : delta < 0 ? this.downLabel : undefined;
+    const trend =
+      delta > 0
+        ? text('upLabel', this.upLabel)
+        : delta < 0
+          ? text('downLabel', this.downLabel)
+          : undefined;
     return {
       phrase: [trend, amount, reference].filter(Boolean).join(' '),
       visual: (
@@ -116,11 +122,25 @@ export class KiStat {
     };
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
+  // Private: a public lifecycle method would change the frozen root signature.
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    const text = localizer(this.host, 'ki-stat');
     const locale = metricLocale(this.host);
     const label = typeof this.label === 'string' ? this.label.trim() : undefined;
     const value = formatStatNumber(this.value, locale, this.unit, this.format);
-    const comparison = value === undefined ? undefined : this.renderComparison(locale);
+    const comparison = value === undefined ? undefined : this.renderComparison(locale, text);
     const phrase = [label, value, comparison?.phrase].filter(Boolean).join(', ');
 
     return (

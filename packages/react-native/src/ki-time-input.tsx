@@ -16,6 +16,7 @@ import { fieldHint } from './field-ui.js';
 import { resolveKiTimeInputProps } from './generated/ki-time-input.js';
 import type { KiTimeInputProps } from './generated/ki-time-input.js';
 import { markInteractive } from './interactive-mark.js';
+import { useLocalizer } from './locale-text.js';
 import { nativeContent } from './native-content.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { focusOverlayTarget } from './overlay-focus.js';
@@ -34,6 +35,7 @@ const { closeLabel: defaultCloseLabel, invalidTimeText: defaultInvalidTimeText }
 /** Collects a local time with text entry and a scrollable list of suggestions. */
 export function KiTimeInput(props: KiTimeInputProps): ReactElement {
   const options = resolveKiTimeInputProps(props);
+  const localized = useLocalizer('ki-time-input');
   const { tokens, typography } = useComponentTheme('ki-time-input', 'ki-input');
   const locale = useMemo(() => createTimeLocale(options.lang), [options.lang]);
   const bounds = timeBounds(options.min, options.max);
@@ -54,7 +56,10 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
   const field = usePickerField(
     options,
     {
-      invalid: fieldHint(options.invalidTimeText) ?? defaultInvalidTimeText,
+      invalid: localized(
+        'invalidTimeText',
+        fieldHint(options.invalidTimeText) ?? defaultInvalidTimeText,
+      ),
       parse: (text) => canonical(text, locale.parse(text)),
       normalize: (value) => canonical(value, parseCanonicalTime(value)),
       format(value) {
@@ -95,7 +100,8 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
       <PickerField
         testID={options.testID}
         label={options.label}
-        triggerLabel={options.pickerLabel}
+        labelHidden={options.labelHidden}
+        triggerLabel={localized('pickerLabel', options.pickerLabel)}
         help={fieldHint(options.helpText, options.timeZone)}
         error={field.error}
         disabled={options.disabled}
@@ -121,8 +127,8 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
       />
       <PickerModal
         open={visible}
-        label={options.listLabel}
-        closeLabel={options.closeLabel}
+        label={localized('listLabel', options.listLabel)}
+        closeLabel={localized('closeLabel', options.closeLabel)}
         opener={opener}
         anchor={shell}
         initialFocus={initial}
@@ -147,8 +153,8 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
         onClose={dismiss}
         closeAction={(target) => (
           <PickerChoice
-            label={options.closeLabel}
-            fallbackName={defaultCloseLabel}
+            label={localized('closeLabel', options.closeLabel)}
+            fallbackName={localized('closeLabel', defaultCloseLabel)}
             target={target}
             onSelect={dismiss}
           />

@@ -1,7 +1,7 @@
 import {
+  localizedTextareaMessages,
   normalizeKiTextareaNewlines,
   normalizeKiTextareaRows,
-  textareaValidationMessages,
 } from '#kimen-shared/textarea-form';
 import type { ReactElement } from 'react';
 
@@ -11,12 +11,14 @@ import type { KiTextareaProps } from './generated/ki-textarea.js';
 import { TextField } from './text-field.js';
 
 import { markInteractive } from './interactive-mark.js';
+import { useLocalizer } from './locale-text.js';
 
 export type { KiTextareaProps } from './generated/ki-textarea.js';
 
 export function KiTextarea(props: KiTextareaProps): ReactElement {
   const options = resolveKiTextareaProps(props);
   const { rows, showCount, provided, maxlengthMode, ...field } = options;
+  const messages = localizedTextareaMessages(useLocalizer('ki-textarea'));
   return (
     <TextField
       testID={options.testID}
@@ -26,9 +28,9 @@ export function KiTextarea(props: KiTextareaProps): ReactElement {
       maxlengthErrorText={
         (provided.maxlengthErrorText
           ? fieldHint(field.maxlengthErrorText)?.replaceAll('{max}', String(field.maxlength ?? ''))
-          : undefined) ?? textareaValidationMessages.tooLong
+          : undefined) ?? messages.tooLong
       }
-      validationMessages={textareaValidationMessages}
+      validationMessages={messages}
       tag="ki-textarea"
       showCount={showCount === true}
       rows={normalizeKiTextareaRows(rows)}

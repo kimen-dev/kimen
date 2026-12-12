@@ -7,6 +7,7 @@ import '../../../icons/ellipsis.js';
 import '../../../icons/menu.js';
 
 import { Component, Element, Host, Prop, State, Watch, h, writeTask } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { isServer } from '../../utils/is-server';
 
 import { AnchoredOverlay } from '../../utils/anchored-overlay';
@@ -147,7 +148,11 @@ export class KiTopNav {
     return this.variant === 'app-bar';
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     if (this.probe) this.observe();
   }
 
@@ -166,6 +171,8 @@ export class KiTopNav {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
     this.observedHeader = undefined;
@@ -503,6 +510,7 @@ export class KiTopNav {
   }
 
   private renderHeader(wrap: boolean) {
+    const text = localizer(this.host, 'ki-top-nav');
     const disclosure = this.compact && this.linkCount > 0;
     const popup = disclosure ? { id: MENU_ID, popover: 'manual' as const } : {};
     return (
@@ -523,13 +531,16 @@ export class KiTopNav {
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Handle dismissal for the trigger and links without changing their native interaction. */}
         <nav
           part="navigation"
-          aria-label={this.label || DEFAULT_LABEL}
+          aria-label={text('label', this.label || DEFAULT_LABEL)}
           onKeyDown={this.onMenuKey}
           onFocusout={this.onMenuFocusOut}
           onClick={this.onLinkClick}
         >
           {disclosure &&
-            this.renderMenuTrigger(this.navigationLabel || DEFAULT_NAVIGATION_LABEL, 'menu')}
+            this.renderMenuTrigger(
+              text('navigationLabel', this.navigationLabel || DEFAULT_NAVIGATION_LABEL),
+              'menu',
+            )}
           <div
             part={disclosure ? 'links menu' : 'links'}
             class={{ links: true, 'nav-disclosure': this.compact, popup: disclosure }}
@@ -554,8 +565,12 @@ export class KiTopNav {
   }
 
   private renderOverflow() {
+    const text = localizer(this.host, 'ki-top-nav');
     return [
-      this.renderMenuTrigger(this.overflowLabel || DEFAULT_OVERFLOW_LABEL, 'ellipsis'),
+      this.renderMenuTrigger(
+        text('overflowLabel', this.overflowLabel || DEFAULT_OVERFLOW_LABEL),
+        'ellipsis',
+      ),
       <div
         id={MENU_ID}
         part="menu"

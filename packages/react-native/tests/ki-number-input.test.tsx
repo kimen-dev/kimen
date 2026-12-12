@@ -278,3 +278,9 @@ it('S16 leaves the number editor room beside a long unit', async () => {
   expect(styles(editor()).flex).toBe(1);
   expect(Number.parseFloat(String(styles(screen.getByText(unit)).maxWidth))).toBeCloseTo(100 / 3);
 });
+
+it('S17 hides the label from view and keeps it as the field name', async () => {
+  await renderFields(<KiNumberInput label="Seats" labelHidden value={3} />, [tokens]);
+  expect(screen.queryByText('Seats')).toBeNull();
+  expect(editor()).toBeOnTheScreen();
+});

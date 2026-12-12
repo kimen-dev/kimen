@@ -8,6 +8,7 @@ import { announceNative } from './activity.js';
 import { contentItems, plainText } from './ai-content.js';
 import { passiveAccessibility } from './passive-focus.js';
 import { resolveKiPlanProps } from './generated/ki-plan.js';
+import { useLocalizer } from './locale-text.js';
 import type { KiPlanProps } from './generated/ki-plan.js';
 import { KiButton } from './ki-button.js';
 import { KiPlanStep } from './ki-plan-step.js';
@@ -18,6 +19,7 @@ export type { KiPlanProps, KiPlanStepData, KiPlanStepState } from './generated/k
 
 export function KiPlan(props: KiPlanProps): ReactElement {
   const resolved = resolveKiPlanProps(props);
+  const text = useLocalizer('ki-plan');
   const { tokens, typography, direction } = useComponentTheme('ki-plan');
   const authored = contentItems(resolved.children).filter(
     (child): child is ReactElement<KiPlanStepProps> =>
@@ -37,10 +39,11 @@ export function KiPlan(props: KiPlanProps): ReactElement {
   const done = completedSteps(shown);
   const total = shown.length;
   const proposed = resolved.state === 'proposed';
-  const count = resolved.countLabel
+  const heading = text('heading', resolved.heading);
+  const count = text('countLabel', resolved.countLabel)
     .replaceAll('{done}', String(done))
     .replaceAll('{total}', String(total));
-  const running = runningSteps(shown, resolved.runningLabel);
+  const running = runningSteps(shown, text('runningLabel', resolved.runningLabel));
   const previous = useRef(running);
   useEffect(() => {
     if (previous.current !== running && running) announceNative(running);
@@ -51,9 +54,21 @@ export function KiPlan(props: KiPlanProps): ReactElement {
   const gap = tokens['ki-layout-spacing-sm'];
   const zero = tokens['ki-layout-spacing-zero'];
   const actions = [
-    { label: resolved.approveLabel, action: resolved.onKiPlanApprove, variant: 'primary' },
-    { label: resolved.editLabel, action: resolved.onKiPlanEdit, variant: 'secondary' },
-    { label: resolved.rejectLabel, action: resolved.onKiPlanReject, variant: 'quaternary' },
+    {
+      label: text('approveLabel', resolved.approveLabel),
+      action: resolved.onKiPlanApprove,
+      variant: 'primary',
+    },
+    {
+      label: text('editLabel', resolved.editLabel),
+      action: resolved.onKiPlanEdit,
+      variant: 'secondary',
+    },
+    {
+      label: text('rejectLabel', resolved.rejectLabel),
+      action: resolved.onKiPlanReject,
+      variant: 'quaternary',
+    },
   ] as const;
 
   return (
@@ -76,7 +91,7 @@ export function KiPlan(props: KiPlanProps): ReactElement {
           accessibilityRole="header"
           style={{ ...typography['body-1'], color: ink, flexShrink: 1 }}
         >
-          {resolved.heading}
+          {heading}
         </Text>
         {(proposed || total > 0) && (
           <Text
@@ -85,7 +100,7 @@ export function KiPlan(props: KiPlanProps): ReactElement {
               color: proposed ? tokens['ki-text-warning-high-em'] : ink,
             }}
           >
-            {proposed ? resolved.approvalLabel : count}
+            {proposed ? text('approvalLabel', resolved.approvalLabel) : count}
           </Text>
         )}
       </View>
@@ -93,7 +108,7 @@ export function KiPlan(props: KiPlanProps): ReactElement {
         <View
           {...passiveAccessibility()}
           accessibilityRole="progressbar"
-          accessibilityLabel={resolved.progressLabel}
+          accessibilityLabel={text('progressLabel', resolved.progressLabel)}
           accessibilityValue={{ min: 0, max: total, now: done, text: count }}
           style={{
             flexDirection: 'row',
@@ -115,7 +130,7 @@ export function KiPlan(props: KiPlanProps): ReactElement {
           {done < total && <View style={{ flexGrow: total - done, flexBasis: zero }} />}
         </View>
       )}
-      <View accessibilityRole="list" accessibilityLabel={resolved.heading} style={{ gap }}>
+      <View accessibilityRole="list" accessibilityLabel={heading} style={{ gap }}>
         {supplied
           ? shown.map((step, index) => (
               <KiPlanStep
@@ -136,7 +151,7 @@ export function KiPlan(props: KiPlanProps): ReactElement {
               variant={variant}
               onClick={() => action?.({ heading: resolved.heading })}
             >
-              {label.replaceAll('{plan}', () => resolved.heading)}
+              {label.replaceAll('{plan}', () => heading)}
             </KiButton>
           ))}
         </View>

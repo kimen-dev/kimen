@@ -1,5 +1,6 @@
 import '../../../icons/file.js';
-import { Component, type EventEmitter, Event, Prop, State, Watch, h } from '@stencil/core';
+import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { type DiffLine, diffLines, parsePatch, splitRows } from './line-diff';
 
 export type KiDiffLayout = 'unified' | 'split';
@@ -84,6 +85,8 @@ function sections(lines: DiffLine[]): Section[] {
   shadow: true,
 })
 export class KiDiff {
+  @Element() private readonly host!: HTMLElement;
+
   /** Original source text. Ignored when a patch is provided. */
   @Prop() old = '';
 
@@ -215,7 +218,11 @@ export class KiDiff {
       <td class="mark" data-change={change}>
         {change && <span aria-hidden="true">{change === 'added' ? '+' : '-'}</span>}
         {change && (
-          <span class="sr">{change === 'added' ? this.addedLabel : this.removedLabel}</span>
+          <span class="sr">
+            {change === 'added'
+              ? this.text('addedLabel', this.addedLabel)
+              : this.text('removedLabel', this.removedLabel)}
+          </span>
         )}
       </td>
     );
@@ -291,8 +298,9 @@ export class KiDiff {
       return (
         <tr>
           <td class="context" colSpan={columns}>
-            {this.unresolvedLabel}: {this.oldLineLabel} {row.range.before.join('–')} ·{' '}
-            {this.newLineLabel} {row.range.after.join('–')}
+            {this.text('unresolvedLabel', this.unresolvedLabel)}:{' '}
+            {this.text('oldLineLabel', this.oldLineLabel)} {row.range.before.join('–')} ·{' '}
+            {this.text('newLineLabel', this.newLineLabel)} {row.range.after.join('–')}
           </td>
         </tr>
       );
@@ -313,7 +321,10 @@ export class KiDiff {
               this.opened = next;
             }}
           >
-            {open ? this.hideContextLabel : this.showContextLabel} ({lines.length})
+            {open
+              ? this.text('hideContextLabel', this.hideContextLabel)
+              : this.text('showContextLabel', this.showContextLabel)}{' '}
+            ({lines.length})
           </ki-button>
         </td>
       </tr>
@@ -328,7 +339,22 @@ export class KiDiff {
     }
   }
 
+  private unwatchLocale: (() => void) | undefined;
+  // Set at the start of each render, for the row helpers it calls.
+  private text: ReturnType<typeof localizer> = (_key, value) => value;
+
+  private connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
   render() {
+    this.text = localizer(this.host, 'ki-diff');
     const split = this.layout === 'split';
     const rows: Row[] = [];
     let index = 0;
@@ -338,45 +364,50 @@ export class KiDiff {
       if (rows.length > PAGE_SIZE) break;
     }
     const more = rows.length > PAGE_SIZE;
-    const name = [this.label, this.filename].filter(Boolean).join(' · ');
+    const name = [this.text('label', this.label), this.filename].filter(Boolean).join(' · ');
     const headings = split
       ? [
-          this.oldLineLabel,
-          this.changeLabel,
-          this.sourceLabel,
-          this.newLineLabel,
-          this.changeLabel,
-          this.sourceLabel,
+          this.text('oldLineLabel', this.oldLineLabel),
+          this.text('changeLabel', this.changeLabel),
+          this.text('sourceLabel', this.sourceLabel),
+          this.text('newLineLabel', this.newLineLabel),
+          this.text('changeLabel', this.changeLabel),
+          this.text('sourceLabel', this.sourceLabel),
         ]
-      : [this.oldLineLabel, this.newLineLabel, this.changeLabel, this.sourceLabel];
+      : [
+          this.text('oldLineLabel', this.oldLineLabel),
+          this.text('newLineLabel', this.newLineLabel),
+          this.text('changeLabel', this.changeLabel),
+          this.text('sourceLabel', this.sourceLabel),
+        ];
     // The native scrollable region must be reachable by keyboard.
     const focusability = { tabindex: '0' };
     return (
       <section part="frame">
         <div part="header">
           <ki-icon name="file" />
-          <bdi>{this.filename ?? this.label}</bdi>
+          <bdi>{this.filename ?? this.text('label', this.label)}</bdi>
           <span class="total added-total">
-            <span class="sr">{this.addedLabel} </span>
+            <span class="sr">{this.text('addedLabel', this.addedLabel)} </span>
             <span aria-hidden="true">+</span>
             {this.added}
           </span>
           <span class="total removed-total">
-            <span class="sr">{this.removedLabel} </span>
+            <span class="sr">{this.text('removedLabel', this.removedLabel)} </span>
             <span aria-hidden="true">-</span>
             {this.removed}
           </span>
           <ki-segmented-control
             size="xs"
-            label={this.layoutLabel}
+            label={this.text('layoutLabel', this.layoutLabel)}
             value={split ? 'split' : 'unified'}
             onKi-change={(event) => {
               event.stopPropagation();
               this.layout = event.detail.value === 'split' ? 'split' : 'unified';
             }}
           >
-            <ki-segment value="unified">{this.unifiedLabel}</ki-segment>
-            <ki-segment value="split">{this.splitLabel}</ki-segment>
+            <ki-segment value="unified">{this.text('unifiedLabel', this.unifiedLabel)}</ki-segment>
+            <ki-segment value="split">{this.text('splitLabel', this.splitLabel)}</ki-segment>
           </ki-segmented-control>
         </div>
         {this.content?.length ? (
@@ -404,7 +435,11 @@ export class KiDiff {
             </table>
           </div>
         ) : (
-          <p>{this.content ? this.emptyLabel : this.invalidPatchLabel}</p>
+          <p>
+            {this.content
+              ? this.text('emptyLabel', this.emptyLabel)
+              : this.text('invalidPatchLabel', this.invalidPatchLabel)}
+          </p>
         )}
         {(this.actions || this.page > 0 || more) && (
           <div part="footer">
@@ -417,7 +452,7 @@ export class KiDiff {
                   this.goToPage(this.page - 1);
                 }}
               >
-                {this.previousLabel}
+                {this.text('previousLabel', this.previousLabel)}
               </ki-button>
             )}
             {more && (
@@ -429,7 +464,7 @@ export class KiDiff {
                   this.goToPage(this.page + 1);
                 }}
               >
-                {this.moreLabel}
+                {this.text('moreLabel', this.moreLabel)}
               </ki-button>
             )}
             {this.actions && [
@@ -441,7 +476,7 @@ export class KiDiff {
                   this.kiReject.emit(this.filename === undefined ? {} : { filename: this.filename })
                 }
               >
-                {this.rejectLabel}
+                {this.text('rejectLabel', this.rejectLabel)}
                 {this.filename && <span class="sr"> {this.filename}</span>}
               </ki-button>,
               <ki-button
@@ -457,7 +492,7 @@ export class KiDiff {
                   }
                 }}
               >
-                {this.acceptLabel}
+                {this.text('acceptLabel', this.acceptLabel)}
                 {this.filename && <span class="sr"> {this.filename}</span>}
               </ki-button>,
             ]}

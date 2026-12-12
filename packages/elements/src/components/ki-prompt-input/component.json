@@ -26,7 +26,7 @@
       "material3": 25
     },
     "worstCase": {
-      "brotli": 17012
+      "brotli": 17539
     },
     "mcpAppsData": {
       "raw": 1344,
@@ -39,7 +39,7 @@
       "brotli": 203
     },
     "marginal": {
-      "brotli": 10712
+      "brotli": 11301
     },
     "tokenTagSheet": {
       "brotli": 545

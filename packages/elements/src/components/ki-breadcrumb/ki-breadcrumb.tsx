@@ -17,6 +17,7 @@ import {
   getCollapsedRange,
   selectBreadcrumbOverflow,
 } from './ki-breadcrumb.layout';
+import { localizer, watchLocale } from '../../utils/locale';
 
 let nextDestination = 0;
 const ITEM_TAG = 'ki-breadcrumb-item';
@@ -35,6 +36,8 @@ interface BreadcrumbLevel {
   anchor: HTMLAnchorElement | undefined;
   slot: string | undefined;
 }
+
+type BreadcrumbText = 'label' | 'moreLabel';
 
 /**
  * A path of ancestor links ending at the current page, with optional overflow.
@@ -85,6 +88,8 @@ export class KiBreadcrumb {
   private trigger: HTMLButtonElement | undefined;
 
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.refreshLevels();
     this.observer = new MutationObserver(this.refreshLevels);
     this.observer.observe(this.host, {
@@ -97,6 +102,8 @@ export class KiBreadcrumb {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
     this.closeMenu();
     for (const item of this.destinationSlots.keys()) this.releaseDestinationSlot(item);
@@ -293,7 +300,13 @@ export class KiBreadcrumb {
   }
 
   private renderOverflow(levels: BreadcrumbLevel[]) {
-    const name = formatMoreLabel(resolveLabel(this.moreLabel, DEFAULT_MORE_LABEL), levels.length);
+    const name = formatMoreLabel(
+      resolveLabel(
+        this.t('moreLabel'),
+        localizer(this.host, 'ki-breadcrumb')('moreLabel', DEFAULT_MORE_LABEL),
+      ),
+      levels.length,
+    );
     const menuRole = levels.some((level) => level.anchor) ? undefined : 'menu';
     const itemRole = menuRole ? 'menuitem' : undefined;
     return (
@@ -357,7 +370,17 @@ export class KiBreadcrumb {
     );
   }
 
+  private localized: ReturnType<typeof localizer> | undefined;
+  private unwatchLocale: (() => void) | undefined;
+
+  /** A built-in string in the host's language, unless its property was set. */
+  private t(key: BreadcrumbText): string {
+    this.localized ??= localizer(this.host, 'ki-breadcrumb');
+    return this.localized(key, this[key]);
+  }
+
   render() {
+    this.localized = localizer(this.host, 'ki-breadcrumb');
     const range = getCollapsedRange(this.levels.length, this.maxItems);
     const levels = this.levels.map((level, index) => this.renderLevel(level, index));
     if (range) {
@@ -368,7 +391,14 @@ export class KiBreadcrumb {
       );
     }
     return [
-      <nav key="trail" part="navigation" aria-label={resolveLabel(this.label, DEFAULT_LABEL)}>
+      <nav
+        key="trail"
+        part="navigation"
+        aria-label={resolveLabel(
+          this.t('label'),
+          localizer(this.host, 'ki-breadcrumb')('label', DEFAULT_LABEL),
+        )}
+      >
         <ol part="list">{levels}</ol>
       </nav>,
       <div key="levels" hidden>

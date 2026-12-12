@@ -61,6 +61,16 @@ the same text again while it is still set shows nothing.
 <ki-time-input label="Start time" name="start" lang="en-GB" value="09:30" custom-error="That slot was just booked."></ki-time-input>
 ```
 
+## Hide the label in a toolbar
+
+Use `label-hidden` when the layout already identifies the field, such as one
+control in a filter row. The label leaves the screen but stays the accessible
+name; help and error text stay visible. Keep the required `label`.
+
+```html
+<ki-time-input label="Start time" label-hidden name="start" help-text="Local office time"></ki-time-input>
+```
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-time-input`: the default, only the tokens ki-time-input needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -76,6 +86,7 @@ the same text again while it is still set shows nothing.
 - `help-text` (string | undefined): Guidance read with the field until a validation error replaces it.
 - `invalid-time-text` (string, default 'Enter a valid time within the allowed range.'): Fallback validation message for invalid time syntax or bounds.
 - `label` (string, required): Visible text naming the time field. Provide it for every use.
+- `label-hidden` (boolean | undefined, default false): Hides the label visually while keeping it as the field's accessible name. When to use: the layout already identifies the field, such as a table filter.
 - `list-label` (string, default 'Suggested times'): Accessible name of the suggestion listbox.
 - `max` (string | undefined): Latest allowed wall-clock time in HH:mm, inclusive.
 - `min` (string | undefined): Earliest allowed wall-clock time in HH:mm, inclusive.
@@ -195,4 +206,5 @@ None.
 - `--ki-typography-line-height-caption-2`: semantic dimension for typography line height caption 2. Default: `var(--ki-font-line-height-caption-2)`.
 - `--ki-typography-size-body-1`: semantic dimension for typography size body 1. Default: `var(--ki-font-size-body-1)`.
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
+- `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
 - `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.

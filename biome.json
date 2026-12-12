@@ -41,6 +41,7 @@
       "!.specify/**",
       "!.claude/**",
       "!packages/elements/src/components.d.ts",
+      "!packages/elements/src/locales/en.ts",
       "!packages/animation/src/components.d.ts",
       "!packages/animation/generated/**",
       "!packages/animation/loader/**",

@@ -112,6 +112,8 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S21 | Adapted | Native theme tokens style the corresponding surface and states. |
 | S22 | Not applicable | Covered by the native menu group. |
 | S23 | Applies | An authored label names the native menu independently of the invoker. |
+| S24 | Not applicable | The per-item event serves declarative DOM bindings (htmx, Alpine); native items report the choice through the menu callback. |
+| S25 | Not applicable | The per-item event serves declarative DOM bindings (htmx, Alpine); native items report the choice through the menu callback. |
 
 ### ki-menu-group
 
@@ -140,6 +142,8 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S21 | Not applicable | The containing composite owns this behavior. |
 | S22 | Adapted | The visual group heading is static text outside the action traversal. |
 | S23 | Not applicable | The containing menu owns its accessible name. |
+| S24 | Not applicable | The per-item event serves declarative DOM bindings (htmx, Alpine); native items report the choice through the menu callback. |
+| S25 | Not applicable | The per-item event serves declarative DOM bindings (htmx, Alpine); native items report the choice through the menu callback. |
 
 ### ki-menu-item
 
@@ -168,6 +172,8 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S21 | Not applicable | The containing composite owns this behavior. |
 | S22 | Not applicable | The containing composite owns this behavior. |
 | S23 | Not applicable | The containing menu owns its accessible name. |
+| S24 | Not applicable | The per-item event serves declarative DOM bindings (htmx, Alpine); native items report the choice through the menu callback. |
+| S25 | Not applicable | The per-item event serves declarative DOM bindings (htmx, Alpine); native items report the choice through the menu callback. |
 
 ### ki-confirmation
 

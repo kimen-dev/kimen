@@ -45,3 +45,16 @@ setting the same text again while it is still set shows nothing.
   <ki-option value="juan">Juan Antón</ki-option>
 </ki-combobox>
 ```
+
+## Hide the label in a toolbar
+
+Use `label-hidden` when the layout already identifies the field, such as one
+control in a filter row. The label leaves the screen but stays the accessible
+name; help and error text stay visible. Keep the required `label`.
+
+```html
+<ki-combobox label="Assignee" label-hidden placeholder="Assign to" help-text="Search by name">
+  <ki-option value="ana">Ana Ruiz</ki-option>
+  <ki-option value="juan">Juan Antón</ki-option>
+</ki-combobox>
+```

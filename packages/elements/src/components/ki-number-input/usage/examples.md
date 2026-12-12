@@ -69,3 +69,13 @@ if (discount) {
   discount.format = { style: 'percent', maximumFractionDigits: 1 };
 }
 ```
+
+## Hide the label in a toolbar
+
+Use `label-hidden` when the layout already identifies the field, such as one
+control in a filter row. The label leaves the screen but stays the accessible
+name; help and error text stay visible. Keep the required `label`.
+
+```html
+<ki-number-input label="Seats" label-hidden value="3" min="1" max="50" help-text="Between 1 and 50"></ki-number-input>
+```

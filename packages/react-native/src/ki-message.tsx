@@ -29,6 +29,7 @@ import { nativeContent } from './native-content.js';
 import { separatorBoundary } from './separator-paint.js';
 import { useOverlayValue } from './overlay-value.js';
 import { usePointerHover } from './pointer-hover.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiMessageFeedback, KiMessageProps } from './generated/ki-message.js';
@@ -65,12 +66,16 @@ export function KiMessage(props: KiMessageProps) {
   const { hovered, pointer } = usePointerHover();
   const [selected, setSelected] = useOverlayValue(feedback, Object.hasOwn(props, 'feedback'));
   const [pendingFeedback, setPendingFeedback] = useState<KiMessageProps['feedback']>();
-  const name = messageAuthor(role, author);
+  const localized = useLocalizer('ki-message');
+  const name = messageAuthor(role, author, localized);
   const assistant = role === 'assistant';
   const event = role === 'event';
+  const showActionsText = localized('showActionsLabel', showActionsLabel);
   const toolbar = assistant && actionsLabel?.trim();
   const branches = assistant ? replyBranches(branchIndex ?? 1, branchCount ?? 1) : undefined;
-  const status = branches ? replyBranchStatus(branches, branchStatusLabel ?? '') : '';
+  const status = branches
+    ? replyBranchStatus(branches, localized('branchStatusLabel', branchStatusLabel ?? ''))
+    : '';
   const shown = !earlier || hovered || disclosed || (!toolbar && !branches);
   const previousStatus = useRef(status);
 
@@ -289,7 +294,10 @@ export function KiMessage(props: KiMessageProps) {
                 gap,
               }}
             >
-              {branchControl('previous', previousBranchLabel ?? '')}
+              {branchControl(
+                'previous',
+                localized('previousBranchLabel', previousBranchLabel ?? ''),
+              )}
               <Text
                 {...passiveAccessibility()}
                 accessibilityLabel={status}
@@ -298,19 +306,19 @@ export function KiMessage(props: KiMessageProps) {
               >
                 {status}
               </Text>
-              {branchControl('next', nextBranchLabel ?? '')}
+              {branchControl('next', localized('nextBranchLabel', nextBranchLabel ?? ''))}
             </View>
           )}
           {!shown && (
             <CompositeAction
-              label={showActionsLabel}
+              label={showActionsText}
               paint={{ fill: surface, ink: pressedInk }}
               style={{ alignSelf: 'flex-start' }}
               onActivate={() => {
                 setDisclosed(true);
               }}
             >
-              {(color) => <Text style={{ ...text, color, flexShrink: 1 }}>{showActionsLabel}</Text>}
+              {(color) => <Text style={{ ...text, color, flexShrink: 1 }}>{showActionsText}</Text>}
             </CompositeAction>
           )}
         </View>

@@ -10,15 +10,20 @@
 import { createComponent } from './runtime.js';
 import type { Components } from '@kimen/elements/components';
 import { KiMenuItem as KiMenuItemElement, defineCustomElement as defineKiMenuItem } from '@kimen/elements/components/ki-menu-item.js';
-import type { StencilReactComponent } from './runtime.js';
+import type { KiMenuItemCustomEvent } from '@kimen/elements/components';
+import type { StencilReactComponent, EventName } from './runtime.js';
 
-export type KiMenuItemEvents = NonNullable<unknown>;
+export type KiMenuItemEvents = {
+  onKiActivate?: EventName<KiMenuItemCustomEvent<{ value: string }>>
+};
 
-export const KiMenuItem: StencilReactComponent<KiMenuItemElement, KiMenuItemEvents, Components.KiMenuItem> = /*@__PURE__*/ createComponent<KiMenuItemElement, KiMenuItemEvents, Components.KiMenuItem>({
+export const KiMenuItem: StencilReactComponent<KiMenuItemElement, Required<KiMenuItemEvents>, Components.KiMenuItem> = /*@__PURE__*/ createComponent<KiMenuItemElement, Required<KiMenuItemEvents>, Components.KiMenuItem>({
     tagName: 'ki-menu-item',
     mutableProps: ["checked"],
     propResetData: "{\"defaults\":{\"disabled\":false,\"shortcut\":\"\",\"tone\":\"neutral\",\"type\":\"item\",\"value\":\"\"},\"attributes\":{}}",
     elementClass: KiMenuItemElement,
-    events: {} as KiMenuItemEvents,
+    events: {
+      onKiActivate: 'ki-activate'
+    } as Required<KiMenuItemEvents>,
     defineCustomElement: defineKiMenuItem,
 });

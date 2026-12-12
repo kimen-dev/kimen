@@ -19,6 +19,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { localizer, watchLocale } from '../../utils/locale';
 import { resolveOverlayAnchor } from '../../utils/anchored-overlay';
 import { focusThroughShadow } from '../../utils/shadow-focus';
 import type { KiMenuSelectDetail } from '../ki-menu/ki-menu';
@@ -205,7 +206,11 @@ export class KiWritingAssistant {
   private requireRequestId = false;
   private focusAfterRender: 'stop' | 'return' | undefined;
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     if (!Build.isBrowser) return;
     this.observer = new MutationObserver(this.bindEditor);
     this.observer.observe(this.host.getRootNode(), {
@@ -254,6 +259,8 @@ export class KiWritingAssistant {
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.observer?.disconnect();
     this.releaseEditor();
   }
@@ -489,21 +496,22 @@ export class KiWritingAssistant {
   }
 
   private get availableActions(): readonly KiWritingAction[] {
+    const text = localizer(this.host, 'ki-writing-assistant');
     return (
       readActions(this.actions) ?? [
-        { id: 'improve', label: this.improveLabel, icon: 'wand-sparkles' },
-        { id: 'shorter', label: this.shorterLabel, icon: 'minimize-2' },
+        { id: 'improve', label: text('improveLabel', this.improveLabel), icon: 'wand-sparkles' },
+        { id: 'shorter', label: text('shorterLabel', this.shorterLabel), icon: 'minimize-2' },
         {
           id: 'tone',
-          label: this.toneLabel,
+          label: text('toneLabel', this.toneLabel),
           icon: 'message-square',
           options: [
-            { id: 'friendly', label: this.friendlyLabel },
-            { id: 'professional', label: this.professionalLabel },
+            { id: 'friendly', label: text('friendlyLabel', this.friendlyLabel) },
+            { id: 'professional', label: text('professionalLabel', this.professionalLabel) },
           ],
         },
-        { id: 'translate', label: this.translateLabel, icon: 'languages' },
-        { id: 'fix', label: this.fixLabel, icon: 'check' },
+        { id: 'translate', label: text('translateLabel', this.translateLabel), icon: 'languages' },
+        { id: 'fix', label: text('fixLabel', this.fixLabel), icon: 'check' },
       ]
     );
   }
@@ -547,6 +555,7 @@ export class KiWritingAssistant {
   };
 
   render() {
+    const text = localizer(this.host, 'ki-writing-assistant');
     const group = this.actionGroup;
     const proposal = this.proposal;
     const comparison =
@@ -554,19 +563,23 @@ export class KiWritingAssistant {
         ? rewriteDiff(proposal.draft, proposal.value)
         : undefined;
     const options: readonly KiWritingOption[] = group
-      ? [{ id: 'back', label: this.backLabel }, ...(group.options ?? [])]
+      ? [{ id: 'back', label: text('backLabel', this.backLabel) }, ...(group.options ?? [])]
       : this.availableActions;
-    const versionText = this.versionLabel
+    const versionText = text('versionLabel', this.versionLabel)
       .replace('{version}', String(this.position))
       .replace('{total}', String(this.total));
     return (
       <div>
-        <div part="toolbar" aria-label={this.menuLabel} role="group">
+        <div part="toolbar" aria-label={text('menuLabel', this.menuLabel)} role="group">
           {this.loading
             ? [
-                <ki-spinner size="sm" label={this.writingLabel} aria-hidden="true" />,
+                <ki-spinner
+                  size="sm"
+                  label={text('writingLabel', this.writingLabel)}
+                  aria-hidden="true"
+                />,
                 <span class="action" role="status">
-                  {this.writingLabel}
+                  {text('writingLabel', this.writingLabel)}
                 </span>,
                 <ki-button
                   id="stop"
@@ -576,7 +589,7 @@ export class KiWritingAssistant {
                   onClick={this.stop}
                 >
                   <ki-icon slot="start" name="square" />
-                  {this.stopLabel}
+                  {text('stopLabel', this.stopLabel)}
                 </ki-button>,
               ]
             : [
@@ -584,14 +597,14 @@ export class KiWritingAssistant {
                   id="actions"
                   size="sm"
                   variant="quaternary"
-                  label={this.menuLabel}
+                  label={text('menuLabel', this.menuLabel)}
                   disabled={!options.length}
                 >
                   <ki-icon name="sparkles" />
                 </ki-icon-button>,
                 <ki-menu
                   anchor="actions"
-                  label={group?.label ?? this.menuLabel}
+                  label={group?.label ?? text('menuLabel', this.menuLabel)}
                   onKi-select={this.choose}
                   ref={(menu) => {
                     this.menu = menu;
@@ -607,17 +620,17 @@ export class KiWritingAssistant {
                 <span class="action">{this.lastAction}</span>,
                 this.acceptedDraft && (
                   <ki-ai-label
-                    label={this.aiLabel}
-                    triggerLabel={this.aiTriggerLabel}
-                    popoverLabel={this.aiPopoverLabel}
-                    explanation={this.aiTriggerLabel}
+                    label={text('aiLabel', this.aiLabel)}
+                    triggerLabel={text('aiTriggerLabel', this.aiTriggerLabel)}
+                    popoverLabel={text('aiPopoverLabel', this.aiPopoverLabel)}
+                    explanation={text('aiTriggerLabel', this.aiTriggerLabel)}
                   />
                 ),
                 <div class="versions">
                   <ki-icon-button
                     size="xs"
                     variant="quaternary"
-                    label={this.previousLabel}
+                    label={text('previousLabel', this.previousLabel)}
                     disabled={this.position <= 1}
                     onClick={() => this.moveVersion(-1)}
                   >
@@ -632,7 +645,7 @@ export class KiWritingAssistant {
                   <ki-icon-button
                     size="xs"
                     variant="quaternary"
-                    label={this.nextLabel}
+                    label={text('nextLabel', this.nextLabel)}
                     disabled={this.position >= this.total}
                     onClick={() => this.moveVersion(1)}
                   >
@@ -642,9 +655,9 @@ export class KiWritingAssistant {
               ]}
         </div>
         {!this.loading && comparison && (
-          <section part="comparison" aria-label={this.rewriteLabel}>
+          <section part="comparison" aria-label={text('rewriteLabel', this.rewriteLabel)}>
             <div class="original">
-              <strong>{this.originalLabel}</strong>
+              <strong>{text('originalLabel', this.originalLabel)}</strong>
               <span class="diff">
                 {comparison.start}
                 <del>{comparison.removed}</del>
@@ -652,7 +665,7 @@ export class KiWritingAssistant {
               </span>
             </div>
             <div class="rewrite">
-              <strong>{this.rewriteLabel}</strong>
+              <strong>{text('rewriteLabel', this.rewriteLabel)}</strong>
               <span class="diff">
                 {comparison.start}
                 <ins>{comparison.added}</ins>
@@ -661,10 +674,10 @@ export class KiWritingAssistant {
             </div>
             <div class="review">
               <ki-button type="button" size="sm" variant="secondary" onClick={this.reject}>
-                {this.rejectLabel}
+                {text('rejectLabel', this.rejectLabel)}
               </ki-button>
               <ki-button type="button" size="sm" disabled={!this.hasEditor} onClick={this.accept}>
-                {this.acceptLabel}
+                {text('acceptLabel', this.acceptLabel)}
               </ki-button>
             </div>
           </section>

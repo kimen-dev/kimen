@@ -16,6 +16,7 @@ import {
 
 import '../../../icons/calendar.js';
 import '../../../icons/chevron-left.js';
+import { localizer, watchLocale } from '../../utils/locale';
 import { createGridActivation } from '../../utils/grid-activation';
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { submitImplicitly } from '../../utils/implicit-submit';
@@ -72,7 +73,7 @@ function languageOf(element: Element): string | undefined {
  */
 @Component({
   tag: 'ki-date-picker',
-  styleUrl: 'ki-date-picker.css',
+  styleUrls: ['ki-date-picker.css', '../../utils/label-hidden.css'],
   shadow: { delegatesFocus: true },
   formAssociated: true,
 })
@@ -94,6 +95,7 @@ export class KiDatePicker {
   #customErrorWithdrawn = false;
   #today = '';
   #formats?: { locale: string; value: ReturnType<typeof calendarFormats> };
+  #unwatchLocale: (() => void) | undefined;
 
   @State() private formDisabled = false;
   @State() private showError = false;
@@ -103,6 +105,14 @@ export class KiDatePicker {
 
   /** Visible text and accessible name of the date field. Provide a label for every field. */
   @Prop({ reflect: true }) label!: string;
+
+  /**
+   * Hides the label visually while keeping it as the field's accessible name.
+   * When to use: the layout already identifies the field, such as a table filter.
+   *
+   * @default false
+   */
+  @Prop({ reflect: true }) labelHidden?: boolean = false;
   /** A format hint or explanation read with the field. It is replaced by a visible error. */
   @Prop({ reflect: true }) helpText?: string;
   /** Overrides the message shown when a date is missing, invalid or outside the bounds. A `custom-error` outranks it. */
@@ -181,11 +191,20 @@ export class KiDatePicker {
     return [isoDate(this.min), isoDate(this.max)];
   }
 
+  get #text() {
+    return localizer(this.host, 'ki-date-picker');
+  }
+
   get #savedValue(): string | undefined {
     return normalizeValue(this.value, this.mode, ...this.#bounds);
   }
 
   connectedCallback(): void {
+    this.#unwatchLocale?.();
+    // The validation message is written to the form, outside render.
+    this.#unwatchLocale = watchLocale(this.host, () => {
+      this.syncForm();
+    });
     this.syncForm();
   }
 
@@ -203,6 +222,8 @@ export class KiDatePicker {
   }
 
   disconnectedCallback(): void {
+    this.#unwatchLocale?.();
+    this.#unwatchLocale = undefined;
     this.#weekData.disconnect();
     this.#gridActivation.disconnect();
     this.draft = undefined;
@@ -270,7 +291,10 @@ export class KiDatePicker {
       return;
     }
     const nativeMessage = this.#input?.validationMessage;
-    const fallback = missing && nativeMessage ? nativeMessage : this.invalidDateLabel;
+    const fallback =
+      missing && nativeMessage
+        ? nativeMessage
+        : this.#text('invalidDateLabel', this.invalidDateLabel);
     const override = this.errorText?.trim() ?? '';
     const message = customError || (override === '' ? fallback : override);
     this.internals.setValidity(
@@ -442,7 +466,11 @@ export class KiDatePicker {
         type="button"
         class={previous ? 'icon-button previous' : 'icon-button next'}
         tabIndex={0}
-        aria-label={previous ? this.previousMonthLabel : this.nextMonthLabel}
+        aria-label={
+          previous
+            ? this.#text('previousMonthLabel', this.previousMonthLabel)
+            : this.#text('nextMonthLabel', this.nextMonthLabel)
+        }
         aria-disabled={disabled ? 'true' : undefined}
         onClick={() => {
           if (!disabled) this.active = target;
@@ -547,7 +575,7 @@ export class KiDatePicker {
               this.#closeCalendar(this.#trigger);
             }}
           >
-            {this.cancelLabel}
+            {this.#text('cancelLabel', this.cancelLabel)}
           </button>
           <button
             type="button"
@@ -556,7 +584,7 @@ export class KiDatePicker {
             disabled={!completeDraft}
             onClick={applyDraft}
           >
-            <span>{this.applyLabel}</span>
+            <span>{this.#text('applyLabel', this.applyLabel)}</span>
           </button>
         </div>
       ),
@@ -575,9 +603,13 @@ export class KiDatePicker {
     const saved = this.#savedValue;
     const open = this.#open;
     const value = this.entry ?? this.#displayValue(locale, saved);
+    const chooseLabel = this.#text('chooseLabel', this.chooseLabel);
     const name = saved
-      ? this.changeLabel.replace('{date}', formatValue(saved, locale, formats.short))
-      : this.chooseLabel;
+      ? this.#text('changeLabel', this.changeLabel).replace(
+          '{date}',
+          formatValue(saved, locale, formats.short),
+        )
+      : chooseLabel;
     const error = Build.isBrowser
       ? this.showError
         ? this.internals.validationMessage
@@ -587,7 +619,12 @@ export class KiDatePicker {
         : (this.customError?.trim() ?? '');
     const help = this.helpText?.trim();
     return [
-      <label key="label" part="label" htmlFor="input">
+      <label
+        key="label"
+        part="label"
+        htmlFor="input"
+        {...(this.labelHidden && { class: 'visually-hidden' })}
+      >
         {this.label}
       </label>,
       <div key="field" part="field">
@@ -646,7 +683,7 @@ export class KiDatePicker {
         onBeforeToggle={onCalendarToggle}
         role="dialog"
         aria-modal="false"
-        aria-label={this.chooseLabel}
+        aria-label={chooseLabel}
         tabIndex={-1}
       >
         {open && this.#renderCalendar(formats)}

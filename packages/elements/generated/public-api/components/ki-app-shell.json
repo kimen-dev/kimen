@@ -4,7 +4,7 @@
       "aside": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Shows the complementary region.",
+        "description": "Shows the complementary region even when it has no content.\nOtherwise the region opens by itself while it has content.",
         "replacement": null,
         "required": false,
         "type": "boolean"
@@ -75,6 +75,22 @@
       }
     },
     "cssProperties": {
+      "--ki-app-shell-aside-padding": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inset of the complementary region. Follows the content inset by default.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-app-shell-aside-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Inline size of the complementary region's column in the wide layout. Automatic sizes it to its content.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-app-shell-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -398,7 +414,7 @@
       "aside": {
         "default": "false",
         "deprecatedSince": null,
-        "description": "Shows the complementary region.",
+        "description": "Shows the complementary region even when it has no content.\nOtherwise the region opens by itself while it has content.",
         "replacement": null,
         "required": false,
         "type": "boolean"
@@ -480,7 +496,7 @@
       "aside": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Supporting content in the complementary region.",
+        "description": "Supporting content in the complementary region, which opens while it has content.",
         "replacement": null,
         "required": false,
         "type": null

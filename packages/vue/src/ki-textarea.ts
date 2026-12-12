@@ -18,6 +18,7 @@ export const KiTextarea: StencilVueComponent<JSX.KiTextarea, JSX.KiTextarea["val
   'maxlengthErrorText',
   'label',
   'labelHint',
+  'labelHidden',
   'placeholder',
   'value',
   'name',

@@ -88,6 +88,8 @@ export default tseslint.config(
       'packages/animation/src/components.d.ts',
       // Generated per-icon package modules. Lint their source generator.
       'packages/elements/icons/**',
+      // Generated locale pack modules (scripts/generate-locales.mjs).
+      'packages/elements/locales/**',
       // Generated framework wrappers (spec 034, Art. I): produced by the
       // Stencil output targets, drift-gated by wrappers-sync, never
       // hand-edited — the hand-written entry shells stay linted.
@@ -353,7 +355,7 @@ export default tseslint.config(
           ...moduleBoundaries,
           allow: [
             ...moduleBoundaries.allow,
-            '^@kimen/react-native/(?:genui(?:-inventory|-offer|/all)?|ki-[a-z0-9-]+|locale-subdivisions|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
+            '^@kimen/react-native/(?:genui(?:-inventory|-offer|/all)?|ki-[a-z0-9-]+|locale(?:-subdivisions|s/[a-z0-9-]+)?|theme(?:/[a-z0-9-]+){0,2}|icons/[a-z0-9-]+)$',
             '^\\.\\./\\.\\./catalog/tests/fixtures/guarded-specs\\.js$',
             // App fixtures use the built catalog's registration and entry types.
             '^(?:\\.\\./){2,3}catalog/dist/(?:index|register|validate)\\.js$',

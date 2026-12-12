@@ -59,3 +59,45 @@ Feature: ki-app-shell frames a multi-screen application
     Given a sidebar destination has focus in a wide application
     When the application becomes narrower than its collapse breakpoint
     Then that destination keeps focus in the navigation drawer
+
+  # S10
+  Scenario: The aside region opens when content arrives
+    Given a shell with no aside content
+    When the application adds content to the aside slot
+    Then the complementary region appears with that content
+
+  # S11
+  Scenario: The aside region closes when its content is removed
+    Given a shell showing aside content without the aside attribute
+    When the application removes the aside content
+    Then the complementary region disappears
+
+  # S12
+  Scenario: The aside attribute shows the region without content
+    Given a shell with the aside attribute and an empty aside slot
+    When the user views the application
+    Then the complementary region is shown
+
+  # S13
+  Scenario: Server markup includes the aside region
+    Given server-rendered markup with aside content and no aside attribute
+    When the markup is rendered before any script runs
+    Then the complementary region is already in the first paint
+
+  # S14
+  Scenario: The aside padding follows its token
+    Given a shell showing aside content and a customized aside padding
+    When the user views the application
+    Then the aside content is inset by the customized padding rather than the main area's
+
+  # S15
+  Scenario: The aside size follows its token
+    Given a shell showing aside content and a customized aside size
+    When the user views the application
+    Then the aside column takes the customized inline size
+
+  # S16
+  Scenario: The aside content moves under the main area at narrow widths
+    Given a shell showing aside content in a wide layout
+    When the application becomes narrower than its collapse breakpoint
+    Then the aside region sits below the main area

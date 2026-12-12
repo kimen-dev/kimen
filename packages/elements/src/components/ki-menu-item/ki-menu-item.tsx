@@ -1,4 +1,4 @@
-import { Component, h, Listen, Prop } from '@stencil/core';
+import { Component, Event, type EventEmitter, h, Listen, Prop } from '@stencil/core';
 import { isServer } from '../../utils/is-server';
 
 export type KiMenuItemType = 'item' | 'checkbox' | 'radio';
@@ -35,12 +35,27 @@ export class KiMenuItem {
   /** Display-only keyboard shortcut. Applications own shortcut registration. */
   @Prop() shortcut = '';
 
+  /**
+   * Reports the action this item represents when someone chooses it by
+   * pointer or keyboard. Disabled items stay silent. It fires on the item
+   * itself, before `ki-select` on the parent. It bubbles and is composed, so
+   * declarative tools can bind each item.
+   */
+  @Event({ eventName: 'ki-activate', bubbles: true, composed: true, cancelable: false })
+  private readonly kiActivate!: EventEmitter<{ value: string }>;
+
   @Listen('click', { capture: true })
   blockDisabledActivation(event: MouseEvent): void {
     if (this.disabled) {
       event.preventDefault();
       event.stopImmediatePropagation();
     }
+  }
+
+  @Listen('click')
+  announceActivation(event: MouseEvent): void {
+    if (this.disabled || event.defaultPrevented) return;
+    this.kiActivate.emit({ value: this.value });
   }
 
   render() {

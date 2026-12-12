@@ -5174,6 +5174,7 @@
           "css:--ki-typography-family-body",
           "css:--ki-typography-line-height-caption-2",
           "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-visually-hidden-size",
           "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
@@ -6446,6 +6447,7 @@
           "css:--ki-typography-line-height-para",
           "css:--ki-typography-size-body-2",
           "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-visually-hidden-size",
           "css:--ki-typography-weight-body-medium",
           "css:--ki-typography-weight-body-normal"
         ],
@@ -8536,6 +8538,7 @@
           "css:--ki-typography-line-height-caption-2",
           "css:--ki-typography-size-body-1",
           "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-visually-hidden-size",
           "css:--ki-typography-weight-body-medium",
           "css:--ki-typography-weight-body-semibold"
         ],
@@ -8679,6 +8682,7 @@
           "css:--ki-typography-line-height-caption-2",
           "css:--ki-typography-size-body-1",
           "css:--ki-typography-size-caption-2",
+          "css:--ki-typography-visually-hidden-size",
           "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."

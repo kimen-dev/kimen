@@ -11,6 +11,7 @@ import { defineCustomElement as defineKiDatePicker } from '@kimen/elements/compo
 
 export const KiDatePicker: StencilVueComponent<JSX.KiDatePicker> = /*@__PURE__*/ defineContainer<JSX.KiDatePicker>('ki-date-picker', defineKiDatePicker, [
   'label',
+  'labelHidden',
   'helpText',
   'errorText',
   'customError',

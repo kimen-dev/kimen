@@ -1,0 +1,212 @@
+{
+  "baselineSha256": "6f67ef689ecccd82eda801ca66dbfa85053901eae95bd9c3aa3e27bb9f1441ee",
+  "baselineVersions": {
+    "@kimen/elements": "0.11.0",
+    "@kimen/tokens": "0.11.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-app-shell/attributes/aside/description": {
+      "after": "c528cd997f56bd0883b880b4bfe24ab2bad4236b3034a24430f20915c1b4db67",
+      "before": "30e8afd0b80cf5826e325a8bcfa16fd7e2f6a54570c5544a6a782ad6f57640b9"
+    },
+    "/packages/@kimen~1elements/components/ki-app-shell/cssProperties/--ki-app-shell-aside-padding": {
+      "after": "dfc02b21d2f08dfa703d6b9a1fb3d5370efa6a9b0cbf596fa82b67e32bf84bab",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-app-shell/cssProperties/--ki-app-shell-aside-size": {
+      "after": "b6e0d74e5b03104e4130e21cac2bf6af47ba9c5dfd604d7bde2563e254491ee9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-app-shell/properties/aside/description": {
+      "after": "c528cd997f56bd0883b880b4bfe24ab2bad4236b3034a24430f20915c1b4db67",
+      "before": "30e8afd0b80cf5826e325a8bcfa16fd7e2f6a54570c5544a6a782ad6f57640b9"
+    },
+    "/packages/@kimen~1elements/components/ki-app-shell/slots/aside/description": {
+      "after": "c9d90b8d1984e4815a41fb78dca20d6c1e6de3e2c89df5653c366b54deb6aff8",
+      "before": "24f09c6ecaa7c9bbaeb0cd487e7b512599ade87fa98481197cb2f151d0e76390"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-app-shell/--ki-app-shell-aside-padding": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-app-shell/--ki-app-shell-aside-size": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-app-shell-aside-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-app-shell-aside-size": {
+      "after": "212e13f1fd0c322be4303b48615ff1ba6d5b6dcebbbf6fb7aaff923bc3dd3042",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-app-shell-aside-padding": {
+      "after": "f0cce98bce8a6b961b94ee611841b4298b6e11c8d743c0d52e047c5100a297d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-app-shell-aside-size": {
+      "after": "2406a043d1b48c1c479f5bda9829161531d7f039989d28f1b1e5be107d951d09",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Open the ki-app-shell aside region while it has content, and add the aside padding and size tokens.",
+  "release": "minor",
+  "schemaVersion": 3
+}

@@ -22,12 +22,13 @@ import {
 } from '../../utils/field-count';
 import { fieldInvalid, fieldText } from '../../utils/field-message';
 import { LabelHint } from '../../utils/label-hint';
+import { localizer, watchLocale } from '../../utils/locale';
 import { pendingTextareaEdit, setTextareaServerDefault } from '../../utils/textarea-initial-value';
 import {
   defaultMaxlengthErrorText,
+  localizedTextareaMessages,
   normalizeKiTextareaNewlines,
   normalizeKiTextareaRows,
-  textareaValidationMessages,
 } from './ki-textarea.form';
 
 export type KiTextareaSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -182,6 +183,14 @@ export class KiTextarea {
    * `help-text`), errors (use `error-text`), or a repeat of the label.
    */
   @Prop({ reflect: true }) labelHint?: string;
+
+  /**
+   * Hides the label visually while keeping it as the field's accessible name.
+   * When to use: the layout already identifies the field, such as a table filter.
+   *
+   * @default false
+   */
+  @Prop({ reflect: true }) labelHidden?: boolean = false;
 
   /**
    * Hint shown while the textarea is empty.
@@ -448,8 +457,20 @@ export class KiTextarea {
     this.syncValidity();
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
   private connectedCallback(): void {
     if (Build.isBrowser) this.connected = true;
+    // The messages written to the form internals are written again.
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host, () => {
+      this.syncValidity();
+    });
+  }
+
+  private disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
   }
 
   private componentWillLoad(): void {
@@ -628,12 +649,13 @@ export class KiTextarea {
       length > 0 &&
       (length < minimum || (nativeValueMatches && nativeValidity.tooShort));
     const nativeMessage = this.textarea.validationMessage;
+    const messages = localizedTextareaMessages(localizer(this.host, 'ki-textarea'));
     let message = nativeMessage;
     if (tooLong) {
       const authored = authoredValidationMessage(this.authoredMaximumMessage);
       message =
         authored?.replaceAll('{max}', String(normalizeLengthLimit(this.maxlength) ?? '')) ??
-        textareaValidationMessages.tooLong;
+        messages.tooLong;
     } else if (
       (tooShort || valueMissing) &&
       // Kimen's English text stands in where the browser has no message.
@@ -641,9 +663,7 @@ export class KiTextarea {
         !nativeValueMatches ||
         !(tooShort ? nativeValidity.tooShort : nativeValidity.valueMissing))
     ) {
-      message = tooShort
-        ? textareaValidationMessages.tooShort(minimum)
-        : textareaValidationMessages.required;
+      message = tooShort ? messages.tooShort(minimum) : messages.required;
     }
 
     this.internals.setValidity(
@@ -727,7 +747,11 @@ export class KiTextarea {
 
     return (
       <div class="root" data-user-invalid={messages.error ? '' : undefined}>
-        <label part="label" htmlFor={this.controlId}>
+        <label
+          part="label"
+          htmlFor={this.controlId}
+          {...(this.labelHidden && { class: 'visually-hidden' })}
+        >
           {this.label}
           <LabelHint hint={fieldText(this.labelHint)} />
         </label>

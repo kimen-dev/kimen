@@ -246,6 +246,8 @@
     "ki-app-bar-xl-title-font-family",
     "ki-app-bar-xl-title-line-height",
     "ki-app-bar-xl-title-size",
+    "ki-app-shell-aside-padding",
+    "ki-app-shell-aside-size",
     "ki-app-shell-bg",
     "ki-app-shell-content-padding",
     "ki-app-shell-divider-color",

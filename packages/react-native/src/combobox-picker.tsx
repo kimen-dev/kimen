@@ -6,6 +6,7 @@ import type { OverlayOpenerRef } from './overlay-focus.js';
 import { PickerModal } from './picker-modal.js';
 import { ChoiceRow } from './choice-row.js';
 import type { resolveKiComboboxProps } from './generated/ki-combobox.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export interface ComboChoice {
@@ -48,6 +49,7 @@ export function ComboboxPicker({
   onMount: (ready: boolean) => void;
 }) {
   const { typography, tokens } = useComponentTheme('ki-combobox');
+  const localized = useLocalizer('ki-combobox');
   const matchCaption = labelMatcher(query, options.filter);
   useLayoutEffect(() => {
     onMount(true);
@@ -56,7 +58,7 @@ export function ComboboxPicker({
     <PickerModal
       open={open}
       label={options.label}
-      closeLabel={options.closeLabel}
+      closeLabel={localized('closeLabel', options.closeLabel)}
       opener={opener}
       initialFocus={editor}
       onClose={dismiss}
@@ -74,7 +76,9 @@ export function ComboboxPicker({
     >
       {choices.length === 0 && (
         <Text style={{ ...typography['body-1'], color: tokens['ki-combobox-listbox-fg'] }}>
-          {options.loading ? options.loadingLabel : options.emptyLabel}
+          {options.loading
+            ? localized('loadingLabel', options.loadingLabel)
+            : localized('emptyLabel', options.emptyLabel)}
         </Text>
       )}
       {choices.map((choice, index) => {

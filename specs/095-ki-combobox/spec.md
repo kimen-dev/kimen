@@ -31,7 +31,7 @@ an exact value can resolve the query when no label matches.
 | --- | --- |
 | Core behavior | S1–S4, S18, S19, S24, S25 |
 | Keyboard path | S5–S7, S22 |
-| Assistive-tech outcome | S8–S9 |
+| Assistive-tech outcome | S8–S9, S26 |
 | Form participation | S10–S12, S20–S23 |
 | Theming | S13–S17 |
 
@@ -234,4 +234,19 @@ Feature: Searchable single and multiple choice
     When the user highlights Juan Antón
     Then Ana Ruiz shows a check at the end of its row and Juan Antón shows the focus ring
     And neither state depends on colour alone
+
+  # S26
+  Scenario: A hidden label still names the field
+    Given a combobox labeled "Assignee" with help text "Search by name" whose label is hidden
+    When the accessibility tree is queried
+    Then it exposes the field named after its label
+    And the label is out of view while the help text stays visible
 ```
+
+## Amendment (2026-12-11)
+
+`label-hidden` is an optional boolean attribute, off by default, with the
+same behaviour as on `ki-input`. It removes the label from view while it
+stays rendered, so it remains the field's accessible name. Help and error
+text keep their usual visibility. S26 covers it; it adds no keyboard,
+form-participation or theming behaviour.

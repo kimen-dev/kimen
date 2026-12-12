@@ -13,6 +13,7 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import type { KiConversationListProps } from './generated/ki-conversation-list.js';
 import { resolveKiConversationListProps } from './generated/ki-conversation-list.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
+import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type {
@@ -25,7 +26,29 @@ const HistoryBody = lazy(async () => ({
 }));
 
 export function KiConversationList(props: KiConversationListProps) {
-  const options = resolveKiConversationListProps(props);
+  const resolved = resolveKiConversationListProps(props);
+  const text = useLocalizer('ki-conversation-list');
+  const options = {
+    ...resolved,
+    cancelLabel: text('cancelLabel', resolved.cancelLabel),
+    confirmDeleteLabel: text('confirmDeleteLabel', resolved.confirmDeleteLabel),
+    currentLabel: text('currentLabel', resolved.currentLabel),
+    deleteLabel: text('deleteLabel', resolved.deleteLabel),
+    emptyLabel: text('emptyLabel', resolved.emptyLabel),
+    label: text('label', resolved.label),
+    nameLabel: text('nameLabel', resolved.nameLabel),
+    newLabel: text('newLabel', resolved.newLabel),
+    optionsLabel: text('optionsLabel', resolved.optionsLabel),
+    pinLabel: text('pinLabel', resolved.pinLabel),
+    pinnedLabel: text('pinnedLabel', resolved.pinnedLabel),
+    recentLabel: text('recentLabel', resolved.recentLabel),
+    renameLabel: text('renameLabel', resolved.renameLabel),
+    runningLabel: text('runningLabel', resolved.runningLabel),
+    searchLabel: text('searchLabel', resolved.searchLabel),
+    todayLabel: text('todayLabel', resolved.todayLabel),
+    unpinLabel: text('unpinLabel', resolved.unpinLabel),
+    yesterdayLabel: text('yesterdayLabel', resolved.yesterdayLabel),
+  };
   const {
     emptyLabel,
     items,

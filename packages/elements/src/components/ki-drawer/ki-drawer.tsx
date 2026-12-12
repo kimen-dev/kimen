@@ -7,7 +7,10 @@ import {
 } from '../../utils/shadow-focus';
 import { isOutsideRect } from '../ki-dialog/ki-dialog.backdrop';
 import { isNativePlayer, resolveSlotFocusableTargets } from '../ki-dialog/ki-dialog.focus';
+import { localizer, watchLocale } from '../../utils/locale';
 import { isDownwardSwipe } from './ki-drawer.gesture';
+
+const DEFAULT_CLOSE_LABEL = 'Close';
 
 export type KiDrawerPlacement = 'start' | 'end' | 'bottom';
 export type KiDrawerCloseReason = 'button' | 'escape' | 'method' | 'swipe' | 'backdrop';
@@ -67,7 +70,7 @@ export class KiDrawer {
   @Prop({ attribute: 'close-on-backdrop' }) closeOnBackdrop = true;
 
   /** Accessible name for the built-in Close button. Translate this for localized interfaces. */
-  @Prop({ attribute: 'close-label' }) closeLabel?: string = 'Close';
+  @Prop({ attribute: 'close-label' }) closeLabel?: string = DEFAULT_CLOSE_LABEL;
 
   /**
    * Requests dismissal before the drawer closes, also on `close()` or a cleared `open`: it
@@ -101,11 +104,17 @@ export class KiDrawer {
     this.syncDialog();
   }
 
+  private unwatchLocale: (() => void) | undefined;
+
   connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
     this.syncDialog();
   }
 
   disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
     this.releaseOpenEffects();
     // Removing the host took its dialog out of the top layer. On reconnect
     // the public open state still applies, so clear the now-stale native flag.
@@ -434,6 +443,7 @@ export class KiDrawer {
 
   render() {
     const heading = (this.heading as string | undefined)?.trim();
+    const text = localizer(this.host, 'ki-drawer');
     const closeLabel = this.closeLabel?.trim() ?? '';
     const bottom = this.placement === 'bottom';
     const size = this.size ? `min(${this.size}, 100%)` : undefined;
@@ -483,7 +493,10 @@ export class KiDrawer {
               part="close"
               type="button"
               tabIndex={0}
-              aria-label={closeLabel.length === 0 ? 'Close' : closeLabel}
+              aria-label={text(
+                'closeLabel',
+                closeLabel.length === 0 ? DEFAULT_CLOSE_LABEL : closeLabel,
+              )}
               onClick={this.handleCloseButton}
             >
               <ki-icon name="x" size="md" />

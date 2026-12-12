@@ -113,7 +113,12 @@ interface CommitState {
  */
 @Component({
   tag: 'ki-select',
-  styleUrls: ['../../utils/field-message.css', '../../utils/label-hint.css', 'ki-select.css'],
+  styleUrls: [
+    '../../utils/field-message.css',
+    '../../utils/label-hint.css',
+    'ki-select.css',
+    '../../utils/label-hidden.css',
+  ],
   shadow: { delegatesFocus: true },
   formAssociated: true,
 })
@@ -141,6 +146,14 @@ export class KiSelect {
    * (use `error-text`), or a repeat of the label.
    */
   @Prop({ reflect: true }) labelHint?: string;
+
+  /**
+   * Hides the label visually while keeping it as the field's accessible name.
+   * When to use: the layout already identifies the field, such as a table filter.
+   *
+   * @default false
+   */
+  @Prop({ reflect: true }) labelHidden?: boolean = false;
 
   /**
    * Text shown while no option is selected.
@@ -1073,6 +1086,7 @@ export class KiSelect {
           id={this.labelId}
           part="label"
           htmlFor={Build.isBrowser ? this.triggerId : nativeId}
+          {...(this.labelHidden && { class: 'visually-hidden' })}
         >
           {this.label}
           {h(LabelHint, { hint: fieldText(this.labelHint) })}

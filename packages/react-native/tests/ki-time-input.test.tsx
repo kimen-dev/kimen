@@ -346,3 +346,9 @@ it('S5 lets exposed option text supply the name and falls back for an empty clos
   expect(suggestion('09:30').props.accessibilityLabel).toBeUndefined();
   expect(screen.getByRole('button', { name: 'Close' }).props.accessibilityLabel).toBe('Close');
 });
+
+it('S14 hides the label from view and keeps it as the field name', async () => {
+  await renderData(<KiTimeInput label="Start time" labelHidden lang="en-US" />, groups);
+  expect(screen.queryByText('Start time')).toBeNull();
+  expect(editor()).toBeOnTheScreen();
+});

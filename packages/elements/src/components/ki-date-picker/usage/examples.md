@@ -45,3 +45,13 @@ starts: setting the same text again while it is still set shows nothing.
   custom-error="No flights on that day.">
 </ki-date-picker>
 ```
+
+## Hide the label in a toolbar
+
+Use `label-hidden` when the layout already identifies the field, such as one
+control in a filter row. The label leaves the screen but stays the accessible
+name; help and error text stay visible. Keep the required `label`.
+
+```html
+<ki-date-picker label="Departure" label-hidden name="departure" help-text="Local time"></ki-date-picker>
+```
