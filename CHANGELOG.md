@@ -11,10 +11,6 @@ are generated through [the release pull request](./docs/releasing.md).
 
 ### Added
 
-- **elements, react-native:** the text components write on their own (close, copy, collapse buttons, region names, validation messages) follows the page's language: `setLocale('es')` once, or the nearest `lang`, picks a locale pack; `@kimen/elements/locales/es` and `@kimen/react-native/locales/es` ship Spanish, English stays the default, and a `*-label` attribute still overrides one instance ([#863](https://github.com/kimen-dev/kimen/issues/863))
-- **elements, react-native:** `label-hidden` on Select, Textarea, Combobox, Number input, Date picker and Time input, as on Input: the label leaves the screen and keeps naming the field ([#867](https://github.com/kimen-dev/kimen/issues/867))
-- **elements:** the chosen menu item fires its own bubbling `ki-activate` on pointer and keyboard activation, before the menu's `ki-select`, so htmx, Alpine or Stimulus can bind each item ([#868](https://github.com/kimen-dev/kimen/issues/868))
-- **tokens, elements:** `--ki-app-shell-aside-padding` and `--ki-app-shell-aside-size` set the app shell's aside region, defaulting to today's values ([#869](https://github.com/kimen-dev/kimen/issues/869))
 - **elements:** the lazy loader also imports the glyphs the page names (`ki-icon name`, `icon-name`), so a server-rendered page needs no per-glyph import; an icon whose glyph registers after it rendered draws it then ([#866](https://github.com/kimen-dev/kimen/issues/866))
 - **elements, react-native:** Select groups its options under headings with `ki-option-group`, takes a separator and a `footer` slot, and `ki-option` gains an `end` slot for a status word that is described, not named ([#875](https://github.com/kimen-dev/kimen/issues/875))
 - **elements, react-native:** Prompt input takes a `top` slot above the field, and `busy-layout="bar"` swaps the field for a waiting bar with Stop while a response is on its way; focus moves to Stop and back ([#876](https://github.com/kimen-dev/kimen/issues/876))
@@ -23,6 +19,16 @@ are generated through [the release pull request](./docs/releasing.md).
 - **tokens, elements, react-native:** `--ki-message-event-align` places a message's event line at the start, centre or end ([#879](https://github.com/kimen-dev/kimen/issues/879))
 - **tokens, elements, react-native:** meter tokens for the track's radius and edge and the indicator's radius draw flat bars, and Sparkline draws bars with `type="bar"` ([#880](https://github.com/kimen-dev/kimen/issues/880))
 - **docs:** an end-to-end testing guide for WebDriver and Playwright ([#881](https://github.com/kimen-dev/kimen/issues/881))
+
+## [0.12.0] - 2026-12-12
+
+### Added
+
+- **elements, react-native:** the text components write on their own (close, copy, collapse buttons, region names, validation messages) follows the page's language: `setLocale('es')` once, or the nearest `lang`, picks a locale pack; `@kimen/elements/locales/es` and `@kimen/react-native/locales/es` ship Spanish, English stays the default, and a `*-label` attribute still overrides one instance ([#863](https://github.com/kimen-dev/kimen/issues/863))
+- **elements, react-native:** `label-hidden` on Select, Textarea, Combobox, Number input, Date picker and Time input, as on Input: the label leaves the screen and keeps naming the field ([#867](https://github.com/kimen-dev/kimen/issues/867))
+- **elements:** the chosen menu item fires its own bubbling `ki-activate` on pointer and keyboard activation, before the menu's `ki-select`, so htmx, Alpine or Stimulus can bind each item ([#868](https://github.com/kimen-dev/kimen/issues/868))
+- **tokens, elements:** `--ki-app-shell-aside-padding` and `--ki-app-shell-aside-size` set the app shell's aside region, defaulting to today's values ([#869](https://github.com/kimen-dev/kimen/issues/869))
+- 0.12 — built-in text in other languages, label-hidden on every field, ki-activate on menu items, app shell aside ([#874](https://github.com/kimen-dev/kimen/pull/874))
 
 ### Changed
 
