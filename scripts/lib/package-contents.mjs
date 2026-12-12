@@ -221,7 +221,9 @@ export const packageContentRules = Object.freeze({
     // 214,377 to 144,528 B packed with pinned gzip and from 1,733,593 to
     // 1,428,886 B unpacked. The base drops by the same 69,849 and 304,707 B,
     // rounded up to the next 1,000 B, so the headroom stays.
-    budget: Object.freeze({ packed: 123_000, unpacked: 1_051_000 }),
+    // 0.13 (select groups, prompt busy bar, tree reordering) unpacks to
+    // 1,434,326 B in CI, 1,002 B over; the base rises by 2,000 B.
+    budget: Object.freeze({ packed: 123_000, unpacked: 1_053_000 }),
   }),
   '@kimen/adapter-mcp-apps': Object.freeze({
     assets: Object.freeze([]),
@@ -242,7 +244,8 @@ export const packageContentRules = Object.freeze({
     // Built-in text in other languages (#863) and the 0.12 features bring it
     // to 741,023 B packed and 3,035,326 B unpacked; the caps keep the same
     // headroom, rounded up to the next 1,000 B.
-    budget: Object.freeze({ packed: 747_000, unpacked: 3_047_000 }),
+    // 0.13 measures 748,012 B packed and 3,063,175 B unpacked in CI.
+    budget: Object.freeze({ packed: 749_000, unpacked: 3_065_000 }),
   }),
   '@kimen/react': Object.freeze({
     assets: Object.freeze([]),
@@ -264,7 +267,8 @@ export const packageContentRules = Object.freeze({
     // 55,226 to 28,051 B packed with pinned gzip and from 360,364 to
     // 150,087 B unpacked. The caps drop by as much, rounded up to the next
     // 1,000 B, so the headroom stays.
-    budget: Object.freeze({ packed: 30_000, unpacked: 151_000 }),
+    // 0.13 unpacks to 151,212 B in CI.
+    budget: Object.freeze({ packed: 30_000, unpacked: 152_000 }),
   }),
   '@kimen/angular': Object.freeze({
     assets: Object.freeze([]),
