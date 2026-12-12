@@ -1,7 +1,7 @@
 {
-  "baselineSha256": "6f67ef689ecccd82eda801ca66dbfa85053901eae95bd9c3aa3e27bb9f1441ee",
+  "baselineSha256": "b534ad610bad9f382bb08af239dc851c60cd200964ca5303955fc53e6c426bec",
   "baselineVersions": {
-    "@kimen/elements": "0.11.0"
+    "@kimen/elements": "0.12.0"
   },
   "deltas": {
     "/packages/@kimen~1elements/modules/.~1components/symbols/Components": {
