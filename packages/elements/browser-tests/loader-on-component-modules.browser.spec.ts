@@ -103,11 +103,12 @@ const iconsSettled = (realm: Realm) =>
     Symbol.for('kimen.icon-loading.v1')
   ]?.();
 
-const iconRequests = (realm: Realm) =>
-  realm.performance
-    .getEntriesByType('resource')
-    .map(({ name }) => new URL(name).pathname)
-    .filter((path) => path.includes('/icons/') || path.endsWith('/dist/index.js'));
+// The fixture paths the server answered since the last call. Resource Timing
+// in the test's blank frames lists none of the loader's glyph requests.
+async function takeRequests(): Promise<string[]> {
+  const response = await fetch('/kimen-loader-fixture/requests');
+  return (await response.json()) as string[];
+}
 
 describe('the loader over per-component modules', () => {
   it('S1: renders an existing button when the loader starts', async () => {
@@ -329,23 +330,26 @@ describe('the loader over per-component modules', () => {
   it('S19: never requests a name that is not a glyph name', async () => {
     const realm = await freshRealm();
     await realm.kimenLoader.defineCustomElements();
+    await takeRequests();
     const refused = ['../dist/index', 'Binoculars', '_registry', 'a/b', 'binoculars.js'].map(
       (name) => appendIcon(realm.document.body, name),
     );
-    // A glyph no earlier test loads: Chromium reports no resource timing for a
-    // module it serves from its memory cache to another frame.
     const icon = appendIcon(realm.document.body, 'binoculars');
 
     await expect.poll(() => glyph(icon)).toContain('<');
     await iconsSettled(realm);
 
-    // The valid name proves the browser reports its requests at all.
-    expect(iconRequests(realm)).toContain('/kimen-loader-fixture/icons/binoculars.js');
-    expect(
-      iconRequests(realm).filter(
-        (path) => !path.endsWith('/binoculars.js') && !path.endsWith('/_registry.mjs'),
-      ),
-    ).toEqual([]);
+    const requested = await takeRequests();
+    // The valid name proves the server sees the loader's requests.
+    expect(requested).toContain('/kimen-loader-fixture/icons/binoculars.js');
+    const refusedPaths = [
+      '/dist/index.js',
+      '/icons/Binoculars.js',
+      '/icons/_registry.js',
+      '/icons/a/b.js',
+      '/icons/binoculars.js.js',
+    ];
+    expect(requested.filter((path) => refusedPaths.some((end) => path.endsWith(end)))).toEqual([]);
     expect(refused.map(glyph)).toEqual(Array(refused.length).fill(''));
   });
 

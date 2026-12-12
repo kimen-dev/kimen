@@ -237,7 +237,9 @@ it('S16 draws a glyph that registers after the icon rendered and listens only wh
   expect(element.shadowRoot?.querySelector('svg')).toBeNull();
   expect(listeners()).toBe(before + 1);
 
-  await import('../../../icons/telescope.js');
+  // Glyph modules carry no declarations of their own: load this one by URL,
+  // as a page does.
+  await import(/* @vite-ignore */ new URL('../../../icons/telescope.js', import.meta.url).href);
 
   const svg = await glyph(element);
   expect(svg.innerHTML).toContain('<');
