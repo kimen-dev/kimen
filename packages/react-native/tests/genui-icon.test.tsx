@@ -5,6 +5,7 @@ import { render, screen } from '@testing-library/react-native';
 
 import { TestGenUiView as KiGenUiView } from './genui-support.js';
 import '@kimen/react-native/icons/circle-check';
+import '@kimen/react-native/icons/house';
 import '@kimen/react-native/icons/triangle-alert';
 import { tokens as card } from '@kimen/react-native/theme/onmars/ki-card';
 import { tokens as emptyState } from '@kimen/react-native/theme/onmars/ki-empty-state';
@@ -61,6 +62,23 @@ it('S14 only offers a registered glyph when the host also selects it', async () 
   expect(onDiagnostic.mock.lastCall?.[0]).toMatchObject({
     rule: 'unavailable-icon',
     value: 'circle-check',
+  });
+});
+
+it('S18 keeps the host selection when the app registers another glyph', async () => {
+  const onDiagnostic = jest.fn();
+  // The house glyph is registered by this file's import, but the host selects only circle-check.
+  await render(
+    <KiGenUiView
+      spec={{ version: 1, root: icon('house') }}
+      options={options}
+      onDiagnostic={onDiagnostic}
+    />,
+  );
+  expect(screen.toJSON()).toBeNull();
+  expect(onDiagnostic.mock.lastCall?.[0]).toMatchObject({
+    rule: 'unavailable-icon',
+    value: 'house',
   });
 });
 

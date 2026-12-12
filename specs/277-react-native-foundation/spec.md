@@ -126,6 +126,9 @@ Each row preserves the source S-ID. Adapted rows test the native observable outc
 | S13 | Not applicable | The MCP web surface and server are outside the pilot. |
 | S14 | Adapted | Spec 294 exposes only the glyphs both registered and selected by the native host. Its generated inventory separately lists the native catalog tags. |
 | S15 | Adapted | Render the glyph at its native parent slot’s constrained size. |
+| S16 | Not applicable | Native has no on-demand glyph loader: the application imports each glyph with the screen that names it (S10), and the icon reads the registry when it renders. |
+| S17 | Not applicable | The warning serves pages whose loader imports glyphs late. Native imports glyphs statically, and an unknown name draws nothing (S7). |
+| S18 | Adapted | As in S14, spec 294 exposes only the glyphs the native host selected; no loader adds glyphs to the surface. |
 
 ### ki-spinner
 
