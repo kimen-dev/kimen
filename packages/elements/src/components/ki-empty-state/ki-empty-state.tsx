@@ -1,6 +1,6 @@
-import { Component, Element, forceUpdate, h, Prop, State } from '@stencil/core';
+import { Build, Component, Element, forceUpdate, h, Prop, State } from '@stencil/core';
 
-import { getIcon } from '../../utils/icon-registry.mjs';
+import { getIcon, subscribeIcons } from '../../utils/icon-registry.mjs';
 import { resolveHeadingLevel } from '../../utils/heading-level.js';
 
 /**
@@ -31,6 +31,7 @@ import { resolveHeadingLevel } from '../../utils/heading-level.js';
 export class KiEmptyState {
   @Element() private readonly host!: HTMLElement;
   private headingAttributeObserver?: MutationObserver;
+  private stopListening: (() => void) | undefined;
 
   /** Localized heading that identifies the empty view. Blank text omits the heading. */
   @Prop() heading!: string;
@@ -84,11 +85,19 @@ export class KiEmptyState {
       attributes: true,
       attributeFilter: ['heading-level'],
     });
+    // The glyph can register after the first render, for example when the lazy loader imports it.
+    if (Build.isBrowser) {
+      this.stopListening = subscribeIcons((name) => {
+        if (name === this.iconName) forceUpdate(this.host);
+      });
+    }
     forceUpdate(this.host);
   }
 
   disconnectedCallback(): void {
     this.headingAttributeObserver?.disconnect();
+    this.stopListening?.();
+    this.stopListening = undefined;
   }
 
   componentDidLoad(): void {

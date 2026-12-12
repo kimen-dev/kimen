@@ -69,6 +69,66 @@ it('S3: paints the reassigned keycap surface', async () => {
     .toBe('rgb(244, 224, 214)');
 });
 
+async function onPlatform(platform: string, run: () => Promise<void>): Promise<void> {
+  const descriptor = Object.getOwnPropertyDescriptor(navigator, 'platform');
+  Object.defineProperty(navigator, 'platform', { configurable: true, value: platform });
+  try {
+    await run();
+  } finally {
+    if (descriptor) Object.defineProperty(navigator, 'platform', descriptor);
+    else Reflect.deleteProperty(navigator, 'platform');
+  }
+}
+
+it('S4: shows the visible key names in the page language', async () => {
+  await import('../../../locales/es.js');
+  await onPlatform('Win32', async () => {
+    const host = mount('<ki-kbd lang="es" keys="Ctrl+Shift+K"></ki-kbd>');
+    await expect
+      .poll(() =>
+        caps(host).map((cap) => cap.querySelector('[aria-hidden]')?.textContent ?? cap.textContent),
+      )
+      .toEqual(['Ctrl', 'Mayús', 'K']);
+    expect(caps(host).map((cap) => cap.querySelector('.spoken')?.textContent ?? null)).toEqual([
+      'Control',
+      'Mayúsculas',
+      null,
+    ]);
+  });
+});
+
+it('S4: an explicit visible label wins over the page language', async () => {
+  await import('../../../locales/es.js');
+  await onPlatform('Win32', async () => {
+    const host = mount('<ki-kbd lang="es" keys="Shift+Esc" shift-key-label="Mayús."></ki-kbd>');
+    await expect
+      .poll(() =>
+        caps(host).map((cap) => cap.querySelector('[aria-hidden]')?.textContent ?? cap.textContent),
+      )
+      .toEqual(['Mayús.', 'Esc']);
+  });
+});
+
+it('S5: draws a combination in a single keycap', async () => {
+  const host = mount('<ki-kbd combined keys="Option+Space"></ki-kbd>');
+  await expect.poll(() => caps(host).length).toBe(1);
+  const visible = required(host.shadowRoot?.querySelector('.combined-keys'));
+  expect(Array.from(visible.children).map((key) => key.textContent)).toEqual(['⌥', 'Space']);
+});
+
+it('S6: names a combined keycap with its spoken key names', async () => {
+  const host = mount('<ki-kbd combined keys="Command+Enter" command-label="Comando"></ki-kbd>');
+  await expect.poll(() => caps(host).length).toBe(1);
+  expect(required(host.shadowRoot?.querySelector('.spoken')).textContent).toBe('Comando Enter');
+  const { ariaSnapshot } = commands as unknown as {
+    ariaSnapshot: (selector: string) => Promise<string>;
+  };
+  const tree = await ariaSnapshot('ki-kbd');
+  expect(tree).toMatch(/Comando Enter/u);
+  expect(tree).not.toMatch(/⌘|↵/u);
+  await expectAccessible(fixture);
+});
+
 function caps(host: HTMLElement): HTMLElement[] {
   return Array.from(host.shadowRoot?.querySelectorAll<HTMLElement>('[part="key"]') ?? []);
 }

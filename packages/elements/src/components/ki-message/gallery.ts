@@ -11,6 +11,7 @@ export default {
     '<div style="display:grid;gap:var(--ki-layout-spacing-3xl)">',
     '<ki-message message-role="user">Can I keep a copy of my project settings and restore them later?</ki-message>',
     '<ki-message message-role="event" icon-name="search">Found the export guide</ki-message>',
+    '<ki-message message-role="event" style="--ki-message-event-align: 0; --ki-message-event-text-align: start">Seed updated</ki-message>',
     '<ki-message author="Ava said">',
     '<ki-avatar slot="avatar" size="xs" initials="AV"></ki-avatar>',
     '<strong>Yes.</strong> Save the settings from the export menu.',

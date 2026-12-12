@@ -77,6 +77,35 @@ document.querySelector('ki-tree')?.addEventListener('ki-load', ({ detail: { item
 });
 ```
 
+Set `reorderable` to let people reorder items. They drag a row to a new place, or focus a row and press Alt with the arrow keys: Up and Down move it among its siblings, the arrow toward the parent moves it out after the parent, and the arrow toward the children moves it into the previous sibling's children, last. Plain arrows, type-ahead and selection keep working.
+
+```html
+<ki-tree label="Chapters" reorderable>
+  <ki-tree-item>Introduction</ki-tree-item>
+  <ki-tree-item>Setup</ki-tree-item>
+  <ki-tree-item expanded>
+    Reference
+    <ki-tree-item>Components</ki-tree-item>
+    <ki-tree-item>Tokens</ki-tree-item>
+  </ki-tree-item>
+</ki-tree>
+```
+
+The tree only requests a move. It never rearranges its items, so your markup or data stays the source of truth, as in `ki-board`. The cancelable `ki-move` event carries `{ item, from, to }`. Each position is `{ parent, index }`: `parent` is a `ki-tree-item`, or `null` for the tree itself, and `index` is zero-based among that parent's items. `to.index` counts after the item is taken out. Apply the move to confirm it, or call `preventDefault()` to refuse it. The tree announces both outcomes, and gives focus back to a moved row.
+
+```js
+const tree = document.querySelector('ki-tree[reorderable]');
+tree?.addEventListener('ki-move', ({ detail: { item, to } }) => {
+  const parent = to.parent ?? tree;
+  const siblings = [...parent.children].filter(
+    (child) => child !== item && child.localName === 'ki-tree-item',
+  );
+  parent.insertBefore(item, siblings[to.index] ?? null);
+});
+```
+
+Moves may cross levels. A row can land before or after any other row, or inside a branch that already has items. A row never lands inside itself or its own items. Touch drags scroll the page, so on a touch screen people reorder with assistive technology or a keyboard. Set `pickup-label`, `destination-label`, `request-label` and `cancel-label` to localize the announcements. They use `{item}`, `{parent}` and `{position}`.
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-tree`: the default, only the tokens ki-tree needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -86,7 +115,12 @@ document.querySelector('ki-tree')?.addEventListener('ki-load', ({ detail: { item
 
 ## Attributes
 
+- `cancel-label` (string | undefined, default 'Move cancelled: {item}'): Localized announcement of a move that was cancelled or refused. Uses {item}.
+- `destination-label` (string | undefined, default '{parent}, position {position}'): Localized announcement of the position a drag points at. Uses {parent} and {position}.
 - `label` (string, default 'Tree'): Accessible name of the hierarchy. Localize it and make it distinct among nearby trees.
+- `pickup-label` (string | undefined, default 'Picked up {item}'): Localized announcement when a drag picks up an item. Uses {item}.
+- `reorderable` (boolean | undefined, default false): Lets people reorder items by dragging a row or with Alt and the arrow keys. The tree only requests each move. Apply it to your own list of items.
+- `request-label` (string | undefined, default 'Move requested: {item} to {parent}, position {position}'): Localized announcement of a requested move. Uses {item}, {parent} and {position}.
 - `selection` ("multiple" | "none" | "single", default 'single'): Use none for navigation, single for one selected item, or multiple for checkable branches.
 
 ## JavaScript properties
@@ -103,6 +137,7 @@ None.
 
 ## Events
 
+- `ki-move` (CustomEvent<KiTreeMoveDetail>): Requests moving an item to a new position. Positions are zero-based among the item children of one parent, and `to.index` counts after the item is taken out. The tree does not move anything itself. Reorder your own items to confirm. Call `preventDefault()` to refuse the move, which announces its cancellation.
 - `ki-selection-change` (CustomEvent<{ selectedItems: HTMLKiTreeItemElement[] }>): Emitted after a user selection changes. Selected items are in tree order.
 
 ## Methods

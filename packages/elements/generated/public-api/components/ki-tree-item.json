@@ -321,6 +321,14 @@
         "required": false,
         "type": null
       },
+      "end": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The container of the end slot. Hidden while the slot is empty.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "group": {
         "default": null,
         "deprecatedSince": null,
@@ -409,6 +417,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "The row label or native destination, and directly nested ki-tree-item children.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "end": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "A short status word or badge at the end of the row, such as draft or published.\nAssistive technology reads it as the item's description after its name, and it\nnever joins the name or the type-ahead text. Keep it non-interactive.",
         "replacement": null,
         "required": false,
         "type": null

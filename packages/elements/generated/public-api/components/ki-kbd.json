@@ -1,6 +1,14 @@
 {
   "component": {
     "attributes": {
+      "alt-key-label": {
+        "default": "'Alt'",
+        "deprecatedSince": null,
+        "description": "Visible abbreviation for the Alt key outside Apple platforms.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "alt-label": {
         "default": "'Alt'",
         "deprecatedSince": null,
@@ -9,6 +17,14 @@
         "required": false,
         "type": "string"
       },
+      "combined": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Draw the whole combination in one keycap. Its accessible name stays the\nsequence of spoken key names.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
+      },
       "command-label": {
         "default": "'Command'",
         "deprecatedSince": null,
@@ -16,6 +32,14 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "control-key-label": {
+        "default": "'Ctrl'",
+        "deprecatedSince": null,
+        "description": "Visible abbreviation for the Control key outside Apple platforms.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
       },
       "control-label": {
         "default": "'Control'",
@@ -32,6 +56,14 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "escape-key-label": {
+        "default": "'Esc'",
+        "deprecatedSince": null,
+        "description": "Visible abbreviation for the Escape key.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
       },
       "escape-label": {
         "default": "'Escape'",
@@ -64,6 +96,14 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "shift-key-label": {
+        "default": "'Shift'",
+        "deprecatedSince": null,
+        "description": "Visible abbreviation for the Shift key outside Apple platforms.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
       },
       "shift-label": {
         "default": "'Shift'",
@@ -227,7 +267,7 @@
       "key": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Each individual keycap.",
+        "description": "Each individual keycap, or the single keycap when combined.",
         "replacement": null,
         "required": false,
         "type": null
@@ -242,6 +282,14 @@
       }
     },
     "properties": {
+      "altKeyLabel": {
+        "default": "'Alt'",
+        "deprecatedSince": null,
+        "description": "Visible abbreviation for the Alt key outside Apple platforms.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "altLabel": {
         "default": "'Alt'",
         "deprecatedSince": null,
@@ -250,6 +298,14 @@
         "required": false,
         "type": "string"
       },
+      "combined": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Draw the whole combination in one keycap. Its accessible name stays the\nsequence of spoken key names.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
+      },
       "commandLabel": {
         "default": "'Command'",
         "deprecatedSince": null,
@@ -257,6 +313,14 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "controlKeyLabel": {
+        "default": "'Ctrl'",
+        "deprecatedSince": null,
+        "description": "Visible abbreviation for the Control key outside Apple platforms.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
       },
       "controlLabel": {
         "default": "'Control'",
@@ -273,6 +337,14 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "escapeKeyLabel": {
+        "default": "'Esc'",
+        "deprecatedSince": null,
+        "description": "Visible abbreviation for the Escape key.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
       },
       "escapeLabel": {
         "default": "'Escape'",
@@ -305,6 +377,14 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "shiftKeyLabel": {
+        "default": "'Shift'",
+        "deprecatedSince": null,
+        "description": "Visible abbreviation for the Shift key outside Apple platforms.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
       },
       "shiftLabel": {
         "default": "'Shift'",

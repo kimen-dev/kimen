@@ -12,8 +12,15 @@ import { defineCustomElement as defineKiTree } from '@kimen/elements/components/
 export const KiTree: StencilVueComponent<JSX.KiTree> = /*@__PURE__*/ defineContainer<JSX.KiTree>('ki-tree', defineKiTree, [
   'label',
   'selection',
-  'ki-selection-change'
+  'reorderable',
+  'pickupLabel',
+  'destinationLabel',
+  'requestLabel',
+  'cancelLabel',
+  'ki-selection-change',
+  'ki-move'
 ], [
-  'ki-selection-change'
+  'ki-selection-change',
+  'ki-move'
 ]);
 

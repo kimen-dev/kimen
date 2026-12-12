@@ -46,6 +46,7 @@ export const componentFamilies = [
       'input',
       'number-input',
       'option',
+      'option-group',
       'prompt-input',
       'radio',
       'radio-group',

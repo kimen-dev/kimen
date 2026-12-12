@@ -49,6 +49,14 @@
         "required": false,
         "type": "\"neutral\" | \"primary\""
       },
+      "type": {
+        "default": "'line'",
+        "deprecatedSince": null,
+        "description": "Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it.",
+        "replacement": null,
+        "required": false,
+        "type": "\"bar\" | \"line\" | undefined"
+      },
       "values": {
         "default": null,
         "deprecatedSince": null,
@@ -71,6 +79,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Area fill opacity.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sparkline-bar-gap": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Space between bars in the bar form.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-sparkline-bar-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Bar corners in the bar form.",
         "replacement": null,
         "required": false,
         "type": null
@@ -115,7 +139,7 @@
       "image": {
         "default": null,
         "deprecatedSince": null,
-        "description": "SVG containing the trend.",
+        "description": "Graphic containing the trend, drawn as a line or as bars.",
         "replacement": null,
         "required": false,
         "type": null
@@ -170,6 +194,14 @@
         "required": false,
         "type": "\"neutral\" | \"primary\""
       },
+      "type": {
+        "default": "'line'",
+        "deprecatedSince": null,
+        "description": "Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it.",
+        "replacement": null,
+        "required": false,
+        "type": "\"bar\" | \"line\" | undefined"
+      },
       "values": {
         "default": null,
         "deprecatedSince": null,
@@ -203,6 +235,12 @@
           "value"
         ],
         "signature": "interface KiSparkline extends Components.KiSparkline, HTMLElement {\n}\nexport const KiSparkline: {\n    prototype: KiSparkline;\n    new (): KiSparkline;\n};"
+      },
+      "KiSparklineType": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "export type KiSparklineType = 'line' | 'bar';"
       },
       "defineCustomElement": {
         "kinds": [

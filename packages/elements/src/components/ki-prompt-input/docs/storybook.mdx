@@ -22,6 +22,10 @@ Use `tools` for a model picker or extra controls, and `attachments` for suppleme
 
 The surface uses `--ki-prompt-input-bg`, `-border`, `-radius` and `-padding`. `--ki-prompt-input-max-height` controls where the draft begins to scroll.
 
+## Context and the waiting bar
+
+Use `top` for context chips or a quoted passage above the field, inside the composer. Give its content a name, since the slot has no role. Set `busy-layout="bar"` to replace the field with a status and Stop bar while `status` is `submitted` or `streaming`. The draft is kept, focus moves to Stop and returns to the field when the response ends. `busy-message` sets the status text.
+
 ## Mentions and commands
 
 Typing `@` or `/` at the start of a word requests suggestions from the application through `ki-suggest`. Call `event.detail.respond(matches)` with items that have an `id`, `kind` and `label`. Items can also have a `group`. The current request owns its results. Responses to superseded queries are ignored.

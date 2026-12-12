@@ -221,3 +221,47 @@ it('S9 keeps the inherited glyph static with RTL, forced colours and coarse-poin
     await media.emulateHoverCapability(null);
   }
 });
+
+const development =
+  (import.meta as ImportMeta & { env: { VITE_KIMEN_DEV_BUILD?: string } }).env
+    .VITE_KIMEN_DEV_BUILD === '1';
+const listeners = () =>
+  (globalThis as Record<symbol, Set<unknown> | undefined>)[
+    Symbol.for('kimen.icon-registry.listeners.v1')
+  ]?.size ?? 0;
+
+it('S16 draws a glyph that registers after the icon rendered and listens only while connected', async () => {
+  const before = listeners();
+  const element = icon('telescope');
+  await expect.poll(() => element.shadowRoot).not.toBeNull();
+  expect(element.shadowRoot?.querySelector('svg')).toBeNull();
+  expect(listeners()).toBe(before + 1);
+
+  // Glyph modules carry no declarations of their own: load this one by URL,
+  // as a page does.
+  await import(/* @vite-ignore */ new URL('../../../icons/telescope.js', import.meta.url).href);
+
+  const svg = await glyph(element);
+  expect(svg.innerHTML).toContain('<');
+
+  element.remove();
+  expect(listeners()).toBe(before);
+});
+
+it('S17 reports an unregistered name once in development', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  try {
+    icon('kimen-no-such-glyph');
+    icon('kimen-no-such-glyph');
+    // The report waits for registration to settle: the page's load event.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
+    const reports = warn.mock.calls.filter(
+      ([message]) => typeof message === 'string' && message.startsWith('[Kimen] ki-icon'),
+    );
+    expect(reports).toHaveLength(development ? 1 : 0);
+    if (development) expect(String(reports[0]?.[0])).toContain('kimen-no-such-glyph');
+  } finally {
+    warn.mockRestore();
+  }
+});

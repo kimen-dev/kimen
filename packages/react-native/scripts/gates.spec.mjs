@@ -116,16 +116,16 @@ it.each(['./ki-avatar', './ki-qr'])(
 
 // Pin the reviewed gzip cap and check raw bytes here so the test is independent of zlib.
 it.each([
-  ['./ki-avatar', 3_746, 1_743],
+  ['./ki-avatar', 3_892, 1_743],
   ['./ki-indicator', 2_637, 1_271],
   ['./ki-status', 2_682, 1_374],
-  ['./ki-checkbox', 8_347, 3_502],
-  ['./ki-number-input', 12_919, 5_431],
+  ['./ki-checkbox', 8_533, 3_588],
+  ['./ki-number-input', 13_117, 5_431],
   ['./ki-radio-group', 10_075, 4_116],
-  ['./ki-switch', 8_543, 3_573],
+  ['./ki-switch', 8_732, 3_649],
   ['./ki-description', 4_595, 2_021],
   ['./ki-description-list', 5_851, 2_462],
-  ['./ki-image', 7_733, 3_524],
+  ['./ki-image', 7_931, 3_524],
 ])(
   'preserves the %s footprint when unused passive focus helpers are removed',
   async (entry, rawCap, gzipCap) => {
@@ -137,7 +137,7 @@ it.each([
 );
 
 it('pins the measured CheckboxGroup gzip cap', () => {
-  expect(budgets['./ki-checkbox-group']).toBe(4_406);
+  expect(budgets['./ki-checkbox-group']).toBe(4_493);
 });
 
 it('keeps the production Badge import within the main-branch gzip cap', async () => {

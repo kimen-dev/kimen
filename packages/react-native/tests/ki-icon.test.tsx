@@ -106,7 +106,8 @@ it('S10 a production consumer bundle contains just its selected glyph registrati
   );
   const { inputs, bytes } = JSON.parse(output) as { inputs: string[]; bytes: number };
   expect(bytes).toBeGreaterThan(0);
-  expect(bytes).toBeLessThanOrEqual(200);
+  // The shared registry notifies glyphs that register late (#866): 254 B gzip measured, plus 64 B.
+  expect(bytes).toBeLessThanOrEqual(318);
   expect(inputs.filter((path) => path.includes('/icons/'))).toEqual(['dist/icons/x.js']);
 });
 

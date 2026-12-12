@@ -41,6 +41,7 @@ import {
 
 import {
   canSendPrompt,
+  isBusyBar,
   promptFileFeedback,
   selectAttachments,
   shouldSubmit,
@@ -48,6 +49,7 @@ import {
 import { type FileBatch, transferFiles } from './ki-prompt-input.transfer';
 
 export type KiPromptInputStatus = 'idle' | 'submitted' | 'streaming';
+export type KiPromptInputBusyLayout = 'field' | 'bar';
 export type KiPromptInputSubmitOn = 'enter' | 'mod-enter';
 export interface KiPromptInputSubmitDetail {
   text: string;
@@ -74,13 +76,16 @@ const DRAFT_HISTORY_LIMIT = 100;
  * A multiline assistant composer with local file attachments and send and stop requests.
  * @whenToUse Compose a message to an assistant, optionally attach local files, and let people interrupt the assistant's response.
  * @whenNotToUse Ordinary multiline form input without a send or stop interaction (`ki-textarea`), file uploads, or rich text editing.
+ * @slot top - Context above the field inside the composer, such as context chips or a quoted passage. It sits before the attachment list and the text field in reading order and has no role of its own: give its content its own accessible name, for example a labelled list. Drops and pastes still attach files, and a disabled composer makes it inert.
  * @slot tools - Application-owned toolbar controls, such as a model-picker trigger. Use non-submitting controls.
  * @slot attachments - Supplemental list items, visible when accept is set. Composer-managed files appear in the same list and alone contribute to ki-submit.
  * @part field - The painted composer enclosure.
+ * @part top - The container for the top slot, hidden while the slot is empty.
  * @part textarea - The native growing text control.
  * @part attachments - The labelled attachment list.
  * @part tools - The container for the tools slot.
  * @part actions - The toolbar with attachment, tool and message actions.
+ * @part busy - Also set on the toolbar while the bar layout replaces the field, which leaves only the status and Stop.
  * @part attach - The native file-picker button.
  * @part send - The native Send button.
  * @part stop - The native Stop button, visible while streaming.
@@ -132,6 +137,12 @@ export class KiPromptInput {
   /** Send with Enter or with Control/Command+Enter. Shift+Enter always adds a line. */
   @Prop() submitOn: KiPromptInputSubmitOn = 'enter';
 
+  /**
+   * What replaces the field while a response is pending. The default keeps the field in place.
+   * The bar layout hides the field, the attachments and the tools, and leaves the status and Stop.
+   */
+  @Prop({ reflect: true }) busyLayout?: KiPromptInputBusyLayout = 'field';
+
   /** Accessible name of the file picker button. */
   @Prop() attachLabel = 'Attach files';
 
@@ -149,6 +160,9 @@ export class KiPromptInput {
 
   /** Visible polite status while the assistant streams. */
   @Prop() writingMessage = 'Writing…';
+
+  /** Visible polite status in the bar layout while a response is pending. */
+  @Prop() busyMessage?: string = 'Thinking…';
 
   /** Localized type rejection. The {name} marker is replaced with the file name. */
   @Prop() fileTypeMessage = '{name} has an unsupported file type.';
@@ -198,6 +212,7 @@ export class KiPromptInput {
   @State() private attachments: File[] = [];
   @State() private feedback = '';
   @State() private hasAttachmentSlot = false;
+  @State() private hasTopSlot = false;
 
   @State() private tokens: MentionRange[] = [];
   @State() private suggestions: readonly KiPromptMentionSuggestion[] = [];
@@ -216,6 +231,9 @@ export class KiPromptInput {
   private mirror: HTMLElement | undefined;
 
   private textarea: HTMLTextAreaElement | undefined;
+  private requestButton: HTMLButtonElement | undefined;
+  private wasBusyBar = false;
+  private focusTarget: 'request' | 'field' | undefined;
   private picker: HTMLInputElement | undefined;
 
   private get effectiveDisabled(): boolean {
@@ -230,7 +248,15 @@ export class KiPromptInput {
     return canSendPrompt(this.effectiveDisabled, this.status, this.value, this.attachments.length);
   }
 
+  private get busyBar(): boolean {
+    return isBusyBar(this.busyLayout, this.status);
+  }
+
   componentWillLoad(): void {
+    this.hasTopSlot = Array.from(this.host.children).some(
+      (child) => child.getAttribute('slot') === 'top',
+    );
+    this.wasBusyBar = this.busyBar;
     if (Build.isBrowser) {
       const edit = pendingTextareaEdit(this.host.shadowRoot?.querySelector('textarea'), this.value);
       if (edit !== undefined) this.value = edit;
@@ -260,6 +286,21 @@ export class KiPromptInput {
     this.closeSuggestions();
   }
 
+  componentWillRender(): void {
+    const busy = this.busyBar;
+    if (!Build.isBrowser || busy === this.wasBusyBar) return;
+    this.wasBusyBar = busy;
+    const focused = this.host.shadowRoot?.activeElement ?? null;
+    if (busy) {
+      // The field hides, so focus would fall to the page: hand it to Stop.
+      if (focused !== this.requestButton && this.host.matches(':focus-within')) {
+        this.focusTarget = 'request';
+      }
+    } else if (focused === this.requestButton) {
+      this.focusTarget = 'field';
+    }
+  }
+
   componentDidRender(): void {
     if (!Build.isBrowser) {
       setTextareaServerDefault(this.textarea, this.value);
@@ -267,6 +308,16 @@ export class KiPromptInput {
     }
     setOverlayOpen(this.popup, this.suggestions.length > 0);
     this.syncMirrorScroll();
+    const target = this.focusTarget;
+    this.focusTarget = undefined;
+    if (target === 'request') this.requestButton?.focus();
+    else if (target === 'field' && !this.effectiveDisabled) this.textarea?.focus();
+  }
+
+  @Watch('status')
+  @Watch('busyLayout')
+  protected closeSuggestionsWhileBusy(): void {
+    if (this.busyBar) this.closeSuggestions();
   }
 
   @Watch('triggers')
@@ -693,9 +744,10 @@ export class KiPromptInput {
   };
 
   private readonly stop = (): void => {
-    if (this.effectiveDisabled || this.status !== 'streaming') return;
+    if (this.effectiveDisabled || !(this.status === 'streaming' || this.busyBar)) return;
     this.kiStop.emit();
-    this.textarea?.focus();
+    // In the bar layout the field is hidden; focus returns to it when the response ends.
+    if (!this.busyBar) this.textarea?.focus();
   };
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
@@ -769,7 +821,7 @@ export class KiPromptInput {
 
   private handleFiles(files: FileBatch): boolean {
     const accept = this.accept?.trim();
-    if (!accept || this.effectiveDisabled || files.length === 0) return false;
+    if (!accept || this.effectiveDisabled || this.busyBar || files.length === 0) return false;
     const { accepted, rejected } = selectAttachments(
       files,
       accept,
@@ -801,7 +853,8 @@ export class KiPromptInput {
     const transfer = event.dataTransfer;
     if (!transfer?.types.includes('Files')) return;
     event.preventDefault();
-    transfer.dropEffect = this.attachmentsEnabled && !this.effectiveDisabled ? 'copy' : 'none';
+    transfer.dropEffect =
+      this.attachmentsEnabled && !this.effectiveDisabled && !this.busyBar ? 'copy' : 'none';
   };
 
   private readonly onFileTransfer = (event: ClipboardEvent | DragEvent): void => {
@@ -813,6 +866,11 @@ export class KiPromptInput {
     if (dropped ? files.length : handled && !transfer.getData('text/plain')) {
       event.preventDefault();
     }
+  };
+
+  private readonly onTopSlotChange = (event: globalThis.Event): void => {
+    const slot = event.currentTarget as HTMLSlotElement;
+    this.hasTopSlot = slot.assignedElements().length > 0;
   };
 
   private readonly onAttachmentSlotChange = (event: globalThis.Event): void => {
@@ -833,7 +891,9 @@ export class KiPromptInput {
   render() {
     const localized = localizer(this.host, 'ki-prompt-input');
     const disabled = this.effectiveDisabled;
-    const streaming = this.status === 'streaming';
+    const busyBar = this.busyBar;
+    // Stop replaces Send while streaming, and while pending in the bar layout.
+    const stopping = this.status === 'streaming' || busyBar;
     const attachmentsEnabled = this.attachmentsEnabled;
     const text = this.value ?? '';
     // Safari omits list semantics when its markers are visually suppressed.
@@ -841,13 +901,16 @@ export class KiPromptInput {
     const expanded = this.suggestions.length > 0;
     return (
       <div key="field" part="field" onDragOver={this.onDragOver} onDrop={this.onFileTransfer}>
+        <div key="top" part="top" hidden={!this.hasTopSlot} inert={disabled}>
+          <slot key="slot-top" name="top" onSlotchange={this.onTopSlotChange} />
+        </div>
         {attachmentsEnabled && (
           <ul
             key="files"
             part="attachments"
             role={listRole}
             aria-label={localized('attachmentsLabel', this.attachmentsLabel)}
-            hidden={this.attachments.length === 0 && !this.hasAttachmentSlot}
+            hidden={busyBar || (this.attachments.length === 0 && !this.hasAttachmentSlot)}
             {...(!Build.isBrowser && { inert: disabled })}
           >
             {this.attachments.map((file, index) => (
@@ -874,7 +937,7 @@ export class KiPromptInput {
             />
           </ul>
         )}
-        <div key="editor" class="sizer" data-draft={this.textarea?.value ?? text}>
+        <div key="editor" class="sizer" hidden={busyBar} data-draft={this.textarea?.value ?? text}>
           {this.tokens.length > 0 && this.renderTokenMirror(text)}
           <textarea
             key="textarea"
@@ -921,13 +984,14 @@ export class KiPromptInput {
               )
             : this.mentionAnnouncement}
         </span>
-        <div key="actions" part="actions">
+        <div key="actions" part={busyBar ? 'actions busy' : 'actions'}>
           {attachmentsEnabled && (
             <button
               type="button"
               tabindex={0}
               key="attach"
               part="attach"
+              hidden={busyBar}
               aria-label={localized('attachLabel', this.attachLabel)}
               disabled={disabled}
               onKeyDown={startKeyboardPress}
@@ -938,29 +1002,34 @@ export class KiPromptInput {
               <ki-icon key="paperclip" name="paperclip" />
             </button>
           )}
-          <div key="tools" part="tools" inert={disabled}>
+          <div key="tools" part="tools" hidden={busyBar} inert={disabled}>
             <slot key="slot-tools" name="tools" />
           </div>
           <span key="status" part="status" role="status" aria-live="polite">
-            {streaming && localized('writingMessage', this.writingMessage)}
+            {busyBar
+              ? localized('busyMessage', this.busyMessage ?? '')
+              : this.status === 'streaming' && localized('writingMessage', this.writingMessage)}
           </span>
           <button
             type="button"
             tabindex={0}
             key="request"
-            part={streaming ? 'stop' : 'send'}
+            part={stopping ? 'stop' : 'send'}
+            ref={(el) => {
+              this.requestButton = el;
+            }}
             aria-label={
-              streaming
+              stopping
                 ? localized('stopLabel', this.stopLabel)
                 : localized('sendLabel', this.sendLabel)
             }
-            disabled={streaming ? disabled : !this.canSend}
+            disabled={stopping ? disabled : !this.canSend}
             onKeyDown={startKeyboardPress}
             onKeyUp={releaseKeyboardPress}
             onBlur={endKeyboardPress}
-            onClick={streaming ? this.stop : this.send}
+            onClick={stopping ? this.stop : this.send}
           >
-            <ki-icon key="glyph" name={streaming ? 'square' : 'arrow-up'} />
+            <ki-icon key="glyph" name={stopping ? 'square' : 'arrow-up'} />
           </button>
         </div>
         <div key="feedback" part="feedback" aria-live="polite" aria-atomic="true">

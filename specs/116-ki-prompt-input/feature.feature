@@ -229,3 +229,59 @@ Feature: ki-prompt-input composes an assistant message
     Given a named composer contains an inserted q3-runs.csv mention
     When the application reads native form data
     Then the form entry is the plain draft text
+
+  # S32
+  Scenario: Context in the top slot sits above the field inside the composer
+    Given a composer with a context chip and a quoted passage in its top slot
+    When the person reads the composer in order
+    Then the chip and the quote come before the attachment list and the text field
+    And they lie inside the composer enclosure
+
+  # S33
+  Scenario: Top content leaves file drops working
+    Given a composer accepting CSV files with a context chip in its top slot
+    When the person drops incidents.csv onto the context chip
+    Then incidents.csv is listed as an attachment
+
+  # S34
+  Scenario Outline: The busy bar replaces the field while a response is pending
+    Given a composer using the bar layout with the draft "Next message"
+    When the application sets the status to <status>
+    Then the text field, attachment list, Attach files and tools are hidden
+    And the bar shows "Thinking…" and Stop
+    And the draft "Next message" is preserved
+
+    Examples:
+      | status    |
+      | submitted |
+      | streaming |
+
+  # S35
+  Scenario: Focus moves to Stop when the field gives way to the bar
+    Given a composer using the bar layout with focus in the text field
+    When the application sets the status to submitted
+    Then focus is on Stop
+
+  # S36
+  Scenario: Focus returns to the field when the response ends
+    Given a composer using the bar layout with focus on Stop and the draft "Next message"
+    When the application sets the status to idle
+    Then the text field shows "Next message" and has focus
+
+  # S37
+  Scenario: The default layout keeps the field while streaming
+    Given a composer that does not use the bar layout
+    When the application sets the status to streaming
+    Then the text field remains and "Writing…" is the status
+
+  # S38
+  Scenario: The bar status is announced once
+    Given a composer using the bar layout with the status submitted
+    When the application sets the status to streaming
+    Then one polite status region still reads "Thinking…"
+
+  # S39
+  Scenario: Stop in the bar is operable by keyboard
+    Given a composer using the bar layout with the status submitted, the draft "Next message" and focus on Stop
+    When the person presses Enter
+    Then a stop event is emitted and the draft is preserved

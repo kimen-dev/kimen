@@ -7,7 +7,7 @@ import type { TextProps } from 'react-native';
 import { formInk, formPressed } from './form-contrast.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
-import { overlayTextRuns } from './overlay-text.js';
+import { overlayTextRuns, plainSlotText } from './overlay-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 interface ChoiceRowProps {
@@ -15,6 +15,8 @@ interface ChoiceRowProps {
   readonly label?: string | undefined;
   readonly description?: string | undefined;
   readonly leading?: ReactNode;
+  /** Status content after the label. It is spoken as the row's hint, never as its name. */
+  readonly trailing?: ReactNode;
   readonly children?: ReactNode;
   readonly hideCaption?: boolean | undefined;
   readonly renderCaption?: ((props: TextProps) => ReactElement) | undefined;
@@ -33,6 +35,7 @@ export function ChoiceRow({
   label,
   description,
   leading,
+  trailing,
   children,
   hideCaption,
   renderCaption,
@@ -62,6 +65,9 @@ export function ChoiceRow({
     if (!disabled) onActivate();
   };
 
+  const trailingText = trailing == null ? '' : plainSlotText(trailing).trim();
+  const hint = trailingText ? [description, trailingText].filter(Boolean).join('. ') : description;
+
   const captionProps = {
     accessibilityElementsHidden: hideCaption,
     importantForAccessibility: hideCaption ? ('no-hide-descendants' as const) : undefined,
@@ -87,7 +93,7 @@ export function ChoiceRow({
       focusable={!disabled}
       role="option"
       accessibilityLabel={label}
-      accessibilityHint={description}
+      accessibilityHint={hint}
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
       onFocus={() => {
@@ -131,6 +137,11 @@ export function ChoiceRow({
           </Text>
         )}
       </View>
+      {trailing != null && (
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {trailing}
+        </View>
+      )}
       {selected && (
         <DecorativeGlyph
           name="check"

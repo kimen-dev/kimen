@@ -81,6 +81,20 @@ changes shape once. A module that fails to load does not stop the others from
 being defined; the scan rejects with that error. For pages a server renders
 without a bundler, see the
 [server-rendered pages guide](https://kimen.dev/docs/guides/server-rendered-pages/).
+The loader also imports the glyphs your markup names. A `ki-icon` with a `name`
+attribute, or any element with an `icon-name` attribute, loads
+`@kimen/elements/icons/<name>` the first time the page shows that name, in the
+document, in later additions and renames, and in shadow roots the loader
+searches. The page needs no per-glyph import, and a glyph that registers after
+its icon rendered is drawn as soon as it registers. Only kebab-case names reach
+the import, a name is requested once, and a glyph that fails to load never
+breaks the scan. The loader reads attributes: when a framework sets `name` as a
+property, import the glyph yourself. The glyphs load from the package's `icons`
+folder, found relative to `loader/icons.js`; bundlers do not follow that import
+(a bundled app imports the glyphs it uses), so a page that serves the package
+as static files requests exactly the glyphs it names. In a development build,
+`ki-icon` warns once per name that is still unregistered after the page and the
+loader finished registering.
 The browser needs only `dist/components`, `icons` and `loader` of this package
 when you serve it as static files; see
 [Serving Kimen as static files](https://kimen.dev/docs/getting-started/#serving-kimen-as-static-files).

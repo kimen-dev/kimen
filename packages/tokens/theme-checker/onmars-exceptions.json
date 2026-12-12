@@ -78,5 +78,21 @@
     "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
     "status": "permanent",
     "reason": "The loading placeholder is a neutral rounded skeleton stroke."
+  },
+  {
+    "code": "onmars-round",
+    "token": "--ki-meter-track-radius",
+    "value": "var(--ki-progress-linear-radius)",
+    "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
+    "status": "permanent",
+    "reason": "The meter track keeps the linear progress pill it drew before this token existed; a flat bar sets its own radius."
+  },
+  {
+    "code": "onmars-round",
+    "token": "--ki-meter-indicator-radius",
+    "value": "var(--ki-progress-linear-radius)",
+    "fix": "Use the radius of the part or control size, instead of ki-radius-round.",
+    "status": "permanent",
+    "reason": "The meter fill keeps the linear progress pill it drew before this token existed; a flat bar sets its own radius."
   }
 ]

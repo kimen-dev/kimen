@@ -5,6 +5,7 @@
 - A meter has a finite `min` and `max` with defaults 0 and 100. An invalid range uses 0 to 100. The visual level, the printed value and the accessible value clamp together. The catalog requires `label` and `value`.
 - `variant` is bar, bullet or gauge. Bullet takes up to two distinct, interior, comma-separated `bands` and an optional `target`. Gauge takes an optional target. Targets clamp to the limits. The meter exposes target values with the localizable `target-label`.
 - `thresholds` is an optional property containing closed records with an inclusive `at` value, a success, warning or danger `tone`, and `status` words. The highest reached threshold within the range supplies the state. Later records win ties. Explicit nonblank `status` and its `tone` take precedence. A state tone requires words and displays a corresponding icon. Thresholds add automatic state labels to the card's explicit tone and status.
+- The track takes its corners, outline width and height from `--ki-meter-track-radius`, `--ki-meter-track-edge-width` and `--ki-meter-track-size`, its fill from `--ki-meter-track-color`, and the bar fill takes its corners from `--ki-meter-indicator-radius`. The defaults reproduce the shared progress radius and the data hairline, so a bare meter is unchanged. A flat bar sets small radii and a zero edge width.
 - The printed level preserves measurement precision and includes `unit`. Meter state is also part of its accessible value text. The component is read-only and has no Tab stop or form participation.
 
 ## Derived from
@@ -60,14 +61,26 @@ Feature: Read a measurement within a known range
     Given a meter specification with an unsupported variant or threshold tone
     When the guarded renderer validates the specification
     Then it refuses the incompatible settings
+
+  # S8
+  Scenario: Keep the familiar bar without overrides
+    Given a storage meter with no token overrides
+    When the reader views the meter
+    Then the track keeps its round ends and hairline outline and the fill keeps its round ends
+
+  # S9
+  Scenario: Draw a flat bar through component tokens
+    Given a storage meter with a visible track
+    When the page assigns small radii and a zero edge width to the track and fill tokens
+    Then the track shows square ends and no outline and the fill shows the same ends
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S7 | |
+| Core behavior | S1, S2, S3, S7, S8 | |
 | Keyboard path | S6 | |
 | Assistive-tech outcome | S4 | |
 | Form participation | N/A | Read-only measurement. |
-| Theming | S5 | |
+| Theming | S5, S9 | |

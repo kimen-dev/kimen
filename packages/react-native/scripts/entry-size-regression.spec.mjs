@@ -29,7 +29,7 @@ it.each([
   const bundledZlib = (contents) => gzipSync(contents, { level: 9 }).length;
   for (const compress of [measureGzipSize, bundledZlib]) {
     const split = measureNativeSplit(`./${tag}`, compress);
-    expect(split.initial).toBeLessThanOrEqual(10_090);
+    expect(split.initial).toBeLessThanOrEqual(10_228);
     expect(split.deferred).toHaveProperty(chunk);
   }
 });

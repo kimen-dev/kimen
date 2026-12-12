@@ -623,7 +623,7 @@
   "KiKbd": {
     "signatures": [
       {
-        "effectiveProps": "f6237971cbfd91785c0fff0c9d9e3cc5f2b0b5913cfaf6c35c6a047048d05ff8",
+        "effectiveProps": "b7499436cdb37d5861092ea507dc76dc521cf9e07f409400c50fe322b654bb55",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
@@ -791,6 +791,15 @@
     ],
     "type": "ServerComponent<ComponentProps<typeof Client.KiOption>>"
   },
+  "KiOptionGroup": {
+    "signatures": [
+      {
+        "effectiveProps": "238c306ac29128229b9bc9e61ec1002d8df8df0cc3bfa086b72faf3ef0428a47",
+        "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
+      }
+    ],
+    "type": "ServerComponent<ComponentProps<typeof Client.KiOptionGroup>>"
+  },
   "KiPageHeader": {
     "signatures": [
       {
@@ -848,7 +857,7 @@
   "KiPromptInput": {
     "signatures": [
       {
-        "effectiveProps": "9564979b3a1e55c1188039c31a3eb7b31a36b8fb296e734fe43ece2360b47220",
+        "effectiveProps": "6184e9d931fe50bc2470733878dcec8fee923c7b8e7cfa57cb77c3ebb74ae9b7",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
@@ -1046,7 +1055,7 @@
   "KiSparkline": {
     "signatures": [
       {
-        "effectiveProps": "3d3ec779c095cc4e1b35e15fa8a1d883add7edac54ff93b9dd7815ec682055aa",
+        "effectiveProps": "c9cc3ff0960b7f427b90622093f7210299ac3c26d466d2f7b990a86fdb7a2374",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
@@ -1343,7 +1352,7 @@
   "KiTree": {
     "signatures": [
       {
-        "effectiveProps": "b40e4657a86413b2e33f99887d7841b4cbfa5828f3d9d519fe11c35756f04cdc",
+        "effectiveProps": "46ca0474886c5651325e492f2fd92cdbebea1d70168a4f86ccbe90c42369d1d2",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],

@@ -13,9 +13,9 @@
     "brotli": 357203
   },
   "serverCeilings": {
-    "raw": 1969000,
-    "gzip": 519300,
-    "brotli": 381650
+    "raw": 1986000,
+    "gzip": 523300,
+    "brotli": 384800
   },
   "clientWithoutHydrateBrotli": 38431,
   "html": {
@@ -86,8 +86,13 @@
     }
   },
   "pairedSourceCommit": "a33a368183b3fbf6284b19270002a1ad3758350b",
-  "clientBrotliCeiling": 49700,
+  "clientBrotliCeiling": 50700,
   "htmlCeilings": {
+    "ki-select": {
+      "raw": 16580,
+      "gzip": 3420,
+      "brotli": 2890
+    },
     "ki-dialog": {
       "gzip": 2439,
       "brotli": 2049
@@ -111,8 +116,9 @@
       "brotli": 3707
     },
     "tenComponents": {
-      "raw": 154009,
-      "brotli": 15554
+      "raw": 155400,
+      "brotli": 15750,
+      "gzip": 21450
     }
   }
 }

@@ -10,7 +10,7 @@ import type { AccessibilityActionEvent } from 'react-native';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { passiveAccessibility } from './passive-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
-import { useFeedbackAnnouncement } from './feedback-announcement.js';
+import { feedbackText, useFeedbackAnnouncement } from './feedback-announcement.js';
 import { resolveKiTreeItemProps } from './generated/ki-tree-item.js';
 import type { KiTreeItemProps } from './generated/ki-tree-item.js';
 import { useLocalizer } from './locale-text.js';
@@ -29,11 +29,16 @@ export function KiTreeItem(props: KiTreeItemProps) {
     collapseLabel,
     copyAction,
     disabled,
+    end,
     expandLabel,
     href,
     iconName,
     levelLabel,
     loadingLabel,
+    moveDownLabel,
+    moveInLabel,
+    moveOutLabel,
+    moveUpLabel,
     selectLabel,
     testID,
   } = resolveKiTreeItemProps(props);
@@ -65,13 +70,22 @@ export function KiTreeItem(props: KiTreeItemProps) {
   const indentation = row
     ? Math.min(depth, Math.max(0, row.availableWidth - target * (branch ? 2 : 1)))
     : depth;
+  const moveActions = {
+    up: { name: 'moveUp', label: localized('moveUpLabel', moveUpLabel) },
+    down: { name: 'moveDown', label: localized('moveDownLabel', moveDownLabel) },
+    out: { name: 'moveOut', label: localized('moveOutLabel', moveOutLabel) },
+    in: { name: 'moveIn', label: localized('moveInLabel', moveInLabel) },
+  } as const;
   const actions = disabled
     ? []
     : [
         ...(branch ? [{ name: action, label: actionLabel }] : []),
         ...(selectable ? [{ name: 'select', label: localized('selectLabel', selectLabel) }] : []),
+        ...(row?.moves ?? []).map((direction) => moveActions[direction]),
       ];
-  const interactive = branch || selectable || link;
+  // The end content describes the row. It is read as the hint, never as the name.
+  const hint = end === undefined ? '' : feedbackText(end);
+  const interactive = branch || selectable || link || (row?.moves.length ?? 0) > 0;
   const indicator = row?.expanded
     ? 'chevron-down'
     : direction === 'rtl'
@@ -90,6 +104,10 @@ export function KiTreeItem(props: KiTreeItemProps) {
   function accessibilityAction({ nativeEvent }: AccessibilityActionEvent) {
     if (nativeEvent.actionName === action) disclose(action === 'expand');
     if (nativeEvent.actionName === 'select' && selectable) activate();
+    const moved = (row?.moves ?? []).find(
+      (direction) => moveActions[direction].name === nativeEvent.actionName,
+    );
+    if (moved) row?.move(moved);
   }
 
   return (
@@ -143,6 +161,7 @@ export function KiTreeItem(props: KiTreeItemProps) {
           {...(interactive ? disabledAndroidFocus(disabled) : passiveAccessibility())}
           accessibilityRole={interactive ? role : 'text'}
           accessibilityLabel={accessibilityLabel}
+          accessibilityHint={hint || undefined}
           accessibilityState={{
             disabled,
             expanded: branch ? row.expanded : undefined,
@@ -222,6 +241,17 @@ export function KiTreeItem(props: KiTreeItemProps) {
               {row ? row.label : children}
             </OverlayContent>
           </View>
+          {end !== undefined && (
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{ marginStart: 'auto', flexShrink: 0 }}
+            >
+              <OverlayContent style={{ color: ink, fontSize: tokens['ki-typography-size-body'] }}>
+                {end}
+              </OverlayContent>
+            </View>
+          )}
         </Pressable>
         {copyAction}
       </View>

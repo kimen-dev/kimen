@@ -89,6 +89,8 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S18 | Adapted | Reduced motion jumps immediately and requests screen-reader focus on the transcript. Stock React Native owns keyboard focus for generic views. |
 | S19 | Adapted | Native jump offset and shadow tokens set the floating placement. |
 | S20 | Not applicable | Message content is composed by the host. |
+| S21 | Not applicable | The message owns its event alignment. |
+| S22 | Not applicable | The message owns its event alignment. |
 
 ### ki-conversation-list
 
@@ -133,6 +135,8 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S18 | Not applicable | The transcript owns reduced-motion scrolling. |
 | S19 | Not applicable | The transcript owns jump tokens. |
 | S20 | Adapted | As on the web, the host explicitly composes a Markdown child to supply the heading and approved link action. Ordinary slot text stays literal. |
+| S21 | Adapted | The generated event alignment token places the event row at the leading edge and the text alignment token aligns wrapped text. The rule with no share takes no space. |
+| S22 | Adapted | The generated event alignment token places the event row at the trailing edge and the text alignment token aligns wrapped text. The rule with no share takes no space. |
 
 ### ki-message actions
 
@@ -189,3 +193,11 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S29 | Applies | Sending reports the text and structured mention identity. |
 | S30 | Applies | Android Back, VoiceOver escape and the named close action dismiss results, preserve the draft and return editor focus. |
 | S31 | Adapted | KiForm submits plain text for the mention draft. |
+| S32 | Adapted | The `top` node renders first inside the enclosure, before the attachment list and the editor, and is hidden from assistive technology and touch while disabled. |
+| S33 | Adapted | The app owns drops and pastes, so files reach the list through `addAttachments`. The top content neither intercepts nor changes that path. |
+| S34 | Adapted | In the bar layout, submitted and streaming hide the editor, attachment list, Attach files and tools without discarding them, and leave the status and Stop. The draft and files return when the response ends. |
+| S35 | Adapted | When the editor held focus as it hides, screen-reader focus moves to Stop. |
+| S36 | Adapted | When Stop held focus as the response ends, the editor takes focus again with its draft and screen-reader focus follows. |
+| S37 | Applies | Without the bar layout the editor stays and the writing status shows while streaming. |
+| S38 | Adapted | The bar keeps one message from submission through streaming, so the platform announcement is spoken once. |
+| S39 | Adapted | Platform activation of Stop emits the stop request and preserves the draft. |

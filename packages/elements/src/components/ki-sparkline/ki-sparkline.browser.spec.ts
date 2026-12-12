@@ -132,3 +132,109 @@ it('S6 takes the dark step of the neutral series ink', async () => {
     await media.emulateReducedMotion(null);
   }
 });
+
+function mountBars(values: string, attributes = 'height="40"') {
+  fixture.innerHTML = `<ki-stat label="Runs" value="7"><ki-sparkline slot="chart" type="bar" label="${label}" values="${values}" ${attributes}></ki-sparkline></ki-stat>`;
+  const trend = fixture.querySelector('ki-sparkline');
+  if (!trend) throw new Error('No sparkline fixture');
+  return trend;
+}
+
+function bars(trend: HTMLKiSparklineElement) {
+  return [...(trend.shadowRoot?.querySelectorAll('.bar') ?? [])].map((bar) =>
+    bar.getBoundingClientRect(),
+  );
+}
+
+function graphic(trend: HTMLKiSparklineElement) {
+  const image = trend.shadowRoot?.querySelector('[part="image"]');
+  if (!image) throw new Error('Trend did not render');
+  return image;
+}
+
+it('S7 draws one proportional bar per value in reading order and no line', async () => {
+  const trend = mountBars('1,4,3,7');
+  await expect.element(page.getByRole('img', { name: label })).toBeVisible();
+  expect(trend.shadowRoot?.querySelector('svg')).toBeNull();
+  const rects = bars(trend);
+  expect(rects).toHaveLength(4);
+  const area = graphic(trend).getBoundingClientRect();
+  for (const [index, fraction] of [1 / 7, 4 / 7, 3 / 7, 1].entries()) {
+    expect((rects[index]?.height ?? -1) / area.height).toBeCloseTo(fraction, 2);
+  }
+  for (const [index, rect] of rects.entries()) {
+    expect(rect.bottom).toBeCloseTo(area.bottom, 1);
+    expect(rect.width).toBeCloseTo(rects[0]?.width ?? -1, 1);
+    if (index > 0) expect(rect.left).toBeGreaterThan(rects[index - 1]?.right ?? Infinity);
+  }
+});
+
+it('S7 reverses the bars with the reading direction', async () => {
+  const trend = mountBars('1,4,3,7');
+  fixture.setAttribute('dir', 'rtl');
+  try {
+    await expect.element(page.getByRole('img', { name: label })).toBeVisible();
+    const rects = bars(trend);
+    expect(rects).toHaveLength(4);
+    for (const [index, rect] of rects.entries()) {
+      if (index > 0) expect(rect.right).toBeLessThan(rects[index - 1]?.left ?? -Infinity);
+    }
+  } finally {
+    fixture.removeAttribute('dir');
+  }
+});
+
+it('S8 places negative bars below the baseline shared with the positive bars', async () => {
+  const trend = mountBars('3,-3,6,-6');
+  await expect.element(page.getByRole('img', { name: label })).toBeVisible();
+  const [small, dip, tall, deep] = bars(trend);
+  const area = graphic(trend).getBoundingClientRect();
+  const baseline = area.top + area.height / 2;
+  expect(small?.bottom).toBeCloseTo(baseline, 1);
+  expect(tall?.bottom).toBeCloseTo(baseline, 1);
+  expect(dip?.top).toBeCloseTo(baseline, 1);
+  expect(deep?.top).toBeCloseTo(baseline, 1);
+  expect(tall?.top).toBeCloseTo(area.top, 1);
+  expect(deep?.bottom).toBeCloseTo(area.bottom, 1);
+  expect(small?.height).toBeCloseTo((tall?.height ?? 0) / 2, 1);
+  expect(dip?.height).toBeCloseTo(small?.height ?? -1, 1);
+});
+
+it('S9 names a bar trend and describes it like the line trend without a tab stop', async () => {
+  const description = 'Runs rose every day this week';
+  const described: Record<string, string | null | undefined>[] = [];
+  for (const type of ['line', 'bar']) {
+    fixture.innerHTML = `<ki-stat label="Runs" value="7"><ki-sparkline slot="chart" type="${type}" label="${label}" description="${description}" values="1,4,3,7"></ki-sparkline></ki-stat>`;
+    const trend = fixture.querySelector('ki-sparkline');
+    await expect.element(page.getByRole('img', { name: label })).toBeVisible();
+    if (!trend) throw new Error('No sparkline fixture');
+    const image = graphic(trend);
+    const reference = image.getAttribute('aria-describedby') ?? '';
+    described.push({
+      role: image.getAttribute('role'),
+      name: image.getAttribute('aria-label'),
+      description: (image.getRootNode() as ShadowRoot).getElementById(reference)?.textContent,
+    });
+    expect(trend.tabIndex).toBe(-1);
+    expect(trend.shadowRoot?.querySelector('[tabindex]')).toBeNull();
+    await expectAccessible(fixture);
+  }
+  expect(described[1]).toEqual(described[0]);
+  expect(described[1]).toEqual({ role: 'img', name: label, description });
+});
+
+it('S10 repaints the bars under the radius and gap tokens', async () => {
+  const trend = mountBars('1,4,3,7');
+  await expect.element(page.getByRole('img', { name: label })).toBeVisible();
+  const bar = trend.shadowRoot?.querySelector('.bar');
+  if (!bar) throw new Error('Trend did not render');
+  const gap = () => (bars(trend)[1]?.left ?? 0) - (bars(trend)[0]?.right ?? 0);
+  const before = { gap: gap(), radius: getComputedStyle(bar).borderTopLeftRadius };
+  expect(before.gap).toBeGreaterThan(0);
+  trend.style.setProperty('--ki-sparkline-bar-radius', '1px');
+  trend.style.setProperty('--ki-sparkline-bar-gap', '10px');
+  await expect.poll(() => getComputedStyle(bar).borderTopLeftRadius).toBe('1px');
+  expect(before.radius).not.toBe('1px');
+  expect(gap()).toBeCloseTo(10, 1);
+  expect(gap()).toBeGreaterThan(before.gap);
+});

@@ -6,6 +6,7 @@ import {
   Component,
   Element,
   Event,
+  forceUpdate,
   h,
   Prop,
   State,
@@ -13,6 +14,7 @@ import {
 } from '@stencil/core';
 import { localizer, watchLocale } from '../../utils/locale';
 import type { EventEmitter } from '@stencil/core';
+import { subscribeIcons } from '../../utils/icon-registry.mjs';
 import { afterCanceledClick } from '../../utils/after-canceled-click';
 import { consumeRepeatedEnter, getKeyboardIntent } from '../../utils/keyboard-intent';
 import { rovingFocusIndex } from '../../utils/roving-focus';
@@ -379,6 +381,7 @@ export class KiRating {
   }
 
   private unwatchLocale: (() => void) | undefined;
+  private stopListening: (() => void) | undefined;
 
   // Private: a public lifecycle method would change the frozen root signature.
   private connectedCallback(): void {
@@ -387,11 +390,20 @@ export class KiRating {
     this.unwatchLocale = watchLocale(this.host, () => {
       this.syncForm();
     });
+    this.stopListening?.();
+    // The glyph can register after the first render, for example when the lazy loader imports it.
+    if (Build.isBrowser) {
+      this.stopListening = subscribeIcons((name) => {
+        if (name === this.iconName) forceUpdate(this.host);
+      });
+    }
   }
 
   private disconnectedCallback(): void {
     this.unwatchLocale?.();
     this.unwatchLocale = undefined;
+    this.stopListening?.();
+    this.stopListening = undefined;
   }
 
   render() {

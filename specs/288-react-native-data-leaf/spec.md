@@ -134,6 +134,8 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S5 | Applies | The native track uses the same component token. |
 | S6 | Adapted | The reading is available to screen readers without a hardware navigation stop. |
 | S7 | Not applicable | The guarded catalog renderer is a later lot. |
+| S8 | Applies | A bare native bar keeps its round track and hairline edge. |
+| S9 | Adapted | The native track follows the radius, edge width, size and fill tokens. The fill is clipped by the track, so its ends follow the track radius. |
 
 ### ki-sparkline
 
@@ -147,6 +149,10 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S4 | Applies | Fewer than two finite values render no graphic. |
 | S5 | Applies | An omitted width follows the measured chart slot. |
 | S6 | Applies | The neutral ink follows the scheme. |
+| S7 | Applies | The bar form draws one native rectangle per value in reading order and no line. |
+| S8 | Applies | Negative values hang below one shared baseline. |
+| S9 | Adapted | The labeled image exposes the same name and description in one spoken summary without a hardware navigation stop. |
+| S10 | Applies | The bar radius and gap tokens set native corners and spacing. |
 
 ### ki-timeline
 

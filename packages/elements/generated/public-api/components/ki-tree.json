@@ -1,6 +1,22 @@
 {
   "component": {
     "attributes": {
+      "cancel-label": {
+        "default": "'Move cancelled: {item}'",
+        "deprecatedSince": null,
+        "description": "Localized announcement of a move that was cancelled or refused. Uses {item}.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "destination-label": {
+        "default": "'{parent}, position {position}'",
+        "deprecatedSince": null,
+        "description": "Localized announcement of the position a drag points at. Uses {parent} and {position}.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "label": {
         "default": "'Tree'",
         "deprecatedSince": null,
@@ -8,6 +24,30 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "pickup-label": {
+        "default": "'Picked up {item}'",
+        "deprecatedSince": null,
+        "description": "Localized announcement when a drag picks up an item. Uses {item}.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "reorderable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Lets people reorder items by dragging a row or with Alt and the arrow\nkeys. The tree only requests each move. Apply it to your own list of items.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
+      },
+      "request-label": {
+        "default": "'Move requested: {item} to {parent}, position {position}'",
+        "deprecatedSince": null,
+        "description": "Localized announcement of a requested move. Uses {item}, {parent} and {position}.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
       },
       "selection": {
         "default": "'single'",
@@ -126,6 +166,14 @@
     },
     "description": "A named hierarchy with collapsible branches and independent keyboard focus.",
     "events": {
+      "ki-move": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Requests moving an item to a new position. Positions are zero-based among\nthe item children of one parent, and `to.index` counts after the item is\ntaken out. The tree does not move anything itself. Reorder your own items\nto confirm. Call `preventDefault()` to refuse the move, which\nannounces its cancellation.",
+        "replacement": null,
+        "required": false,
+        "type": "CustomEvent<KiTreeMoveDetail>"
+      },
       "ki-selection-change": {
         "default": null,
         "deprecatedSince": null,
@@ -147,6 +195,22 @@
       }
     },
     "properties": {
+      "cancelLabel": {
+        "default": "'Move cancelled: {item}'",
+        "deprecatedSince": null,
+        "description": "Localized announcement of a move that was cancelled or refused. Uses {item}.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "destinationLabel": {
+        "default": "'{parent}, position {position}'",
+        "deprecatedSince": null,
+        "description": "Localized announcement of the position a drag points at. Uses {parent} and {position}.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "label": {
         "default": "'Tree'",
         "deprecatedSince": null,
@@ -154,6 +218,30 @@
         "replacement": null,
         "required": false,
         "type": "string"
+      },
+      "pickupLabel": {
+        "default": "'Picked up {item}'",
+        "deprecatedSince": null,
+        "description": "Localized announcement when a drag picks up an item. Uses {item}.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
+      "reorderable": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Lets people reorder items by dragging a row or with Alt and the arrow\nkeys. The tree only requests each move. Apply it to your own list of items.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
+      },
+      "requestLabel": {
+        "default": "'Move requested: {item} to {parent}, position {position}'",
+        "deprecatedSince": null,
+        "description": "Localized announcement of a requested move. Uses {item}, {parent} and {position}.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
       },
       "selection": {
         "default": "'single'",
@@ -189,6 +277,18 @@
           "value"
         ],
         "signature": "interface KiTree extends Components.KiTree, HTMLElement {\n}\nexport const KiTree: {\n    prototype: KiTree;\n    new (): KiTree;\n};"
+      },
+      "KiTreeMoveDetail": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiTreeMoveDetail {\n    item: HTMLKiTreeItemElement;\n    from: KiTreePosition;\n    to: KiTreePosition;\n}"
+      },
+      "KiTreePosition": {
+        "kinds": [
+          "type"
+        ],
+        "signature": "interface KiTreePosition {\n    parent: HTMLKiTreeItemElement | null;\n    index: number;\n}"
       },
       "KiTreeSelection": {
         "kinds": [

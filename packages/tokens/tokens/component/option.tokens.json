@@ -66,6 +66,14 @@
           "$value": "{ki.text.low-em}",
           "$description": "color used by the option component for disabled foreground."
         }
+      },
+      "end-fg": {
+        "$value": "{ki.text.supporting}",
+        "$description": "Ink of the end content (a status word or badge) after the label of an option in a select list."
+      },
+      "end-font-size": {
+        "$value": "{ki.typography.size.caption-1}",
+        "$description": "Type size of the end content of an option."
       }
     }
   }

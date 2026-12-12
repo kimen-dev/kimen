@@ -71,26 +71,41 @@ slot[name="avatar"]::slotted(*) {
 .event {
   --_ki-message-fg: var(--ki-message-event-fg);
 
+  /* The two rules share the line in the ratio set by the align token. */
+  --_ki-message-event-lead: calc(var(--ki-message-event-align) * 2);
+  --_ki-message-event-trail: calc((1 - var(--ki-message-event-align)) * 2);
+
   display: flex;
   align-items: center;
-  gap: var(--ki-layout-spacing-md);
   color: var(--_ki-message-fg);
   font-size: var(--ki-typography-size-caption-2);
   line-height: var(--ki-typography-line-height-caption-2);
-  text-align: center;
+  text-align: var(--ki-message-event-text-align);
 }
 
 .event::before,
 .event::after {
   content: "";
-  flex: 1 0 0;
+  flex-basis: 0;
+  flex-shrink: 0;
   border-block-start: var(--ki-control-border-width) solid var(--ki-outline-low-em);
+}
+
+/* The gap beside a rule disappears with the rule. */
+.event::before {
+  flex-grow: var(--_ki-message-event-lead);
+  margin-inline-end: calc(var(--ki-layout-spacing-md) * min(1, var(--_ki-message-event-lead)));
+}
+
+.event::after {
+  flex-grow: var(--_ki-message-event-trail);
+  margin-inline-start: calc(var(--ki-layout-spacing-md) * min(1, var(--_ki-message-event-trail)));
 }
 
 .event [part="content"] {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: var(--ki-message-event-text-align);
   gap: var(--ki-layout-spacing-md);
 }
 

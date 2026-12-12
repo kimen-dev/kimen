@@ -393,13 +393,17 @@ const messages: LocaleMessages = {
     rootLabel: 'Raíz',
   },
   'ki-kbd': {
+    altKeyLabel: 'Alt',
     altLabel: 'Alt',
     commandLabel: 'Comando',
+    controlKeyLabel: 'Ctrl',
     controlLabel: 'Control',
     enterLabel: 'Intro',
+    escapeKeyLabel: 'Esc',
     escapeLabel: 'Escape',
     metaLabel: 'Meta',
     optionLabel: 'Opción',
+    shiftKeyLabel: 'Mayús',
     shiftLabel: 'Mayúsculas',
   },
   'ki-lightbox': {
@@ -498,6 +502,7 @@ const messages: LocaleMessages = {
   'ki-prompt-input': {
     attachLabel: 'Adjuntar archivos',
     attachmentsLabel: 'Adjuntos',
+    busyMessage: 'Pensando…',
     closeLabel: 'Cerrar',
     commandLabel: 'Comando',
     fileCountMessage: '{name} supera el número máximo de adjuntos.',
@@ -733,13 +738,21 @@ const messages: LocaleMessages = {
     seekLabel: 'Reproducir desde {time}',
   },
   'ki-tree': {
+    cancelLabel: 'Movimiento cancelado: {item}',
+    destinationLabel: '{parent}, posición {position}',
     label: 'Árbol',
+    pickupLabel: 'Se ha cogido {item}',
+    requestLabel: 'Movimiento solicitado: {item} a {parent}, posición {position}',
   },
   'ki-tree-item': {
     collapseLabel: 'Contraer',
     expandLabel: 'Expandir',
     levelLabel: 'Nivel {level}',
     loadingLabel: 'Cargando',
+    moveDownLabel: 'Mover abajo',
+    moveInLabel: 'Mover dentro',
+    moveOutLabel: 'Mover fuera',
+    moveUpLabel: 'Mover arriba',
     selectLabel: 'Seleccionar',
   },
   'ki-user-menu': {

@@ -59,6 +59,16 @@ import '@kimen/elements/icons/file-code';
 </ki-tree>
 ```
 
+## Show a status at the end of the row
+
+Put a short word or badge in the `end` slot, such as a draft or published marker. It sits at the end of the row. Assistive technology reads it as the item's description, after the name, so it never changes the name. Type-ahead matches the label only. Keep the content non-interactive.
+
+```html
+<ki-tree label="Documents">
+  <ki-tree-item>Introduction<span slot="end">draft</span></ki-tree-item>
+</ki-tree>
+```
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-tree-item`: the default, only the tokens ki-tree-item needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -83,11 +93,13 @@ None.
 ## Slots
 
 - (default): The row label or native destination, and directly nested ki-tree-item children.
+- `end`: A short status word or badge at the end of the row, such as draft or published. Assistive technology reads it as the item's description after its name, and it never joins the name or the type-ahead text. Keep it non-interactive.
 
 ## Parts
 
 - `checkbox`: Check-state indicator and hit area in multiple selection.
 - `disclosure`: Leading hit area and direction indicator of a branch.
+- `end`: The container of the end slot. Hidden while the slot is empty.
 - `group`: The region containing the expanded child items.
 - `label`: Visible row text or native destination link.
 - `row`: The painted and focus-highlighted item row.

@@ -1,10 +1,20 @@
-import { Component, Element, Listen, Prop, State, h, type VNode } from '@stencil/core';
+import {
+  Build,
+  Component,
+  Element,
+  Listen,
+  Prop,
+  State,
+  forceUpdate,
+  h,
+  type VNode,
+} from '@stencil/core';
 import {
   defaultSlotAnchor,
   isNativeAnchorCurrent,
   isNativeAnchorFocusVisible,
 } from '../../utils/default-slot-anchor';
-import { getIcon } from '../../utils/icon-registry.mjs';
+import { getIcon, subscribeIcons } from '../../utils/icon-registry.mjs';
 import { localizer, watchLocale } from '../../utils/locale';
 import {
   DEFAULT_COUNT_LABEL,
@@ -69,6 +79,7 @@ export class KiSidebarItem {
 
   private observer?: MutationObserver;
   private unwatchLocale: (() => void) | undefined;
+  private stopListening: (() => void) | undefined;
 
   connectedCallback(): void {
     this.unwatchLocale?.();
@@ -95,6 +106,13 @@ export class KiSidebarItem {
     });
     if (sidebar)
       this.observer.observe(sidebar, { attributes: true, attributeFilter: ['collapsed'] });
+    // The glyph can register after the first render, for example when the lazy loader imports it.
+    if (Build.isBrowser) {
+      this.stopListening = subscribeIcons((name) => {
+        if (name === this.iconName) forceUpdate(this.host);
+      });
+    }
+    forceUpdate(this.host);
   }
 
   componentWillLoad(): void {
@@ -105,6 +123,8 @@ export class KiSidebarItem {
     this.unwatchLocale?.();
     this.unwatchLocale = undefined;
     this.observer?.disconnect();
+    this.stopListening?.();
+    this.stopListening = undefined;
   }
 
   @Listen('focusin')

@@ -58,6 +58,24 @@ it('S1 keeps the role-specific typography for message bodies', async () => {
   expect(screen.getByText('Searched')).toHaveStyle({ fontSize: 11, textAlign: 'center' });
 });
 
+it.each([
+  ['S21', 0, 'start', 'flex-start', 'auto'],
+  ['S22', 1, 'end', 'flex-end', 'right'],
+] as const)(
+  '%s places the event row and aligns its text from the event alignment tokens',
+  async (_id, align, edge, alignSelf, textAlign) => {
+    await renderNavigation(
+      <KiConversation>
+        <KiMessage messageRole="event">Seed updated</KiMessage>
+      </KiConversation>,
+      messageGroups,
+      { tokens: { 'ki-message-event-align': align, 'ki-message-event-text-align': edge } },
+    );
+    expect(screen.getByTestId('kimen-message-event')).toHaveStyle({ alignSelf });
+    expect(screen.getByText('Seed updated')).toHaveStyle({ textAlign });
+  },
+);
+
 it('S10 S13 streams a static caret and queues one full reply on completion', async () => {
   const spoken = announce();
   const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockClear();

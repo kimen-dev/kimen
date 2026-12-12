@@ -24,3 +24,18 @@ export const Playground: StoryObj<Args> = {
     </ki-tree>
   ),
 };
+
+export const EndStatus: StoryObj<Args> = {
+  render: () => (
+    <ki-tree label="Documents">
+      <ki-tree-item>
+        Introduction
+        <span slot="end">draft</span>
+      </ki-tree-item>
+      <ki-tree-item>
+        Setup
+        <span slot="end">published</span>
+      </ki-tree-item>
+    </ki-tree>
+  ),
+};

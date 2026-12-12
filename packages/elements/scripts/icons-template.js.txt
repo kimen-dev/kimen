@@ -1,0 +1,25 @@
+// Generated from the glyph inventory by scripts/write-loader.mjs.
+// The loader imports this module the first time a page names a glyph.
+
+// The names `icons/<name>.js` can take, kebab-case from the vendored Lucide
+// inventory. Nothing else reaches the import below, so a name from markup can
+// never climb out of the icons folder or name another file.
+const glyphName = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
+const registryKey = Symbol.for('kimen.icon-registry.v1');
+const requested = new Set();
+// Not a path the bundler can follow: the glyphs stay beside the package, not in the bundle.
+const glyphs = new URL(/* @vite-ignore */ /* webpackIgnore: true */ '../icons/', import.meta.url);
+
+/** Imports each glyph module once. It settles after every import has finished and never rejects. */
+export function loadIcons(names) {
+  const imports = [];
+  for (const name of names) {
+    if (!glyphName.test(name) || requested.has(name) || globalThis[registryKey]?.has(name)) continue;
+    requested.add(name);
+    // Resolved against this file, so a page that serves the package as static
+    // files fetches only the glyph it names. The comments keep bundlers from
+    // turning the import into a map of every glyph (see spec 167).
+    imports.push(import(/* @vite-ignore */ /* webpackIgnore: true */ new URL(`${name}.js`, glyphs).href));
+  }
+  return Promise.allSettled(imports);
+}

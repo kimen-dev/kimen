@@ -33,6 +33,13 @@ export interface KiOptionProps {
    */
   children?: ReactNode;
   /**
+   * A status word or badge shown after the label in a select row. It
+   * never becomes part of the option's name: assistive technology reads it as the
+   * option's description, and the label stays the accessible name and the
+   * typeahead text.
+   */
+  end?: ReactNode;
+  /**
    * Decorative content shown before the label in a combobox row.
    */
   start?: ReactNode;

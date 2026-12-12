@@ -29,11 +29,15 @@ interface EventEmitter<T> {
  * @whenNotToUse standalone controls, form checkboxes, or a row with other
  * interactive descendants.
  * @slot - The row label or native destination, and directly nested ki-tree-item children.
+ * @slot end - A short status word or badge at the end of the row, such as draft or published.
+ * Assistive technology reads it as the item's description after its name, and it
+ * never joins the name or the type-ahead text. Keep it non-interactive.
  * @managedSlot children - Direct child items are projected into the branch group by ki-tree.
  * @part row - The painted and focus-highlighted item row.
  * @part disclosure - Leading hit area and direction indicator of a branch.
  * @part checkbox - Check-state indicator and hit area in multiple selection.
  * @part label - Visible row text or native destination link.
+ * @part end - The container of the end slot. Hidden while the slot is empty.
  * @part group - The region containing the expanded child items.
  */
 // The focusable row owns its sibling group within the same shadow root.
@@ -86,6 +90,7 @@ export class KiTreeItem {
   @Event({ eventName: 'ki-load', bubbles: true, composed: true, cancelable: false })
   kiLoad!: EventEmitter<{ item: HTMLKiTreeItemElement }>;
 
+  @State() private hasEnd = false;
   @State() private nativeLink = false;
   @State() private nativeCurrent = false;
   @State() private nativeFocusVisible = false;
@@ -94,6 +99,16 @@ export class KiTreeItem {
   private serverBranch = false;
 
   private unwatchLocale: (() => void) | undefined;
+
+  private readEnd = (): void => {
+    this.hasEnd = Array.from(this.host.children).some(
+      (child) => child.getAttribute('slot') === 'end',
+    );
+  };
+
+  componentWillLoad(): void {
+    this.readEnd();
+  }
 
   connectedCallback(): void {
     this.unwatchLocale?.();
@@ -211,7 +226,7 @@ export class KiTreeItem {
       ? {
           role: 'treeitem',
           'aria-label': authoredLabel,
-          'aria-labelledby': authoredLabel ? null : 'label',
+          'aria-labelledby': authoredLabel || this.hasEnd ? null : 'label',
           'aria-level': this.host.getAttribute('aria-level') ?? this.serverLevel(),
           'aria-expanded':
             this.host.getAttribute('aria-expanded') ??
@@ -225,6 +240,7 @@ export class KiTreeItem {
       <div
         part="row"
         key="row"
+        aria-describedby={this.hasEnd ? 'end' : undefined}
         {...Object.fromEntries(
           Object.entries(serverAttributes).filter(([, value]) => value !== null),
         )}
@@ -265,6 +281,9 @@ export class KiTreeItem {
             <slot />
           </span>
         )}
+        <span id="end" part="end" aria-hidden="true" hidden={!this.hasEnd}>
+          <slot name="end" onSlotchange={this.readEnd} />
+        </span>
       </div>,
       <div id="children" part="group" role="group" key="group" hidden={!open}>
         {this.loading && (

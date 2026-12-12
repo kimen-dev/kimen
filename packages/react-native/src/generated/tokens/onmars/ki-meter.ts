@@ -7,6 +7,7 @@ const data = { base: [{
   "ki-meter-danger-color": "#c21a45",
   "ki-meter-gauge-size": 40,
   "ki-meter-indicator-color": "#bc4c26",
+  "ki-meter-indicator-radius": 1000,
   "ki-meter-label-gap": 6,
   "ki-meter-marker-inset": 2,
   "ki-meter-reading-gap": 12,
@@ -15,6 +16,8 @@ const data = { base: [{
   "ki-meter-target-color": "#181613",
   "ki-meter-target-width": 2,
   "ki-meter-track-color": "#ebe7e1",
+  "ki-meter-track-edge-width": 1,
+  "ki-meter-track-radius": 1000,
   "ki-meter-track-size": 8,
   "ki-meter-warning-color": "#945b05",
 }, {}], dark: [{"ki-meter-danger-color":"#f1989f","ki-meter-indicator-color":"#dd6f48","ki-meter-success-color":"#9cda9b","ki-meter-target-color":"#edebe7","ki-meter-track-color":"#312f2b","ki-meter-warning-color":"#fbcb84"},{}], profiles: {

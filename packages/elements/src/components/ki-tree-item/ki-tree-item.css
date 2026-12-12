@@ -59,6 +59,17 @@
   user-select: text;
 }
 
+[part="end"] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: var(--ki-tree-item-gap);
+}
+
+[part="end"][hidden] {
+  display: none;
+}
+
 [part="disclosure"],
 [part="checkbox"] {
   flex: none;
@@ -133,6 +144,49 @@
   color: var(--ki-tree-icon-fg);
 }
 
+:host([data-ki-reorderable]:not([disabled])) [part="row"] {
+  cursor: grab;
+}
+
+:host([data-ki-reorderable]) [part="label"] {
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:host([data-ki-tree-picked]:not([disabled])) [part="row"] {
+  cursor: grabbing;
+  outline: var(--ki-tree-focus-ring-width) dashed var(--ki-tree-focus-ring-color);
+  outline-offset: calc(-1 * var(--ki-tree-focus-ring-width));
+}
+
+:host([data-ki-tree-drop]:not([disabled])) [part="row"] {
+  position: relative;
+}
+
+:host([data-ki-tree-drop="inside"]:not([disabled])) [part="row"] {
+  outline: var(--ki-tree-focus-ring-width) solid var(--ki-tree-focus-ring-color);
+  outline-offset: calc(-1 * var(--ki-tree-focus-ring-width));
+}
+
+:host([data-ki-tree-drop="before"]) [part="row"]::before,
+:host([data-ki-tree-drop="after"]) [part="row"]::after {
+  position: absolute;
+  inset-inline: 0;
+  block-size: var(--ki-tree-focus-ring-width);
+  background-color: var(--ki-tree-focus-ring-color);
+  pointer-events: none;
+  content: "";
+}
+
+:host([data-ki-tree-drop="before"]) [part="row"]::before {
+  inset-block-start: 0;
+}
+
+:host([data-ki-tree-drop="after"]) [part="row"]::after {
+  inset-block-end: 0;
+}
+
 :host(:dir(rtl)) [part="disclosure"] ki-icon {
   transform: scaleX(-1);
 }
@@ -186,9 +240,20 @@
     color: GrayText;
   }
 
+  :host([data-ki-tree-drop="before"]) [part="row"]::before,
+  :host([data-ki-tree-drop="after"]) [part="row"]::after {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+
   [part="row"]:is([aria-selected="true"], [aria-checked="true"]):focus-visible,
   [part="row"].native-focus-visible:is([aria-selected="true"], [aria-checked="true"]) {
     outline-color: HighlightText;
+  }
+
+  :host([data-ki-tree-picked]:not([disabled])) [part="row"],
+  :host([data-ki-tree-drop="inside"]:not([disabled])) [part="row"] {
+    outline-color: Highlight;
   }
 }
 

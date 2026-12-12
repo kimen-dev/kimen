@@ -38,6 +38,21 @@ export const Streaming: Story = {
   args: { status: 'streaming' },
 };
 
+export const Context: Story = {
+  render: (args) => (
+    <ki-prompt-input {...args}>
+      <div slot="top" role="group" aria-label="Context">
+        <ki-chip>In: Part II</ki-chip>
+      </div>
+      <q slot="top">The passage the person selected.</q>
+    </ki-prompt-input>
+  ),
+};
+
+export const BusyBar: Story = {
+  args: { busyLayout: 'bar', status: 'submitted', value: 'I have a follow-up question.' },
+};
+
 export const ModifierEnter: Story = {
   args: { submitOn: 'mod-enter', value: 'Enter adds a line. Control or Command with Enter sends.' },
 };

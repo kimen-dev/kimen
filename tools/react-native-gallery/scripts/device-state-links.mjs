@@ -90,6 +90,7 @@ export const matrixStateLinks = {
   'ki-prompt-input': {
     ...rows('116-ki-prompt-input', [8], 'state-1'),
     ...rows('116-ki-prompt-input', [30], 'dismiss-mentions'),
+    ...rows('116-ki-prompt-input', [35, 36], 'busy-bar'),
   },
   'ki-qr': rows('026-ki-qr', [5], 'state-1'),
   'ki-radio-group': {
@@ -101,7 +102,10 @@ export const matrixStateLinks = {
     ...rows('099-ki-search', [11], 'recent-searches'),
   },
   'ki-select': rows('005-ki-select', [22], 'disabled-country'),
-  'ki-sparkline': rows('181-ki-sparkline', [3], 'state-2'),
+  'ki-sparkline': {
+    ...rows('181-ki-sparkline', [3], 'state-2'),
+    ...rows('181-ki-sparkline', [9], 'state-4'),
+  },
   'ki-stat': rows('088-ki-stat', [5], 'state-1'),
   'ki-step': rows('092-ki-stepper', [6, 15], 'state-1'),
   'ki-stepper': rows('092-ki-stepper', [6], 'state-3'),

@@ -891,6 +891,200 @@ describe('prompt mentions', () => {
   });
 });
 
+const frame = () =>
+  new Promise<void>((resolve) =>
+    requestAnimationFrame(() => {
+      resolve();
+    }),
+  );
+
+function shown(element: Element): boolean {
+  return element.checkVisibility();
+}
+
+describe('top slot', () => {
+  const context = `<ul slot="top" aria-label="Context"><li><ki-chip>In: Part II</ki-chip></li><li>“Quoted passage”</li></ul>`;
+
+  async function mountWithTop(attributes = ''): Promise<Composer> {
+    document.body.innerHTML = `<main><ki-prompt-input label="Message Kimen Assistant" ${attributes}>${context}</ki-prompt-input></main>`;
+    await expect
+      .element(page.getByRole('textbox', { name: 'Message Kimen Assistant' }))
+      .toBeVisible();
+    const host = document.querySelector<Composer>('ki-prompt-input');
+    if (!host) throw new Error('Missing composer');
+    return host;
+  }
+
+  it('S32 places top content before the attachments and the field inside the enclosure', async () => {
+    const host = await mountWithTop('accept=".csv"');
+    drop(host, file());
+    await expect.element(removeFile()).toBeVisible();
+    const top = part(host, 'top');
+    const chips = requiredElement('ul');
+    expect(shown(top)).toBe(true);
+    expect(
+      top.compareDocumentPosition(part(host, 'attachments')) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      top.compareDocumentPosition(textbox(host)) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    const enclosure = part(host, 'field').getBoundingClientRect();
+    const inside = chips.getBoundingClientRect();
+    expect(inside.top).toBeGreaterThanOrEqual(enclosure.top);
+    expect(inside.bottom).toBeLessThanOrEqual(
+      part(host, 'attachments').getBoundingClientRect().top,
+    );
+    expect(inside.bottom).toBeLessThanOrEqual(textbox(host).getBoundingClientRect().top);
+    await expectAccessible(requiredElement('main'));
+  });
+
+  it('S32 hides an empty top slot so it adds no space', async () => {
+    const host = await mount();
+    expect(shown(part(host, 'top'))).toBe(false);
+  });
+
+  it('S33 still attaches files dropped onto the top content', async () => {
+    const host = await mountWithTop('accept=".csv"');
+    const entry = file();
+    requiredElement('ul').dispatchEvent(
+      new DragEvent('drop', { dataTransfer: files(entry), bubbles: true, cancelable: true }),
+    );
+    await expect.element(removeFile()).toBeVisible();
+    expect(part(host, 'attachments').textContent).toContain(entry.name);
+  });
+});
+
+describe('busy bar', () => {
+  async function mountBar(attributes = ''): Promise<Composer> {
+    document.body.innerHTML = `<main><ki-prompt-input label="Message Kimen Assistant" busy-layout="bar" accept=".csv" value="Next message" ${attributes}>
+      <button slot="tools" type="button">Model</button></ki-prompt-input></main>`;
+    await expect
+      .element(page.getByRole('textbox', { name: 'Message Kimen Assistant' }))
+      .toBeVisible();
+    const host = document.querySelector<Composer>('ki-prompt-input');
+    if (!host) throw new Error('Missing composer');
+    return host;
+  }
+
+  it.each(['submitted', 'streaming'] as const)(
+    'S34 replaces the field with the status and Stop while %s',
+    async (status) => {
+      const host = await mountBar();
+      drop(host, file());
+      await expect.element(removeFile()).toBeVisible();
+      host.status = status;
+      await expect.element(stopButton()).toBeVisible();
+      expect(shown(textbox(host))).toBe(false);
+      expect(shown(part(host, 'attachments'))).toBe(false);
+      expect(shown(part(host, 'attach'))).toBe(false);
+      expect(shown(part(host, 'tools'))).toBe(false);
+      expect(part(host, 'status').textContent).toBe('Thinking…');
+      expect(shown(part(host, 'status'))).toBe(true);
+      expect(part(host, 'busy')).toBe(part(host, 'actions'));
+      expect(textbox(host).value).toBe('Next message');
+      await expectAccessible(requiredElement('main'));
+      host.status = 'idle';
+      await expect.element(sendButton()).toBeEnabled();
+      expect(shown(textbox(host))).toBe(true);
+      expect(textbox(host).value).toBe('Next message');
+      expect(part(host, 'attachments').textContent).toContain('incidents.csv');
+    },
+  );
+
+  it('S35 moves focus to Stop when the focused field gives way to the bar', async () => {
+    const host = await mountBar();
+    textbox(host).focus();
+    host.status = 'submitted';
+    await expect.poll(() => host.shadowRoot?.activeElement?.getAttribute('part')).toBe('stop');
+  });
+
+  it('S35 leaves focus alone when it was outside the composer', async () => {
+    const host = await mountBar();
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    outside.focus();
+    host.status = 'submitted';
+    await expect.element(stopButton()).toBeVisible();
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it('S36 returns focus to the field with its draft when the response ends', async () => {
+    const host = await mountBar();
+    textbox(host).focus();
+    host.status = 'streaming';
+    await expect.poll(() => host.shadowRoot?.activeElement?.getAttribute('part')).toBe('stop');
+    host.status = 'idle';
+    await expect.poll(() => host.shadowRoot?.activeElement).toBe(textbox(host));
+    expect(textbox(host).value).toBe('Next message');
+  });
+
+  it('S36 does not take focus back from elsewhere', async () => {
+    const host = await mountBar();
+    textbox(host).focus();
+    host.status = 'streaming';
+    await expect.poll(() => host.shadowRoot?.activeElement?.getAttribute('part')).toBe('stop');
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    outside.focus();
+    host.status = 'idle';
+    await expect.element(sendButton()).toBeVisible();
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it('S37 keeps the field and the writing status in the default layout', async () => {
+    const host = await mount('value="Next message"');
+    host.status = 'streaming';
+    await expect.element(stopButton()).toBeVisible();
+    expect(shown(textbox(host))).toBe(true);
+    expect(part(host, 'status').textContent).toBe('Writing…');
+    expect(part(host, 'actions').getAttribute('part')).toBe('actions');
+  });
+
+  it('S38 keeps one polite status that is not rewritten between submitted and streaming', async () => {
+    const host = await mountBar();
+    host.status = 'submitted';
+    await expect.element(stopButton()).toBeVisible();
+    const live = part(host, 'status');
+    expect(live.textContent).toBe('Thinking…');
+    expect(host.shadowRoot?.querySelectorAll('[part~="status"][aria-live="polite"]')).toHaveLength(
+      1,
+    );
+    const changes = vi.fn();
+    const observer = new MutationObserver(changes);
+    observer.observe(live, { childList: true, characterData: true, subtree: true });
+    host.status = 'streaming';
+    await frame();
+    await frame();
+    await frame();
+    observer.disconnect();
+    expect(changes).not.toHaveBeenCalled();
+    expect(part(host, 'status')).toBe(live);
+    expect(live.textContent).toBe('Thinking…');
+  });
+
+  it('S39 stops from the keyboard and preserves the draft', async () => {
+    const host = await mountBar();
+    const stopped = requests(host, 'ki-stop');
+    textbox(host).focus();
+    host.status = 'submitted';
+    await expect.poll(() => host.shadowRoot?.activeElement?.getAttribute('part')).toBe('stop');
+    await userEvent.keyboard('{Enter}');
+    expect(stopped).toHaveBeenCalledTimes(1);
+    expect(textbox(host).value).toBe('Next message');
+  });
+
+  it('S34 ignores files dropped while the bar is shown', async () => {
+    const host = await mountBar();
+    host.status = 'streaming';
+    await expect.element(stopButton()).toBeVisible();
+    drop(host, file());
+    await frame();
+    host.status = 'idle';
+    await expect.element(sendButton()).toBeEnabled();
+    expect(part(host, 'attachments').querySelectorAll('li')).toHaveLength(0);
+  });
+});
+
 it('uses 13px for typed drafts and matches the neutral toolbar tool ink', async () => {
   document.body.innerHTML = `<ki-prompt-input label="Message" accept=".csv">
     <ki-icon-button slot="tools" label="Add context" variant="quaternary" size="sm">

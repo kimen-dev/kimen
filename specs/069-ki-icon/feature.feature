@@ -91,3 +91,21 @@ Feature: ki-icon displays an imported Lucide glyph
     Given a toolbar that gives each circle-check icon a 24 by 24 pixel box
     When the page displays the toolbar with too little room for its content
     Then each glyph fills its 24-pixel box, centred, and keeps that size
+
+  # S16
+  Scenario: Draw a glyph that registers after the icon rendered
+    Given a page displays an icon named telescope before its glyph is imported
+    When the application imports telescope
+    Then the icon draws the telescope glyph
+
+  # S17
+  Scenario: Report an unregistered name once in development
+    Given a development build of a page that imported no glyph for the name kimen-no-such-glyph
+    When the page displays two icons with that name
+    Then the console warns once, naming kimen-no-such-glyph
+
+  # S18
+  Scenario: Keep the declared selection when the page loads glyphs on demand
+    Given the guarded surface selected circle-check and the page's loader registered the glyph house
+    When a spec names house
+    Then the surface reports the unavailable-icon issue

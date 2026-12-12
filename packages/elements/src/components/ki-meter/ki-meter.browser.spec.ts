@@ -140,6 +140,43 @@ it('S6 stays outside the keyboard tab order', async () => {
   expect(document.activeElement).toBe(after);
 });
 
+it('S8 keeps the round ends and hairline outline of the bar without overrides', async () => {
+  const meter = mount();
+  await expect.element(page.getByRole('meter', { name: 'Storage' })).toBeVisible();
+  const reference = document.createElement('span');
+  reference.style.cssText =
+    'border-radius:var(--ki-progress-linear-radius);outline:var(--ki-data-graphic-hairline) solid currentcolor';
+  fixture.append(reference);
+  const expected = getComputedStyle(reference);
+  const track = getComputedStyle(part(meter, 'track'));
+  const fill = getComputedStyle(part(meter, 'indicator'));
+  expect(expected.borderTopLeftRadius).not.toBe('0px');
+  expect(track.borderTopLeftRadius).toBe(expected.borderTopLeftRadius);
+  expect(track.borderBottomRightRadius).toBe(expected.borderBottomRightRadius);
+  expect(fill.borderTopLeftRadius).toBe(expected.borderTopLeftRadius);
+  expect(fill.borderBottomRightRadius).toBe(expected.borderBottomRightRadius);
+  expect(track.outlineWidth).toBe(expected.outlineWidth);
+  expect(track.outlineWidth).not.toBe('0px');
+});
+
+it('S9 draws a flat bar through the track and fill tokens', async () => {
+  const meter = mount();
+  await expect.element(page.getByRole('meter', { name: 'Storage' })).toBeVisible();
+  meter.style.setProperty('--ki-meter-track-radius', '2px');
+  meter.style.setProperty('--ki-meter-indicator-radius', '2px');
+  meter.style.setProperty('--ki-meter-track-edge-width', '0px');
+  meter.style.setProperty('--ki-meter-track-size', '6px');
+  const track = part(meter, 'track');
+  const fill = part(meter, 'indicator');
+  await expect.poll(() => getComputedStyle(track).borderTopLeftRadius).toBe('2px');
+  expect(getComputedStyle(track).borderBottomRightRadius).toBe('2px');
+  expect(getComputedStyle(fill).borderTopLeftRadius).toBe('2px');
+  expect(getComputedStyle(fill).borderBottomRightRadius).toBe('2px');
+  expect(getComputedStyle(track).outlineWidth).toBe('0px');
+  expect(track.getBoundingClientRect().height).toBeCloseTo(6, 1);
+  expect(fill.getBoundingClientRect().height).toBeCloseTo(6, 1);
+});
+
 it('preserves a small measurement in print and in the meter reading', async () => {
   mount({ value: 0.0004, unit: 's' });
   await expect.element(page.getByText('0.0004 s')).toBeVisible();

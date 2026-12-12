@@ -118,6 +118,7 @@ export default defineConfig({
             'guides/component-rules',
             'guides/tokens',
             'guides/accessibility',
+            'guides/end-to-end-testing',
             'guides/languages',
             'guides/frameworks',
             'guides/server-rendered-pages',

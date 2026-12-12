@@ -87,7 +87,9 @@ export function KiMeter(props: KiMeterProps): ReactElement {
   const trackHeight = bullet ? tokens['ki-meter-bullet-size'] : tokens['ki-meter-track-size'];
   const trackColor = tokens['ki-meter-track-color'];
   const lineWidth = tokens['ki-meter-track-size'] * 1.5;
-  const edgeWidth = tokens['ki-control-border-width'];
+  const edgeWidth = tokens['ki-meter-track-edge-width'];
+  const edgeInk = tokens['ki-text-med-em'];
+  const hairline = tokens['ki-control-border-width'];
   const targetWidth = tokens['ki-meter-target-width'];
   const gaugeWidth = tokens['ki-meter-gauge-size'] * 3;
   const gaugeHeight = (gaugeWidth * 78) / 136;
@@ -140,7 +142,7 @@ export function KiMeter(props: KiMeterProps): ReactElement {
                   <Path
                     d={gaugeArc}
                     fill="none"
-                    stroke={tokens['ki-text-med-em']}
+                    stroke={edgeInk}
                     strokeWidth={lineWidth + 2 * edgeWidth}
                     strokeLinecap="round"
                   />
@@ -166,7 +168,7 @@ export function KiMeter(props: KiMeterProps): ReactElement {
                       <Line
                         {...gaugeTarget(reference.ratio)}
                         stroke={tokens['ki-surface-s0']}
-                        strokeWidth={targetWidth + 2 * edgeWidth}
+                        strokeWidth={targetWidth + 2 * hairline}
                       />
                       <Line
                         {...gaugeTarget(reference.ratio)}
@@ -206,8 +208,10 @@ export function KiMeter(props: KiMeterProps): ReactElement {
           <View
             style={{
               borderWidth: edgeWidth,
-              borderColor: tokens['ki-text-med-em'],
-              borderRadius: bullet ? tokens['ki-meter-bullet-radius'] : trackHeight / 2,
+              borderColor: edgeInk,
+              borderRadius: bullet
+                ? tokens['ki-meter-bullet-radius']
+                : Math.min(tokens['ki-meter-track-radius'], trackHeight / 2),
               overflow: 'hidden',
             }}
           >

@@ -100,23 +100,41 @@ Feature: ki-icon displays an imported Lucide glyph
     Given a toolbar that gives each circle-check icon a 24 by 24 pixel box
     When the page displays the toolbar with too little room for its content
     Then each glyph fills its 24-pixel box, centred, and keeps that size
+
+  # S16
+  Scenario: Draw a glyph that registers after the icon rendered
+    Given a page displays an icon named telescope before its glyph is imported
+    When the application imports telescope
+    Then the icon draws the telescope glyph
+
+  # S17
+  Scenario: Report an unregistered name once in development
+    Given a development build of a page that imported no glyph for the name kimen-no-such-glyph
+    When the page displays two icons with that name
+    Then the console warns once, naming kimen-no-such-glyph
+
+  # S18
+  Scenario: Keep the declared selection when the page loads glyphs on demand
+    Given the guarded surface selected circle-check and the page's loader registered the glyph house
+    When a spec names house
+    Then the surface reports the unavailable-icon issue
 ```
 
 | Family | Scenarios |
 | --- | --- |
-| Core behavior | S1, S7, S8, S10, S15 |
+| Core behavior | S1, S7, S8, S10, S15, S16, S17 |
 | Keyboard path | S2 |
 | Assistive-tech outcome | S3, S7 |
 | Form participation | S4 |
 | Theming | S5, S9, S12 |
-| Guarded surfaces | S6, S11, S13, S14 |
+| Guarded surfaces | S6, S11, S13, S14, S18 |
 
 ## Requirements
 
 - The component renders the verified Lucide geometry on a 24 × 24 viewBox, with no fill, rounded caps and joins, `currentColor`, and the stroke width token.
 - Size defaults to `inherit` (1em). `sm`, `md` and `lg` resolve to theme tokens with defaults of 16, 20 and 24 CSS px at a 16px root.
 - A nonblank label exposes one named image. An unlabelled glyph is hidden from assistive technology. Icons have no pointer or keyboard action, motion, or form value.
-- Applications import the names their surfaces use. Unknown or unimported icons have no glyph. The guarded catalog reports missing glyphs through its diagnostics. Names never cause fetches or provide SVG source.
+- Applications import the names their surfaces use. Unknown or unimported icons have no glyph. The guarded catalog reports missing glyphs through its diagnostics. Names never provide SVG source. A name causes a fetch only through the lazy loader (spec 167 S15–S21), which imports `icons/<name>.js` from the package itself, for a kebab-case name only. A glyph that registers after an icon rendered redraws that icon (S16), and development builds warn once per name still unregistered after registration settles (S17).
 - A guarded surface may declare the glyph names a spec may use (`selectSpecIcons` in `@kimen/catalog`). With a declaration, a spec name, in `ki-icon`'s `name` or any component's `icon-name`, is accepted only when it is declared and imported; every other name produces `unavailable-icon`, including the glyphs components import to draw themselves. Without one, an imported glyph is accepted. The stock MCP Apps document and the bundled server declare the stock selection, so they accept and reject the same names.
 - A2UI `Icon` maps to `ki-icon`; the adapter translates standard protocol names to Lucide names where needed. The application owns imports and labels.
 - The icon inherits ink. Use semantic high-emphasis text inks on the page surface for meaningful icons (minimum 3:1). Verify the contrast of other ink and background pairs in the chosen mode.
@@ -136,3 +154,4 @@ Additive public API includes the element, its three props, the theme tokens and 
 - **Agent's choice, pending founder confirmation.** Select `circle-check` for the stock self-contained MCP Apps surface. Build the document and the bundled server's preflight from the same selection. Other hosts choose their own imports.
 - **Amended 2026-11-21 (spec 011 A2).** The glyphs a component draws itself register in the realm that defines it. `ki-alert` now draws `info`, `circle-check`, `triangle-alert` and `octagon-alert`, so S13's unselected example is `house`, which no stock component draws.
 - **Decided 2026-11-21 (founder, Art. VIII guardrail).** The guardrail keeps the stricter side: the glyph names a spec may use are the explicit stock selection (`scripts/lib/stock-surface-icons.mjs`, today `circle-check`), never every glyph a bundled component registers. Components keep drawing their own glyphs. The guard reads a declared selection (`selectSpecIcons`, realm-wide like the icon registry) for `ki-icon`'s `name` and every `icon-name` prop; the document and the bundled server both declare the stock selection at build time, so they answer the same way and render-time acceptance never depends on which component modules a surface imports (S14). A host that declares nothing keeps the import-based behaviour.
+- **Amended 2026-12-11 (issue #866, founder goal for 0.12.0).** The lazy loader imports the glyphs a page names, so a server-rendered page need not import each one. The registry gains a listener set under `Symbol.for('kimen.icon-registry.listeners.v1')` beside the unchanged v1 Map; `ki-icon`, and the components that choose a glyph from `icon-name` (`ki-empty-state`, `ki-sidebar-item`, `ki-rating`), listen while connected. The guard in `@kimen/catalog` is unchanged: it reads the registry and the declared selection, never the loader, so a glyph the loader registered for the page is still refused to a spec unless the host selected it (S18). A host that exposes a guarded surface should declare its selection; without one, any registered glyph is accepted, as before.

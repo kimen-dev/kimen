@@ -13,6 +13,14 @@
         "$value": "{ki.data-graphic.sparkline-stroke}",
         "$description": "Trend stroke width."
       },
+      "bar-radius": {
+        "$value": "{ki.radius.component.xxs}",
+        "$description": "Bar corners in the bar form."
+      },
+      "bar-gap": {
+        "$value": "{ki.space.xxs}",
+        "$description": "Space between bars in the bar form."
+      },
       "area-opacity": {
         "$value": "{ki.data-graphic.area-opacity}",
         "$description": "Area fill opacity."

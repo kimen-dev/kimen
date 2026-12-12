@@ -237,3 +237,132 @@ Feature: Tree exposes an expandable hierarchy
     Given an onmars tree showing Files
     When the component appears
     Then its frame draws the flat card surface and hairline
+
+  # Family: reordering
+  # S30
+  Scenario Outline: Dragging a row requests its move
+    Given the reorderable Files tree lists README.md, package.json and the closed src branch holding ki-dialog.ts
+    When the user drags <item> onto <zone> of <target>
+    Then the tree reports one ki-move event for <item> from <from> to <to>
+    And the tree has not moved <item> itself
+
+    Examples:
+      | item         | zone              | target       | from            | to              |
+      | README.md    | the lower half    | package.json | Files index 0   | Files index 1   |
+      | package.json | the upper half    | README.md    | Files index 1   | Files index 0   |
+      | README.md    | the middle        | src          | Files index 0   | src index 1     |
+
+  # S31
+  Scenario: Escape cancels a drag
+    Given the user is dragging README.md over package.json in the reorderable Files tree
+    When the user presses Escape
+    Then the tree reports no ki-move event
+    And Files announces "Move cancelled: README.md" and shows no drop indicator
+
+  # S32
+  Scenario Outline: Alt and the arrow keys request a move
+    Given the reorderable Files tree lists open src holding ki-dialog.ts, then package.json and README.md
+    And focus is on <item>
+    When the user presses <key>
+    Then the tree reports a ki-move event for <item> to <to>
+    And <item> keeps focus once the host app has moved it
+
+    Examples:
+      | item         | key             | to            |
+      | package.json | Alt+ArrowUp     | Files index 0 |
+      | package.json | Alt+ArrowDown   | Files index 2 |
+      | package.json | Alt+ArrowRight  | src index 1   |
+      | ki-dialog.ts | Alt+ArrowLeft   | Files index 1 |
+
+  # S33
+  Scenario: A move that leaves the position unchanged is not requested
+    Given src is the first row of the reorderable Files tree and has focus
+    When the user presses Alt+ArrowUp
+    Then the tree reports no ki-move event
+
+  # S34
+  Scenario: A keyboard move is announced
+    Given package.json has focus in the reorderable Files tree
+    When the user presses Alt+ArrowUp
+    Then Files announces "Move requested: package.json to Files, position 1" politely
+
+  # S35
+  Scenario: A drag announces its pickup and each destination
+    Given the reorderable Files tree lists README.md then package.json
+    When the user drags README.md over the lower half of package.json
+    Then Files announces "Picked up README.md"
+    And Files announces "Files, position 2"
+
+  # S36
+  Scenario: A handler can refuse a move
+    Given a ki-move handler on the reorderable Files tree cancels every request
+    When the user presses Alt+ArrowDown on package.json
+    Then Files announces "Move cancelled: package.json"
+
+  # S37
+  Scenario: A tree that is not reorderable offers no reordering
+    Given the Files tree is not reorderable
+    When the user drags README.md onto package.json
+    Then the tree reports no ki-move event
+    And Files makes no announcement
+
+  # S38
+  Scenario: Arrow keys still move focus in a reorderable tree
+    Given README.md has focus in the reorderable Files tree
+    When the user presses ArrowDown
+    Then focus moves to the next visible row
+    And the tree reports no ki-move event and no selection change
+
+  # S39
+  Scenario: Selecting a row still works in a reorderable tree
+    Given the reorderable Files tree has no selected row
+    When the user clicks README.md
+    Then README.md is selected
+    And the tree reports no ki-move event
+
+  # S40
+  Scenario: A reorderable row exposes its move shortcuts
+    Given the reorderable Files tree lists package.json and a disabled archive
+    When an assistive technology user inspects the rows
+    Then package.json exposes the Alt and arrow key shortcuts
+    And archive exposes none
+
+  # S41
+  Scenario: A disabled row cannot be dragged
+    Given archive is disabled in the reorderable Files tree
+    When the user drags archive onto package.json
+    Then the tree reports no ki-move event
+
+  # S42
+  Scenario: A branch cannot be dropped into its own descendants
+    Given open src holds ki-dialog.ts in the reorderable Files tree
+    When the user drags src onto ki-dialog.ts
+    Then the tree reports no ki-move event
+    And no row shows a drop indicator
+
+  # Family: end content
+  # S43
+  Scenario: A status word sits at the end of the row
+    Given the Introduction item has the end content "draft"
+    When the tree renders
+    Then "draft" is shown after the Introduction label at the end of its row
+
+  # S44
+  Scenario: The end content describes the item without naming it
+    Given the Introduction item has the end content "draft"
+    When an assistive technology user inspects Introduction
+    Then its name is "Introduction"
+    And its description is "draft"
+
+  # S45
+  Scenario: Type-ahead ignores the end content
+    Given the Introduction item has the end content "draft" and Index follows it
+    When the user types "dr"
+    Then focus stays where it was
+
+  # S46
+  Scenario: An item without end content has no description
+    Given the Setup item has no end content
+    When an assistive technology user inspects Setup
+    Then Setup has no description
+    And its row reserves no space at the end

@@ -80,28 +80,28 @@ it('S3 S4 measures compact UTF-8 bytes against one filtered 22-component catalog
   expect(sizes).toMatchInlineSnapshot(`
     {
       "chartContract": {
-        "approximateTokens": 6531,
-        "bytes": 26124,
+        "approximateTokens": 6535,
+        "bytes": 26139,
       },
       "closedAnnouncement": {
-        "approximateTokens": 992,
-        "bytes": 3966,
+        "approximateTokens": 995,
+        "bytes": 3981,
       },
       "contractChartBranch": {
         "approximateTokens": 5290,
         "bytes": 21159,
       },
       "full": {
-        "approximateTokens": 31180,
-        "bytes": 124719,
+        "approximateTokens": 31209,
+        "bytes": 124834,
       },
       "fullChartBranch": {
         "approximateTokens": 17657,
         "bytes": 70626,
       },
       "openAnnouncement": {
-        "approximateTokens": 1272,
-        "bytes": 5086,
+        "approximateTokens": 1275,
+        "bytes": 5101,
       },
     }
   `);

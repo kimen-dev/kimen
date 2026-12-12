@@ -24,10 +24,19 @@ type ShortcutLabel =
   | 'optionLabel'
   | 'shiftLabel';
 
-export function shortcutKeycap(key: string, apple: boolean): [string, ShortcutLabel?] {
+type VisibleLabel = 'altKeyLabel' | 'controlKeyLabel' | 'escapeKeyLabel' | 'shiftKeyLabel';
+
+/**
+ * The visible text of a key, its spoken-name prop and, for abbreviations that
+ * exist only outside Apple platforms, the prop that localizes the visible text.
+ */
+export function shortcutKeycap(
+  key: string,
+  apple: boolean,
+): [string, ShortcutLabel?, VisibleLabel?] {
   switch (key.toLowerCase()) {
     case 'mod':
-      return apple ? ['⌘', 'commandLabel'] : ['Ctrl', 'controlLabel'];
+      return apple ? ['⌘', 'commandLabel'] : ['Ctrl', 'controlLabel', 'controlKeyLabel'];
     case 'meta':
       return apple ? ['⌘', 'commandLabel'] : ['Meta', 'metaLabel'];
     case 'cmd':
@@ -37,22 +46,22 @@ export function shortcutKeycap(key: string, apple: boolean): [string, ShortcutLa
     case 'ctrl':
     case 'control':
     case '⌃':
-      return apple ? ['⌃', 'controlLabel'] : ['Ctrl', 'controlLabel'];
+      return apple ? ['⌃', 'controlLabel'] : ['Ctrl', 'controlLabel', 'controlKeyLabel'];
     case 'alt':
-      return apple ? ['⌥', 'optionLabel'] : ['Alt', 'altLabel'];
+      return apple ? ['⌥', 'optionLabel'] : ['Alt', 'altLabel', 'altKeyLabel'];
     case 'option':
     case '⌥':
       return ['⌥', 'optionLabel'];
     case 'shift':
     case '⇧':
-      return apple ? ['⇧', 'shiftLabel'] : ['Shift', 'shiftLabel'];
+      return apple ? ['⇧', 'shiftLabel'] : ['Shift', 'shiftLabel', 'shiftKeyLabel'];
     case 'enter':
     case 'return':
     case '↵':
       return ['↵', 'enterLabel'];
     case 'esc':
     case 'escape':
-      return ['Esc', 'escapeLabel'];
+      return ['Esc', 'escapeLabel', 'escapeKeyLabel'];
     default:
       return [key];
   }

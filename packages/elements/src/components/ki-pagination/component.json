@@ -25,7 +25,7 @@
       "material3": 17
     },
     "worstCase": {
-      "brotli": 15075
+      "brotli": 15229
     },
     "mcpAppsData": {
       "raw": 255,
@@ -39,6 +39,9 @@
     "fullSheetPages": {
       "button": 64,
       "tenComponents": 64
+    },
+    "marginal": {
+      "brotli": 8834
     }
   }
 }

@@ -47,3 +47,8 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.combined-keys {
+  display: inline-flex;
+  gap: var(--ki-layout-spacing-xs);
+}

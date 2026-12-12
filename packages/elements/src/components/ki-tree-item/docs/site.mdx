@@ -4,6 +4,7 @@ description: A row or a collapsible branch inside a Tree.
 ---
 
 import CemApi from '../../../../../../site/docs/src/components/CemApi.astro';
+import Demo from '../../../../../../site/docs/src/components/Demo.astro';
 
 Use a tree item inside [Tree](../tree/) or another tree item. A row contains
 its text label and any nested child items. Set `expanded` to start with its
@@ -15,6 +16,21 @@ text names the row and the icon is decorative.
 ```js
 import '@kimen/elements/icons/file-code';
 ```
+
+## Status at the end of the row
+
+Put a short word or badge in the `end` slot, such as a draft or published
+marker. It sits at the end of the row. Assistive technology reads it as the
+item's description, after the name, so it never changes the name, and
+type-ahead matches the label only. Keep the content non-interactive.
+
+<Demo
+  layout="block"
+  code={`<ki-tree label="Documents">
+  <ki-tree-item>Introduction<span slot="end">draft</span></ki-tree-item>
+  <ki-tree-item>Setup<span slot="end">published</span></ki-tree-item>
+</ki-tree>`}
+/>
 
 ## Links that work before registration
 

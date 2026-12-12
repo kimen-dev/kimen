@@ -479,10 +479,11 @@ test('packed MCP Apps fits the refreshed bundled-zlib measurement plus metadata 
 });
 
 // Since #865 the loader carries the registration graph, so a scan fetches a
-// component's internal dependencies with it and defines them together. Against
-// the legacy loader that costs 3,682 B minified, 1,351 B gzip and 1,165 B
-// Brotli (CI zlib); the allowance keeps 64 B above each measurement.
-const LOADER_GRAPH_ALLOWANCE = { minified: 3_746, gzip: 1_415, brotli: 1_229 };
+// component's internal dependencies with it and defines them together. Since
+// #866 it also imports the glyphs a scan names. Against the legacy loader that
+// costs 4,338 B minified, 1,581 B gzip and 1,391 B Brotli (CI zlib); the
+// allowance keeps 64 B above each measurement.
+const LOADER_GRAPH_ALLOWANCE = { minified: 4_402, gzip: 1_645, brotli: 1_455 };
 
 test('the legacy Elements loader application grows only by the registration graph', async () => {
   const elementsRoot = join(workspaceRoot, 'packages/elements');
@@ -639,7 +640,7 @@ test('Spec 005 caps the startup pair and managed-position entry independently', 
         path: '/tmp/ki-select-composite.ts',
         entry: ['ki-select-composite'],
         ignore: ['./stencil-client.js'],
-        limit: '9165 B',
+        limit: '9500 B',
       },
       {
         path: '/tmp/ki-select-composite.ts',
@@ -662,8 +663,8 @@ test('Number Input uses its reviewed Brotli caps with the SSR runtime allowance'
 
 test('calendar and form consumer caps reserve 64 bytes above their reviewed Brotli measurements', async () => {
   const measurements = {
-    'ki-calendar': [25_473, 31_681],
-    'ki-date-picker': [11_484, 20_959],
+    'ki-calendar': [25_473, 31_840],
+    'ki-date-picker': [11_594, 21_040],
     'ki-form': [45_041, 54_289],
     'ki-wizard': [45_744, 55_065],
   };

@@ -78,8 +78,9 @@ textarea::placeholder {
   opacity: 1;
 }
 
+[part="top"],
 [part="attachments"],
-[part="actions"],
+[part~="actions"],
 [part="tools"] {
   display: flex;
   flex-wrap: wrap;
@@ -100,6 +101,7 @@ textarea::placeholder {
 }
 
 li,
+::slotted([slot="top"]),
 ::slotted([slot="attachments"]) {
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -228,6 +230,10 @@ button:not(:disabled):is(:active, [data-ki-pressed]) {
 
 [part="status"] {
   color: var(--ki-prompt-input-placeholder-fg);
+}
+
+[part~="busy"] [part="status"] {
+  flex: auto;
 }
 
 [part="feedback"] {

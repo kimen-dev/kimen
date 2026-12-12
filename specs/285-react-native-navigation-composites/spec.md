@@ -249,6 +249,23 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S27 | Adapted | Native destinations use one token-backed style. |
 | S28 | Applies | Disabled rows block navigation. |
 | S29 | Adapted | The native tree uses the theme card fill and corner with a high-contrast frame. |
+| S30 | Not applicable | Pointer dragging is a desktop gesture. Native rows reorder through the accessibility actions of S32. |
+| S31 | Not applicable | There is no pointer drag to cancel. |
+| S32 | Adapted | Move up, move down, move out and move in accessibility actions replace the Alt and arrow keys, and the callback reports the move by item key. |
+| S33 | Adapted | A row offers only the actions that change its position. |
+| S34 | Adapted | The tree announces a requested move through the platform announcement queue. |
+| S35 | Not applicable | There is no pointer drag to announce. |
+| S36 | Adapted | Returning false from the callback refuses the move and announces its cancellation. |
+| S37 | Applies | Without the reorderable setting, rows expose no move action. |
+| S38 | Not applicable | Hardware arrow keys and focus traversal belong to the platform. |
+| S39 | Applies | Pressing a row still selects it and reports no move. |
+| S40 | Adapted | Move actions carry localized names. Key shortcuts belong to the platform. |
+| S41 | Applies | A disabled row exposes no move action. |
+| S42 | Not applicable | Without a pointer drag, no drop can land inside the moving row. The actions only enter the previous sibling. |
+| S43 | Applies | The end content renders after the label. |
+| S44 | Adapted | The end text becomes the row's accessibility hint, and its view is hidden from the row's name. |
+| S45 | Not applicable | Web type-ahead belongs to the desktop interaction. |
+| S46 | Applies | A row without end content has no hint. |
 
 ### ki-tree-item
 
@@ -283,3 +300,20 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S27 | Adapted | Native destinations use one token-backed style. |
 | S28 | Applies | Disabled rows block navigation. |
 | S29 | Not applicable | The parent tree paints the frame. |
+| S30 | Not applicable | Pointer dragging is a desktop gesture. Native rows reorder through the accessibility actions of S32. |
+| S31 | Not applicable | There is no pointer drag to cancel. |
+| S32 | Adapted | Move up, move down, move out and move in accessibility actions replace the Alt and arrow keys, and the callback reports the move by item key. |
+| S33 | Adapted | A row offers only the actions that change its position. |
+| S34 | Adapted | The tree announces a requested move through the platform announcement queue. |
+| S35 | Not applicable | There is no pointer drag to announce. |
+| S36 | Adapted | Returning false from the callback refuses the move and announces its cancellation. |
+| S37 | Applies | Without the reorderable setting, rows expose no move action. |
+| S38 | Not applicable | Hardware arrow keys and focus traversal belong to the platform. |
+| S39 | Applies | Pressing a row still selects it and reports no move. |
+| S40 | Adapted | Move actions carry localized names. Key shortcuts belong to the platform. |
+| S41 | Applies | A disabled row exposes no move action. |
+| S42 | Not applicable | Without a pointer drag, no drop can land inside the moving row. The actions only enter the previous sibling. |
+| S43 | Applies | The end content renders after the label. |
+| S44 | Adapted | The end text becomes the row's accessibility hint, and its view is hidden from the row's name. |
+| S45 | Not applicable | Web type-ahead belongs to the desktop interaction. |
+| S46 | Applies | A row without end content has no hint. |

@@ -1371,6 +1371,33 @@ const RELEASE_012_SHARED_DELTAS = {
   genuiHost: { raw: 364 },
 };
 
+// 0.13 (#875-#880): select option groups, the prompt input's top slot and
+// busy bar, tree reordering, kbd key labels, the message event alignment and
+// flat meter and sparkline bars. With the CI zlib the Apps document measures
+// 2,159,554 B raw, 523,336 B gzip and 389,977 B Brotli; the form profile
+// 427,136 B raw, 102,108 B gzip and 85,548 B Brotli; the ten-component page
+// 62,541 B (core and tag sheets) and 74,383 B (full sheet), the button page
+// 39,160 B (full sheet); MCP server startup 1,099,572 B gzip and 793,100 B
+// Brotli; the GenUI host 274,882 B raw, 64,520 B gzip and 55,446 B Brotli;
+// the onmars sheet and the ten-component token page grow by 121 B and 6 B.
+// Merged with 0.11.1, the form profile measures 428,111 B raw and startup
+// 793,629 B Brotli; the Apps document 2,161,109 B raw and 523,713 B gzip and
+// startup 1,099,899 B gzip after the CI fixes. With the select list-kind
+// markers the Apps document measures 2,161,189 B raw and startup 1,099,969 B
+// gzip and 793,852 B Brotli; merged with the 0.11.1 release commit, the Apps
+// document measures 390,351 B Brotli and the form profile 85,741 B Brotli.
+// Keep 64 B above each measurement.
+const RELEASE_013_SHARED_DELTAS = {
+  mcpApps: { raw: 18_522, gzip: 4_735, brotli: 3_431 },
+  mcpAppsForm: { raw: 5_136, gzip: 1_526, brotli: 993 },
+  pages: { tenComponents: 934 },
+  fullSheetPages: { button: 165, tenComponents: 1_000 },
+  mcpServer: { gzip: 6_981, brotli: 5_282 },
+  genuiHost: { raw: 987, gzip: 205, brotli: 136 },
+  tokenStylesheets: { onmars: 185 },
+  tokenSheets: { tenComponentPage: 70 },
+};
+
 // 0.11.1 (#864, #865, #870): the page contract hides the content of closed
 // overlays before registration, the loader carries the dependency graph to
 // define each scan's tags together, and fields start-align their text. With
@@ -1385,6 +1412,20 @@ const PATCH_0111_SHARED_DELTAS = {
   fullSheetPages: { button: 195, tenComponents: 305 },
   mcpApps: { raw: 708, gzip: 65 },
   mcpAppsData: { raw: 879, gzip: 168, brotli: 153 },
+};
+
+// 0.13 (#866): the lazy loader imports the glyphs a scan names, and icons
+// redraw when their glyph registers late. With the CI zlib the Apps document
+// measures 2,162,212 B raw, 524,012 B gzip and 390,394 B Brotli; the data
+// profile 261,990 B raw, 73,062 B gzip and 63,444 B Brotli; the form profile
+// 428,245 B raw, 102,318 B gzip and 85,791 B Brotli; MCP server startup
+// 1,100,328 B gzip, and 794,128 B Brotli once merged with the 0.12.0 release
+// commit. Keep 64 B above each measurement.
+const ICONS_ON_DEMAND_SHARED_DELTAS = {
+  mcpApps: { raw: 1_023, gzip: 299, brotli: 43 },
+  mcpAppsData: { raw: 600, gzip: 217, brotli: 169 },
+  mcpAppsForm: { raw: 134, gzip: 9, brotli: 50 },
+  mcpServer: { gzip: 359, brotli: 92 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
@@ -1527,7 +1568,9 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     FEEDBACK_011_SHARED_DELTAS,
     REVIEW_011_SHARED_DELTAS,
     RELEASE_012_SHARED_DELTAS,
+    RELEASE_013_SHARED_DELTAS,
     PATCH_0111_SHARED_DELTAS,
+    ICONS_ON_DEMAND_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

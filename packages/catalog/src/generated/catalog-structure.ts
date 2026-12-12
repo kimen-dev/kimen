@@ -1816,14 +1816,19 @@ export const catalogStructure: Catalog = {
       "description": "",
       "events": {},
       "props": {
+        "alt-key-label": {"type":"string","description":"","default":"Alt"},
         "alt-label": {"type":"string","description":"","default":"Alt"},
+        "combined": {"type":"boolean","description":"","default":false},
         "command-label": {"type":"string","description":"","default":"Command"},
+        "control-key-label": {"type":"string","description":"","default":"Ctrl"},
         "control-label": {"type":"string","description":"","default":"Control"},
         "enter-label": {"type":"string","description":"","default":"Enter"},
+        "escape-key-label": {"type":"string","description":"","default":"Esc"},
         "escape-label": {"type":"string","description":"","default":"Escape"},
         "keys": {"type":"string","description":"","default":"","required":true},
         "meta-label": {"type":"string","description":"","default":"Meta"},
         "option-label": {"type":"string","description":"","default":"Option"},
+        "shift-key-label": {"type":"string","description":"","default":"Shift"},
         "shift-label": {"type":"string","description":"","default":"Shift"},
         "size": {"type":"enum","values":["md","sm"],"description":"","default":"md"}
       },
@@ -2196,6 +2201,7 @@ export const catalogStructure: Catalog = {
       },
       "slots": {
         "": "",
+        "end": "",
         "start": ""
       },
       "tag": "ki-option",
@@ -2347,6 +2353,8 @@ export const catalogStructure: Catalog = {
         "accept": {"type":"string","description":"","default":""},
         "attach-label": {"type":"string","description":"","default":"Attach files"},
         "attachments-label": {"type":"string","description":"","default":"Attachments"},
+        "busy-layout": {"type":"enum","values":["bar","field"],"description":"","default":"field"},
+        "busy-message": {"type":"string","description":"","default":"Thinking…"},
         "command-label": {"type":"string","description":"","default":"Command"},
         "disabled": {"type":"boolean","description":"","default":false},
         "file-count-message": {"type":"string","description":"","default":"{name} exceeds the maximum number of attachments."},
@@ -2373,7 +2381,8 @@ export const catalogStructure: Catalog = {
       },
       "slots": {
         "attachments": "",
-        "tools": ""
+        "tools": "",
+        "top": ""
       },
       "tag": "ki-prompt-input",
       "whenNotToUse": "",
@@ -2659,7 +2668,8 @@ export const catalogStructure: Catalog = {
         "value": {"type":"string","description":"","default":""}
       },
       "slots": {
-        "": ""
+        "": "",
+        "footer": ""
       },
       "tag": "ki-select",
       "whenNotToUse": "",
@@ -2823,6 +2833,7 @@ export const catalogStructure: Catalog = {
         "height": {"type":"number","description":"","default":28,"minimum":1},
         "label": {"type":"string","description":""},
         "tone": {"type":"enum","values":["neutral","primary"],"description":"","default":"primary"},
+        "type": {"type":"enum","values":["bar","line"],"description":"","default":"line"},
         "values": {"type":"string","structured":"sparkline-values","description":"","required":true},
         "width": {"type":"number","description":"","minimum":1}
       },
@@ -3493,10 +3504,16 @@ export const catalogStructure: Catalog = {
     "ki-tree": {
       "description": "",
       "events": {
+        "ki-move": "",
         "ki-selection-change": ""
       },
       "props": {
+        "cancel-label": {"type":"string","description":"","default":"Move cancelled: {item}"},
+        "destination-label": {"type":"string","description":"","default":"{parent}, position {position}"},
         "label": {"type":"string","description":"","default":"Tree"},
+        "pickup-label": {"type":"string","description":"","default":"Picked up {item}"},
+        "reorderable": {"type":"boolean","description":"","default":false},
+        "request-label": {"type":"string","description":"","default":"Move requested: {item} to {parent}, position {position}"},
         "selection": {"type":"enum","values":["multiple","none","single"],"description":"","default":"single"}
       },
       "slots": {
@@ -3523,7 +3540,8 @@ export const catalogStructure: Catalog = {
         "selected": {"type":"boolean","description":"","default":false}
       },
       "slots": {
-        "": ""
+        "": "",
+        "end": ""
       },
       "tag": "ki-tree-item",
       "whenNotToUse": "",

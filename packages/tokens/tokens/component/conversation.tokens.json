@@ -67,6 +67,16 @@
           "$type": "color",
           "$value": "{ki.text.supporting}",
           "$description": "Text and icon ink of a system event on the page surface."
+        },
+        "align": {
+          "$type": "number",
+          "$value": "{ki.foundation.alignment.center}",
+          "$description": "Position of the event text between its two rules as a fraction of the line: 0 starts the line and removes the leading rule, 0.5 centers it between both rules, 1 ends the line and removes the trailing rule."
+        },
+        "text-align": {
+          "$type": "other",
+          "$value": "{ki.foundation.keyword.center}",
+          "$description": "Alignment of event text that wraps onto several lines. Use start with an align of 0 and end with an align of 1."
         }
       },
       "avatar": {

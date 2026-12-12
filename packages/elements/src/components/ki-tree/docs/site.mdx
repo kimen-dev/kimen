@@ -51,13 +51,44 @@ child items to `event.detail.item`. If the request finishes with no
 items, set `lazy` to `false` to stop the spinner. Use `loading-label` to
 name the activity in the document language.
 
+## Reordering
+
+Set `reorderable` to let people reorder items by dragging a row or with
+Alt and the arrow keys. The tree requests each move in a cancelable
+`ki-move` event and never moves an item itself: apply the move to your
+markup or data, or call `preventDefault()` to refuse it. The tree announces
+each step in a polite status region.
+
+<Demo
+  layout="block"
+  code={`<ki-tree label="Chapters" reorderable>
+  <ki-tree-item>Introduction</ki-tree-item>
+  <ki-tree-item>Setup</ki-tree-item>
+  <ki-tree-item expanded>
+    Reference
+    <ki-tree-item>Components</ki-tree-item>
+    <ki-tree-item>Tokens</ki-tree-item>
+  </ki-tree-item>
+</ki-tree>`}
+/>
+
+Moves can cross levels. A row lands before or after another row, or inside
+a branch that already has items, never inside itself. The detail of
+`ki-move` is `{ item, from, to }`, and each position is `{ parent, index }`
+with a zero-based `index` among the parent's items. `to.index` counts after
+the item is taken out. Touch drags scroll the page, so touch users reorder
+with a keyboard or assistive technology.
+
 ## Keyboard
 
 Tab moves into and out of the tree as one stop. Up and Down move among
 visible items. Use the arrow toward the children to expand a branch or move
 to its first child, and the opposite arrow to collapse it or return to its
 parent. The arrows follow the reading direction. Home and End move to the
-ends of the visible tree. Type the beginning of an item name to reach it
+ends of the visible tree. In a reorderable tree, Alt with Up or Down moves
+the item among its siblings. Alt with the arrow toward the parent moves it
+out after its parent, and Alt with the arrow toward the children moves it
+into the previous sibling. Type the beginning of an item name to reach it
 directly. Space selects or checks an item. Enter follows the destination on
 a link.
 

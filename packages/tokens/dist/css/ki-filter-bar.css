@@ -527,6 +527,11 @@
 --ki-menu-item-disabled-fg:var(--ki-text-base-em);
 --ki-menu-item-selected-bg:var(--ki-list-item-selected-bg);
 --ki-menu-item-selected-fg:var(--ki-list-item-selected-fg);
+--ki-option-group-label-fg:var(--ki-text-supporting);
+--ki-option-group-label-font-size:var(--ki-typography-size-caption-1);
+--ki-option-group-label-line-height:var(--ki-typography-line-height-caption-1);
+--ki-option-group-label-font-weight:var(--ki-typography-weight-body-medium);
+--ki-option-group-label-padding-block:var(--ki-space-xs);
 --ki-option-min-target:var(--ki-space-11xl);
 --ki-option-padding-inline:var(--ki-space-md);
 --ki-option-radius:var(--ki-radius-component-lg);
@@ -541,6 +546,8 @@
 --ki-option-selected-fg:var(--ki-text-high-em);
 --ki-option-disabled-bg:var(--ki-surface-disabled-base-em);
 --ki-option-disabled-fg:var(--ki-text-low-em);
+--ki-option-end-fg:var(--ki-text-supporting);
+--ki-option-end-font-size:var(--ki-typography-size-caption-1);
 --ki-segmented-track-bg:var(--ki-surface-s2);
 --ki-segmented-track-bg-image:var(--ki-surface-image-none);
 --ki-segmented-track-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
@@ -658,6 +665,13 @@
 --ki-select-xl-indicator-size:var(--ki-space-7xl);
 --ki-select-xl-label-font-size:var(--ki-typography-size-body-2);
 --ki-select-xl-label-line-height:var(--ki-typography-line-height-body-2);
+--ki-select-separator-color:var(--ki-outline-base-em);
+--ki-select-separator-thickness:var(--ki-size-border-hairline);
+--ki-select-separator-margin-block:var(--ki-space-xs);
+--ki-select-footer-fg:var(--ki-text-supporting);
+--ki-select-footer-font-size:var(--ki-typography-size-caption-1);
+--ki-select-footer-line-height:var(--ki-typography-line-height-caption-1);
+--ki-select-footer-padding-block:var(--ki-space-xs);
 --ki-tooltip-radius:var(--ki-radius-component-sm);
 --ki-tooltip-padding-inline:var(--ki-space-lg);
 --ki-tooltip-padding-block:var(--ki-space-sm);
@@ -702,6 +716,7 @@
 --ki-contrast-more-card-border-color:var(--ki-outline-strong);
 --ki-contrast-more-filter-bar-fg:var(--ki-text-high-em);
 --ki-contrast-more-select-placeholder-fg:light-dark(var(--ki-text-supporting),var(--ki-inverse-white-alpha-80));
+--ki-contrast-more-select-separator-color:var(--ki-outline-strong);
 --ki-contrast-more-tooltip-border-color:var(--ki-outline-strong);
 --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
 }
@@ -725,6 +740,7 @@
 --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
 --ki-filter-bar-fg:var(--ki-contrast-more-filter-bar-fg) !important;
 --ki-select-placeholder-fg:var(--ki-contrast-more-select-placeholder-fg) !important;
+--ki-select-separator-color:var(--ki-contrast-more-select-separator-color) !important;
 --ki-tooltip-border-color:var(--ki-contrast-more-tooltip-border-color) !important;
   }
 }
@@ -735,5 +751,6 @@
 --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
 --ki-filter-bar-fg:var(--ki-contrast-more-filter-bar-fg) !important;
 --ki-select-placeholder-fg:var(--ki-contrast-more-select-placeholder-fg) !important;
+--ki-select-separator-color:var(--ki-contrast-more-select-separator-color) !important;
 --ki-tooltip-border-color:var(--ki-contrast-more-tooltip-border-color) !important;
 }

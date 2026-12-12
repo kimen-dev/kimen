@@ -36,6 +36,27 @@ meter.thresholds = [
 The catalog accepts the same closed threshold records and requires the label
 and value. Use `target-label` to localize the target caption.
 
+## Flat bars
+
+The bar keeps round ends and a hairline outline by default. For a flat track
+with square or lightly rounded ends, set the component tokens on the meter or
+an ancestor.
+
+```css
+ki-meter {
+  --ki-meter-track-radius: 2px;
+  --ki-meter-indicator-radius: 2px;
+  --ki-meter-track-edge-width: 0px;
+  --ki-meter-track-size: 6px;
+  --ki-meter-track-color: var(--ki-surface-s3);
+}
+```
+
+`--ki-meter-track-radius` and `--ki-meter-indicator-radius` default to the
+shared linear progress radius. `--ki-meter-track-edge-width` defaults to the
+data hairline. Zero removes the outline. Keep the track against its
+background at three to one.
+
 ## Token stylesheets
 
 - `@kimen/tokens/css/core` once per page and `@kimen/tokens/css/ki-meter`: the default, only the tokens ki-meter needs, including those of the components it renders. Load the sheet of every ki-* tag the page uses.
@@ -91,6 +112,7 @@ None.
 - `--ki-meter-danger-color`: Danger fill. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-meter-gauge-size`: Gauge width unit. Default: `var(--ki-space-12xl)`.
 - `--ki-meter-indicator-color`: Meter fill. Default: `var(--ki-chart-1)`.
+- `--ki-meter-indicator-radius`: Fill corners in the bar form. Set a small value for a flat bar. Default: `var(--ki-progress-linear-radius)`.
 - `--ki-meter-label-gap`: Meter row gap. Default: `var(--ki-space-sm)`.
 - `--ki-meter-marker-inset`: Bullet marker inset. Default: `var(--ki-space-xxs)`.
 - `--ki-meter-reading-gap`: Gap between label and reading. Default: `var(--ki-space-xl)`.
@@ -99,6 +121,8 @@ None.
 - `--ki-meter-target-color`: Reference marker. Default: `var(--ki-text-high-em)`.
 - `--ki-meter-target-width`: Reference marker width. Default: `var(--ki-data-graphic-stroke)`.
 - `--ki-meter-track-color`: Meter track. Default: `var(--ki-progress-track-color)`.
+- `--ki-meter-track-edge-width`: Track outline width. Set zero for a track with no edge. Default: `var(--ki-data-graphic-hairline)`.
+- `--ki-meter-track-radius`: Track corners. Set a small value for a flat bar. Default: `var(--ki-progress-linear-radius)`.
 - `--ki-meter-track-size`: Bar thickness. Default: `var(--ki-space-md)`.
 - `--ki-meter-warning-color`: Warning fill. Default: `var(--ki-text-warning-high-em)`.
 - `--ki-progress-linear-radius`: dimension used by the progress component for linear radius. Default: `var(--ki-radius-round)`.

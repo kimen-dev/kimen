@@ -289,6 +289,12 @@ export function declareDeviceStates(examples) {
     'dismiss-mentions',
     'Dismiss file suggestions',
   );
+  name(
+    'ki-prompt-input',
+    ({ props }) => props.busyLayout === 'bar',
+    'busy-bar',
+    'Waiting bar while the assistant answers',
+  );
   add('ki-search', search, 'empty-fullscreen-search', 'Empty fullscreen search', {
     props: { ...search.props, value: '', mode: 'fullscreen', open: false },
     children: [],

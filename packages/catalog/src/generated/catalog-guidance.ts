@@ -1445,7 +1445,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "slots": {},
     "whenNotToUse": "make an icon interactive, accept arbitrary SVG or URLs, or\nreplace the accessible name of a control. Use the control's own label.",
-    "whenToUse": "show a named glyph next to text, or give a standalone meaningful\nglyph an accessible label. Import `@kimen/elements/icons/<name>` before\nmounting the component or rendering a guarded surface."
+    "whenToUse": "show a named glyph next to text, or give a standalone meaningful\nglyph an accessible label. Import `@kimen/elements/icons/<name>`, or let the\nlazy loader import it from the `name` attribute. A glyph that registers\nafter the component rendered is drawn as soon as it registers. A guarded\nsurface renders only names its host registered."
   },
   "ki-icon-button": {
     "description": "A token-styled, icon-only action button with native button semantics and a\nmandatory accessible name.",
@@ -1570,14 +1570,19 @@ export const catalogGuidance: CatalogGuidance = {
     "description": "Displays the keys in a keyboard shortcut using native keyboard-input markup.",
     "events": {},
     "props": {
+      "alt-key-label": "Visible abbreviation for the Alt key outside Apple platforms.",
       "alt-label": "Spoken name for the Alt key.",
+      "combined": "Draw the whole combination in one keycap. Its accessible name stays the\nsequence of spoken key names.",
       "command-label": "Spoken name for the Command glyph.",
+      "control-key-label": "Visible abbreviation for the Control key outside Apple platforms.",
       "control-label": "Spoken name for the Control key.",
       "enter-label": "Spoken name for the Return glyph.",
+      "escape-key-label": "Visible abbreviation for the Escape key.",
       "escape-label": "Spoken name for the Escape key.",
       "keys": "A key or plus-separated chord. Mod resolves to Command on Apple platforms\nand Control elsewhere. Use Ctrl++ for Control and the plus key.",
       "meta-label": "Spoken name for the Meta key on non-Apple platforms.",
       "option-label": "Spoken name for the Option glyph.",
+      "shift-key-label": "Visible abbreviation for the Shift key outside Apple platforms.",
       "shift-label": "Spoken name for the Shift key.",
       "size": "Use sm in menus and tooltips or md in running text."
     },
@@ -1928,6 +1933,7 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "slots": {
       "": "Text label mirrored by the owning choice field.",
+      "end": "A status word or badge shown after the label in a select row. It\nnever becomes part of the option's name: assistive technology reads it as the\noption's description, and the label stays the accessible name and the\ntypeahead text.",
       "start": "Decorative content shown before the label in a combobox row."
     },
     "whenNotToUse": "`ki-option` standalone, authoring selection\non an option, or expecting it to paint its own row.",
@@ -2071,6 +2077,8 @@ export const catalogGuidance: CatalogGuidance = {
       "accept": "Comma-separated extensions or MIME types. Empty hides the attachment surface.",
       "attach-label": "Accessible name of the file picker button.",
       "attachments-label": "Accessible name of the attachment list.",
+      "busy-layout": "What replaces the field while a response is pending. The default keeps the field in place.\nThe bar layout hides the field, the attachments and the tools, and leaves the status and Stop.",
+      "busy-message": "Visible polite status in the bar layout while a response is pending.",
       "command-label": "Name of the default / suggestion list.",
       "disabled": "Excludes the composer from interaction and native form data.",
       "file-count-message": "Localized count rejection. The {name} marker is replaced with the file name.",
@@ -2097,7 +2105,8 @@ export const catalogGuidance: CatalogGuidance = {
     },
     "slots": {
       "attachments": "Supplemental list items, visible when accept is set. Composer-managed files appear in the same list and alone contribute to ki-submit.",
-      "tools": "Application-owned toolbar controls, such as a model-picker trigger. Use non-submitting controls."
+      "tools": "Application-owned toolbar controls, such as a model-picker trigger. Use non-submitting controls.",
+      "top": "Context above the field inside the composer, such as context chips or a quoted passage. It sits before the attachment list and the text field in reading order and has no role of its own: give its content its own accessible name, for example a labelled list. Drops and pastes still attach files, and a disabled composer makes it inert."
     },
     "whenNotToUse": "Ordinary multiline form input without a send or stop interaction (`ki-textarea`), file uploads, or rich text editing.",
     "whenToUse": "Compose a message to an assistant, optionally attach local files, and let people interrupt the assistant's response."
@@ -2351,7 +2360,7 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "apply a chart range, view mode, or another immediate setting."
   },
   "ki-select": {
-    "description": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.",
+    "description": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.\n\nOptions may sit under a `ki-option-group` heading. A heading is announced as\nthe name of its group and is never highlighted, chosen or matched by typeahead.\nGrouping changes neither the order of the options nor their values.",
     "events": {
       "change": "Fired once after the user commits a different option, composed\nacross the shadow boundary and preceded by `input`; `value` is already\ncurrent when listeners run. When to use: react to the committed choice.\nWhen NOT to use: do not expect it for programmatic `value` writes, which\nare silent."
     },
@@ -2370,7 +2379,8 @@ export const catalogGuidance: CatalogGuidance = {
       "value": "Live projection of the selected option value, or `\"\"` when unselected.\nAn equal write preserves the selected option.\nOtherwise the first matching `ki-option` is selected silently.\nThe attribute declares the initial and reset value."
     },
     "slots": {
-      "": "`ki-option` data children. They do not paint; rows are mirrored."
+      "": "`ki-option` data children, optionally under `ki-option-group` headings and\nwith `ki-divider` rules between them. They do not paint; rows are mirrored.",
+      "footer": "A short note below the options, such as a footnote. It is not an\noption and cannot be focused or chosen; the combobox reads it as part of its\ndescription. Keep it to text."
     },
     "whenNotToUse": "`ki-radio-group` for a few always-visible choices,\n`ki-input` for free or searchable text, `ki-checkbox`/`ki-switch` for\nbinary decisions, or multiselect and command menus.",
     "whenToUse": "choose exactly one value from a known closed list, especially\nwhen there are roughly five or more choices or space is limited."
@@ -2525,6 +2535,7 @@ export const catalogGuidance: CatalogGuidance = {
       "height": "Height in pixels. Defaults to 28.",
       "label": "Name the trend and its period.",
       "tone": "Ink for the trend. Defaults to primary, the rust categorical mark.",
+      "type": "Shape of the trend. Defaults to line. A bar draws one bar per value from a zero baseline: positive values rise above it, negative values fall below it.",
       "values": "Finite observations, oldest first, as a number array or comma-separated attribute.",
       "width": "Width in pixels. Omit to fill the available space."
     },
@@ -3152,10 +3163,16 @@ export const catalogGuidance: CatalogGuidance = {
   "ki-tree": {
     "description": "A named hierarchy with collapsible branches and independent keyboard focus.",
     "events": {
+      "ki-move": "Requests moving an item to a new position. Positions are zero-based among\nthe item children of one parent, and `to.index` counts after the item is\ntaken out. The tree does not move anything itself. Reorder your own items\nto confirm. Call `preventDefault()` to refuse the move, which\nannounces its cancellation.",
       "ki-selection-change": "Emitted after a user selection changes. Selected items are in tree order."
     },
     "props": {
+      "cancel-label": "Localized announcement of a move that was cancelled or refused. Uses {item}.",
+      "destination-label": "Localized announcement of the position a drag points at. Uses {parent} and {position}.",
       "label": "Accessible name of the hierarchy. Localize it and make it distinct among nearby trees.",
+      "pickup-label": "Localized announcement when a drag picks up an item. Uses {item}.",
+      "reorderable": "Lets people reorder items by dragging a row or with Alt and the arrow\nkeys. The tree only requests each move. Apply it to your own list of items.",
+      "request-label": "Localized announcement of a requested move. Uses {item}, {parent} and {position}.",
       "selection": "Use none for navigation, single for one selected item, or multiple for checkable branches."
     },
     "slots": {
@@ -3181,7 +3198,8 @@ export const catalogGuidance: CatalogGuidance = {
       "selected": "Selected state. The tree keeps it in sync with single selection or fully checked branches."
     },
     "slots": {
-      "": "The row label or native destination, and directly nested ki-tree-item children."
+      "": "The row label or native destination, and directly nested ki-tree-item children.",
+      "end": "A short status word or badge at the end of the row, such as draft or published.\nAssistive technology reads it as the item's description after its name, and it\nnever joins the name or the type-ahead text. Keep it non-interactive."
     },
     "whenNotToUse": "standalone controls, form checkboxes, or a row with other\ninteractive descendants.",
     "whenToUse": "label a file, category or destination in a hierarchy. Nest more\nki-tree-item children for a branch."

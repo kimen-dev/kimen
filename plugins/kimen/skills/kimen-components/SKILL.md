@@ -108,10 +108,15 @@ defineCustomElements();
   segments, radios, checkboxes, options and menu, list, tab, tree, step,
   timeline, sidebar and mobile-nav items one per line until their tags
   register.
-- Icons are per-glyph imports of Lucide names, made before the icon mounts:
+- Icons are per-glyph imports of Lucide names:
   `import '@kimen/elements/icons/triangle-alert';` then
   `<ki-icon name="triangle-alert"></ki-icon>`. A name that was not imported
-  draws nothing.
+  draws nothing, and an icon draws as soon as its glyph registers, even after
+  it rendered. The lazy loader (`@kimen/elements/loader`) imports the glyphs
+  named by `ki-icon[name]` and `[icon-name]` attributes on its own, so a page
+  that uses it needs no per-glyph import; set the name as an attribute, not a
+  property. A bundler does not follow that import: a bundled app keeps the
+  explicit imports.
 - Components register the glyphs they draw themselves (the close `x`, the
   chevrons, `plus` and `minus`): import only the names your own `ki-icon`
   elements use.

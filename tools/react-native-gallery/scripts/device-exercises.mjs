@@ -535,6 +535,11 @@ const exercises = {
       absent(role('option', 'report.csv')),
       prop(label('Draft with a file mention'), 'value', '@re'),
     ],
+    'busy-bar': [
+      visible(text('Thinking…')),
+      focus(button('Stop generating')),
+      press(button('Stop generating')),
+    ],
   },
   'ki-qr': { 'state-1': [passive(role('image', 'Open onmars.dev on your phone'))] },
   'ki-radio-group': { 'state-1': toggles(role('radio', 'Basic')) },
@@ -572,7 +577,10 @@ const exercises = {
       visible(text('Portugal')),
     ],
   },
-  'ki-sparkline': { 'state-2': [passive(role('image', 'Deploys, last week'))] },
+  'ki-sparkline': {
+    'state-2': [passive(role('image', 'Deploys, last week'))],
+    'state-4': [passive(role('image', 'Runs, last five days'))],
+  },
   'ki-spinner': { default: [passive(role('progressbar', 'Saving changes'))] },
   'ki-stat': { 'state-1': [passive(label('Active surfaces, 1,284, up 12% vs last week'))] },
   'ki-step': {

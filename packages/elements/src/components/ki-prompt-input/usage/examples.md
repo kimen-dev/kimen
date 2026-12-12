@@ -31,6 +31,31 @@ In modifier mode, Control+Enter and Command+Enter send. Shift+Enter always inser
 
 The application sets `status` to `submitted` while awaiting a response and to `streaming` when output begins. It handles `ki-stop` and sets `status` to `idle` when the response ends or stops.
 
+## Context above the field
+
+```html
+<ki-prompt-input label="Message Kimen Assistant" placeholder="Ask about the selection">
+  <div slot="top" role="group" aria-label="Context">
+    <ki-chip>In: Part II</ki-chip>
+  </div>
+  <q slot="top">The passage the person selected.</q>
+</ki-prompt-input>
+```
+
+The `top` slot sits inside the composer, above the attachment list and the text field, and is hidden while empty. It has no role of its own, so give its content a name, as the labelled group does here. Files dropped or pasted still attach. A disabled composer makes the slot inert.
+
+## A waiting bar while the assistant answers
+
+```html
+<ki-prompt-input
+  label="Message Kimen Assistant"
+  busy-layout="bar"
+  status="submitted"
+></ki-prompt-input>
+```
+
+By default the field stays in place while a response is pending. With `busy-layout="bar"`, `submitted` and `streaming` hide the field, the attachment list, Attach files and the tools, and leave a bar with the status (`busy-message`, "Thinking…" by default) and Stop. The draft and any attachments are kept. Focus moves to Stop when the field hides with focus inside it, and returns to the field when the response ends. The `busy` part styles the bar. Files dropped while the bar is shown are not accepted.
+
 ## Mentions and commands
 
 Typing `@` or `/` at the start of a word requests suggestions from the application through `ki-suggest`. Call `event.detail.respond(matches)` with items that have an `id`, `kind` and `label`. Items can also have a `group`. The current request owns its results. Responses to superseded queries are ignored.

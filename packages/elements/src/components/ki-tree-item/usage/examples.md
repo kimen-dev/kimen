@@ -42,3 +42,13 @@ import '@kimen/elements/icons/file-code';
   <ki-tree-item icon-name="file-code">ki-dialog.ts</ki-tree-item>
 </ki-tree>
 ```
+
+## Show a status at the end of the row
+
+Put a short word or badge in the `end` slot, such as a draft or published marker. It sits at the end of the row. Assistive technology reads it as the item's description, after the name, so it never changes the name. Type-ahead matches the label only. Keep the content non-interactive.
+
+```html
+<ki-tree label="Documents">
+  <ki-tree-item>Introduction<span slot="end">draft</span></ki-tree-item>
+</ki-tree>
+```

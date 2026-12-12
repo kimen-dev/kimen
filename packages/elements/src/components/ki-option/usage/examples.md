@@ -30,3 +30,12 @@ Never author selection on the option — assign `ki-select.value` and the first 
   document.getElementById('language').value = 'es';
 </script>
 ```
+
+An option can show a status word or badge after its label with the `end` slot. It never becomes part of the option's name: the label stays the name and the end content is read as its description:
+
+```html
+<ki-select label="Model" name="model">
+  <ki-option value="a">Model A<span slot="end">connected</span></ki-option>
+  <ki-option value="b">Model B<span slot="end">draft</span></ki-option>
+</ki-select>
+```

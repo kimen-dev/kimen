@@ -1,0 +1,5 @@
+/* A group is declarative data: the owning ki-select paints its heading and
+ * options, so the element itself never renders. */
+:host {
+  display: none;
+}

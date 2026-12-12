@@ -43,3 +43,15 @@ Feature: Read a measurement within a known range
     Given a meter specification with an unsupported variant or threshold tone
     When the guarded renderer validates the specification
     Then it refuses the incompatible settings
+
+  # S8
+  Scenario: Keep the familiar bar without overrides
+    Given a storage meter with no token overrides
+    When the reader views the meter
+    Then the track keeps its round ends and hairline outline and the fill keeps its round ends
+
+  # S9
+  Scenario: Draw a flat bar through component tokens
+    Given a storage meter with a visible track
+    When the page assigns small radii and a zero edge width to the track and fill tokens
+    Then the track shows square ends and no outline and the fill shows the same ends

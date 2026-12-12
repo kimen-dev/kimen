@@ -42,7 +42,7 @@
       "brotli": 224
     },
     "worstCase": {
-      "brotli": 13415
+      "brotli": 13542
     },
     "tokenTagSheet": {
       "brotli": 178

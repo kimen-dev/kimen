@@ -136,3 +136,18 @@ Feature: A conversation displays and follows a chat transcript
     When the reply is displayed
     Then the heading is readable as a heading and the approved link can be followed
     And the disallowed link remains readable without a navigation action
+
+  # Family: theming (2026-12-11 amendment)
+  # S21
+  Scenario: A theme starts the event line at the leading edge
+    Given a theme assigning the start of the line as the event alignment
+    When an event message is displayed
+    Then the event text begins at the leading edge with no leading rule
+    And one rule fills the rest of the line
+
+  # S22
+  Scenario: A theme ends the event line at the trailing edge
+    Given a theme assigning the end of the line as the event alignment
+    When an event message is displayed
+    Then the event text finishes at the trailing edge with no trailing rule
+    And one rule fills the rest of the line

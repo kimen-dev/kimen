@@ -51,7 +51,41 @@ type RosterOption = SelectOptionRecord & {
   identity: HTMLElement;
   id: string;
   language: { lang?: string; dir?: string };
+  // The option's `end` slot content, mirrored into its row.
+  end: Element[];
 };
+
+// What the listbox paints, in document order. The roster stays the flat list
+// of options that navigation, typeahead and selection walk, so a heading or a
+// rule is never a stop.
+type ListItem = { kind: 'option'; option: RosterOption } | { kind: 'separator'; id: string };
+type ListNode =
+  | ListItem
+  | {
+      kind: 'group';
+      id: string;
+      label: string;
+      language: { lang?: string; dir?: string };
+      items: ListItem[];
+    };
+
+function languageOf(lang: string | null, dir: string | null): { lang?: string; dir?: string } {
+  return {
+    ...(lang === null ? {} : { lang }),
+    ...(dir === null ? {} : { dir }),
+  };
+}
+
+// The `ki-option` elements an assigned child contributes: itself, or the ones
+// its group holds.
+function optionElements(element: Element): HTMLElement[] {
+  if (element.localName === 'ki-option') return [element as HTMLElement];
+  return element.localName === 'ki-option-group'
+    ? (Array.from(element.children).filter(
+        (child) => child.localName === 'ki-option',
+      ) as HTMLElement[])
+    : [];
+}
 
 interface HighlightGeometry {
   row: HTMLElement;
@@ -85,13 +119,21 @@ interface CommitState {
  * On web, closed-state typeahead opens the list on the matching enabled option.
  * Typing refines the highlighted choice by prefix. Enter or Space commits it.
  *
+ * Options may sit under a `ki-option-group` heading. A heading is announced as
+ * the name of its group and is never highlighted, chosen or matched by typeahead.
+ * Grouping changes neither the order of the options nor their values.
+ *
  * @whenToUse choose exactly one value from a known closed list, especially
  * when there are roughly five or more choices or space is limited.
  * @whenNotToUse `ki-radio-group` for a few always-visible choices,
  * `ki-input` for free or searchable text, `ki-checkbox`/`ki-switch` for
  * binary decisions, or multiselect and command menus.
  *
- * @slot - `ki-option` data children. They do not paint; rows are mirrored.
+ * @slot - `ki-option` data children, optionally under `ki-option-group` headings and
+ * with `ki-divider` rules between them. They do not paint; rows are mirrored.
+ * @slot footer - A short note below the options, such as a footnote. It is not an
+ * option and cannot be focused or chosen; the combobox reads it as part of its
+ * description. Keep it to text.
  * @part label - Visible label and accessible-name source.
  * @part label-hint - The `label-hint` text after the label text, inside the label and
  * part of the accessible name of the combobox and its listbox; rendered only while a
@@ -101,6 +143,11 @@ interface CommitState {
  * @part indicator - Decorative dropdown indicator.
  * @part listbox - Popup listbox surface.
  * @part option - Mirrored option row rendered in this shadow root.
+ * @part option-end - The end content of an option row, after its label.
+ * @part group - A group of options under a heading, named by its heading.
+ * @part group-label - The heading of a group; it is not an option.
+ * @part separator - The rule a `ki-divider` draws between options.
+ * @part footer - The note below the options.
  * @part help - Help line under the trigger, read as the combobox description.
  * @part error - Error line shown in place of the help text while the select is
  * invalid after the person chose or submitted; a polite live region, starting with
@@ -251,6 +298,8 @@ export class KiSelect {
   @Prop({ reflect: true }) customError?: string;
 
   @State() private roster: RosterOption[] = [];
+  @State() private list: ListNode[] = [];
+  @State() private hasFooter = false;
   @State() private open = false;
   @State() private highlightedOption: HTMLElement | undefined;
   @State() private selection: SelectState<HTMLElement> = selectRequest(this.upgradeValue);
@@ -264,6 +313,7 @@ export class KiSelect {
   private readonly listboxId = 'listbox';
   private readonly optionIds = new WeakMap<HTMLElement, string>();
   private nextOptionId = 0;
+  private nextStructureId = 0;
   private revealRosterHighlight: HighlightGeometry | undefined;
   private mutationObserver: MutationObserver | undefined;
   private triggerElement?: HTMLButtonElement;
@@ -426,13 +476,14 @@ export class KiSelect {
         // even while its value still matches the selection seen by listeners.
         if (this.committing?.desired) return undefined;
         const element = this.selectedOption?.identity;
-        const slot = this.host.shadowRoot?.querySelector('slot');
+        const slot = this.host.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
         return element && slot?.assignedElements({ flatten: true }).includes(element)
           ? optionValue(childValue(element), optionLabelText(element))
           : null;
       },
     });
     this.reconcileRoster();
+    this.syncFooter();
     this.syncValidity();
     if (this.restoreNativeFocus) this.triggerElement?.focus({ preventScroll: true });
   }
@@ -563,7 +614,7 @@ export class KiSelect {
   }
 
   private resetOption(value: string): HTMLElement | null {
-    const slot = this.host.shadowRoot?.querySelector('slot');
+    const slot = this.host.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
     return slot
       ? findResetOption(slot.assignedElements({ flatten: true }), value, true)
       : findResetOption(this.host.children, value);
@@ -596,6 +647,17 @@ export class KiSelect {
 
   private readonly handleSlotChange = (): void => {
     this.reconcileRoster();
+  };
+
+  private syncFooter(): void {
+    this.hasFooter = Array.from(this.host.children).some(
+      (child) => child.getAttribute('slot') === 'footer',
+    );
+  }
+
+  private readonly handleFooterSlotChange = (event: Event): void => {
+    const slot = event.target as HTMLSlotElement;
+    this.hasFooter = slot.assignedNodes().length > 0;
   };
 
   private readonly handleTriggerClick = (): void => {
@@ -674,7 +736,7 @@ export class KiSelect {
       this.committing.rosterChanged = true;
       return;
     }
-    const slot = this.host.shadowRoot?.querySelector('slot');
+    const slot = this.host.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
     if (Build.isBrowser && !slot) {
       if (request !== undefined) this.selection = selectRequest(request, this.selection);
       return;
@@ -682,9 +744,7 @@ export class KiSelect {
     const assigned = Build.isBrowser
       ? (slot?.assignedElements({ flatten: true }) ?? [])
       : Array.from(this.host.children);
-    const options = assigned.filter(
-      (element) => element.localName === 'ki-option',
-    ) as HTMLElement[];
+    const options = assigned.flatMap(optionElements);
     if (
       request != null &&
       request === this.selectedOption?.value &&
@@ -704,34 +764,7 @@ export class KiSelect {
       this.mutationObserver = new MutationObserver(this.handleSlotChange);
     }
 
-    const roster = options.map((element) => {
-      let id = this.optionIds.get(element);
-      if (id === undefined) {
-        id = `option-${String(this.nextOptionId++)}`;
-        this.optionIds.set(element, id);
-      }
-      const label = optionLabelText(element).trim();
-      const lang = element.getAttribute('lang');
-      const dir = element.getAttribute('dir');
-      this.mutationObserver?.observe(element, {
-        attributeFilter: ['value', 'disabled', 'lang', 'dir'],
-        attributes: true,
-        characterData: true,
-        childList: true,
-        subtree: true,
-      });
-      return {
-        identity: element,
-        id,
-        label,
-        language: {
-          ...(lang === null ? {} : { lang }),
-          ...(dir === null ? {} : { dir }),
-        },
-        value: optionValue(childValue(element), label),
-        disabled: childDisabled(element),
-      };
-    });
+    const { list, roster } = this.readList(assigned);
 
     // Language and direction mirrors do not change navigation. Only an
     // inserted, removed, reordered, or relabelled row can arm a reveal here.
@@ -747,6 +780,7 @@ export class KiSelect {
       if (geometry?.partiallyVisible) this.revealRosterHighlight ??= geometry;
     }
     this.roster = roster;
+    this.list = list;
 
     const state =
       request === undefined ? this.selection : selectRequest(request, this.selection, this.roster);
@@ -763,6 +797,78 @@ export class KiSelect {
         this.highlight(openHighlight(this.roster, this.selectedIndex));
       }
     }
+  }
+
+  private identify(element: HTMLElement, prefix: 'option' | 'group' | 'separator'): string {
+    let id = this.optionIds.get(element);
+    if (id === undefined) {
+      const next = prefix === 'option' ? this.nextOptionId++ : this.nextStructureId++;
+      id = `${prefix}-${String(next)}`;
+      this.optionIds.set(element, id);
+    }
+    return id;
+  }
+
+  private rosterOption(element: HTMLElement): RosterOption {
+    const label = optionLabelText(element).trim();
+    const lang = element.getAttribute('lang');
+    const dir = element.getAttribute('dir');
+    this.mutationObserver?.observe(element, {
+      attributeFilter: ['value', 'disabled', 'lang', 'dir'],
+      attributes: true,
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+    return {
+      identity: element,
+      id: this.identify(element, 'option'),
+      label,
+      language: languageOf(lang, dir),
+      value: optionValue(childValue(element), label),
+      disabled: childDisabled(element),
+      end: Array.from(element.children).filter((child) => child.getAttribute('slot') === 'end'),
+    };
+  }
+
+  // The painted list and the flat roster of its options, from the select's
+  // data children: options, groups of options, and dividers between them.
+  private readList(assigned: readonly Element[]): { list: ListNode[]; roster: RosterOption[] } {
+    const roster: RosterOption[] = [];
+    const items = (children: readonly Element[]): ListItem[] =>
+      children.flatMap((child): ListItem[] => {
+        if (child.localName === 'ki-option') {
+          const option = this.rosterOption(child as HTMLElement);
+          roster.push(option);
+          return [{ kind: 'option', option }];
+        }
+        return child.localName === 'ki-divider'
+          ? [{ kind: 'separator', id: this.identify(child as HTMLElement, 'separator') }]
+          : [];
+      });
+    const list = assigned.flatMap((element): ListNode[] => {
+      if (element.localName !== 'ki-option-group') return items([element]);
+      const group = element as HTMLElement & { label?: string };
+      // The group's own attributes and its options are watched together.
+      this.mutationObserver?.observe(group, {
+        attributeFilter: ['label', 'lang', 'dir'],
+        attributes: true,
+        childList: true,
+      });
+      return [
+        {
+          kind: 'group',
+          id: this.identify(group, 'group'),
+          label: (typeof group.label === 'string'
+            ? group.label
+            : (group.getAttribute('label') ?? '')
+          ).trim(),
+          language: languageOf(group.getAttribute('lang'), group.getAttribute('dir')),
+          items: items(Array.from(group.children)),
+        },
+      ];
+    });
+    return { list, roster };
   }
 
   private readUpgradeValue(): string | undefined {
@@ -947,7 +1053,14 @@ export class KiSelect {
     this.highlightedOption = this.roster[index]?.identity;
     this.syncDisclosureAttributes();
     if (!this.open) return;
-    requestAnimationFrame(() => this.activeRow?.scrollIntoView({ block: 'nearest' }));
+    requestAnimationFrame(() => {
+      const row = this.activeRow;
+      // The first option of a group scrolls its heading into view first, so
+      // the heading stays beside it.
+      const above = row?.previousElementSibling;
+      if (above?.getAttribute('part') === 'group-label') above.scrollIntoView({ block: 'nearest' });
+      row?.scrollIntoView({ block: 'nearest' });
+    });
   }
 
   private highlightGeometry(): HighlightGeometry | undefined {
@@ -1039,6 +1152,7 @@ export class KiSelect {
     const { lang, dir } = option.language;
     const selection = this.selection;
     const selected = selection && 'identity' in selection && selection.identity === option.identity;
+    const endId = `${option.id}-end`;
     return (
       // Options are activated by pointer; all keyboard interaction lives on the
       // combobox trigger via aria-activedescendant (APG select-only), so these
@@ -1052,12 +1166,84 @@ export class KiSelect {
         {...(lang === undefined ? {} : { lang })}
         aria-selected={selected ? 'true' : 'false'}
         aria-disabled={option.disabled ? 'true' : null}
+        aria-describedby={option.end.length > 0 ? endId : null}
         tabindex="-1"
         onClick={() => {
           this.commit(option.identity);
         }}
       >
         <span {...(dir === undefined ? {} : { dir })}>{option.label}</span>
+        {option.end.length > 0 && (
+          // The end content is the option's description: hidden from the name,
+          // which stays the label, and read as the description.
+          <span
+            key="end"
+            id={endId}
+            part="option-end"
+            aria-hidden="true"
+            inert
+            ref={(element) => {
+              element?.replaceChildren(
+                ...option.end.map((node) => {
+                  const copy = node.cloneNode(true) as Element;
+                  copy.removeAttribute('slot');
+                  return copy;
+                }),
+              );
+            }}
+          />
+        )}
+      </div>
+    );
+  }
+
+  private renderNativeOption(item: ListItem, selected: RosterOption | null) {
+    if (item.kind !== 'option') return null;
+    const { option } = item;
+    return (
+      <option
+        key={option.id}
+        value={option.value}
+        disabled={option.disabled}
+        selected={option === selected}
+        {...option.language}
+      >
+        {option.label}
+      </option>
+    );
+  }
+
+  private renderItem(item: ListItem) {
+    return item.kind === 'option' ? (
+      this.renderOption(item.option)
+    ) : (
+      <div key={item.id} part="separator" aria-hidden="true" />
+    );
+  }
+
+  private renderNode(node: ListNode) {
+    if (node.kind !== 'group') return this.renderItem(node);
+    const { lang, dir } = node.language;
+    const labelId = `${node.id}-label`;
+    return (
+      <div
+        key={node.id}
+        part="group"
+        role="group"
+        aria-labelledby={node.label === '' ? null : labelId}
+      >
+        {node.label !== '' && (
+          <div
+            key="label"
+            id={labelId}
+            part="group-label"
+            {...(lang === undefined ? {} : { lang })}
+            {...(dir === undefined ? {} : { dir })}
+          >
+            {node.label}
+          </div>
+        )}
+        {node.items.map((item) => this.renderItem(item))}
       </div>
     );
   }
@@ -1110,17 +1296,15 @@ export class KiSelect {
               </option>
             )}
             {nativeOptions &&
-              this.roster.map((option) => (
-                <option
-                  key={option.id}
-                  value={option.value}
-                  disabled={option.disabled}
-                  selected={option === selected}
-                  {...option.language}
-                >
-                  {option.label}
-                </option>
-              ))}
+              this.list.map((node) =>
+                node.kind === 'group' ? (
+                  <optgroup key={node.id} label={node.label}>
+                    {node.items.map((item) => this.renderNativeOption(item, selected))}
+                  </optgroup>
+                ) : (
+                  this.renderNativeOption(node, selected)
+                ),
+              )}
           </select>
         </div>
         {Build.isBrowser && (
@@ -1136,7 +1320,11 @@ export class KiSelect {
             aria-controls={this.listboxId}
             aria-required={this.required ? 'true' : null}
             aria-invalid={fieldInvalid(messages)}
-            aria-describedby={fieldDescribedBy(messages)}
+            aria-describedby={
+              [fieldDescribedBy(messages), this.hasFooter ? 'footer' : undefined]
+                .filter(Boolean)
+                .join(' ') || undefined
+            }
             disabled={this.effectiveDisabled}
             onClick={this.handleTriggerClick}
             onKeyDown={this.handleKeyDown}
@@ -1164,7 +1352,10 @@ export class KiSelect {
             popover="manual"
             hidden
           >
-            {this.roster.map((option) => this.renderOption(option))}
+            {this.list.map((node) => this.renderNode(node))}
+            <div key="footer" id="footer" part="footer" aria-hidden="true" hidden={!this.hasFooter}>
+              <slot key="footer-slot" name="footer" onSlotchange={this.handleFooterSlotChange} />
+            </div>
           </div>
         )}
         <div key="data-slot" class="data-slot" hidden>

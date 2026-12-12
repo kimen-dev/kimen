@@ -289,6 +289,8 @@ function assertReferenceCss(directory) {
   for (const [file, referenceHash] of Object.entries(cssReference.sha256)) {
     // Keep intentional stylesheet changes pinned to their own bytes.
     const hash =
+      cssReference.train013Components[file] ??
+      cssReference.meterSparklineBars[file] ??
       cssReference.appShellAside[file] ??
       cssReference.closedOverlays[file] ??
       cssReference.switchOffThumb[file] ??

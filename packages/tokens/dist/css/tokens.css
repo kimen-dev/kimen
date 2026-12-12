@@ -796,6 +796,7 @@
   --ki-contrast-more-rich-text-editor-divider-color:var(--ki-outline-strong);
   --ki-contrast-more-scene-ink-muted:var(--ki-text-high-em);
   --ki-contrast-more-scene-ink-subtle:var(--ki-text-high-em);
+  --ki-contrast-more-select-separator-color:var(--ki-outline-strong);
   --ki-contrast-more-tabs-divider-color:var(--ki-outline-strong);
   --ki-contrast-more-timeline-dot-fg:var(--ki-text-supporting);
   --ki-contrast-more-timeline-line:var(--ki-outline-strong);
@@ -1699,6 +1700,8 @@
   --ki-message-padding:var(--ki-layout-conversation-bubble-padding);
   --ki-message-assistant-fg:var(--ki-text-high-em);
   --ki-message-event-fg:var(--ki-text-supporting);
+  --ki-message-event-align:0.5;
+  --ki-message-event-text-align:center;
   --ki-message-avatar-bg:var(--ki-surface-primary-low-em);
   --ki-message-avatar-fg:var(--ki-text-primary-on-primary-light);
   --ki-message-avatar-bg-image:var(--ki-surface-image-none);
@@ -2431,6 +2434,9 @@
   --ki-menu-item-selected-bg:var(--ki-list-item-selected-bg);
   --ki-menu-item-selected-fg:var(--ki-list-item-selected-fg);
   --ki-meter-track-color:var(--ki-progress-track-color);
+  --ki-meter-track-radius:var(--ki-progress-linear-radius);
+  --ki-meter-track-edge-width:var(--ki-data-graphic-hairline);
+  --ki-meter-indicator-radius:var(--ki-progress-linear-radius);
   --ki-meter-track-size:var(--ki-space-md);
   --ki-meter-indicator-color:var(--ki-chart-1);
   --ki-meter-bullet-size:var(--ki-space-xl);
@@ -2551,6 +2557,11 @@
   --ki-number-input-stepper-disabled-fg:var(--ki-text-low-em);
   --ki-number-input-unit-bg:var(--ki-surface-transparent);
   --ki-number-input-unit-fg:var(--ki-text-supporting);
+  --ki-option-group-label-fg:var(--ki-text-supporting);
+  --ki-option-group-label-font-size:var(--ki-typography-size-caption-1);
+  --ki-option-group-label-line-height:var(--ki-typography-line-height-caption-1);
+  --ki-option-group-label-font-weight:var(--ki-typography-weight-body-medium);
+  --ki-option-group-label-padding-block:var(--ki-space-xs);
   --ki-option-min-target:var(--ki-space-11xl);
   --ki-option-padding-inline:var(--ki-space-md);
   --ki-option-radius:var(--ki-radius-component-lg);
@@ -2565,6 +2576,8 @@
   --ki-option-selected-fg:var(--ki-text-high-em);
   --ki-option-disabled-bg:var(--ki-surface-disabled-base-em);
   --ki-option-disabled-fg:var(--ki-text-low-em);
+  --ki-option-end-fg:var(--ki-text-supporting);
+  --ki-option-end-font-size:var(--ki-typography-size-caption-1);
   --ki-page-header-heading-fg:var(--ki-text-high-em);
   --ki-page-header-heading-size:var(--ki-layout-spacing-9xl);
   --ki-page-header-heading-leading:var(--ki-layout-spacing-11xl);
@@ -2967,6 +2980,13 @@
   --ki-select-xl-indicator-size:var(--ki-space-7xl);
   --ki-select-xl-label-font-size:var(--ki-typography-size-body-2);
   --ki-select-xl-label-line-height:var(--ki-typography-line-height-body-2);
+  --ki-select-separator-color:var(--ki-outline-base-em);
+  --ki-select-separator-thickness:var(--ki-size-border-hairline);
+  --ki-select-separator-margin-block:var(--ki-space-xs);
+  --ki-select-footer-fg:var(--ki-text-supporting);
+  --ki-select-footer-font-size:var(--ki-typography-size-caption-1);
+  --ki-select-footer-line-height:var(--ki-typography-line-height-caption-1);
+  --ki-select-footer-padding-block:var(--ki-space-xs);
   --ki-show-more-content-fg:var(--ki-text-high-em);
   --ki-show-more-content-line-height:var(--ki-typography-line-height-body-1);
   --ki-show-more-code-line-height:var(--ki-typography-line-height-body-1);
@@ -3113,6 +3133,8 @@
   --ki-sparkline-primary-ink:var(--ki-chart-1);
   --ki-sparkline-neutral-ink:var(--ki-chart-neutral);
   --ki-sparkline-line-width:var(--ki-data-graphic-sparkline-stroke);
+  --ki-sparkline-bar-radius:var(--ki-radius-component-xxs);
+  --ki-sparkline-bar-gap:var(--ki-space-xxs);
   --ki-sparkline-area-opacity:var(--ki-data-graphic-area-opacity);
   --ki-spinner-size:var(--ki-activity-size-ring-md);
   --ki-spinner-size-sm:var(--ki-activity-size-ring-sm);
@@ -4147,6 +4169,7 @@
     --ki-scene-ink-muted:var(--ki-contrast-more-scene-ink-muted) !important;
     --ki-scene-ink-subtle:var(--ki-contrast-more-scene-ink-subtle) !important;
     --ki-select-placeholder-fg:var(--ki-contrast-more-select-placeholder-fg) !important;
+    --ki-select-separator-color:var(--ki-contrast-more-select-separator-color) !important;
     --ki-tabs-divider-color:var(--ki-contrast-more-tabs-divider-color) !important;
     --ki-timeline-dot-fg:var(--ki-contrast-more-timeline-dot-fg) !important;
     --ki-timeline-line:var(--ki-contrast-more-timeline-line) !important;
@@ -4189,6 +4212,7 @@
   --ki-scene-ink-muted:var(--ki-contrast-more-scene-ink-muted) !important;
   --ki-scene-ink-subtle:var(--ki-contrast-more-scene-ink-subtle) !important;
   --ki-select-placeholder-fg:var(--ki-contrast-more-select-placeholder-fg) !important;
+  --ki-select-separator-color:var(--ki-contrast-more-select-separator-color) !important;
   --ki-tabs-divider-color:var(--ki-contrast-more-tabs-divider-color) !important;
   --ki-timeline-dot-fg:var(--ki-contrast-more-timeline-dot-fg) !important;
   --ki-timeline-line:var(--ki-contrast-more-timeline-line) !important;

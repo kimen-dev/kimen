@@ -1,0 +1,30 @@
+{
+  "baselineSha256": "b534ad610bad9f382bb08af239dc851c60cd200964ca5303955fc53e6c426bec",
+  "baselineVersions": {
+    "@kimen/elements": "0.12.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": {
+      "after": "26b4f39394b9d6d66b9c8c9826457cdf74a5c123e00d843dd4cd9be72f2a42db",
+      "before": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": {
+      "after": "fea8a2e015c5f6b8e34a2606e05ac2a18a7c5cdbfb5047bfcae4041b90d6aa5f",
+      "before": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": {
+      "after": "26b4f39394b9d6d66b9c8c9826457cdf74a5c123e00d843dd4cd9be72f2a42db",
+      "before": "0760c31c9c5f018ca1b0c9064cf54f091d190463ef34afe09d43cd34877532c5"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": {
+      "after": "fea8a2e015c5f6b8e34a2606e05ac2a18a7c5cdbfb5047bfcae4041b90d6aa5f",
+      "before": "a56f60037fd7c761f22d25442c4dc7d32322584a965e75bcb5a7229f8b5ee7c6"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "The 0.13 train adds ki-option-group and new props across select, prompt input, tree, kbd, message, meter and sparkline; the global Components and JSX namespaces change with them.",
+  "release": "major",
+  "schemaVersion": 3
+}

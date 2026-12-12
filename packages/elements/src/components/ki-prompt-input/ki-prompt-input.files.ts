@@ -88,6 +88,11 @@ export function canSendPrompt(
   return !disabled && (status ?? 'idle') === 'idle' && (!!text?.trim() || count > 0);
 }
 
+/** True while the bar layout replaces the field: a request is pending and the author chose the bar. */
+export function isBusyBar(layout: string | undefined, status: string | undefined): boolean {
+  return layout === 'bar' && (status === 'submitted' || status === 'streaming');
+}
+
 export function promptFileFeedback(
   rejected: readonly { file: { name: string }; reason: RejectionReason }[],
   messages: Record<RejectionReason, string>,
