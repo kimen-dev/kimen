@@ -7,7 +7,7 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
-## [Unreleased]
+## [0.12.0] - 2026-12-12
 
 ### Added
 
@@ -15,6 +15,7 @@ are generated through [the release pull request](./docs/releasing.md).
 - **elements, react-native:** `label-hidden` on Select, Textarea, Combobox, Number input, Date picker and Time input, as on Input: the label leaves the screen and keeps naming the field ([#867](https://github.com/kimen-dev/kimen/issues/867))
 - **elements:** the chosen menu item fires its own bubbling `ki-activate` on pointer and keyboard activation, before the menu's `ki-select`, so htmx, Alpine or Stimulus can bind each item ([#868](https://github.com/kimen-dev/kimen/issues/868))
 - **tokens, elements:** `--ki-app-shell-aside-padding` and `--ki-app-shell-aside-size` set the app shell's aside region, defaulting to today's values ([#869](https://github.com/kimen-dev/kimen/issues/869))
+- 0.12 — built-in text in other languages, label-hidden on every field, ki-activate on menu items, app shell aside ([#874](https://github.com/kimen-dev/kimen/pull/874))
 
 ### Changed
 
