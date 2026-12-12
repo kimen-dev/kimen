@@ -10,7 +10,7 @@ import { catalogStructure } from './catalog-structure.js';
 export const catalogData = /* @__PURE__ */ withGuidance(
   catalogStructure,
   catalogGuidance,
-  "0.12.0",
+  "0.13.0",
 ) as {
   readonly catalogSchemaVersion: "1.12.0";
   readonly components: {
@@ -10222,5 +10222,5 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "Hold one record, or the header row, inside a thead or a tbody.";
     };
   };
-  readonly elementsVersion: "0.12.0";
+  readonly elementsVersion: "0.13.0";
 };
