@@ -7,7 +7,7 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
-## [Unreleased]
+## [0.13.0] - 2026-12-12
 
 ### Added
 
@@ -19,6 +19,7 @@ are generated through [the release pull request](./docs/releasing.md).
 - **tokens, elements, react-native:** `--ki-message-event-align` places a message's event line at the start, centre or end ([#879](https://github.com/kimen-dev/kimen/issues/879))
 - **tokens, elements, react-native:** meter tokens for the track's radius and edge and the indicator's radius draw flat bars, and Sparkline draws bars with `type="bar"` ([#880](https://github.com/kimen-dev/kimen/issues/880))
 - **docs:** an end-to-end testing guide for WebDriver and Playwright ([#881](https://github.com/kimen-dev/kimen/issues/881))
+- 0.13 — select groups, prompt busy bar, tree reordering, kbd labels, message event alignment, flat bars, icons on demand, e2e guide ([#882](https://github.com/kimen-dev/kimen/pull/882))
 
 ## [0.12.0] - 2026-12-12
 

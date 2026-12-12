@@ -2,7 +2,7 @@
 
 > Kimen web components (ki-*). Standards-first Stencil components, tokens-only styling, agent-legible by contract.
 
-Describes @kimen/elements 0.12.0, with 160 components.
+Describes @kimen/elements 0.13.0, with 160 components.
 
 Install with `pnpm add @kimen/elements @kimen/tokens`.
 
