@@ -168,7 +168,7 @@ describe('write-loader', () => {
     await loadIcons(['loader-spec-glyph']);
 
     const imported = [...(globalThis.loaderSpecImports ?? [])];
-    delete globalThis[registry];
+    Reflect.deleteProperty(globalThis, registry);
     delete globalThis.loaderSpecImports;
     expect(imported).toEqual(['loader-spec-glyph']);
     expect(results.map(({ status }) => status)).toEqual(['fulfilled', 'rejected']);

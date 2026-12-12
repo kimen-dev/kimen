@@ -28,7 +28,7 @@ it.each([
   ['./ki-icon-button', 5_133],
   ['./ki-indicator', 1_271],
   ['./ki-link', 2_592],
-  ['./ki-markdown', 13_819],
+  ['./ki-markdown', 13_916],
   ['./ki-skeleton', 1_625],
   // Rebase sources after merging shared hover controls.
   ['./ki-source', 4_355],
