@@ -329,19 +329,21 @@ describe('the loader over per-component modules', () => {
   it('S19: never requests a name that is not a glyph name', async () => {
     const realm = await freshRealm();
     await realm.kimenLoader.defineCustomElements();
-    const refused = ['../dist/index', 'Telescope', '_registry', 'a/b', 'telescope.js'].map((name) =>
-      appendIcon(realm.document.body, name),
+    const refused = ['../dist/index', 'Binoculars', '_registry', 'a/b', 'binoculars.js'].map(
+      (name) => appendIcon(realm.document.body, name),
     );
-    const icon = appendIcon(realm.document.body, 'telescope');
+    // A glyph no earlier test loads: Chromium reports no resource timing for a
+    // module it serves from its memory cache to another frame.
+    const icon = appendIcon(realm.document.body, 'binoculars');
 
     await expect.poll(() => glyph(icon)).toContain('<');
     await iconsSettled(realm);
 
     // The valid name proves the browser reports its requests at all.
-    expect(iconRequests(realm)).toContain('/kimen-loader-fixture/icons/telescope.js');
+    expect(iconRequests(realm)).toContain('/kimen-loader-fixture/icons/binoculars.js');
     expect(
       iconRequests(realm).filter(
-        (path) => !path.endsWith('/telescope.js') && !path.endsWith('/_registry.mjs'),
+        (path) => !path.endsWith('/binoculars.js') && !path.endsWith('/_registry.mjs'),
       ),
     ).toEqual([]);
     expect(refused.map(glyph)).toEqual(Array(refused.length).fill(''));

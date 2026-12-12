@@ -22,6 +22,13 @@ export function loaderBrowserPlugin() {
           response.setHeader('content-type', 'text/javascript; charset=utf-8');
           response.end(module);
         } catch (error) {
+          // Answer a missing file as a static server does. Passing the error on
+          // makes Vite reply 500 and cover the tester page with its overlay.
+          if (/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT') {
+            response.statusCode = 404;
+            response.end();
+            return;
+          }
           next(error);
         }
       });

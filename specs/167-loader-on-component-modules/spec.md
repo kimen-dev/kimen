@@ -303,8 +303,8 @@ Feature: The lazy loader registers each component from its own module
     # S19
     Scenario: A name that is not a glyph name is never requested
       Given a page whose application started the loader
-      When the application appends a ki-icon named "../dist/index" and a ki-icon named telescope
-      Then the telescope icon draws its glyph
+      When the application appends a ki-icon named "../dist/index" and a ki-icon named binoculars
+      Then the binoculars icon draws its glyph
       And the page requests no module for the other name
 
     # S20
