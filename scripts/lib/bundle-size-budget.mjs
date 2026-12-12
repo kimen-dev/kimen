@@ -1414,6 +1414,19 @@ const PATCH_0111_SHARED_DELTAS = {
   mcpAppsData: { raw: 879, gzip: 168, brotli: 153 },
 };
 
+// 0.13 (#866): the lazy loader imports the glyphs a scan names, and icons
+// redraw when their glyph registers late. With the CI zlib the Apps document
+// measures 2,162,212 B raw, 524,012 B gzip and 390,394 B Brotli; the data
+// profile 261,990 B raw, 73,062 B gzip and 63,444 B Brotli; the form profile
+// 428,245 B raw, 102,318 B gzip and 85,791 B Brotli; MCP server startup
+// 1,100,328 B gzip. Keep 64 B above each measurement.
+const ICONS_ON_DEMAND_SHARED_DELTAS = {
+  mcpApps: { raw: 1_023, gzip: 299, brotli: 43 },
+  mcpAppsData: { raw: 600, gzip: 217, brotli: 169 },
+  mcpAppsForm: { raw: 134, gzip: 9, brotli: 50 },
+  mcpServer: { gzip: 359 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1556,6 +1569,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     RELEASE_012_SHARED_DELTAS,
     RELEASE_013_SHARED_DELTAS,
     PATCH_0111_SHARED_DELTAS,
+    ICONS_ON_DEMAND_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

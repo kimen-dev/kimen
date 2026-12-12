@@ -479,10 +479,11 @@ test('packed MCP Apps fits the refreshed bundled-zlib measurement plus metadata 
 });
 
 // Since #865 the loader carries the registration graph, so a scan fetches a
-// component's internal dependencies with it and defines them together. Against
-// the legacy loader that costs 3,682 B minified, 1,351 B gzip and 1,165 B
-// Brotli (CI zlib); the allowance keeps 64 B above each measurement.
-const LOADER_GRAPH_ALLOWANCE = { minified: 3_746, gzip: 1_415, brotli: 1_229 };
+// component's internal dependencies with it and defines them together. Since
+// #866 it also imports the glyphs a scan names. Against the legacy loader that
+// costs 4,338 B minified, 1,581 B gzip and 1,391 B Brotli (CI zlib); the
+// allowance keeps 64 B above each measurement.
+const LOADER_GRAPH_ALLOWANCE = { minified: 4_402, gzip: 1_645, brotli: 1_455 };
 
 test('the legacy Elements loader application grows only by the registration graph', async () => {
   const elementsRoot = join(workspaceRoot, 'packages/elements');
