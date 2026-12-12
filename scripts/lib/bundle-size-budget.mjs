@@ -1359,14 +1359,15 @@ const REVIEW_011_SHARED_DELTAS = {
 // data 260,511 B raw, form 84,667 B Brotli, startup 788,570 B Brotli) are
 // folded in, and so is the merge with 0.11.1 (Apps 2,142,667 B raw, 518,978 B
 // gzip, 386,920 B Brotli; form 422,975 B raw, 100,783 B gzip, 84,748 B Brotli;
-// startup 1,092,988 B gzip). Keep 64 B above each measurement.
+// startup 1,092,988 B gzip). After the 0.11.1 release commit, startup
+// measures 788,754 B Brotli. Keep 64 B above each measurement.
 const RELEASE_012_SHARED_DELTAS = {
   mcpApps: { raw: 35_796, gzip: 6_750, brotli: 4_084 },
   mcpAppsData: { raw: 1_447, gzip: 461, brotli: 434 },
   mcpAppsForm: { raw: 151, gzip: 601, brotli: 480 },
   pages: { button: 503, tenComponents: 592 },
   fullSheetPages: { button: 450, tenComponents: 592 },
-  mcpServer: { gzip: 6_107, brotli: 4_677 },
+  mcpServer: { gzip: 6_107, brotli: 4_861 },
   genuiHost: { raw: 364 },
 };
 
