@@ -11,17 +11,36 @@ import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 // daily mutation run sees it. package-api-snapshot.spec.mjs covers
 // checkPackageApi itself; here the gate's package list is replaced by
 // packages built in a temporary folder, so the real package snapshots under
-// changes/api/packages are never read or written. The @kimen/react/next check
-// is the exception: the replaced list is still GENERATIVE_PACKAGES, so every
-// gate run past its arguments type-checks the real React declarations, about
-// two seconds on CI. Those cases get the 30 s budget of the other slow specs.
+// changes/api/packages are never read or written. The replaced list is still
+// GENERATIVE_PACKAGES, so the gate also runs its @kimen/react/next check on
+// the repository. package-api-snapshot.test.mjs covers that check; here it
+// gets the committed snapshot back instead of type-checking the built React
+// declarations, and its --write goes to `reactNextWrites`, never to the file.
 
-const { packages } = vi.hoisted(() => ({ packages: [] }));
+const REACT_NEXT_SNAPSHOT = '/changes/api/packages/react-next.json';
+const { packages, reactNextWrites } = vi.hoisted(() => ({ packages: [], reactNextWrites: [] }));
 
-vi.mock('../lib/package-api-snapshot.mjs', async (importOriginal) => ({
-  ...(await importOriginal()),
-  GENERATIVE_PACKAGES: packages,
-}));
+vi.mock('../lib/package-api-snapshot.mjs', async (importOriginal) => {
+  const { readFile: readActual } = await vi.importActual('node:fs/promises');
+  const committed = await readActual(new URL(`../..${REACT_NEXT_SNAPSHOT}`, import.meta.url));
+  return {
+    ...(await importOriginal()),
+    GENERATIVE_PACKAGES: packages,
+    buildReactServerApi: () => JSON.parse(String(committed)),
+  };
+});
+
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    writeFile: (path, data, ...rest) => {
+      if (!String(path).endsWith(REACT_NEXT_SNAPSHOT)) return actual.writeFile(path, data, ...rest);
+      reactNextWrites.push(String(data));
+      return Promise.resolve();
+    },
+  };
+});
 
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const modulePath = fileURLToPath(new URL('../gates/check-package-api.mjs', import.meta.url));
@@ -86,6 +105,7 @@ beforeEach(() => {
   output = [];
   exitCode = process.exitCode;
   packages.length = 0;
+  reactNextWrites.length = 0;
   for (const stream of ['stdout', 'stderr']) {
     vi.spyOn(process[stream], 'write').mockImplementation((chunk) => {
       if (String(chunk).includes('package-api')) output.push([stream, String(chunk)]);
@@ -112,7 +132,10 @@ it('--write records every listed package and says how many it wrote', async () =
   const snapshot = JSON.parse(await readFile(fixture.snapshotFile, 'utf8'));
   expect(snapshot.package).toBe('@kimen/fixture');
   expect(Object.keys(snapshot.modules['.'].symbols)).toEqual(['render']);
-}, 30_000);
+  expect(reactNextWrites).toEqual([
+    await readFile(new URL(`../..${REACT_NEXT_SNAPSHOT}`, import.meta.url), 'utf8'),
+  ]);
+});
 
 it('an unchanged surface passes and the gate names how many packages it checked', async () => {
   packages.push(await aPackage('@kimen/one'), await aPackage('@kimen/two'));
@@ -124,7 +147,7 @@ it('an unchanged surface passes and the gate names how many packages it checked'
     output: [['stdout', 'PASS package-api: 2 packages\n']],
     exitCode,
   });
-}, 30_000);
+});
 
 it('each problem is one BLOCKED line and the gate exits 1', async () => {
   const one = await aPackage('@kimen/one');
@@ -146,7 +169,7 @@ it('each problem is one BLOCKED line and the gate exits 1', async () => {
     ],
     exitCode: 1,
   });
-}, 30_000);
+});
 
 it('an unknown argument is refused with the usage, writes nothing and exits 1', async () => {
   const fixture = await aPackage('@kimen/fixture');
@@ -179,7 +202,7 @@ it('an error while reading a package is reported with exit code 1', async () => 
   expect(result.output).toHaveLength(1);
   expect(result.output[0][0]).toBe('stderr');
   expect(result.output[0][1]).toMatch(/^check-package-api: ENOENT: .*package\.json'\n$/u);
-}, 30_000);
+});
 
 it('importing the gate as a module checks nothing', async () => {
   packages.push(await aPackage('@kimen/fixture'));
