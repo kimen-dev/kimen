@@ -374,6 +374,9 @@ describe('agent-surface pure mutation boundary', () => {
         '- `tone` ("info" | "danger", default \'info\'): Visual tone.',
         '- `label` (string): Accessible label.',
         '',
+        'JavaScript properties:',
+        '- `internalState` (number): Public property without an attribute.',
+        '',
         'Slots:',
         '- (default): Default rich content.',
         '- `icon`: Leading icon.',
@@ -422,7 +425,9 @@ describe('agent-surface pure mutation boundary', () => {
       },
     );
 
-    expect(output).toContain('Attributes: none\n\nSlots: none\n\nParts: none');
+    expect(output).toContain(
+      'Attributes: none\n\nJavaScript properties: none\n\nSlots: none\n\nParts: none',
+    );
     expect(output).toContain('Events: none\n\nMethods: none');
     expect(output).toContain('CSS custom properties:\n- `--ki-derived`: ');
     expect(output).not.toContain('--legacy');

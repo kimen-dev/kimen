@@ -8,6 +8,7 @@ import {
   createSizeLimitConfig,
   MARGINAL_CEILING,
   renderCompositeEntry,
+  renderSizeLimitConfig,
   runSizeLimit,
   WORST_CASE_CEILING,
 } from '../../packages/elements/scripts/run-size-limit.mjs';
@@ -247,10 +248,12 @@ describe('element size-budget mutation boundary', () => {
     const { root, capturePath } = await createSizeWorkspace();
     try {
       const config = await runSizeLimit({ workspaceRoot: root, onlyTag: 'ki-alpha' });
-      const captured = JSON.parse(await readFile(capturePath, 'utf8'));
+      // size-limit receives an ES module config that wraps the derived
+      // checks, so the composite entries get one runtime import spelling.
+      const captured = await readFile(capturePath, 'utf8');
 
       expect(config).toHaveLength(2);
-      expect(captured).toEqual(config);
+      expect(captured).toBe(renderSizeLimitConfig(config));
       expect(config[0].path).toMatch(/paired-composite\.ts$/u);
       await expect(readFile(config[0].path, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
     } finally {

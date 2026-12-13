@@ -17,7 +17,13 @@ const { createRoot } = require('react-dom/client');
 const tagName = 'ki-runtime-test';
 const changeEvent = 'ki-change';
 
+// Stencil props expose both accessors, and the runtime reads the live value
+// before it clears an omitted prop that has no declared default.
 class RuntimeElement extends HTMLElement {
+  get payload() {
+    return this.assignedPayload;
+  }
+
   set payload(value) {
     this.assignedPayload = value;
     this.payloadAssignedWhileConnected = this.isConnected;

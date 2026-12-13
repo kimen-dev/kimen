@@ -470,8 +470,20 @@ it('names a symbol of another subpath with its subpath, and a kinds change as a 
   assert.deepEqual(describeSnapshotChanges(before, before), []);
 });
 
-it('the gate covers the four generative packages with their data exports', () => {
+it('the gate covers React Native, Animation, the generative packages and the MCP server with their data exports', () => {
   assert.deepEqual(GENERATIVE_PACKAGES, [
+    {
+      name: '@kimen/react-native',
+      directory: 'packages/react-native',
+      snapshot: 'changes/api/packages/react-native.json',
+      dataExports: {},
+    },
+    {
+      name: '@kimen/animation',
+      directory: 'packages/animation',
+      snapshot: 'changes/api/packages/animation.json',
+      dataExports: {},
+    },
     {
       name: '@kimen/catalog',
       directory: 'packages/catalog',
@@ -484,6 +496,12 @@ it('the gate covers the four generative packages with their data exports', () =>
       name: '@kimen/emitter',
       directory: 'packages/emitter',
       snapshot: 'changes/api/packages/emitter.json',
+      dataExports: {},
+    },
+    {
+      name: '@kimen/mcp-server',
+      directory: 'packages/mcp-server',
+      snapshot: 'changes/api/packages/mcp-server.json',
       dataExports: {},
     },
     {
