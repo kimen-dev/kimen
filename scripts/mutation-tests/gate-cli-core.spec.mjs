@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 
 import { expect, it, onTestFinished } from 'vitest';
 
@@ -343,10 +343,27 @@ it.each([
   expect(() => createAttwPlan(components)).toThrowError(diagnostic);
 });
 
+// The native step reads the React Native manifest from the workspace, so the
+// packaging cases run in a fixture workspace that holds only that file. Its
+// glyph pattern sits between two plain subpaths to pin both the substitution
+// and the export order.
+const nativeExports = Object.freeze({
+  './ki-button': './dist/ki-button.js',
+  './icons/*': './dist/icons/*.js',
+  './theme': './dist/theme.js',
+});
+
+async function nativeWorkspace() {
+  const root = await temporaryDirectory('kimen-gate-cli-packaging-');
+  await put(root, 'packages/react-native/package.json', JSON.stringify({ exports: nativeExports }));
+  return root;
+}
+
 it('runs package lint and every exact ATTW surface from the source inventory', async () => {
+  const workspace = await nativeWorkspace();
   const commands = [];
   const plan = await checkPackaging({
-    workspaceRoot: '/workspace/../workspace',
+    workspaceRoot: `${workspace}/../${basename(workspace)}`,
     checkInventory: async (options) => commands.push(['inventory', options]),
     discoverInventory: async (options) => {
       commands.push(['discover', options]);
@@ -358,8 +375,8 @@ it('runs package lint and every exact ATTW surface from the source inventory', a
 
   expect(plan.componentEntrypoints).toEqual(['./ki-alert', './ki-button']);
   expect(commands).toEqual([
-    ['inventory', { workspaceRoot: '/workspace' }],
-    ['discover', { workspaceRoot: '/workspace' }],
+    ['inventory', { workspaceRoot: workspace }],
+    ['discover', { workspaceRoot: workspace }],
     [
       'node',
       [
@@ -367,18 +384,36 @@ it('runs package lint and every exact ATTW surface from the source inventory', a
         'packages/elements/scripts/ssr-packed.test.mjs',
         'scripts/tests/react-packed.test.mjs',
       ],
-      '/workspace',
+      workspace,
     ],
-    ['pnpm', ['exec', 'publint', 'packages/tokens'], '/workspace'],
-    ['pnpm', ['exec', 'publint', 'packages/elements'], '/workspace'],
-    ['pnpm', ['exec', 'publint', 'packages/catalog'], '/workspace'],
-    ['pnpm', ['exec', 'publint', 'packages/kimen'], '/workspace'],
-    ['pnpm', ['exec', 'publint', 'packages/emitter'], '/workspace'],
-    ['pnpm', ['exec', 'publint', 'packages/adapter-a2ui'], '/workspace'],
-    ['pnpm', ['exec', 'publint', 'packages/adapter-mcp-apps'], '/workspace'],
-    ['pnpm', ['exec', 'publint', 'packages/mcp-server'], '/workspace'],
-    ['pnpm', ['exec', 'publint', 'packages/animation'], '/workspace'],
-    ['node', ['scripts/gates/check-packed-manifest.mjs', '--animation'], '/workspace'],
+    ['node', ['scripts/gates/check-native-package-size.mjs'], workspace],
+    ['pnpm', ['exec', 'publint', 'packages/react-native'], workspace],
+    [
+      'pnpm',
+      [
+        'exec',
+        'attw',
+        '--pack',
+        'packages/react-native',
+        '--profile',
+        'esm-only',
+        '--entrypoints',
+        './ki-button',
+        './icons/circle-check',
+        './theme',
+      ],
+      workspace,
+    ],
+    ['pnpm', ['exec', 'publint', 'packages/tokens'], workspace],
+    ['pnpm', ['exec', 'publint', 'packages/elements'], workspace],
+    ['pnpm', ['exec', 'publint', 'packages/catalog'], workspace],
+    ['pnpm', ['exec', 'publint', 'packages/kimen'], workspace],
+    ['pnpm', ['exec', 'publint', 'packages/emitter'], workspace],
+    ['pnpm', ['exec', 'publint', 'packages/adapter-a2ui'], workspace],
+    ['pnpm', ['exec', 'publint', 'packages/adapter-mcp-apps'], workspace],
+    ['pnpm', ['exec', 'publint', 'packages/mcp-server'], workspace],
+    ['pnpm', ['exec', 'publint', 'packages/animation'], workspace],
+    ['node', ['scripts/gates/check-packed-manifest.mjs', '--animation'], workspace],
     [
       'pnpm',
       [
@@ -393,22 +428,22 @@ it('runs package lint and every exact ATTW surface from the source inventory', a
         './loader',
         './ki-scene-process',
       ],
-      '/workspace',
+      workspace,
     ],
-    ['pnpm', ['exec', 'attw', '--pack', 'packages/catalog', '--profile', 'esm-only'], '/workspace'],
-    ['pnpm', ['exec', 'attw', '--pack', 'packages/emitter', '--profile', 'esm-only'], '/workspace'],
+    ['pnpm', ['exec', 'attw', '--pack', 'packages/catalog', '--profile', 'esm-only'], workspace],
+    ['pnpm', ['exec', 'attw', '--pack', 'packages/emitter', '--profile', 'esm-only'], workspace],
     [
       'pnpm',
       ['exec', 'attw', '--pack', 'packages/adapter-a2ui', '--profile', 'esm-only'],
-      '/workspace',
+      workspace,
     ],
     [
       'pnpm',
       ['exec', 'attw', '--pack', 'packages/adapter-mcp-apps', '--profile', 'esm-only'],
-      '/workspace',
+      workspace,
     ],
     ...['packages/react', 'packages/vue'].flatMap((directory) => [
-      ['pnpm', ['exec', 'publint', directory], '/workspace'],
+      ['pnpm', ['exec', 'publint', directory], workspace],
       [
         'pnpm',
         [
@@ -423,14 +458,14 @@ it('runs package lint and every exact ATTW surface from the source inventory', a
           './ki-button',
           ...(directory === 'packages/react' ? ['./next'] : []),
         ],
-        '/workspace',
+        workspace,
       ],
     ]),
-    ['pnpm', ['exec', 'publint', 'packages/angular/dist', '--pack', 'npm'], '/workspace'],
+    ['pnpm', ['exec', 'publint', 'packages/angular/dist', '--pack', 'npm'], workspace],
     [
       'pnpm',
       ['exec', 'attw', '--pack', 'packages/angular/dist', '--profile', 'esm-only'],
-      '/workspace',
+      workspace,
     ],
     [
       'pnpm',
@@ -449,8 +484,10 @@ it('runs package lint and every exact ATTW surface from the source inventory', a
         './ki-button',
         './icons/circle-check',
         './icons/alert-triangle',
+        './locale',
+        './locales/es',
       ],
-      '/workspace',
+      workspace,
     ],
   ]);
 });
@@ -458,7 +495,7 @@ it('runs package lint and every exact ATTW surface from the source inventory', a
 it('writes the source-derived packaging count', async () => {
   const output = [];
   const result = await runPackagingCli({
-    workspaceRoot: '/workspace',
+    workspaceRoot: await nativeWorkspace(),
     stdout: { write: (value) => output.push(value) },
     dependencies: {
       checkInventory: async () => undefined,
@@ -690,14 +727,15 @@ it('builds a candidate from exact package directories and sanitizes CLI output',
         '/repository/packages/elements',
         '/repository/packages/tokens',
         '/repository/packages/animation',
-        '/repository/packages/mcp-server',
         '/repository/packages/catalog',
+        '/repository/packages/mcp-server',
         '/repository/packages/emitter',
         '/repository/packages/adapter-a2ui',
         '/repository/packages/adapter-mcp-apps',
         '/repository/packages/react',
         '/repository/packages/vue',
         '/repository/packages/angular',
+        '/repository/packages/react-native',
       ],
       protectedMainRef: 'refs/heads/main',
       repositoryRoot: '/repository',

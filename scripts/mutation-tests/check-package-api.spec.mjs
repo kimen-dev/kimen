@@ -10,8 +10,11 @@ import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 // scripts/gates/check-package-api.mjs [--write]`), run in this process so the
 // daily mutation run sees it. package-api-snapshot.spec.mjs covers
 // checkPackageApi itself; here the gate's package list is replaced by
-// packages built in a temporary folder, so the real snapshots under
-// changes/api/packages are never read or written.
+// packages built in a temporary folder, so the real package snapshots under
+// changes/api/packages are never read or written. The @kimen/react/next check
+// is the exception: the replaced list is still GENERATIVE_PACKAGES, so every
+// gate run past its arguments type-checks the real React declarations, about
+// two seconds on CI. Those cases get the 30 s budget of the other slow specs.
 
 const { packages } = vi.hoisted(() => ({ packages: [] }));
 
@@ -109,7 +112,7 @@ it('--write records every listed package and says how many it wrote', async () =
   const snapshot = JSON.parse(await readFile(fixture.snapshotFile, 'utf8'));
   expect(snapshot.package).toBe('@kimen/fixture');
   expect(Object.keys(snapshot.modules['.'].symbols)).toEqual(['render']);
-});
+}, 30_000);
 
 it('an unchanged surface passes and the gate names how many packages it checked', async () => {
   packages.push(await aPackage('@kimen/one'), await aPackage('@kimen/two'));
@@ -121,7 +124,7 @@ it('an unchanged surface passes and the gate names how many packages it checked'
     output: [['stdout', 'PASS package-api: 2 packages\n']],
     exitCode,
   });
-});
+}, 30_000);
 
 it('each problem is one BLOCKED line and the gate exits 1', async () => {
   const one = await aPackage('@kimen/one');
@@ -143,7 +146,7 @@ it('each problem is one BLOCKED line and the gate exits 1', async () => {
     ],
     exitCode: 1,
   });
-});
+}, 30_000);
 
 it('an unknown argument is refused with the usage, writes nothing and exits 1', async () => {
   const fixture = await aPackage('@kimen/fixture');
@@ -176,7 +179,7 @@ it('an error while reading a package is reported with exit code 1', async () => 
   expect(result.output).toHaveLength(1);
   expect(result.output[0][0]).toBe('stderr');
   expect(result.output[0][1]).toMatch(/^check-package-api: ENOENT: .*package\.json'\n$/u);
-});
+}, 30_000);
 
 it('importing the gate as a module checks nothing', async () => {
   packages.push(await aPackage('@kimen/fixture'));

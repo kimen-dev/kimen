@@ -387,6 +387,11 @@ describe('component inventory mutation boundary', () => {
         types: './loader/with-dependencies.d.ts',
         import: './loader/with-dependencies.js',
       },
+      // The server-rendering entry point: Node ESM only, with declarations.
+      './hydrate': {
+        types: './dist/hydrate/index.d.mts',
+        node: { import: './dist/hydrate/index.mjs' },
+      },
       './ki-*': {
         types: './dist/components/ki-*.d.ts',
         import: './dist/components/ki-*.js',
@@ -424,6 +429,9 @@ describe('component inventory mutation boundary', () => {
         './ki-*': { types: './dist/*.d.ts', import: './dist/*.js' },
       }),
     ).toThrow(/unsafe component wildcard/i);
+    expect(() =>
+      validatePackageExportContract({ ...valid, './hydrate': './dist/hydrate/index.mjs' }),
+    ).toThrow(/hydrate export must be node esm only/i);
   });
 
   it('@spec:018 S12 rejects duplicate composite membership', () => {

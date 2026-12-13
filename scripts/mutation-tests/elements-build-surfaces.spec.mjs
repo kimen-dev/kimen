@@ -69,7 +69,7 @@ async function createSurfaceWorkspace({
     mkdir(resolve(packageRoot, 'scripts'), { recursive: true }),
     mkdir(resolve(packageRoot, 'src'), { recursive: true }),
     mkdir(generatedRoot, { recursive: true }),
-    mkdir(resolve(tokensRoot, 'dist'), { recursive: true }),
+    mkdir(resolve(tokensRoot, 'dist/css'), { recursive: true }),
     mkdir(resolve(catalogRoot, 'src'), { recursive: true }),
   ]);
   await Promise.all([
@@ -105,6 +105,12 @@ async function createSurfaceWorkspace({
     writeFile(resolve(tokensRoot, 'dist/onmars.css'), ':root { --ki-demo-color: red; }\n'),
     writeFile(resolve(tokensRoot, 'dist/material3.css'), ':root { --ki-demo-color: blue; }\n'),
     writeFile(resolve(tokensRoot, 'dist/node.css'), ':root { --ki-demo-color: green; }\n'),
+    // The built theme sheets the CSS custom property defaults are read from.
+    writeFile(resolve(tokensRoot, 'dist/css/tokens.css'), ':root { --ki-demo-color: maroon; }\n'),
+    writeFile(
+      resolve(tokensRoot, 'dist/css/tokens.material3.css'),
+      ':root { --ki-demo-color: navy; }\n',
+    ),
     writeFile(
       resolve(tokensRoot, 'style-dictionary.config.mjs'),
       [
@@ -126,6 +132,16 @@ async function createSurfaceWorkspace({
         '}',
         'export async function readConsumedPublicCssProperties() {',
         "  return { 'ki-demo': [{ name: '--ki-demo-color', description: 'Demo color.' }] };",
+        '}',
+        '',
+      ].join('\n'),
+    ),
+    writeFile(
+      resolve(root, 'scripts/lib/css-token-surface.mjs'),
+      [
+        'const demoColor = (css) => /--ki-demo-color: ([^;]+);/u.exec(css)[1];',
+        'export function buildThemeTokenDefaults({ onmars, material3 }) {',
+        "  return new Map([['--ki-demo-color', { default: demoColor(onmars), material3Default: demoColor(material3) }]]);",
         '}',
         '',
       ].join('\n'),
@@ -258,14 +274,19 @@ describe('build-surfaces mutation boundary', () => {
       expect(rootIndex).toContain('Fixture GenUI layer prose.');
       expect(packageDocument).toContain('# ki-demo\n\n> Demonstrates the generated surfaces.\n');
       expect(packageDocument).toContain(
-        '## CSS custom properties\n\n- `--ki-demo-color`: Demo color.',
+        '## CSS custom properties\n\n- `--ki-demo-color`: Demo color. Default: onmars `maroon`, material3 `navy`.',
       );
       expect(rootGuide).toContain('# @kimen/catalog\n\n> Fixture catalog.\n');
       expect(docs).not.toHaveProperty('timestamp');
       expect(manifest.completedMethods).toBe(1);
       expect(manifest.modules[0].path).toBe('dist/components/ki-demo.js');
       expect(manifest.modules[0].declarations[0].cssProperties).toEqual([
-        { name: '--ki-demo-color', description: 'Demo color.' },
+        {
+          name: '--ki-demo-color',
+          description: 'Demo color.',
+          default: 'maroon',
+          material3Default: 'navy',
+        },
       ]);
       expect(publicApi).toEqual({
         schemaVersion: 1,
@@ -301,7 +322,9 @@ describe('build-surfaces mutation boundary', () => {
       expect(rootLlms).toContain(
         'Entry points:\n- `validateUiSpec(input, options?) => ValidationReport`: Validates a fixture spec.',
       );
-      expect(rootLlms).toContain('CSS custom properties:\n- `--ki-demo-color`: Demo color.');
+      expect(rootLlms).toContain(
+        'CSS custom properties:\n- `--ki-demo-color`: Demo color. Default: onmars `maroon`, material3 `navy`.',
+      );
     } finally {
       await rm(root, { recursive: true, force: true });
     }

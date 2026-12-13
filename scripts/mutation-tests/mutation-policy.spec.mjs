@@ -148,7 +148,11 @@ describe('mutation policy classification', () => {
     expect(classifyChangedFiles(generatedGroups.wrappers.handWritten)).toEqual([
       { path: 'packages/angular/src/index.ts', classification: 'core', runner: 'node' },
       { path: 'packages/react/src/index.ts', classification: 'core', runner: 'node' },
+      { path: 'packages/react/src/next-client.ts', classification: 'core', runner: 'node' },
+      { path: 'packages/react/src/next-server.ts', classification: 'core', runner: 'node' },
       { path: 'packages/react/src/runtime.ts', classification: 'core', runner: 'node' },
+      { path: 'packages/react/src/slot-url-policy.ts', classification: 'core', runner: 'node' },
+      { path: 'packages/vue/src/dialog-container.ts', classification: 'core', runner: 'node' },
     ]);
   });
 
