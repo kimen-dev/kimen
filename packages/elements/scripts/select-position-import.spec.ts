@@ -10,8 +10,20 @@ const commands = config.test?.browser?.commands as Record<string, Command>;
 async function holdImport(continueRoute: () => Promise<void>) {
   let intercept: RouteHandler | undefined;
   const page = {
-    route: (_pattern: RegExp, handler: RouteHandler) => {
+    route: (_matches: (url: URL) => boolean, handler: RouteHandler) => {
       intercept = handler;
+    },
+    // Interception is active at once: the hold's probe fetch reaches its route.
+    evaluate: async (_fetch: unknown, [path, header]: readonly [string, string]) => {
+      let headers: Record<string, string> = {};
+      await intercept?.({
+        request: () => ({ url: () => new URL(path, 'http://localhost').href }),
+        fulfill: (response: { headers: Record<string, string> }) => {
+          headers = response.headers;
+          return Promise.resolve();
+        },
+      } as unknown as Route);
+      return header in headers;
     },
     unroute: vi.fn(),
     isClosed: () => false,
