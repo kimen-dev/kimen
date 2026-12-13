@@ -1,4 +1,9 @@
+import { setTimeout } from 'node:timers/promises';
 import type { Page, Route } from 'playwright';
+
+const PROBE_HEADER = 'x-kimen-held-route';
+const PROBE_DEADLINE_MS = 5_000;
+let probes = 0;
 
 /** Leave intercepted requests registered until their final action has settled. */
 export async function holdBrowserRoute(page: Page, pattern: RegExp, reject = false) {
@@ -12,7 +17,14 @@ export async function holdBrowserRoute(page: Page, pattern: RegExp, reject = fal
   });
   const requests: Promise<{ error: unknown } | undefined>[] = [];
   let requested = false;
+  probes += 1;
+  const probe = `/__kimen-held-route-probe__/${probes}`;
+  const matches = (url: URL): boolean => url.pathname === probe || pattern.test(url.href);
   const handler = async (route: Route) => {
+    if (new URL(route.request().url()).pathname === probe) {
+      await route.fulfill({ status: 204, headers: { [PROBE_HEADER]: '1' } });
+      return;
+    }
     requested = true;
     reportRequest(route.request().url());
     const request = held
@@ -29,7 +41,13 @@ export async function holdBrowserRoute(page: Page, pattern: RegExp, reject = fal
     requests.push(request);
     await request;
   };
-  await page.route(pattern, handler);
+  await page.route(matches, handler);
+  try {
+    await waitUntilIntercepted(page, probe);
+  } catch (error) {
+    await page.unroute(matches, handler);
+    throw error;
+  }
 
   return {
     get requested() {
@@ -44,11 +62,34 @@ export async function holdBrowserRoute(page: Page, pattern: RegExp, reject = fal
         failure ??= result;
       }
       try {
-        await page.unroute(pattern, handler);
+        await page.unroute(matches, handler);
       } catch (error) {
         if (!page.isClosed()) throw error;
       }
       if (failure && !page.isClosed()) throw failure.error;
     },
   };
+}
+
+// page.route() can resolve before the browser intercepts new requests; the
+// Vitest provider probes its own routes for this reason (vitest#8339). A
+// request made in that gap reaches the server unseen, and a test that waits
+// for it hangs until its timeout. Fetch the probe until this route answers it.
+async function waitUntilIntercepted(page: Page, probe: string): Promise<void> {
+  const deadline = Date.now() + PROBE_DEADLINE_MS;
+  while (Date.now() < deadline) {
+    const intercepted = await page
+      .evaluate(
+        ([url, header]) =>
+          fetch(url, { cache: 'no-store' }).then(
+            (response) => response.headers.has(header),
+            () => false,
+          ),
+        [probe, PROBE_HEADER] as const,
+      )
+      .catch(() => false);
+    if (intercepted) return;
+    await setTimeout(10);
+  }
+  throw new Error(`The browser did not intercept ${probe} within ${PROBE_DEADLINE_MS} ms`);
 }

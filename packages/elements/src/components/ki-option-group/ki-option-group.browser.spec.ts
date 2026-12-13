@@ -235,8 +235,10 @@ describe('ki-select separators and footer', () => {
     const footer = shadow(select).querySelector<HTMLElement>('[part="footer"]');
     const last = rows(select).at(-1);
     expect(footer?.hidden).toBe(false);
+    // Firefox lays out in 1/60 px units, so adjacent edges can round apart by
+    // one unit (153.883 against 153.900). Less than half a pixel is no overlap.
     expect(footer?.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-      last?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY,
+      (last?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY) - 0.5,
     );
     await expect.element(page.getByText('Draft models are not billed')).toBeVisible();
   });
