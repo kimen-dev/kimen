@@ -261,6 +261,10 @@ infra_gates() {
   # gate composition, release invariants); capabilities keeps public status
   # claims in sync with docs/capabilities.json.
   run_core_gate infra-tests pnpm run test:infra
+  # The specs the daily mutation job kills mutants with. Run only there, they
+  # fell behind the gate scripts they pin, and the job stopped at its initial
+  # test run for days before anyone saw it.
+  run_core_gate mutation-specs pnpm run test:mutation-specs
   run_core_gate consumer-contract pnpm exec node --test scripts/tests/consumer-contract.test.mjs
   run_core_gate capabilities pnpm run check:capabilities
 }
