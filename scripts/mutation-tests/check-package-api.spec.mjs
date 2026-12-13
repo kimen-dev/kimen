@@ -16,6 +16,9 @@ import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 // the repository. package-api-snapshot.test.mjs covers that check; here it
 // gets the committed snapshot back instead of type-checking the built React
 // declarations, and its --write goes to `reactNextWrites`, never to the file.
+// Each case that runs the gate still builds TypeScript programs for its
+// packages: about a second on CI, and slower under mutation, so those cases
+// get the 30 s budget of the other slow specs.
 
 const REACT_NEXT_SNAPSHOT = '/changes/api/packages/react-next.json';
 const { packages, reactNextWrites } = vi.hoisted(() => ({ packages: [], reactNextWrites: [] }));
@@ -135,7 +138,7 @@ it('--write records every listed package and says how many it wrote', async () =
   expect(reactNextWrites).toEqual([
     await readFile(new URL(`../..${REACT_NEXT_SNAPSHOT}`, import.meta.url), 'utf8'),
   ]);
-});
+}, 30_000);
 
 it('an unchanged surface passes and the gate names how many packages it checked', async () => {
   packages.push(await aPackage('@kimen/one'), await aPackage('@kimen/two'));
@@ -147,7 +150,7 @@ it('an unchanged surface passes and the gate names how many packages it checked'
     output: [['stdout', 'PASS package-api: 2 packages\n']],
     exitCode,
   });
-});
+}, 30_000);
 
 it('each problem is one BLOCKED line and the gate exits 1', async () => {
   const one = await aPackage('@kimen/one');
@@ -169,7 +172,7 @@ it('each problem is one BLOCKED line and the gate exits 1', async () => {
     ],
     exitCode: 1,
   });
-});
+}, 30_000);
 
 it('an unknown argument is refused with the usage, writes nothing and exits 1', async () => {
   const fixture = await aPackage('@kimen/fixture');
@@ -202,7 +205,7 @@ it('an error while reading a package is reported with exit code 1', async () => 
   expect(result.output).toHaveLength(1);
   expect(result.output[0][0]).toBe('stderr');
   expect(result.output[0][1]).toMatch(/^check-package-api: ENOENT: .*package\.json'\n$/u);
-});
+}, 30_000);
 
 it('importing the gate as a module checks nothing', async () => {
   packages.push(await aPackage('@kimen/fixture'));
