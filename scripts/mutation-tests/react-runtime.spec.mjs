@@ -27,6 +27,7 @@ class RuntimeElement extends HTMLElement {
   set payload(value) {
     this.assignedPayload = value;
     this.payloadAssignedWhileConnected = this.isConnected;
+    this.payloadWrites = (this.payloadWrites ?? 0) + 1;
   }
 }
 
@@ -93,6 +94,18 @@ describe('React wrapper runtime in the DOM', () => {
     render({});
     expect(host.assignedPayload).toBeUndefined();
     expect(host.hasAttribute('payload')).toBe(false);
+    expect(host.hasAttribute('id')).toBe(false);
+  });
+
+  it('leaves an omitted property alone once the element has cleared it itself', () => {
+    const host = render({ payload: { value: 'initial' }, id: 'notice' });
+    host.payload = undefined;
+    const writes = host.payloadWrites;
+
+    render({});
+
+    expect(host.payloadWrites).toBe(writes);
+    expect(host.assignedPayload).toBeUndefined();
     expect(host.hasAttribute('id')).toBe(false);
   });
 
