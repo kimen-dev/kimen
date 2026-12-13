@@ -214,6 +214,10 @@ it('declares every hand-written entry as a required output of its own group', ()
     'packages/angular/src/index.ts',
     'packages/react/src/index.ts',
     'packages/react/src/runtime.ts',
+    'packages/react/src/next-client.ts',
+    'packages/react/src/next-server.ts',
+    'packages/react/src/slot-url-policy.ts',
+    'packages/vue/src/dialog-container.ts',
   ]);
 });
 
