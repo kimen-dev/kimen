@@ -1,14 +1,14 @@
 # Test-quality feedback runs on dedicated cadences, never once per PR revision
-# (Art. III): a daily changed-core pass and a Sunday full-component pass that
-# also enforces the coverage regression floors.
+# (Art. III): a daily changed-core pass and a Sunday component pass, one
+# rotating slice at a time, that also enforces the coverage regression floors.
 name: mutation
 
 on:
   schedule:
     # Daily: mutate only core files changed in the preceding 24 hours.
     - cron: '17 3 * * *'
-    # Weekly (Sunday): full mutation of every component implementation plus
-    # the coverage-threshold suite. Each job selects its cadence via
+    # Weekly (Sunday): mutation of one tenth of the component implementations,
+    # a different tenth each week, plus the coverage-threshold suite. Each job selects its cadence via
     # github.event.schedule, so the heavy work runs once per week.
     - cron: '41 2 * * 0'
 
@@ -83,9 +83,9 @@ jobs:
   full-mutation:
     if: github.event.schedule == '41 2 * * 0'
     runs-on: ubuntu-latest
-    # Local run: ~23 min at 12 workers on a 32-core host (~276 worker-minutes).
-    # At concurrency 4 on a 4-vCPU runner, expect ~105-170 min.
-    # Record the first real CI runtime here once measured.
+    # The full scope no longer fits: 4,399 mutants took ~2 h on 2026-11-15,
+    # and the components held 55,983 by 2026-12-14. A slice of ~5,600 should
+    # take ~2.5 h plus the initial test run. Record the first real runtime.
     timeout-minutes: 240
     permissions:
       contents: read
@@ -138,15 +138,19 @@ jobs:
       # the artifact; the machine-readable result is the Stryker mutation.json
       # written under the isolated mutation cache. The default bash shell runs
       # with pipefail, so a red mutation run still fails this step.
-      - name: Weekly full-elements mutation
+      - name: Weekly elements mutation, one slice
         # Explicit bash so GitHub runs with -o pipefail: without it the
         # default `bash -e {0}` would let a red mutation run exit green
         # through tee's exit status.
         shell: bash
+        # Ten slices balanced by mutant count; the week number picks this
+        # Sunday's, so every component is mutated once every ten weeks.
         run: |
           mkdir -p reports/mutation
+          slices=10
+          slice=$(( $(date -u +%s) / 604800 % slices ))
           GITHUB_STEP_SUMMARY="$RUNNER_TEMP/kimen-mutation-summary.md" \
-            bash scripts/gates/run-mutation.sh --scope full-elements |
+            bash scripts/gates/run-mutation.sh --scope full-elements --slice "$slice/$slices" |
             tee reports/mutation/full-elements-run.log
 
       - name: Publish weekly mutation report

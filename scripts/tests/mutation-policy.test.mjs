@@ -382,6 +382,30 @@ test('@spec:018 S3 CLI full-elements scope narrows to named components and rejec
   assert.match(unknown.stderr, /no component directory named.*ki-missing/i);
 });
 
+test('the weekly full-elements slices take every component implementation once', async (t) => {
+  // The weekly run mutates one slice a week (--slice <index>/<count>); here
+  // no fixture source has a mutant, so names alone order the two slices.
+  const workspaceRoot = await createCliFixture(t);
+
+  const slices = ['0/2', '1/2'].map((slice) =>
+    runMutationCli({ workspaceRoot, paths: ['--scope', 'full-elements', '--slice', slice] }),
+  );
+
+  for (const result of slices) {
+    assert.equal(result.status, 0, result.stderr);
+  }
+  assert.deepEqual(
+    slices.map((result) => JSON.parse(result.stdout).groups.elements),
+    [
+      ['packages/elements/src/components/ki-button/ki-button.tsx'],
+      [
+        'packages/elements/src/components/ki-progress/ki-progress.math.ts',
+        'packages/elements/src/components/ki-progress/ki-progress.tsx',
+      ],
+    ],
+  );
+});
+
 test('@spec:018 S3 CLI rejects an unknown or missing mutation scope before any mutation work', async (t) => {
   const workspaceRoot = await createCliFixture(t);
 

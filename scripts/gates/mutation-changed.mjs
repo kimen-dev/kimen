@@ -2,7 +2,17 @@
 
 import { execFile } from 'node:child_process';
 import { constants as fsConstants } from 'node:fs';
-import { access, appendFile, lstat, mkdir, open, readdir, realpath, rm } from 'node:fs/promises';
+import {
+  access,
+  appendFile,
+  lstat,
+  mkdir,
+  open,
+  readdir,
+  readFile,
+  realpath,
+  rm,
+} from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
@@ -404,6 +414,99 @@ const SCOPE_DISCOVERIES = Object.freeze({
 const discoverScopedPaths = async ({ workspaceRoot, scope, filters }) =>
   SCOPE_DISCOVERIES[scope]({ workspaceRoot, filters });
 
+const SLICE_PATTERN = /^(0|[1-9][0-9]*)\/([1-9][0-9]*)$/;
+
+const parseSlice = (value) => {
+  const match = SLICE_PATTERN.exec(value);
+  if (match === null || Number(match[1]) >= Number(match[2])) {
+    throw new Error(`--slice takes <index>/<count> with index below count, got ${value}`);
+  }
+  return { index: Number(match[1]), count: Number(match[2]) };
+};
+
+const componentOf = (path) => path.slice(FULL_ELEMENTS_ROOT.length + 1).split('/')[0];
+
+/**
+ * Splits components into `count` slices of near-equal weight. The heaviest
+ * goes first, each into the lightest slice; between slices of equal weight,
+ * the one with fewer components, then the lowest index. Names order
+ * components of equal weight, so the split depends on the weights alone.
+ */
+export const assignSlices = (weights, count) => {
+  const slices = Array.from({ length: count }, () => ({ weight: 0, components: [] }));
+  const order = Object.entries(weights).sort(
+    ([a, left], [b, right]) => right - left || (a < b ? -1 : 1),
+  );
+  for (const [component, weight] of order) {
+    const lightest = slices.reduce((best, slice) =>
+      slice.weight < best.weight ||
+      (slice.weight === best.weight && slice.components.length < best.components.length)
+        ? slice
+        : best,
+    );
+    lightest.weight += weight;
+    lightest.components.push(component);
+  }
+  return slices.map(({ components }) => components.sort());
+};
+
+const silentLogger = Object.fromEntries(
+  ['Trace', 'Debug', 'Info', 'Warn', 'Error', 'Fatal'].flatMap((level) => [
+    [level.toLowerCase(), () => false],
+    [`is${level}Enabled`, () => false],
+  ]),
+);
+
+/** Mutants per component, counted with the instrumenter the run itself uses. */
+const countMutantsByComponent = async ({ workspaceRoot, files }) => {
+  const { Instrumenter } = await import('@stryker-mutator/instrumenter');
+  const sources = await Promise.all(
+    files.map(async (name) => ({
+      name,
+      content: await readFile(resolve(workspaceRoot, name), 'utf8'),
+      mutate: true,
+    })),
+  );
+  const { mutants } = await new Instrumenter(silentLogger).instrument(sources, {
+    plugins: null,
+    excludedMutations: [],
+    ignorers: [],
+  });
+  const weights = Object.fromEntries(files.map((file) => [componentOf(file), 0]));
+  for (const { fileName } of mutants) {
+    weights[componentOf(fileName)] += 1;
+  }
+  return weights;
+};
+
+/**
+ * The weekly run mutates one slice of the components, rotating every week:
+ * the full scope outgrew the job's time limit (55,983 mutants on
+ * 2026-12-14, against 4,399 in the last run that fit). Slices are balanced
+ * by mutant count.
+ */
+const sliceFullElementsScope = async ({ workspaceRoot, discovery, slice }) => {
+  const { elements } = groupCoreFiles(classifyChangedFiles(discovery.paths));
+  const weights = await countMutantsByComponent({ workspaceRoot, files: elements });
+  const selected = new Set(assignSlices(weights, slice.count)[slice.index]);
+  return {
+    ...discovery,
+    baseSource: `${discovery.baseSource}, slice ${slice.index}/${slice.count}`,
+    paths: discovery.paths.filter((path) => selected.has(componentOf(path))),
+  };
+};
+
+const discoverScope = async ({ workspaceRoot, options }) => {
+  const discovery = await discoverScopedPaths({
+    workspaceRoot,
+    scope: options.scope,
+    filters: options.paths,
+  });
+  return options.slice === undefined
+    ? discovery
+    : sliceFullElementsScope({ workspaceRoot, discovery, slice: options.slice });
+};
+
 export const validateRunnableFiles = async ({ files, workspaceRoot }) => {
   const physicalWorkspaceRoot = await realpath(workspaceRoot);
   const coreFiles = files.filter((file) => file.classification === 'core');
@@ -613,9 +716,14 @@ const parseCliArguments = (arguments_) => {
   let force = false;
   let pathsOnly = false;
   let scope;
+  let slice;
   let expectScopeValue = false;
+  let expectSliceValue = false;
   for (const argument of arguments_) {
-    if (expectScopeValue) {
+    if (expectSliceValue) {
+      slice = parseSlice(argument);
+      expectSliceValue = false;
+    } else if (expectScopeValue) {
       if (!Object.hasOwn(SCOPE_DISCOVERIES, argument)) {
         throw new Error(
           `Unknown mutation scope: ${argument} (supported: ${Object.keys(SCOPE_DISCOVERIES).join(', ')})`,
@@ -632,6 +740,8 @@ const parseCliArguments = (arguments_) => {
       force = true;
     } else if (!pathsOnly && argument === '--scope') {
       expectScopeValue = true;
+    } else if (!pathsOnly && argument === '--slice') {
+      expectSliceValue = true;
     } else if (!pathsOnly && argument.startsWith('--')) {
       throw new Error(`Unknown mutation option: ${argument}`);
     } else {
@@ -643,7 +753,13 @@ const parseCliArguments = (arguments_) => {
       `--scope requires a value (supported: ${Object.keys(SCOPE_DISCOVERIES).join(', ')})`,
     );
   }
-  return { force, paths, run, scope };
+  if (expectSliceValue) {
+    throw new Error('--slice requires <index>/<count>');
+  }
+  if (slice !== undefined && scope !== 'full-elements') {
+    throw new Error('--slice applies to --scope full-elements only');
+  }
+  return { force, paths, run, scope, slice };
 };
 
 export const main = async ({
@@ -656,13 +772,7 @@ export const main = async ({
     const paths =
       options.scope === undefined
         ? await readChangedPaths(options.paths)
-        : (
-            await discoverScopedPaths({
-              workspaceRoot,
-              scope: options.scope,
-              filters: options.paths,
-            })
-          ).paths;
+        : (await discoverScope({ workspaceRoot, options })).paths;
     const report = await buildReport({ paths, workspaceRoot });
     process.stdout.write(canonicalJson(report));
     return;
@@ -670,11 +780,7 @@ export const main = async ({
 
   const discovery =
     options.scope !== undefined
-      ? await discoverScopedPaths({
-          workspaceRoot,
-          scope: options.scope,
-          filters: options.paths,
-        })
+      ? await discoverScope({ workspaceRoot, options })
       : options.paths.length > 0
         ? { baseSha: null, baseSource: 'explicit paths', paths: options.paths }
         : await discoverChangedPaths({ workspaceRoot, environment });
