@@ -25,6 +25,7 @@ const componentFixtureFiles = {
   'packages/elements/vitest.config.ts': 'export default {};\n',
   'packages/elements/vitest.coverage.config.ts': 'export default {};\n',
   'scripts/gates/build-mutation-elements.sh': '#!/usr/bin/env bash\n',
+  'scripts/lib/stryker-stencil-prop-getters.mjs': 'export const strykerPlugins = [];\n',
   'packages/elements/src/components/ki-button/ki-button.css': ':host { display: block; }\n',
   'packages/elements/src/components/ki-button/ki-button.tsx': 'export const button = 1;\n',
   'packages/elements/src/components/ki-progress/ki-progress.math.spec.ts':
@@ -272,6 +273,7 @@ test('@spec:018 S3 CLI classifies every argument and groups core files determini
     'elements-browser',
     'elements-build',
     'elements-coverage',
+    'elements-ignorer',
     'elements-stencil',
     'elements-unit',
     'node',
@@ -311,6 +313,7 @@ for (const configPath of [
   'packages/elements/vitest.browser.config.ts',
   'packages/elements/stencil.config.ts',
   'packages/elements/vitest.config.ts',
+  'scripts/lib/stryker-stencil-prop-getters.mjs',
 ]) {
   test(`editing ${configPath} invalidates the elements mutation cache`, async (t) => {
     const workspaceRoot = await createCliFixture(t);

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { isAbsolute } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // @spec:018-project-integrity-hardening
 
@@ -14,7 +15,7 @@ const assertCommonMutationPolicy = (config, configFile) => {
   assert.equal(config.coverageAnalysis, 'perTest');
   assert.deepEqual(config.thresholds, { high: 70, low: 70, break: 70 });
   assert.deepEqual(config.reporters, ['clear-text', 'json']);
-  assert.deepEqual(config.plugins, ['@stryker-mutator/vitest-runner']);
+  assert.equal(config.plugins[0], '@stryker-mutator/vitest-runner');
   assert.deepEqual(config.ignorePatterns, [
     // /.agents and /.claude keep the tracked directory symlinks of agent
     // tooling out of Stryker sandboxes: fs.copyFile follows a link into a
@@ -58,6 +59,8 @@ test('@spec:018 S3 node mutation config is strict, incremental and independently
   const config = await loadConfig('stryker.node.config.mjs');
 
   assertCommonMutationPolicy(config, 'vitest.mutation.node.config.ts');
+  assert.deepEqual(config.plugins, ['@stryker-mutator/vitest-runner']);
+  assert.equal(Object.hasOwn(config, 'ignorers'), false);
   assert.equal(config.vitest.related, false);
   assert.equal(config.vitest.dir, '.');
   assert.equal(Object.hasOwn(config, 'buildCommand'), false);
@@ -74,6 +77,28 @@ test('@spec:018 S3 elements mutation config rebuilds Stencil and never relies on
     'the standalone config owns its root-relative include; narrowing --dir duplicates the package prefix in Stryker sandboxes',
   );
   assert.equal(config.buildCommand, 'bash scripts/gates/build-mutation-elements.sh');
+});
+
+test('elements mutation config leaves the bodies of @Prop() getters to Stencil', async () => {
+  // Stencil cannot compile a @Prop() getter whose body is a mutant switch,
+  // and the weekly elements run failed at its build from 2026-11-22 on. The
+  // ignorer's behaviour is pinned by stryker-stencil-prop-getters.spec.mjs.
+  const config = await loadConfig('stryker.elements.config.mjs');
+  const ignorerPath = fileURLToPath(
+    new URL('../lib/stryker-stencil-prop-getters.mjs', import.meta.url),
+  );
+
+  assert.deepEqual(
+    config.plugins,
+    ['@stryker-mutator/vitest-runner', ignorerPath],
+    'Stryker resolves a relative plugin path against the working directory',
+  );
+  const { strykerPlugins } = await import(pathToFileURL(ignorerPath).href);
+  assert.deepEqual(
+    strykerPlugins.map(({ kind, name }) => [kind, name]),
+    [['Ignore', 'stencil-prop-getter']],
+  );
+  assert.deepEqual(config.ignorers, ['stencil-prop-getter']);
 });
 
 test('@spec:018 S3 mutation Vitest config keeps the gate scripts and the elements helpers in separate node suites', async () => {

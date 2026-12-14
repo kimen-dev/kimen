@@ -54,6 +54,7 @@
     "@stencil/vitest": "1.16.2",
     "@stryker-mutator/api": "10.1.1",
     "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/instrumenter": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.16.0",

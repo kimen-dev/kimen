@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 const concurrency = Number(process.env['KIMEN_MUTATION_CONCURRENCY'] ?? 4);
 if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
   throw new Error('KIMEN_MUTATION_CONCURRENCY must be a positive integer');
@@ -15,7 +17,14 @@ if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
  * }}
  */
 const config = {
-  plugins: ['@stryker-mutator/vitest-runner'],
+  plugins: [
+    '@stryker-mutator/vitest-runner',
+    // Stryker resolves a relative plugin path against the working directory.
+    fileURLToPath(new URL('./scripts/lib/stryker-stencil-prop-getters.mjs', import.meta.url)),
+  ],
+  // Stencil cannot compile a @Prop() getter whose body is a mutant switch,
+  // so those bodies are left unmutated (see the plugin above).
+  ignorers: ['stencil-prop-getter'],
   ignorePatterns: [
     // Agent tooling tracks directory SYMLINKS: .claude/skills (Claude's view
     // of .agents/skills) and .agents/skills/kimen-* (links into
