@@ -38,7 +38,7 @@
 :host([attached]) [part="group"] {
   column-gap: var(--ki-button-group-attached-gap);
   overflow-inline: auto;
-  scroll-padding-inline: var(--ki-focus-ring-offset);
+  scroll-padding-inline: calc(var(--ki-focus-ring-width) + var(--ki-focus-ring-offset));
 }
 
 /* Leave the focus ring room at the scrollport edges. */
