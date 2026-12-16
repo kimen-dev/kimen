@@ -26,6 +26,9 @@ export const Playground: Story = {
         minInlineSize: '14rem',
       }}
     >
+      <p id="event" tabIndex={-1} style={{ justifySelf: 'start', alignSelf: 'start' }}>
+        Your events
+      </p>
       <ki-fab-menu label="Create" open scrim={false}>
         <ki-fab-menu-item {...args}>New message</ki-fab-menu-item>
         <ki-fab-menu-item iconName="calendar" href="#event">
