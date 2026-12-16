@@ -61,6 +61,10 @@ slot {
   justify-content: space-between;
 }
 
+:host([wrap]:not([direction="row"])) [part="stack"] {
+  min-block-size: 0;
+}
+
 ::slotted([data-grow]) {
   flex-grow: 1;
 }
