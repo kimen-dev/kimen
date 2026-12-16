@@ -978,6 +978,57 @@ test('control: the documentation build publishes into an output directory on its
   assert.ok((await documentationPages(output)).length > 0, 'the control build must publish pages');
 });
 
+test('built component docs keep HTML out of inline script bodies', async () => {
+  const root = join(siteRoot, 'docs/dist/components');
+  const pages = await documentationPages(root);
+  assert.ok(pages.length > 0);
+  for (const page of pages) {
+    const markup = await readFile(join(root, page), 'utf8');
+    for (const [, body] of markup.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/giu)) {
+      assert.doesNotMatch(
+        body,
+        /^\s*<p(?:\s|>)/iu,
+        `${page} wraps an inline script in a paragraph`,
+      );
+    }
+  }
+});
+
+for (const { page, target, icons = [] } of [
+  { page: 'command', target: 'command-demo-declaration', icons: ['settings'] },
+  {
+    page: 'command-palette',
+    target: 'command-demo-palette',
+    icons: ['layout-dashboard', 'rocket', 'settings'],
+  },
+  { page: 'tour', target: 'tour-demo-run' },
+  { page: 'tour-step', target: 'tour-demo-declaration' },
+  { page: 'notification-center', icons: ['circle-x'] },
+  { page: 'user-menu', icons: ['settings', 'user'] },
+]) {
+  test(`the ${page} demo ships the setup its example needs`, async () => {
+    const markup = await readSiteFile(`docs/dist/components/${page}/index.html`);
+    const surface = between(markup, 'class="ki-demo-surface', '</div>', `${page} preview`);
+    const copy = markup.match(/\bdata-code="([^"]*)"/u)?.[1];
+    assert.ok(copy, `${page} has a copyable example`);
+    const example = copy.replace(/&#(?:x27|39);|&apos;/giu, "'");
+    if (target) {
+      const wiring = `document.getElementById('${target}').setAttribute('open', '')`;
+      assert.ok(surface.includes(`id="${target}"`), 'the preview contains the target');
+      assert.ok(surface.includes(`onclick="${wiring}"`), 'the preview connects the launcher');
+      assert.ok(example.includes(wiring), 'the copyable example connects the launcher');
+    }
+    if (icons.length) {
+      const demo = await readSiteFile('docs/src/components/Demo.astro');
+      for (const icon of icons) {
+        const registration = `import '@kimen/elements/icons/${icon}';`;
+        assert.ok(demo.includes(registration), `Astro bundles the ${icon} glyph`);
+        assert.ok(example.includes(registration), `the example imports ${icon}`);
+      }
+    }
+  });
+}
+
 for (const [scene, example] of [
   ['anatomy', 'http-request'],
   ['cutaway', 'four-entries'],

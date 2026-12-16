@@ -10,7 +10,7 @@ Give each target an ID in the same document or shadow root. Supply direct `ki-to
 
 A named non-modal dialog highlights its target, and Back and Next move to available steps. Skip, Finish and Escape end the tour and return focus to the active target when possible. A tour can run inside an open modal when the tour and its target are both inside it. A tour mounted outside the active modal waits until it closes. Listen to `ki-step-change` for navigation and `ki-tour-end` to record the outcome.
 
-<Demo code={`<button id="tour-demo-run-invoker" type="button">Start tour</button>
+<Demo code={`<button type="button" onclick="document.getElementById('tour-demo-run').setAttribute('open', '')">Start tour</button>
 <ki-button id="new-run" type="button" size="sm">New run</ki-button>
 <ki-button id="import-data" type="button" size="sm" variant="outline">Import data</ki-button>
 <ki-button id="share-data" type="button" size="sm" variant="outline">Share</ki-button>
@@ -27,9 +27,3 @@ A named non-modal dialog highlights its target, and Back and Next move to availa
 ## Workshop
 
 [Open ki-tour in Storybook](/storybook/?path=/docs/docs-components-ki-tour--docs)
-
-<script>
-  const trigger = document.getElementById('tour-demo-run-invoker');
-  const overlay = document.getElementById('tour-demo-run');
-  trigger?.addEventListener('click', () => overlay?.setAttribute('open', ''));
-</script>

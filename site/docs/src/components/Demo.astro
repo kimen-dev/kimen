@@ -1,16 +1,18 @@
 ---
-// The source snippet remains the single source for both the live example
-// and its Expressive Code panel.
+// Copyable examples include the imports that Astro bundles for the preview.
 import { Code } from '@astrojs/starlight/components';
 
 interface Props {
   code: string;
+  icons?: string[];
   lang?: string;
   layout?: 'row' | 'block';
   live?: boolean;
 }
 
-const { code, lang = 'html', layout = 'row', live = true } = Astro.props;
+const { code, icons = [], lang = 'html', layout = 'row', live = true } = Astro.props;
+const imports = icons.map((icon) => `  import '@kimen/elements/icons/${icon}';`).join('\n');
+const example = imports ? `${code}\n\n<script type="module">\n${imports}\n</script>` : code;
 ---
 
 <figure class="ki-demo not-content">
@@ -39,18 +41,23 @@ const { code, lang = 'html', layout = 'row', live = true } = Astro.props;
       <div class:list={['ki-demo-surface', `ki-demo-${layout}`]} set:html={code} />
     )
   }
-  <div class="ki-demo-code"><Code code={code} lang={lang} /></div>
+  <div class="ki-demo-code"><Code code={example} lang={lang} /></div>
 </figure>
 
 <script>
   // The glyphs used by the docs demos, imported once per icon.
   import '@kimen/elements/icons/arrow-left';
+  import '@kimen/elements/icons/circle-x';
   import '@kimen/elements/icons/heart';
   import '@kimen/elements/icons/info';
+  import '@kimen/elements/icons/layout-dashboard';
   import '@kimen/elements/icons/plus';
+  import '@kimen/elements/icons/rocket';
   import '@kimen/elements/icons/search';
+  import '@kimen/elements/icons/settings';
   import '@kimen/elements/icons/share-2';
   import '@kimen/elements/icons/trash-2';
+  import '@kimen/elements/icons/user';
   import '@kimen/elements/icons/x';
   import { connectChipGroupDemos } from '../../../../packages/elements/src/examples/chip-group';
   import { defineAllComponents } from 'virtual:kimen-component-registrations';
