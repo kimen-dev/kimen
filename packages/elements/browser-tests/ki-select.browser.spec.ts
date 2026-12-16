@@ -1289,6 +1289,8 @@ describe('ki-select in a real browser', () => {
       const gap = popup.getBoundingClientRect().top - initial.bottom;
       expect(gap).toBeGreaterThan(0);
 
+      // The pressed trigger animates its transform; jump straight to the scale.
+      control.style.transition = 'none';
       control.style.transformOrigin = 'left top';
       control.style.transform = 'scaleX(1.12)';
       const scaled = control.getBoundingClientRect();

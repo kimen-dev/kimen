@@ -399,7 +399,8 @@ it('S7: the Search App Bar story gives keyboard focus to a styled search field',
   await expectFocused(search);
   const field = fixture.querySelector('ki-input')?.shadowRoot?.querySelector('[part="field"]');
   if (!field) throw new Error('Missing Kimen search field');
-  await expect.poll(() => getComputedStyle(field).boxShadow).not.toBe('none');
+  // The field fades its focus glow in: read the ring once the fade is over.
+  await settleAnimations();
   expectFocusRing(field);
   await userEvent.keyboard('design');
   await expect.element(search).toHaveValue('design');

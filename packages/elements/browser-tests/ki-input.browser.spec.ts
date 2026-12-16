@@ -1166,6 +1166,7 @@ describe('ki-input in a real browser', () => {
   });
 
   it('S26 initializes a readonly email with a mismatched value without reporting an error', async () => {
+    cleanup();
     const form = document.createElement('form');
     document.body.append(form);
     const errors = vi.spyOn(console, 'error');
