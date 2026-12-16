@@ -487,17 +487,9 @@ export class KiInput {
     const customError = this.customErrorWithdrawn ? '' : fieldText(this.customError);
     const applicationError = customError || this.customValidity;
     this.input?.setCustomValidity(applicationError);
-    if (!this.input || this.effectiveDisabled) {
-      // Disabled controls are barred from constraint validation; drop any
-      // lingering user-invalid affordance so a now-inert field is not styled
-      // invalid (codex review).
-      this.internals.setValidity({});
-      this.message = '';
-      this.clearUserInvalid();
-      return;
-    }
-
-    if (this.input.validity.valid) {
+    // Readonly and disabled inputs can retain validity flags with no message.
+    // Only mirror errors when the native input participates in validation.
+    if (!this.input?.willValidate || this.input.validity.valid) {
       this.internals.setValidity({});
       this.message = '';
       this.clearUserInvalid();
