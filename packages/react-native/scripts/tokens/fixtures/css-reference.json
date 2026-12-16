@@ -553,5 +553,11 @@
   },
   "closedOverlays": {
     "base.css": "d45ddd620434120d3d2d3dc48ea46f44d949385b98ec7bc4070fe232245d19b4"
+  },
+  "designReview": {
+    "ki-menu.css": "9b3febc0e1aa50631f2c709d7d772253c4965b8ada438594b4c76acad4aa5f1c",
+    "ki-split-panel.css": "85d05fbd482d131889bd9a83bf64a7615991b6656c376cb54aabd23db06bf616",
+    "ki-workflow.css": "e1f35c0609ace0572c4bc2a06dd52190012f100d3385afa40e59b709eeb364ee",
+    "ki-writing-assistant.css": "2e7eb9e08d8bdc84fb0e09f17a1774a636be62905fc62a89772f44bb350d87fd"
   }
 }
