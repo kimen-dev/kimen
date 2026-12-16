@@ -24,11 +24,13 @@ export function overlayPlacementKey(
   trigger: Element,
   view: Window,
   gap: number,
+  inset = 0,
 ): string {
   const { direction, transform, scale, rotate } = view.getComputedStyle(popup);
   const { clientWidth, clientHeight } = popup.ownerDocument.documentElement;
   return [
     gap,
+    inset,
     view.getComputedStyle(trigger).direction,
     direction,
     transform,

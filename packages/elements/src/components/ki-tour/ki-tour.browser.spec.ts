@@ -1,5 +1,5 @@
 import { required } from '../../../browser-tests/display-structure';
-import { expectTextWeight } from '../../../browser-tests/design-rules';
+import { expectFocusRing, expectTextWeight } from '../../../browser-tests/design-rules';
 // @spec:199-ki-tour
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -99,6 +99,48 @@ it('S4: uses the overridden step panel background', async () => {
   } finally {
     await media.emulateReducedMotion(null);
   }
+});
+
+it.each(['ltr', 'rtl'])('keeps the focused step inside a 320px viewport in %s', async (dir) => {
+  const original = [window.innerWidth, window.innerHeight] as const;
+  try {
+    await page.viewport(320, 800);
+    fixture.dir = dir;
+    const tour = mount();
+    await userEvent.keyboard('{Tab}');
+    tour.open = true;
+    const step = page.getByRole('dialog', { name: 'Create a run' });
+    await expectFocused(step);
+    const panel = step.element();
+    expectFocusRing(panel);
+    const { left, right, top, bottom } = panel.getBoundingClientRect();
+    expect(left).toBeGreaterThanOrEqual(4);
+    expect(right).toBeLessThanOrEqual(316);
+    expect(top).toBeGreaterThanOrEqual(4);
+    expect(bottom).toBeLessThanOrEqual(796);
+  } finally {
+    fixture.removeAttribute('dir');
+    await page.viewport(...original);
+  }
+});
+
+it('keeps the step elevation when entry focus adds a glow', async () => {
+  const tour = mount();
+  await userEvent.keyboard('{Tab}');
+  tour.open = true;
+  const step = page.getByRole('dialog', { name: 'Create a run' });
+  await expectFocused(step);
+  const panel = step.element();
+  expectFocusRing(panel);
+  const withGlow = getComputedStyle(panel).boxShadow;
+
+  const skip = step.getByRole('button', { name: 'Skip tour' });
+  (skip.element() as HTMLElement).focus();
+  await expectFocused(skip);
+  const elevation = getComputedStyle(panel).boxShadow;
+  expect(elevation).not.toBe('none');
+  expect(withGlow).not.toBe(elevation);
+  expect(withGlow).toContain(elevation);
 });
 
 it('S5: skips a missing target', async () => {

@@ -25,6 +25,7 @@ interface PositionInput {
   popupRect: OverlayRect;
   viewport: Viewport;
   offset?: number;
+  viewportInset?: number;
 }
 
 interface OverlayPosition {
@@ -79,9 +80,11 @@ function crossAxisStart(
   }
 }
 
-/** Clamp the start coordinate. An oversized box starts at the viewport edge. */
-function clamp(start: number, size: number, limit: number): number {
-  return Math.min(Math.max(start, 0), Math.max(0, limit - size));
+/** Clamp the start coordinate, keeping up to the requested inset on each edge. */
+function clamp(start: number, size: number, limit: number, inset: number): number {
+  const space = Math.max(0, limit - size);
+  const edge = Math.min(inset, space / 2);
+  return Math.min(Math.max(start, edge), space - edge);
 }
 
 /** Keep alignment on flip. On each axis the measured box is shifted into the viewport. */
@@ -92,12 +95,13 @@ export function resolveOverlayPosition({
   popupRect,
   viewport,
   offset = 0,
+  viewportInset = 0,
 }: PositionInput): OverlayPosition {
   const [side, alignment] = placement.split('-') as [Side, Alignment?];
   const preferred = physicalSide(side, dir);
   const fallback = physicalSide(opposite[side], dir);
   const vertical = isVertical(preferred);
-  const requiredRoom = (vertical ? popupRect.height : popupRect.width) + offset;
+  const requiredRoom = (vertical ? popupRect.height : popupRect.width) + offset + viewportInset;
   const preferredRoom = availableRoom(preferred, triggerRect, viewport);
   const flipped =
     preferredRoom < requiredRoom && availableRoom(fallback, triggerRect, viewport) > preferredRoom;
@@ -119,8 +123,8 @@ export function resolveOverlayPosition({
       : triggerRect.bottom + offset
     : crossAxisStart(triggerRect.top, triggerRect.height, popupRect.height, alignment);
 
-  const x = clamp(desiredX, popupRect.width, viewport.width);
-  const y = clamp(desiredY, popupRect.height, viewport.height);
+  const x = clamp(desiredX, popupRect.width, viewport.width, viewportInset);
+  const y = clamp(desiredY, popupRect.height, viewport.height, viewportInset);
   return { effectivePlacement, x, y, crossAxisShift: vertical ? x - desiredX : y - desiredY };
 }
 
