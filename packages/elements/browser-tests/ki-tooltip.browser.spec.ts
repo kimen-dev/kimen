@@ -82,8 +82,9 @@ it('flips the Viewport Edge story below its trigger at 1000px', async () => {
   const original = [window.innerWidth, window.innerHeight] as const;
   try {
     await page.viewport(1000, 800);
-    mountStory(ViewportEdge);
-    const trigger = page.getByRole('button', { name: 'Edge' }).element();
+    // The story's tooltip label names its trigger, so find the button itself.
+    const trigger = mountStory(ViewportEdge).querySelector('button');
+    if (!trigger) throw new Error('Missing Viewport Edge trigger');
     await userEvent.hover(trigger);
     const tip = page.getByRole('tooltip');
     await expect.element(tip).toBeVisible();
