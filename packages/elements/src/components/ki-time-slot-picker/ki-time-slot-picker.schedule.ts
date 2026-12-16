@@ -108,7 +108,7 @@ export function schedule(
 interface AppointmentFormats {
   readonly time: (date: Date) => string;
   readonly timeWithOffset: (date: Date) => string;
-  readonly range: (appointment: Appointment) => string;
+  readonly range: (appointment: Appointment, daySlots: readonly Appointment[]) => string;
 }
 
 export function appointmentFormats(
@@ -136,17 +136,24 @@ export function appointmentFormats(
   return {
     time: (date: Date) => formatTime.format(date),
     timeWithOffset: (date: Date) => formatTimeOffset.format(date),
-    range({ from, to }: Appointment): string {
+    range({ from, to }, daySlots) {
       const sameDay = formatDate.format(from) === formatDate.format(to);
-      const adjusted = offset(from) !== offset(to);
-      const format = adjusted
+      const startOffset = offset(from);
+      const localStart = formatTime.format(from);
+      const showOffset =
+        startOffset !== offset(to) ||
+        daySlots.some(
+          (slot) =>
+            formatTime.format(slot.from) === localStart && offset(slot.from) !== startOffset,
+        );
+      const format = showOffset
         ? sameDay
           ? formatTimeOffset
           : formatDayOffset
         : sameDay
           ? formatTime
           : formatRangeDay;
-      return !adjusted && typeof format.formatRange === 'function'
+      return !showOffset && typeof format.formatRange === 'function'
         ? format.formatRange(from, to)
         : `${format.format(from)} – ${format.format(to)}`;
     },

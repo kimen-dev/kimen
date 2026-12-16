@@ -111,7 +111,7 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
   });
   const summary =
     selected && selectedDay
-      ? `${selectedDay.name} · ${formats.range(selected)} ${timeZone}`
+      ? `${selectedDay.name} · ${formats.range(selected, selectedDay.slots)} ${timeZone}`
       : first
         ? undefined
         : localized('emptyLabel', options.emptyLabel);
