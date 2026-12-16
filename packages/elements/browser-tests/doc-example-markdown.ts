@@ -24,3 +24,8 @@ function codeNodes(node: MarkdownNode): ExampleCodeBlock[] {
 export function exampleCodeBlocks(markdown: string): ExampleCodeBlock[] {
   return codeNodes(fromMarkdown(markdown));
 }
+
+/** Live Demo markup is also the code viewers copy. */
+export function liveDemoMarkup(markdown: string): string[] {
+  return [...markdown.matchAll(/<Demo\b[^`]*?code=\{`([^`]+)`\}/gu)].map((match) => match[1] ?? '');
+}

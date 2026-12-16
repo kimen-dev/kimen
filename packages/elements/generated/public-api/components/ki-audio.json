@@ -531,6 +531,14 @@
         "required": false,
         "type": null
       },
+      "--ki-slider-thumb-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of the visible grip.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-spacing-action-inset": {
         "default": null,
         "deprecatedSince": null,

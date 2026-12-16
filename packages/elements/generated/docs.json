@@ -4025,6 +4025,12 @@
           "default": "var(--ki-space-xs)"
         },
         {
+          "name": "--ki-slider-thumb-radius",
+          "description": "Corner radius of the visible grip.",
+          "default": "var(--ki-radius-component-xs)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
           "name": "--ki-spacing-action-inset",
           "description": "Interior space at the edge of an action surface or divider.",
           "default": "var(--ki-space-xs)"
@@ -13238,6 +13244,24 @@
           "default": "var(--ki-space-xxs)"
         },
         {
+          "name": "--ki-surface-disabled-low-em",
+          "description": "semantic color for surface disabled low em.",
+          "default": "light-dark(var(--ki-color-gray-200),var(--ki-color-white-12))",
+          "material3Default": "light-dark(#e7e0ec,var(--ki-color-white-12))"
+        },
+        {
+          "name": "--ki-surface-disabled-med-em",
+          "description": "semantic color for surface disabled med em.",
+          "default": "light-dark(var(--ki-color-gray-300),var(--ki-color-white-18))",
+          "material3Default": "light-dark(#cac4d0,rgba(255,255,255,0.16))"
+        },
+        {
+          "name": "--ki-text-base-em",
+          "description": "semantic color for text base em.",
+          "default": "light-dark(var(--ki-color-brand-base-em),var(--ki-color-white-32))",
+          "material3Default": "light-dark(#938f99,#79747e)"
+        },
+        {
           "name": "--ki-typography-family-body",
           "description": "semantic font family for typography family body.",
           "default": "var(--ki-font-family-body)"
@@ -13276,7 +13300,7 @@
         }
       ],
       "usage": {
-        "examples": "# Carousel item example\n\n```html\n<ki-carousel label=\"Getting started\" layout=\"hero\">\n  <ki-carousel-item><a href=\"/guide\">Read the guide</a></ki-carousel-item>\n  <ki-carousel-item>\n    <img slot=\"preview\" src=\"/cover.jpg\" alt=\"\">\n    <a href=\"/themes\">Explore themes</a>\n  </ki-carousel-item>\n</ki-carousel>\n```\n"
+        "examples": "# Carousel item example\n\n```html\n<ki-carousel label=\"Getting started\" layout=\"hero\">\n  <ki-carousel-item><a href=\"#guide\">Read the guide</a></ki-carousel-item>\n  <ki-carousel-item>\n    <img slot=\"preview\" src=\"/cover.jpg\" alt=\"\">\n    <a href=\"/themes\">Explore themes</a>\n  </ki-carousel-item>\n</ki-carousel>\n<p id=\"guide\">Open Settings and choose a theme for your workspace.</p>\n```\n"
       },
       "props": [],
       "methods": [],
@@ -70487,6 +70511,11 @@
           "name": "--ki-typography-size-body-1",
           "description": "semantic dimension for typography size body 1.",
           "default": "var(--ki-font-size-body-1)"
+        },
+        {
+          "name": "--ki-typography-weight-body-normal",
+          "description": "semantic font weight for typography weight body normal.",
+          "default": "var(--ki-font-weight-body-normal)"
         }
       ]
     },

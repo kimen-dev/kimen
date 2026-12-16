@@ -1197,6 +1197,9 @@
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
+          "css:--ki-surface-disabled-low-em",
+          "css:--ki-surface-disabled-med-em",
+          "css:--ki-text-base-em",
           "css:--ki-typography-family-body"
         ],
         "reason": "The native theme resolves these tokens."
@@ -6590,7 +6593,8 @@
           "css:--ki-show-more-content-line-height",
           "css:--ki-show-more-control-gap",
           "css:--ki-typography-family-body",
-          "css:--ki-typography-size-body-1"
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       }

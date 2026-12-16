@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible } from '../../../browser-tests/axe';
+import { liveDemoMarkup } from '../../../browser-tests/doc-example-markdown';
 import { paintedPixels } from '../../../browser-tests/painted-pixels';
 import { expectFocused } from '../../../browser-tests/release-focus';
 
@@ -334,4 +335,29 @@ it('S15 shows dots and a compact count at 320px with complete accessible names',
   await expect
     .poll(() => event.element().querySelector('.compact-label')?.checkVisibility())
     .toBe(true);
+});
+
+it('documents the extra details available in week, day and month overflow', async () => {
+  const docs =
+    Object.values(
+      import.meta.glob<string>('./docs/site.mdx', {
+        eager: true,
+        import: 'default',
+        query: '?raw',
+      }),
+    )[0] ?? '';
+  expect(docs).toMatch(
+    /Week and Day views and the Month overflow list show.*time and calendar name/u,
+  );
+  expect(docs).toMatch(/Month cells show.*hide the time.*accessible name includes both/u);
+  const [demo] = liveDemoMarkup(docs);
+  fixture.style.inlineSize = '1000px';
+  try {
+    fixture.innerHTML = demo ?? '';
+    const action = page.getByRole('button', { name: /14:30 Design review, Design,/u });
+    await expect.element(action).toBeVisible();
+    expect((action.element() as HTMLElement).innerText.trim()).toBe('Design review');
+  } finally {
+    fixture.style.removeProperty('inline-size');
+  }
 });
