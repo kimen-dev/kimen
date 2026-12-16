@@ -56,6 +56,18 @@ describe('page patterns', () => {
     expect(JSON.stringify(nested)).not.toContain('"h1"');
   });
 
+  it('S1 uses a generic no-results heading when the query is omitted', () => {
+    const example = required(getBlock('states')).example;
+    const root = { ...example.root };
+    delete root['query'];
+    const result = prepareUiSpec({ ...example, root });
+    if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+    const state = [...descendants(result.spec.root)].find(
+      ({ component }) => component === 'ki-empty-state',
+    );
+    expect(state?.props).toMatchObject({ heading: 'No results', announce: true });
+  });
+
   it('S2 refuses unknown blocks, keys and sources and oversized arrays', () => {
     const pricing = getBlock('pricing')?.example;
     const plans = pricing?.root['plans'] as unknown[];
