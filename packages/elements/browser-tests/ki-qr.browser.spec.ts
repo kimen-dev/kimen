@@ -9,12 +9,14 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 // baked in — is rasterized onto a canvas and decoded with jsQR (a devDep
 // that shares no code with the vendored encoder). Byte-exactness is asserted
 // through the decoder's raw bytes, not its lossy text guess.
+import { render } from '@stencil/core';
 import tokensCss from '@kimen/tokens/css?raw';
 import jsQR from 'jsqr';
 import type { ECIChunk } from 'jsqr/dist/decoder/decodeData';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { commands, userEvent } from 'vitest/browser';
 import { defineCustomElement } from '../dist/components/ki-qr.js';
+import { Payloads } from '../src/components/ki-qr/ki-qr.stories';
 import { expectAccessible } from './axe';
 
 type KiQrElement = HTMLElement & { value?: string; label?: string };
@@ -483,4 +485,28 @@ describe('ki-qr', () => {
 
     await expectAccessible(document.body);
   });
+});
+
+it.each([320, 1000])('keeps all three Payloads symbols within the %dpx canvas', async (width) => {
+  ensureTokens();
+  const canvas = document.createElement('div');
+  canvas.style.cssText = `inline-size:${String(width)}px; display:flex; justify-content:center`;
+  const story = document.createElement('div');
+  story.style.paddingInline = '1rem';
+  canvas.append(story);
+  landmark().append(canvas);
+  try {
+    render(Payloads.render(), story);
+    const tiles = [...story.querySelectorAll('ki-qr')];
+    expect(tiles).toHaveLength(3);
+    const { left, right } = canvas.getBoundingClientRect();
+    for (const tile of tiles) {
+      await expect.poll(() => tile.shadowRoot?.querySelector('svg')).toBeTruthy();
+      const symbol = tile.getBoundingClientRect();
+      expect(symbol.left).toBeGreaterThanOrEqual(left);
+      expect(symbol.right).toBeLessThanOrEqual(right);
+    }
+  } finally {
+    canvas.remove();
+  }
 });

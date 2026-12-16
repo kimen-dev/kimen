@@ -1,4 +1,4 @@
-import { h } from '@stencil/core';
+import { h, type VNode } from '@stencil/core';
 import type { Meta, StoryObj } from '@stencil/storybook-plugin';
 import type { JSX } from '../../components';
 
@@ -23,15 +23,22 @@ export const Playground: Story = {
 };
 
 /** Payloads re-encode in place; non-ASCII text round-trips byte-exactly. */
-export const Payloads: Story = {
-  render: () => (
-    <div style={{ display: 'flex', gap: 'var(--ki-space-3xl)', alignItems: 'center' }}>
+export const Payloads = {
+  render: (): VNode => (
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 'var(--ki-space-3xl)',
+        justifyContent: 'center',
+      }}
+    >
       <ki-qr value="https://onmars.dev" label="Open onmars.dev on your phone" />
       <ki-qr value="Reunión mañana — Zúrich" label="Add the meeting to your phone" />
       <ki-qr value="WIFI:T:WPA;S:onmars;P:secret;;" label="Join the onmars Wi-Fi" />
     </div>
   ),
-};
+} satisfies Story;
 
 /** Square modules beside the round-module variant. */
 export const Shapes: Story = {
