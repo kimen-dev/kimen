@@ -6,6 +6,8 @@ import { expectAccessible } from '../../../browser-tests/axe';
 import { expectTokenPaint } from '../../../browser-tests/token-paint';
 import { defineCustomElement } from '../../../dist/components/ki-voice-input.js';
 import { defineCustomElement as definePrompt } from '../../../dist/components/ki-prompt-input.js';
+import { connectVoiceInputDemos, voiceInputDemo } from '../../examples/voice-input';
+import { Listening, Playground } from './ki-voice-input.stories';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -183,6 +185,36 @@ it('S6 S8: appends repeated returned words without sending the prompt', async ()
   await field.fill('we test again');
   expect(prompt.value).toBe('we test again');
   expect(submitted).not.toHaveBeenCalled();
+});
+
+it('the live docs demo appends each capture to the editable prompt', async () => {
+  fixture.innerHTML = voiceInputDemo;
+  connectVoiceInputDemos(fixture);
+  const field = page.getByRole('textbox', { name: 'Report' });
+  for (const transcript of ['The report is ready.', 'The report is ready. The report is ready.']) {
+    await page.getByRole('button', { name: 'Start dictation' }).click();
+    await expect.element(page.getByRole('meter')).toHaveAttribute('aria-valuenow', '62');
+    await page.getByRole('button', { name: 'Stop dictation' }).click();
+    await expect.element(field).toHaveValue(transcript);
+  }
+  await field.fill('The report is ready for review.');
+  await expect.element(field).toHaveValue('The report is ready for review.');
+});
+
+it.each([
+  ['Playground', Playground],
+  ['Listening', Listening],
+] as const)('the %s story responds to delegated capture', async (_, story) => {
+  const voice = mount();
+  Object.assign(voice, { capture: 'host' }, story.args);
+  const play = story.play;
+  if (!play) throw new Error('Missing story host');
+  await play({ canvasElement: fixture } as Parameters<typeof play>[0]);
+  if (voice.state !== 'listening') {
+    await page.getByRole('button', { name: 'Start dictation' }).click();
+  }
+  await page.getByRole('button', { name: 'Stop dictation' }).click();
+  await expect.element(page.getByRole('button', { name: 'Start dictation' })).toBeEnabled();
 });
 
 it('S7: repaints the listening capsule from its surface token', async () => {

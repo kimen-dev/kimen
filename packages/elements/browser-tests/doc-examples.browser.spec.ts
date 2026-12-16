@@ -92,6 +92,23 @@ it.each([
   20_000,
 );
 
+const sourcesDocs = import.meta.glob<string>(
+  '../src/components/{ki-citation,ki-source}/docs/site.mdx',
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+);
+
+it.each(['ki-citation', 'ki-source'])('links from the %s docs to the Sources page', (tag) => {
+  const markdown = sourcesDocs[`../src/components/${tag}/docs/site.mdx`] ?? '';
+  const href = /\[Sources disclosure\]\(([^)]+)\)/u.exec(markdown)?.[1];
+  expect(new URL(href ?? '', `https://kimen.dev/docs/components/${tag.slice(3)}/`).pathname).toBe(
+    '/docs/components/sources/',
+  );
+});
+
 it('S3: every reviewed axe entry refers to a published HTML block', () => {
   expect(
     axeKnownFindings.filter(

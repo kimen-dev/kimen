@@ -37,6 +37,19 @@ function mount() {
   return meter;
 }
 
+it.each([
+  ['default', 32, '12px'],
+  ['compact', 24, '9px'],
+  ['touch', 44, '12px'],
+] as const)('sizes the breakdown trigger in %s density', async (density, height, padding) => {
+  const meter = mount();
+  meter.dataset.kiDensity = density;
+  const trigger = page.getByRole('button', { name: /Context used/ });
+  await expect.element(trigger).toBeVisible();
+  expect(trigger.element().getBoundingClientRect().height).toBe(height);
+  expect(getComputedStyle(trigger.element()).paddingInlineStart).toBe(padding);
+});
+
 it('S1: shows the breakdown and free capacity', async () => {
   const meter = mount();
   await page.getByRole('button', { name: /Context used/ }).click();
