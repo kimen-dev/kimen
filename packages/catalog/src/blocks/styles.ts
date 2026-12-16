@@ -137,6 +137,9 @@ const css = `
 [data-ki-block-layout="plan-recommended"] {
   border: var(--ki-size-border-thin) solid var(--ki-text-high-em);
 }
+[data-ki-block-layout="pricing"] > [data-ki-block-layout="body"] > ki-table {
+  position: relative;
+}
 [data-ki-block-layout="visually-hidden"] {
   position: absolute;
   inline-size: var(--ki-size-border-hairline);

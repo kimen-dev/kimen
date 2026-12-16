@@ -316,6 +316,40 @@ it('S2 S3 S4 S5 exposes accessible Pricing and reports the keyboard-selected int
   assertBaseColor(host.view);
 });
 
+it('S3 confines long comparison values and absent feature labels to the scroll frame', async () => {
+  const host = await start(390);
+  const spec = example('pricing');
+  const compare = spec.root['compare'] as { rows: { feature: string; values: unknown[] }[] };
+  host.paint({
+    ...spec,
+    root: {
+      ...spec.root,
+      compare: {
+        ...compare,
+        rows: [
+          {
+            feature: 'Apps',
+            values: [
+              '3',
+              'Priority onboarding, advanced team permissions, and expanded audit export',
+              false,
+            ],
+          },
+        ],
+      },
+    },
+  });
+  const frame = ui().getByRole('region', { name: 'Compare plans' });
+  await expect.element(frame).toBeVisible();
+  await expect.element(frame.getByRole('cell', { name: /Not included/u })).toBeVisible();
+  const document = host.view.document.documentElement;
+  expect(document.scrollWidth).toBe(document.clientWidth);
+  const scroller = frame.element();
+  expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+  scroller.scrollLeft = scroller.scrollWidth;
+  await expect.poll(() => scroller.scrollLeft).toBeGreaterThan(0);
+});
+
 it.each([759, 760, 780])(
   'uses outer surface width %i for both responsive patterns',
   async (width) => {
