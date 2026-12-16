@@ -4,6 +4,7 @@ import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicabi
 // @spec:105-ki-top-nav
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
+import { render } from '@stencil/core';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 
@@ -11,8 +12,10 @@ import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineCounter } from '../../../dist/components/ki-counter.js';
 import { defineCustomElement as defineIconButton } from '../../../dist/components/ki-icon-button.js';
+import { defineCustomElement as defineInput } from '../../../dist/components/ki-input.js';
 import { defineCustomElement } from '../../../dist/components/ki-top-nav.js';
 import { expectFocused } from '../../../browser-tests/release-focus';
+import { SearchAppBar } from './ki-top-nav.stories';
 
 const { ariaSnapshotByRole } = commands as unknown as {
   ariaSnapshotByRole: (role: 'navigation' | 'menu', name: string) => Promise<string>;
@@ -42,6 +45,7 @@ beforeAll(() => {
   defineButton();
   defineCounter();
   defineIconButton();
+  defineInput();
   styles.textContent = tokensCss + material3Css;
   document.head.append(styles);
   document.body.append(fixture);
@@ -383,6 +387,22 @@ it('S7: shows a usable search control and exposes the screen heading', async () 
   await expect.element(search).toHaveValue('2.4');
   await expect.element(heading()).toBeInTheDocument();
   expect(heading().elements()).toHaveLength(1);
+});
+
+it('S7: the Search App Bar story gives keyboard focus to a styled search field', async () => {
+  render(SearchAppBar.render(), fixture);
+  const leading = page.getByRole('button', { name: 'Back' });
+  const search = page.getByRole('searchbox', { name: 'Search projects' });
+  await expect.element(search).toBeVisible();
+  (leading.element() as HTMLElement).focus();
+  await userEvent.tab();
+  await expectFocused(search);
+  const field = fixture.querySelector('ki-input')?.shadowRoot?.querySelector('[part="field"]');
+  if (!field) throw new Error('Missing Kimen search field');
+  await expect.poll(() => getComputedStyle(field).boxShadow).not.toBe('none');
+  expectFocusRing(field);
+  await userEvent.keyboard('design');
+  await expect.element(search).toHaveValue('design');
 });
 
 it('S8: closes collapsed navigation with Escape and restores trigger focus', async () => {
