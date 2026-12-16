@@ -1,0 +1,52 @@
+{
+  "baselineSha256": "95979a85c9097db74c9f008f39855b29c5fadc88d9b38eb853f4c46730649c53",
+  "baselineVersions": {
+    "@kimen/elements": "0.13.0",
+    "@kimen/tokens": "0.13.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-button-group/cssProperties/--ki-focus-ring-offset": {
+      "after": "53a03ae2a3beb1479eccc224ed41dcbf62222de3401ccc80653e57fa8248c118",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-button-group/cssProperties/--ki-focus-ring-width": {
+      "after": "c1da98e0ad66069a8d46b7f617ec4c37c7bbd0674a834cc83c6e20d5bfb115b5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-drawer/cssProperties/--ki-density-control-offset": {
+      "after": "dfd1c05db6b252a1fd35afeb4341786f2f0b2facc755351a3253846198d08bbc",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-menu/cssProperties/--ki-input-font-size-touch": {
+      "after": "50a9dc683349d0505479a0216f1114165cdfe01205baac045b21b41698a109e2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-select/cssProperties/--ki-motion-scale-pressed": {
+      "after": "03b1d4a16b253afc60839a599c0a329d0d0bc6b1eafd4f6d95af40c7fadfe87b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-menu/--ki-input-font-size-touch": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-split-panel/--ki-input-font-size-touch": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-workflow/--ki-input-font-size-touch": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-writing-assistant/--ki-input-font-size-touch": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Record the existing theme tokens consumed by the repaired layout and control states.",
+  "release": "minor",
+  "schemaVersion": 3
+}
