@@ -56,9 +56,26 @@ it('S1: groups current and pinned conversations', async () => {
     .toHaveAttribute('aria-current', 'page');
 });
 
-it('S2: filters conversations by name', async () => {
+it.each([
+  ['default', 32, '8px'],
+  ['compact', 24, '6px'],
+  ['touch', 44, '8px'],
+] as const)('sizes the conversation control in %s density', async (density, height, padding) => {
+  const history = mount();
+  history.dataset.kiDensity = density;
+  const row = page.getByRole('button', { name: 'Chart review', exact: true });
+  await expect.element(row).toBeVisible();
+  expect(row.element().getBoundingClientRect().height).toBe(height);
+  expect(getComputedStyle(row.element()).paddingInlineStart).toBe(padding);
+});
+
+it('S2: filters conversations by name at the native typing size', async () => {
   mount();
-  await page.getByRole('searchbox').fill('chart');
+  const search = page.getByRole('searchbox');
+  await search.fill('chart');
+  expect(getComputedStyle(search.element()).fontSize).toBe(
+    matchMedia('(pointer: coarse)').matches ? '16px' : '13px',
+  );
   await expect
     .element(page.getByRole('button', { name: 'Chart review', exact: true }))
     .toBeVisible();
