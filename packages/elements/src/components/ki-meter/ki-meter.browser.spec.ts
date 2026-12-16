@@ -36,6 +36,7 @@ afterEach(() => {
   fixture.replaceChildren();
   fixture.removeAttribute('data-ki-theme');
   fixture.removeAttribute('data-ki-color-scheme');
+  fixture.style.removeProperty('background-color');
 });
 afterAll(() => {
   fixture.remove();
@@ -89,6 +90,56 @@ it('S3 puts the reading inside a half ring and places the target on its arc', as
     part(meter, 'track').getBoundingClientRect().bottom + target.getBoundingClientRect().height,
   );
 });
+
+it.each([
+  ['onmars', 'light', '22px'],
+  ['onmars', 'dark', '22px'],
+  ['material3', 'light', '24px'],
+  ['material3', 'dark', '24px'],
+])(
+  'S3 keeps a four-digit gauge reading on one line clear of the arc in %s %s',
+  async (theme, scheme, fontSize) => {
+    fixture.setAttribute('data-ki-theme', theme);
+    fixture.setAttribute('data-ki-color-scheme', scheme);
+    fixture.style.backgroundColor = 'var(--ki-surface-base)';
+    const meter = mount({
+      label: 'Response time',
+      variant: 'gauge',
+      value: 1280,
+      max: 2000,
+      target: 1400,
+      unit: 'ms',
+    });
+    meter.style.inlineSize = '288px';
+    await expect.element(page.getByText('1,280 ms', { exact: true })).toBeVisible();
+    await expect.element(page.getByText('Target: 1,400 ms')).toBeVisible();
+
+    const value = part(meter, 'value');
+    const reading = value.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(value);
+    expect(range.getClientRects()).toHaveLength(1);
+    expect(range.getBoundingClientRect().width).toBeLessThanOrEqual(reading.width);
+    expect(getComputedStyle(value).fontSize).toBe(fontSize);
+
+    const edge = meter.shadowRoot?.querySelector('.track-edge');
+    if (!(edge instanceof SVGPathElement)) throw new Error('Missing gauge edge');
+    const matrix = edge.getScreenCTM();
+    if (!matrix) throw new Error('Missing gauge screen transform');
+    const halfStroke =
+      (Number.parseFloat(getComputedStyle(edge).strokeWidth) * Math.abs(matrix.a)) / 2;
+    const length = edge.getTotalLength();
+    const clearance = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1].map((fraction) => {
+      const { x, y } = edge.getPointAtLength(length * fraction).matrixTransform(matrix);
+      return Math.hypot(
+        Math.max(reading.left - x, 0, x - reading.right),
+        Math.max(reading.top - y, 0, y - reading.bottom),
+      );
+    });
+    expect(Math.min(...clearance)).toBeGreaterThan(halfStroke);
+    await expectAccessible(fixture);
+  },
+);
 
 it('S4 exposes the level, bounds, unit and active status with an icon', async () => {
   const meter = mount({
