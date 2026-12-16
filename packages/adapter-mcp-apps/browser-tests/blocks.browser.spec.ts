@@ -697,8 +697,16 @@ it('opens Chat Welcome history from the compact shell', async () => {
   await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
   const history = ui().getByRole('navigation', { name: 'Chats' });
   await expect.element(history).not.toBeInTheDocument();
+  const prompt = ui().getByRole('textbox', { name: 'Message' });
+  await prompt.fill('A new chat should clear this draft');
   await trigger.click();
   await expect.element(history).toBeVisible();
+  const startChat = history.getByRole('button', { name: 'New chat' });
+  (startChat.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(ui().getByRole('dialog', { name: 'Chats' })).not.toBeInTheDocument();
+  await expect.element(prompt).toHaveValue('');
+  await expectFocused(prompt);
 });
 
 it('S8 opens embedded Chat Welcome history at the available width with one main landmark', async () => {

@@ -46,7 +46,17 @@ export function wireBlockInteractions(element: Element, node: UiSpecNode): void 
       );
       if (editor !== null) {
         Reflect.set(editor, 'value', '');
-        editor.focus();
+        const drawer = event
+          .composedPath()
+          .find((target) => target instanceof Element && target.localName === 'ki-drawer');
+        const close: unknown = drawer === undefined ? undefined : Reflect.get(drawer, 'close');
+        if (typeof close === 'function') {
+          void Promise.resolve(Reflect.apply(close, drawer, [])).then(() => {
+            editor.focus();
+          });
+        } else {
+          editor.focus();
+        }
       }
     });
   }
