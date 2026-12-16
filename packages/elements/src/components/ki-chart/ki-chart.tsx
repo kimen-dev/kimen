@@ -849,9 +849,11 @@ export class KiChart {
             )}
           </div>
         </div>
-        <span class="sr" id="instructions">
-          {this.t('keyboardLabel')}
-        </span>
+        {hasMarks && (
+          <span class="sr" id="instructions">
+            {this.t('keyboardLabel')}
+          </span>
+        )}
         <span class="sr" aria-live="polite" aria-atomic="true">
           {this.announced}
         </span>

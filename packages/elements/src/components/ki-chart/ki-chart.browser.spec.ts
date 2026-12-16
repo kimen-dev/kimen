@@ -279,6 +279,23 @@ it('S8 displays a named empty state for an unresolved dataset', async () => {
   expect(part(chart, 'plot').getAttribute('aria-describedby')).toBe(part(chart, 'description').id);
 });
 
+it.each(['single', 'bar-list'] as const)(
+  'S8 removes the keyboard instructions when the %s plot becomes empty',
+  async (kind) => {
+    const chart = mount(kind);
+    const host = page.elementLocator(chart);
+    const plot = host.getByRole('group', { name: 'Agent runs' });
+    const instructions = host.getByText('Use the arrow keys to inspect values.', { exact: false });
+    await expect.element(plot).toHaveAccessibleDescription(/Use the arrow keys/u);
+    chart.data = { rows: [] };
+    await expect.element(host.getByText('No data to display')).toBeVisible();
+    await expect.element(plot).toHaveAccessibleDescription('Thursday had the most runs.');
+    await expect.element(instructions).not.toBeInTheDocument();
+    await expect.element(host.getByRole('button', { name: 'View data' })).not.toBeInTheDocument();
+    expect(part(chart, 'plot').tabIndex).toBe(-1);
+  },
+);
+
 it('S9 reflows the SVG and presents the first category at the right edge in RTL', async () => {
   const chart = mount('single', { dir: 'rtl' });
   chart.style.inlineSize = '480px';
