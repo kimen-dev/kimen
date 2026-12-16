@@ -23,6 +23,10 @@
   color: var(--ki-show-more-content-fg);
 }
 
+:host(:not([variant="code"])) [part="content"] {
+  font-weight: var(--ki-typography-weight-body-normal);
+}
+
 [part="body"] {
   display: flow-root;
   overflow-wrap: anywhere;

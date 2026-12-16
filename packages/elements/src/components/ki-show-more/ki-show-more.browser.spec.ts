@@ -199,3 +199,13 @@ it('counts prose lines independently of paragraph margins and updates on replace
   host.innerHTML = '<p>One<br>Two</p>';
   await expect.element(toggle).not.toBeInTheDocument();
 });
+
+it('paints the release report at 13px with reading weight', async () => {
+  const host = mount(
+    '<ki-show-more>The release report includes the rollback procedure.</ki-show-more>',
+  );
+  await expect.poll(() => host.shadowRoot?.querySelector('[part="body"]')).toBeTruthy();
+  const body = required(host.shadowRoot?.querySelector('[part="body"]'));
+  expect(getComputedStyle(body).fontSize).toBe('13px');
+  expect(getComputedStyle(body).fontWeight).toBe('500');
+});
