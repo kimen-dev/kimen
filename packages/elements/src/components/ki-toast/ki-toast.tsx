@@ -198,6 +198,7 @@ export class KiToast {
       this.#stop();
       return;
     }
+    this.#leaveReason = undefined;
     this.#restart();
   }
 
@@ -308,12 +309,17 @@ export class KiToast {
     this.#stop();
     this.#leaveReason = reason;
     this.dismissed = true;
+  }
+
+  /** Why the toast is leaving, from the focus handoff to the post-render event. */
+  #leaveReason: LeaveReason | undefined;
+
+  private componentDidRender(): void {
+    const reason = this.#leaveReason;
+    if (!reason || !this.dismissed) return;
     this.#leaveReason = undefined;
     this.kiDismiss.emit({ reason });
   }
-
-  /** Why the toast is leaving, while the dismissed watcher hands focus on. */
-  #leaveReason: LeaveReason | undefined;
 
   #setPaused(reason: PauseReason, paused: boolean): void {
     if (paused) {

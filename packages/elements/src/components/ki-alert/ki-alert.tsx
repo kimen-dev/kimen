@@ -150,6 +150,8 @@ export class KiAlert {
 
   @State() private hasActions = false;
 
+  private pendingDismiss = false;
+
   /**
    * However the alert stops displaying — the dismiss control or the
    * application setting `dismissed` from a slotted action — focus inside it
@@ -159,6 +161,7 @@ export class KiAlert {
   @Watch('dismissed')
   protected dismissedChanged(dismissed: boolean): void {
     if (!dismissed) {
+      this.pendingDismiss = false;
       return;
     }
     const focusTarget = resolveDismissFocusTarget(this.host);
@@ -195,9 +198,16 @@ export class KiAlert {
   };
 
   private readonly handleDismiss = (): void => {
+    if (this.dismissed) return;
+    this.pendingDismiss = true;
     this.dismissed = true;
-    this.kiDismiss.emit(null);
   };
+
+  private componentDidRender(): void {
+    if (!this.pendingDismiss || !this.dismissed) return;
+    this.pendingDismiss = false;
+    this.kiDismiss.emit(null);
+  }
 
   render() {
     if (this.dismissed) {
