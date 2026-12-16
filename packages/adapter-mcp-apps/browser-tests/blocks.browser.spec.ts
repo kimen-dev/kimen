@@ -395,6 +395,40 @@ it('S1 S3 S6 stacks Dashboard plots and reports a keyboard period change', async
   await expect.poll(host.actions).toMatchObject([{ action: 'period', data: { value: '30d' } }]);
 });
 
+it('S6 gives short period labels readable space beside a long choice', async () => {
+  const host = await start(390);
+  const spec = example('dashboard');
+  const longLabel = 'An unusually long, valid period choice '.repeat(5).trim();
+  host.paint({
+    ...spec,
+    actions: [...spec.actions, 'export'],
+    root: {
+      ...spec.root,
+      export: { label: 'Export', action: 'export' },
+      periods: {
+        ...(spec.root['periods'] as object),
+        options: [
+          { key: 'all', label: longLabel },
+          { key: '7d', label: '7 days' },
+          { key: '30d', label: '30 days' },
+        ],
+      },
+    },
+  });
+  const long = ui().getByRole('radio', { name: longLabel });
+  const short = ui().getByRole('radio', { name: '7 days' });
+  const medium = ui().getByRole('radio', { name: '30 days' });
+  await expect.element(long).toBeVisible();
+  await expect.element(ui().getByRole('button', { name: 'Export' })).toBeVisible();
+  const sizes = [long, short, medium].map((option) => option.element().getBoundingClientRect());
+  expect(sizes.map(({ width }) => Math.round(width))).toEqual(
+    Array<number>(3).fill(Math.round(sizes[0]?.width ?? 0)),
+  );
+  expect(sizes.map(({ height }) => height)).toEqual(Array<number>(3).fill(sizes[0]?.height ?? 0));
+  const label = medium.element().querySelector('.label');
+  expect(label?.getBoundingClientRect().width).toBeGreaterThan(35);
+});
+
 it('displays and searches the authored Dashboard identifier', async () => {
   const host = await start();
   const spec = example('dashboard');

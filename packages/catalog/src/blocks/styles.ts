@@ -149,6 +149,10 @@ const css = `
   white-space: nowrap;
 }
 
+[data-ki-block-layout="dashboard"] ki-page-header > ki-segmented-control {
+  inline-size: auto;
+  min-inline-size: 0;
+}
 [data-ki-block-layout="metrics"],
 [data-ki-block-layout="plots"],
 [data-ki-block-layout="workspace-fixed"],

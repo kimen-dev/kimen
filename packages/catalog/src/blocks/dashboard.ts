@@ -140,7 +140,7 @@ export const dashboardBlock = /* @__PURE__ */ defineBlock(schema, (data, context
       data.periods.options.map((option) =>
         node('ki-segment', [option.label], { value: option.key }),
       ),
-      { label: data.periods.label, value: data.period, size: 'sm' },
+      { label: data.periods.label, value: data.period, size: 'sm', 'full-width': true },
     ),
     action: data.periods.action,
   });
