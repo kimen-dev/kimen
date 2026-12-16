@@ -1,6 +1,9 @@
 // @spec:291-html-doc-examples
+// eslint-disable-next-line @nx/enforce-module-boundaries -- exercise the published snippet verbatim
+import toasterDocs from '../../../site/docs/src/content/docs/components/toaster.mdx?raw';
 import { expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
+import toasterWorkshop from '../docs/components/toaster.mdx?raw';
 import { axeKnownFindings } from './axe-known-findings';
 import { exampleCodeBlocks } from './doc-example-markdown';
 import { reactGuideFile, reactGuideFiles } from './doc-react-guide';
@@ -56,6 +59,30 @@ it('S1: discovers published HTML blocks', () => {
   expect(examples.length).toBeGreaterThan(0);
   expect(examples.some(({ file }) => file === reactGuideFile)).toBe(true);
 });
+
+it.each([
+  { surface: 'docs site', markdown: toasterDocs },
+  { surface: 'workshop', markdown: toasterWorkshop },
+])(
+  'the $surface toaster snippet raises a toast when registration follows HTML parsing',
+  async ({ markdown }) => {
+    const snippet = exampleCodeBlocks(markdown).find(({ lang }) => lang === 'html');
+    if (!snippet) throw new Error('Missing published toaster snippet');
+
+    const verifyToast = `
+    window.kimenDocExampleSetup = (async () => {
+      await Promise.all(['ki-toaster', 'ki-toast'].map(tag => customElements.whenDefined(tag)));
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const toast = document.querySelector('ki-toaster > ki-toast');
+      if (!toast?.textContent.includes('Workspace settings are up to date.')) {
+        throw new Error('The published snippet did not raise its toast');
+      }
+    })();
+  `;
+    expect(await commands.auditDocExample(snippet.value, verifyToast)).toEqual([]);
+  },
+  20_000,
+);
 
 it('S3: every reviewed axe entry refers to a published HTML block', () => {
   expect(

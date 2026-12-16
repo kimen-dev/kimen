@@ -18,12 +18,12 @@ content, which belongs in the page or in `ki-alert`.
 
 ```html
 <ki-toaster placement="bottom-end" max="3"></ki-toaster>
-<script>
-  document.querySelector('ki-toaster').show({
+<script type="module">
+  await Promise.all(['ki-toaster', 'ki-toast'].map((tag) => customElements.whenDefined(tag)));
+  await document.querySelector('ki-toaster').show({
     tone: 'success',
     title: 'Changes saved',
     message: 'Workspace settings are up to date.',
-    action: { label: 'Undo', onClick: undo },
   });
 </script>
 ```
