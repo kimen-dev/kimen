@@ -17,6 +17,8 @@ export const isStencilHydrateRuntime = (id) => HYDRATE_RUNTIME.test(id);
 // Stencil registers instances in the constructor body and adopts their own
 // fields into its state map. A downstream compiler can lower fields to
 // assignments, which hit the inherited proxy setter before registration.
+// In the direct build, native class fields can also replace properties that
+// the page assigned before definition. Preserve those across field setup.
 export const preserveStencilFieldInitializers = {
   name: 'kimen-preserve-stencil-field-initializers',
   transform(code, id) {
@@ -29,10 +31,9 @@ export const preserveStencilFieldInitializers = {
     if (code.split(earlyAssignment).length !== 2) {
       throw new Error('Review Stencil proxy setters before publishing class field support');
     }
-    return {
-      code: code.replaceAll(
-        earlyAssignment,
-        `          set(newValue) {
+    code = code.replace(
+      earlyAssignment,
+      `          set(newValue) {
             const ref = getHostRef(this);
             if (!ref) {
               Object.defineProperty(this, memberName, {
@@ -40,9 +41,48 @@ export const preserveStencilFieldInitializers = {
               });
               return;
             }`,
-      ),
-      map: null,
-    };
+    );
+    if (!isStencilClientRuntime(id)) return { code, map: null };
+
+    const elementBase = `var H = win.HTMLElement || class {
+};`;
+    const register = '        registerHost(this, cmpMeta);';
+    if ([elementBase, register].some((anchor) => code.split(anchor).length !== 2)) {
+      throw new Error(
+        'Review Stencil custom-element construction before publishing upgrade support',
+      );
+    }
+
+    // Stencil's direct elements extend H. Native super() returns the upgrading
+    // element before its derived fields run. Save data descriptors here and
+    // restore public props just before Stencil installs the reactive accessors.
+    code = code
+      .replace(
+        elementBase,
+        `var preUpgradeFields = /* @__PURE__ */ new WeakMap();
+var H = class extends (win.HTMLElement || class {}) {
+  constructor() {
+    super();
+    if (Object.getOwnPropertyNames(this).length) {
+      preUpgradeFields.set(this, Object.getOwnPropertyDescriptors(this));
+    }
+  }
+};`,
+      )
+      .replace(
+        register,
+        `        const fields = preUpgradeFields.get(this);
+        if (fields) {
+          preUpgradeFields.delete(this);
+          for (const [name, descriptor] of Object.entries(fields)) {
+            if ("value" in descriptor && cmpMeta.$members$?.[name]?.[0] & 31 /* Prop */) {
+              Object.defineProperty(this, name, descriptor);
+            }
+          }
+        }
+${register}`,
+      );
+    return { code, map: null };
   },
 };
 
