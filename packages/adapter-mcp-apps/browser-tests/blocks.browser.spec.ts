@@ -673,11 +673,21 @@ it('S2 S4 reads a selected record in the narrow List Detail pane and returns to 
 
 it('S1 S2 S3 exposes an ordered Onboarding checklist and dispatches its current step', async () => {
   const host = await start(470);
-  host.paint(example('onboarding'));
+  const spec = example('onboarding');
+  host.paint({
+    ...spec,
+    root: {
+      ...spec.root,
+      progress: { ...(spec.root['progress'] as object), summary: '2 of 2 steps complete' },
+    },
+  });
   await expect
     .element(ui().getByRole('heading', { level: 1, name: 'Welcome, Mars' }))
     .toBeVisible();
-  await expect.element(ui().getByRole('progressbar', { name: 'Setup progress' })).toBeVisible();
+  const progress = ui().getByRole('progressbar', { name: 'Setup progress' });
+  await expect.element(progress).toHaveAttribute('aria-valuenow', '1');
+  await expect.element(progress).toHaveAttribute('aria-valuemax', '2');
+  await expect.element(ui().getByText('1 / 2', { exact: true })).toBeVisible();
   const steps = ui().getByRole('list');
   const current = steps.getByRole('listitem').nth(1);
   await expect.element(current.getByText('Build your first app', { exact: true })).toBeVisible();
