@@ -303,9 +303,7 @@ it('S6 exposes the named group and seek time with no axe findings', async () => 
 
   const input = seekInput(host);
   expect(host.shadowRoot?.activeElement).toBe(input);
-  const focus = getComputedStyle(input);
-  expect(focus.outlineStyle).toBe('solid');
-  expect(Number.parseFloat(focus.outlineWidth)).toBeGreaterThan(0);
+  expectFocusRing(input);
   await expect.element(groupSeek).toHaveAttribute('aria-valuetext', '1:24 of 12:05');
   await expect.element(group.getByText('1:24', { exact: true })).toBeVisible();
   await expect.element(group.getByText('12:05', { exact: true })).toBeVisible();
@@ -398,6 +396,7 @@ function transcriptPaint(link: HTMLElement) {
     outlineColor: style.outlineColor,
     outlineWidth: style.outlineWidth,
     outlineOffset: style.outlineOffset,
+    shadow: style.boxShadow,
   };
 }
 
@@ -420,6 +419,7 @@ it.each(['onmars', 'material3'])(
       expect(host.shadowRoot?.activeElement).toBe(generated);
       const focused = transcriptPaint(generated);
       expect(focused.outline).toBe('solid');
+      expect(focused.shadow).not.toBe('none');
       expect(focused.underline).toBe('underline');
       expect(focused.targetHeight).toBeGreaterThanOrEqual(24);
       await userEvent.keyboard(transcriptTab);
