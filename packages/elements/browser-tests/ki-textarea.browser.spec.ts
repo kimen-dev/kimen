@@ -7,8 +7,10 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { defineCustomElement } from '../dist/components/ki-textarea.js';
+import storyMeta, { Rows } from '../src/components/ki-textarea/ki-textarea.stories';
 import { expectAccessible, parkPointer } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
+import { renderStory } from './render-story';
 
 type KiTextareaElement = HTMLElement & {
   autocomplete?: string;
@@ -27,6 +29,27 @@ const MATERIAL3_STYLE_ID = 'ki-textarea-browser-material3-token-style';
 
 beforeAll(() => {
   defineCustomElement();
+});
+
+it.each([320, 1000])('keeps the Rows story inside a %ipx viewport', async (width) => {
+  ensureTokens();
+  const original = [window.innerWidth, window.innerHeight] as const;
+  const canvas = document.createElement('main');
+  canvas.style.padding = '16px';
+  document.body.append(canvas);
+  try {
+    await page.viewport(width, 800);
+    renderStory(canvas, Rows, storyMeta.args);
+    for (const rows of [2, 4, 8]) {
+      const field = page.getByRole('textbox', { name: `${String(rows)} rows` });
+      await expect.element(field).toBeVisible();
+      expect(field.element().getBoundingClientRect().right).toBeLessThanOrEqual(width - 16);
+    }
+    expect(document.documentElement.scrollWidth).toBe(width);
+  } finally {
+    canvas.remove();
+    await page.viewport(...original);
+  }
 });
 
 function ensureTokens(): void {

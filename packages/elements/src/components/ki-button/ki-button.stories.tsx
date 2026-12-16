@@ -93,7 +93,14 @@ export const Toggle: Story = {
 /** A call to action that navigates: `href` renders a native link with the button look. */
 export const Link: Story = {
   args: { variant: 'primary', href: '#get-started' },
-  parameters: { slots: { default: 'Get started' } },
+  render: (args) => (
+    <div>
+      <ki-button {...args}>Get started</ki-button>
+      <p id="get-started" tabIndex={-1}>
+        Import the component and the Kimen theme to get started.
+      </p>
+    </div>
+  ),
 };
 
 /**

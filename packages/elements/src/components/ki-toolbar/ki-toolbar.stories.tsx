@@ -72,12 +72,7 @@ export const FloatingWithCompanion: Story = {
       args,
       iconAction('Archive', 'archive'),
       iconAction('Mark unread', 'mail'),
-      h(
-        'ki-button',
-        { slot: 'fab', variant: 'primary' },
-        h('ki-icon', { slot: 'start', name: 'reply' }),
-        'Reply',
-      ),
+      h('ki-fab', { slot: 'fab', variant: 'primary', label: 'Reply', iconName: 'reply' }),
     ),
 };
 

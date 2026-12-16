@@ -8775,6 +8775,16 @@
               "default": "var(--ki-scale-unit)"
             },
             {
+              "name": "--ki-focus-ring-offset",
+              "description": "Gap between a focusable component and its keyboard focus ring.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-focus-ring-width",
+              "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
               "name": "--ki-typography-family-body",
               "description": "semantic font family for typography family body.",
               "default": "var(--ki-font-family-body)"
@@ -26906,6 +26916,11 @@
               "default": "var(--ki-radius-md)"
             },
             {
+              "name": "--ki-density-control-offset",
+              "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+              "default": "var(--ki-space-zero)"
+            },
+            {
               "name": "--ki-density-space-scale",
               "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
               "default": "var(--ki-scale-unit)"
@@ -40530,6 +40545,12 @@
               "default": "var(--ki-size-target-min)"
             },
             {
+              "name": "--ki-input-font-size-touch",
+              "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step.",
+              "default": "var(--ki-space-3xl)",
+              "material3Default": "var(--ki-typography-size-body-2)"
+            },
+            {
               "name": "--ki-menu-backdrop-filter",
               "description": "Complete backdrop filter applied to the popup.",
               "default": "var(--ki-effect-component-menu-backdrop-filter)"
@@ -53856,6 +53877,11 @@
               "description": "Standard interaction transition easing curve.",
               "default": "var(--ki-easing-standard)",
               "material3Default": "cubic-bezier(0.2,0,0,1)"
+            },
+            {
+              "name": "--ki-motion-scale-pressed",
+              "description": "Scale of a held action.",
+              "default": "var(--ki-scale-pressed)"
             },
             {
               "name": "--ki-option-disabled-bg",

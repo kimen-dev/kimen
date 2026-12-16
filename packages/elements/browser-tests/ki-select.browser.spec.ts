@@ -54,7 +54,8 @@ const browserCommands = commands as unknown as {
     committed: string[];
     inherited: string[];
   } | null>;
-  emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
+  emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
+  setMousePressed: (selector: string | null) => Promise<void>;
   installClock: () => Promise<void>;
   pauseClock: () => Promise<void>;
   fastForwardClock: (milliseconds: number) => Promise<void>;
@@ -2907,4 +2908,36 @@ it('S29 changing the select hover token repaints the hovered trigger alone', asy
     await browserCommands.emulateReducedMotion(null);
     cleanup();
   }
+});
+
+it.each([
+  ['no-preference', 'matrix(0.98, 0, 0, 0.98, 0, 0)'],
+  ['reduce', 'none'],
+] as const)('uses the prescribed trigger press transform with %s motion', async (motion, paint) => {
+  const control = trigger(await mountSelect());
+  try {
+    await browserCommands.emulateReducedMotion(motion);
+    await browserCommands.setMousePressed('ki-select [part="trigger"]');
+    await expect.poll(() => getComputedStyle(control).transform).toBe(paint);
+  } finally {
+    await browserCommands.setMousePressed(null);
+    await browserCommands.emulateReducedMotion(null);
+    cleanup();
+  }
+});
+
+it('gives a held Space key the same select press feedback and clears it on release', async () => {
+  const control = trigger(await mountSelect());
+  const transform = () => getComputedStyle(control).transform;
+  try {
+    await browserCommands.emulateReducedMotion('no-preference');
+    control.focus();
+    await userEvent.keyboard('{ >}');
+    await expect.poll(transform).toBe('matrix(0.98, 0, 0, 0.98, 0, 0)');
+  } finally {
+    await userEvent.keyboard('{/ }');
+    await browserCommands.emulateReducedMotion(null);
+  }
+  await expect.poll(transform).toBe('none');
+  cleanup();
 });

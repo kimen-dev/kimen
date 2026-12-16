@@ -381,6 +381,7 @@
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
 --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
+--ki-input-font-size-touch:var(--ki-space-3xl);
 --ki-list-item-selected-bg:var(--ki-surface-primary-low-em);
 --ki-list-item-selected-fg:var(--ki-text-primary-on-primary-light);
 --ki-menu-bg:var(--ki-surface-raised);

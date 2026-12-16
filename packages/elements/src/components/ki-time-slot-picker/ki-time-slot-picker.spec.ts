@@ -1,5 +1,10 @@
 import { expect, it } from 'vitest';
-import { readSlots, schedule, supportedZone } from './ki-time-slot-picker.schedule';
+import {
+  appointmentFormats,
+  readSlots,
+  schedule,
+  supportedZone,
+} from './ki-time-slot-picker.schedule';
 
 it('sorts appointments by instant and groups by the displayed day', () => {
   const slots = [
@@ -10,6 +15,27 @@ it('sorts appointments by instant and groups by the displayed day', () => {
   expect(days.map((day) => day.id)).toEqual(['2026-12-01', '2026-12-02']);
   expect(days[0]?.slots[0]?.available).toBe(false);
   expect(days[1]?.slots[0]?.to.toISOString()).toBe('2026-12-02T00:00:00.000Z');
+});
+
+it('adds both offsets to same-offset ranges for repeated local starts', () => {
+  const zone = 'Europe/Madrid';
+  const day = schedule(
+    [
+      { start: '2026-10-25T02:05:00+02:00', available: true },
+      { start: '2026-10-25T02:05:00+01:00', available: true },
+      { start: '2026-10-25T03:05:00+01:00', available: true },
+    ],
+    30,
+    'en-GB',
+    zone,
+  )[0];
+  if (!day) throw new Error('Expected the fall-back appointments');
+  const formats = appointmentFormats('en-GB', zone);
+  const ranges = day.slots.map((slot) => formats.range(slot, day.slots));
+  expect(ranges[0]).toMatch(/02:05 GMT\+2.*02:35 GMT\+2/);
+  expect(ranges[1]).toMatch(/02:05 GMT\+1.*02:35 GMT\+1/);
+  expect(ranges[2]).toMatch(/^03:05.*03:35$/);
+  expect(ranges[2]).not.toContain('GMT');
 });
 
 it('rejects invalid instants and reversed ranges, and keeps only one identical start', () => {

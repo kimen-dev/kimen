@@ -13,6 +13,9 @@ import {
 import { defineCustomElement as defineItem } from '../../../dist/components/ki-fab-menu-item.js';
 import { defineCustomElement as defineMenu } from '../../../dist/components/ki-fab-menu.js';
 import { expectFocused } from '../../../browser-tests/release-focus';
+import { renderStory } from '../../../browser-tests/render-story';
+import doc from './docs/site.mdx?raw';
+import storyMeta, { Playground } from './ki-fab-menu.stories';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -50,6 +53,25 @@ afterEach(async () => {
 afterAll(() => {
   fixture.remove();
   styles.remove();
+});
+
+it.each(['docs demo', 'Playground story'])('navigates to the event in the %s', async (demo) => {
+  if (demo === 'docs demo') {
+    const markup = /<Demo code=\{`([\s\S]+?)`\}/u.exec(doc)?.[1];
+    if (!markup) throw new Error('Missing live FAB menu example');
+    fixture.innerHTML = markup;
+  } else {
+    renderStory(fixture, Playground, storyMeta.args);
+  }
+  try {
+    await create.click();
+    await eventItem.click();
+    await expect.poll(() => location.hash).toBe('#event');
+    await expect.element(fixture.querySelector<HTMLElement>('#event')).toBeVisible();
+    await expect.element(create).toHaveAttribute('aria-expanded', 'false');
+  } finally {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
 });
 
 function mount(attributes = '', items = actions): HTMLElement {

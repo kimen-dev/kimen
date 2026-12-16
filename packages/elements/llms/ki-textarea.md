@@ -65,11 +65,10 @@ past `maxlength` and blocks submission until the value fits. With a maximum,
 `show-count` adds the current length to the field description and announces
 when the user reaches or exceeds the limit.
 
-The length error is in English on every page: "Shorten the text to fit the
-character limit." Set `maxlength-error-text` to replace it; `{max}` stands
-for the maximum. A missing or short answer shows the browser's message, or
-English text where the browser has none. Set `error-text` to word every
-constraint in the page's language.
+The length error follows the active locale when its Kimen locale pack is loaded.
+English is the fallback. Set `maxlength-error-text` to replace the over-limit
+message and use `{max}` for the maximum. Set `error-text` to supply your own
+validation message.
 
 ```html
 <ki-textarea lang="es" label="Bio" maxlength="140" maxlength-error-text="Acorta el texto a {max} caracteres."></ki-textarea>
