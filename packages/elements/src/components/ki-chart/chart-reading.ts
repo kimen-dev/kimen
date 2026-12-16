@@ -35,6 +35,7 @@ function advancedTable(model: ChartModel, options: ChartReadingOptions, locale?:
     const range = channelFormatter(x, locale, 'precise');
     const format = channelFormatter(x, locale);
     return {
+      numericColumns: [true, true, true],
       columns: [
         x.title ?? options.rangeLabel,
         options.countLabel,
@@ -57,6 +58,7 @@ function advancedTable(model: ChartModel, options: ChartReadingOptions, locale?:
   if (sankey) {
     const names = new Map(sankey.columns.flat().map(({ id, label }) => [id, label]));
     return {
+      numericColumns: [false, false, true, true],
       columns: [options.sourceLabel, options.targetLabel, options.valueLabel, options.shareLabel],
       rows: sankey.links.map((link) => [
         names.get(link.source),
@@ -69,6 +71,7 @@ function advancedTable(model: ChartModel, options: ChartReadingOptions, locale?:
   if (options.type === 'funnel') {
     const category = channelFormatter(x, locale);
     return {
+      numericColumns: [false, true, true, true, true],
       columns: [
         x.title ?? x.field,
         y.title ?? y.field,
@@ -94,6 +97,7 @@ function advancedTable(model: ChartModel, options: ChartReadingOptions, locale?:
 
 interface ChartReading {
   columns: (string | undefined)[];
+  numericColumns: boolean[];
   legend: { slot: number; line: boolean; label: string; value?: string | undefined }[];
   tableRows: (string | undefined)[][] | undefined;
   details: (
@@ -130,6 +134,17 @@ export function chartReading(
   const advanced = tableOpen && model ? advancedTable(model, options, locale) : undefined;
   const itemLabel = type === 'scatter' ? options.label : undefined;
   const hasSeriesColumn = hasSeries && type !== 'donut';
+  const numericColumns =
+    advanced?.numericColumns ??
+    (grid
+      ? [y?.type === 'quantitative', x?.type === 'quantitative', !tracker]
+      : [
+          ...(itemLabel ? [false] : []),
+          x?.type === 'quantitative',
+          ...(hasSeriesColumn ? [false] : []),
+          true,
+          true,
+        ]);
   const columns =
     advanced?.columns ??
     (grid
@@ -252,5 +267,5 @@ export function chartReading(
         : []),
     ];
   };
-  return { columns, legend, tableRows, details };
+  return { columns, numericColumns, legend, tableRows, details };
 }

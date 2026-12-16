@@ -463,6 +463,34 @@ it('S2 keeps fixed dot sizes when the scatter size field contains names', async 
   await expect.poll(diameters).toEqual([10, 10, 10, 10]);
 });
 
+it('S6 keeps exact scatter counts on one line in the table at 320px', async () => {
+  const chart = mount('scatter', {
+    x: { field: 'cost', type: 'quantitative', title: 'Cost per 1,000 calls (USD)' },
+    y: { field: 'ms', type: 'quantitative', title: 'Median latency (ms)' },
+    color: { field: 'tier' },
+    size: { field: 'calls' },
+    data: {
+      rows: [
+        { name: 'Small A', cost: 0.2, ms: 310, calls: 4200, tier: 'Small' },
+        { name: 'Small B', cost: 0.35, ms: 380, calls: 2600, tier: 'Small' },
+        { name: 'Medium A', cost: 1.1, ms: 620, calls: 3100, tier: 'Medium' },
+        { name: 'Medium B', cost: 1.4, ms: 700, calls: 1500, tier: 'Medium' },
+        { name: 'Large A', cost: 4.8, ms: 860, calls: 1900, tier: 'Large' },
+        { name: 'Large B', cost: 6.1, ms: 1140, calls: 700, tier: 'Large' },
+      ],
+    },
+  });
+  chart.style.inlineSize = '320px';
+  await openTable(chart);
+  const table = page.elementLocator(chart).getByRole('table');
+  const lineCount = (value: string) => {
+    const range = document.createRange();
+    range.selectNodeContents(table.getByRole('cell', { name: value, exact: true }).element());
+    return new Set([...range.getClientRects()].map(({ top }) => top)).size;
+  };
+  expect([lineCount('4,200'), lineCount('700')]).toEqual([1, 1]);
+});
+
 it('S13 scrolls dense grouped bars without losing widths or keyboard targets', async () => {
   const chart = mount('bar', {
     data: {
