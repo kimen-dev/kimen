@@ -1,4 +1,5 @@
-import { Component, h, Prop } from '@stencil/core';
+import { AttrDeserialize, Component, h, Prop, PropSerialize } from '@stencil/core';
+import { readIntegerAttribute } from '../../utils/integer-attribute';
 import { clampValue, normalizeMax, resolveShape } from './ki-progress.math';
 
 export type KiProgressShape = 'linear' | 'circular';
@@ -86,6 +87,19 @@ export class KiProgress {
    * task can be named more specifically.
    */
   @Prop({ reflect: true }) label!: string;
+
+  @AttrDeserialize('value')
+  @AttrDeserialize('max')
+  private deserializeAmount(value?: string | null, prop?: string): number {
+    return readIntegerAttribute(value ?? null) ?? (prop === 'max' ? 100 : 0);
+  }
+
+  // Stencil skips deserialization of its own serialized property writes.
+  @PropSerialize('value')
+  @PropSerialize('max')
+  private serializeAmount(value?: number): string | null {
+    return value === undefined ? null : String(value);
+  }
 
   private get normalizedMax(): number {
     return normalizeMax(this.max);
