@@ -35,8 +35,9 @@ export const Stacked: Story = {
 };
 
 export const Tones: Story = {
+  parameters: { layout: 'padded' },
   render: (args) => (
-    <div style={{ display: 'grid', gap: '0.75rem', inlineSize: '32rem' }}>
+    <div style={{ display: 'grid', gap: '0.75rem', maxInlineSize: '32rem', marginInline: 'auto' }}>
       {tones.map((tone) => (
         <ki-alert {...args} tone={tone} heading={`${tone} heading`}>
           {tone} message
@@ -52,8 +53,9 @@ export const Tones: Story = {
 };
 
 export const Dismissible: Story = {
+  parameters: { layout: 'padded' },
   render: (args) => (
-    <div style={{ display: 'grid', gap: '0.75rem', inlineSize: '32rem' }}>
+    <div style={{ display: 'grid', gap: '0.75rem', maxInlineSize: '32rem', marginInline: 'auto' }}>
       {h(
         'ki-alert',
         {
@@ -92,8 +94,9 @@ const glyph = () => (
 );
 
 export const IconAndActions: Story = {
+  parameters: { layout: 'padded' },
   render: (args) => (
-    <div style={{ display: 'grid', gap: '0.75rem', inlineSize: '25rem' }}>
+    <div style={{ display: 'grid', gap: '0.75rem', maxInlineSize: '25rem', marginInline: 'auto' }}>
       {tones.map((tone) => (
         <ki-alert {...args} tone={tone} heading={`${tone} heading`} dismissible>
           {glyph()}
@@ -111,8 +114,9 @@ export const IconAndActions: Story = {
 };
 
 export const RTL: Story = {
+  parameters: { layout: 'padded' },
   render: (args) => (
-    <div dir="rtl" style={{ inlineSize: '32rem' }}>
+    <div dir="rtl" style={{ maxInlineSize: '32rem', marginInline: 'auto' }}>
       <ki-alert {...args} dismissible heading="تم الحفظ">
         تم حفظ التغييرات
       </ki-alert>
