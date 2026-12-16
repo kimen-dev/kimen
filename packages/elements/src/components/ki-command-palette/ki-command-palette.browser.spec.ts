@@ -103,6 +103,31 @@ it('S4: follows the selected background token', async () => {
   }
 });
 
+it('resizes the search row for compact and touch density at 320px', async () => {
+  const original = [window.innerWidth, window.innerHeight] as const;
+  try {
+    await page.viewport(320, 800);
+    const palette = mount();
+    palette.open = true;
+    await expect.element(combobox()).toBeVisible();
+    const search = required(palette.shadowRoot?.querySelector('[part="search"]'));
+    const height = search.getBoundingClientRect().height;
+    const padding = Number.parseFloat(getComputedStyle(search).paddingInlineStart);
+
+    fixture.dataset.kiDensity = 'compact';
+    expect(search.getBoundingClientRect().height).toBe(height - 8);
+    expect(Number.parseFloat(getComputedStyle(search).paddingInlineStart)).toBe(padding * 0.75);
+    expect(combobox().element().getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
+
+    fixture.dataset.kiDensity = 'touch';
+    expect(search.getBoundingClientRect().height).toBe(height + 4);
+    expect(combobox().element().getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+  } finally {
+    delete fixture.dataset.kiDensity;
+    await page.viewport(...original);
+  }
+});
+
 it('S5: ignores the default document shortcut after hydration without opt-in', async () => {
   const palette = mount();
   await expect
