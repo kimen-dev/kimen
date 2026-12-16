@@ -3,7 +3,7 @@ import type { VisualGallery } from '../../../browser-tests/visual/galleries';
 export const validationExample = [
   '# Field validation',
   '',
-  'Give **clear errors** and keep `required` nearby. [Read the field guide](/guides/forms).',
+  'Give **clear errors** and keep `required` nearby. [Read the field guide](https://kimen.dev/docs/components/input/#in-a-form).',
   '',
   '- [x] Add a label',
   '- [ ] ~~Hide~~ Explain the error',
