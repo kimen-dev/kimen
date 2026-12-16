@@ -282,6 +282,7 @@ export class KiButtonGroup {
         part="group"
         role={this.toolbar ? 'toolbar' : 'group'}
         aria-label={this.label}
+        {...(this.attached ? { tabindex: '-1' } : {})}
         onFocusin={this.handleFocusIn}
         onKeyDown={this.handleKeyDown}
       >
