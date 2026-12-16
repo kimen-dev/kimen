@@ -234,6 +234,13 @@ function subsetCatalogPlugin(effective, loaded) {
               loader: 'js',
             };
           }
+          if (args.path === resolve(catalogDist, 'blocks/updates.js')) {
+            return {
+              contents:
+                'export function noteBlockCollection() {} export function hasCarriedDraft() { return false; } export function updateBlockTree() { return new Map(); }',
+              loader: 'js',
+            };
+          }
         }
         if (dirname(args.path) !== generatedCatalogDir) {
           return undefined;

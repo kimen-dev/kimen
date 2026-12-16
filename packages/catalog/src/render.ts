@@ -20,6 +20,7 @@ import {
 } from './blocks/interactions.js';
 import { createFocusRepair } from './focus-repair.js';
 import { installBlockStyles } from './blocks/styles.js';
+import { noteBlockCollection, updateBlockTree } from './blocks/updates.js';
 import { type ActionGate, createActionGate } from './action-budget.js';
 import { chartProperty, readChartProp } from './chart-props.js';
 import {
@@ -743,15 +744,17 @@ function buildNode(node: UiSpecNode, path: string, scope: BuildScope): Element {
                 ...(id === undefined ? {} : { id }),
                 path,
               };
-              if (scope.isLocalAction?.(event) === true) {
+              const deliver = () => {
+                noteBlockCollection(node.collect, (target) => scope.nodes.get(target), data);
                 onAction(event);
+              };
+              if (scope.isLocalAction?.(event) === true) {
+                deliver();
                 return;
               }
               scope.gate.offer({
                 action,
-                deliver: () => {
-                  onAction(event);
-                },
+                deliver,
                 element,
                 path,
                 present: () => element.isConnected && scope.surface.contains(element),
@@ -832,11 +835,9 @@ export function preflightUiSpec(input: unknown, options: PreflightOptions = {}):
 /**
  * Renders a complete untrusted UI spec into `surface`, fail-closed and
  * atomic: full validation precedes the first attach, so a rejected
- * spec touches the surface not at all. On success the validated tree is
- * built into a fragment and REPLACES the surface's content in one operation,
- * so a re-render swaps the previous tree (and its action listeners) rather
- * than duplicating it; a rejected re-render leaves the previous content
- * intact.
+ * spec leaves the surface untouched. On success the renderer builds the validated
+ * tree offscreen and commits it with fresh action bindings, preserving
+ * user state and mounted announcements for same-ID page blocks.
  */
 export function renderUiSpec(input: unknown, options: RenderOptions): RenderResult {
   const budgets: RenderBudgets = { ...DEFAULT_RENDER_BUDGETS, ...options.budgets };
@@ -846,23 +847,25 @@ export function renderUiSpec(input: unknown, options: RenderOptions): RenderResu
   const doc = ownerDocument(options.surface);
   const blockFocus = blockFocusAfterPaint(options.surface, options.surface);
   const restoreBlockState = blockStateAfterPaint(options.surface, options.surface);
-  options.surface.replaceChildren(
-    buildNode(prepared.spec.root, 'root', {
-      allowedUrlOrigins: options.allowedUrlOrigins,
-      doc,
-      entries: catalog.components,
-      idFor: scopedDialogIds(
-        options.surface,
-        referenceTargets(prepared.spec.root, catalog.components),
-      ),
-      gate: createActionGate(budgets, options.onDiagnostic),
-      isLocalAction: options.isLocalAction,
-      nodes: new Map(),
-      onAction: options.onAction,
-      sourceScope: Symbol(),
-      surface: options.surface,
-    }),
-  );
+  const next = buildNode(prepared.spec.root, 'root', {
+    allowedUrlOrigins: options.allowedUrlOrigins,
+    doc,
+    entries: catalog.components,
+    idFor: scopedDialogIds(
+      options.surface,
+      referenceTargets(prepared.spec.root, catalog.components),
+    ),
+    gate: createActionGate(budgets, options.onDiagnostic),
+    isLocalAction: options.isLocalAction,
+    nodes: new Map(),
+    onAction: options.onAction,
+    sourceScope: Symbol(),
+    surface: options.surface,
+  });
+  const previous = options.surface.children.length === 1 ? options.surface.firstElementChild : null;
+  if (previous === null || !updateBlockTree(previous, next).has(next)) {
+    options.surface.replaceChildren(next);
+  }
   restoreBlockState();
   if (blockFocus !== undefined) createFocusRepair(doc).request(blockFocus);
   return { diagnostics: [], ok: true };

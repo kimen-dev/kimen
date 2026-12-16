@@ -1428,6 +1428,17 @@ const ICONS_ON_DEMAND_SHARED_DELTAS = {
   mcpServer: { gzip: 359, brotli: 92 },
 };
 
+// Same-ID page updates retain drafts, focus and mounted live regions. The
+// closed profiles omit block code and carry only the shared mount changes.
+// The deltas come from rebuilding both revisions with the same Node and zlib.
+const BLOCK_UPDATE_SHARED_DELTAS = {
+  mcpApps: { raw: 5_525, gzip: 1_922, brotli: 1_479 },
+  mcpAppsData: { raw: 631, gzip: 220, brotli: 174 },
+  mcpAppsForm: { raw: 623, gzip: 226, brotli: 219 },
+  mcpServer: { gzip: 2_393, brotli: 824 },
+  genuiHost: { raw: 4_974, gzip: 1_837, brotli: 1_437 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1571,6 +1582,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     RELEASE_013_SHARED_DELTAS,
     PATCH_0111_SHARED_DELTAS,
     ICONS_ON_DEMAND_SHARED_DELTAS,
+    BLOCK_UPDATE_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

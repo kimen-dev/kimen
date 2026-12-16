@@ -26,6 +26,7 @@ import {
   wireBlockInteractions,
 } from './blocks/interactions.js';
 import { installBlockStyles } from './blocks/styles.js';
+import { hasCarriedDraft, noteBlockCollection, updateBlockTree } from './blocks/updates.js';
 import { createActionGate } from './action-budget.js';
 import {
   allocateDialogId,
@@ -704,6 +705,23 @@ function lookup(state: MState, id: string, path: string): MNode | RenderDiagnost
   return state.ids.get(id) ?? fail(path, 'unknown-id', `no live node has the id "${id}"`, id);
 }
 
+/** Point the new model at the mounted live-region path after a block paint. */
+function updateModelDom(previous: Element, next: MNode): void {
+  if (next.dom === undefined) return;
+  const retained = updateBlockTree(previous, next.dom);
+  function rebind(entry: MEntry): void {
+    if (entry.dom === undefined) return;
+    if (entry.kind === 'text') {
+      entry.dom = retained.get(entry.dom) ?? entry.dom;
+      return;
+    }
+    entry.dom = (retained.get(entry.dom) as Element | undefined) ?? entry.dom;
+    if (hasCarriedDraft(entry.dom)) entry.touched = true;
+    for (const children of entry.slots.values()) children.forEach(rebind);
+  }
+  rebind(next);
+}
+
 function placeDom(ctx: ApplyContext, state: MState, node: MNode, index: number): void {
   if (ctx.dom === null || node.dom === undefined) {
     return;
@@ -714,7 +732,10 @@ function placeDom(ctx: ApplyContext, state: MState, node: MNode, index: number):
     node.dom.removeAttribute('slot');
   }
   const container = node.parent === null ? ctx.dom.surface : node.parent.dom;
-  container?.insertBefore(node.dom, domAfter(state, node.parent, node.slot, index + 1));
+  const before = domAfter(state, node.parent, node.slot, index + 1);
+  if (node.dom.parentNode !== container || node.dom.nextSibling !== before) {
+    container?.insertBefore(node.dom, before);
+  }
 }
 
 function applyInsert(
@@ -1074,7 +1095,8 @@ function applyReplace(
     if (holdsFocus(old.dom)) {
       ctx.dom.focus.replacement = node;
     }
-    old.dom.parentNode?.replaceChild(node.dom, old.dom);
+    if (op.force !== true) updateModelDom(old.dom, node);
+    if (node.dom !== old.dom) old.dom.parentNode?.replaceChild(node.dom, old.dom);
   }
   return null;
 }
@@ -1409,6 +1431,7 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
                       noteDelivered(field, prop.name, ownEntry(data, key), components);
                     }
                   }
+                  noteBlockCollection(model.collect, (id) => live.ids.get(id)?.dom, data);
                   onAction(event);
                 };
                 const event: LiveActionEvent = {
@@ -1689,7 +1712,11 @@ export function createLiveSurface(options: LiveSurfaceOptions): LiveSurface {
     const restoreBlockState = blockStateAfterPaint(previous, surface);
     const focus: { replacement?: MNode } = {};
     if (revision === 0 && options.replaceContents === true) {
-      surface.replaceChildren();
+      const first = batch.ops[0];
+      const next = batch.ops.length === 1 && first?.op === 'insert' ? built.get(0) : undefined;
+      const mounted = surface.children.length === 1 ? surface.firstElementChild : null;
+      if (next !== undefined && mounted !== null) updateModelDom(mounted, next);
+      if (next?.dom !== mounted) surface.replaceChildren();
     }
     const diverged = applyOps(live, batch.ops, {
       allowUserStateOverride,

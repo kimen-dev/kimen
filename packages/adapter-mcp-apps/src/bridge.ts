@@ -462,12 +462,15 @@ function connectSurface(options: SurfaceBridgeOptions, policy?: SurfacePolicy): 
 
   /**
    * Paints a full spec the guarded renderer accepted: a new live surface,
-   * fixed to the spec's declared actions, receives the root as one inserted
-   * node in a detached container that then replaces the previous content in
-   * one operation. A refused paint leaves the previous content intact.
+   * fixed to the spec's declared actions, commits the root in the existing
+   * mount so the catalog can update nested live regions in place.
    */
+  let paintedMount: Element | undefined;
   const paint = (spec: UiSpec, actions: ReadonlySet<string>): ReceiveResult => {
-    const mount = options.surface.ownerDocument.createElement('div');
+    const mount =
+      paintedMount?.parentElement === options.surface
+        ? paintedMount
+        : options.surface.ownerDocument.createElement('div');
     const shown: PageRevisions = { left: new Map(), live: 0 };
     const next = createLiveSurface({
       actions: [...actions],
@@ -480,6 +483,7 @@ function connectSurface(options: SurfaceBridgeOptions, policy?: SurfacePolicy): 
       },
       surface: mount,
       mountParent: options.surface,
+      replaceContents: true,
       ...renderOptions,
     });
     const root = spec.root;
@@ -489,7 +493,8 @@ function connectSurface(options: SurfaceBridgeOptions, policy?: SurfacePolicy): 
     }
     shown.live = painted.revision;
     pages = shown;
-    options.surface.replaceChildren(mount);
+    if (mount !== paintedMount) options.surface.replaceChildren(mount);
+    paintedMount = mount;
     live = next;
     // The accepted spec's declared actions become the outbound allowlist; a
     // later dispatch outside it is refused (S6).

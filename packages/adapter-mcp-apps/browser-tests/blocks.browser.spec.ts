@@ -776,3 +776,119 @@ it('returns from an initial Onboarding tour to its completed checklist step on E
   await expect.element(dialog).not.toBeInTheDocument();
   await expectFocused(ui().getByRole('listitem').filter({ hasText: 'Connect data' }));
 });
+
+it('keeps desktop artifact version controls within keyboard reach after a full response', async () => {
+  const host = await start();
+  const spec = example('agent-workspace');
+  const artifact = {
+    ...(spec.root['artifact'] as object),
+    changeVersion: 'version',
+    version: 1,
+    versions: 2,
+  };
+  const initial = {
+    ...spec,
+    actions: [...spec.actions, 'version'],
+    root: { ...spec.root, artifact },
+  };
+  host.paint(initial);
+  const next = ui().getByRole('button', { name: 'Next version' });
+  await expect.element(next).toBeEnabled();
+  (next.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(host.actions).toMatchObject([{ action: 'version', data: { version: 2 } }]);
+  host.reply({
+    ...initial,
+    root: { ...initial.root, artifact: { ...artifact, version: 2 } },
+  });
+  await expect.element(next).toBeDisabled();
+  await expectFocused(ui().getByRole('button', { name: 'Previous version' }));
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(host.actions).toMatchObject([
+    { action: 'version', data: { version: 2 } },
+    { action: 'version', data: { version: 1 } },
+  ]);
+});
+
+it('keeps the List Detail filter trigger focused when the host returns filtered records', async () => {
+  const host = await start(430);
+  const spec = example('list-detail');
+  const options = {
+    key: 'status',
+    label: 'Status',
+    choices: [{ value: 'mine', label: 'Assigned to me' }],
+  };
+  const filter = { ...(spec.root['filter'] as object), options };
+  const initial = { ...spec, root: { ...spec.root, view: 'list', filter } };
+  host.paint(initial);
+  const trigger = ui().getByRole('button', { name: 'Status', exact: true });
+  await expect.element(trigger).toBeVisible();
+  (trigger.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(ui().getByRole('menuitemradio', { name: 'Assigned to me' })).toBeVisible();
+  await userEvent.keyboard('{End}{Enter}');
+  await expect.poll(host.actions).toMatchObject([{ action: 'filter' }]);
+  await expectFocused(trigger);
+  host.reply({
+    ...initial,
+    root: {
+      ...initial.root,
+      filter: { ...filter, options: { ...options, value: 'mine' } },
+      list: {
+        ...(spec.root['list'] as object),
+        data: { rows: [{ id: 't1', cells: ['T1', 'Charts in dark mode', 'Open'] }] },
+      },
+    },
+  });
+  await expect.element(ui().getByRole('button', { name: /Charts in dark mode/u })).toBeVisible();
+  await expectFocused(trigger);
+});
+
+it('keeps edits and the draft status when Save draft receives a full response', async () => {
+  const host = await start();
+  const spec = example('create-record');
+  const draft = { action: 'save', label: 'Save draft', status: 'Unsaved draft' };
+  const initial = {
+    ...spec,
+    actions: [...spec.actions, 'save'],
+    root: {
+      ...spec.root,
+      draft,
+      sections: [
+        {
+          key: 'basics',
+          title: 'Basics',
+          why: 'Describe the workspace.',
+          fields: [{ key: 'description', label: 'Description', type: 'textarea' }],
+        },
+      ],
+    },
+  };
+  host.paint(initial);
+  const description = ui().getByRole('textbox', { name: 'Description' });
+  await description.fill('Text at save');
+  await ui().getByRole('button', { name: 'Save draft' }).click();
+  await expect
+    .poll(host.actions)
+    .toMatchObject([{ action: 'save', data: { 'field-description': 'Text at save' } }]);
+  const status = ui().getByRole('status').filter({ hasText: 'Unsaved draft' }).element();
+  await description.fill('New edits while saving');
+  (description.element() as HTMLTextAreaElement).setSelectionRange(9, 9);
+  host.reply({
+    ...initial,
+    root: {
+      ...initial.root,
+      draft: { ...draft, status: 'Draft saved just now' },
+      sections: initial.root.sections.map((section) => ({
+        ...section,
+        fields: section.fields.map((field) => ({ ...field, value: 'Text at save' })),
+      })),
+    },
+  });
+  const saved = ui().getByRole('status').filter({ hasText: 'Draft saved just now' });
+  await expect.element(saved).toBeVisible();
+  expect(saved.element()).toBe(status);
+  await expectFocused(description);
+  await expect.element(description).toHaveValue('New edits while saving');
+  expect((description.element() as HTMLTextAreaElement).selectionStart).toBe(9);
+});

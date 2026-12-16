@@ -138,7 +138,11 @@ export const dashboardBlock = /* @__PURE__ */ defineBlock(schema, (data, context
     ...node(
       'ki-segmented-control',
       data.periods.options.map((option) =>
-        node('ki-segment', [option.label], { value: option.key }),
+        part(
+          context,
+          `period-${option.key}`,
+          node('ki-segment', [option.label], { value: option.key }),
+        ),
       ),
       { label: data.periods.label, value: data.period, size: 'sm' },
     ),
