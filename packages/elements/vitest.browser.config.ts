@@ -295,9 +295,11 @@ export default defineConfig({
     // chromium engine (the ordinary local/PR engine, Art. III); the
     // firefox/webkit prerelease matrix runs never pass --coverage. Browser
     // specs import the built dist/components custom elements, so those are
-    // the executed scripts that remap onto src (index.js is a barrel the
-    // specs never import, hence the ki-* pattern).
-    coverage: coverageOptions(`elements-browser-${browser}`, ['dist/components/ki-*.js']),
+    // the executed scripts that remap onto src. Every chunk counts, not only
+    // ki-*.js: helpers shared between components and the glyph-prefixed
+    // chunks of components that hold an icon map back to src too, and
+    // leaving them out hid 7-8% of the functions from the weekly floor.
+    coverage: coverageOptions(`elements-browser-${browser}`, ['dist/components/*.js']),
     browser: {
       enabled: true,
       headless: true,

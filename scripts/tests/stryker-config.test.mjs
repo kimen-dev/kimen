@@ -161,6 +161,31 @@ test('@spec:018 S3 each Stryker runner has an independently scoped Vitest config
   assert.ok(browser.test.browser.instances.every((instance) => instance.browser === 'chromium'));
 });
 
+test('no node-mutation spec reaches a package dist, which the Stryker sandbox leaves out', async () => {
+  // ignorePatterns keep packages/*/dist out of the sandbox. A spec that mocks
+  // or imports a dist module fails the initial test run there, as
+  // custom-story.spec.ts did on 2026-12-14, so the node config excludes it.
+  const { readdir, readFile } = await import('node:fs/promises');
+  const nodeConfig = await loadConfig('vitest.mutation.node.config.ts');
+  const directory = new URL('../../packages/animation/tests/', import.meta.url);
+  const specs = (await readdir(directory)).filter((name) => name.endsWith('.spec.ts'));
+  const reachDist = [];
+  for (const name of specs) {
+    const source = await readFile(new URL(name, directory), 'utf8');
+    if (/(?:vi\.mock\(|from |import\()\s*['"](?:\.\.\/)+dist\//u.test(source)) {
+      reachDist.push(`packages/animation/tests/${name}`);
+    }
+  }
+
+  assert.ok(reachDist.includes('packages/animation/tests/custom-story.spec.ts'));
+  assert.deepEqual(
+    reachDist.filter((path) => !nodeConfig.test.exclude.includes(path)),
+    [],
+    'exclude these specs in vitest.mutation.node.config.ts',
+  );
+  assert.ok(nodeConfig.test.exclude.includes('**/node_modules/**'));
+});
+
 test('@spec:018 S3 every tracked directory symlink stays out of both Stryker sandboxes', async () => {
   // Stryker copies tracked files into its sandbox with fs.copyFile, which
   // follows a symlink and fails on a directory (EISDIR on Linux, ENOTSUP on

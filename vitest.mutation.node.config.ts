@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
   cacheDir: 'reports/cache/vite/mutation-node',
@@ -16,6 +16,11 @@ export default defineConfig({
   test: {
     name: 'node-mutation',
     include: ['scripts/mutation-tests/**/*.spec.mjs', 'packages/animation/tests/*.spec.ts'],
+    // Stryker's sandbox has no package dist, and this spec mocks modules a
+    // story imports from dist: it failed the daily initial test run on
+    // 2026-12-14. It mutates nothing (stories are not core) and the
+    // animation suite runs it on every pull request.
+    exclude: [...configDefaults.exclude, 'packages/animation/tests/custom-story.spec.ts'],
     environment: 'node',
   },
 });

@@ -4,10 +4,13 @@
 #   (default)              changed-core mutation over the discovered diff —
 #                          the daily cron in .github/workflows/mutation.yml.
 #   --scope full-elements  full mutation of every component implementation in
-#                          packages/elements/src/components — the weekly cron.
-#                          Optional positional args narrow to named component
+#                          packages/elements/src/components. Optional
+#                          positional args narrow to named component
 #                          directories (diagnostics), e.g.:
 #                            run-mutation.sh --scope full-elements ki-badge
+#                          --slice <index>/<count> keeps one of <count> slices
+#                          balanced by mutant count; the weekly cron runs one
+#                          slice a week, as the whole scope outgrew its limit.
 # Re-entry preserves optional diagnostic flags such as --force.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"

@@ -17,6 +17,7 @@ import { promisify } from 'node:util';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import {
+  assignSlices,
   buildReport,
   discoverChangedPaths,
   main,
@@ -515,5 +516,106 @@ describe('mutation group execution', () => {
         executeStryker: async (options) => writeFile(options.jsonReporter.fileName, '{bad'),
       }),
     ).rejects.toThrow(/invalid JSON/i);
+  });
+});
+
+describe('weekly elements slices', () => {
+  const MUTATION_CONFIGS = [
+    'stryker.elements.config.mjs',
+    'packages/elements/stencil.config.ts',
+    'packages/elements/vitest.browser.config.ts',
+    'packages/elements/vitest.config.ts',
+    'packages/elements/vitest.coverage.config.ts',
+    'scripts/gates/build-mutation-elements.sh',
+    'scripts/lib/stryker-stencil-prop-getters.mjs',
+    'stryker.node.config.mjs',
+    'vitest.mutation.config.ts',
+    'vitest.mutation.elements.config.ts',
+    'vitest.mutation.node.config.ts',
+    'pnpm-lock.yaml',
+  ];
+  const COMPONENTS = {
+    // Many mutants: a condition, an operator and two strings.
+    'ki-alpha/ki-alpha.ts':
+      "export const alpha = (on: boolean, n: number) => (on && n > 1 ? 'many' : 'few');\n",
+    // At most one mutant.
+    'ki-beta/ki-beta.ts': "export const beta = 'b';\n",
+    // None, and a spec the classifier keeps out of the scope.
+    'ki-gamma/ki-gamma.ts': 'export const gamma = 1;\n',
+    'ki-gamma/ki-gamma.spec.ts': "export const spec = 'spec';\n",
+  };
+
+  const createComponentsFixture = async () => {
+    const root = await mkdtemp(join(tmpdir(), 'kimen-mutation-slices-'));
+    onTestFinished(() => rm(root, { recursive: true, force: true }));
+    const files = {
+      ...Object.fromEntries(MUTATION_CONFIGS.map((path) => [path, 'export default {};\n'])),
+      ...Object.fromEntries(
+        Object.entries(COMPONENTS).map(([path, source]) => [
+          `packages/elements/src/components/${path}`,
+          source,
+        ]),
+      ),
+    };
+    await Promise.all(
+      Object.entries(files).map(async ([path, contents]) => {
+        await mkdir(dirname(join(root, path)), { recursive: true });
+        await writeFile(join(root, path), contents);
+      }),
+    );
+    return root;
+  };
+
+  const elementsOfSlice = async (workspaceRoot, slice) => {
+    const write = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    try {
+      await main({
+        arguments_: ['--scope', 'full-elements', '--slice', slice],
+        workspaceRoot,
+        environment: {},
+      });
+      return JSON.parse(write.mock.calls[0][0]).groups.elements;
+    } finally {
+      write.mockRestore();
+    }
+  };
+
+  it('puts the heaviest components first, each into the lightest slice', () => {
+    expect(assignSlices({ c: 4, a: 9, e: 2, b: 7, d: 3 }, 2)).toEqual([
+      ['a', 'd'],
+      ['b', 'c', 'e'],
+    ]);
+  });
+
+  it('between equal weights takes the slice with fewer components, then the first, by name', () => {
+    expect(assignSlices({ z: 0, x: 0, v: 0, y: 0, w: 0 }, 2)).toEqual([
+      ['v', 'x', 'z'],
+      ['w', 'y'],
+    ]);
+    expect(assignSlices({ a: 1 }, 3)).toEqual([['a'], [], []]);
+  });
+
+  it('splits the full-elements scope by mutant count, each component in one slice', async () => {
+    const workspaceRoot = await createComponentsFixture();
+    const component = (name) => `packages/elements/src/components/${name}/${name}.ts`;
+
+    expect(await elementsOfSlice(workspaceRoot, '0/2')).toEqual([component('ki-alpha')]);
+    expect(await elementsOfSlice(workspaceRoot, '1/2')).toEqual([
+      component('ki-beta'),
+      component('ki-gamma'),
+    ]);
+  });
+
+  it.each([
+    [['--scope', 'full-elements', '--slice', '2/2'], /index below count, got 2\/2/],
+    [['--scope', 'full-elements', '--slice', '01/2'], /index below count, got 01\/2/],
+    [['--scope', 'full-elements', '--slice', '0/0'], /index below count, got 0\/0/],
+    [['--scope', 'full-elements', '--slice', '1/2/3'], /index below count, got 1\/2\/3/],
+    [['--scope', 'full-elements', '--slice'], /--slice requires <index>\/<count>/],
+    [['--slice', '0/2'], /--slice applies to --scope full-elements only/],
+  ])('refuses the slice %j before any mutation work', async (arguments_, expected) => {
+    await expect(
+      main({ arguments_, workspaceRoot: repositoryRoot, environment: {} }),
+    ).rejects.toThrow(expected);
   });
 });
