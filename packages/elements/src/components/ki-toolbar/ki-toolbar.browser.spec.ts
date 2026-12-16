@@ -5,10 +5,13 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { renderStory } from '../../../browser-tests/render-story';
 import { defineCustomElement as defineButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineDivider } from '../../../dist/components/ki-divider.js';
+import { defineCustomElement as defineFab } from '../../../dist/components/ki-fab.js';
 import { defineCustomElement as defineIconButton } from '../../../dist/components/ki-icon-button.js';
 import { defineCustomElement } from '../../../dist/components/ki-toolbar.js';
+import storyMeta, { FloatingWithCompanion } from './ki-toolbar.stories';
 
 const browser = commands as unknown as {
   ariaSnapshotByRole: (role: string, name: string) => Promise<string>;
@@ -22,10 +25,27 @@ beforeAll(() => {
   defineButton();
   defineIconButton();
   defineDivider();
+  defineFab();
   defineCustomElement();
   styles.textContent = `${tokensCss}\n${material3Css}`;
   document.head.append(styles);
   document.body.append(fixture);
+});
+
+it('the Floating with Companion story gives Reply a FAB and separate Tab stop', async () => {
+  renderStory(fixture, FloatingWithCompanion, storyMeta.args);
+  const archive = page.getByRole('button', { name: 'Archive' });
+  const reply = page.getByRole('button', { name: 'Reply' });
+  await expect.element(reply).toBeVisible();
+  expect(reply.element().getRootNode()).toBe(
+    fixture.querySelector('ki-fab[slot="fab"]')?.shadowRoot,
+  );
+  expect(reply.element().getBoundingClientRect().width).toBeCloseTo(
+    reply.element().getBoundingClientRect().height,
+  );
+  (archive.element() as HTMLElement).focus();
+  await userEvent.tab();
+  await expect.poll(() => reply.element().matches(':focus')).toBe(true);
 });
 
 afterEach(async () => {
