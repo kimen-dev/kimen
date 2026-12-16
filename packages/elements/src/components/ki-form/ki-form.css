@@ -61,7 +61,7 @@
   gap: var(--ki-layout-spacing-md);
 }
 
-.form > [role="alert"],
+.form > .form-errors,
 .form-status {
   min-inline-size: 0;
 }
@@ -71,7 +71,7 @@
   font-family: var(--ki-typography-family-body);
 }
 
-.form > [role="alert"]:empty,
+.form > .form-errors:empty,
 .form-status:empty {
   position: absolute;
 }

@@ -51,7 +51,7 @@
   --_ki-button-group-focus-room: calc(var(--ki-focus-ring-width) + var(--ki-focus-ring-offset));
 
   padding: var(--_ki-button-group-focus-room);
-  margin-block: calc(-1 * var(--_ki-button-group-focus-room));
+  margin: calc(-1 * var(--_ki-button-group-focus-room));
 }
 
 ::slotted([data-ki-button-group-join~="start"]) {
