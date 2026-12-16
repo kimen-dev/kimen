@@ -311,6 +311,18 @@ test('the skeleton docs demo gives its loading section a width in the flex row',
   assert.match(style, /(?:^|;)\s*inline-size:\s*100%\s*(?:;|$)/u);
 });
 
+test('textarea limit guidance acknowledges localized validation', async () => {
+  const docs = await readSiteFile('docs/src/content/docs/components/textarea.mdx');
+  const examples = await readFile(
+    join(repositoryRoot, 'packages/elements/src/components/ki-textarea/usage/examples.md'),
+    'utf8',
+  );
+  for (const source of [docs, examples]) {
+    assert.match(source, /length error follows the active locale/u);
+    assert.doesNotMatch(source, /length error is in English on every page/u);
+  }
+});
+
 test('the Pages assembler publishes canonical generated assets and the playground route', async () => {
   const source = await readFile(join(repositoryRoot, 'scripts/build-site.sh'), 'utf8');
 
