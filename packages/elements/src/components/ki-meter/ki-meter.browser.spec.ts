@@ -90,6 +90,44 @@ it('S3 puts the reading inside a half ring and places the target on its arc', as
   );
 });
 
+it.each(['light', 'dark'])(
+  'S3 keeps a four-digit gauge reading clear of the arc in %s',
+  async (scheme) => {
+    fixture.setAttribute('data-ki-color-scheme', scheme);
+    const meter = mount({
+      label: 'Response time',
+      variant: 'gauge',
+      value: 1280,
+      max: 2000,
+      target: 1400,
+      unit: 'ms',
+    });
+    meter.style.inlineSize = '320px';
+    await expect.element(page.getByText('1,280 ms', { exact: true })).toBeVisible();
+    await expect.element(page.getByText('Target: 1,400 ms')).toBeVisible();
+
+    const value = part(meter, 'value');
+    const range = document.createRange();
+    range.selectNodeContents(value);
+    expect(new Set([...range.getClientRects()].map(({ top }) => top)).size).toBe(1);
+    const reading = value.getBoundingClientRect();
+    expect(range.getBoundingClientRect().width).toBeLessThanOrEqual(reading.width);
+    const arc = part(meter, 'track');
+    if (!(arc instanceof SVGPathElement)) throw new Error('Missing gauge arc');
+    const matrix = arc.getScreenCTM();
+    if (!matrix) throw new Error('Missing gauge screen transform');
+    const points = [0.25, 0.35, 0.5, 0.65, 0.75].map((fraction) =>
+      arc.getPointAtLength(fraction * arc.getTotalLength()).matrixTransform(matrix),
+    );
+    expect(
+      points.every(
+        ({ x, y }) =>
+          x < reading.left || x > reading.right || y < reading.top || y > reading.bottom,
+      ),
+    ).toBe(true);
+  },
+);
+
 it('S4 exposes the level, bounds, unit and active status with an icon', async () => {
   const meter = mount({
     label: 'API quota',
