@@ -13,6 +13,7 @@ import { defineCustomElement as defineStatus } from '../dist/components/ki-statu
 import { expectAccessible } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { alphaOf, applyTextSpacing, paintContrast } from './contracts';
+import { liveDemoMarkup } from './doc-example-markdown';
 
 type KiAvatarElement = HTMLElement & {
   label?: string;
@@ -463,4 +464,32 @@ describe('ki-avatar', () => {
 
     await expectAccessible(document.body);
   });
+});
+
+it('renders the documented portrait failure and keeps its identity without an HTTP request', async () => {
+  ensureTokens();
+  const docs =
+    Object.values(
+      import.meta.glob<string>('../../../site/docs/src/content/docs/components/avatar.mdx', {
+        eager: true,
+        import: 'default',
+        query: '?raw',
+      }),
+    )[0] ?? '';
+  const example = liveDemoMarkup(docs).find((markup) => markup.includes('src='));
+  const main = landmark();
+  main.innerHTML = example ?? '';
+  try {
+    const avatar = main.querySelector('ki-avatar');
+    expect(avatar?.getAttribute('src')).toMatch(/^data:image\/png;base64,/u);
+    expect(avatar?.getAttribute('label')).toBeTruthy();
+    await expect
+      .element(page.getByRole('img', { name: avatar?.getAttribute('label') ?? '' }))
+      .toBeVisible();
+    await expect
+      .poll(() => avatar?.shadowRoot?.querySelector('[part="initials"]')?.textContent)
+      .toBe('MG');
+  } finally {
+    main.replaceChildren();
+  }
 });
