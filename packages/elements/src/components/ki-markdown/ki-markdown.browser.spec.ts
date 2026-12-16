@@ -82,7 +82,7 @@ function expectVisibleFocus(control: HTMLElement): void {
 it('the formatted answer links to the published form example', async () => {
   mount(validationExample);
   await expect
-    .element(page.getByRole('link', { name: 'Read the field guide' }))
+    .element(page.getByRole('link', { name: 'Read the field guide (opens in a new tab)' }))
     .toHaveAttribute('href', 'https://kimen.dev/docs/components/input/#in-a-form');
 });
 

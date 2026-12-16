@@ -104,6 +104,7 @@
           "{workspaceRoot}/site/docs/src/content/docs/guides/react.mdx",
           "{workspaceRoot}/site/docs/src/components/Demo.astro",
           "{workspaceRoot}/site/docs/src/styles/site.css",
+          "{workspaceRoot}/site/docs/src/content/docs/components/avatar.mdx",
           "{workspaceRoot}/site/docs/src/content/docs/components/toaster.mdx",
           "{workspaceRoot}/packages/react/tests/examples/**/*",
           "{workspaceRoot}/packages/catalog/browser-tests/fixtures/**/*",

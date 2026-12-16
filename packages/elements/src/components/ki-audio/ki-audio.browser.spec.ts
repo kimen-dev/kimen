@@ -604,10 +604,12 @@ it('paints the seek thumb with the 6px onmars slider corners', async () => {
   const screenshot = () => page.screenshot({ element: input, save: false });
   const before = await screenshot();
   const override = document.createElement('style');
+  // The component's own sheet is adopted, so it follows any <style> in the
+  // shadow root: the probe needs !important to take effect.
   const paint = (radius: string) => {
     override.textContent = `
-      .seek::-webkit-slider-thumb { border-radius: ${radius}; }
-      .seek::-moz-range-thumb { border-radius: ${radius}; }
+      .seek::-webkit-slider-thumb { border-radius: ${radius} !important; }
+      .seek::-moz-range-thumb { border-radius: ${radius} !important; }
     `;
     return screenshot();
   };
