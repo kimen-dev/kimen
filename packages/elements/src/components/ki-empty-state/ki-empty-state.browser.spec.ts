@@ -212,17 +212,25 @@ it.each([
   expect(page.getByRole('status').all()).toHaveLength(0);
 });
 
-it('S6 revalidates the raw attribute and uses the numeric property when it is absent', async () => {
+it('S6 follows writes to both the numeric property and the raw attribute', async () => {
   fixture.innerHTML = markup('heading-level="2"');
   const host = fixture.querySelector('ki-empty-state');
   if (!host) throw new Error('Expected the EmptyState host');
 
   await expect.element(page.getByRole('heading', { level: 2, name: heading })).toBeVisible();
+  host.headingLevel = 4;
+  await expect.element(page.getByRole('heading', { level: 4, name: heading })).toBeVisible();
+
   host.setAttribute('heading-level', '2junk');
   await expect.element(page.getByRole('heading', { level: 3, name: heading })).toBeVisible();
 
   host.setAttribute('heading-level', '3');
   host.setAttribute('heading-level', '2junk');
+  await expect.element(page.getByRole('heading', { level: 3, name: heading })).toBeVisible();
+
+  host.setAttribute('heading-level', '1');
+  await expect.element(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+  host.headingLevel = 1.5;
   await expect.element(page.getByRole('heading', { level: 3, name: heading })).toBeVisible();
 
   host.removeAttribute('heading-level');

@@ -1,4 +1,13 @@
-import { Build, Component, Element, forceUpdate, h, Prop, State } from '@stencil/core';
+import {
+  AttrDeserialize,
+  Build,
+  Component,
+  Element,
+  forceUpdate,
+  h,
+  Prop,
+  State,
+} from '@stencil/core';
 
 import { getIcon, subscribeIcons } from '../../utils/icon-registry.mjs';
 import { resolveHeadingLevel } from '../../utils/heading-level.js';
@@ -30,7 +39,6 @@ import { resolveHeadingLevel } from '../../utils/heading-level.js';
 })
 export class KiEmptyState {
   @Element() private readonly host!: HTMLElement;
-  private headingAttributeObserver?: MutationObserver;
   private stopListening: (() => void) | undefined;
 
   /** Localized heading that identifies the empty view. Blank text omits the heading. */
@@ -76,15 +84,12 @@ export class KiEmptyState {
   @State() private hasActions = false;
   @State() private liveRegionReady = false;
 
+  @AttrDeserialize('headingLevel')
+  private deserializeHeadingLevel(value: string | null): number {
+    return resolveHeadingLevel(value, 3);
+  }
+
   connectedCallback(): void {
-    // Stencil can coalesce different attribute strings into the same number.
-    this.headingAttributeObserver = new MutationObserver(() => {
-      forceUpdate(this.host);
-    });
-    this.headingAttributeObserver.observe(this.host, {
-      attributes: true,
-      attributeFilter: ['heading-level'],
-    });
     // The glyph can register after the first render, for example when the lazy loader imports it.
     if (Build.isBrowser) {
       this.stopListening = subscribeIcons((name) => {
@@ -95,7 +100,6 @@ export class KiEmptyState {
   }
 
   disconnectedCallback(): void {
-    this.headingAttributeObserver?.disconnect();
     this.stopListening?.();
     this.stopListening = undefined;
   }
@@ -124,7 +128,9 @@ export class KiEmptyState {
 
   render() {
     const heading = typeof this.heading === 'string' ? this.heading.trim() : '';
-    const level = resolveHeadingLevel(this.host.getAttribute('heading-level'), this.headingLevel);
+    // Level 1 is supported by the HTML attribute for existing markup.
+    const authoredH1 = this.headingLevel === 1 && this.host.getAttribute('heading-level') === '1';
+    const level = authoredH1 ? 1 : resolveHeadingLevel(null, this.headingLevel);
     const headingTag = `h${String(level)}`;
     const iconName = this.iconName;
     const hasIcon = iconName !== undefined && getIcon(iconName) !== undefined;
