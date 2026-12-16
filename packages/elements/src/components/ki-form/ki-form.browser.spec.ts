@@ -106,6 +106,7 @@ it('S3: an invalid form announces errors and focuses the first field', async () 
   });
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect.element(page.getByText('Check the following fields')).toBeVisible();
+  expect(page.getByRole('alert').elements()).toHaveLength(1);
   await expectFocused(page.getByRole('textbox', { name: /City/ }));
   await page.getByRole('button', { name: 'Postal code' }).click();
   await expectFocused(page.getByRole('textbox', { name: /Postal code/ }));

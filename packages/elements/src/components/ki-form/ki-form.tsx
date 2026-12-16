@@ -364,7 +364,7 @@ export class KiForm {
             {this.message && <p>{this.message}</p>}
           </div>
         )}
-        <div role="alert">
+        <div>
           {this.errors.length > 0 && (
             <ki-alert tone="danger" heading={this.text('errorsLabel', this.errorsLabel)}>
               <ul>
