@@ -1,0 +1,40 @@
+{
+  "baselineSha256": "95979a85c9097db74c9f008f39855b29c5fadc88d9b38eb853f4c46730649c53",
+  "baselineVersions": {
+    "@kimen/elements": "0.13.0",
+    "@kimen/tokens": "0.13.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-audio/cssProperties/--ki-slider-thumb-radius": {
+      "after": "75a77d5d1c47e398cde849448789ec3c94d5eeda35456b84d02b7faaa239a8f5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-carousel/cssProperties/--ki-surface-disabled-low-em": {
+      "after": "94c9efddeae876c152444dc5d61bece7ac952233c14c04ed9abf3d4ea365fa17",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-carousel/cssProperties/--ki-surface-disabled-med-em": {
+      "after": "14c37ba527aaf735c8ba3d21d3854c35df515111420c8d85c31b2ea2d50cecf2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-carousel/cssProperties/--ki-text-base-em": {
+      "after": "df8e972b3c48c53cc501365636ed15366e83ddc58fa8031f163161d8512ece5f",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-show-more/cssProperties/--ki-typography-weight-body-normal": {
+      "after": "2edb0d4035aea8d2a7ad7ae30b26463012a3cdd9efe8a9bbab356d732e06c30a",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-audio/--ki-slider-thumb-radius": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Document existing tokens now consumed by audio, carousel, and prose disclosure.",
+  "release": "minor",
+  "schemaVersion": 3
+}
