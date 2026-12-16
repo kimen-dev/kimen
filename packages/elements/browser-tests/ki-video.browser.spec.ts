@@ -13,10 +13,12 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 // fixture inside every autoplay policy and is the spec's own "no audio is
 // heard" posture (S3). The 16:9 ratio comes from the width/height
 // attributes, exactly as consumer markup declares it.
+import { render } from '@stencil/core';
 import tokensCss from '@kimen/tokens/css?raw';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { commands, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement } from '../dist/components/ki-video.js';
+import { Playground } from '../src/components/ki-video/ki-video.stories';
 import { expectAccessible } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { hasVisibleShadow } from './contracts';
@@ -702,4 +704,26 @@ describe('ki-video', () => {
       await browserCommands.emulateReducedMotion(null);
     }
   });
+});
+
+it.each([320, 1000])('fits the Playground poster and controls in a %dpx canvas', async (width) => {
+  ensureTokens();
+  const canvas = document.createElement('div');
+  canvas.style.cssText = `box-sizing:border-box; inline-size:${String(width)}px; padding:1rem`;
+  landmark().append(canvas);
+  try {
+    render(Playground.render({ label: 'Play the product tour' }), canvas);
+    const video = canvas.querySelector('video');
+    if (!video) throw new Error('Missing Playground video');
+    const play = page.getByRole('button', { name: 'Play the product tour' });
+    await expect.element(play).toBeVisible();
+    await play.click();
+    await expect.poll(() => video.controls).toBe(true);
+    const frame = video.getBoundingClientRect();
+    expect(frame.width).toBe(Math.min(512, width - 32));
+    expect(frame.width / frame.height).toBeCloseTo(16 / 9);
+    expect(frame.right).toBeLessThanOrEqual(canvas.getBoundingClientRect().right);
+  } finally {
+    canvas.remove();
+  }
 });

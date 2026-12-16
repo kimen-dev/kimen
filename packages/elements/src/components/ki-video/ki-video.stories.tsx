@@ -1,4 +1,4 @@
-import { h } from '@stencil/core';
+import { h, type VNode } from '@stencil/core';
 import type { Meta, StoryObj } from '@stencil/storybook-plugin';
 import type { JSX } from '../../components';
 
@@ -29,15 +29,16 @@ type Story = StoryObj<JSX.KiVideo>;
  * the play control is activated. Frame widths are explicit layout sizes
  * (spacing tokens are not frame sizes).
  */
-export const Playground: Story = {
-  render: (args) => (
-    <ki-video {...args} style={{ inlineSize: '32rem' }}>
+export const Playground = {
+  parameters: { layout: 'padded' },
+  render: (args): VNode => (
+    <ki-video {...args} style={{ inlineSize: 'min(100%, 32rem)', marginInline: 'auto' }}>
       <video muted playsinline width="1280" height="720" poster={POSTER}>
         <track kind="captions" srclang="es" label="Español" src="data:text/vtt,WEBVTT" />
       </video>
     </ki-video>
   ),
-};
+} satisfies Story;
 
 /** A narrower container: the 16:9 media follows it undistorted. */
 export const NarrowContainer: Story = {
