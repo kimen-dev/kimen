@@ -700,6 +700,9 @@ importers:
       '@astrojs/starlight':
         specifier: 0.43.2
         version: 0.43.2(astro@7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))(supports-color@8.1.1)(typescript@6.0.3)
+      '@kimen/catalog':
+        specifier: workspace:*
+        version: link:../../packages/catalog
       '@kimen/elements':
         specifier: workspace:*
         version: link:../../packages/elements

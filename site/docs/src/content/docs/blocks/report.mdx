@@ -1,0 +1,35 @@
+---
+title: Report
+description: Present a finding, supporting evidence, and cited next steps.
+---
+
+import BlockExample from '../../../components/BlockExample.astro';
+
+Use Report for a data-backed review, incident summary, or research finding.
+
+## For agents
+
+Call `kimen_get_block` with `{"id":"report"}` for the schema and example.
+Give the lead claim, each metric, the chart, and each next step one to four
+`refs`. Each list must contain distinct IDs from this report's `sources`.
+Give sources unique IDs and metrics unique keys.
+
+<BlockExample id="report" />
+
+## Host contract
+
+Give every source a title and an allowed `href` or a non-blank `snippet`.
+Use excerpts on standalone surfaces. The validator requires an excerpt when
+a source has no destination. For external links, use origins allowed by the host.
+For `chart.data.source`, pass a synchronous `resolveSource(name)` that returns
+rows with a text label and a number. The default field names are `label` and
+`value`. Use chart `x` and `y` to select other fields from those rows.
+
+Citations work locally. Use `actions: []`. To refresh the report, render the
+updated claims, metrics, chart, and sources under the same block `id`.
+
+## Accessibility
+
+Write a chart description that states the finding and its units. Give each
+source a meaningful title so readers can identify it from the citation.
+Where a link is unavailable, supply the relevant passage as the excerpt.

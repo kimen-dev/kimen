@@ -1,0 +1,48 @@
+---
+title: List Detail
+description: Search a list of records and work with one record at a time.
+---
+
+import BlockExample from '../../../components/BlockExample.astro';
+
+Use List Detail when people move between individual records. A wide surface
+shows both panes. A narrow surface shows the pane named by `view`.
+
+## For agents
+
+Call `kimen_get_block` with `{"id":"list-detail"}` for the schema and example.
+Use distinct `list.columns` and row IDs. Inline `{ id, cells }` rows need one
+cell per column in column order. A named `list.data.source` needs a synchronous
+`resolveSource(name)` returning objects with `id` and the named column fields.
+Use declared columns for the row title, metadata, badge, detail fields, and
+optional tab content. Give tabs distinct keys. The `detail` view requires
+`current`, and any supplied `current` must identify an available row.
+
+<BlockExample id="list-detail" />
+
+## Host contract
+
+Keep the same block `id` when responding to actions.
+
+- `list.open` and `detail.actions` carry the record ID in `data.value`.
+  On open, set `current` to that ID and `view` to `detail`.
+- `back.action` and optional `create.action` carry button props without a record
+  ID. For Back, set `view` to `list`. Keep `current` if the row is still available.
+- `filter.action` carries a JSON string in `data.value`. Decoded, it can look
+  like `{ "search": "index", "timeRange": "", "status": "open" }`.
+  Apply `search` and the selected option in the host, then return the matching
+  rows and updated `filter.search` and `filter.options.value`. Omit either
+  field when cleared. If the selected row drops out, clear `current` and return
+  to `view: "list"`. Filter choices need distinct values. The option key must
+  differ from `search` and `timeRange`.
+
+Button payloads also carry `size`, `type`, and `variant`. The renderer preserves
+the resized split on updates to the same block in the same surface. For a new
+mount, persist the split panel's `ki-resize` event `detail.position` in the host
+and set `position` to the saved percentage (30–60).
+
+## Accessibility
+
+Supply `resizeLabel`, the list and detail labels, and a search label. Opening
+a row moves focus to the record heading. Back returns focus to the row that
+opened it. The resize separator works with the keyboard.
