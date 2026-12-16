@@ -28,6 +28,7 @@ button[part="link"] {
 [part="link"]:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
   border-radius: var(--ki-citation-radius);
 }
 

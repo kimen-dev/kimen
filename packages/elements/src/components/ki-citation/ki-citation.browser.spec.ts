@@ -51,7 +51,11 @@ it('S3 shows the referenced title and hostname on hover and remains open over th
 it('S7 displays the preview and visible focus on Tab and dismisses on Escape', async () => {
   answer();
   await tabToCitation();
-  expect(getComputedStyle(link().element()).outlineStyle).toBe('solid');
+  const focus = getComputedStyle(link().element());
+  expect(focus.outlineStyle).toBe('solid');
+  expect(focus.outlineWidth).toBe('2px');
+  expect(focus.outlineOffset).toBe('2px');
+  expect(focus.boxShadow).not.toBe('none');
   await expect.element(preview()).toBeVisible();
   await userEvent.keyboard('{Escape}');
   await expect.poll(() => preview().query()).toBeNull();
