@@ -386,13 +386,9 @@ it('S4 rejects a chart whose filtered catalog provides no eligible plot type', (
   expect(surface.childElementCount).toBe(0);
 });
 
-it('S33 passes the quantitative bubble size and its format through the guarded renderer', () => {
+it('S33 passes the quantitative bubble size through the guarded renderer', () => {
   const surface = document.createElement('div');
-  const size = {
-    field: 'runs',
-    type: 'quantitative',
-    format: { style: 'decimal', minimumFractionDigits: 1 },
-  };
+  const size = { field: 'runs', type: 'quantitative' };
   const scatter = {
     ...props,
     type: 'scatter',
@@ -404,13 +400,5 @@ it('S33 passes the quantitative bubble size and its format through the guarded r
   expect(result.ok, JSON.stringify(result)).toBe(true);
   expect(Reflect.get(surface.firstElementChild ?? {}, 'size')).toEqual(size);
   expect(validateUiSpec(spec({ ...scatter, size: { ...size, type: 'nominal' } })).ok).toBe(false);
-  expect(
-    validateUiSpec(
-      spec({
-        ...scatter,
-        size: { field: 'runs', format: { minimumFractionDigits: 2, maximumFractionDigits: 1 } },
-      }),
-    ).ok,
-  ).toBe(false);
   expect(validateUiSpec(spec({ ...scatter, size: { ...size, code: 'unsafe' } })).ok).toBe(false);
 });

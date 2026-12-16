@@ -414,57 +414,6 @@ it('lists all donut categories and the size encoded by scatter area', async () =
   expect(tableRows(scatter)).toEqual([['Hosted S', '230', 'Hosted', '81', '49']]);
 });
 
-it.each([
-  [undefined, '500', '1,200'],
-  [{ minimumFractionDigits: 1 }, '500.0', '1,200.0'],
-] as const)(
-  'S5 S6 formats scatter size independently of revenue (%j)',
-  async (format, first, last) => {
-    const chart = mount('scatter', {
-      x: { field: 'price', type: 'quantitative' },
-      y: { field: 'revenue', type: 'quantitative', format: { style: 'currency', currency: 'USD' } },
-      size: { field: 'requests', ...(format ? { format } : {}) },
-      data: {
-        rows: [
-          { name: 'Basic', team: 'Plans', price: 2, revenue: 40, requests: 500 },
-          { name: 'Plus', team: 'Plans', price: 4, revenue: 61, requests: 1200 },
-        ],
-      },
-    });
-    await count(chart, 'circle.marker').toBe(2);
-    part(chart, 'plot').focus();
-    await userEvent.keyboard('{Home}');
-    await announcement(chart).toBe(`Basic: price 2, revenue $40.00, requests ${first}`);
-    expect(part(chart, 'tooltip').textContent).toContain(`requests${first}`);
-    await userEvent.keyboard('{End}');
-    await announcement(chart).toBe(`Plus: price 4, revenue $61.00, requests ${last}`);
-    await openTable(chart);
-    expect(tableRows(chart)).toEqual([
-      ['Basic', '2', 'Plans', '$40.00', first],
-      ['Plus', '4', 'Plans', '$61.00', last],
-    ]);
-  },
-);
-
-it('S2 keeps fixed dot sizes when the scatter size field contains names', async () => {
-  const chart = mount('scatter', { size: { field: 'name' } });
-  await count(chart, 'circle.marker').toBe(4);
-  const diameters = () =>
-    [...part(chart, 'plot').querySelectorAll<SVGCircleElement>('circle.marker')].map(
-      (dot) => dot.getBBox().width,
-    );
-  expect(diameters()).toEqual([10, 10, 10, 10]);
-  await openTable(chart);
-  expect(
-    page.elementLocator(chart).getByRole('columnheader', { name: 'name', exact: true }).all(),
-  ).toHaveLength(1);
-
-  chart.size = { field: 'duration' };
-  await expect.poll(() => new Set(diameters()).size).toBe(4);
-  Reflect.set(chart, 'size', { field: 'duration', type: 'nominal' });
-  await expect.poll(diameters).toEqual([10, 10, 10, 10]);
-});
-
 it('S6 keeps exact scatter counts on one line in the table at 320px', async () => {
   const chart = mount('scatter', {
     x: { field: 'cost', type: 'quantitative', title: 'Cost per 1,000 calls (USD)' },
@@ -485,12 +434,17 @@ it('S6 keeps exact scatter counts on one line in the table at 320px', async () =
   chart.style.inlineSize = '320px';
   await openTable(chart);
   const table = page.elementLocator(chart).getByRole('table');
-  const lineCount = (value: string) => {
-    const range = document.createRange();
-    range.selectNodeContents(table.getByRole('cell', { name: value, exact: true }).element());
-    return new Set([...range.getClientRects()].map(({ top }) => top)).size;
-  };
-  expect([lineCount('4,200'), lineCount('700')]).toEqual([1, 1]);
+  // Every matching cell: 700 is both a latency and a call count.
+  const lineCounts = (value: string) =>
+    table
+      .getByRole('cell', { name: value, exact: true })
+      .elements()
+      .map((cell) => {
+        const range = document.createRange();
+        range.selectNodeContents(cell);
+        return new Set([...range.getClientRects()].map(({ top }) => top)).size;
+      });
+  expect([...lineCounts('4,200'), ...lineCounts('700')]).toEqual([1, 1, 1]);
 });
 
 it('S13 scrolls dense grouped bars without losing widths or keyboard targets', async () => {

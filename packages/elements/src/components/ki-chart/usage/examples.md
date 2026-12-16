@@ -27,10 +27,8 @@ For groups, provide `color: { field: 'team' }`. Use `stacked` for totals and
 scatter, an aggregate on quantitative x combines x values for the same y
 and series. Supply `y.zero = false` for a tighter line or scatter scale.
 
-Scatter expects two quantitative channels. Bind `size` to a numeric field
-for dot area and `label` to the item name. Set `size.format` to format the
-size in the tooltip and table. By default, size values use localized exact
-numbers. Use up to three series.
+Scatter expects two quantitative channels. It supports a `size` field for
+dot area and a `label` field for the item name. Use up to three series.
 Donut expects a category and a positive measure. Values beyond five parts
 are combined with the localized Other category. Set `center-label` to
 caption the computed total. The legend shows each slice's value and share.

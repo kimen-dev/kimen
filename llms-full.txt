@@ -2776,10 +2776,8 @@ For groups, provide `color: { field: 'team' }`. Use `stacked` for totals and
 scatter, an aggregate on quantitative x combines x values for the same y
 and series. Supply `y.zero = false` for a tighter line or scatter scale.
 
-Scatter expects two quantitative channels. Bind `size` to a numeric field
-for dot area and `label` to the item name. Set `size.format` to format the
-size in the tooltip and table. By default, size values use localized exact
-numbers. Use up to three series.
+Scatter expects two quantitative channels. It supports a `size` field for
+dot area and a `label` field for the item name. Use up to three series.
 Donut expects a category and a positive measure. Values beyond five parts
 are combined with the localized Other category. Set `center-label` to
 caption the computed total. The legend shows each slice's value and share.
@@ -2900,7 +2898,7 @@ JavaScript properties:
 - `markers` (readonly ChartMarker[]): Histogram reference values with short labels.
 - `nodes` (readonly ChartSankeyNode[]): Sankey nodes with unique IDs, names and zero-based columns.
 - `resolveSource` (ChartSourceResolver): Trusted host callback for named data. Replace the callback or data to refresh the dataset.
-- `size` (ChartField | ChartSizeChannel): Quantitative scatter field for dot area. An optional format applies to the size alone. Without a numeric size field, dots keep their default size.
+- `size` (ChartField): Scatter field for dot area. Omit for fixed-size dots.
 - `statuses` (ChartStatuses): Record of tracker statuses keyed by data value, each with a label and tone.
 - `summary` (ChartField): Tracker field containing a short summary for each row.
 - `x` (ChartChannel): Category, time or numeric position channel.

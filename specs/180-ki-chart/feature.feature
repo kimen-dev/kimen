@@ -202,6 +202,6 @@ Feature: Read and select chart values
 
   # S33
   Scenario: Accept a quantitative size channel in the guarded renderer
-    Given a scatter specification with a quantitative bubble size and its own number format
+    Given a scatter specification with a field and quantitative type for its bubble size
     When the guarded renderer mounts the chart
-    Then the element receives the size channel with its number format
+    Then the element receives the size channel

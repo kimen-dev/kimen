@@ -17,7 +17,6 @@ import type {
   ChartChannel,
   ChartField,
   ChartOrientation,
-  ChartSizeChannel,
   ChartType,
   MeasureChannel,
 } from './chart-types';
@@ -28,7 +27,7 @@ export interface PlotOptions {
   stacked?: boolean | undefined;
   highlight?: string | undefined;
   centerLabel?: string | undefined;
-  size?: ChartField | ChartSizeChannel | undefined;
+  size?: ChartField | undefined;
   label?: ChartField | undefined;
   color?: ChartField | MeasureChannel | undefined;
   noDataLabel?: string | undefined;
@@ -137,7 +136,7 @@ export function drawPlot(
         zero,
         x.title ?? x.field,
         y.title ?? y.field,
-        options.size,
+        options.size?.field,
         options.label?.field,
         x.zero === true,
       );

@@ -1566,7 +1566,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly size: {
           readonly type: "string";
           readonly structured: "chart-size";
-          readonly description: "Quantitative scatter field for dot area. An optional format applies to the size alone.\nWithout a numeric size field, dots keep their default size.";
+          readonly description: "Scatter field for dot area. Omit for fixed-size dots.";
         };
         readonly "source-label": {
           readonly type: "string";

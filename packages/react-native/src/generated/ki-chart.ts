@@ -28,10 +28,16 @@ export interface ChartSankeyNode {
     column: number;
 }
 
-export interface ChartSizeChannel extends ChartField {
-    type?: 'quantitative';
-    format?: ChartNumberFormat;
+export interface ChartStatuses {
+    readonly [key: string]: ChartStatus;
 }
+
+export interface ChartStatus {
+    label: string;
+    tone: ((readonly ["success", "warning", "danger"]))[number] | 'none';
+}
+
+export type ChartDatum = Readonly<Record<string, ChartValue>>;
 
 export type ChartNumberFormat = ChartNumberFormatOptions & ({
     style?: 'decimal' | 'percent';
@@ -56,17 +62,6 @@ export interface ChartNumberFormatOptions {
 export type ChartUnit = SimpleUnit | `${SimpleUnit}-per-${SimpleUnit}`;
 
 export type SimpleUnit = ((readonly ["acre", "bit", "byte", "celsius", "centimeter", "day", "degree", "fahrenheit", "fluid-ounce", "foot", "gallon", "gigabit", "gigabyte", "gram", "hectare", "hour", "inch", "kilobit", "kilobyte", "kilogram", "kilometer", "liter", "megabit", "megabyte", "meter", "microsecond", "mile", "mile-scandinavian", "milliliter", "millimeter", "millisecond", "minute", "month", "nanosecond", "ounce", "percent", "petabyte", "pound", "second", "stone", "terabit", "terabyte", "week", "yard", "year"]))[number];
-
-export interface ChartStatuses {
-    readonly [key: string]: ChartStatus;
-}
-
-export interface ChartStatus {
-    label: string;
-    tone: ((readonly ["success", "warning", "danger"]))[number] | 'none';
-}
-
-export type ChartDatum = Readonly<Record<string, ChartValue>>;
 
 export type ChartAggregate = 'sum' | 'mean' | 'count' | 'min' | 'max';
 
@@ -259,10 +254,9 @@ export interface KiChartProps {
    */
   shareLabel?: string;
   /**
-   * Quantitative scatter field for dot area. An optional format applies to the size alone.
-   * Without a numeric size field, dots keep their default size.
+   * Scatter field for dot area. Omit for fixed-size dots.
    */
-  size?: ChartField | ChartSizeChannel | undefined;
+  size?: ChartField | undefined;
   /**
    * Sankey source column label.
    *

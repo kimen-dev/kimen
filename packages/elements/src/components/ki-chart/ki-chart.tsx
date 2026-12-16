@@ -45,7 +45,6 @@ import type {
   ChartSankeyNode,
   ChartSankeyLink,
   ChartOrientation,
-  ChartSizeChannel,
   ChartSourceResolver,
   ChartSpec,
   ChartStatuses,
@@ -199,11 +198,10 @@ export class KiChart {
   /** Message for a matrix too large to plot. */
   @Prop() denseLabel = 'This chart has too many cells to plot. Open View data to read the values.';
 
-  /** Quantitative scatter field for dot area. An optional format applies to the size alone.
-   * Without a numeric size field, dots keep their default size.
+  /** Scatter field for dot area. Omit for fixed-size dots.
    * @catalogStructured chart-size
    */
-  @Prop({ attribute: null }) size?: ChartField | ChartSizeChannel;
+  @Prop({ attribute: null }) size?: ChartField;
 
   /** Scatter field for the item name in the tooltip and table.
    * @catalogStructured chart-field

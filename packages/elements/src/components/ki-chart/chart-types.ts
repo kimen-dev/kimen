@@ -39,11 +39,6 @@ export interface ChartField {
   field: string;
 }
 
-export interface ChartSizeChannel extends ChartField {
-  type?: 'quantitative';
-  format?: ChartNumberFormat;
-}
-
 type CategoryChannel = ChartField & {
   title?: string;
   type: 'nominal' | 'ordinal';
@@ -111,7 +106,7 @@ interface ChartProfiles {
   'chart-measure': MeasureChannel;
   'chart-scale-measure': ScaleMeasureChannel;
   'chart-field': ChartField;
-  'chart-size': ChartSizeChannel;
+  'chart-size': ChartField & { type?: 'quantitative' };
   'chart-quantity': NumberChannel;
   'chart-line': ChartLine;
   'chart-domain': ChartDomain;

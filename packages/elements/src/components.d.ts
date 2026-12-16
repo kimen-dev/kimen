@@ -17,7 +17,7 @@ import { KiDialogCommand } from "./utils/dialog-invoker";
 import { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 import { KiCalendarEventData, KiCalendarRange, KiCalendarView } from "./components/ki-calendar/ki-calendar";
 import { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
-import { ChartChannel, ChartData, ChartDatum, ChartDomain, ChartField, ChartLine, ChartMarker, ChartOrientation, ChartSankeyLink, ChartSankeyNode, ChartSizeChannel, ChartSourceResolver, ChartStatuses, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
+import { ChartChannel, ChartData, ChartDatum, ChartDomain, ChartField, ChartLine, ChartMarker, ChartOrientation, ChartSankeyLink, ChartSankeyNode, ChartSourceResolver, ChartStatuses, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
 import { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 import { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 import { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -136,7 +136,7 @@ export { KiDialogCommand } from "./utils/dialog-invoker";
 export { KiButtonSize as KiButtonSize1 } from "./components/ki-button/ki-button";
 export { KiCalendarEventData, KiCalendarRange, KiCalendarView } from "./components/ki-calendar/ki-calendar";
 export { CarouselLayout, CarouselSlideChangeDetail } from "./components/ki-carousel/ki-carousel";
-export { ChartChannel, ChartData, ChartDatum, ChartDomain, ChartField, ChartLine, ChartMarker, ChartOrientation, ChartSankeyLink, ChartSankeyNode, ChartSizeChannel, ChartSourceResolver, ChartStatuses, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
+export { ChartChannel, ChartData, ChartDatum, ChartDomain, ChartField, ChartLine, ChartMarker, ChartOrientation, ChartSankeyLink, ChartSankeyNode, ChartSourceResolver, ChartStatuses, ChartType, ChartValue, MeasureChannel } from "./components/ki-chart/chart-types";
 export { KiCheckboxSize } from "./components/ki-checkbox/ki-checkbox";
 export { KiCheckboxGroupChangeDetail, KiCheckboxGroupOrientation } from "./components/ki-checkbox-group/ki-checkbox-group";
 export { KiChipType } from "./components/ki-chip/ki-chip.dom.js";
@@ -1474,10 +1474,10 @@ export namespace Components {
          */
         "shareLabel": string;
         /**
-          * Quantitative scatter field for dot area. An optional format applies to the size alone. Without a numeric size field, dots keep their default size.
+          * Scatter field for dot area. Omit for fixed-size dots.
           * @catalogStructured chart-size
          */
-        "size"?: ChartField | ChartSizeChannel;
+        "size"?: ChartField;
         /**
           * Sankey source column label.
           * @default 'Source'
@@ -14388,10 +14388,10 @@ declare namespace LocalJSX {
          */
         "shareLabel"?: string;
         /**
-          * Quantitative scatter field for dot area. An optional format applies to the size alone. Without a numeric size field, dots keep their default size.
+          * Scatter field for dot area. Omit for fixed-size dots.
           * @catalogStructured chart-size
          */
-        "size"?: ChartField | ChartSizeChannel;
+        "size"?: ChartField;
         /**
           * Sankey source column label.
           * @default 'Source'
