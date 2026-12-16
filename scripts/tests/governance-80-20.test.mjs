@@ -400,14 +400,26 @@ test('mutation runs on two dedicated cadences and never on pull requests or push
 
   assert.match(workflow, /^ {2}schedule:$/mu);
   // Exactly two crons: the daily changed-core pass plus the weekly (Sunday)
-  // full-elements mutation and coverage floors. Expensive feedback stays on
+  // slice of the full-elements mutation and the coverage floors. Expensive feedback stays on
   // dedicated schedules — the PR pipeline keeps one required result (Art. III).
   assert.equal((workflow.match(/cron:/gu) ?? []).length, 2);
   assert.match(workflow, /--before='24 hours ago'/u);
   assert.match(workflow, /run-mutation\.sh --scope full-elements/u);
   assert.match(workflow, /test:coverage/u);
   assert.match(workflow, /upload-artifact@[a-f0-9]{40}/u);
-  assert.doesNotMatch(workflow, /^ {2}(?:pull_request|push|workflow_dispatch):/gmu);
+  assert.doesNotMatch(workflow, /^ {2}(?:pull_request|push):/gmu);
+  // A run by hand checks a change to these jobs before their schedule comes
+  // round (allowed by the founder on 2026-12-16). Each job still selects one
+  // cadence, scheduled or chosen.
+  assert.match(workflow, /^ {2}workflow_dispatch:/mu);
+  assert.equal(
+    (
+      workflow.match(
+        /^ {4}if: github\.event\.schedule == '[^']+' \|\| inputs\.cadence == '(?:daily|weekly)'$/gmu,
+      ) ?? []
+    ).length,
+    3,
+  );
 });
 
 test('sandbox containment runs only when its own surface changes', async () => {
