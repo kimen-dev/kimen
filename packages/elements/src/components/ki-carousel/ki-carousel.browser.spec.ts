@@ -925,3 +925,29 @@ it('S23 keeps an 8000 millisecond interval as set', async () => {
     await browser.emulateReducedMotion(null);
   }
 });
+
+it.each(['light', 'dark'])(
+  'paints the unavailable %s arrow and keeps its keyboard stop',
+  async (scheme) => {
+    const host = await mount({ 'data-ki-color-scheme': scheme });
+    const previous = part(host, 'previous');
+    const next = part(host, 'next');
+    const sample = document.createElement('span');
+    sample.style.backgroundColor = 'var(--ki-surface-disabled-low-em)';
+    sample.style.color = 'var(--ki-text-base-em)';
+    sample.dataset.kiColorScheme = scheme;
+    fixture.append(sample);
+    const expected = getComputedStyle(sample);
+    const actual = getComputedStyle(previous);
+    expect(actual.backgroundColor).toBe(expected.backgroundColor);
+    expect(actual.color).toBe(expected.color);
+    expect(actual.color).not.toBe(getComputedStyle(next).color);
+    expect(previous.getAttribute('aria-disabled')).toBe('true');
+
+    slide(host, 1).querySelector('a')?.focus();
+    await userEvent.tab();
+    expect(host.shadowRoot?.activeElement).toBe(previous);
+    await userEvent.keyboard('{Enter}');
+    expect(host.current).toBe(1);
+  },
+);
