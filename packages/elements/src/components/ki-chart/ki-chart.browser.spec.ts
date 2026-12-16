@@ -1,5 +1,6 @@
 import { requireForcedColorsQuery } from '../../../browser-tests/suite-applicability';
 // @spec:180-ki-chart
+import { render } from '@stencil/core';
 import tokens from '@kimen/tokens/css?raw';
 import material3 from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -17,6 +18,7 @@ import { verifiesPaintedLabel } from '../../../browser-tests/painted-label';
 import { defineCustomElement } from '../../../dist/components/ki-chart.js';
 import { defineCustomElement as defineSparkline } from '../../../dist/components/ki-sparkline.js';
 import { chartExamples, chartExampleType } from './chart-example';
+import { Playground } from './ki-chart.stories';
 
 const fixture = document.createElement('main');
 const style = document.createElement('style');
@@ -681,6 +683,33 @@ it('S18 follows a ranked destination from the single plot Tab stop', async () =>
   } finally {
     history.replaceState(history.state, '', initialUrl);
   }
+});
+
+it('S18 follows the bar-list Playground link to the example in its canvas', async () => {
+  const canvas = document.createElement('div');
+  fixture.append(canvas);
+  render(Playground.render({ example: 'bar-list' }), canvas);
+  const story = page.elementLocator(canvas);
+  const link = story.getByRole('link', { name: 'Search across the documentation and examples' });
+  const destination = story.getByRole('heading', { name: 'Link a ranked row' });
+  const initialUrl = location.href;
+  try {
+    await link.click();
+    await expect.poll(() => document.querySelector(':target')).toBe(destination.element());
+  } finally {
+    history.replaceState(history.state, '', initialUrl);
+  }
+});
+
+it('S17 gives the bar-list Playground a finding supported by its rankings', async () => {
+  const canvas = document.createElement('div');
+  fixture.append(canvas);
+  render(Playground.render({ example: 'bar-list' }), canvas);
+  const story = page.elementLocator(canvas);
+  await expect.element(story.getByRole('heading', { name: 'Most used agent tasks' })).toBeVisible();
+  await expect
+    .element(story.getByText('Documentation search leads with 12,840 uses.'))
+    .toBeVisible();
 });
 
 it('S19 presents tracker status words in the legend, popup and table', async () => {
