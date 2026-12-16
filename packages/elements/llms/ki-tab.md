@@ -101,6 +101,7 @@ None.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
+- `--ki-motion-scale-pressed`: Scale of a held action. Default: `var(--ki-scale-pressed)`.
 - `--ki-tab-backdrop-filter`: Complete backdrop filter for a tab surface. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-tab-bg-image`: Optional surface image for a tab. Default: `var(--ki-surface-image-none)`.
 - `--ki-tab-font-size`: dimension used by the tab component for font size. Default: `var(--ki-typography-size-body-1)`.

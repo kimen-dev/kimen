@@ -401,6 +401,8 @@
           "css:--ki-breadcrumb-separator",
           "css:--ki-breadcrumb-separator-size",
           "css:--ki-breadcrumb-separator-stroke",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
@@ -459,6 +461,8 @@
           "css:--ki-breadcrumb-padding-block",
           "css:--ki-breadcrumb-padding-inline",
           "css:--ki-breadcrumb-radius",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
@@ -1696,7 +1700,8 @@
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
           "css:--ki-motion-duration-fast",
-          "css:--ki-motion-easing-out"
+          "css:--ki-motion-easing-out",
+          "css:--ki-surface-hover-overlay"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       }
@@ -7466,6 +7471,7 @@
           "css:--ki-motion-duration-fast",
           "css:--ki-motion-easing-out",
           "css:--ki-motion-easing-standard",
+          "css:--ki-motion-scale-pressed",
           "css:--ki-tab-backdrop-filter",
           "css:--ki-tab-bg-image",
           "css:--ki-tab-focus-ring-color",
@@ -8451,6 +8457,7 @@
         "members": [
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
+          "css:--ki-layout-touch-target",
           "css:--ki-tree-disclosure-duration",
           "css:--ki-tree-disclosure-easing",
           "css:--ki-tree-edge-width",
