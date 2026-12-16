@@ -56,6 +56,22 @@ it('S1 selects a filter, renders its check, and reports selection', async () => 
   );
 });
 
+it.each(['light', 'dark'])('paints a hover layer on a selected %s filter', async (scheme) => {
+  fixture.setAttribute('data-ki-color-scheme', scheme);
+  try {
+    fixture.innerHTML = '<ki-chip selected>Design</ki-chip>';
+    const filter = page.getByRole('button', { name: 'Design' });
+    await expect.element(filter).toHaveAttribute('aria-pressed', 'true');
+    const paint = () => getComputedStyle(filter.element()).backgroundImage;
+    const rest = paint();
+    await userEvent.hover(filter);
+    await expect.poll(paint).not.toBe(rest);
+    await expect.element(filter).toHaveAttribute('aria-pressed', 'true');
+  } finally {
+    fixture.removeAttribute('data-ki-color-scheme');
+  }
+});
+
 it.each(['light', 'dark'])(
   'S18 uses the %s onmars secondary toggle shape and palette',
   async (scheme) => {
