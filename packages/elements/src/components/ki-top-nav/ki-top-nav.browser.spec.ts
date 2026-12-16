@@ -405,6 +405,20 @@ it('S7: the Search App Bar story gives keyboard focus to a styled search field',
   await expect.element(search).toHaveValue('design');
 });
 
+it('shrinks the collapsed header trigger in compact density and enlarges it for touch', async () => {
+  const host = narrowHeader();
+  await expect.element(navigation()).toBeVisible();
+  const dimensions = () => {
+    const { width, height } = navigation().element().getBoundingClientRect();
+    return [width, height];
+  };
+  expect(dimensions()).toEqual([40, 40]);
+  host.dataset.kiDensity = 'compact';
+  await expect.poll(dimensions).toEqual([32, 32]);
+  host.dataset.kiDensity = 'touch';
+  await expect.poll(dimensions).toEqual([44, 44]);
+});
+
 it('S8: closes collapsed navigation with Escape and restores trigger focus', async () => {
   const host = narrowHeader();
   await expect.element(navigation()).toBeVisible();

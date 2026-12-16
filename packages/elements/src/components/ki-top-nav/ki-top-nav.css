@@ -445,11 +445,16 @@ nav {
 }
 
 .menu-trigger {
+  --_ki-top-nav-trigger-size: max(
+    calc(var(--ki-layout-spacing-12xl) + var(--ki-density-control-offset)),
+    var(--ki-density-target-min)
+  );
+
   anchor-name: --top-nav-trigger;
   display: grid;
   place-items: center;
-  inline-size: max(var(--ki-layout-spacing-12xl), var(--ki-density-target-min));
-  block-size: max(var(--ki-layout-spacing-12xl), var(--ki-density-target-min));
+  inline-size: var(--_ki-top-nav-trigger-size);
+  block-size: var(--_ki-top-nav-trigger-size);
   padding: 0;
   border-radius: var(--ki-top-nav-trigger-radius);
   background-color: transparent;
