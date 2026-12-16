@@ -31,6 +31,20 @@ afterAll(() => {
   styles.remove();
 });
 
+it('reduces the built-in Close button from 32 to 24 pixels in compact density', async () => {
+  fixture.innerHTML =
+    '<ki-drawer heading="Share" placement="bottom" open>Share incident</ki-drawer>';
+  const close = page.getByRole('button', { name: 'Close' });
+  await expect.element(close).toBeVisible();
+  const size = () => {
+    const { width, height } = close.element().getBoundingClientRect();
+    return [width, height];
+  };
+  expect(size()).toEqual([32, 32]);
+  fixture.setAttribute('data-ki-density', 'compact');
+  await expect.poll(size).toEqual([24, 24]);
+});
+
 it('S13 gives the Close button a 44 by 44 CSS pixel target in touch density for coarse pointers', async (test) => {
   if (!(await browser.emulateHoverCapability('none'))) {
     if (navigator.userAgent.includes('Chrome/'))

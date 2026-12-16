@@ -143,12 +143,17 @@ slot {
 }
 
 [part="close"] {
+  --_drawer-close-target: max(
+    calc(var(--ki-drawer-close-size) + var(--ki-density-control-offset)),
+    var(--ki-density-target-min)
+  );
+
   display: grid;
   place-items: center;
   flex: none;
   box-sizing: border-box;
-  inline-size: max(var(--ki-drawer-close-size), var(--ki-density-target-min));
-  block-size: max(var(--ki-drawer-close-size), var(--ki-density-target-min));
+  inline-size: var(--_drawer-close-target);
+  block-size: var(--_drawer-close-target);
   margin-inline-start: auto;
   padding: 0;
   color: inherit;
