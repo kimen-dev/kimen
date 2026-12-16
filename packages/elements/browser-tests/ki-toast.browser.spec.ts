@@ -480,6 +480,33 @@ describe('ki-toast core behavior', () => {
     expect(seen).toEqual([{ reason: 'button' }]);
   });
 
+  it('S9 keyboard dismissal reports a hidden toast after handing off focus', async () => {
+    const region = document.createElement('main');
+    document.body.append(region);
+    const el = await mountToast({ message: 'Backup completed', duration: 0 }, region);
+    const next = document.createElement('button');
+    next.textContent = 'Save';
+    region.append(next);
+    const seen: unknown[] = [];
+    region.addEventListener('ki-dismiss', (event) => {
+      seen.push({
+        detail: (event as CustomEvent<unknown>).detail,
+        reflected: el.hasAttribute('dismissed'),
+        liveRegion: el.shadowRoot?.querySelector('[role="status"], [role="alert"]'),
+        focused: document.activeElement,
+      });
+    });
+
+    dismissButton(el).focus();
+    await userEvent.keyboard(' ');
+
+    await expect
+      .poll(() => seen)
+      .toEqual([
+        { detail: { reason: 'button' }, reflected: true, liveRegion: null, focused: next },
+      ]);
+  });
+
   it('S10 runs Undo before reporting one action dismissal to the page', async () => {
     const region = document.createElement('main');
     document.body.append(region);

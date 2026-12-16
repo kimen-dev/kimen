@@ -1,4 +1,5 @@
-import { Component, Host, h, Prop } from '@stencil/core';
+import { AttrDeserialize, Component, Host, h, Prop } from '@stencil/core';
+import { readIntegerAttribute } from '../../utils/integer-attribute';
 import { normalizeIndicatorCount, normalizeIndicatorCurrent } from './ki-indicator.position';
 
 /**
@@ -69,6 +70,12 @@ export class KiIndicator {
    * and position changes are never announced (no live region).
    */
   @Prop() label!: string;
+
+  @AttrDeserialize('count')
+  @AttrDeserialize('current')
+  private deserializePosition(value: string | null): number | undefined {
+    return readIntegerAttribute(value);
+  }
 
   render() {
     const count = normalizeIndicatorCount(this.count);

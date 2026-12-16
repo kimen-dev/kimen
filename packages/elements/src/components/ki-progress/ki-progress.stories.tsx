@@ -29,7 +29,10 @@ const stackStyle = {
 };
 
 export const Playground: Story = {
-  render: (args) => <ki-progress {...args} style={{ inlineSize: '20rem' }} />,
+  parameters: { layout: 'padded' },
+  render: (args) => (
+    <ki-progress {...args} style={{ maxInlineSize: '20rem', marginInline: 'auto' }} />
+  ),
 };
 
 export const ShapeModeMatrix: Story = {

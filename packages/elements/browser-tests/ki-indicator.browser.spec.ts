@@ -229,13 +229,30 @@ describe('ki-indicator', () => {
     expect(el.getAttribute('aria-label')).toBe('Slide position, 5 / 5');
   });
 
-  it('S4 falls a non-numeric current position back to the first dot', async () => {
-    cleanup();
-    const el = await mount(landmark(), { label: 'Slide position', count: '5', current: 'next' });
-    expect(dotsOf(el)).toHaveLength(5);
-    expect(currentIndexOf(el)).toBe(0);
-    expect(el.getAttribute('aria-label')).toBe('Slide position, 1 / 5');
-  });
+  it.each(['next', '2nd', '2.5'])(
+    'S4 falls an invalid current of %s back to the first dot',
+    async (current) => {
+      cleanup();
+      const el = await mount(landmark(), { label: 'Slide position', count: '5', current });
+      expect(dotsOf(el)).toHaveLength(5);
+      expect(currentIndexOf(el)).toBe(0);
+      expect(el.getAttribute('aria-label')).toBe('Slide position, 1 / 5');
+    },
+  );
+
+  it.each(['5slides', '5.5'])(
+    'drops the dots and accessible position for an invalid count of %s',
+    async (count) => {
+      cleanup();
+      const el = await mount(landmark(), { label: 'Slide position', count: '5', current: '2' });
+      expect(dotsOf(el)).toHaveLength(5);
+
+      el.setAttribute('count', count);
+
+      await expect.poll(() => dotsOf(el)).toHaveLength(0);
+      expect(el.hasAttribute('aria-label')).toBe(false);
+    },
+  );
 
   // The catalog rejects more positions than its bound, but markup and
   // scripts reach the element directly: one dot renders per position, so an

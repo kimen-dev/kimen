@@ -77,6 +77,18 @@ it('gives a growing column child room within a definite host block size', async 
   expect(bounds(stack.lastElementChild).bottom).toBe(bounds(stack).bottom);
 });
 
+it('S2 wraps a constrained column beside its first item', async () => {
+  const stack = mount(
+    `<ki-stack wrap style="block-size:50px;inline-size:280px">${tiles}</ki-stack>`,
+  );
+
+  await expect
+    .poll(() => bounds(stack.lastElementChild).left)
+    .toBeGreaterThan(bounds(stack.firstElementChild).right);
+  expect(bounds(stack.lastElementChild).top).toBe(bounds(stack.firstElementChild).top);
+  expect(bounds(stack.lastElementChild).bottom).toBeLessThanOrEqual(bounds(stack).bottom);
+});
+
 it('aligns a row on the cross axis and distributes space on the main axis', async () => {
   const stack = mount(
     '<ki-stack style="inline-size:300px" direction="row" align="center" justify="between"><div style="block-size:50px">Tall</div><div style="block-size:20px">Short</div></ki-stack>',

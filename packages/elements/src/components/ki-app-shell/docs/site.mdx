@@ -8,13 +8,16 @@ import Demo from '../../../../../../site/docs/src/components/Demo.astro';
 
 Use the shell for applications with several destinations. Set `collapse-at` to match the available inline space. The default is 760px. On narrow screens the navigation button opens the full sidebar in a drawer. Add `ki-mobile-nav` in the `mobile-nav` slot for primary destinations.
 
-<Demo code={`<ki-app-shell collapse-at="480px" label="Workspace" aside>
+<Demo layout="block" code={`<ki-app-shell collapse-at="480px" label="Workspace" aside>
   <header slot="header">Workspace</header>
   <ki-sidebar slot="nav" label="Workspace routes" collapsible>
     <ki-sidebar-item icon-name="house"><a href="#overview" aria-current="page">Overview</a></ki-sidebar-item>
     <ki-sidebar-item icon-name="inbox"><a href="#runs">Runs</a></ki-sidebar-item>
   </ki-sidebar>
-  <main id="overview" tabindex="-1"><h2>Overview</h2><p>24 runs today</p></main>
+  <main id="overview" tabindex="-1">
+    <h2>Overview</h2>
+    <section id="runs" tabindex="-1"><h3>Runs</h3><p>24 runs today</p></section>
+  </main>
   <p slot="aside">Recent activity</p>
 </ki-app-shell>`} />
 
@@ -28,9 +31,9 @@ An authored `<aside slot="aside">` keeps its accessible name. The shell uses `as
 
 The complementary region opens by itself while the shell has a child with `slot="aside"` and closes when the last one is removed. Server-rendered markup includes the region in the first paint. Set the `aside` attribute to keep the region open even when the slot is empty. The attribute never hides content that is present.
 
-Use the region for a panel docked beside a table. The table narrows and the panel sits next to it. Below `collapse-at` the panel moves under the content. A server fragment can fill and empty the slot, for example with htmx, and the shell follows without any script of your own.
+Use the region for a panel docked beside a table. The table narrows and the panel sits next to it. Below `collapse-at` the panel moves under the content. In this example, the incident link jumps to the details panel on the same page.
 
-<Demo code={`<ki-app-shell collapse-at="480px" label="Incidents" style="--ki-app-shell-aside-size: 18rem; --ki-app-shell-aside-padding: var(--ki-space-3xl)">
+<Demo layout="block" code={`<ki-app-shell collapse-at="480px" label="Incidents" style="--ki-app-shell-aside-size: 18rem; --ki-app-shell-aside-padding: var(--ki-space-3xl)">
   <header slot="header">Incidents</header>
   <ki-sidebar slot="nav" label="Incident routes">
     <ki-sidebar-item icon-name="inbox"><a href="#open" aria-current="page">Open</a></ki-sidebar-item>
@@ -40,14 +43,14 @@ Use the region for a panel docked beside a table. The table narrows and the pane
     <table>
       <thead><tr><th scope="col">Incident</th><th scope="col">Status</th></tr></thead>
       <tbody>
-        <tr><td><a href="/incidents/42" hx-get="/incidents/42/panel" hx-target="#panel" hx-swap="innerHTML">INC-42</a></td><td>Investigating</td></tr>
+        <tr><td><a href="#incident-42-details">INC-42</a></td><td>Investigating</td></tr>
       </tbody>
     </table>
   </main>
-  <aside slot="aside" id="panel" aria-label="Incident details"><h3>INC-42</h3><p>Investigating</p></aside>
+  <aside slot="aside" id="incident-42-details" tabindex="-1" aria-label="Incident details"><h3>INC-42</h3><p>Investigating</p></aside>
 </ki-app-shell>`} />
 
-The server answers the panel request with the fragment to place inside `slot="aside"`. To close the panel, replace the slot element with nothing, or remove it. The region leaves the layout and the table takes the space back.
+In an application using htmx, a server response can insert an element with `slot="aside"` directly into the shell. Remove the slotted element to close the panel and give its space back to the table. The shell follows the slot changes automatically.
 
 Two tokens shape the region. `--ki-app-shell-aside-padding` insets its content and follows `--ki-app-shell-content-padding` by default. `--ki-app-shell-aside-size` sets the inline size of its column in the wide layout. The default `auto` sizes the column to its content. The size applies only while the region is open.
 
