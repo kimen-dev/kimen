@@ -4425,6 +4425,8 @@
           "css:--ki-list-item-xl-secondary-line-height",
           "css:--ki-motion-duration-fast",
           "css:--ki-motion-easing-out",
+          "css:--ki-surface-disabled-low-em",
+          "css:--ki-text-base-em",
           "css:--ki-typography-family-body"
         ],
         "reason": "Native views consume generated theme values through the provider."

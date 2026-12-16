@@ -40,6 +40,32 @@ async function mountItem(): Promise<HTMLElement> {
 }
 
 describe('ki-list-item anatomy in a real browser', () => {
+  it.each(['light', 'dark'])('paints a disabled option distinctly in %s mode', async (scheme) => {
+    ensureTokens();
+    document.body.innerHTML = `<main data-ki-color-scheme="${scheme}">
+      <ki-list label="Options" selection="single">
+        <ki-list-item>Enabled option</ki-list-item>
+        <ki-list-item disabled>Disabled option</ki-list-item>
+      </ki-list>
+    </main>`;
+    const enabled = document.querySelector('ki-list-item');
+    const disabled = document.querySelector('ki-list-item[disabled]');
+    await expect.poll(() => disabled?.getAttribute('aria-disabled')).toBe('true');
+    await expect
+      .poll(() => enabled?.shadowRoot?.querySelector('[part="item"]'))
+      .toBeInstanceOf(HTMLElement);
+
+    const paint = (option: Element | null) => {
+      const row = option?.shadowRoot?.querySelector('[part="item"]');
+      const label = row?.querySelector('.primary');
+      if (!row || !label) throw new Error('Missing option paint');
+      return { fill: getComputedStyle(row).backgroundColor, ink: getComputedStyle(label).color };
+    };
+    const resting = paint(enabled);
+    await expect.poll(() => paint(disabled).fill).not.toBe(resting.fill);
+    expect(paint(disabled).ink).not.toBe(resting.ink);
+  });
+
   it('exposes item, start, content and end parts', async () => {
     const item = await mountItem();
     const parts = [...(item.shadowRoot?.querySelector('[part="item"]')?.children ?? [])].map(

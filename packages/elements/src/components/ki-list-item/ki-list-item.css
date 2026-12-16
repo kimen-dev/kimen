@@ -226,11 +226,6 @@ slot[name="end"]::slotted(ki-switch) {
   display: none;
 }
 
-:host([aria-disabled="true"]) .option {
-  cursor: default;
-  transform: none;
-}
-
 :host([role="option"]:focus-visible) {
   outline: none;
 }
@@ -257,6 +252,16 @@ slot[name="end"]::slotted(ki-switch) {
   --_ki-list-item-secondary-fg: var(--ki-list-item-selected-fg);
 
   background-color: var(--ki-list-item-selected-bg);
+}
+
+:host([aria-disabled="true"]) .option {
+  --_ki-list-item-primary-fg: var(--ki-text-base-em);
+  --_ki-list-item-secondary-fg: var(--ki-text-base-em);
+
+  background-color: var(--ki-surface-disabled-low-em);
+  background-image: none;
+  cursor: default;
+  transform: none;
 }
 
 [part="indicator"] {

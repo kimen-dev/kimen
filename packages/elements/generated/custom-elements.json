@@ -39886,6 +39886,18 @@
               "material3Default": "cubic-bezier(0,0,0,1)"
             },
             {
+              "name": "--ki-surface-disabled-low-em",
+              "description": "semantic color for surface disabled low em.",
+              "default": "light-dark(var(--ki-color-gray-200),var(--ki-color-white-12))",
+              "material3Default": "light-dark(#e7e0ec,var(--ki-color-white-12))"
+            },
+            {
+              "name": "--ki-text-base-em",
+              "description": "semantic color for text base em.",
+              "default": "light-dark(var(--ki-color-brand-base-em),var(--ki-color-white-32))",
+              "material3Default": "light-dark(#938f99,#79747e)"
+            },
+            {
               "name": "--ki-typography-family-body",
               "description": "semantic font family for typography family body.",
               "default": "var(--ki-font-family-body)"
