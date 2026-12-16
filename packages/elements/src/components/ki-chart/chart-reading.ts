@@ -1,6 +1,6 @@
 import { aggregate } from './chart-data';
 import type { DonutModel } from './chart-donut';
-import { channelFormatter, scatterSize } from './chart-format';
+import { channelFormatter, scatterSize, scatterSizeChannel } from './chart-format';
 import { funnelRatios } from './chart-funnel';
 import { gridText } from './chart-grid';
 import { histogramRange } from './chart-histogram';
@@ -35,6 +35,7 @@ function advancedTable(model: ChartModel, options: ChartReadingOptions, locale?:
     const range = channelFormatter(x, locale, 'precise');
     const format = channelFormatter(x, locale);
     return {
+      numericColumns: [true, true, true],
       columns: [
         x.title ?? options.rangeLabel,
         options.countLabel,
@@ -57,6 +58,7 @@ function advancedTable(model: ChartModel, options: ChartReadingOptions, locale?:
   if (sankey) {
     const names = new Map(sankey.columns.flat().map(({ id, label }) => [id, label]));
     return {
+      numericColumns: [false, false, true, true],
       columns: [options.sourceLabel, options.targetLabel, options.valueLabel, options.shareLabel],
       rows: sankey.links.map((link) => [
         names.get(link.source),
@@ -69,6 +71,7 @@ function advancedTable(model: ChartModel, options: ChartReadingOptions, locale?:
   if (options.type === 'funnel') {
     const category = channelFormatter(x, locale);
     return {
+      numericColumns: [false, true, true, true, true],
       columns: [
         x.title ?? x.field,
         y.title ?? y.field,
@@ -94,6 +97,7 @@ function advancedTable(model: ChartModel, options: ChartReadingOptions, locale?:
 
 interface ChartReading {
   columns: (string | undefined)[];
+  numericColumns: boolean[];
   legend: { slot: number; line: boolean; label: string; value?: string | undefined }[];
   tableRows: (string | undefined)[][] | undefined;
   details: (
@@ -118,9 +122,29 @@ export function chartReading(
   const share = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
   const valueText = (value: number | undefined) => (value === undefined ? missing : yText(value));
   const fields = model?.series ?? [];
-  const size = type === 'scatter' ? options.size?.field : undefined;
+  const sizeChannel =
+    type === 'scatter' && model ? scatterSizeChannel(model.bands, options.size) : undefined;
+  const size = sizeChannel?.field;
+  const sizeText = sizeChannel
+    ? channelFormatter({ ...sizeChannel, type: 'quantitative' }, locale)
+    : String;
+  const sizeValueText = (value: number | undefined) =>
+    value === undefined ? missing : sizeText(value);
   const hasSeries = color !== undefined || type === 'combo';
   const advanced = tableOpen && model ? advancedTable(model, options, locale) : undefined;
+  const itemLabel = type === 'scatter' ? options.label : undefined;
+  const hasSeriesColumn = hasSeries && type !== 'donut';
+  const numericColumns =
+    advanced?.numericColumns ??
+    (grid
+      ? [y?.type === 'quantitative', x?.type === 'quantitative', !tracker]
+      : [
+          ...(itemLabel ? [false] : []),
+          x?.type === 'quantitative',
+          ...(hasSeriesColumn ? [false] : []),
+          true,
+          true,
+        ]);
   const columns =
     advanced?.columns ??
     (grid
@@ -131,9 +155,9 @@ export function chartReading(
           ...(summaryField ? [summaryField] : []),
         ]
       : [
-          ...(options.label && type === 'scatter' ? [options.label.field] : []),
+          ...(itemLabel ? [itemLabel.field] : []),
           x?.title ?? x?.field,
-          ...(hasSeries && type !== 'donut' ? [options.color?.field ?? options.legendLabel] : []),
+          ...(hasSeriesColumn ? [options.color?.field ?? options.legendLabel] : []),
           y?.title ?? y?.field,
           ...(size ? [size] : []),
           ...(type === 'donut' ? [options.shareLabel] : []),
@@ -175,20 +199,20 @@ export function chartReading(
                 model.overlay && !line ? [...(gaps ?? []), ...fields.slice(-1)] : gaps;
               return [
                 ...entries.map((datum) => [
-                  ...(options.label && type === 'scatter'
+                  ...(itemLabel
                     ? [
-                        Object.hasOwn(datum.row, options.label.field)
-                          ? String(datum.row[options.label.field])
+                        Object.hasOwn(datum.row, itemLabel.field)
+                          ? String(datum.row[itemLabel.field])
                           : missing,
                       ]
                     : []),
                   xText(category),
                   ...(hasSeries ? [datum.series.label] : []),
                   yText(datum.value),
-                  ...(size ? [valueText(scatterSize(datum.row, size))] : []),
+                  ...(size ? [sizeValueText(scatterSize(datum.row, size))] : []),
                 ]),
                 ...(missingSeries ?? []).map((series) => [
-                  ...(options.label && type === 'scatter' ? [missing] : []),
+                  ...(itemLabel ? [missing] : []),
                   xText(category),
                   ...(hasSeries ? [series.label] : []),
                   missing,
@@ -223,7 +247,7 @@ export function chartReading(
           slot: fields.length > 1 ? datum.series.slot : undefined,
         },
         ...(size
-          ? [{ label: size, text: valueText(scatterSize(datum.row, size)), slot: undefined }]
+          ? [{ label: size, text: sizeValueText(scatterSize(datum.row, size)), slot: undefined }]
           : []),
       ]),
       ...(extra ?? []).map((value) => ({ ...value, slot: undefined })),
@@ -243,5 +267,5 @@ export function chartReading(
         : []),
     ];
   };
-  return { columns, legend, tableRows, details };
+  return { columns, numericColumns, legend, tableRows, details };
 }

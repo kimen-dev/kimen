@@ -1,6 +1,7 @@
 import { formatExactNumber } from '../../utils/format-exact-number';
 import { parseFormatDate } from '../../utils/format-date';
-import type { ChartChannel, ChartValue } from './chart-types';
+import type { Band } from './chart-data';
+import type { ChartChannel, ChartField, ChartSizeChannel, ChartValue } from './chart-types';
 
 export function chartValue(
   value: ChartValue | undefined,
@@ -95,4 +96,18 @@ export function scatterSize(
 ): number | undefined {
   const value = Object.hasOwn(row, field) ? row[field] : undefined;
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
+}
+
+export function scatterSizeChannel(
+  bands: readonly Band[],
+  size?: ChartField | ChartSizeChannel,
+): ChartSizeChannel | undefined {
+  if (!size?.field) return undefined;
+  const declaredType: unknown = Reflect.get(size, 'type');
+  if (declaredType !== undefined && declaredType !== 'quantitative') return undefined;
+  return bands.some(({ values }) =>
+    values.some(({ row }) => scatterSize(row, size.field) !== undefined),
+  )
+    ? size
+    : undefined;
 }

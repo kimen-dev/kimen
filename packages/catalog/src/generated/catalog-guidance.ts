@@ -474,7 +474,7 @@ export const catalogGuidance: CatalogGuidance = {
       "range-label": "Histogram range column label.",
       "reference-label": "Histogram reference measurement column label.",
       "share-label": "Share label for donut, funnel and Sankey. Defaults to Share.",
-      "size": "Scatter field for dot area. Omit for fixed-size dots.",
+      "size": "Quantitative scatter field for dot area. An optional format applies to the size alone.\nWithout a numeric size field, dots keep their default size.",
       "source-label": "Sankey source column label.",
       "stacked": "Stack bar segments within a category. Defaults to false.",
       "statuses": "Record of tracker statuses keyed by data value, each with a label and tone.",
