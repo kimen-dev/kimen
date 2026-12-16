@@ -141,37 +141,37 @@ export const listDetailBlock = /* @__PURE__ */ defineBlock(schema, (data, contex
   if ((data.current !== undefined || data.view === 'detail') && selected === undefined)
     return 'Select an existing record';
   const display = (row: (typeof rows)[number], key: string) => String(row.cells.get(key) ?? '');
-  const list = node(
-    'nav',
-    rows.map((row) => {
-      const title = display(row, data.list.title);
-      const key = row.id;
-      const address = key.replace(/[_A-Z]/gu, (char) => `_${char.toLowerCase()}`);
-      const metadata = data.list.meta
-        .map((field) => display(row, field))
-        .filter(Boolean)
-        .join(' · ');
-      const badge = data.list.badge === undefined ? '' : display(row, data.list.badge);
-      return node(
-        'div',
-        [
-          part(context, `record-${address}`, {
-            ...control(title || key, data.list.open, 'quaternary', {
-              value: key,
-              ...(key === data.current && { current: true }),
-            }),
-            slots: {
-              '': [title || key],
-              ...(badge && { end: [node('ki-badge', [badge], { size: 'sm' })] }),
-            },
+  const records = rows.map((row) => {
+    const title = display(row, data.list.title);
+    const key = row.id;
+    const address = key.replace(/[_A-Z]/gu, (char) => `_${char.toLowerCase()}`);
+    const metadata = data.list.meta
+      .map((field) => display(row, field))
+      .filter(Boolean)
+      .join(' · ');
+    const badge = data.list.badge === undefined ? '' : display(row, data.list.badge);
+    return node(
+      'div',
+      [
+        part(context, `record-${address}`, {
+          ...control(title || key, data.list.open, 'quaternary', {
+            value: key,
+            ...(key === data.current && { current: true }),
           }),
-          ...(metadata ? [node('p', [metadata])] : []),
-        ],
-        { 'data-ki-block-layout': 'record-row' },
-      );
-    }),
-    { 'aria-label': data.list.label, 'data-ki-block-layout': 'pane' },
-  );
+          slots: {
+            '': [title || key],
+            ...(badge && { end: [node('ki-badge', [badge], { size: 'sm' })] }),
+          },
+        }),
+        ...(metadata ? [node('p', [metadata])] : []),
+      ],
+      { 'data-ki-block-layout': 'record-row' },
+    );
+  });
+  const list = node('nav', records.length === 0 ? [node('p', [data.list.empty])] : records, {
+    'aria-label': data.list.label,
+    'data-ki-block-layout': 'pane',
+  });
   const result = [];
   if (selected !== undefined) {
     const details = node(
@@ -234,6 +234,7 @@ export const listDetailBlock = /* @__PURE__ */ defineBlock(schema, (data, contex
     component: 'ki-filter-bar',
     props: {
       label: data.filter.label,
+      results: rows.length,
       'search-label': data.filter.searchLabel,
       ...(filters !== undefined && { filters: JSON.stringify(filters) }),
       value: JSON.stringify({
@@ -266,9 +267,7 @@ export const listDetailBlock = /* @__PURE__ */ defineBlock(schema, (data, contex
           'handle-label': data.resizeLabel,
         },
         slots: {
-          start: [
-            part(context, 'records', rows.length === 0 ? node('p', [data.list.empty]) : list),
-          ],
+          start: [part(context, 'records', list)],
           end: [
             part(
               context,
