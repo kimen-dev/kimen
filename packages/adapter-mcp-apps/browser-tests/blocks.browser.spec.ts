@@ -219,6 +219,38 @@ it('S2 S3 S4 S6 saves one Settings card and confirms the danger action independe
   assertBaseColor(host.view);
 });
 
+it('S2 saves the longest workspace name and renders the persisted value on a fresh surface', async () => {
+  const host = await start();
+  const spec = example('settings');
+  const cards = spec.root['cards'] as { fields: object[] }[];
+  const [workspace, ...otherCards] = cards;
+  if (workspace === undefined) throw new Error('Missing workspace card');
+  const [field, ...otherFields] = workspace.fields;
+  const atLimit = 'a'.repeat(300);
+  const withName = (value: string) => ({
+    ...spec,
+    root: {
+      ...spec.root,
+      cards: [{ ...workspace, fields: [{ ...field, value }, ...otherFields] }, ...otherCards],
+    },
+  });
+  host.paint(withName(atLimit));
+  const name = ui().getByRole('textbox', { name: 'Name' });
+  await expect.element(name).toHaveValue(atLimit);
+  (name.element() as HTMLElement).focus();
+  await userEvent.keyboard('{End}b');
+  await ui().getByRole('button', { name: 'Save workspace' }).click();
+  await expect
+    .poll(host.actions)
+    .toMatchObject([{ action: 'workspace.save', data: { 'workspace-name': atLimit } }]);
+  const [saved] = host.actions() as { data: { 'workspace-name': string } }[];
+  if (saved === undefined) throw new Error('Missing saved name');
+  host.view.frameElement?.remove();
+  const fresh = await start();
+  fresh.paint(withName(saved.data['workspace-name']));
+  await expect.element(name).toHaveValue(atLimit);
+});
+
 it('S5 uses separate navigation and group views on a narrow Settings surface', async () => {
   const host = await start(470);
   const settings = example('settings');
