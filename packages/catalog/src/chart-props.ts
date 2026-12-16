@@ -173,7 +173,7 @@ const shapes: Record<ChartPropKind, ChartPropShape> = {
   'chart-measure': measure,
   'chart-scale-measure': scaleMeasure,
   'chart-field': field,
-  'chart-size': object({ field: nonBlank, type: enumeration('quantitative') }, ['field']),
+  'chart-size': object({ field: nonBlank, type: quantity, format: numberFormat }, ['field']),
   'chart-color': { anyOf: [field, measure] },
   'chart-period': { anyOf: [category, date] },
   'chart-statuses': {
@@ -302,7 +302,7 @@ export function acceptsChartProp(data: unknown, kind: ChartPropKind): boolean {
   if (data === null || typeof data !== 'object' || !Object.hasOwn(data, 'format')) return true;
   const { type, format } = data as { type: string; format: Record<string, unknown> };
   try {
-    if (type === 'quantitative') {
+    if (type === 'quantitative' || kind === 'chart-size') {
       new Intl.NumberFormat(undefined, {
         ...format,
         style: format['style'] ?? (format['currency'] ? 'currency' : 'decimal'),

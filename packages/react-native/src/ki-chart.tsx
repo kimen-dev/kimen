@@ -32,6 +32,7 @@ export type {
   ChartNumberFormatOptions,
   ChartSankeyLink,
   ChartSankeyNode,
+  ChartSizeChannel,
   ChartStatus,
   ChartStatuses,
   ChartUnit,

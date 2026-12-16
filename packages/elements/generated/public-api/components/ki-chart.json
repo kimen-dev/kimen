@@ -1278,10 +1278,10 @@
       "size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Scatter field for dot area. Omit for fixed-size dots.",
+        "description": "Quantitative scatter field for dot area. An optional format applies to the size alone.\nWithout a numeric size field, dots keep their default size.",
         "replacement": null,
         "required": false,
-        "type": "ChartField | undefined"
+        "type": "ChartField | ChartSizeChannel | undefined"
       },
       "sourceLabel": {
         "default": "'Source'",

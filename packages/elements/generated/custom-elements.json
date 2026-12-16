@@ -11488,9 +11488,9 @@
               "name": "size",
               "privacy": "public",
               "type": {
-                "text": "ChartField | undefined"
+                "text": "ChartField | ChartSizeChannel | undefined"
               },
-              "description": "Scatter field for dot area. Omit for fixed-size dots.",
+              "description": "Quantitative scatter field for dot area. An optional format applies to the size alone.\nWithout a numeric size field, dots keep their default size.",
               "reflects": false,
               "catalogStructured": "chart-size"
             },
