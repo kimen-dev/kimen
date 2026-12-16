@@ -7,8 +7,10 @@ import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, server, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import { renderStory } from '../../../browser-tests/render-story';
 import { defineCustomElement as defineIcon } from '../../../dist/components/ki-icon.js';
 import { defineCustomElement } from '../../../dist/components/ki-link.js';
+import storyMeta, { Playground, RunningText, Standalone, TrailingIcon } from './ki-link.stories';
 import '../../../icons/arrow-right.js';
 
 const styles = document.createElement('style');
@@ -47,6 +49,33 @@ afterAll(() => {
   fixture.remove();
   styles.remove();
 });
+
+it.each([
+  ['Playground', Playground, ['Read the catalog contract']],
+  ['Running Text', RunningText, ['catalog contract']],
+  ['Standalone', Standalone, ['Documentation', 'Changelog']],
+  ['Trailing Icon', TrailingIcon, ['Catalog contract']],
+] as const)(
+  'follows every local %s story link to a visible target',
+  async (_name, story, labels) => {
+    renderStory(fixture, story, storyMeta.args);
+    try {
+      for (const name of labels) {
+        const link = page.getByRole('link', { name, exact: true });
+        await expect.element(link).toBeVisible();
+        const hash = link.element().getAttribute('href');
+        expect(hash).toMatch(/^#/u);
+        await link.click();
+        await expect.poll(() => location.hash).toBe(hash);
+        const target = document.getElementById(hash?.slice(1) ?? '');
+        expect(fixture.contains(target)).toBe(true);
+        await expect.element(target).toBeVisible();
+      }
+    } finally {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  },
+);
 
 async function anchor(selector = 'ki-link'): Promise<HTMLAnchorElement> {
   const read = () => fixture.querySelector(selector)?.shadowRoot?.querySelector('[part="link"]');
