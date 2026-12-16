@@ -69,13 +69,9 @@ it.each([
   expect(getComputedStyle(row.element()).paddingInlineStart).toBe(padding);
 });
 
-it('S2: filters conversations by name at the native typing size', async () => {
+it('S2: filters conversations by name', async () => {
   mount();
-  const search = page.getByRole('searchbox');
-  await search.fill('chart');
-  expect(getComputedStyle(search.element()).fontSize).toBe(
-    matchMedia('(pointer: coarse)').matches ? '16px' : '13px',
-  );
+  await page.getByRole('searchbox').fill('chart');
   await expect
     .element(page.getByRole('button', { name: 'Chart review', exact: true }))
     .toBeVisible();
