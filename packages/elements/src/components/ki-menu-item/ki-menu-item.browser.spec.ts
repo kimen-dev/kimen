@@ -29,3 +29,23 @@ it('renders the start slot and a display-only shortcut without changing the acti
   expect(getComputedStyle(key).fontSize).toBe('12px');
   expect(getComputedStyle(key).borderBlockEndWidth).toBe('0px');
 });
+
+it('keeps punctuation after the modifier in an RTL shortcut hint', async () => {
+  document.body.innerHTML = '<ki-menu-item dir="rtl" shortcut="Mod+,">Settings</ki-menu-item>';
+  const hint = page.getByText('Mod+,', { exact: true });
+  await expect.element(hint).toBeVisible();
+  const text = hint.element().firstChild;
+  if (!text) throw new Error('Missing shortcut text.');
+  const range = document.createRange();
+  const visualOrder = Array.from(text.textContent ?? '', (character, index) => {
+    range.setStart(text, index);
+    range.setEnd(text, index + 1);
+    return { character, x: range.getBoundingClientRect().left };
+  });
+  expect(
+    visualOrder
+      .sort((a, b) => a.x - b.x)
+      .map(({ character }) => character)
+      .join(''),
+  ).toBe('Mod+,');
+});
