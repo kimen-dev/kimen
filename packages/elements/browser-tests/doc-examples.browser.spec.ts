@@ -1,12 +1,20 @@
 // @spec:291-html-doc-examples
-// eslint-disable-next-line @nx/enforce-module-boundaries -- exercise the published snippet verbatim
-import toasterDocs from '../../../site/docs/src/content/docs/components/toaster.mdx?raw';
 import { expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 import toasterWorkshop from '../docs/components/toaster.mdx?raw';
 import { axeKnownFindings } from './axe-known-findings';
 import { exampleCodeBlocks } from './doc-example-markdown';
 import { reactGuideFile, reactGuideFiles } from './doc-react-guide';
+
+// The published page, read like the guide below: a glob keeps the docs site
+// out of this package's build graph (a direct import made a task cycle).
+const [toasterDocs = ''] = Object.values(
+  import.meta.glob<string>('../../../site/docs/src/content/docs/components/toaster.mdx', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+);
 
 const files = {
   ...reactGuideFiles,

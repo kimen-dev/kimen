@@ -1,11 +1,25 @@
 // @spec:223-ki-app-shell
-/* eslint-disable @nx/enforce-module-boundaries -- exercise the published docs wrapper and styles */
-import docsDemo from '../../../site/docs/src/components/Demo.astro?raw';
-import docsCss from '../../../site/docs/src/styles/site.css?raw';
-/* eslint-enable @nx/enforce-module-boundaries */
 import { expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 import appShellDocs from '../src/components/ki-app-shell/docs/site.mdx?raw';
+
+// The published docs wrapper and styles, read through a glob: a direct import
+// would put the docs site in this package's build graph (a task cycle).
+const siteFile = (files: Record<string, string>): string => Object.values(files)[0] ?? '';
+const docsDemo = siteFile(
+  import.meta.glob<string>('../../../site/docs/src/components/Demo.astro', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+);
+const docsCss = siteFile(
+  import.meta.glob<string>('../../../site/docs/src/styles/site.css', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+);
 
 const shellDemos = [...appShellDocs.matchAll(/<Demo\b([^>]*)\bcode=\{`([\s\S]+?)`\}\s*\/>/gu)];
 
