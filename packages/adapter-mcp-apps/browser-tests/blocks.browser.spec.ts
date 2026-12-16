@@ -604,14 +604,20 @@ it('S1 S3 S5 renders the Create Record fields in compact reading order and focus
   await userEvent.keyboard('{Enter}');
   await expectFocused(region);
   expect(host.actions()).toEqual([]);
+  await userEvent.keyboard('{Enter}');
+  await expectFocused(region);
+  expect(host.actions()).toEqual([]);
   await region.fill('Europe');
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(host.actions).toHaveLength(1);
   await create.click();
-  await expect.poll(host.actions).toMatchObject([
-    {
-      action: 'create',
-      data: { 'field-name': 'Research', 'field-region': 'Europe' },
-    },
-  ]);
+  await expect.poll(host.actions).toHaveLength(2);
+  const [keyboard, pointer] = host.actions();
+  expect(keyboard).toEqual(pointer);
+  expect(keyboard).toMatchObject({
+    action: 'create',
+    data: { 'field-name': 'Research', 'field-region': 'Europe' },
+  });
   expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
 });
 

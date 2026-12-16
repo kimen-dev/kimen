@@ -60,6 +60,38 @@ export function wireBlockInteractions(element: Element, node: UiSpecNode): void 
       }
     });
   }
+  if (layout === 'create-record') {
+    // The sticky action bar is outside the form. Route implicit activation
+    // through its primary button so both paths collect and validate the same fields.
+    element.addEventListener(
+      'keydown',
+      (event) => {
+        if (
+          !(event instanceof KeyboardEvent) ||
+          event.key !== 'Enter' ||
+          event.defaultPrevented ||
+          event.isComposing ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          !(event.target instanceof Element) ||
+          !event.target.matches('ki-form ki-input') ||
+          event.target.closest('[data-ki-block-layout="create-record"]') !== element
+        )
+          return;
+        const create = element.querySelector(
+          `${body} > [data-ki-block-layout="form-actions"] > ki-button[variant="primary"]`,
+        );
+        const button =
+          create?.shadowRoot?.querySelector<HTMLButtonElement>('button:not(:disabled)');
+        if (button === null || button === undefined) return;
+        event.preventDefault();
+        if (!event.repeat) button.click();
+      },
+      { capture: true },
+    );
+  }
   if (layout === 'agent-workspace') {
     element.addEventListener('ki-open', (event) => {
       const artifact = element.querySelector(':scope > [data-ki-block-layout="body"] ki-artifact');
