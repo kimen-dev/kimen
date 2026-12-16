@@ -41,6 +41,11 @@
   scroll-padding-inline: calc(var(--ki-focus-ring-width) + var(--ki-focus-ring-offset));
 }
 
+/* Joined actions keep their width; the row scrolls instead of wrapping labels. */
+:host([attached]) ::slotted(*) {
+  flex-shrink: 0;
+}
+
 /* Leave the focus ring room at the scrollport edges. */
 :host([attached]) [role="group"] {
   --_ki-button-group-focus-room: calc(var(--ki-focus-ring-width) + var(--ki-focus-ring-offset));
