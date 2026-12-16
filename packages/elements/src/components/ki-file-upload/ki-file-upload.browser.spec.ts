@@ -2,6 +2,7 @@ import { expectFocusRing, expectTextWeight } from '../../../browser-tests/design
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:109-ki-file-upload
 import material3Css from '@kimen/tokens/css/material3?raw';
+import { render } from '@stencil/core';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -9,6 +10,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
 import { defineCustomElement } from '../../../dist/components/ki-file-upload.js';
 import { expectFocused } from '../../../browser-tests/release-focus';
+import storyMeta, { UploadResults } from './ki-file-upload.stories';
 
 interface FileRow {
   name: string;
@@ -60,6 +62,16 @@ const group = () => page.getByRole('group', { name: 'Upload files' });
 const browse = () => page.getByRole('button', { name: 'Browse files' });
 const remove = (name: string) => page.getByRole('button', { name: `Remove ${name}` });
 const cancel = (name: string) => page.getByRole('button', { name: `Cancel upload of ${name}` });
+
+it('updates the Upload Results story when the in-progress upload is cancelled', async () => {
+  render(UploadResults.render(storyMeta.args), fixture);
+  await expect.element(page.getByRole('progressbar')).toBeVisible();
+  await cancel('incidents-q3.csv').click();
+  await expect.element(page.getByRole('progressbar')).not.toBeInTheDocument();
+  await expect.element(cancel('incidents-q3.csv')).not.toBeInTheDocument();
+  await expect.element(page.getByText('Upload cancelled.')).toBeVisible();
+  await expect.element(page.getByText('runbook.pdf')).toBeVisible();
+});
 const list = () => page.getByRole('list', { name: 'Files' });
 
 async function mount(options: MountOptions = {}) {

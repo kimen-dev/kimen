@@ -5,7 +5,7 @@ import material3Css from '@kimen/tokens/css/material3?raw';
 // what is asserted), never internals (Art. III). They live outside src/ so
 // Stencil never compiles them; the build gate runs before type-aware gates.
 import tokensCss from '@kimen/tokens/css?raw';
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiButton } from '../dist/components/ki-button.js';
 import { defineCustomElement as defineKiCodeInput } from '../dist/components/ki-code-input.js';
@@ -1163,6 +1163,37 @@ describe('ki-input in a real browser', () => {
     await new Promise((resolve) => requestAnimationFrame(resolve));
 
     expect(submissions).toBe(1);
+  });
+
+  it('S26 initializes a readonly email with a mismatched value without reporting an error', async () => {
+    const form = document.createElement('form');
+    document.body.append(form);
+    const errors = vi.spyOn(console, 'error');
+    try {
+      const el = await mount(
+        { label: 'Membership ID', name: 'id', readonly: true, type: 'email', value: 'KMN-0042' },
+        form,
+      );
+      await expect
+        .element(page.getByRole('textbox', { name: 'Membership ID' }))
+        .toHaveValue('KMN-0042');
+      expect(errors).not.toHaveBeenCalled();
+      expect(form.checkValidity()).toBe(true);
+      expect(new FormData(form).get('id')).toBe('KMN-0042');
+
+      el.readonly = false;
+      await expect.poll(() => form.checkValidity()).toBe(false);
+      el.disabled = true;
+      await expect.poll(() => form.checkValidity()).toBe(true);
+      expect(new FormData(form).has('id')).toBe(false);
+      el.disabled = false;
+      await expect.poll(() => form.checkValidity()).toBe(false);
+      el.readonly = true;
+      await expect.poll(() => form.checkValidity()).toBe(true);
+      expect(errors).not.toHaveBeenCalled();
+    } finally {
+      errors.mockRestore();
+    }
   });
 
   it('S28 email kind mismatch blocks submission and reports invalid', async () => {

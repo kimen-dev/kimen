@@ -56,7 +56,11 @@ it('S19 provides touch-sized rows and controls on a coarse pointer', async (cont
   await expect.poll(() => size('row')?.height ?? 0).toBeGreaterThanOrEqual(44);
   fixture.dataset.kiDensity = 'touch';
 
-  await expect.poll(() => size('row')?.height ?? 0).toBeGreaterThanOrEqual(44);
-  expect(size('disclosure')?.height).toBeGreaterThanOrEqual(24);
-  expect(size('checkbox')?.height).toBeGreaterThanOrEqual(24);
+  const disclosure = size('disclosure');
+  const checkbox = size('checkbox');
+  if (!disclosure || !checkbox) throw new Error('Missing tree item targets');
+  expect([disclosure.width, disclosure.height, checkbox.width, checkbox.height]).toEqual([
+    44, 44, 44, 44,
+  ]);
+  expect(disclosure.right).toBeLessThanOrEqual(checkbox.left);
 });

@@ -1,4 +1,5 @@
 :host {
+  --_ki-tree-target-min: var(--ki-density-target-min);
   --_ki-tree-row-size: max(
     var(--ki-density-target-min),
     calc(var(--ki-tree-row-height) + var(--ki-density-control-offset))
@@ -74,11 +75,16 @@
 [part="checkbox"] {
   flex: none;
   justify-content: center;
-  min-inline-size: var(--ki-tree-item-target);
+  min-inline-size: max(var(--ki-tree-item-target), var(--_ki-tree-target-min));
 }
 
 [part="checkbox"] {
+  box-sizing: border-box;
   justify-content: flex-end;
+  min-inline-size: max(
+    calc(var(--ki-tree-item-target) + var(--ki-tree-item-checkbox-gap)),
+    var(--_ki-tree-target-min)
+  );
   padding-inline-end: var(--ki-tree-item-checkbox-gap);
 }
 
@@ -203,6 +209,7 @@
 
 @media (pointer: coarse) {
   :host {
+    --_ki-tree-target-min: max(var(--ki-layout-touch-target), var(--ki-density-target-min));
     --_ki-tree-row-size: max(
       var(--ki-tree-touch-row-min),
       var(--ki-density-target-min),

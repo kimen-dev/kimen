@@ -1131,18 +1131,14 @@ describe.each(['xs', 'sm', 'md', 'lg', 'xl'])('tab strip at size %s', (size) => 
       return indicator.height > 0 && indicator.top >= clip.top && indicator.bottom <= clip.bottom;
     };
 
-    // The press displacement exists only when motion is enabled.
     try {
       await browserCommands.emulateReducedMotion('no-preference');
       await expect.poll(indicatorFits).toBe(true);
       await browserCommands.setMousePressed('ki-tab[value="inbox"]');
       await expect.poll(() => selected.matches(':active')).toBe(true);
       await expect
-        .poll(() => {
-          const { transform } = getComputedStyle(tabPart);
-          return transform !== 'none' && tabPart.getAnimations().length === 0;
-        })
-        .toBe(true);
+        .poll(() => new DOMMatrix(getComputedStyle(tabPart).transform).a)
+        .toBeCloseTo(0.98, 3);
       expect(
         strip.scrollHeight <= strip.clientHeight ||
           getComputedStyle(strip).overflowBlock === 'hidden',
@@ -1171,6 +1167,26 @@ describe.each(['xs', 'sm', 'md', 'lg', 'xl'])('tab strip at size %s', (size) => 
     expect(tabBox.bottom + ring).toBeLessThanOrEqual(clip.bottom);
     await expect.poll(indicatorFits).toBe(true);
   });
+});
+
+it('scales a marked pressed tab only when motion is allowed', async () => {
+  const group = await mount(iconTabFixture());
+  const selected = tab(group, 'inbox');
+  const surface = selected.shadowRoot?.querySelector('[part="tab"]');
+  if (!surface) throw new Error('Missing tab surface');
+  try {
+    await browserCommands.emulateReducedMotion('no-preference');
+    selected.setAttribute('data-ki-pressed', '');
+    await expect
+      .poll(() => new DOMMatrix(getComputedStyle(surface).transform).d)
+      .toBeCloseTo(0.98, 3);
+    await browserCommands.emulateReducedMotion('reduce');
+    await expect
+      .poll(() => getComputedStyle(surface).transform, mediaPreferencePollOptions)
+      .toBe('none');
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
 });
 
 describe('tabs variants and decorative icons', () => {

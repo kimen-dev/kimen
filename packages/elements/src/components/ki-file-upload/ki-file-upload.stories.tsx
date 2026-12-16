@@ -1,6 +1,6 @@
 import { h } from '@stencil/core';
 import type { Meta, StoryObj } from '@stencil/storybook-plugin';
-import type { KiFileUpload } from './ki-file-upload';
+import type { KiFileActionDetail, KiFileUpload } from './ki-file-upload';
 
 type Args = Pick<
   KiFileUpload,
@@ -29,7 +29,7 @@ export const Playground: Story = {
   render: (args) => h('ki-file-upload', args),
 };
 
-export const UploadResults: Story = {
+export const UploadResults = {
   render: (args) =>
     h('ki-file-upload', {
       ...args,
@@ -43,8 +43,16 @@ export const UploadResults: Story = {
           error: 'Choose a CSV or PDF file.',
         },
       ] satisfies KiFileUpload['files'],
+      'on-ki-file-cancel': (event: CustomEvent<KiFileActionDetail>) => {
+        const upload = event.currentTarget as HTMLKiFileUploadElement;
+        upload.files = upload.files.map((file) =>
+          file === event.detail.file
+            ? { ...file, status: 'error', error: 'Upload cancelled.' }
+            : file,
+        );
+      },
     }),
-};
+} satisfies Story;
 
 export const Disabled: Story = {
   args: { label: 'Archived attachments', helpText: '', disabled: true },

@@ -1,10 +1,12 @@
 import material3Css from '@kimen/tokens/css/material3?raw';
+import { render } from '@stencil/core';
 // @spec:006-ki-checkbox
 import tokensCss from '@kimen/tokens/css?raw';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { doubleClickText, expectDragSelectsText, expectNoTextSelection } from './text-selection';
 import { page, userEvent } from 'vitest/browser';
 import { defineCustomElement } from '../dist/components/ki-checkbox.js';
+import { SelectAll } from '../src/components/ki-checkbox/ki-checkbox.stories';
 import { expectAccessible, parkPointer } from './axe';
 import { hasVisibleShadow, paintContrast } from './contracts';
 import { partDisplayAtFirstRender } from './first-render';
@@ -22,6 +24,38 @@ const STYLE_ID = 'ki-checkbox-browser-token-style';
 const MATERIAL3_STYLE_ID = 'ki-checkbox-browser-material3-token-style';
 beforeAll(() => {
   defineCustomElement();
+});
+
+it('keeps the Select All story in sync through pointer and keyboard changes', async () => {
+  ensureTokens();
+  const story = document.createElement('main');
+  document.body.append(story);
+  try {
+    render(SelectAll.render(), story);
+    const parent = page.getByRole('checkbox', { name: 'Select all notifications' });
+    const research = page.getByRole('checkbox', { name: 'Research invitations' });
+    const childStates = () =>
+      page
+        .getByRole('checkbox', { name: /Product updates|Security alerts|Research invitations/ })
+        .elements()
+        .map((box) => (box as HTMLInputElement).checked);
+
+    await expect.element(parent).toBePartiallyChecked();
+    await expect.poll(childStates).toEqual([true, true, false]);
+    await parent.click();
+    await expect.poll(childStates).toEqual([true, true, true]);
+    (parent.element() as HTMLElement).focus();
+    await userEvent.keyboard('[Space]');
+    await expect.poll(childStates).toEqual([false, false, false]);
+    await research.click();
+    await expect.element(parent).toBePartiallyChecked();
+    await page.getByRole('checkbox', { name: 'Product updates' }).click();
+    await page.getByRole('checkbox', { name: 'Security alerts' }).click();
+    await expect.element(parent).toBeChecked();
+    await expect.element(parent).not.toBePartiallyChecked();
+  } finally {
+    story.remove();
+  }
 });
 
 function ensureTokens(): void {

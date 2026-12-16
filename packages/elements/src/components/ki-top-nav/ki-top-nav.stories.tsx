@@ -164,13 +164,22 @@ export const CenteredTitle: Story = {
   ),
 };
 
-export const SearchAppBar: Story = {
-  render: () => (
-    <ki-top-nav variant="app-bar" screenTitle="Project search">
-      <ki-icon-button slot="leading" variant="quaternary" label="Back">
-        <ki-icon name="arrow-left" />
-      </ki-icon-button>
-      <input slot="search" type="search" aria-label="Search projects" />
-    </ki-top-nav>
-  ),
-};
+export const SearchAppBar = {
+  render: () =>
+    h(
+      'ki-top-nav',
+      { variant: 'app-bar', screenTitle: 'Project search' },
+      h(
+        'ki-icon-button',
+        { slot: 'leading', variant: 'quaternary', label: 'Back' },
+        h('ki-icon', { name: 'arrow-left' }),
+      ),
+      h('ki-input', {
+        slot: 'search',
+        type: 'search',
+        label: 'Search projects',
+        labelHidden: true,
+        placeholder: 'Search projects',
+      }),
+    ),
+} satisfies Story;

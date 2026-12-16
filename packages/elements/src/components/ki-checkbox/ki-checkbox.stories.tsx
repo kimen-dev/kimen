@@ -58,8 +58,25 @@ export const Disabled: Story = {
   parameters: { slots: { default: 'Unavailable option' } },
 };
 
-/** Parent/child partial selection is application-level wiring. */
-export const SelectAll: Story = {
+function syncSelection(event: Event): void {
+  const group = event.currentTarget as HTMLElement;
+  const [parent, ...children] = group.querySelectorAll('ki-checkbox');
+  if (!parent) return;
+
+  if (event.target === parent) {
+    children.forEach((child) => {
+      child.checked = parent.checked;
+    });
+    return;
+  }
+
+  const checked = children.filter((child) => child.checked).length;
+  parent.checked = checked === children.length;
+  parent.indeterminate = checked > 0 && !parent.checked;
+}
+
+/** Parent and children synchronize checked and mixed states on every change. */
+export const SelectAll = {
   render: () => {
     const children = [
       { label: 'Product updates', checked: true },
@@ -67,11 +84,11 @@ export const SelectAll: Story = {
       { label: 'Research invitations', checked: false },
     ];
 
-    return (
-      <div style={{ display: 'grid', gap: '0.75rem' }}>
-        {h('ki-checkbox', { indeterminate: true }, 'Select all notifications')}
-        {children.map((child) => h('ki-checkbox', { checked: child.checked }, child.label))}
-      </div>
+    return h(
+      'div',
+      { style: { display: 'grid', gap: 'var(--ki-layout-spacing-xl)' }, onChange: syncSelection },
+      h('ki-checkbox', { indeterminate: true }, 'Select all notifications'),
+      ...children.map((child) => h('ki-checkbox', { checked: child.checked }, child.label)),
     );
   },
-};
+} satisfies Story;
