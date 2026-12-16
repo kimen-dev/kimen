@@ -990,6 +990,32 @@ describe('ki-dialog in a real browser', () => {
     },
   );
 
+  it('S25 accepts a show-modal command after native close and before completion', async () => {
+    cleanup();
+    const el = await mountDialog({ id: 'confirm' });
+    const dialog = internalDialog(el);
+    const invoker = document.createElement('ki-button');
+    invoker.setAttribute('commandfor', el.id);
+    invoker.setAttribute('command', 'show-modal');
+    invoker.textContent = 'Open confirmation';
+    document.body.prepend(invoker);
+    const trigger = page.getByRole('button', { name: 'Open confirmation' });
+    const lifecycle: string[] = [];
+    el.addEventListener('ki-open', () => lifecycle.push('open'));
+    el.addEventListener('ki-close', () => lifecycle.push('close'));
+
+    await trigger.click();
+    await expect.poll(() => lifecycle).toEqual(['open']);
+    dialog.close();
+    expect(internalDialog(el).matches(':modal')).toBe(false);
+    expect(lifecycle).toEqual(['open']);
+    (trigger.element() as HTMLButtonElement).click();
+
+    await expect.poll(() => lifecycle).toEqual(['open', 'close', 'open']);
+    await expect.element(page.getByRole('dialog', { name: 'Delete account?' })).toBeVisible();
+    await el.close();
+  });
+
   it('S25 coalesces reentrant close and show-modal commands before applying visibility', async () => {
     cleanup();
     const el = await mountDialog();
