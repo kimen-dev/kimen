@@ -378,9 +378,10 @@ export class KiTimeSlotPicker {
               ? `${selectedDay.name} · ${this.formats?.range(selected, selectedDay.slots) ?? ''} ${zone}`
               : this.showError && !this.internals.validity.valid
                 ? this.internals.validationMessage
-                : !slots.some(({ available }) => available)
-                  ? text('emptyLabel', this.emptyLabel)
-                  : ''}
+                : ''}
+            {!slots.some(({ available }) => available) && (
+              <span class="availability">{text('emptyLabel', this.emptyLabel)}</span>
+            )}
           </span>
           <ki-button
             type="button"

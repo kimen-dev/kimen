@@ -235,3 +235,22 @@ it('S8 reveals a fully booked day with day navigation', async () => {
   await expect.element(slot('12:45')).toBeDisabled();
   expect(picker.value).toBe('');
 });
+
+it('announces a booked day while retaining a selected time on another day', async () => {
+  const { picker, form } = mount();
+  picker.slots = [...(picker.slots ?? []), { start: '2026-12-03T11:00:00Z', available: false }];
+  const summary = page.getByRole('status').filter({ hasText: 'Tuesday, 1 December 2026' });
+  await slot('10:00').click();
+  await expect.poll(() => summary.query()?.textContent).toMatch(/10:00.*10:30 Europe\/Madrid/);
+  await page.getByRole('radio', { name: 'Thu 3' }).click();
+  await expect.element(slot('12:00')).toBeDisabled();
+  await expect
+    .element(page.getByRole('status').filter({ hasText: 'No available times' }))
+    .toBeVisible();
+  await expect.element(summary).toBeVisible();
+  expect(new FormData(form).get('appointment')).toBe(start);
+  await page.getByRole('radio', { name: 'Tue 1' }).click();
+  await expect
+    .element(page.getByText('No available times', { exact: true }))
+    .not.toBeInTheDocument();
+});

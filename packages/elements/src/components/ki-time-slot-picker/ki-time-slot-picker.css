@@ -109,6 +109,10 @@
   font-weight: var(--ki-typography-weight-body-semibold);
 }
 
+.availability {
+  display: block;
+}
+
 [part="slot"]:is(:active, [data-ki-pressed]):not(:disabled, [aria-pressed="true"]),
 [part="slot"][aria-pressed="true"]:is(:active, [data-ki-pressed]):not(:disabled) {
   background-image: linear-gradient(
