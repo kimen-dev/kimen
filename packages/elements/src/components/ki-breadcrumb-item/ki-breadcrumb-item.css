@@ -17,8 +17,16 @@
   border-radius: var(--ki-breadcrumb-radius);
   background-color: var(--_ki-breadcrumb-link-bg, var(--ki-breadcrumb-bg));
   color: var(--_ki-breadcrumb-link-fg, var(--ki-breadcrumb-fg));
-  padding-block: var(--ki-breadcrumb-padding-block);
-  padding-inline: var(--ki-breadcrumb-padding-inline);
+  padding-block: max(
+    0px,
+    calc(
+      var(--ki-breadcrumb-padding-block) *
+      var(--ki-density-space-scale) +
+      var(--ki-density-control-offset) /
+      2
+    )
+  );
+  padding-inline: calc(var(--ki-breadcrumb-padding-inline) * var(--ki-density-space-scale));
   overflow-wrap: anywhere;
   text-decoration: var(--_ki-breadcrumb-link-decoration, underline);
   text-underline-offset: var(--ki-typography-underline-offset);
