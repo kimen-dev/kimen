@@ -98,7 +98,7 @@
   inline-size: var(--ki-glyph-size-sm);
   block-size: var(--ki-glyph-size-sm);
   border: 0;
-  border-radius: var(--ki-corner-activity-mark);
+  border-radius: var(--ki-slider-thumb-radius);
   background-color: var(--ki-audio-progress-bg);
 }
 
@@ -106,7 +106,7 @@
   inline-size: var(--ki-glyph-size-sm);
   block-size: var(--ki-glyph-size-sm);
   border: 0;
-  border-radius: var(--ki-corner-activity-mark);
+  border-radius: var(--ki-slider-thumb-radius);
   background-color: var(--ki-audio-progress-bg);
 }
 

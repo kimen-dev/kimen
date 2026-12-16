@@ -43,6 +43,7 @@
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
 --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
+--ki-slider-thumb-radius:var(--ki-radius-component-xs);
 --ki-contrast-more-card-border-color:var(--ki-outline-strong);
 --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
 }

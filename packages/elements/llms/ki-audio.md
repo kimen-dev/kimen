@@ -172,6 +172,7 @@ None.
 - `--ki-media-layout-inline-max`: Maximum inline size of a self-contained media control panel. Default: `var(--ki-size-surface-md)`.
 - `--ki-scale-control-coarse-target`: Minimum grip target when a value scale has a coarse primary pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-scale-control-track-height`: Thickness of the inactive rail of a value scale. Default: `var(--ki-space-xs)`.
+- `--ki-slider-thumb-radius`: Corner radius of the visible grip. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
 - `--ki-spacing-action-inset`: Interior space at the edge of an action surface or divider. Default: `var(--ki-space-xs)`.
 - `--ki-spacing-block`: Deprecated alias kept for pre-Fase-1 consumers; use ki.space.xl. Default: `var(--ki-space-xl)`.
 - `--ki-spacing-media-caption`: Block spacing between a media frame and its caption. Default: `var(--ki-space-xs)`.

@@ -597,3 +597,21 @@ it('reduces the play height in compact density and keeps a keyboard focus glow',
   control.focus();
   expectFocusRing(control);
 });
+
+it('paints the seek thumb with the 6px onmars slider corners', async () => {
+  const { host } = await mountRecording({ currentTime: 180 });
+  const input = seekInput(host);
+  const screenshot = () => page.screenshot({ element: input, save: false });
+  const before = await screenshot();
+  const override = document.createElement('style');
+  const paint = (radius: string) => {
+    override.textContent = `
+      .seek::-webkit-slider-thumb { border-radius: ${radius}; }
+      .seek::-moz-range-thumb { border-radius: ${radius}; }
+    `;
+    return screenshot();
+  };
+  host.shadowRoot?.append(override);
+  expect(before === (await paint('6px')), 'seek thumb with 6px corners').toBe(true);
+  expect(before === (await paint('50%')), 'seek thumb with circular corners').toBe(false);
+});
