@@ -1460,8 +1460,10 @@ const BLOCK_UPDATE_SHARED_DELTAS = {
 // 2,174,705 B raw, the data profile at 63,702 B Brotli and MCP startup at
 // 1,104,721 B gzip and 797,580 B Brotli; the Apps document gzip and Brotli
 // (527,587 and 393,059 B) come from the CI zlib locally, with 128 B kept.
+// The GenUI host weighs 280,999 B raw, 66,681 B gzip and 57,161 B Brotli.
 // Keep 64 B above each other exceeded measurement.
 const DESIGN_REVIEW_2_SHARED_DELTAS = {
+  genuiHost: { raw: 1_143, gzip: 324, brotli: 278 },
   mcpApps: { raw: 1_431, gzip: 474, brotli: 445 },
   mcpAppsData: { brotli: 84 },
   mcpServer: { gzip: 536, brotli: 1_843 },
