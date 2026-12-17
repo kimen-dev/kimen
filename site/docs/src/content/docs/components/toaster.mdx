@@ -12,8 +12,9 @@ ones, without covering the page beside them.
 
 ```html
 <ki-toaster placement="bottom-end"></ki-toaster>
-<script>
-  document.querySelector('ki-toaster').show({
+<script type="module">
+  await Promise.all(['ki-toaster', 'ki-toast'].map((tag) => customElements.whenDefined(tag)));
+  await document.querySelector('ki-toaster').show({
     tone: 'success',
     title: 'Changes saved',
     message: 'Workspace settings are up to date.',

@@ -144,6 +144,7 @@
 
 @media (pointer: coarse) {
   [part="filter"] {
+    font-size: max(var(--ki-menu-font-size), var(--ki-input-font-size-touch));
     min-block-size: max(var(--ki-menu-touch-target), var(--ki-density-target-min));
   }
 

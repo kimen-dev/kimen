@@ -562,7 +562,7 @@ export class KiChart {
             : model?.sankey !== undefined ||
               (model?.overlay?.size ?? 0) > 0 ||
               model?.bands.some((band) => band.values.length > 0) === true);
-    const { columns, legend, tableRows, details } = chartReading(
+    const { columns, numericColumns, legend, tableRows, details } = chartReading(
       options,
       model,
       donut,
@@ -868,7 +868,15 @@ export class KiChart {
             >
               {this.tableOpen ? this.t('hideDataLabel') : this.t('viewDataLabel')}
             </button>
-            <div id="data" hidden={!this.tableOpen}>
+            <div
+              id="data"
+              class="scroller"
+              hidden={!this.tableOpen}
+              role="region"
+              aria-label={this.t('viewDataLabel')}
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Give an overflowing table a native keyboard scroll stop.
+              tabindex={0}
+            >
               {this.tableOpen && (
                 <table part="table">
                   <caption class="sr">{this.heading}</caption>
@@ -887,11 +895,20 @@ export class KiChart {
                         <tr key={index}>
                           {cells.map((cell, cellIndex) =>
                             cellIndex === 0 ? (
-                              <th key={cellIndex} scope="row">
+                              <th
+                                key={cellIndex}
+                                scope="row"
+                                class={{ numeric: numericColumns[cellIndex] === true }}
+                              >
                                 {cell}
                               </th>
                             ) : (
-                              <td key={cellIndex}>{cell}</td>
+                              <td
+                                key={cellIndex}
+                                class={{ numeric: numericColumns[cellIndex] === true }}
+                              >
+                                {cell}
+                              </td>
                             ),
                           )}
                         </tr>

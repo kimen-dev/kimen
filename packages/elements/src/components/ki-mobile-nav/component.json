@@ -36,7 +36,7 @@
       "tenComponents": 3
     },
     "worstCase": {
-      "brotli": 12425
+      "brotli": 12506
     }
   }
 }

@@ -401,6 +401,8 @@
           "css:--ki-breadcrumb-separator",
           "css:--ki-breadcrumb-separator-size",
           "css:--ki-breadcrumb-separator-stroke",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
@@ -459,6 +461,8 @@
           "css:--ki-breadcrumb-padding-block",
           "css:--ki-breadcrumb-padding-inline",
           "css:--ki-breadcrumb-radius",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
@@ -932,6 +936,8 @@
 
           "css:--ki-button-group-seam-overlap",
           "css:--ki-button-group-toolbar-gap",
+          "css:--ki-focus-ring-offset",
+          "css:--ki-focus-ring-width",
           "css:--ki-typography-family-body"
         ],
         "reason": "Native views resolve tokens through the theme provider."
@@ -1191,6 +1197,9 @@
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
+          "css:--ki-surface-disabled-low-em",
+          "css:--ki-surface-disabled-med-em",
+          "css:--ki-text-base-em",
           "css:--ki-typography-family-body"
         ],
         "reason": "The native theme resolves these tokens."
@@ -1696,7 +1705,8 @@
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
           "css:--ki-motion-duration-fast",
-          "css:--ki-motion-easing-out"
+          "css:--ki-motion-easing-out",
+          "css:--ki-surface-hover-overlay"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       }
@@ -2068,6 +2078,8 @@
           "css:--ki-context-meter-trigger-fg",
           "css:--ki-context-meter-warning-fg",
           "css:--ki-context-meter-warning-mark",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
           "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
@@ -2162,6 +2174,8 @@
           "css:--ki-conversation-list-row-current-bg",
           "css:--ki-conversation-list-row-current-fg",
           "css:--ki-conversation-list-row-hover-bg",
+          "css:--ki-density-control-offset",
+          "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
           "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
@@ -2818,6 +2832,7 @@
           "css:--ki-focus-ring-offset",
 
           "css:--ki-corner-control",
+          "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
           "css:--ki-dialog-backdrop-bg",
@@ -4425,6 +4440,8 @@
           "css:--ki-list-item-xl-secondary-line-height",
           "css:--ki-motion-duration-fast",
           "css:--ki-motion-easing-out",
+          "css:--ki-surface-disabled-low-em",
+          "css:--ki-text-base-em",
           "css:--ki-typography-family-body"
         ],
         "reason": "Native views consume generated theme values through the provider."
@@ -4464,6 +4481,7 @@
         "members": [
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
+          "css:--ki-input-font-size-touch",
           "css:--ki-menu-backdrop-filter",
           "css:--ki-menu-bg",
           "css:--ki-menu-bg-image",
@@ -6368,6 +6386,7 @@
           "css:--ki-motion-duration-fast",
           "css:--ki-motion-easing-out",
           "css:--ki-motion-easing-standard",
+          "css:--ki-motion-scale-pressed",
           "css:--ki-option-disabled-bg",
           "css:--ki-option-disabled-fg",
           "css:--ki-option-end-fg",
@@ -6574,7 +6593,8 @@
           "css:--ki-show-more-content-line-height",
           "css:--ki-show-more-control-gap",
           "css:--ki-typography-family-body",
-          "css:--ki-typography-size-body-1"
+          "css:--ki-typography-size-body-1",
+          "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       }
@@ -7466,6 +7486,7 @@
           "css:--ki-motion-duration-fast",
           "css:--ki-motion-easing-out",
           "css:--ki-motion-easing-standard",
+          "css:--ki-motion-scale-pressed",
           "css:--ki-tab-backdrop-filter",
           "css:--ki-tab-bg-image",
           "css:--ki-tab-focus-ring-color",
@@ -8451,6 +8472,7 @@
         "members": [
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
+          "css:--ki-layout-touch-target",
           "css:--ki-tree-disclosure-duration",
           "css:--ki-tree-disclosure-easing",
           "css:--ki-tree-edge-width",
@@ -9188,6 +9210,7 @@
           "css:--ki-citation-radius",
           "css:--ki-citation-size",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",

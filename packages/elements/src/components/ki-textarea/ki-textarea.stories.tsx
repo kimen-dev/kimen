@@ -31,8 +31,9 @@ export const Playground: Story = {};
 
 /** Stable multiline heights are expressed by rows. */
 export const Rows: Story = {
+  parameters: { layout: 'padded' },
   render: (args) => (
-    <div style={{ display: 'grid', gap: '0.75rem', inlineSize: '24rem' }}>
+    <div style={{ display: 'grid', gap: '0.75rem', maxInlineSize: '24rem', marginInline: 'auto' }}>
       {[2, 4, 8].map((rows) => (
         <ki-textarea {...args} label={`${String(rows)} rows`} rows={rows} />
       ))}

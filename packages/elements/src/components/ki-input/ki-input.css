@@ -233,6 +233,10 @@
     calc(-1 * var(--_ki-field-border-block-end, var(--ki-input-border-block-end-width)));
 }
 
+[part="input"][type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+
 [part="input"]::placeholder {
   color: var(--_ki-field-appearance-placeholder-fg, var(--_ki-field-placeholder-fg));
 }

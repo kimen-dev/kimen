@@ -137,4 +137,6 @@ None.
 - `--ki-button-group-seam-overlap`: Shared-edge overlap between adjacent attached actions. Default: `var(--ki-spacing-action-hairline)`.
 - `--ki-button-group-toolbar-gap`: Gap between toolbar actions. Default: `var(--ki-spacing-action-compact-gap)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
+- `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
+- `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

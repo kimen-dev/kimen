@@ -1,0 +1,9 @@
+<div data-voice-input-example><slot /></div>
+
+<script>
+  import { connectVoiceInputDemos } from '../../../examples/voice-input';
+
+  for (const demo of document.querySelectorAll('[data-voice-input-example]')) {
+    connectVoiceInputDemos(demo);
+  }
+</script>

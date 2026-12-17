@@ -41,9 +41,12 @@ ki-dialog::part(body) {
   display: flex;
   align-items: center;
   gap: var(--ki-layout-spacing-md);
-  min-block-size: var(--ki-command-palette-search-height);
+  min-block-size: max(
+    var(--ki-density-target-min),
+    calc(var(--ki-command-palette-search-height) + var(--ki-density-control-offset))
+  );
   margin: var(--_ki-onmars, var(--ki-layout-spacing-md)) var(--_ki-material3, 0);
-  padding-inline: var(--ki-layout-spacing-3xl);
+  padding-inline: calc(var(--ki-layout-spacing-3xl) * var(--ki-density-space-scale));
   background: var(--ki-input-rest-bg);
   border-block-end: var(--ki-menu-border-width) solid var(--ki-menu-border);
   border-radius: var(--_ki-onmars, max(0px, var(--ki-dialog-radius) - var(--ki-layout-spacing-md)))

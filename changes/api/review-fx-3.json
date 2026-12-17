@@ -1,0 +1,46 @@
+{
+  "baselineSha256": "95979a85c9097db74c9f008f39855b29c5fadc88d9b38eb853f4c46730649c53",
+  "baselineVersions": {
+    "@kimen/elements": "0.13.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/cssProperties/--ki-density-control-offset": {
+      "after": "dfd1c05db6b252a1fd35afeb4341786f2f0b2facc755351a3253846198d08bbc",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-breadcrumb-item/cssProperties/--ki-density-space-scale": {
+      "after": "f1846a391f3029280219985c6dc282600c7c8b0fe079d4ff78c7fb4c8b6a259a",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-breadcrumb/cssProperties/--ki-density-control-offset": {
+      "after": "dfd1c05db6b252a1fd35afeb4341786f2f0b2facc755351a3253846198d08bbc",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-breadcrumb/cssProperties/--ki-density-space-scale": {
+      "after": "f1846a391f3029280219985c6dc282600c7c8b0fe079d4ff78c7fb4c8b6a259a",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-chip/cssProperties/--ki-surface-hover-overlay": {
+      "after": "1775840085a57fa247a5eaaadc16b7e2c2909b8307f7d2256942ed67455086fc",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tab/cssProperties/--ki-motion-scale-pressed": {
+      "after": "03b1d4a16b253afc60839a599c0a329d0d0bc6b1eafd4f6d95af40c7fadfe87b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-top-nav/cssProperties/--ki-density-control-offset": {
+      "after": "dfd1c05db6b252a1fd35afeb4341786f2f0b2facc755351a3253846198d08bbc",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tree-item/cssProperties/--ki-layout-touch-target": {
+      "after": "0962ef2b3dc51a691b0648fb1c9946bcdd38a6fa5f845de7bda9f6db59bcbacf",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Expose the existing density, hover and motion tokens used by the corrected web components.",
+  "release": "minor",
+  "schemaVersion": 3
+}

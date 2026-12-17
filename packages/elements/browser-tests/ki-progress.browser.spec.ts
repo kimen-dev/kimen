@@ -228,6 +228,8 @@ describe('ki-progress in a real browser', () => {
       { value: '40', max: '0', expected: '40', ratio: 0.4, normalizedMax: '100' },
       { value: '40', max: '-5', expected: '40', ratio: 0.4, normalizedMax: '100' },
       { value: '40', max: 'abc', expected: '40', ratio: 0.4, normalizedMax: '100' },
+      { value: '12files', max: '30files', expected: '0', ratio: 0, normalizedMax: '100' },
+      { value: '12.5', max: '30.5', expected: '0', ratio: 0, normalizedMax: '100' },
     ];
 
     for (const row of cases) {
@@ -236,6 +238,26 @@ describe('ki-progress in a real browser', () => {
       expect(progressbar(el).getAttribute('aria-valuemax')).toBe(row.normalizedMax ?? row.max);
       expect(linearFillRatio(el)).toBeCloseTo(row.ratio, 1);
     }
+  });
+
+  it('S13 falls back for malformed attribute updates and retains numeric property writes', async () => {
+    cleanup();
+    await cleanupMedia();
+    const el = await mount({ label: 'Uploading report.pdf', value: '12', max: '30' });
+
+    el.setAttribute('value', '12files');
+    el.setAttribute('max', '30files');
+    await expect.poll(() => progressbar(el).getAttribute('aria-valuenow')).toBe('0');
+    expect(progressbar(el).getAttribute('aria-valuemax')).toBe('100');
+    await waitForFillRatio(el, 0);
+
+    el.value = 12.5;
+    el.max = 25.5;
+    await expect.poll(() => progressbar(el).getAttribute('aria-valuenow')).toBe('12.5');
+    expect(progressbar(el).getAttribute('aria-valuemax')).toBe('25.5');
+    await waitForFillRatio(el, 12.5 / 25.5);
+    expect(el.getAttribute('value')).toBe('12.5');
+    expect(el.getAttribute('max')).toBe('25.5');
   });
 
   it('S1 paints the completed part in a colour the track does not share', async () => {

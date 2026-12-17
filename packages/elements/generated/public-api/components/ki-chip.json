@@ -458,6 +458,14 @@
         "replacement": null,
         "required": false,
         "type": null
+      },
+      "--ki-surface-hover-overlay": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface hover overlay.",
+        "replacement": null,
+        "required": false,
+        "type": null
       }
     },
     "description": "A compact filter toggle, removable picked value, or contextual action.",

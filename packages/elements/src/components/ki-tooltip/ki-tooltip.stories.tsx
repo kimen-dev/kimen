@@ -83,7 +83,9 @@ export const Placements: Story = {
 export const ViewportEdge: Story = {
   args: { placement: 'top' },
   render: (args) => (
-    <div style={{ minBlockSize: '10rem', minInlineSize: '20rem' }}>
+    <div
+      style={{ position: 'fixed', insetBlockStart: '0', insetInlineStart: 'var(--ki-space-2xl)' }}
+    >
       <ki-tooltip {...args}>
         <button type="button" style={triggerStyle}>
           Edge
@@ -133,8 +135,6 @@ export const InsideDialog: Story = {
       open
       style={{
         position: 'static',
-        display: 'flex',
-        gap: 'var(--ki-space-md)',
         padding: 'var(--ki-space-4xl)',
         border: '1px solid var(--ki-outline-low-em)',
         borderRadius: 'var(--ki-radius-lg)',
@@ -142,14 +142,18 @@ export const InsideDialog: Story = {
         color: 'var(--ki-text-high-em)',
       }}
     >
-      <ki-tooltip {...args}>
-        <button type="button" style={triggerStyle}>
-          Send
-        </button>
-      </ki-tooltip>
-      <button type="button" style={triggerStyle}>
-        Close
-      </button>
+      <div style={{ display: 'flex', gap: 'var(--ki-space-md)' }}>
+        <ki-tooltip {...args}>
+          <button type="button" style={triggerStyle}>
+            Send
+          </button>
+        </ki-tooltip>
+        <form method="dialog">
+          <button type="submit" style={triggerStyle}>
+            Close
+          </button>
+        </form>
+      </div>
     </dialog>
   ),
   play: focusTrigger,

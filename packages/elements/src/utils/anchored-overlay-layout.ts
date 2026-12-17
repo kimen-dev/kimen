@@ -8,6 +8,8 @@ interface OverlayPositionOptions {
   placement: OverlayPlacement;
   /** Gap in CSS pixels, optionally resolved once the popup is visible. */
   offset?: number | ((popup: HTMLElement) => number);
+  /** Space reserved at the viewport edges for the popup's outer focus ring. */
+  viewportInset?: (popup: HTMLElement) => number;
   /** Optional CSS anchor-name supplied by the component. */
   anchorName?: AnchorName;
   /** The native popover invoker when CSS uses the implicit anchor. */
@@ -78,6 +80,7 @@ function movePopup(
   options: OverlayPositionOptions,
   triggerRect: DOMRectReadOnly,
   offset: number,
+  viewportInset: number,
 ): void {
   const dir = viewport.getComputedStyle(anchor).direction === 'rtl' ? 'rtl' : 'ltr';
   const popupRect = popup.getBoundingClientRect();
@@ -89,6 +92,7 @@ function movePopup(
     triggerRect,
     popupRect,
     viewport: { width, height },
+    viewportInset,
   });
   const name = options.anchorName;
   const source = options.source;
@@ -128,18 +132,19 @@ export function anchoredOverlayPosition(options: OverlayPositionOptions): Overla
     const originalTop = popup.style.top;
     const readGap = () =>
       typeof options.offset === 'function' ? options.offset(popup) : (options.offset ?? 0);
+    const readInset = () => options.viewportInset?.(popup) ?? 0;
     const tracker = trackOverlayPosition(
       popup,
       trigger,
       view,
       onMove,
       onDisconnect,
-      () => overlayPlacementKey(popup, trigger, view, readGap()),
+      () => overlayPlacementKey(popup, trigger, view, readGap(), readInset()),
       options.externalFrames,
     );
     return {
       update(bounds = trigger.getBoundingClientRect()) {
-        movePopup(popup, trigger, view, options, bounds, readGap());
+        movePopup(popup, trigger, view, options, bounds, readGap(), readInset());
       },
       sample: tracker.sample,
       cleanup() {

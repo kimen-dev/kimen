@@ -1,5 +1,6 @@
 import { requireForcedColorsQuery } from '../../../browser-tests/suite-applicability';
 // @spec:180-ki-chart
+import { render } from '@stencil/core';
 import tokens from '@kimen/tokens/css?raw';
 import material3 from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -17,6 +18,7 @@ import { verifiesPaintedLabel } from '../../../browser-tests/painted-label';
 import { defineCustomElement } from '../../../dist/components/ki-chart.js';
 import { defineCustomElement as defineSparkline } from '../../../dist/components/ki-sparkline.js';
 import { chartExamples, chartExampleType } from './chart-example';
+import { Playground } from './ki-chart.stories';
 
 const fixture = document.createElement('main');
 const style = document.createElement('style');
@@ -412,6 +414,39 @@ it('lists all donut categories and the size encoded by scatter area', async () =
   expect(tableRows(scatter)).toEqual([['Hosted S', '230', 'Hosted', '81', '49']]);
 });
 
+it('S6 keeps exact scatter counts on one line in the table at 320px', async () => {
+  const chart = mount('scatter', {
+    x: { field: 'cost', type: 'quantitative', title: 'Cost per 1,000 calls (USD)' },
+    y: { field: 'ms', type: 'quantitative', title: 'Median latency (ms)' },
+    color: { field: 'tier' },
+    size: { field: 'calls' },
+    data: {
+      rows: [
+        { name: 'Small A', cost: 0.2, ms: 310, calls: 4200, tier: 'Small' },
+        { name: 'Small B', cost: 0.35, ms: 380, calls: 2600, tier: 'Small' },
+        { name: 'Medium A', cost: 1.1, ms: 620, calls: 3100, tier: 'Medium' },
+        { name: 'Medium B', cost: 1.4, ms: 700, calls: 1500, tier: 'Medium' },
+        { name: 'Large A', cost: 4.8, ms: 860, calls: 1900, tier: 'Large' },
+        { name: 'Large B', cost: 6.1, ms: 1140, calls: 700, tier: 'Large' },
+      ],
+    },
+  });
+  chart.style.inlineSize = '320px';
+  await openTable(chart);
+  const table = page.elementLocator(chart).getByRole('table');
+  // Every matching cell: 700 is both a latency and a call count.
+  const lineCounts = (value: string) =>
+    table
+      .getByRole('cell', { name: value, exact: true })
+      .elements()
+      .map((cell) => {
+        const range = document.createRange();
+        range.selectNodeContents(cell);
+        return new Set([...range.getClientRects()].map(({ top }) => top)).size;
+      });
+  expect([...lineCounts('4,200'), ...lineCounts('700')]).toEqual([1, 1, 1]);
+});
+
 it('S13 scrolls dense grouped bars without losing widths or keyboard targets', async () => {
   const chart = mount('bar', {
     data: {
@@ -602,6 +637,33 @@ it('S18 follows a ranked destination from the single plot Tab stop', async () =>
   } finally {
     history.replaceState(history.state, '', initialUrl);
   }
+});
+
+it('S18 follows the bar-list Playground link to the example in its canvas', async () => {
+  const canvas = document.createElement('div');
+  fixture.append(canvas);
+  render(Playground.render({ example: 'bar-list' }), canvas);
+  const story = page.elementLocator(canvas);
+  const link = story.getByRole('link', { name: 'Search across the documentation and examples' });
+  const destination = story.getByRole('heading', { name: 'Link a ranked row' });
+  const initialUrl = location.href;
+  try {
+    await link.click();
+    await expect.poll(() => document.querySelector(':target')).toBe(destination.element());
+  } finally {
+    history.replaceState(history.state, '', initialUrl);
+  }
+});
+
+it('S17 gives the bar-list Playground a finding supported by its rankings', async () => {
+  const canvas = document.createElement('div');
+  fixture.append(canvas);
+  render(Playground.render({ example: 'bar-list' }), canvas);
+  const story = page.elementLocator(canvas);
+  await expect.element(story.getByRole('heading', { name: 'Most used agent tasks' })).toBeVisible();
+  await expect
+    .element(story.getByText('Documentation search leads with 12,840 uses.'))
+    .toBeVisible();
 });
 
 it('S19 presents tracker status words in the legend, popup and table', async () => {

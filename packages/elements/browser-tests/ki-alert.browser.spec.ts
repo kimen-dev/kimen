@@ -395,12 +395,21 @@ describe('ki-alert in a real browser', () => {
     const region = document.createElement('main');
     document.body.append(region);
     const el = await mount('Backup completed', { dismissible: true }, region);
+    const next = document.createElement('button');
+    next.textContent = 'Save';
+    region.append(next);
     const message = page.getByText('Backup completed', { exact: true });
     const button = page.getByRole('button', { name: 'Dismiss' });
     const events: CustomEvent<null>[] = [];
+    const stateAtDismiss: unknown[] = [];
     region.addEventListener('ki-dismiss', (event) => {
       event.preventDefault();
       events.push(event as CustomEvent<null>);
+      stateAtDismiss.push({
+        reflected: el.hasAttribute('dismissed'),
+        liveRegion: el.shadowRoot?.querySelector('[role="status"], [role="alert"]'),
+        focused: document.activeElement,
+      });
     });
 
     await expect.element(message).toBeVisible();
@@ -411,6 +420,7 @@ describe('ki-alert in a real browser', () => {
     await expect.element(el).not.toBeVisible();
     await expect.element(button).not.toBeInTheDocument();
     expect(el.dismissed).toBe(true);
+    expect(stateAtDismiss).toEqual([{ reflected: true, liveRegion: null, focused: next }]);
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({
       target: el,

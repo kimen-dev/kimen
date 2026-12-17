@@ -1,9 +1,20 @@
 // @spec:291-html-doc-examples
 import { expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
+import toasterWorkshop from '../docs/components/toaster.mdx?raw';
 import { axeKnownFindings } from './axe-known-findings';
 import { exampleCodeBlocks } from './doc-example-markdown';
 import { reactGuideFile, reactGuideFiles } from './doc-react-guide';
+
+// The published page, read like the guide below: a glob keeps the docs site
+// out of this package's build graph (a direct import made a task cycle).
+const [toasterDocs = ''] = Object.values(
+  import.meta.glob<string>('../../../site/docs/src/content/docs/components/toaster.mdx', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+);
 
 const files = {
   ...reactGuideFiles,
@@ -55,6 +66,47 @@ const examples = Object.entries(files)
 it('S1: discovers published HTML blocks', () => {
   expect(examples.length).toBeGreaterThan(0);
   expect(examples.some(({ file }) => file === reactGuideFile)).toBe(true);
+});
+
+it.each([
+  { surface: 'docs site', markdown: toasterDocs },
+  { surface: 'workshop', markdown: toasterWorkshop },
+])(
+  'the $surface toaster snippet raises a toast when registration follows HTML parsing',
+  async ({ markdown }) => {
+    const snippet = exampleCodeBlocks(markdown).find(({ lang }) => lang === 'html');
+    if (!snippet) throw new Error('Missing published toaster snippet');
+
+    const verifyToast = `
+    window.kimenDocExampleSetup = (async () => {
+      await Promise.all(['ki-toaster', 'ki-toast'].map(tag => customElements.whenDefined(tag)));
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const toast = document.querySelector('ki-toaster > ki-toast');
+      if (!toast?.textContent.includes('Workspace settings are up to date.')) {
+        throw new Error('The published snippet did not raise its toast');
+      }
+    })();
+  `;
+    expect(await commands.auditDocExample(snippet.value, verifyToast)).toEqual([]);
+  },
+  20_000,
+);
+
+const sourcesDocs = import.meta.glob<string>(
+  '../src/components/{ki-citation,ki-source}/docs/site.mdx',
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+);
+
+it.each(['ki-citation', 'ki-source'])('links from the %s docs to the Sources page', (tag) => {
+  const markdown = sourcesDocs[`../src/components/${tag}/docs/site.mdx`] ?? '';
+  const href = /\[Sources disclosure\]\(([^)]+)\)/u.exec(markdown)?.[1];
+  expect(new URL(href ?? '', `https://kimen.dev/docs/components/${tag.slice(3)}/`).pathname).toBe(
+    '/docs/components/sources/',
+  );
 });
 
 it('S3: every reviewed axe entry refers to a published HTML block', () => {

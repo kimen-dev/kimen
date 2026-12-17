@@ -35,6 +35,9 @@ export const Playground: Story = {
         minInlineSize: '14rem',
       }}
     >
+      <p id="event" tabIndex={-1} style={{ justifySelf: 'start', alignSelf: 'start' }}>
+        Your events
+      </p>
       <ki-fab-menu {...args}>{actions()}</ki-fab-menu>
     </div>
   ),

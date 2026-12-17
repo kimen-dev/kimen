@@ -98,7 +98,7 @@
   inline-size: var(--ki-glyph-size-sm);
   block-size: var(--ki-glyph-size-sm);
   border: 0;
-  border-radius: var(--ki-corner-activity-mark);
+  border-radius: var(--ki-slider-thumb-radius);
   background-color: var(--ki-audio-progress-bg);
 }
 
@@ -106,7 +106,7 @@
   inline-size: var(--ki-glyph-size-sm);
   block-size: var(--ki-glyph-size-sm);
   border: 0;
-  border-radius: var(--ki-corner-activity-mark);
+  border-radius: var(--ki-slider-thumb-radius);
   background-color: var(--ki-audio-progress-bg);
 }
 
@@ -256,6 +256,7 @@
 ::slotted(a[href]:focus-visible) {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--ki-focus-primary);
 }
 
 @media (pointer: coarse) {
@@ -314,10 +315,6 @@
   ::slotted(a[href]:focus-visible) {
     outline-color: Highlight;
   }
-}
-
-:is([part="play"], [part="speed"], [part="mute"]):focus-visible {
-  box-shadow: var(--ki-focus-primary);
 }
 
 [part="play"]:enabled:is(:active, [data-ki-pressed]) {

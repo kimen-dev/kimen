@@ -90,8 +90,8 @@
  * and gives it back with negative margins, so no tab moves. The inline-end
  * side takes no negative margin. Its padding includes a scroll pixel of
  * slack for fractional tab widths without widening the scrollport.
- * At the block end, also leave space for the indicator on a pressed icon tab
- * to move with the tab content. The negative margin keeps the divider in place. */
+ * Keep block-end clearance for the motion-distance adjustment to the press
+ * pivot. The matching negative margin keeps the divider in place. */
 .strip {
   --_ki-tabs-block-end-room: max(var(--_ki-tabs-focus-room, 0px), var(--_ki-tabs-press-room, 0px));
 

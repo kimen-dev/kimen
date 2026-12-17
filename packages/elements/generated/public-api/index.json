@@ -48036,7 +48036,8 @@
                   "--ki-icon-size-md",
                   "--ki-icon-size-sm",
                   "--ki-icon-stroke-width",
-                  "--ki-reduced-transparency-button-quaternary-neutral-active-bg"
+                  "--ki-reduced-transparency-button-quaternary-neutral-active-bg",
+                  "--ki-slider-thumb-radius"
                 ]
               },
               "ki-avatar": {
@@ -60507,6 +60508,7 @@
                   "--ki-icon-size-md",
                   "--ki-icon-size-sm",
                   "--ki-icon-stroke-width",
+                  "--ki-input-font-size-touch",
                   "--ki-list-item-selected-bg",
                   "--ki-list-item-selected-fg",
                   "--ki-menu-backdrop-filter",
@@ -63733,6 +63735,7 @@
                   "--ki-icon-size-md",
                   "--ki-icon-size-sm",
                   "--ki-icon-stroke-width",
+                  "--ki-input-font-size-touch",
                   "--ki-list-item-selected-bg",
                   "--ki-list-item-selected-fg",
                   "--ki-menu-backdrop-filter",
@@ -68842,6 +68845,7 @@
                   "--ki-icon-size-md",
                   "--ki-icon-size-sm",
                   "--ki-icon-stroke-width",
+                  "--ki-input-font-size-touch",
                   "--ki-list-item-hover-bg",
                   "--ki-list-item-hover-fg",
                   "--ki-list-item-selected-bg",
@@ -69438,6 +69442,7 @@
                   "--ki-icon-size-md",
                   "--ki-icon-size-sm",
                   "--ki-icon-stroke-width",
+                  "--ki-input-font-size-touch",
                   "--ki-list-item-selected-bg",
                   "--ki-list-item-selected-fg",
                   "--ki-menu-backdrop-filter",
@@ -136639,5 +136644,5 @@
       }
     }
   },
-  "surfaceSha256": "d9b1b288324fd06b73470ca5a33acb5cbeb08629f395775b9108f5077309a9d1"
+  "surfaceSha256": "a29bd1a1e874ea55790ecc03aef95467b10d2c7da1bff5507e747a58623bd939"
 }

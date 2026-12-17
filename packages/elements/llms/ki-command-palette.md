@@ -94,6 +94,8 @@ The search matches characters in order, even when letters are omitted. Up and Do
 - `--ki-command-palette-panel-width`: Modal width. Default: `var(--ki-size-surface-md)`.
 - `--ki-command-palette-results-max-size`: Results height limit. Default: `var(--ki-size-surface-xs)`.
 - `--ki-command-palette-search-height`: Search row height. Default: `var(--ki-button-xl-height)`.
+- `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
+- `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.
 - `--ki-dialog-radius`: Dialog corner radius (20px). Increase it for larger dialogs. Default: onmars `var(--ki-radius-component-3xl)`, material3 `var(--ki-radius-big-component-lg)`.
 - `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.

@@ -4025,6 +4025,12 @@
           "default": "var(--ki-space-xs)"
         },
         {
+          "name": "--ki-slider-thumb-radius",
+          "description": "Corner radius of the visible grip.",
+          "default": "var(--ki-radius-component-xs)",
+          "material3Default": "var(--ki-radius-round)"
+        },
+        {
           "name": "--ki-spacing-action-inset",
           "description": "Interior space at the edge of an action surface or divider.",
           "default": "var(--ki-space-xs)"
@@ -6929,6 +6935,16 @@
           "default": "var(--ki-radius-xxs)"
         },
         {
+          "name": "--ki-density-control-offset",
+          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+          "default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-density-space-scale",
+          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+          "default": "var(--ki-scale-unit)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
@@ -7157,6 +7173,16 @@
           "name": "--ki-breadcrumb-radius",
           "description": "Radius of the overflow trigger and level focus outlines.",
           "default": "var(--ki-corner-inline)"
+        },
+        {
+          "name": "--ki-density-control-offset",
+          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+          "default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-density-space-scale",
+          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+          "default": "var(--ki-scale-unit)"
         },
         {
           "name": "--ki-density-target-min",
@@ -10804,6 +10830,16 @@
           "default": "var(--ki-scale-unit)"
         },
         {
+          "name": "--ki-focus-ring-offset",
+          "description": "Gap between a focusable component and its keyboard focus ring.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
+          "name": "--ki-focus-ring-width",
+          "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+          "default": "var(--ki-space-xxs)"
+        },
+        {
           "name": "--ki-typography-family-body",
           "description": "semantic font family for typography family body.",
           "default": "var(--ki-font-family-body)"
@@ -13208,6 +13244,24 @@
           "default": "var(--ki-space-xxs)"
         },
         {
+          "name": "--ki-surface-disabled-low-em",
+          "description": "semantic color for surface disabled low em.",
+          "default": "light-dark(var(--ki-color-gray-200),var(--ki-color-white-12))",
+          "material3Default": "light-dark(#e7e0ec,var(--ki-color-white-12))"
+        },
+        {
+          "name": "--ki-surface-disabled-med-em",
+          "description": "semantic color for surface disabled med em.",
+          "default": "light-dark(var(--ki-color-gray-300),var(--ki-color-white-18))",
+          "material3Default": "light-dark(#cac4d0,rgba(255,255,255,0.16))"
+        },
+        {
+          "name": "--ki-text-base-em",
+          "description": "semantic color for text base em.",
+          "default": "light-dark(var(--ki-color-brand-base-em),var(--ki-color-white-32))",
+          "material3Default": "light-dark(#938f99,#79747e)"
+        },
+        {
           "name": "--ki-typography-family-body",
           "description": "semantic font family for typography family body.",
           "default": "var(--ki-font-family-body)"
@@ -13246,7 +13300,7 @@
         }
       ],
       "usage": {
-        "examples": "# Carousel item example\n\n```html\n<ki-carousel label=\"Getting started\" layout=\"hero\">\n  <ki-carousel-item><a href=\"/guide\">Read the guide</a></ki-carousel-item>\n  <ki-carousel-item>\n    <img slot=\"preview\" src=\"/cover.jpg\" alt=\"\">\n    <a href=\"/themes\">Explore themes</a>\n  </ki-carousel-item>\n</ki-carousel>\n```\n"
+        "examples": "# Carousel item example\n\n```html\n<ki-carousel label=\"Getting started\" layout=\"hero\">\n  <ki-carousel-item><a href=\"#guide\">Read the guide</a></ki-carousel-item>\n  <ki-carousel-item>\n    <img slot=\"preview\" src=\"/cover.jpg\" alt=\"\">\n    <a href=\"/themes\">Explore themes</a>\n  </ki-carousel-item>\n</ki-carousel>\n<p id=\"guide\">Open Settings and choose a theme for your workspace.</p>\n```\n"
       },
       "props": [],
       "methods": [],
@@ -18108,6 +18162,12 @@
           "description": "Decelerating interaction transition easing curve.",
           "default": "var(--ki-easing-out)",
           "material3Default": "cubic-bezier(0,0,0,1)"
+        },
+        {
+          "name": "--ki-surface-hover-overlay",
+          "description": "semantic color for surface hover overlay.",
+          "default": "light-dark(var(--ki-color-white-5),var(--ki-color-black-5))",
+          "material3Default": "light-dark(rgba(29,27,32,0.08),var(--ki-color-white-8))"
         }
       ],
       "tokenStates": [
@@ -18683,6 +18743,11 @@
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-focus-primary",
+          "description": "3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline.",
+          "default": "0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)"
         },
         {
           "name": "--ki-focus-ring-color",
@@ -22814,6 +22879,16 @@
           "default": "var(--ki-button-xl-height)"
         },
         {
+          "name": "--ki-density-control-offset",
+          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+          "default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-density-space-scale",
+          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+          "default": "var(--ki-scale-unit)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
@@ -24425,6 +24500,16 @@
           "default": "var(--ki-surface-warning-high-em)"
         },
         {
+          "name": "--ki-density-control-offset",
+          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+          "default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-density-space-scale",
+          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+          "default": "var(--ki-scale-unit)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
@@ -25607,6 +25692,16 @@
           "name": "--ki-conversation-list-row-hover-bg",
           "description": "Hovered row fill.",
           "default": "var(--ki-list-item-hover-bg)"
+        },
+        {
+          "name": "--ki-density-control-offset",
+          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+          "default": "var(--ki-space-zero)"
+        },
+        {
+          "name": "--ki-density-space-scale",
+          "description": "Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip).",
+          "default": "var(--ki-scale-unit)"
         },
         {
           "name": "--ki-density-target-min",
@@ -34487,6 +34582,11 @@
           "name": "--ki-corner-control",
           "description": "Deprecated alias kept for pre-Fase-1 consumers; use ki.radius.md.",
           "default": "var(--ki-radius-md)"
+        },
+        {
+          "name": "--ki-density-control-offset",
+          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+          "default": "var(--ki-space-zero)"
         },
         {
           "name": "--ki-density-space-scale",
@@ -51288,6 +51388,18 @@
           "material3Default": "cubic-bezier(0,0,0,1)"
         },
         {
+          "name": "--ki-surface-disabled-low-em",
+          "description": "semantic color for surface disabled low em.",
+          "default": "light-dark(var(--ki-color-gray-200),var(--ki-color-white-12))",
+          "material3Default": "light-dark(#e7e0ec,var(--ki-color-white-12))"
+        },
+        {
+          "name": "--ki-text-base-em",
+          "description": "semantic color for text base em.",
+          "default": "light-dark(var(--ki-color-brand-base-em),var(--ki-color-white-32))",
+          "material3Default": "light-dark(#938f99,#79747e)"
+        },
+        {
           "name": "--ki-typography-family-body",
           "description": "semantic font family for typography family body.",
           "default": "var(--ki-font-family-body)"
@@ -52107,6 +52219,12 @@
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-input-font-size-touch",
+          "description": "dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step.",
+          "default": "var(--ki-space-3xl)",
+          "material3Default": "var(--ki-typography-size-body-2)"
         },
         {
           "name": "--ki-menu-backdrop-filter",
@@ -69184,6 +69302,11 @@
           "material3Default": "cubic-bezier(0.2,0,0,1)"
         },
         {
+          "name": "--ki-motion-scale-pressed",
+          "description": "Scale of a held action.",
+          "default": "var(--ki-scale-pressed)"
+        },
+        {
           "name": "--ki-option-disabled-bg",
           "description": "color used by the option component for disabled background.",
           "default": "var(--ki-surface-disabled-base-em)"
@@ -70388,6 +70511,11 @@
           "name": "--ki-typography-size-body-1",
           "description": "semantic dimension for typography size body 1.",
           "default": "var(--ki-font-size-body-1)"
+        },
+        {
+          "name": "--ki-typography-weight-body-normal",
+          "description": "semantic font weight for typography weight body normal.",
+          "default": "var(--ki-font-weight-body-normal)"
         }
       ]
     },
@@ -78982,6 +79110,11 @@
           "material3Default": "cubic-bezier(0.2,0,0,1)"
         },
         {
+          "name": "--ki-motion-scale-pressed",
+          "description": "Scale of a held action.",
+          "default": "var(--ki-scale-pressed)"
+        },
+        {
           "name": "--ki-tab-backdrop-filter",
           "description": "Complete backdrop filter for a tab surface.",
           "default": "var(--ki-effect-component-no-backdrop-filter)"
@@ -81932,7 +82065,7 @@
         }
       ],
       "usage": {
-        "examples": "A labeled multiline field in a form (`label` is mandatory — the visible label and accessible name); `rows` sets the stable visible line count (default `2`, no auto-grow in v1):\n\n```html\n<form>\n  <ki-textarea label=\"Comments\" name=\"comments\" rows=\"4\"></ki-textarea>\n  <ki-button variant=\"primary\">Send</ki-button>\n</form>\n```\n\nInitial text is declared through the `value` attribute — element text content is ignored — and Enter inserts a line break, never submitting the enclosing form:\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Web components enthusiast.\"></ki-textarea>\n```\n\n`required` blocks submission while empty, and an `autocomplete` purpose such as `street-address` exposes the entry's meaning to autofill:\n\n```html\n<ki-textarea\n  label=\"Shipping address\"\n  name=\"address\"\n  rows=\"3\"\n  autocomplete=\"street-address\"\n  required\n></ki-textarea>\n```\n\nRead-only and disabled are distinct states — `readonly` stays focusable, selectable, submitted and validation-exempt; `disabled` is none of those:\n\n```html\n<ki-textarea label=\"Accepted policy\" value=\"Version 2.1, accepted 2026-05-02.\" readonly></ki-textarea>\n<ki-textarea label=\"Legacy notes\" value=\"Migrated from v1.\" disabled></ki-textarea>\n```\n\n## Appearance and character limits\n\nSet `appearance` to `outlined` for a full border or `filled` for a\ntinted surface. Onmars draws a hairline on all four sides of filled fields.\nMaterial 3 draws a bottom indicator. Both appearances keep the label above the field.\nThe default appearance follows the theme.\n\n`minlength` uses native minimum-length validation. The textarea keeps edits\npast `maxlength` and blocks submission until the value fits. With a maximum,\n`show-count` adds the current length to the field description and announces\nwhen the user reaches or exceeds the limit.\n\nThe length error is in English on every page: \"Shorten the text to fit the\ncharacter limit.\" Set `maxlength-error-text` to replace it; `{max}` stands\nfor the maximum. A missing or short answer shows the browser's message, or\nEnglish text where the browser has none. Set `error-text` to word every\nconstraint in the page's language.\n\n```html\n<ki-textarea lang=\"es\" label=\"Bio\" maxlength=\"140\" maxlength-error-text=\"Acorta el texto a {max} caracteres.\"></ki-textarea>\n```\n\n```html\n<ki-textarea label=\"Bio\" appearance=\"outlined\" minlength=\"3\" maxlength=\"24\" show-count help-text=\"Keep it short\" value=\"Designer and front-end developer\"></ki-textarea>\n<ki-textarea label=\"Short bio\" appearance=\"filled\" maxlength=\"12\" show-count help-text=\"Keep it short\" value=\"Designs generative interfaces.\"></ki-textarea>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted text,\nsuch as a moderation check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next keystroke withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Call me at 555-0100\" custom-error=\"Remove the phone number from your bio.\"></ki-textarea>\n```\n\n## Hide the label in a toolbar\n\nUse `label-hidden` when the layout already identifies the field, such as one\ncontrol in a filter row. The label leaves the screen but stays the accessible\nname; help and error text stay visible. Keep the required `label`.\n\n```html\n<ki-textarea label=\"Reply\" label-hidden placeholder=\"Write a reply\" help-text=\"Visible to the whole team\"></ki-textarea>\n```\n"
+        "examples": "A labeled multiline field in a form (`label` is mandatory — the visible label and accessible name); `rows` sets the stable visible line count (default `2`, no auto-grow in v1):\n\n```html\n<form>\n  <ki-textarea label=\"Comments\" name=\"comments\" rows=\"4\"></ki-textarea>\n  <ki-button variant=\"primary\">Send</ki-button>\n</form>\n```\n\nInitial text is declared through the `value` attribute — element text content is ignored — and Enter inserts a line break, never submitting the enclosing form:\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Web components enthusiast.\"></ki-textarea>\n```\n\n`required` blocks submission while empty, and an `autocomplete` purpose such as `street-address` exposes the entry's meaning to autofill:\n\n```html\n<ki-textarea\n  label=\"Shipping address\"\n  name=\"address\"\n  rows=\"3\"\n  autocomplete=\"street-address\"\n  required\n></ki-textarea>\n```\n\nRead-only and disabled are distinct states — `readonly` stays focusable, selectable, submitted and validation-exempt; `disabled` is none of those:\n\n```html\n<ki-textarea label=\"Accepted policy\" value=\"Version 2.1, accepted 2026-05-02.\" readonly></ki-textarea>\n<ki-textarea label=\"Legacy notes\" value=\"Migrated from v1.\" disabled></ki-textarea>\n```\n\n## Appearance and character limits\n\nSet `appearance` to `outlined` for a full border or `filled` for a\ntinted surface. Onmars draws a hairline on all four sides of filled fields.\nMaterial 3 draws a bottom indicator. Both appearances keep the label above the field.\nThe default appearance follows the theme.\n\n`minlength` uses native minimum-length validation. The textarea keeps edits\npast `maxlength` and blocks submission until the value fits. With a maximum,\n`show-count` adds the current length to the field description and announces\nwhen the user reaches or exceeds the limit.\n\nThe length error follows the active locale when its Kimen locale pack is loaded.\nEnglish is the fallback. Set `maxlength-error-text` to replace the over-limit\nmessage and use `{max}` for the maximum. Set `error-text` to supply your own\nvalidation message.\n\n```html\n<ki-textarea lang=\"es\" label=\"Bio\" maxlength=\"140\" maxlength-error-text=\"Acorta el texto a {max} caracteres.\"></ki-textarea>\n```\n\n```html\n<ki-textarea label=\"Bio\" appearance=\"outlined\" minlength=\"3\" maxlength=\"24\" show-count help-text=\"Keep it short\" value=\"Designer and front-end developer\"></ki-textarea>\n<ki-textarea label=\"Short bio\" appearance=\"filled\" maxlength=\"12\" show-count help-text=\"Keep it short\" value=\"Designs generative interfaces.\"></ki-textarea>\n```\n\n## An error from the application\n\nSet `custom-error` to show the application's verdict on the submitted text,\nsuch as a moderation check. The field is invalid, blocks its form and is\nannounced as invalid at once. The person's next keystroke withdraws the\nerror. Remove the attribute when a new attempt starts: setting the same text\nagain while it is still set shows nothing.\n\n```html\n<ki-textarea label=\"Bio\" name=\"bio\" value=\"Call me at 555-0100\" custom-error=\"Remove the phone number from your bio.\"></ki-textarea>\n```\n\n## Hide the label in a toolbar\n\nUse `label-hidden` when the layout already identifies the field, such as one\ncontrol in a filter row. The label leaves the screen but stays the accessible\nname; help and error text stay visible. Keep the required `label`.\n\n```html\n<ki-textarea label=\"Reply\" label-hidden placeholder=\"Write a reply\" help-text=\"Visible to the whole team\"></ki-textarea>\n```\n"
       },
       "props": [
         {
@@ -89451,6 +89584,11 @@
           "material3Default": "var(--ki-typography-size-heading-2)"
         },
         {
+          "name": "--ki-density-control-offset",
+          "description": "Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min.",
+          "default": "var(--ki-space-zero)"
+        },
+        {
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
@@ -91982,6 +92120,11 @@
           "name": "--ki-density-target-min",
           "description": "The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it.",
           "default": "var(--ki-size-target-min)"
+        },
+        {
+          "name": "--ki-layout-touch-target",
+          "description": "Minimum target dimension for navigation controls on a coarse pointer.",
+          "default": "var(--ki-size-target-touch)"
         },
         {
           "name": "--ki-motion-duration-fast",

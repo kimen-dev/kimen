@@ -1,5 +1,10 @@
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import {
+  endKeyboardPress,
+  releaseKeyboardPress,
+  startKeyboardPress,
+} from '../../utils/keyboard-press';
+import {
   AttrDeserialize,
   AttachInternals,
   Build,
@@ -683,6 +688,7 @@ export class KiSelect {
     }
 
     if (consumeRepeatedEnter(event)) return;
+    if (event.key === ' ') startKeyboardPress(event);
     const intent = keyIntent(event.key, this.navigating);
     if (!intent) {
       return;
@@ -1328,6 +1334,8 @@ export class KiSelect {
             disabled={this.effectiveDisabled}
             onClick={this.handleTriggerClick}
             onKeyDown={this.handleKeyDown}
+            onKeyUp={releaseKeyboardPress}
+            onBlur={endKeyboardPress}
           >
             <span
               key="value"

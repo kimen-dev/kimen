@@ -12,9 +12,12 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ki-spacing-action-inset);
-  min-block-size: max(var(--ki-density-target-min), var(--ki-button-sm-height));
+  min-block-size: max(
+    var(--ki-density-target-min),
+    calc(var(--ki-button-sm-height) + var(--ki-density-control-offset))
+  );
   padding-block: 0;
-  padding-inline: var(--ki-spacing-standard-inset);
+  padding-inline: calc(var(--ki-spacing-standard-inset) * var(--ki-density-space-scale));
   border: 0;
   border-radius: var(--ki-button-sm-radius);
   background: transparent;

@@ -9,7 +9,9 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { defineCustomElement } from '../dist/components/ki-button.js';
+import storyMeta, { Link } from '../src/components/ki-button/ki-button.stories';
 import { expectAccessible, parkPointer } from './axe';
+import { renderStory } from './render-story';
 
 type KiButtonElement = HTMLElement & {
   href?: string | undefined;
@@ -40,6 +42,18 @@ afterEach(async () => {
 
 afterAll(() => {
   for (const style of styles) style.remove();
+});
+
+it('the Link story has a destination reached by Enter', async () => {
+  const canvas = document.createElement('main');
+  document.body.append(canvas);
+  renderStory(canvas, Link, storyMeta.args);
+  const link = page.getByRole('link', { name: 'Get started' });
+  await expect.element(link).toBeVisible();
+  (link.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(() => location.hash).toBe('#get-started');
+  await expect.element(canvas.querySelector<HTMLElement>('#get-started')).toBeVisible();
 });
 
 async function mount(

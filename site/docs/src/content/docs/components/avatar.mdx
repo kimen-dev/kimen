@@ -31,10 +31,11 @@ figure.
 ### The fallback chain
 
 A failing or absent `src` falls back to `initials`; absent initials fall
-back to the generic figure. The identity never disappears:
+back to the generic figure. This example uses an invalid inline PNG to demonstrate
+a portrait that fails to load.
 
 <Demo
-  code={`<ki-avatar src="/missing-portrait.png" initials="MG" label="Mars Gotta"></ki-avatar>`}
+  code={`<ki-avatar src="data:image/png;base64,YnJva2Vu" initials="MG" label="Mars Gotta"></ki-avatar>`}
 />
 
 Compose several avatars into

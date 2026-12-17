@@ -13,7 +13,7 @@ import { defineCustomElement as defineDivider } from '../../../dist/components/k
 import { defineCustomElement as defineLink } from '../../../dist/components/ki-link.js';
 import { defineCustomElement as defineMarkdown } from '../../../dist/components/ki-markdown.js';
 import { defineCustomElement as defineNote } from '../../../dist/components/ki-note.js';
-import { markdownBlocksExample } from './gallery';
+import { markdownBlocksExample, validationExample } from './gallery';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -78,6 +78,13 @@ function expectVisibleFocus(control: HTMLElement): void {
   expect(paint.outlineStyle).toBe('solid');
   expect(Number.parseFloat(paint.outlineWidth)).toBeGreaterThan(0);
 }
+
+it('the formatted answer links to the published form example', async () => {
+  mount(validationExample);
+  await expect
+    .element(page.getByRole('link', { name: 'Read the field guide (opens in a new tab)' }))
+    .toHaveAttribute('href', 'https://kimen.dev/docs/components/input/#in-a-form');
+});
 
 it('S1 reads direct text and gives src-text precedence, including an empty source', async () => {
   const { host, text } = mount('# Workspace');

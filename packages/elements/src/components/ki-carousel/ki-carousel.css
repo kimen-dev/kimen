@@ -192,6 +192,13 @@ button[aria-disabled="true"] {
   cursor: default;
 }
 
+.navigation button[aria-disabled="true"] {
+  border-color: var(--ki-surface-disabled-med-em);
+  background-color: var(--ki-surface-disabled-low-em);
+  background-image: none;
+  color: var(--ki-text-base-em);
+}
+
 @media (hover: hover) {
   button:not([aria-disabled="true"]):hover {
     border-color: var(--ki-carousel-control-fg);
@@ -256,6 +263,11 @@ ki-icon {
   button {
     color: ButtonText;
     border-color: ButtonText;
+  }
+
+  .navigation button[aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
   }
 
   :where(button, [part="viewport"]):focus-visible {

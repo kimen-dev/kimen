@@ -10,6 +10,7 @@ Use a FAB menu when one screen has two to six related actions, such as
 creating a message or scheduling an event.
 
 <Demo code={`<div style="display:grid;align-items:end;justify-items:end;min-block-size:12rem">
+  <p id="event" tabindex="-1" style="justify-self:start;align-self:start">Your events</p>
   <ki-fab-menu label="Create" scrim="false">
     <ki-fab-menu-item value="message">New message</ki-fab-menu-item>
     <ki-fab-menu-item href="#event">New event</ki-fab-menu-item>

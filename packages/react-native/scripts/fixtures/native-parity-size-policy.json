@@ -4,7 +4,7 @@
     "train": {
       "mergedCap": 236054,
       "bundled": 236520,
-      "pinned": 245695
+      "pinned": 245902
     }
   },
   "genui:ten-tag-app": {
@@ -294,7 +294,7 @@
     "train": {
       "mergedCap": 13973,
       "bundled": 13856,
-      "pinned": 14483
+      "pinned": 14560
     }
   },
   "./ki-user-menu": {
@@ -726,7 +726,7 @@
     "train": {
       "mergedCap": 10873,
       "bundled": 12181,
-      "pinned": 12642
+      "pinned": 12733
     }
   },
   "./ki-show-more": {
@@ -910,7 +910,7 @@
     "train": {
       "mergedCap": 16049,
       "bundled": 16281,
-      "pinned": 16943
+      "pinned": 17021
     }
   },
   "./ki-wizard": {
@@ -934,7 +934,7 @@
     "train": {
       "mergedCap": 9752,
       "bundled": 10866,
-      "pinned": 11277
+      "pinned": 11345
     }
   },
   "./ki-citation": {
@@ -1030,7 +1030,7 @@
     "train": {
       "mergedCap": 4876,
       "bundled": 5094,
-      "pinned": 5231
+      "pinned": 5333
     }
   },
   "./ki-chart": {

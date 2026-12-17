@@ -1,6 +1,7 @@
 import { Build, Component, Element, Event, Host, Prop, Watch, h } from '@stencil/core';
 import { isServer } from '../../utils/is-server';
 import { childDisabled, childValue } from '../../utils/child-props';
+import { revealInScroller } from '../../utils/reveal-in-scroller';
 import { rovingTabIndex } from '../../utils/roving-focus';
 import {
   firstSelectableIndex,
@@ -345,30 +346,10 @@ export class KiTabs {
     return index === null ? null : (this.tabRoster[index] ?? null);
   }
 
-  /**
-   * Scrolls the strip, and only the strip, until the tab is whole inside it,
-   * clear of the focus-ring room when there is one. Not `scrollIntoView`:
-   * that also scrolls the page to a strip that is off screen. The deltas are
-   * physical, so they hold in either writing direction.
-   */
+  /** Scrolls the strip, and only the strip, until the tab is whole inside it. */
   private revealTab(tab: HTMLElement): void {
-    if (isServer) return;
-    const strip = this.tabStrip;
-    // Nothing to do unless the strip measurably overflows (also covers
-    // runtimes with no layout, where both sizes are absent).
-    if (!strip || !(strip.scrollWidth > strip.clientWidth)) {
-      return;
-    }
-    const room = Number.parseFloat(getComputedStyle(strip).scrollPaddingInlineStart) || 0;
-    const stripBox = strip.getBoundingClientRect();
-    const tabBox = tab.getBoundingClientRect();
-    const pastLeft = stripBox.left + room - tabBox.left;
-    const pastRight = tabBox.right - (stripBox.right - room);
-    if (pastLeft > 0) {
-      strip.scrollLeft -= Math.ceil(pastLeft);
-    } else if (pastRight > 0) {
-      strip.scrollLeft += Math.ceil(pastRight);
-    }
+    if (isServer || !this.tabStrip) return;
+    revealInScroller(this.tabStrip, tab);
   }
 
   private stampTabSlots(): void {

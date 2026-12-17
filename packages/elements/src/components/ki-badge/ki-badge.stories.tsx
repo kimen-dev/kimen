@@ -26,7 +26,7 @@ export const Playground: Story = {};
 /** Intent is `tone`: the full five-tone vocabulary, including info/warning. */
 export const Tones: Story = {
   render: (args) => (
-    <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
       {(['neutral', 'success', 'danger', 'info', 'warning'] as const).map((tone) => (
         <ki-badge {...args} tone={tone}>
           {tone}

@@ -356,6 +356,14 @@ table {
   font-variant-numeric: tabular-nums;
 }
 
+#data {
+  overflow: auto;
+}
+
+.numeric {
+  white-space: nowrap;
+}
+
 thead {
   background: var(--ki-table-header-bg);
   color: var(--ki-table-header-fg);

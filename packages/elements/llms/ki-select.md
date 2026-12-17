@@ -153,6 +153,7 @@ None.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
+- `--ki-motion-scale-pressed`: Scale of a held action. Default: `var(--ki-scale-pressed)`.
 - `--ki-option-disabled-bg`: color used by the option component for disabled background. Default: `var(--ki-surface-disabled-base-em)`.
 - `--ki-option-disabled-fg`: color used by the option component for disabled foreground. Default: onmars `var(--ki-text-low-em)`, material3 `var(--ki-outline-strong)`.
 - `--ki-option-end-fg`: Ink of the end content (a status word or badge) after the label of an option in a select list. Default: `var(--ki-text-supporting)`.

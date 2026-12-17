@@ -46,6 +46,39 @@ it('S1: opening the trigger and choosing a swatch updates the colour once', asyn
   expect(changes).toEqual(['#1a9a8a']);
 });
 
+it.each([320, 1000])('fits the entire colour editor in the popup at %d px', async (width) => {
+  try {
+    await page.viewport(width, 800);
+    const { picker } = mount(false);
+    await page.getByRole('button', { name: 'Accent #bc4c26' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Accent' });
+    await expect.element(dialog).toBeVisible();
+    const saturation = page.getByRole('slider', { name: 'Saturation', exact: true });
+    await expect.element(saturation).toBeVisible();
+    const area = picker.shadowRoot?.querySelector('[part="area"]');
+    const readout = (saturation.element().getRootNode() as ShadowRoot).querySelector(
+      '[part="value"]',
+    );
+    if (!area || !readout) throw new Error('Missing saturation editor parts');
+
+    const entry = page.getByRole('textbox', { name: 'Hex or OKLCH' });
+    const clipped = () => {
+      const bounds = dialog.element().getBoundingClientRect();
+      return [area, readout, entry.element()].some((part) => {
+        const { left, right } = part.getBoundingClientRect();
+        return left < bounds.left || right > bounds.right;
+      });
+    };
+    await expect.poll(clipped).toBe(false);
+    (saturation.element() as HTMLElement).focus();
+    await userEvent.keyboard('{End}');
+    await expect.element(saturation).toHaveAttribute('aria-valuenow', '100');
+    await expect.poll(clipped).toBe(false);
+  } finally {
+    await page.viewport(414, 896);
+  }
+});
+
 it('S2: ArrowUp increases each focused slider independently', async () => {
   mount();
   const saturation = page.getByRole('slider', { name: 'Saturation', exact: true });

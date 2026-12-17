@@ -82,6 +82,43 @@ function history(attributes = '', children = ''): string {
   </ki-button-group>`;
 }
 
+it.each([false, true])('keeps five actions usable at 320px (attached: %s)', async (attached) => {
+  const original = [window.innerWidth, window.innerHeight] as const;
+  const names = ['Undo', 'Redo', 'Copy', 'Paste', 'Clear formatting'];
+  try {
+    await page.viewport(320, 800);
+    const fixture = mount(`<button>Before</button><div>
+      <ki-button-group label="Editing" ${attached ? 'attached' : ''}>
+        ${names.map((name) => `<ki-button>${name}</ki-button>`).join('')}
+      </ki-button-group>
+    </div>`);
+    fixture.style.padding = '16px';
+    const first = page.getByRole('button', { name: 'Undo', exact: true });
+    const last = page.getByRole('button', { name: 'Clear formatting', exact: true });
+    await expect.element(last).toBeVisible();
+    expect(document.documentElement.scrollWidth).toBe(320);
+
+    await page.getByRole('button', { name: 'Before' }).click();
+    for (const name of names) {
+      await userEvent.tab();
+      await expectFocus(name);
+    }
+    const { top, right } = last.element().getBoundingClientRect();
+    // A scrolled row can stop a fraction of a pixel short of its end.
+    expect(Math.floor(right)).toBeLessThanOrEqual(fixture.getBoundingClientRect().right - 16);
+    const firstTop = first.element().getBoundingClientRect().top;
+    if (attached) expect(top).toBeCloseTo(firstTop);
+    else expect(top).toBeGreaterThan(firstTop);
+
+    await page.viewport(1000, 800);
+    expect(last.element().getBoundingClientRect().top).toBeCloseTo(
+      first.element().getBoundingClientRect().top,
+    );
+  } finally {
+    await page.viewport(...original);
+  }
+});
+
 async function mountToolbar(attributes = '', entries = ''): Promise<HTMLElement> {
   const fixture = mount(`
     <button tabindex="0">Before</button>

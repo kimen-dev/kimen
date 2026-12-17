@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { expectFocused } from '../../../browser-tests/release-focus';
 import { expectAccessible } from '../../../browser-tests/axe';
-import { contrast, parseColor, surfaceOf } from '../../../browser-tests/modes';
+import { contrast, parseColor, settleAnimations, surfaceOf } from '../../../browser-tests/modes';
 import { defineCustomElement as define0 } from '../../../dist/components/ki-command-palette.js';
 import { defineCustomElement as define1 } from '../../../dist/components/ki-command.js';
 import { defineCustomElement as defineMenu } from '../../../dist/components/ki-menu.js';
@@ -100,6 +100,33 @@ it('S4: follows the selected background token', async () => {
     expect(getComputedStyle(option.element()).backgroundColor).toBe(color);
   } finally {
     await media.emulateReducedMotion(null);
+  }
+});
+
+it('resizes the search row for compact and touch density at 320px', async () => {
+  const original = [window.innerWidth, window.innerHeight] as const;
+  try {
+    await page.viewport(320, 800);
+    const palette = mount();
+    palette.open = true;
+    await expect.element(combobox()).toBeVisible();
+    const search = required(palette.shadowRoot?.querySelector('[part="search"]'));
+    // The dialog scales in: measure the row at rest, not mid-entrance.
+    await settleAnimations();
+    const height = search.getBoundingClientRect().height;
+    const padding = Number.parseFloat(getComputedStyle(search).paddingInlineStart);
+
+    fixture.dataset.kiDensity = 'compact';
+    expect(search.getBoundingClientRect().height).toBe(height - 8);
+    expect(Number.parseFloat(getComputedStyle(search).paddingInlineStart)).toBe(padding * 0.75);
+    expect(combobox().element().getBoundingClientRect().height).toBeGreaterThanOrEqual(24);
+
+    fixture.dataset.kiDensity = 'touch';
+    expect(search.getBoundingClientRect().height).toBe(height + 4);
+    expect(combobox().element().getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+  } finally {
+    delete fixture.dataset.kiDensity;
+    await page.viewport(...original);
   }
 });
 

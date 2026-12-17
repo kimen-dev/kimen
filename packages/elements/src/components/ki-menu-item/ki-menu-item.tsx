@@ -84,7 +84,7 @@ export class KiMenuItem {
           <slot />
         </span>
         {this.shortcut && (
-          <span part="shortcut" aria-hidden="true">
+          <span part="shortcut" aria-hidden="true" dir="ltr">
             {this.shortcut}
           </span>
         )}

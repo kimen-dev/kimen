@@ -1,4 +1,5 @@
 // @spec:190-ki-show-more
+import { render } from '@stencil/core';
 import tokensCss from '@kimen/tokens/css?raw';
 import axe from 'axe-core';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -6,6 +7,8 @@ import { page, userEvent } from 'vitest/browser';
 import { expectAccessible } from '../../../browser-tests/axe';
 import { required } from '../../../browser-tests/display-structure';
 import { defineCustomElement } from '../../../dist/components/ki-show-more.js';
+
+import { States } from './ki-show-more.stories';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
@@ -199,3 +202,34 @@ it('counts prose lines independently of paragraph margins and updates on replace
   host.innerHTML = '<p>One<br>Two</p>';
   await expect.element(toggle).not.toBeInTheDocument();
 });
+
+it('paints the release report at 13px with reading weight', async () => {
+  const host = mount(
+    '<ki-show-more>The release report includes the rollback procedure.</ki-show-more>',
+  );
+  await expect.poll(() => host.shadowRoot?.querySelector('[part="body"]')).toBeTruthy();
+  const body = required(host.shadowRoot?.querySelector('[part="body"]'));
+  expect(getComputedStyle(body).fontSize).toBe('13px');
+  expect(getComputedStyle(body).fontWeight).toBe('500');
+});
+
+it.each([500, 1000])(
+  'shows both prose disclosure states in the %dpx States canvas',
+  async (width) => {
+    fixture.style.inlineSize = `${String(width)}px`;
+    const canvas = document.createElement('div');
+    fixture.append(canvas);
+    try {
+      render(States.render(), canvas);
+      const collapsed = page.getByRole('button', { name: 'Show more', exact: true });
+      const expanded = page.getByRole('button', { name: 'Show less', exact: true });
+      await expect.element(collapsed).toHaveAttribute('aria-expanded', 'false');
+      await expect.element(expanded).toHaveAttribute('aria-expanded', 'true');
+      (collapsed.element() as HTMLElement).focus();
+      await userEvent.keyboard('{Enter}');
+      await expect.poll(() => expanded.elements().length).toBe(2);
+    } finally {
+      fixture.style.removeProperty('inline-size');
+    }
+  },
+);

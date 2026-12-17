@@ -48,12 +48,14 @@
   }
 }
 
-:host(:active) {
+:host(:active),
+:host([data-ki-pressed]) {
   --_ki-tab-fg: var(--ki-tab-unselected-active-fg);
   --_ki-tab-bg: var(--ki-tab-unselected-active-bg);
 }
 
-:host([selected]:active) {
+:host([selected]:active),
+:host([selected][data-ki-pressed]) {
   --_ki-tab-fg: var(--ki-tab-selected-active-fg);
   --_ki-tab-bg: var(--ki-tab-selected-active-bg);
 }
@@ -165,14 +167,14 @@ slot[name="icon"]::slotted(ki-icon) {
       box-shadow var(--ki-motion-duration-fast) var(--ki-motion-easing-out);
   }
 
-  /* Sub-pixel settle on press (a quarter of the xs motion distance = 0.5px),
-     consistent with the soft-elevation press feel; transform-only. */
   [part="tab"] {
+    transform-origin: center calc(50% + var(--ki-motion-distance-xs) / 4);
     transition: transform var(--ki-motion-duration-fast) var(--ki-motion-easing-standard);
   }
 
-  :host(:active:not([disabled])) [part="tab"] {
-    transform: translateY(calc(var(--ki-motion-distance-xs) / 4));
+  :host(:active:not([disabled])) [part="tab"],
+  :host([data-ki-pressed]:not([disabled])) [part="tab"] {
+    transform: scale(var(--ki-motion-scale-pressed));
   }
 
   /* Underline grows from center and fades in on selection. The indicator

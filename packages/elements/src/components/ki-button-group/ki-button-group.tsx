@@ -1,5 +1,6 @@
 import { Build, Component, Element, Prop, Watch, h } from '@stencil/core';
 import { getKeyboardIntent, isNavigationIntent } from '../../utils/keyboard-intent';
+import { revealInScroller } from '../../utils/reveal-in-scroller';
 import { rovingFocusIndex, rovingTabIndex } from '../../utils/roving-focus';
 import type { KiButtonSize } from '../ki-button/ki-button';
 import { overrideButtonAttribute, readAuthoredButtonAttribute } from './ki-button-group.override';
@@ -237,6 +238,10 @@ export class KiButtonGroup {
 
   private readonly handleFocusIn = (event: FocusEvent): void => {
     const member = this.members[this.eventMember(event)];
+    // A joined row scrolls instead of wrapping: bring the focused action into view.
+    if (this.attached && member && event.currentTarget instanceof HTMLElement) {
+      revealInScroller(event.currentTarget, member.item);
+    }
     if (this.toolbar && member && isFocusable(member)) {
       this.lastFocusedButton = member.button;
       this.syncTabStops();
@@ -282,6 +287,7 @@ export class KiButtonGroup {
         part="group"
         role={this.toolbar ? 'toolbar' : 'group'}
         aria-label={this.label}
+        {...(this.attached ? { tabindex: '-1' } : {})}
         onFocusin={this.handleFocusIn}
         onKeyDown={this.handleKeyDown}
       >

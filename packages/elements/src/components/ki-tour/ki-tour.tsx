@@ -127,6 +127,8 @@ export class KiTour {
       placement: 'bottom',
       externalFrames: true,
       offset: (popup) => Number.parseFloat(getComputedStyle(popup).scrollMarginBlock) || 0,
+      viewportInset: (popup) =>
+        Number.parseFloat(getComputedStyle(popup).scrollMarginInlineStart) || 0,
       onPosition: (placement, inlineCenter, _blockCenter, { top, left, width, height }) => {
         if (!this.panel || !this.spotlight || !this.active) return;
         this.panel.dataset.placement = placement;

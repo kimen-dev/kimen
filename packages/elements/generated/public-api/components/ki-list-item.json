@@ -555,6 +555,22 @@
         "required": false,
         "type": null
       },
+      "--ki-surface-disabled-low-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface disabled low em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-base-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text base em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-family-body": {
         "default": null,
         "deprecatedSince": null,

@@ -13,7 +13,7 @@
   --_ki-button-group-attached-radius: var(--ki-button-group-attached-radius);
 
   align-items: center;
-  column-gap: var(--ki-button-group-gap);
+  gap: var(--ki-button-group-gap);
   display: inline-flex;
   min-inline-size: 0;
 }
@@ -27,12 +27,31 @@
   border: var(--ki-button-group-border-width) solid var(--ki-button-group-border-color);
   border-radius: var(--ki-button-group-radius);
   color: var(--ki-button-group-fg);
-  column-gap: var(--ki-button-group-toolbar-gap);
+  gap: var(--ki-button-group-toolbar-gap);
   padding: calc(var(--ki-button-group-padding) * var(--ki-density-space-scale));
+}
+
+:host(:not([attached])) [part="group"] {
+  flex-wrap: wrap;
 }
 
 :host([attached]) [part="group"] {
   column-gap: var(--ki-button-group-attached-gap);
+  overflow-inline: auto;
+  scroll-padding-inline: calc(var(--ki-focus-ring-width) + var(--ki-focus-ring-offset));
+}
+
+/* Joined actions keep their width; the row scrolls instead of wrapping labels. */
+:host([attached]) ::slotted(*) {
+  flex-shrink: 0;
+}
+
+/* Leave the focus ring room at the scrollport edges. */
+:host([attached]) [role="group"] {
+  --_ki-button-group-focus-room: calc(var(--ki-focus-ring-width) + var(--ki-focus-ring-offset));
+
+  padding: var(--_ki-button-group-focus-room);
+  margin: calc(-1 * var(--_ki-button-group-focus-room));
 }
 
 ::slotted([data-ki-button-group-join~="start"]) {

@@ -8,6 +8,10 @@ import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement } from '../dist/components/ki-tooltip.js';
+import storyMeta, {
+  InsideDialog,
+  ViewportEdge,
+} from '../src/components/ki-tooltip/ki-tooltip.stories';
 import { expectAccessible } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
 import { alphaOf, hasVisibleShadow } from './contracts';
@@ -15,6 +19,7 @@ import { disableComponentEffectShadows } from './flat-effects';
 import { moveToNewParent } from './reconnect';
 import { resolvedColorToken, resolvedShadowToken } from './resolved-token';
 import { SCHEMES, settleAnimations, THEMES, themeDocument } from './modes';
+import { renderStory } from './render-story';
 
 type KiTooltipElement = HTMLElement & {
   label: string;
@@ -45,6 +50,50 @@ beforeAll(() => {
 
 afterEach(() => {
   cleanup();
+});
+
+function mountStory(story: typeof InsideDialog): HTMLElement {
+  ensureTokens();
+  const canvas = document.createElement('main');
+  canvas.style.cssText = 'display:grid;place-items:center;min-block-size:100vh';
+  document.body.append(canvas);
+  renderStory(canvas, story, storyMeta.args);
+  return canvas;
+}
+
+it.each(['pointer', 'keyboard'])('closes the Inside Dialog story via %s', async (input) => {
+  const dialog = mountStory(InsideDialog).querySelector('dialog');
+  if (!dialog) throw new Error('Missing demo dialog');
+  const send = page.getByRole('button', { name: 'Send' });
+  await expect.element(send).toBeVisible();
+  (send.element() as HTMLElement).focus();
+  await expect.element(page.getByRole('tooltip')).toBeVisible();
+  const close = page.getByRole('button', { name: 'Close' });
+  if (input === 'pointer') await close.click();
+  else {
+    (close.element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+  }
+  await expect.element(dialog).not.toBeVisible();
+  expect(dialog.open).toBe(false);
+});
+
+it('flips the Viewport Edge story below its trigger at 1000px', async () => {
+  const original = [window.innerWidth, window.innerHeight] as const;
+  try {
+    await page.viewport(1000, 800);
+    // The story's tooltip label names its trigger, so find the button itself.
+    const trigger = mountStory(ViewportEdge).querySelector('button');
+    if (!trigger) throw new Error('Missing Viewport Edge trigger');
+    await userEvent.hover(trigger);
+    const tip = page.getByRole('tooltip');
+    await expect.element(tip).toBeVisible();
+    await expect
+      .poll(() => tip.element().getBoundingClientRect().top)
+      .toBeGreaterThanOrEqual(trigger.getBoundingClientRect().bottom);
+  } finally {
+    await page.viewport(...original);
+  }
 });
 
 function ensureTokens(): void {

@@ -10,6 +10,6 @@ const meta = {
 
 export default meta;
 
-export const States: StoryObj = {
-  render: () => h('div', { innerHTML: gallery.html }),
-};
+export const States = {
+  render: () => h('div', { style: { maxInlineSize: '32rem' }, innerHTML: gallery.html }),
+} satisfies StoryObj;
