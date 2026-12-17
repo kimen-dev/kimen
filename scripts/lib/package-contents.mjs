@@ -70,7 +70,9 @@ export const packageContentRules = Object.freeze({
     // The 0.13 train (option groups, busy bar, tree reordering, flat bars)
     // measures 2,389,498 B packed in CI; the cap keeps the same headroom.
     // It unpacks to 11,248,383 B in CI; the unpacked cap keeps its headroom.
-    budget: Object.freeze({ packed: 2_394_000, unpacked: 11_263_000 }),
+    // The design review train (#899) measures 2,396,302 B packed in CI; the
+    // packed cap keeps the same headroom.
+    budget: Object.freeze({ packed: 2_401_000, unpacked: 11_263_000 }),
   }),
   '@kimen/tokens': Object.freeze({
     assets: Object.freeze(['fonts/InstrumentSans-OFL.txt', 'fonts/Newsreader-OFL.txt']),

@@ -27,10 +27,10 @@
   },
   "sizeBudget": {
     "marginal": {
-      "brotli": 42447
+      "brotli": 42642
     },
     "worstCase": {
-      "brotli": 49339
+      "brotli": 49576
     },
     "mcpApps": {
       "raw": 12337,
