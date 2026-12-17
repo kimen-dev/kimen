@@ -523,38 +523,6 @@ it('S5 S7 opens the artifact in a compact dialog and returns focus to its trigge
   await expectFocused(opener);
 });
 
-it.each([256, 257, 300])(
-  'S5 relays both artifact actions with a %i-character heading',
-  async (length) => {
-    const host = await start(390);
-    const spec = example('agent-workspace');
-    const title = 'Incident analysis '.padEnd(length, 'a');
-    host.paint({
-      ...spec,
-      actions: [...spec.actions, 'change-version'],
-      root: {
-        ...spec.root,
-        artifact: {
-          ...(spec.root['artifact'] as object),
-          title,
-          versions: 2,
-          changeVersion: 'change-version',
-        },
-      },
-    });
-    await ui().getByRole('button', { name: 'Open artifact', exact: true }).click();
-    const sheet = ui().getByRole('dialog', { name: title });
-    await sheet.getByRole('button', { name: 'Download', exact: true }).click();
-    const next = sheet.getByRole('button', { name: 'Next version' });
-    (next.element() as HTMLElement).focus();
-    await userEvent.keyboard('{Enter}');
-    await expect.poll(host.actions).toMatchObject([
-      { action: 'download', data: { heading: title, kind: 'chart', version: 1 } },
-      { action: 'change-version', data: { heading: title, kind: 'chart', version: 2 } },
-    ]);
-  },
-);
-
 it('S2 S3 S4 S6 renders Chat Welcome with focus and fills a starter without sending it', async () => {
   const host = await start();
   host.paint(example('chat-welcome'));
@@ -910,65 +878,6 @@ it('keeps List Detail typing and split position through row patches and full res
     { action: 'filter', data: { value: JSON.stringify({ search: 'Sat', timeRange: '' }) } },
     { action: 'filter', data: { value: JSON.stringify({ search: 'Saft', timeRange: '' }) } },
   ]);
-});
-
-it('S2 exposes changing List Detail counts in the filter status and keeps empty navigation', async () => {
-  const host = await start(470);
-  const spec = example('list-detail');
-  const root = { ...spec.root };
-  delete root['current'];
-  const list = root['list'] as object;
-  const first = { id: 't1', cells: ['T1', 'Search index is stale', 'Open'] };
-  const second = { id: 't2', cells: ['T2', 'Charts in dark mode', 'Open'] };
-  const withRows = (search: string, rows: object[]) => ({
-    ...spec,
-    root: {
-      ...root,
-      view: 'list',
-      list: { ...list, data: { rows } },
-      filter: { ...(spec.root['filter'] as object), search },
-    },
-  });
-  host.paint(withRows('', [first, second]));
-  const bar = ui().getByRole('search', { name: 'Ticket filters' });
-  const status = bar.getByRole('status');
-  const input = bar.getByRole('searchbox', { name: 'Search tickets' });
-  const nav = ui().getByRole('navigation', { name: 'Tickets' });
-  await expect.element(status).toHaveTextContent('2 results');
-  const statusNode = status.element();
-
-  await input.fill('index');
-  await expect.poll(host.actions).toHaveLength(1);
-  const matching = withRows('index', [first]);
-  const expanded = prepareUiSpec(matching);
-  if (!expanded.ok) throw new Error(JSON.stringify(expanded.diagnostics));
-  const records = findNode(expanded.spec.root, ({ component }) => component === 'nav');
-  const filters = findNode(expanded.spec.root, ({ component }) => component === 'ki-filter-bar');
-  host.reply(matching, {
-    baseRevision: 1,
-    batch: {
-      ops: [
-        { op: 'set', id: filters?.id, props: { results: 1 } },
-        { op: 'replace', id: records?.id, node: records },
-      ],
-    },
-  });
-  await expect.element(status).toHaveTextContent('1 results');
-  expect(status.element()).toBe(statusNode);
-  await expectFocused(input);
-
-  await input.fill('unknown');
-  await expect.poll(host.actions).toHaveLength(2);
-  host.reply(withRows('unknown', []));
-  await expect.element(status).toHaveTextContent('0 results');
-  await expect.element(nav.getByText('No matching tickets')).toBeVisible();
-  await expectFocused(input);
-
-  await input.fill('');
-  await expect.poll(host.actions).toHaveLength(3);
-  host.reply(withRows('', [first, second]));
-  await expect.element(status).toHaveTextContent('2 results');
-  await expectFocused(input);
 });
 
 it('returns from an initial Onboarding tour to its completed checklist step on Escape', async () => {

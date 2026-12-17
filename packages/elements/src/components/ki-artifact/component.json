@@ -10,7 +10,7 @@
     "ki-version-change": {
       "heading": {
         "type": "string",
-        "maxLength": 300
+        "maxLength": 256
       },
       "kind": {
         "type": "string",
@@ -23,7 +23,7 @@
     "ki-download": {
       "heading": {
         "type": "string",
-        "maxLength": 300
+        "maxLength": 256
       },
       "kind": {
         "type": "string",
@@ -36,7 +36,7 @@
     "ki-open": {
       "heading": {
         "type": "string",
-        "maxLength": 300
+        "maxLength": 256
       },
       "kind": {
         "type": "string",
