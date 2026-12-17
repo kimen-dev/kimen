@@ -464,6 +464,51 @@ it('S6 keeps exact scatter counts on one line in the table at 320px', async () =
   expect([...lineCounts('4,200'), ...lineCounts('700')]).toEqual([1, 1, 1]);
 });
 
+it('S5 S6 formats scatter size as a plain number beside a currency measure', async () => {
+  const chart = mount('scatter', {
+    x: { field: 'price', type: 'quantitative' },
+    y: { field: 'revenue', type: 'quantitative', format: { style: 'currency', currency: 'USD' } },
+    size: { field: 'requests' },
+    data: {
+      rows: [
+        { name: 'Basic', team: 'Plans', price: 2, revenue: 40, requests: 500 },
+        { name: 'Plus', team: 'Plans', price: 4, revenue: 61, requests: 1200 },
+      ],
+    },
+  });
+  await count(chart, 'circle.marker').toBe(2);
+  part(chart, 'plot').focus();
+  await userEvent.keyboard('{Home}');
+  await announcement(chart).toBe('Basic: price 2, revenue $40.00, requests 500');
+  await expect
+    .element(page.elementLocator(part(chart, 'tooltip')).getByText('500', { exact: true }))
+    .toBeVisible();
+  await userEvent.keyboard('{End}');
+  await announcement(chart).toBe('Plus: price 4, revenue $61.00, requests 1,200');
+  await openTable(chart);
+  expect(tableRows(chart)).toEqual([
+    ['Basic', '2', 'Plans', '$40.00', '500'],
+    ['Plus', '4', 'Plans', '$61.00', '1,200'],
+  ]);
+});
+
+it('S2 S6 restores fixed scatter dots and omits the size column for a text field', async () => {
+  const chart = mount('scatter', { size: { field: 'duration' } });
+  await count(chart, 'circle.marker').toBe(4);
+  const diameters = () =>
+    [...part(chart, 'plot').querySelectorAll<SVGCircleElement>('circle.marker')].map(
+      (dot) => dot.getBBox().width,
+    );
+  expect(new Set(diameters()).size).toBe(4);
+
+  chart.size = { field: 'name' };
+  await expect.poll(diameters).toEqual([10, 10, 10, 10]);
+  await openTable(chart);
+  expect(
+    [...part(chart, 'table').querySelectorAll('th[scope="col"]')].map((cell) => cell.textContent),
+  ).toEqual(['name', 'Latency (ms)', 'team', 'Score']);
+});
+
 it('S13 scrolls dense grouped bars without losing widths or keyboard targets', async () => {
   const chart = mount('bar', {
     data: {

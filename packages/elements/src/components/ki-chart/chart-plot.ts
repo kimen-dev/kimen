@@ -136,7 +136,7 @@ export function drawPlot(
         zero,
         x.title ?? x.field,
         y.title ?? y.field,
-        options.size?.field,
+        options.size,
         options.label?.field,
         x.zero === true,
       );

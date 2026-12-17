@@ -1,5 +1,5 @@
 import { magnitudeOf } from './chart-math';
-import { chartValue, positionValue } from './chart-format';
+import { chartValue, positionValue, scatterSize } from './chart-format';
 import type {
   ChartAggregate,
   ChartChannel,
@@ -26,6 +26,15 @@ export interface Band {
   category: ChartValue;
   values: Datum[];
   missing?: Series[];
+}
+
+export function scatterSizeField(bands: readonly Band[], size?: ChartField): string | undefined {
+  if (!size?.field) return undefined;
+  if ('type' in size && size.type !== undefined && size.type !== 'quantitative') return undefined;
+  const { field } = size;
+  return bands.some(({ values }) => values.some(({ row }) => scatterSize(row, field) !== undefined))
+    ? field
+    : undefined;
 }
 
 export function aggregate(

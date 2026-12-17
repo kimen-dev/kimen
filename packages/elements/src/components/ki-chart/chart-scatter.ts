@@ -1,10 +1,11 @@
 import type { ChartPlot } from './chart-plot';
 import { svg } from './chart-svg';
 import { plotFrame, XTicks, YGrid } from './chart-axes';
-import { chartColor } from './chart-data';
+import { chartColor, scatterSizeField } from './chart-data';
 import { positionValue, scatterSize } from './chart-format';
 import { numericAxis, type PlotContext } from './chart-layout';
 import { extent, linear, type Point } from './chart-math';
+import type { ChartField } from './chart-types';
 
 export function drawScatter(
   context: PlotContext,
@@ -12,12 +13,13 @@ export function drawScatter(
   zero: boolean,
   xTitle: string,
   yTitle: string,
-  size?: string,
+  sizeChannel?: ChartField,
   label?: string,
   includeXZero = false,
 ): ChartPlot {
   const { bands, height, rtl, width, xText, xTick, yTick } = context;
   const data = bands.flatMap((band) => band.values);
+  const size = scatterSizeField(bands, sizeChannel);
   const frame = plotFrame(
     context,
     extent(
