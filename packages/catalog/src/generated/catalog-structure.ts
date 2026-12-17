@@ -228,9 +228,9 @@ export const catalogStructure: Catalog = {
     },
     "ki-artifact": {
       "actionDetails": {
-        "ki-version-change": {"heading":{"type":"string","maxLength":256},"kind":{"type":"string","maxLength":128},"version":{"type":"number"}},
-        "ki-download": {"heading":{"type":"string","maxLength":256},"kind":{"type":"string","maxLength":128},"version":{"type":"number"}},
-        "ki-open": {"heading":{"type":"string","maxLength":256},"kind":{"type":"string","maxLength":128},"version":{"type":"number"}}
+        "ki-version-change": {"heading":{"type":"string","maxLength":300},"kind":{"type":"string","maxLength":128},"version":{"type":"number"}},
+        "ki-download": {"heading":{"type":"string","maxLength":300},"kind":{"type":"string","maxLength":128},"version":{"type":"number"}},
+        "ki-open": {"heading":{"type":"string","maxLength":300},"kind":{"type":"string","maxLength":128},"version":{"type":"number"}}
       },
       "description": "",
       "events": {

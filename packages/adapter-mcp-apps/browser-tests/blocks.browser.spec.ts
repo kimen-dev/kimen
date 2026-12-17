@@ -423,6 +423,42 @@ it('S5 S7 opens the artifact in a compact dialog and returns focus to its trigge
   await expectFocused(opener);
 });
 
+it.each([256, 257, 300])(
+  'S5 relays both compact artifact actions with a %i-character heading',
+  async (length) => {
+    const host = await start(430);
+    const spec = example('agent-workspace');
+    const title = `${'Incident analysis '.padEnd(length - 1, 'weekly data ')}.`;
+    host.paint({
+      ...spec,
+      actions: [...spec.actions, 'change-version'],
+      root: {
+        ...spec.root,
+        artifact: {
+          ...(spec.root['artifact'] as object),
+          title,
+          versions: 2,
+          changeVersion: 'change-version',
+        },
+      },
+    });
+
+    await ui().getByRole('button', { name: 'Open artifact', exact: true }).click();
+    await expect.element(ui().getByRole('dialog')).toBeVisible();
+    // The artifact controls are slotted into the dialog; query from the frame.
+    await ui().getByRole('button', { name: 'Download', exact: true }).click();
+    const next = ui().getByRole('button', { name: 'Next version', exact: true });
+    await expect.element(next).toBeEnabled();
+    (next.element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+
+    await expect.poll(host.actions).toMatchObject([
+      { action: 'download', data: { heading: title, kind: 'chart', version: 1 } },
+      { action: 'change-version', data: { heading: title, kind: 'chart', version: 2 } },
+    ]);
+  },
+);
+
 it('S2 S3 S4 S6 renders Chat Welcome with focus and fills a starter without sending it', async () => {
   const host = await start();
   host.paint(example('chat-welcome'));
