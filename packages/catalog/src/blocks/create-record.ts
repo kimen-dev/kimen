@@ -3,6 +3,7 @@ import * as z from 'zod/mini';
 import type { UiSpecNode } from '../validate.js';
 import {
   type BlockMetadata,
+  childId,
   control,
   defineBlock,
   key,
@@ -119,7 +120,9 @@ export const createRecordBlock = /* @__PURE__ */ defineBlock(schema, (data, cont
         label: entry.label,
         name: entry.key,
         required: entry.required ?? false,
-        value: entry.type === 'combobox' ? JSON.stringify(entry.value ?? []) : (entry.value ?? ''),
+        ...(entry.value !== undefined && {
+          value: entry.type === 'combobox' ? JSON.stringify(entry.value) : entry.value,
+        }),
         ...(entry.help !== undefined && { 'help-text': entry.help }),
       };
       let input: UiSpecNode;
@@ -142,7 +145,10 @@ export const createRecordBlock = /* @__PURE__ */ defineBlock(schema, (data, cont
         const optionTag = entry.type === 'radio' ? 'ki-radio' : 'ki-option';
         input = node(
           fieldTag,
-          entry.options.map((option) => node(optionTag, [option.label], { value: option.key })),
+          entry.options.map((option) => ({
+            ...node(optionTag, [option.label], { value: option.key }),
+            id: childId(context, 'field-option', entry.key, option.key),
+          })),
           { ...props, ...(entry.type === 'combobox' && { multiple: true }) },
         );
       } else {

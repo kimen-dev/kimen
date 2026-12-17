@@ -197,14 +197,6 @@ export const agentWorkspaceBlock = /* @__PURE__ */ defineBlock(schema, (data, co
       ),
       prompt(context, data.prompt),
       node('div', [openArtifact()], { 'data-ki-block-layout': 'compact-only' }),
-      part(
-        context,
-        'artifact-status',
-        node('p', [item.announcement ?? item.title], {
-          role: 'status',
-          'data-ki-block-layout': 'visually-hidden',
-        }),
-      ),
     ],
     { 'aria-label': data.conversation.label, 'data-ki-block-layout': 'pane' },
   );
@@ -228,6 +220,14 @@ export const agentWorkspaceBlock = /* @__PURE__ */ defineBlock(schema, (data, co
   return shell(context, data.title, 'agent-workspace', [
     header(context, data.title),
     pane,
+    part(
+      context,
+      'artifact-status',
+      node('p', [item.announcement ?? item.title], {
+        role: 'status',
+        'data-ki-block-layout': 'visually-hidden',
+      }),
+    ),
     {
       ...dialog,
       slots: {
