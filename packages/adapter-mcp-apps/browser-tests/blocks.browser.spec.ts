@@ -219,6 +219,38 @@ it('S2 S3 S4 S6 saves one Settings card and confirms the danger action independe
   assertBaseColor(host.view);
 });
 
+it('S2 saves the longest workspace name and renders the persisted value on a fresh surface', async () => {
+  const host = await start();
+  const spec = example('settings');
+  const cards = spec.root['cards'] as { fields: object[] }[];
+  const [workspace, ...otherCards] = cards;
+  if (workspace === undefined) throw new Error('Missing workspace card');
+  const [field, ...otherFields] = workspace.fields;
+  const atLimit = 'a'.repeat(300);
+  const withName = (value: string) => ({
+    ...spec,
+    root: {
+      ...spec.root,
+      cards: [{ ...workspace, fields: [{ ...field, value }, ...otherFields] }, ...otherCards],
+    },
+  });
+  host.paint(withName(atLimit));
+  const name = ui().getByRole('textbox', { name: 'Name' });
+  await expect.element(name).toHaveValue(atLimit);
+  (name.element() as HTMLElement).focus();
+  await userEvent.keyboard('{End}b');
+  await ui().getByRole('button', { name: 'Save workspace' }).click();
+  await expect
+    .poll(host.actions)
+    .toMatchObject([{ action: 'workspace.save', data: { 'workspace-name': atLimit } }]);
+  const [saved] = host.actions() as { data: { 'workspace-name': string } }[];
+  if (saved === undefined) throw new Error('Missing saved name');
+  host.view.frameElement?.remove();
+  const fresh = await start();
+  fresh.paint(withName(saved.data['workspace-name']));
+  await expect.element(name).toHaveValue(atLimit);
+});
+
 it('S5 uses separate navigation and group views on a narrow Settings surface', async () => {
   const host = await start(470);
   const settings = example('settings');
@@ -284,6 +316,40 @@ it('S2 S3 S4 S5 exposes accessible Pricing and reports the keyboard-selected int
   assertBaseColor(host.view);
 });
 
+it('S3 confines long comparison values and absent feature labels to the scroll frame', async () => {
+  const host = await start(390);
+  const spec = example('pricing');
+  const compare = spec.root['compare'] as { rows: { feature: string; values: unknown[] }[] };
+  host.paint({
+    ...spec,
+    root: {
+      ...spec.root,
+      compare: {
+        ...compare,
+        rows: [
+          {
+            feature: 'Apps',
+            values: [
+              '3',
+              'Priority onboarding, advanced team permissions, and expanded audit export',
+              false,
+            ],
+          },
+        ],
+      },
+    },
+  });
+  const frame = ui().getByRole('region', { name: 'Compare plans' });
+  await expect.element(frame).toBeVisible();
+  await expect.element(frame.getByRole('cell', { name: /Not included/u })).toBeVisible();
+  const document = host.view.document.documentElement;
+  expect(document.scrollWidth).toBe(document.clientWidth);
+  const scroller = frame.element();
+  expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+  scroller.scrollLeft = scroller.scrollWidth;
+  await expect.poll(() => scroller.scrollLeft).toBeGreaterThan(0);
+});
+
 it.each([759, 760, 780])(
   'uses outer surface width %i for both responsive patterns',
   async (width) => {
@@ -327,6 +393,40 @@ it('S1 S3 S6 stacks Dashboard plots and reports a keyboard period change', async
   (period.element() as HTMLElement).focus();
   await userEvent.keyboard('{ArrowRight}');
   await expect.poll(host.actions).toMatchObject([{ action: 'period', data: { value: '30d' } }]);
+});
+
+it('S6 gives short period labels readable space beside a long choice', async () => {
+  const host = await start(390);
+  const spec = example('dashboard');
+  const longLabel = 'An unusually long, valid period choice '.repeat(5).trim();
+  host.paint({
+    ...spec,
+    actions: [...spec.actions, 'export'],
+    root: {
+      ...spec.root,
+      export: { label: 'Export', action: 'export' },
+      periods: {
+        ...(spec.root['periods'] as object),
+        options: [
+          { key: 'all', label: longLabel },
+          { key: '7d', label: '7 days' },
+          { key: '30d', label: '30 days' },
+        ],
+      },
+    },
+  });
+  const long = ui().getByRole('radio', { name: longLabel });
+  const short = ui().getByRole('radio', { name: '7 days' });
+  const medium = ui().getByRole('radio', { name: '30 days' });
+  await expect.element(long).toBeVisible();
+  await expect.element(ui().getByRole('button', { name: 'Export' })).toBeVisible();
+  const sizes = [long, short, medium].map((option) => option.element().getBoundingClientRect());
+  expect(sizes.map(({ width }) => Math.round(width))).toEqual(
+    Array<number>(3).fill(Math.round(sizes[0]?.width ?? 0)),
+  );
+  expect(sizes.map(({ height }) => height)).toEqual(Array<number>(3).fill(sizes[0]?.height ?? 0));
+  const label = medium.element().querySelector('.label');
+  expect(label?.getBoundingClientRect().width).toBeGreaterThan(35);
 });
 
 it('displays and searches the authored Dashboard identifier', async () => {
@@ -423,6 +523,38 @@ it('S5 S7 opens the artifact in a compact dialog and returns focus to its trigge
   await expectFocused(opener);
 });
 
+it.each([256, 257, 300])(
+  'S5 relays both artifact actions with a %i-character heading',
+  async (length) => {
+    const host = await start(390);
+    const spec = example('agent-workspace');
+    const title = 'Incident analysis '.padEnd(length, 'a');
+    host.paint({
+      ...spec,
+      actions: [...spec.actions, 'change-version'],
+      root: {
+        ...spec.root,
+        artifact: {
+          ...(spec.root['artifact'] as object),
+          title,
+          versions: 2,
+          changeVersion: 'change-version',
+        },
+      },
+    });
+    await ui().getByRole('button', { name: 'Open artifact', exact: true }).click();
+    const sheet = ui().getByRole('dialog', { name: title });
+    await sheet.getByRole('button', { name: 'Download', exact: true }).click();
+    const next = sheet.getByRole('button', { name: 'Next version' });
+    (next.element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(host.actions).toMatchObject([
+      { action: 'download', data: { heading: title, kind: 'chart', version: 1 } },
+      { action: 'change-version', data: { heading: title, kind: 'chart', version: 2 } },
+    ]);
+  },
+);
+
 it('S2 S3 S4 S6 renders Chat Welcome with focus and fills a starter without sending it', async () => {
   const host = await start();
   host.paint(example('chat-welcome'));
@@ -506,14 +638,20 @@ it('S1 S3 S5 renders the Create Record fields in compact reading order and focus
   await userEvent.keyboard('{Enter}');
   await expectFocused(region);
   expect(host.actions()).toEqual([]);
+  await userEvent.keyboard('{Enter}');
+  await expectFocused(region);
+  expect(host.actions()).toEqual([]);
   await region.fill('Europe');
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(host.actions).toHaveLength(1);
   await create.click();
-  await expect.poll(host.actions).toMatchObject([
-    {
-      action: 'create',
-      data: { 'field-name': 'Research', 'field-region': 'Europe' },
-    },
-  ]);
+  await expect.poll(host.actions).toHaveLength(2);
+  const [keyboard, pointer] = host.actions();
+  expect(keyboard).toEqual(pointer);
+  expect(keyboard).toMatchObject({
+    action: 'create',
+    data: { 'field-name': 'Research', 'field-region': 'Europe' },
+  });
   expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
 });
 
@@ -569,11 +707,21 @@ it('S2 S4 reads a selected record in the narrow List Detail pane and returns to 
 
 it('S1 S2 S3 exposes an ordered Onboarding checklist and dispatches its current step', async () => {
   const host = await start(470);
-  host.paint(example('onboarding'));
+  const spec = example('onboarding');
+  host.paint({
+    ...spec,
+    root: {
+      ...spec.root,
+      progress: { ...(spec.root['progress'] as object), summary: '2 of 2 steps complete' },
+    },
+  });
   await expect
     .element(ui().getByRole('heading', { level: 1, name: 'Welcome, Mars' }))
     .toBeVisible();
-  await expect.element(ui().getByRole('progressbar', { name: 'Setup progress' })).toBeVisible();
+  const progress = ui().getByRole('progressbar', { name: 'Setup progress' });
+  await expect.element(progress).toHaveAttribute('aria-valuenow', '1');
+  await expect.element(progress).toHaveAttribute('aria-valuemax', '2');
+  await expect.element(ui().getByText('1 / 2', { exact: true })).toBeVisible();
   const steps = ui().getByRole('list');
   const current = steps.getByRole('listitem').nth(1);
   await expect.element(current.getByText('Build your first app', { exact: true })).toBeVisible();
@@ -599,8 +747,16 @@ it('opens Chat Welcome history from the compact shell', async () => {
   await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
   const history = ui().getByRole('navigation', { name: 'Chats' });
   await expect.element(history).not.toBeInTheDocument();
+  const prompt = ui().getByRole('textbox', { name: 'Message' });
+  await prompt.fill('A new chat should clear this draft');
   await trigger.click();
   await expect.element(history).toBeVisible();
+  const startChat = history.getByRole('button', { name: 'New chat' });
+  (startChat.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(ui().getByRole('dialog', { name: 'Chats' })).not.toBeInTheDocument();
+  await expect.element(prompt).toHaveValue('');
+  await expectFocused(prompt);
 });
 
 it('S8 opens embedded Chat Welcome history at the available width with one main landmark', async () => {
@@ -754,6 +910,65 @@ it('keeps List Detail typing and split position through row patches and full res
     { action: 'filter', data: { value: JSON.stringify({ search: 'Sat', timeRange: '' }) } },
     { action: 'filter', data: { value: JSON.stringify({ search: 'Saft', timeRange: '' }) } },
   ]);
+});
+
+it('S2 exposes changing List Detail counts in the filter status and keeps empty navigation', async () => {
+  const host = await start(470);
+  const spec = example('list-detail');
+  const root = { ...spec.root };
+  delete root['current'];
+  const list = root['list'] as object;
+  const first = { id: 't1', cells: ['T1', 'Search index is stale', 'Open'] };
+  const second = { id: 't2', cells: ['T2', 'Charts in dark mode', 'Open'] };
+  const withRows = (search: string, rows: object[]) => ({
+    ...spec,
+    root: {
+      ...root,
+      view: 'list',
+      list: { ...list, data: { rows } },
+      filter: { ...(spec.root['filter'] as object), search },
+    },
+  });
+  host.paint(withRows('', [first, second]));
+  const bar = ui().getByRole('search', { name: 'Ticket filters' });
+  const status = bar.getByRole('status');
+  const input = bar.getByRole('searchbox', { name: 'Search tickets' });
+  const nav = ui().getByRole('navigation', { name: 'Tickets' });
+  await expect.element(status).toHaveTextContent('2 results');
+  const statusNode = status.element();
+
+  await input.fill('index');
+  await expect.poll(host.actions).toHaveLength(1);
+  const matching = withRows('index', [first]);
+  const expanded = prepareUiSpec(matching);
+  if (!expanded.ok) throw new Error(JSON.stringify(expanded.diagnostics));
+  const records = findNode(expanded.spec.root, ({ component }) => component === 'nav');
+  const filters = findNode(expanded.spec.root, ({ component }) => component === 'ki-filter-bar');
+  host.reply(matching, {
+    baseRevision: 1,
+    batch: {
+      ops: [
+        { op: 'set', id: filters?.id, props: { results: 1 } },
+        { op: 'replace', id: records?.id, node: records },
+      ],
+    },
+  });
+  await expect.element(status).toHaveTextContent('1 results');
+  expect(status.element()).toBe(statusNode);
+  await expectFocused(input);
+
+  await input.fill('unknown');
+  await expect.poll(host.actions).toHaveLength(2);
+  host.reply(withRows('unknown', []));
+  await expect.element(status).toHaveTextContent('0 results');
+  await expect.element(nav.getByText('No matching tickets')).toBeVisible();
+  await expectFocused(input);
+
+  await input.fill('');
+  await expect.poll(host.actions).toHaveLength(3);
+  host.reply(withRows('', [first, second]));
+  await expect.element(status).toHaveTextContent('2 results');
+  await expectFocused(input);
 });
 
 it('returns from an initial Onboarding tour to its completed checklist step on Escape', async () => {

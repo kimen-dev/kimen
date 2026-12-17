@@ -137,6 +137,9 @@ const css = `
 [data-ki-block-layout="plan-recommended"] {
   border: var(--ki-size-border-thin) solid var(--ki-text-high-em);
 }
+[data-ki-block-layout="pricing"] > [data-ki-block-layout="body"] > ki-table {
+  position: relative;
+}
 [data-ki-block-layout="visually-hidden"] {
   position: absolute;
   inline-size: var(--ki-size-border-hairline);
@@ -146,6 +149,10 @@ const css = `
   white-space: nowrap;
 }
 
+[data-ki-block-layout="dashboard"] ki-page-header > ki-segmented-control {
+  inline-size: auto;
+  min-inline-size: 0;
+}
 [data-ki-block-layout="metrics"],
 [data-ki-block-layout="plots"],
 [data-ki-block-layout="workspace-fixed"],

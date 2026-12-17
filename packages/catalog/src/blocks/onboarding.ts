@@ -53,7 +53,7 @@ export const onboardingInfo = {
   whenToUse: 'Guide the first days of a workspace or product.',
   whenNotToUse: 'Use a wizard for one sequential task or a tour for contextual tips.',
   rules:
-    'Bind the current step. Progress counts done steps. Provide a host docs action or an allowed link.',
+    'Bind the current step. Progress derives its summary and bar from done steps. Supply progress.summary for compatibility with earlier renderers. Provide a host docs action or an allowed link.',
   tags: [
     'main',
     'section',
@@ -161,11 +161,12 @@ export const onboardingBlock = /* @__PURE__ */ defineBlock(schema, (data, contex
     ),
     { 'data-ki-block-layout': 'checklist' },
   );
+  const completed = ordered.filter(({ state }) => state === 'done').length;
   const progress = [
     node(
       'div',
       [
-        node('p', [data.progress.summary]),
+        node('p', [`${String(completed)} / ${String(ordered.length)}`]),
         control(data.hide.label, data.hide.action, 'quaternary', { size: 'xs' }),
       ],
       { 'data-ki-block-layout': 'bar' },
@@ -175,7 +176,7 @@ export const onboardingBlock = /* @__PURE__ */ defineBlock(schema, (data, contex
       'progress',
       node('ki-progress', [], {
         label: data.progress.label,
-        value: ordered.filter(({ state }) => state === 'done').length,
+        value: completed,
         max: ordered.length,
       }),
     ),
