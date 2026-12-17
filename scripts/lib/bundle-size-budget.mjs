@@ -1455,6 +1455,18 @@ const BLOCK_UPDATE_SHARED_DELTAS = {
   genuiHost: { raw: 4_974, gzip: 1_837, brotli: 1_437 },
 };
 
+// Design review train 2 (#900), on top of the two entries above: the page
+// block lots together with fw-1. The CI measures the Apps document at
+// 2,174,705 B raw, the data profile at 63,702 B Brotli and MCP startup at
+// 1,104,721 B gzip and 797,580 B Brotli; the Apps document gzip and Brotli
+// (527,587 and 393,059 B) come from the CI zlib locally, with 128 B kept.
+// Keep 64 B above each other exceeded measurement.
+const DESIGN_REVIEW_2_SHARED_DELTAS = {
+  mcpApps: { raw: 1_431, gzip: 474, brotli: 445 },
+  mcpAppsData: { brotli: 84 },
+  mcpServer: { gzip: 536, brotli: 1_843 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1600,6 +1612,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     ICONS_ON_DEMAND_SHARED_DELTAS,
     DESIGN_REVIEW_SHARED_DELTAS,
     BLOCK_UPDATE_SHARED_DELTAS,
+    DESIGN_REVIEW_2_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
