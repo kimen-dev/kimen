@@ -104,7 +104,8 @@ it.each([false, true])('keeps five actions usable at 320px (attached: %s)', asyn
       await expectFocus(name);
     }
     const { top, right } = last.element().getBoundingClientRect();
-    expect(right).toBeLessThanOrEqual(fixture.getBoundingClientRect().right - 16);
+    // A scrolled row can stop a fraction of a pixel short of its end.
+    expect(Math.floor(right)).toBeLessThanOrEqual(fixture.getBoundingClientRect().right - 16);
     const firstTop = first.element().getBoundingClientRect().top;
     if (attached) expect(top).toBeCloseTo(firstTop);
     else expect(top).toBeGreaterThan(firstTop);

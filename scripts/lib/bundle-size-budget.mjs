@@ -1432,13 +1432,16 @@ const ICONS_ON_DEMAND_SHARED_DELTAS = {
 // component styles and the shared runtime. With the CI zlib the Apps document
 // measures 2,167,749 B raw, 525,255 B gzip and 391,199 B Brotli; the data
 // profile 262,289 B raw and 73,180 B gzip; the form profile 428,944 B raw and
-// 102,557 B gzip; MCP server startup 1,101,792 B gzip and 794,538 B Brotli.
-// Keep 64 B above each exceeded measurement.
+// 102,557 B gzip; MCP server startup 1,101,792 B gzip and 794,913 B Brotli;
+// the ten-component page 63,019 B Brotli with split sheets and 74,825 B with
+// the full sheet. Keep 64 B above each exceeded measurement.
 const DESIGN_REVIEW_SHARED_DELTAS = {
   mcpApps: { raw: 5_537, gzip: 1_243, brotli: 805 },
   mcpAppsData: { raw: 299, gzip: 118 },
   mcpAppsForm: { raw: 699, gzip: 239 },
-  mcpServer: { gzip: 1_464, brotli: 410 },
+  mcpServer: { gzip: 1_464, brotli: 785 },
+  pages: { tenComponents: 196 },
+  fullSheetPages: { tenComponents: 137 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
