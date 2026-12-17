@@ -407,7 +407,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "ki-version-change": {
           readonly heading: {
             readonly type: "string";
-            readonly maxLength: 256;
+            readonly maxLength: 300;
           };
           readonly kind: {
             readonly type: "string";
@@ -420,7 +420,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "ki-download": {
           readonly heading: {
             readonly type: "string";
-            readonly maxLength: 256;
+            readonly maxLength: 300;
           };
           readonly kind: {
             readonly type: "string";
@@ -433,7 +433,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "ki-open": {
           readonly heading: {
             readonly type: "string";
-            readonly maxLength: 256;
+            readonly maxLength: 300;
           };
           readonly kind: {
             readonly type: "string";
