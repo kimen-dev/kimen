@@ -152,7 +152,9 @@ it.each(['agent-workspace', 'chat-welcome'])(
     await prompt.fill('Draft while the agent works');
     (prompt.element() as HTMLTextAreaElement).setSelectionRange(6, 11, 'backward');
     const status = surface.querySelector('[role="status"]');
-    const observer = new MutationObserver(vi.fn());
+    // The callback may take the records before the test reads them.
+    const mutations: MutationRecord[] = [];
+    const observer = new MutationObserver((records) => mutations.push(...records));
     if (status !== null)
       observer.observe(status, { characterData: true, childList: true, subtree: true });
     const conversation = spec.root['conversation'] as { messages: readonly unknown[] };
@@ -189,7 +191,7 @@ it.each(['agent-workspace', 'chat-welcome'])(
     if (status !== null) {
       expect(surface.querySelector('[role="status"]')).toBe(status);
       expect(status.textContent).toBe('The next chart is ready.');
-      expect(observer.takeRecords().length).toBeGreaterThan(0);
+      expect([...mutations, ...observer.takeRecords()].length).toBeGreaterThan(0);
       observer.disconnect();
     }
     await expectSelection('Message', 'Draft while the agent works', 6, 11);
@@ -220,7 +222,9 @@ it('preserves edits newer than Save draft, honors host values, and updates the m
   };
   render(initial);
   const status = page.getByRole('status').element();
-  const observer = new MutationObserver(vi.fn());
+  // The callback may take the records before the test reads them.
+  const mutations: MutationRecord[] = [];
+  const observer = new MutationObserver((records) => mutations.push(...records));
   observer.observe(status, { characterData: true, childList: true, subtree: true });
   const name = page.getByRole('textbox', { name: 'Name', exact: true });
   const description = page.getByRole('textbox', { name: 'Description' });
@@ -260,7 +264,7 @@ it('preserves edits newer than Save draft, honors host values, and updates the m
   await expect.element(notes).toHaveValue('Unsent notes');
   expect(page.getByRole('status').element()).toBe(status);
   expect(status.textContent).toBe('Draft saved just now');
-  expect(observer.takeRecords().length).toBeGreaterThan(0);
+  expect([...mutations, ...observer.takeRecords()].length).toBeGreaterThan(0);
   observer.disconnect();
   expect(actions).toHaveLength(2);
 
