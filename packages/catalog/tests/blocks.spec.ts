@@ -227,11 +227,20 @@ describe('page patterns', () => {
     );
   });
 
-  it('S3 reserves Settings destructive intent for the approval button', () => {
-    const example = getBlock('settings')?.example;
-    const danger = example?.root['danger'] as Record<string, unknown> | undefined;
-    const root = { ...example?.root, danger: { ...danger, denyAction: danger?.['action'] } };
-    expect(validateUiSpec({ ...example, root }).ok).toBe(false);
+  it.each([
+    'workspace.keep',
+    'settings.group',
+    'settings.back',
+    'workspace.save',
+    'notifications.save',
+  ])('S3 rejects Settings when approval reuses %s', (action) => {
+    const example = required(getBlock('settings')).example;
+    const root = { ...example.root, danger: { ...(example.root['danger'] as object), action } };
+    expect(validateUiSpec({ ...example, root }).issues).toContainEqual(
+      expect.objectContaining({
+        message: 'The destructive action belongs only to confirmation approval',
+      }),
+    );
   });
 
   it('keeps every discovery example valid', () => {

@@ -1,0 +1,46 @@
+---
+title: Agent Workspace
+description: Keep the conversation next to the artifact the agent produced.
+---
+
+import BlockExample from '../../../components/BlockExample.astro';
+
+Use Agent Workspace for a conversation with a chart or text result that people
+can inspect and download.
+
+## For agents
+
+Call `kimen_list_blocks`, then `kimen_get_block` with `{"id":"agent-workspace"}`.
+Supply `conversation.label` and `conversation.messages` with distinct message
+keys. Give the artifact exactly one of `chart` or `body`, matching `kind`.
+Set `version` within `versions`. Both default to 1. Declare `changeVersion`
+when there is more than one version.
+
+<BlockExample id="agent-workspace" />
+
+## Host contract
+
+Keep the same block `id` when adding messages or updating the artifact.
+A chart takes inline `{ rows: [{ label, value }] }` or `{ source }` in `data`.
+For a named source, pass a trusted synchronous `resolveSource(name)` to the
+validator and renderer. Return rows with text in the chart's `x` field and
+numbers in its `y` field. The defaults are `label` and `value`. A missing or
+incompatible source rejects the spec.
+
+- `prompt.action` sends the follow-up text in `data.value`, with `label` and
+  `placeholder`. Return the new messages and any artifact changes.
+- `artifact.changeVersion` sends `{ heading, kind, version }` in `data`, with
+  the requested version number. Render the requested revision's chart or body
+  and set `artifact.version` to that number.
+- `artifact.download` sends the same shape with the displayed version. The host
+  supplies the download for that revision. Keep the artifact title within 256
+  characters for these two action payloads.
+- Optional `artifact.pin.action` and `artifact.dismiss.action` send the button
+  props `{ size: "sm", type: "button", variant: "quaternary" }`.
+
+## Accessibility
+
+Label the conversation, prompt, and resize separator. On a compact surface,
+the artifact opens in a dialog. Give the Open and Close controls clear labels.
+Same-ID updates keep an open artifact dialog open. Use `artifact.announcement`
+to describe a result change for assistive technology.

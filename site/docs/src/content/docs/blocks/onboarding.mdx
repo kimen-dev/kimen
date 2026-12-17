@@ -1,0 +1,40 @@
+---
+title: Onboarding
+description: Guide setup with a progress checklist, one primary action, and help.
+---
+
+import BlockExample from '../../../components/BlockExample.astro';
+
+Use Onboarding to help people finish setup over several visits. Progress counts
+the steps marked `done`.
+
+## For agents
+
+Call `kimen_list_blocks`, then `kimen_get_block` with `{"id":"onboarding"}`.
+Give steps distinct keys and use at most one `current` step. A current step
+requires `control: { label, action }` and gets the primary button. A `todo`
+step can have a secondary control. A `done` step has no control. Supply
+`help.video` as a `{ label, action }` object. Give help exactly one of an
+allowed `docs` URL and a `docsAction`, plus `docsLabel`.
+
+<BlockExample id="onboarding" />
+
+## Host contract
+
+Handle each step's control, `hide.action`, `help.video.action`, and optional
+`help.docsAction` by action name. Their `data` contains the button props
+`size`, `type`, and `variant`. Return the same block `id` with updated step
+states and `progress.summary` when setup advances. Persist Hide in the host
+and remove the block from the surface.
+
+An optional tour uses checklist keys in `tour.steps[].step`. If you declare
+`tour.finish`, it receives `{ current, reason }` in `data`. `current` is the
+zero-based tour step index. Reasons are `finish`, `skip`, `escape`, and
+`unavailable` (the targets are missing). Omit `tour` from the next update when
+the host has recorded the outcome and the tour should stay closed.
+
+## Accessibility
+
+Name the progress indicator and spell out the count in `progress.summary`.
+Supply visible labels for `done`, `current`, and `todo`. Use clear tour titles
+and descriptions so a person can identify each target without relying on its position.
