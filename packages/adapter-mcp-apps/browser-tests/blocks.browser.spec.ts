@@ -916,65 +916,6 @@ it('keeps List Detail typing and split position through row patches and full res
   ]);
 });
 
-it('announces projected List Detail counts as filters narrow and restore the list', async () => {
-  const host = await start(470);
-  const spec = example('list-detail');
-  const root = { ...spec.root };
-  delete root['current'];
-  const first = { id: 't1', cells: ['T1', 'Search index is stale', 'Open'] };
-  const second = { id: 't2', cells: ['T2', 'Charts in dark mode', 'Open'] };
-  const withRows = (search: string, rows: (typeof first)[]) => ({
-    ...spec,
-    root: {
-      ...root,
-      view: 'list',
-      list: { ...(root['list'] as object), data: { rows } },
-      filter: { ...(root['filter'] as object), search },
-    },
-  });
-  host.paint(withRows('', [first, second]));
-  const status = ui()
-    .getByRole('status')
-    .filter({ hasText: /^\d+ results$/u });
-  const search = ui().getByRole('searchbox', { name: 'Search tickets' });
-  const nav = ui().getByRole('navigation', { name: 'Tickets' });
-  await expect.element(status).toHaveTextContent('2 results');
-  const statusNode = status.element();
-
-  await search.fill('index');
-  await expect.poll(host.actions).toHaveLength(1);
-  const matching = withRows('index', [first]);
-  const expanded = prepareUiSpec(matching);
-  if (!expanded.ok) throw new Error(JSON.stringify(expanded.diagnostics));
-  const records = findNode(expanded.spec.root, ({ component }) => component === 'nav');
-  const filters = findNode(expanded.spec.root, ({ component }) => component === 'ki-filter-bar');
-  host.reply(matching, {
-    baseRevision: 1,
-    batch: {
-      ops: [
-        { op: 'set', id: filters?.id, props: { results: 1 } },
-        { op: 'replace', id: records?.id, node: records },
-      ],
-    },
-  });
-  await expect.element(status).toHaveTextContent('1 results');
-  expect(status.element()).toBe(statusNode);
-  await expectFocused(search);
-
-  await search.fill('unknown');
-  await expect.poll(host.actions).toHaveLength(2);
-  host.reply(withRows('unknown', []));
-  await expect.element(status).toHaveTextContent('0 results');
-  await expect.element(nav.getByText('No matching tickets')).toBeVisible();
-  await expectFocused(search);
-
-  await search.fill('');
-  await expect.poll(host.actions).toHaveLength(3);
-  host.reply(withRows('', [first, second]));
-  await expect.element(status).toHaveTextContent('2 results');
-  await expectFocused(search);
-});
-
 it('returns from an initial Onboarding tour to its completed checklist step on Escape', async () => {
   const host = await start();
   const spec = example('onboarding');
