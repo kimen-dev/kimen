@@ -247,7 +247,9 @@ export const packageContentRules = Object.freeze({
     // to 741,023 B packed and 3,035,326 B unpacked; the caps keep the same
     // headroom, rounded up to the next 1,000 B.
     // 0.13 measures 748,012 B packed and 3,063,175 B unpacked in CI.
-    budget: Object.freeze({ packed: 749_000, unpacked: 3_065_000 }),
+    // The design review train (#899) measures 750,474 B packed and
+    // 3,071,558 B unpacked; the caps keep the same headroom, rounded up.
+    budget: Object.freeze({ packed: 752_000, unpacked: 3_074_000 }),
   }),
   '@kimen/react': Object.freeze({
     assets: Object.freeze([]),
