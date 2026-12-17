@@ -4,7 +4,7 @@
     "train": {
       "mergedCap": 236054,
       "bundled": 236520,
-      "pinned": 245902
+      "pinned": 245982
     }
   },
   "genui:ten-tag-app": {
@@ -12,7 +12,7 @@
     "train": {
       "mergedCap": 128500,
       "bundled": 127733,
-      "pinned": 131921
+      "pinned": 132099
     }
   },
   "./ki-avatar": {
@@ -318,7 +318,7 @@
     "train": {
       "mergedCap": 74715,
       "bundled": 72368,
-      "pinned": 74850
+      "pinned": 74926
     }
   },
   "./ki-button": {
@@ -1038,7 +1038,7 @@
     "train": {
       "mergedCap": 23300,
       "bundled": 23045,
-      "pinned": 23880
+      "pinned": 23999
     }
   },
   "./ki-option": {

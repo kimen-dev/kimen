@@ -1,5 +1,7 @@
 import * as z from 'zod/mini';
 
+import { part } from './page-parts.js';
+
 import {
   actionName,
   control,
@@ -151,8 +153,8 @@ export const pricingBlock = /* @__PURE__ */ defineBlock(schema, (data, context) 
     ...node(
       'ki-segmented-control',
       [
-        node('ki-segment', [data.period.month], { value: 'month' }),
-        node('ki-segment', [data.period.year], { value: 'year' }),
+        part(context, 'billing-month', node('ki-segment', [data.period.month], { value: 'month' })),
+        part(context, 'billing-year', node('ki-segment', [data.period.year], { value: 'year' })),
       ],
       { label: data.period.label, size: 'sm', value: data.billing },
     ),

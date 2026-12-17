@@ -219,6 +219,38 @@ it('S2 S3 S4 S6 saves one Settings card and confirms the danger action independe
   assertBaseColor(host.view);
 });
 
+it('S2 saves the longest workspace name and renders the persisted value on a fresh surface', async () => {
+  const host = await start();
+  const spec = example('settings');
+  const cards = spec.root['cards'] as { fields: object[] }[];
+  const [workspace, ...otherCards] = cards;
+  if (workspace === undefined) throw new Error('Missing workspace card');
+  const [field, ...otherFields] = workspace.fields;
+  const atLimit = 'a'.repeat(300);
+  const withName = (value: string) => ({
+    ...spec,
+    root: {
+      ...spec.root,
+      cards: [{ ...workspace, fields: [{ ...field, value }, ...otherFields] }, ...otherCards],
+    },
+  });
+  host.paint(withName(atLimit));
+  const name = ui().getByRole('textbox', { name: 'Name' });
+  await expect.element(name).toHaveValue(atLimit);
+  (name.element() as HTMLElement).focus();
+  await userEvent.keyboard('{End}b');
+  await ui().getByRole('button', { name: 'Save workspace' }).click();
+  await expect
+    .poll(host.actions)
+    .toMatchObject([{ action: 'workspace.save', data: { 'workspace-name': atLimit } }]);
+  const [saved] = host.actions() as { data: { 'workspace-name': string } }[];
+  if (saved === undefined) throw new Error('Missing saved name');
+  host.view.frameElement?.remove();
+  const fresh = await start();
+  fresh.paint(withName(saved.data['workspace-name']));
+  await expect.element(name).toHaveValue(atLimit);
+});
+
 it('S5 uses separate navigation and group views on a narrow Settings surface', async () => {
   const host = await start(470);
   const settings = example('settings');
@@ -284,6 +316,40 @@ it('S2 S3 S4 S5 exposes accessible Pricing and reports the keyboard-selected int
   assertBaseColor(host.view);
 });
 
+it('S3 confines long comparison values and absent feature labels to the scroll frame', async () => {
+  const host = await start(390);
+  const spec = example('pricing');
+  const compare = spec.root['compare'] as { rows: { feature: string; values: unknown[] }[] };
+  host.paint({
+    ...spec,
+    root: {
+      ...spec.root,
+      compare: {
+        ...compare,
+        rows: [
+          {
+            feature: 'Apps',
+            values: [
+              '3',
+              'Priority onboarding, advanced team permissions, and expanded audit export',
+              false,
+            ],
+          },
+        ],
+      },
+    },
+  });
+  const frame = ui().getByRole('region', { name: 'Compare plans' });
+  await expect.element(frame).toBeVisible();
+  await expect.element(frame.getByRole('cell', { name: /Not included/u })).toBeVisible();
+  const document = host.view.document.documentElement;
+  expect(document.scrollWidth).toBe(document.clientWidth);
+  const scroller = frame.element();
+  expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+  scroller.scrollLeft = scroller.scrollWidth;
+  await expect.poll(() => scroller.scrollLeft).toBeGreaterThan(0);
+});
+
 it.each([759, 760, 780])(
   'uses outer surface width %i for both responsive patterns',
   async (width) => {
@@ -327,6 +393,40 @@ it('S1 S3 S6 stacks Dashboard plots and reports a keyboard period change', async
   (period.element() as HTMLElement).focus();
   await userEvent.keyboard('{ArrowRight}');
   await expect.poll(host.actions).toMatchObject([{ action: 'period', data: { value: '30d' } }]);
+});
+
+it('S6 gives short period labels readable space beside a long choice', async () => {
+  const host = await start(390);
+  const spec = example('dashboard');
+  const longLabel = 'An unusually long, valid period choice '.repeat(5).trim();
+  host.paint({
+    ...spec,
+    actions: [...spec.actions, 'export'],
+    root: {
+      ...spec.root,
+      export: { label: 'Export', action: 'export' },
+      periods: {
+        ...(spec.root['periods'] as object),
+        options: [
+          { key: 'all', label: longLabel },
+          { key: '7d', label: '7 days' },
+          { key: '30d', label: '30 days' },
+        ],
+      },
+    },
+  });
+  const long = ui().getByRole('radio', { name: longLabel });
+  const short = ui().getByRole('radio', { name: '7 days' });
+  const medium = ui().getByRole('radio', { name: '30 days' });
+  await expect.element(long).toBeVisible();
+  await expect.element(ui().getByRole('button', { name: 'Export' })).toBeVisible();
+  const sizes = [long, short, medium].map((option) => option.element().getBoundingClientRect());
+  expect(sizes.map(({ width }) => Math.round(width))).toEqual(
+    Array<number>(3).fill(Math.round(sizes[0]?.width ?? 0)),
+  );
+  expect(sizes.map(({ height }) => height)).toEqual(Array<number>(3).fill(sizes[0]?.height ?? 0));
+  const label = medium.element().querySelector('.label');
+  expect(label?.getBoundingClientRect().width).toBeGreaterThan(35);
 });
 
 it('displays and searches the authored Dashboard identifier', async () => {
@@ -423,6 +523,42 @@ it('S5 S7 opens the artifact in a compact dialog and returns focus to its trigge
   await expectFocused(opener);
 });
 
+it.each([256, 257, 300])(
+  'S5 relays both compact artifact actions with a %i-character heading',
+  async (length) => {
+    const host = await start(430);
+    const spec = example('agent-workspace');
+    const title = `${'Incident analysis '.padEnd(length - 1, 'weekly data ')}.`;
+    host.paint({
+      ...spec,
+      actions: [...spec.actions, 'change-version'],
+      root: {
+        ...spec.root,
+        artifact: {
+          ...(spec.root['artifact'] as object),
+          title,
+          versions: 2,
+          changeVersion: 'change-version',
+        },
+      },
+    });
+
+    await ui().getByRole('button', { name: 'Open artifact', exact: true }).click();
+    await expect.element(ui().getByRole('dialog')).toBeVisible();
+    // The artifact controls are slotted into the dialog; query from the frame.
+    await ui().getByRole('button', { name: 'Download', exact: true }).click();
+    const next = ui().getByRole('button', { name: 'Next version', exact: true });
+    await expect.element(next).toBeEnabled();
+    (next.element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+
+    await expect.poll(host.actions).toMatchObject([
+      { action: 'download', data: { heading: title, kind: 'chart', version: 1 } },
+      { action: 'change-version', data: { heading: title, kind: 'chart', version: 2 } },
+    ]);
+  },
+);
+
 it('S2 S3 S4 S6 renders Chat Welcome with focus and fills a starter without sending it', async () => {
   const host = await start();
   host.paint(example('chat-welcome'));
@@ -506,14 +642,20 @@ it('S1 S3 S5 renders the Create Record fields in compact reading order and focus
   await userEvent.keyboard('{Enter}');
   await expectFocused(region);
   expect(host.actions()).toEqual([]);
+  await userEvent.keyboard('{Enter}');
+  await expectFocused(region);
+  expect(host.actions()).toEqual([]);
   await region.fill('Europe');
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(host.actions).toHaveLength(1);
   await create.click();
-  await expect.poll(host.actions).toMatchObject([
-    {
-      action: 'create',
-      data: { 'field-name': 'Research', 'field-region': 'Europe' },
-    },
-  ]);
+  await expect.poll(host.actions).toHaveLength(2);
+  const [keyboard, pointer] = host.actions();
+  expect(keyboard).toEqual(pointer);
+  expect(keyboard).toMatchObject({
+    action: 'create',
+    data: { 'field-name': 'Research', 'field-region': 'Europe' },
+  });
   expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
 });
 
@@ -569,11 +711,21 @@ it('S2 S4 reads a selected record in the narrow List Detail pane and returns to 
 
 it('S1 S2 S3 exposes an ordered Onboarding checklist and dispatches its current step', async () => {
   const host = await start(470);
-  host.paint(example('onboarding'));
+  const spec = example('onboarding');
+  host.paint({
+    ...spec,
+    root: {
+      ...spec.root,
+      progress: { ...(spec.root['progress'] as object), summary: '2 of 2 steps complete' },
+    },
+  });
   await expect
     .element(ui().getByRole('heading', { level: 1, name: 'Welcome, Mars' }))
     .toBeVisible();
-  await expect.element(ui().getByRole('progressbar', { name: 'Setup progress' })).toBeVisible();
+  const progress = ui().getByRole('progressbar', { name: 'Setup progress' });
+  await expect.element(progress).toHaveAttribute('aria-valuenow', '1');
+  await expect.element(progress).toHaveAttribute('aria-valuemax', '2');
+  await expect.element(ui().getByText('1 / 2', { exact: true })).toBeVisible();
   const steps = ui().getByRole('list');
   const current = steps.getByRole('listitem').nth(1);
   await expect.element(current.getByText('Build your first app', { exact: true })).toBeVisible();
@@ -599,8 +751,16 @@ it('opens Chat Welcome history from the compact shell', async () => {
   await expect.element(trigger).toHaveAttribute('aria-expanded', 'false');
   const history = ui().getByRole('navigation', { name: 'Chats' });
   await expect.element(history).not.toBeInTheDocument();
+  const prompt = ui().getByRole('textbox', { name: 'Message' });
+  await prompt.fill('A new chat should clear this draft');
   await trigger.click();
   await expect.element(history).toBeVisible();
+  const startChat = history.getByRole('button', { name: 'New chat' });
+  (startChat.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(ui().getByRole('dialog', { name: 'Chats' })).not.toBeInTheDocument();
+  await expect.element(prompt).toHaveValue('');
+  await expectFocused(prompt);
 });
 
 it('S8 opens embedded Chat Welcome history at the available width with one main landmark', async () => {
@@ -775,4 +935,120 @@ it('returns from an initial Onboarding tour to its completed checklist step on E
   await userEvent.keyboard('{Escape}');
   await expect.element(dialog).not.toBeInTheDocument();
   await expectFocused(ui().getByRole('listitem').filter({ hasText: 'Connect data' }));
+});
+
+it('keeps desktop artifact version controls within keyboard reach after a full response', async () => {
+  const host = await start();
+  const spec = example('agent-workspace');
+  const artifact = {
+    ...(spec.root['artifact'] as object),
+    changeVersion: 'version',
+    version: 1,
+    versions: 2,
+  };
+  const initial = {
+    ...spec,
+    actions: [...spec.actions, 'version'],
+    root: { ...spec.root, artifact },
+  };
+  host.paint(initial);
+  const next = ui().getByRole('button', { name: 'Next version' });
+  await expect.element(next).toBeEnabled();
+  (next.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(host.actions).toMatchObject([{ action: 'version', data: { version: 2 } }]);
+  host.reply({
+    ...initial,
+    root: { ...initial.root, artifact: { ...artifact, version: 2 } },
+  });
+  await expect.element(next).toBeDisabled();
+  await expectFocused(ui().getByRole('button', { name: 'Previous version' }));
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(host.actions).toMatchObject([
+    { action: 'version', data: { version: 2 } },
+    { action: 'version', data: { version: 1 } },
+  ]);
+});
+
+it('keeps the List Detail filter trigger focused when the host returns filtered records', async () => {
+  const host = await start(430);
+  const spec = example('list-detail');
+  const options = {
+    key: 'status',
+    label: 'Status',
+    choices: [{ value: 'mine', label: 'Assigned to me' }],
+  };
+  const filter = { ...(spec.root['filter'] as object), options };
+  const initial = { ...spec, root: { ...spec.root, view: 'list', filter } };
+  host.paint(initial);
+  const trigger = ui().getByRole('button', { name: 'Status', exact: true });
+  await expect.element(trigger).toBeVisible();
+  (trigger.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(ui().getByRole('menuitemradio', { name: 'Assigned to me' })).toBeVisible();
+  await userEvent.keyboard('{End}{Enter}');
+  await expect.poll(host.actions).toMatchObject([{ action: 'filter' }]);
+  await expectFocused(trigger);
+  host.reply({
+    ...initial,
+    root: {
+      ...initial.root,
+      filter: { ...filter, options: { ...options, value: 'mine' } },
+      list: {
+        ...(spec.root['list'] as object),
+        data: { rows: [{ id: 't1', cells: ['T1', 'Charts in dark mode', 'Open'] }] },
+      },
+    },
+  });
+  await expect.element(ui().getByRole('button', { name: /Charts in dark mode/u })).toBeVisible();
+  await expectFocused(trigger);
+});
+
+it('keeps edits and the draft status when Save draft receives a full response', async () => {
+  const host = await start();
+  const spec = example('create-record');
+  const draft = { action: 'save', label: 'Save draft', status: 'Unsaved draft' };
+  const initial = {
+    ...spec,
+    actions: [...spec.actions, 'save'],
+    root: {
+      ...spec.root,
+      draft,
+      sections: [
+        {
+          key: 'basics',
+          title: 'Basics',
+          why: 'Describe the workspace.',
+          fields: [{ key: 'description', label: 'Description', type: 'textarea' }],
+        },
+      ],
+    },
+  };
+  host.paint(initial);
+  const description = ui().getByRole('textbox', { name: 'Description' });
+  await description.fill('Text at save');
+  await ui().getByRole('button', { name: 'Save draft' }).click();
+  await expect
+    .poll(host.actions)
+    .toMatchObject([{ action: 'save', data: { 'field-description': 'Text at save' } }]);
+  const status = ui().getByRole('status').filter({ hasText: 'Unsaved draft' }).element();
+  await description.fill('New edits while saving');
+  (description.element() as HTMLTextAreaElement).setSelectionRange(9, 9);
+  host.reply({
+    ...initial,
+    root: {
+      ...initial.root,
+      draft: { ...draft, status: 'Draft saved just now' },
+      sections: initial.root.sections.map((section) => ({
+        ...section,
+        fields: section.fields.map((field) => ({ ...field, value: 'Text at save' })),
+      })),
+    },
+  });
+  const saved = ui().getByRole('status').filter({ hasText: 'Draft saved just now' });
+  await expect.element(saved).toBeVisible();
+  expect(saved.element()).toBe(status);
+  await expectFocused(description);
+  await expect.element(description).toHaveValue('New edits while saving');
+  expect((description.element() as HTMLTextAreaElement).selectionStart).toBe(9);
 });

@@ -101,6 +101,7 @@
         "inputs": [
           "default",
           "^default",
+          "{workspaceRoot}/site/docs/src/content/docs/blocks/*.mdx",
           "{workspaceRoot}/packages/elements/README.md",
           "{workspaceRoot}/packages/elements/scripts/llms-preamble.txt",
           "{workspaceRoot}/packages/elements/src/components/*/usage/examples.md"

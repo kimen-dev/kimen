@@ -1444,6 +1444,31 @@ const DESIGN_REVIEW_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 137 },
 };
 
+// Same-ID page updates retain drafts, focus and mounted live regions. The
+// closed profiles omit block code and carry only the shared mount changes.
+// The deltas come from rebuilding both revisions with the same Node and zlib.
+const BLOCK_UPDATE_SHARED_DELTAS = {
+  mcpApps: { raw: 5_525, gzip: 1_922, brotli: 1_479 },
+  mcpAppsData: { raw: 631, gzip: 220, brotli: 174 },
+  mcpAppsForm: { raw: 623, gzip: 226, brotli: 219 },
+  mcpServer: { gzip: 2_393, brotli: 824 },
+  genuiHost: { raw: 4_974, gzip: 1_837, brotli: 1_437 },
+};
+
+// Design review train 2 (#900), on top of the two entries above: the page
+// block lots together with fw-1. The CI measures the Apps document at
+// 2,174,705 B raw, the data profile at 63,702 B Brotli and MCP startup at
+// 1,104,721 B gzip and 797,580 B Brotli; the Apps document gzip and Brotli
+// (527,587 and 393,059 B) come from the CI zlib locally, with 128 B kept.
+// The GenUI host weighs 280,999 B raw, 66,681 B gzip and 57,161 B Brotli.
+// Keep 64 B above each other exceeded measurement.
+const DESIGN_REVIEW_2_SHARED_DELTAS = {
+  genuiHost: { raw: 1_143, gzip: 324, brotli: 278 },
+  mcpApps: { raw: 1_431, gzip: 474, brotli: 445 },
+  mcpAppsData: { brotli: 84 },
+  mcpServer: { gzip: 536, brotli: 1_843 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1588,6 +1613,8 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     PATCH_0111_SHARED_DELTAS,
     ICONS_ON_DEMAND_SHARED_DELTAS,
     DESIGN_REVIEW_SHARED_DELTAS,
+    BLOCK_UPDATE_SHARED_DELTAS,
+    DESIGN_REVIEW_2_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

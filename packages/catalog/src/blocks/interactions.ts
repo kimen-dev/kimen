@@ -1,7 +1,15 @@
 import type { UiSpecNode } from '../validate.js';
+import {
+  blockPage,
+  isBlockRefresh,
+  rememberBlockNode,
+  replacementBlock,
+  replacementControl,
+  textEditor,
+} from './updates.js';
 
 const pages =
-  ':is([data-ki-block-layout^="settings-group"], [data-ki-block-layout^="list-detail-"], [data-ki-block-layout="agent-workspace"])';
+  ':is([data-ki-block-layout^="settings-group"], [data-ki-block-layout^="list-detail-"])';
 const heading =
   ':is([data-ki-block-layout="settings-content"], [data-ki-block-layout="record-detail"]) > :is(h2,h3)';
 const items =
@@ -19,6 +27,7 @@ const activations = new WeakMap<Element, Element>();
 const resized = new WeakMap<Element, number>();
 
 export function wireBlockInteractions(element: Element, node: UiSpecNode): void {
+  rememberBlockNode(element, node);
   const layout = node.props?.['data-ki-block-layout'];
   if (layout === 'welcome-content') {
     element.addEventListener('ki-select', (event) => {
@@ -33,7 +42,11 @@ export function wireBlockInteractions(element: Element, node: UiSpecNode): void 
     });
     const doc = element.ownerDocument;
     doc.defaultView?.requestAnimationFrame(() => {
-      if (element.isConnected && (doc.activeElement === doc.body || doc.activeElement === null)) {
+      if (
+        element.isConnected &&
+        !isBlockRefresh(element) &&
+        (doc.activeElement === doc.body || doc.activeElement === null)
+      ) {
         element.querySelector<HTMLElement>(`:scope > ${prompt}`)?.focus();
       }
     });
@@ -46,9 +59,51 @@ export function wireBlockInteractions(element: Element, node: UiSpecNode): void 
       );
       if (editor !== null) {
         Reflect.set(editor, 'value', '');
-        editor.focus();
+        const drawer = event
+          .composedPath()
+          .find((target) => target instanceof Element && target.localName === 'ki-drawer');
+        const close: unknown = drawer === undefined ? undefined : Reflect.get(drawer, 'close');
+        if (typeof close === 'function') {
+          void Promise.resolve(Reflect.apply(close, drawer, [])).then(() => {
+            editor.focus();
+          });
+        } else {
+          editor.focus();
+        }
       }
     });
+  }
+  if (layout === 'create-record') {
+    // The sticky action bar is outside the form. Route implicit activation
+    // through its primary button so both paths collect and validate the same fields.
+    element.addEventListener(
+      'keydown',
+      (event) => {
+        if (
+          !(event instanceof KeyboardEvent) ||
+          event.key !== 'Enter' ||
+          event.defaultPrevented ||
+          event.isComposing ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          !(event.target instanceof Element) ||
+          !event.target.matches('ki-form ki-input') ||
+          event.target.closest('[data-ki-block-layout="create-record"]') !== element
+        )
+          return;
+        const create = element.querySelector(
+          `${body} > [data-ki-block-layout="form-actions"] > ki-button[variant="primary"]`,
+        );
+        const button =
+          create?.shadowRoot?.querySelector<HTMLButtonElement>('button:not(:disabled)');
+        if (button === null || button === undefined) return;
+        event.preventDefault();
+        if (!event.repeat) button.click();
+      },
+      { capture: true },
+    );
   }
   if (layout === 'agent-workspace') {
     element.addEventListener('ki-open', (event) => {
@@ -99,14 +154,6 @@ export function wireBlockInteractions(element: Element, node: UiSpecNode): void 
       { capture: true },
     );
   }
-}
-
-function currentBlock(next: Element, previous: Element): Element | undefined {
-  const id = previous.getAttribute('data-ki-block-id');
-  return [...next.querySelectorAll(pages)].find(
-    (candidate) =>
-      candidate !== previous && id !== null && candidate.getAttribute('data-ki-block-id') === id,
-  );
 }
 
 function searchInput(filter: Element): HTMLInputElement | undefined {
@@ -188,25 +235,73 @@ export function blockStateAfterPaint(previous: Element, next: Element): () => vo
       ?.querySelector('ki-artifact')
       ?.shadowRoot?.querySelector('[data-artifact-action]:focus-within')
       ?.getAttribute('data-artifact-action');
-    return { page, kind, position, sheet, action };
+    return { page, kind, panel, position, sheet, action };
   });
   return () => {
-    for (const { page, kind, position, sheet, action } of states) {
+    for (const { page, kind, panel, position, sheet, action } of states) {
       if (position === undefined && sheet === null) continue;
-      const replacement = currentBlock(next, page);
+      const replacement = replacementBlock(next, page);
       if (!replacement?.matches(kind)) continue;
       if (position !== undefined) {
-        const panel = replacement.querySelector(split);
-        if (panel !== null) {
-          panel.setAttribute('position', String(position));
-          resized.set(panel, position);
+        const nextPanel = replacement.querySelector(split);
+        if (nextPanel !== null && nextPanel !== panel) {
+          nextPanel.setAttribute('position', String(position));
+          resized.set(nextPanel, position);
         }
       }
       if (sheet !== null) {
         const dialog = replacement.querySelector(`${body} > ki-dialog`);
-        if (dialog !== null) restoreSheet(dialog, replacement, action);
+        if (dialog !== null && dialog !== sheet) restoreSheet(dialog, replacement, action);
       }
     }
+  };
+}
+
+function keyedFocus(active: Element, next: Element): (() => Element | undefined) | undefined {
+  const page = blockPage(active);
+  if (page === undefined) return undefined;
+  const inner = active.shadowRoot?.activeElement;
+  const editor = textEditor(active);
+  const selection =
+    editor === undefined
+      ? undefined
+      : {
+          value: editor.value,
+          start: editor.selectionStart,
+          end: editor.selectionEnd,
+          direction: editor.selectionDirection ?? undefined,
+          editing: inner === editor,
+        };
+  const id = inner?.getAttribute('id') ?? inner?.closest('ki-menu')?.getAttribute('anchor');
+  const artifactAction = inner?.getAttribute('data-artifact-action');
+  if (artifactAction != null && active.closest('ki-dialog') !== null) return undefined;
+  return () => {
+    const replacement = replacementBlock(next, page);
+    if (replacement === undefined) return undefined;
+    const target = replacementControl(replacement, active);
+    if (!target?.isConnected || target === active) return undefined;
+    if (artifactAction != null) {
+      return (
+        artifactButton(target, artifactAction) ??
+        (artifactAction === 'next' ? artifactButton(target, 'previous') : undefined) ??
+        (artifactAction === 'previous' ? artifactButton(target, 'next') : undefined)
+      );
+    }
+    if (selection?.editing) {
+      const field = textEditor(target);
+      if (field?.value === selection.value && selection.start !== null) {
+        field.setSelectionRange(selection.start, selection.end, selection.direction);
+      }
+      return field;
+    }
+    if (id) return target.shadowRoot?.getElementById(id) ?? undefined;
+    if (inner !== null && inner !== undefined) {
+      const part = inner.getAttribute('part');
+      return [...(target.shadowRoot?.querySelectorAll(inner.localName) ?? [])].find(
+        (candidate) => candidate.getAttribute('part') === part && !candidate.matches(':disabled'),
+      );
+    }
+    return target;
   };
 }
 
@@ -220,7 +315,8 @@ export function blockFocusAfterPaint(
   while (active !== null && !previous.contains(active)) {
     active = active.shadowRoot?.activeElement ?? null;
   }
-  const interaction = active?.closest(`${items}, ${back}, ${prompt}, ki-filter-bar`);
+  const fallback = active === null ? undefined : keyedFocus(active, next);
+  const interaction = active?.closest(`${items}, ${back}, ki-filter-bar`);
   const page =
     interaction?.closest(pages) ??
     (doc.activeElement === doc.body || doc.activeElement === null
@@ -228,9 +324,8 @@ export function blockFocusAfterPaint(
       : undefined);
   const control = interaction ?? (page === undefined ? undefined : activations.get(page));
   const id = page?.getAttribute('data-ki-block-id');
-  if (id == null || page == null || control == null) return undefined;
+  if (id == null || page == null || control == null) return fallback;
   const fromDestination = control.matches(items);
-  const fromPrompt = control.matches(prompt);
   const input =
     active === control && control.matches('ki-filter-bar') ? searchInput(control) : undefined;
   const search = input?.matches(':focus')
@@ -241,12 +336,11 @@ export function blockFocusAfterPaint(
         direction: input.selectionDirection ?? undefined,
       }
     : undefined;
-  if (!fromDestination && !fromPrompt && !control.matches(back) && search === undefined)
-    return undefined;
+  if (!fromDestination && !control.matches(back) && search === undefined) return fallback;
   const key = fromDestination ? control.getAttribute('value') : returnedFrom.get(page);
   return () => {
-    const targetPage = currentBlock(next, page);
-    if (!targetPage?.isConnected) return undefined;
+    const targetPage = replacementBlock(next, page);
+    if (!targetPage?.isConnected || targetPage === page) return fallback?.();
     const targetLayout = targetPage.getAttribute('data-ki-block-layout');
     if (search !== undefined && targetPage.matches(listDetail)) {
       const filter = targetPage.querySelector(filterBar);
@@ -267,8 +361,6 @@ export function blockFocusAfterPaint(
       target.setSelectionRange(search.start, search.end, search.direction);
       return target;
     }
-    if (fromPrompt && targetLayout === 'agent-workspace')
-      return targetPage.querySelector(prompt) ?? undefined;
     if (
       fromDestination &&
       (targetLayout === 'settings-group' || targetLayout === 'list-detail-record')
@@ -289,6 +381,6 @@ export function blockFocusAfterPaint(
         controls.find((candidate) => candidate.hasAttribute('current'))
       );
     }
-    return undefined;
+    return fallback?.();
   };
 }

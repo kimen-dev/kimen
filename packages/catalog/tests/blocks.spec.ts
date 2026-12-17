@@ -56,6 +56,18 @@ describe('page patterns', () => {
     expect(JSON.stringify(nested)).not.toContain('"h1"');
   });
 
+  it('S1 uses a generic no-results heading when the query is omitted', () => {
+    const example = required(getBlock('states')).example;
+    const root = { ...example.root };
+    delete root['query'];
+    const result = prepareUiSpec({ ...example, root });
+    if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+    const state = [...descendants(result.spec.root)].find(
+      ({ component }) => component === 'ki-empty-state',
+    );
+    expect(state?.props).toMatchObject({ heading: 'No results', announce: true });
+  });
+
   it('S2 refuses unknown blocks, keys and sources and oversized arrays', () => {
     const pricing = getBlock('pricing')?.example;
     const plans = pricing?.root['plans'] as unknown[];
@@ -215,11 +227,20 @@ describe('page patterns', () => {
     );
   });
 
-  it('S3 reserves Settings destructive intent for the approval button', () => {
-    const example = getBlock('settings')?.example;
-    const danger = example?.root['danger'] as Record<string, unknown> | undefined;
-    const root = { ...example?.root, danger: { ...danger, denyAction: danger?.['action'] } };
-    expect(validateUiSpec({ ...example, root }).ok).toBe(false);
+  it.each([
+    'workspace.keep',
+    'settings.group',
+    'settings.back',
+    'workspace.save',
+    'notifications.save',
+  ])('S3 rejects Settings when approval reuses %s', (action) => {
+    const example = required(getBlock('settings')).example;
+    const root = { ...example.root, danger: { ...(example.root['danger'] as object), action } };
+    expect(validateUiSpec({ ...example, root }).issues).toContainEqual(
+      expect.objectContaining({
+        message: 'The destructive action belongs only to confirmation approval',
+      }),
+    );
   });
 
   it('keeps every discovery example valid', () => {

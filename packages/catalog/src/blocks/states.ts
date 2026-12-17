@@ -50,7 +50,7 @@ const schema = z.discriminatedUnion('kind', [
 
 export const statesInfo = {
   rules:
-    'Use pageTitle on full pages. first-use can offer a template; no-results can interpolate query at {query}; no-access offers a way to request access or leave; error requires errorId, errorIdLabel and copyLabel.',
+    'Use pageTitle on full pages. first-use can offer a template; no-results can interpolate query at {query}, or use a plain localized heading when query is absent; no-access offers a way to request access or leave; error requires errorId, errorIdLabel and copyLabel.',
   description: 'First use, no results, no access or a recoverable error.',
   whenToUse: 'The current content area is empty, inaccessible or failed to load.',
   whenNotToUse: 'Use field error text for a field or a toast for a passing problem.',
@@ -77,9 +77,11 @@ export const statesBlock = /* @__PURE__ */ defineBlock(schema, (data, context) =
   const { kind } = data;
   if (context.page && data.pageTitle === undefined) return 'A full States page needs pageTitle';
   const { icon, tone, variant } = states[kind];
-  const query = kind === 'no-results' ? data.query : undefined;
-  const heading =
-    query === undefined ? data.heading : data.heading.replaceAll('{query}', () => query);
+  let heading = data.heading;
+  if (kind === 'no-results' && heading.includes('{query}')) {
+    const query = data.query;
+    heading = query === undefined ? 'No results' : heading.replaceAll('{query}', () => query);
+  }
   const children: UiSpecNode[] = [];
   if (data.pageTitle !== undefined) children.push(pageTitle(context.page, data.pageTitle));
   const actions = [control(data.actionLabel, data.action, variant)];

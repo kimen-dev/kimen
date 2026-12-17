@@ -19,6 +19,7 @@ import {
 } from './definition.js';
 
 const groupIcons = ['settings', 'users', 'credit-card', 'bell', 'key-round', 'bot'] as const;
+const textFieldLimit = 300;
 const reserved = [
   ...FORBIDDEN_KEYS,
   ...Object.keys(catalogStructure.components['ki-button']?.props ?? {}),
@@ -38,7 +39,7 @@ const fields = z.discriminatedUnion('type', [
   z.strictObject({
     ...field,
     type: z.literal('text'),
-    value: z.string().check(z.maxLength(300)),
+    value: z.string().check(z.maxLength(textFieldLimit)),
     help,
     required: z.optional(z.boolean()),
   }),
@@ -107,6 +108,7 @@ function fieldNode(data: Field, id: string): UiSpecNode {
   return {
     ...node('ki-input', [], {
       label: data.label,
+      maxlength: textFieldLimit,
       name: data.key,
       value: data.value,
       required: data.required ?? false,

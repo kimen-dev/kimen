@@ -1,0 +1,35 @@
+---
+title: Chat Welcome
+description: Start a conversation with a prompt, history, and suggested starters.
+---
+
+import BlockExample from '../../../components/BlockExample.astro';
+
+Use Chat Welcome before the first message. Write starters that match what a
+person can do in this workspace.
+
+## For agents
+
+Call `kimen_list_blocks`, then `kimen_get_block` with `{"id":"chat-welcome"}`.
+Supply `question`, `prompt`, `history`, `startersLabel`, one to four `starters`,
+and `caution`. History items need distinct IDs. If you give `history.current`,
+it must match an item ID.
+
+<BlockExample id="chat-welcome" />
+
+## Host contract
+
+- `history.action` sends `{ id: "weekly" }` in `data` for the chosen chat, using
+  its item ID. Load that chat. If Chat Welcome stays mounted, render it with
+  the same block `id` and set `history.current` to the chat ID.
+- `prompt.action` sends the submitted text in `data.value`, with `label` and
+  `placeholder`. Start or continue the conversation in the host.
+- Choosing a starter fills the draft with its title and focuses the prompt.
+  **New chat** clears the local draft and focuses the prompt. The host still
+  owns the active chat ID. Only submitting the prompt sends its text to the host.
+
+## Accessibility
+
+Give the history navigation, prompt, and starter group descriptive labels.
+`history.current` marks the active chat for assistive technology. On a narrow
+surface, the history is available through the navigation drawer.

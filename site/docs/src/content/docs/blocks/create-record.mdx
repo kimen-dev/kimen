@@ -1,0 +1,38 @@
+---
+title: Create Record
+description: Create a record from grouped fields with Submit, Cancel, and optional Save draft.
+---
+
+import BlockExample from '../../../components/BlockExample.astro';
+
+Use Create Record for a form that benefits from named sections. Give each
+section a short reason in `why`.
+
+## For agents
+
+Call `kimen_list_blocks`, then `kimen_get_block` with `{"id":"create-record"}`.
+Write fields inline in `sections[].fields`. Give every section a distinct key
+and each field a key unique across the whole form. Choice fields need distinct
+options and initial values drawn from those options. A combobox takes an array
+of option keys as its initial value. Supply `submit` and `cancel` as
+`{ label, action }` objects.
+
+<BlockExample id="create-record" />
+
+## Host contract
+
+Submit and optional Save draft both validate all fields before dispatch. A
+required field blocks either action when it is empty. Successful actions send
+values in `data` under `field-<key>`, alongside `size`, `type`, and `variant`.
+Multiple combobox selections arrive as a JSON string, such as
+`data["field-reviewers"] = '["lee","sam"]'`. Decode that string before saving.
+
+`cancel.action` sends button props and skips field validation. The host decides
+where to go after Cancel or Submit. To show a saved draft in the same form,
+return the same block `id` with the saved field values and updated `draft.status`.
+
+## Accessibility
+
+Label the breadcrumb and every field. Mark required fields with `required` and
+explain formats or choices in `help`. A blocked submit or draft save focuses
+the first invalid field. Use `draft.status` to give feedback about the save.

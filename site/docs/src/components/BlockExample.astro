@@ -1,0 +1,64 @@
+---
+import { Code } from '@astrojs/starlight/components';
+import { getBlock } from '@kimen/catalog';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const block = getBlock(id);
+if (block === undefined) throw new Error(`Unknown page block: ${id}`);
+const { example } = block;
+const code = JSON.stringify(example, null, 2);
+---
+
+<figure class="ki-demo not-content" data-block-example>
+  <div data-block-spec={code}>
+    <noscript>Enable JavaScript to try the block.</noscript>
+  </div>
+  <figcaption>
+    <output>{example.actions.length > 0 && 'Try a control to see the action sent to the host.'}</output>
+  </figcaption>
+  <div class="ki-demo-code"><Code code={code} lang="json" /></div>
+</figure>
+
+<script>
+  import { renderUiSpec, type BlockDescription } from '@kimen/catalog';
+  import '@kimen/elements/icons/bell';
+  import '@kimen/elements/icons/bot';
+  import '@kimen/elements/icons/check';
+  import '@kimen/elements/icons/circle-check';
+  import '@kimen/elements/icons/credit-card';
+  import '@kimen/elements/icons/key-round';
+  import '@kimen/elements/icons/layout-dashboard';
+  import '@kimen/elements/icons/lock';
+  import '@kimen/elements/icons/search';
+  import '@kimen/elements/icons/settings';
+  import '@kimen/elements/icons/star';
+  import '@kimen/elements/icons/triangle-alert';
+  import '@kimen/elements/icons/users';
+  import { defineAllComponents } from 'virtual:kimen-component-registrations';
+
+  defineAllComponents();
+
+  for (const demo of document.querySelectorAll('[data-block-example]')) {
+    const surface = demo.querySelector<HTMLElement>('[data-block-spec]');
+    const output = demo.querySelector('output');
+    if (surface?.dataset.blockSpec === undefined || output === null) continue;
+
+    const example = JSON.parse(surface.dataset.blockSpec) as BlockDescription['example'];
+    // Embed the block so the docs page retains its own heading and main landmark.
+    const result = renderUiSpec(
+      { ...example, root: { component: 'div', slots: { '': [example.root] } } },
+      {
+        allowedUrlOrigins: [],
+        surface,
+        onAction: ({ action, data }) => {
+          output.value = `${action} ${JSON.stringify(data)}`;
+        },
+      },
+    );
+    if (!result.ok) output.value = 'The live example could not render.';
+  }
+</script>

@@ -281,6 +281,23 @@ it('S8 displays a named empty state for an unresolved dataset', async () => {
   expect(part(chart, 'plot').getAttribute('aria-describedby')).toBe(part(chart, 'description').id);
 });
 
+it.each(['single', 'bar-list'] as const)(
+  'S8 removes the keyboard instructions when the %s plot becomes empty',
+  async (kind) => {
+    const chart = mount(kind);
+    const host = page.elementLocator(chart);
+    const plot = host.getByRole('group', { name: 'Agent runs' });
+    const instructions = host.getByText('Use the arrow keys to inspect values.', { exact: false });
+    await expect.element(plot).toHaveAccessibleDescription(/Use the arrow keys/u);
+    chart.data = { rows: [] };
+    await expect.element(host.getByText('No data to display')).toBeVisible();
+    await expect.element(plot).toHaveAccessibleDescription('Thursday had the most runs.');
+    await expect.element(instructions).not.toBeInTheDocument();
+    await expect.element(host.getByRole('button', { name: 'View data' })).not.toBeInTheDocument();
+    expect(part(chart, 'plot').tabIndex).toBe(-1);
+  },
+);
+
 it('S9 reflows the SVG and presents the first category at the right edge in RTL', async () => {
   const chart = mount('single', { dir: 'rtl' });
   chart.style.inlineSize = '480px';
@@ -445,6 +462,51 @@ it('S6 keeps exact scatter counts on one line in the table at 320px', async () =
         return new Set([...range.getClientRects()].map(({ top }) => top)).size;
       });
   expect([...lineCounts('4,200'), ...lineCounts('700')]).toEqual([1, 1, 1]);
+});
+
+it('S5 S6 formats scatter size as a plain number beside a currency measure', async () => {
+  const chart = mount('scatter', {
+    x: { field: 'price', type: 'quantitative' },
+    y: { field: 'revenue', type: 'quantitative', format: { style: 'currency', currency: 'USD' } },
+    size: { field: 'requests' },
+    data: {
+      rows: [
+        { name: 'Basic', team: 'Plans', price: 2, revenue: 40, requests: 500 },
+        { name: 'Plus', team: 'Plans', price: 4, revenue: 61, requests: 1200 },
+      ],
+    },
+  });
+  await count(chart, 'circle.marker').toBe(2);
+  part(chart, 'plot').focus();
+  await userEvent.keyboard('{Home}');
+  await announcement(chart).toBe('Basic: price 2, revenue $40.00, requests 500');
+  await expect
+    .element(page.elementLocator(part(chart, 'tooltip')).getByText('500', { exact: true }))
+    .toBeVisible();
+  await userEvent.keyboard('{End}');
+  await announcement(chart).toBe('Plus: price 4, revenue $61.00, requests 1,200');
+  await openTable(chart);
+  expect(tableRows(chart)).toEqual([
+    ['Basic', '2', 'Plans', '$40.00', '500'],
+    ['Plus', '4', 'Plans', '$61.00', '1,200'],
+  ]);
+});
+
+it('S2 S6 restores fixed scatter dots and omits the size column for a text field', async () => {
+  const chart = mount('scatter', { size: { field: 'duration' } });
+  await count(chart, 'circle.marker').toBe(4);
+  const diameters = () =>
+    [...part(chart, 'plot').querySelectorAll<SVGCircleElement>('circle.marker')].map(
+      (dot) => dot.getBBox().width,
+    );
+  expect(new Set(diameters()).size).toBe(4);
+
+  chart.size = { field: 'name' };
+  await expect.poll(diameters).toEqual([10, 10, 10, 10]);
+  await openTable(chart);
+  expect(
+    [...part(chart, 'table').querySelectorAll('th[scope="col"]')].map((cell) => cell.textContent),
+  ).toEqual(['name', 'Latency (ms)', 'team', 'Score']);
 });
 
 it('S13 scrolls dense grouped bars without losing widths or keyboard targets', async () => {

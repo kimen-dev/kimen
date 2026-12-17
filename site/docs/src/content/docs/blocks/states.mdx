@@ -3,29 +3,33 @@ title: States
 description: Show first use, no results, no access, or a recoverable error.
 ---
 
+import BlockExample from '../../../components/BlockExample.astro';
+
 Use States in the area that would normally hold content. Choose `first-use`
 to offer a first action and optionally a template. Choose `no-results` to
 help refine a search or clear filters, `no-access` to explain who can see the
 content, or `error` to offer a retry and expose a copyable error identifier.
 Use field error text for input problems and a toast for a passing problem.
 
-```json
-{
-  "block": "states",
-  "id": "search-results",
-  "kind": "no-results",
-  "pageTitle": "Search",
-  "heading": "No results for “{query}”",
-  "description": "Check the spelling or remove a filter.",
-  "query": "webhok",
-  "actionLabel": "Clear filters",
-  "action": "clear-filters",
-  "actions": ["clear-filters"]
-}
-```
+## For agents
 
+Call `kimen_get_block` with `{"id":"states"}` for the full contract and example.
 Supply `pageTitle` for a standalone page. In a slot, omit it when the
 surrounding content has a heading. Use `{query}` to place the supplied query
 in a no-results heading. For an error, supply `errorId`, `errorIdLabel`, and
-`copyLabel`. The copy control uses the exact ID. Set `copiedLabel` and
-`copyErrorLabel` to localize its feedback.
+`copyLabel`.
+
+<BlockExample id="states" />
+
+## Host contract
+
+Bind `action` and optional `template.action` in the enclosing `actions` list.
+The host receives the action name and the button’s `size`, `type`, and `variant`
+in `data`. If the result is still a state, render the updated state with the same
+block ID. Render the recovered content on success.
+
+## Accessibility
+
+Give the state a clear heading and name the next action. The error’s copy
+control copies the exact ID locally. Set `copiedLabel` and `copyErrorLabel` to
+localize its feedback.

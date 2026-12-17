@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.2",
+    "@kimen/catalog": "workspace:*",
     "@kimen/elements": "workspace:*",
     "@kimen/tokens": "workspace:*",
     "astro": "7.4.14",

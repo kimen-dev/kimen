@@ -156,7 +156,19 @@ export default defineConfig({
         },
         {
           label: 'Blocks',
-          items: ['blocks', 'blocks/states', 'blocks/settings', 'blocks/pricing'],
+          items: [
+            'blocks',
+            'blocks/states',
+            'blocks/settings',
+            'blocks/pricing',
+            'blocks/dashboard',
+            'blocks/report',
+            'blocks/list-detail',
+            'blocks/agent-workspace',
+            'blocks/chat-welcome',
+            'blocks/create-record',
+            'blocks/onboarding',
+          ],
         },
         {
           label: 'Design Tokens',

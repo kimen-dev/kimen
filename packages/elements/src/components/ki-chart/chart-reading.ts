@@ -1,4 +1,5 @@
-import { aggregate } from './chart-data';
+import { formatExactNumber } from '../../utils/format-exact-number';
+import { aggregate, scatterSizeField } from './chart-data';
 import type { DonutModel } from './chart-donut';
 import { channelFormatter, scatterSize } from './chart-format';
 import { funnelRatios } from './chart-funnel';
@@ -7,6 +8,7 @@ import { histogramRange } from './chart-histogram';
 import type { PlotTarget } from './chart-layout';
 import type { ChartModel } from './chart-model';
 import type { PlotOptions } from './chart-plot';
+import type { ChartDatum } from './chart-types';
 
 type ChartReadingOptions = PlotOptions & {
   summary?: { field: string } | undefined;
@@ -122,7 +124,13 @@ export function chartReading(
   const share = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
   const valueText = (value: number | undefined) => (value === undefined ? missing : yText(value));
   const fields = model?.series ?? [];
-  const size = type === 'scatter' ? options.size?.field : undefined;
+  const size =
+    type === 'scatter' && model ? scatterSizeField(model.bands, options.size) : undefined;
+  const formatSize = size ? formatExactNumber(locale) : String;
+  const sizeText = (row: ChartDatum) => {
+    const value = size ? scatterSize(row, size) : undefined;
+    return value === undefined ? missing : formatSize(value);
+  };
   const hasSeries = color !== undefined || type === 'combo';
   const advanced = tableOpen && model ? advancedTable(model, options, locale) : undefined;
   const itemLabel = type === 'scatter' ? options.label : undefined;
@@ -202,7 +210,7 @@ export function chartReading(
                   xText(category),
                   ...(hasSeries ? [datum.series.label] : []),
                   yText(datum.value),
-                  ...(size ? [valueText(scatterSize(datum.row, size))] : []),
+                  ...(size ? [sizeText(datum.row)] : []),
                 ]),
                 ...(missingSeries ?? []).map((series) => [
                   ...(options.label && type === 'scatter' ? [missing] : []),
@@ -239,9 +247,7 @@ export function chartReading(
           text: yText(datum.value),
           slot: fields.length > 1 ? datum.series.slot : undefined,
         },
-        ...(size
-          ? [{ label: size, text: valueText(scatterSize(datum.row, size)), slot: undefined }]
-          : []),
+        ...(size ? [{ label: size, text: sizeText(datum.row), slot: undefined }] : []),
       ]),
       ...(extra ?? []).map((value) => ({ ...value, slot: undefined })),
       ...(type === 'bar' && options.stacked && values.length > 1
