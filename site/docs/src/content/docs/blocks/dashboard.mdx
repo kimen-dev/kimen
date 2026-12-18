@@ -11,7 +11,8 @@ Use Dashboard to show how a workspace is doing over a selected period.
 
 Call `kimen_get_block` with `{"id":"dashboard"}` for the schema and example.
 Give each metric a unique key, a trend, and exactly one of `value` and `source`.
-Use distinct period keys and set `period` to one of them.
+Use distinct period keys and set `period` to one of them. Use the main chart
+and ranking for different measures.
 
 <BlockExample id="dashboard" />
 
@@ -28,6 +29,23 @@ IDs and supply one cell per column in `table.columns` order. A table source
 returns objects with `id` and properties named by the column keys, such as
 `[{ id: "r1", name: "Search" }]` for a `name` column. Cells accept strings,
 numbers, booleans, and `null`. Use distinct column keys.
+
+Columns default to text. Set `type: "status"` for badges and provide a
+`table.tones` map from status text to `neutral`, `info`, `success`,
+`warning` or `danger`. Set `type: "number"` or `numeric: true` for
+locale-formatted, end-aligned readings; add a literal `unit` such as `ms`.
+Set `sortable: true` for an interactive column header. Set `table.pageSize`
+to 4 or 5 (default 5). Search remains available in either case.
+
+For example, the table can contain these columns:
+
+```json
+[
+  { "key": "status", "label": "Status", "type": "status" },
+  { "key": "tokens", "label": "Tokens", "type": "number", "sortable": true },
+  { "key": "ms", "label": "Time", "numeric": true, "unit": "ms" }
+]
+```
 
 - `periods.action` sends `data.value` with the selected period key, along with
   `label` and `size`. Render the same block ID with `period` and data for that period.

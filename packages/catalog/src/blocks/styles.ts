@@ -149,6 +149,14 @@ const css = `
   white-space: nowrap;
 }
 
+@container kimen-block (inline-size >= 47.5rem) {
+  [data-ki-block-layout="dashboard"] ki-page-header::part(title-row) {
+    align-items: end;
+  }
+}
+:is([data-ki-block-layout="dashboard"], [data-ki-block-layout="report"]) ki-page-header {
+  --ki-page-header-heading-weight: var(--ki-typography-weight-display-medium);
+}
 [data-ki-block-layout="dashboard"] ki-page-header > ki-segmented-control {
   inline-size: auto;
   min-inline-size: 0;
@@ -169,7 +177,21 @@ const css = `
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 [data-ki-block-layout="plots"] {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--ki-space-xl);
+}
+[data-ki-block-layout="dashboard"] [data-ki-block-layout="metrics"],
+[data-ki-block-layout="reading"] [data-ki-block-layout="metrics"] {
+  gap: var(--ki-space-xl);
+}
+[data-ki-block-layout="plots"] ki-chart::part(card) {
+  border-width: var(--ki-card-border-width);
+  border-color: var(--ki-card-border-color);
+  border-radius: var(--ki-card-radius);
+}
+[data-ki-block-layout="plots"] ki-chart::part(heading) {
+  font-size: min(var(--ki-typography-size-title-2), var(--ki-layout-spacing-4xl));
+  font-weight: var(--ki-typography-weight-body-bold);
 }
 [data-ki-block-layout="workspace-fixed"] {
   grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
@@ -231,10 +253,50 @@ const css = `
   margin-inline: auto;
   gap: var(--ki-space-3xl);
 }
+[data-ki-block-layout="report"] > [data-ki-block-layout="body"] {
+  max-inline-size: var(--ki-size-surface-lg);
+  margin-inline: auto;
+}
 [data-ki-block-layout="reading"] {
   max-inline-size: var(--ki-size-surface-lg);
   font-size: var(--ki-typography-size-body-2);
   line-height: var(--ki-typography-line-height-body-2);
+}
+[data-ki-block-layout="reading"] > [data-ki-block-layout="bar"] {
+  color: var(--ki-text-med-em);
+  font-size: var(--ki-typography-size-caption-2);
+  line-height: var(--ki-typography-line-height-caption-2);
+}
+[data-ki-block-layout="reading"] > :is(h2,h3) {
+  font-size: var(--ki-typography-size-title-1);
+  font-weight: var(--ki-typography-weight-body-semibold);
+  line-height: var(--ki-typography-line-height-title-1);
+  margin-block-start: var(--ki-space-md);
+}
+[data-ki-block-layout="reading"] > ol {
+  margin-block: 0;
+  padding-inline-start: var(--ki-space-5xl);
+}
+[data-ki-block-layout="reading"] [data-ki-block-layout="panel"] {
+  border-width: var(--ki-card-border-width);
+  border-color: var(--ki-card-border-color);
+  gap: var(--ki-space-xs);
+  padding: var(--ki-space-5xl);
+}
+[data-ki-block-layout="reading"] [data-ki-block-layout="metrics"] > [data-ki-block-layout="panel"] {
+  padding: var(--ki-space-xl);
+  border-width: var(--ki-stat-border-width, var(--ki-card-border-width));
+  border-color: var(--ki-stat-border, var(--ki-card-border-color));
+  border-radius: var(--ki-stat-radius, var(--ki-card-radius));
+}
+[data-ki-block-layout="reading"] :is(ki-stat, ki-chart)::part(card) {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+[data-ki-block-layout="reading"] ki-chart::part(heading) {
+  font-weight: var(--ki-typography-weight-body-bold);
 }
 [data-ki-block-layout="welcome-content"] {
   max-inline-size: var(--ki-size-surface-md);
@@ -298,8 +360,7 @@ const css = `
   }
 }
 @container kimen-block (inline-size < 47.5rem) {
-  [data-ki-block-layout="metrics"],
-  [data-ki-block-layout="reading"] [data-ki-block-layout="metrics"] {
+  [data-ki-block-layout="dashboard"] [data-ki-block-layout="metrics"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   [data-ki-block-layout="plots"],

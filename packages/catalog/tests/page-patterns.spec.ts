@@ -668,3 +668,103 @@ it('S4 prepares all discovery examples under the standalone MCP URL policy', () 
     expect(prepared.ok, JSON.stringify(prepared.diagnostics)).toBe(true);
   }
 });
+
+it('S7 expands typed Dashboard records without changing the legacy column defaults', () => {
+  const authored = example('dashboard');
+  const prepared = prepareUiSpec({
+    ...authored,
+    root: {
+      ...authored.root,
+      table: {
+        title: 'Recent runs',
+        pageSize: 4,
+        tones: { Passed: 'success' },
+        columns: [
+          { key: 'name', label: 'Run' },
+          { key: 'status', label: 'Status', type: 'status' },
+          { key: 'tokens', label: 'Tokens', type: 'number', sortable: true },
+          { key: 'time', label: 'Time', numeric: true, unit: 'ms' },
+        ],
+        data: { rows: [{ id: 'r1', cells: ['Search', 'Passed', 18240, 842] }] },
+      },
+    },
+  });
+  if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
+  const table = nodes(prepared.spec.root).find(({ component }) => component === 'ki-data-table');
+  expect(table?.props).toMatchObject({
+    'page-size': 4,
+    tones: '{"Passed":"success"}',
+  });
+  expect(JSON.parse(String(table?.props?.['columns']))).toEqual([
+    { key: 'name', label: 'Run', type: 'text' },
+    { key: 'status', label: 'Status', type: 'status' },
+    { key: 'tokens', label: 'Tokens', type: 'number', sortable: true },
+    { key: 'time', label: 'Time', type: 'number', numeric: true, unit: 'ms' },
+  ]);
+  const legacy = prepareUiSpec(authored);
+  if (!legacy.ok) throw new Error(JSON.stringify(legacy.diagnostics));
+  expect(
+    nodes(legacy.spec.root).find(({ component }) => component === 'ki-data-table')?.props,
+  ).toMatchObject({ 'page-size': 5, columns: '[{"key":"name","label":"Run","type":"text"}]' });
+});
+
+it.each([
+  { pageSize: 0 },
+  { pageSize: 6 },
+  { tones: { Passed: 'invalid' } },
+  { columns: [{ key: 'name', label: 'Run', type: 'html' }] },
+  { columns: [{ key: 'name', label: 'Run', sortable: 'true' }] },
+])('S7 rejects malformed table presentation %j', (table) => {
+  const authored = example('dashboard');
+  expect(
+    prepareUiSpec({
+      ...authored,
+      root: {
+        ...authored.root,
+        table: { ...(authored.root['table'] as object), ...table },
+      },
+    }).ok,
+  ).toBe(false);
+});
+
+it('S9 places segment citations directly after the related text and validates every ref', () => {
+  const authored = example('report');
+  const segments = [
+    { text: 'Latency fell by 29%.', refs: ['runs'] },
+    { text: ' Cache warm-up saved 80 ms.', refs: ['deploy'] },
+  ];
+  const root = {
+    ...authored.root,
+    lead: { segments },
+    next: [{ segments }],
+    sources: [
+      ...(authored.root['sources'] as object[]),
+      { id: 'deploy', title: 'Deploy log', snippet: 'Cache warm-up saved 80 ms.' },
+    ],
+  };
+  const prepared = prepareUiSpec({ ...authored, root });
+  if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
+  const all = nodes(prepared.spec.root);
+  const refs = all
+    .filter(({ component }) => component === 'ki-source')
+    .map((source) => source.props?.['source-id']);
+  const claim = all.find(({ slots }) => slots?.['']?.[0] === segments[0]?.text);
+  expect(claim?.slots?.['']).toEqual([
+    segments[0]?.text,
+    expect.objectContaining({ component: 'ki-citation', props: { ref: refs[0] } }),
+    segments[1]?.text,
+    expect.objectContaining({ component: 'ki-citation', props: { ref: refs[1] } }),
+  ]);
+  expect(
+    prepareUiSpec({
+      ...authored,
+      root: { ...root, lead: { segments: [{ text: 'Unsupported', refs: ['missing'] }] } },
+    }).ok,
+  ).toBe(false);
+  expect(
+    prepareUiSpec({
+      ...authored,
+      root: { ...root, lead: { segments: [{ text: 'Unsupported' }] } },
+    }).ok,
+  ).toBe(false);
+});

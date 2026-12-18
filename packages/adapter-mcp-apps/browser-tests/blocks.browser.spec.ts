@@ -1052,3 +1052,256 @@ it('keeps edits and the draft status when Save draft receives a full response', 
   await expect.element(description).toHaveValue('New edits while saving');
   expect((description.element() as HTMLTextAreaElement).selectionStart).toBe(9);
 });
+
+const dashboardRecords = {
+  title: 'Recent runs',
+  pageSize: 4,
+  tones: { Passed: 'success', Running: 'info', Failed: 'danger' },
+  columns: [
+    { key: 'agent', label: 'Agent', sortable: true },
+    { key: 'status', label: 'Status', type: 'status' },
+    { key: 'tokens', label: 'Tokens', type: 'number', sortable: true },
+    { key: 'ms', label: 'Time', numeric: true, unit: 'ms' },
+  ],
+  data: {
+    rows: [
+      { id: 'r0', cells: ['Support triage', 'Passed', 18240, 842] },
+      { id: 'r1', cells: ['Weekly report', 'Running', 9120, 2960] },
+      { id: 'r2', cells: ['Release notes', 'Passed', 6610, 1320] },
+      { id: 'r3', cells: ['Search reindex', 'Failed', 2240, 4210] },
+      { id: 'r4', cells: ['Onboarding mail', 'Passed', 3020, 610] },
+    ],
+  },
+};
+
+function populatedDashboard() {
+  const spec = example('dashboard');
+  return {
+    ...spec,
+    actions: [...spec.actions, 'export'],
+    root: {
+      ...spec.root,
+      export: { label: 'Export', action: 'export' },
+      ranking: {
+        title: 'Top tools',
+        description: 'Last 7 days',
+        highlight: 'search_docs',
+        data: {
+          rows: [
+            { label: 'search_docs', value: 3840 },
+            { label: 'create_ticket', value: 2320 },
+            { label: 'query_metrics', value: 1705 },
+            { label: 'send_email', value: 980 },
+          ],
+        },
+      },
+      table: dashboardRecords,
+    },
+  };
+}
+
+function populatedReport() {
+  const spec = example('report');
+  return {
+    ...spec,
+    root: {
+      ...spec.root,
+      kpis: [
+        { key: 'p95', label: 'p95 latency', value: 455, unit: 'ms', refs: ['runs'] },
+        { key: 'success', label: 'Success rate', value: 98.1, unit: '%', refs: ['runs'] },
+        { key: 'cost', label: 'Cost per run', value: 0.13, unit: '€', refs: ['runs'] },
+      ],
+    },
+  };
+}
+
+it('S7 exposes typed record values, ordering and four-record pages', async () => {
+  const host = await start(760);
+  host.paint(populatedDashboard());
+  const grid = ui().getByRole('grid', { name: 'Recent runs' });
+  await expect.element(grid.getByText('18,240', { exact: true })).toBeVisible();
+  await expect.element(grid.getByText('842', { exact: true })).toBeVisible();
+  const dataTable = host.view.document.querySelector('ki-data-table');
+  await expect
+    .poll(() =>
+      [...(dataTable?.shadowRoot?.querySelectorAll('ki-badge') ?? [])].map((badge) =>
+        badge.getAttribute('tone'),
+      ),
+    )
+    .toEqual(['success', 'info', 'success', 'danger']);
+  const numeric = dataTable?.shadowRoot?.querySelector('tbody td[data-numeric]');
+  expect(numeric && getComputedStyle(numeric).textAlign).toBe('end');
+  expect(dataTable?.shadowRoot?.querySelector('tbody tr td:last-child')?.textContent).toContain(
+    'ms',
+  );
+  await expect.element(grid.getByText('Onboarding mail')).not.toBeInTheDocument();
+  await ui().getByRole('button', { name: 'Next page' }).click();
+  await expect.element(grid.getByText('Onboarding mail')).toBeVisible();
+  await grid.getByRole('button', { name: 'Tokens' }).click();
+  await expect
+    .element(grid.getByRole('columnheader', { name: 'Tokens' }))
+    .toHaveAttribute('aria-sort', 'ascending');
+  await expect.element(grid.getByText('2,240', { exact: true })).toBeVisible();
+  await ui().getByRole('button', { name: 'Export' }).click();
+  await expect.poll(host.actions).toMatchObject([{ action: 'export' }]);
+});
+
+it('S9 places source markers between claims in the lead and next step', async () => {
+  const host = await start(390);
+  const spec = populatedReport();
+  const segments = [
+    { text: 'Latency fell by 29%.', refs: ['runs'] },
+    { text: ' Cache warm-up saved 80 ms.', refs: ['deploy'] },
+  ];
+  host.paint({
+    ...spec,
+    root: {
+      ...spec.root,
+      lead: { segments },
+      next: [{ segments }],
+      sources: [
+        { id: 'runs', title: 'Run history', snippet: 'Latency fell by 29%.' },
+        { id: 'deploy', title: 'Deploy log', snippet: 'Cache warm-up saved 80 ms.' },
+      ],
+    },
+  });
+  const first = ui().getByRole('button', { name: 'Source 1: Run history' }).first();
+  const second = ui().getByRole('button', { name: 'Source 2: Deploy log' }).first();
+  await expect.element(first).toBeVisible();
+  await expect.element(second).toBeVisible();
+  const article = host.view.document.querySelector('article');
+  const claims = [article?.querySelector(':scope > p'), article?.querySelector('ol > li > p')];
+  expect(
+    claims.map((claim) =>
+      [...(claim?.childNodes ?? [])].map((child) =>
+        child.nodeType === Node.TEXT_NODE ? child.textContent : child.nodeName,
+      ),
+    ),
+  ).toEqual(Array(2).fill([segments[0]?.text, 'KI-CITATION', segments[1]?.text, 'KI-CITATION']));
+  await second.click();
+  await expectFocused(ui().getByRole('group', { name: 'Deploy log' }));
+  expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
+});
+
+declare global {
+  interface ImportMeta {
+    glob<T>(
+      pattern: string,
+      options: { query: '?raw'; import: 'default'; eager: true },
+    ): Record<string, T>;
+  }
+}
+
+const material3Styles = Object.values(
+  import.meta.glob<string>('../../tokens/dist/css/tokens.material3.css', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+);
+
+const pageModes = (['onmars', 'material3'] as const).flatMap((theme) =>
+  (['light', 'dark'] as const).flatMap((scheme) =>
+    [1200, 760, 390].map((width) => ({ theme, scheme, width })),
+  ),
+);
+
+it.each(pageModes)(
+  'S8 S10 composes Dashboard and Report at $width px in $theme $scheme',
+  async ({ theme, scheme, width }) => {
+    const host = await start(width);
+    const doc = host.view.document;
+    if (theme === 'material3') {
+      const Sheet = doc.defaultView?.CSSStyleSheet;
+      const css = material3Styles[0];
+      if (!Sheet || !css) throw new Error('Missing Material 3 tokens');
+      const sheet = new Sheet();
+      sheet.replaceSync(css);
+      doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
+      doc.documentElement.setAttribute('data-ki-theme', theme);
+    }
+    host.send(hostContextChanged({ theme: scheme }));
+    host.paint(populatedDashboard());
+    await expect.element(ui().getByRole('heading', { name: 'Runs by day' })).toBeVisible();
+    await expect.element(ui().getByRole('heading', { name: 'Top tools' })).toBeVisible();
+    const [main, ranking] = doc.querySelectorAll('ki-chart');
+    const card = main?.shadowRoot?.querySelector('[part="card"]');
+    const svg = main?.shadowRoot?.querySelector('svg');
+    const row = ranking?.shadowRoot?.querySelector('.ranked-row');
+    const fill = row?.querySelector('.ranked-fill');
+    if (!main || !ranking || !card || !svg || !row || !fill) {
+      throw new Error('Missing dashboard chart content');
+    }
+    expect(main.parentElement?.getAttribute('data-ki-block-layout')).toBe('plots');
+    expect(getComputedStyle(card).borderTopWidth).toBe(theme === 'material3' ? '0px' : '1px');
+    expect(svg.getBoundingClientRect().height).toBeCloseTo(150);
+    expect(fill.getBoundingClientRect().height).toBeCloseTo(row.getBoundingClientRect().height);
+    expect(row.querySelector('.ranked-label')?.textContent).toBe('search_docs');
+    expect(Number(getComputedStyle(fill).opacity)).toBeLessThan(0.5);
+    expect(ranking.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      main.getBoundingClientRect().top,
+    );
+    const dashboard = doc.querySelector('main');
+    if (!dashboard) throw new Error('Missing dashboard surface');
+    const wide = dashboard.getBoundingClientRect().width >= 760;
+    if (!wide) {
+      expect(ranking.getBoundingClientRect().top).toBeGreaterThan(
+        main.getBoundingClientRect().bottom,
+      );
+    } else {
+      expect(ranking.getBoundingClientRect().top).toBeCloseTo(main.getBoundingClientRect().top);
+    }
+    const exportButton = doc.querySelector('ki-button > ki-icon[slot="start"]');
+    expect(exportButton?.getAttribute('name')).toBe('download');
+    const chartHeading = main.shadowRoot?.querySelector('[part="heading"]');
+    const neutral = ranking.shadowRoot?.querySelector('.ranked-row:not(.highlighted) .ranked-fill');
+    if (!chartHeading || !neutral) throw new Error('Missing chart presentation');
+    expect(getComputedStyle(chartHeading).fontWeight).toBe('700');
+    expect(getComputedStyle(chartHeading).fontSize).toBe('18px');
+    expect(getComputedStyle(fill).backgroundColor).not.toBe(
+      getComputedStyle(neutral).backgroundColor,
+    );
+    expect(doc.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+    if (wide) {
+      const header = doc.querySelector('ki-page-header');
+      const detail = header?.shadowRoot?.querySelector('[part="description"]');
+      const actions = header?.shadowRoot?.querySelector('[part="actions"]');
+      if (!detail || !actions) throw new Error('Missing header controls');
+      expect(actions.getBoundingClientRect().bottom).toBeCloseTo(
+        detail.getBoundingClientRect().bottom,
+      );
+    }
+
+    host.paint(populatedReport());
+    await expect.element(ui().getByRole('article', { name: 'Platform health' })).toBeVisible();
+    await expect.element(ui().getByRole('heading', { name: 'Latency fell' })).toBeVisible();
+    const stats = [...doc.querySelectorAll('article ki-stat')];
+    expect(stats).toHaveLength(3);
+    const boxes = stats.map((stat) => stat.parentElement?.getBoundingClientRect());
+    expect(boxes.map((box) => box?.top)).toEqual(Array(3).fill(boxes[0]?.top));
+    await expect
+      .poll(() =>
+        stats.map((stat) => {
+          const card = stat.shadowRoot?.querySelector('[part="card"]');
+          return card && getComputedStyle(card).borderTopWidth;
+        }),
+      )
+      .toEqual(['0px', '0px', '0px']);
+    const kicker = doc.querySelector('article > [data-ki-block-layout="bar"]');
+    const nextHeading = doc.querySelector('article > h2');
+    const nextList = doc.querySelector('article > ol');
+    if (!kicker || !nextHeading || !nextList) throw new Error('Missing report reading content');
+    expect(getComputedStyle(kicker).fontSize).toBe('12px');
+    expect(getComputedStyle(nextHeading).fontSize).toBe(theme === 'material3' ? '16px' : '15px');
+    expect(getComputedStyle(nextList).paddingInlineStart).toBe('20px');
+    const chart = doc.querySelector('article ki-chart');
+    const inner = chart?.shadowRoot?.querySelector('[part="card"]');
+    if (!chart || !inner) throw new Error('Missing report chart');
+    expect(getComputedStyle(inner).paddingInlineStart).toBe('0px');
+    expect(getComputedStyle(inner).borderTopWidth).toBe('0px');
+    const action = ui().getByRole('button', { name: 'View data' });
+    await expect.element(action).toBeVisible();
+    expect(action.element().querySelector('ki-icon[name="table"]')).not.toBeNull();
+    expect(doc.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+  },
+);

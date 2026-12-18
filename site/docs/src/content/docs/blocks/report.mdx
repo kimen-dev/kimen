@@ -12,7 +12,23 @@ Use Report for a data-backed review, incident summary, or research finding.
 Call `kimen_get_block` with `{"id":"report"}` for the schema and example.
 Give the lead claim, each metric, the chart, and each next step one to four
 `refs`. Each list must contain distinct IDs from this report's `sources`.
-Give sources unique IDs and metrics unique keys.
+Give sources unique IDs and metrics unique keys. Include the author, date and
+source count in the byline.
+
+When a paragraph or next step states multiple claims, use ordered
+`segments` in place of its `text` and `refs`. Each segment has its own
+nonblank `text` and one to four distinct source IDs. The source markers
+follow that segment directly. Include any desired spaces and punctuation
+in the text.
+
+```json
+{
+  "segments": [
+    { "text": "Latency fell by 29%.", "refs": ["runs"] },
+    { "text": " Cache warm-up saved 80 ms.", "refs": ["deploy"] }
+  ]
+}
+```
 
 <BlockExample id="report" />
 
