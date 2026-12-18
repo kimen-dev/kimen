@@ -13645,6 +13645,38 @@
           "setter": false
         },
         {
+          "name": "compact",
+          "type": "boolean | undefined",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "compact",
+          "reflectToAttr": true,
+          "docs": "Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "conversionLabel",
           "type": "string",
           "complexType": {
@@ -15340,6 +15372,11 @@
           "name": "--ki-chart-radius",
           "description": "Chart corner.",
           "default": "var(--ki-radius-component-xl)"
+        },
+        {
+          "name": "--ki-chart-ranked-fill-radius",
+          "description": "Corner radius of a compact ranked fill.",
+          "default": "var(--ki-radius-component-sm)"
         },
         {
           "name": "--ki-chart-ranked-radius",

@@ -614,6 +614,7 @@ export const catalogStructure: Catalog = {
         "center-label": {"type":"string","description":""},
         "chart-role-label": {"type":"string","description":"","default":"chart"},
         "color": {"type":"string","structured":"chart-color","description":""},
+        "compact": {"type":"boolean","description":"","default":false},
         "conversion-label": {"type":"string","description":"","default":"Continue"},
         "count-label": {"type":"string","description":"","default":"Count"},
         "data": {"type":"string","structured":"chart-data","format":"text","description":""},

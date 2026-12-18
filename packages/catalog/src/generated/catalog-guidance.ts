@@ -444,6 +444,7 @@ export const catalogGuidance: CatalogGuidance = {
       "center-label": "Optional caption underneath the donut total.",
       "chart-role-label": "Accessible description of the group role. Defaults to chart.",
       "color": "Series or tracker status field, or quantitative heatmap measure.",
+      "compact": "Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.",
       "conversion-label": "Funnel conversion label.",
       "count-label": "Histogram count column label.",
       "data": "Inline rows or the name of a dataset supplied by the host.",
