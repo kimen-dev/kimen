@@ -230,6 +230,30 @@ describe('043 more contrast under the system preference', () => {
     expect(weak.map((text) => `${text.where} "${text.text}" ${text.ratio.toFixed(2)}`)).toEqual([]);
   });
 
+  it.each(THEMES.flatMap((theme) => SCHEMES.map((scheme) => [theme, scheme] as const)))(
+    'S16: disabled choice labels keep the enabled checkbox ink in %s %s',
+    async (theme, scheme) => {
+      themeDocument(theme, scheme);
+      const fixture = await mount(
+        '<ki-checkbox>Enabled</ki-checkbox><ki-checkbox disabled>Disabled</ki-checkbox>' +
+          '<ki-radio-group label="Plan"><ki-radio disabled value="basic">Basic</ki-radio></ki-radio-group>' +
+          '<ki-radio-group label="Billing" disabled><ki-radio value="monthly">Monthly</ki-radio></ki-radio-group>' +
+          '<ki-switch disabled>Alerts</ki-switch>',
+      );
+      const labelInk = (selector: string) =>
+        getComputedStyle(findDeep(field(fixture, selector), byPart('label'))).color;
+      const enabled = labelInk('ki-checkbox:not([disabled])');
+      for (const selector of [
+        'ki-checkbox[disabled]',
+        'ki-radio[disabled]',
+        'ki-radio-group[disabled] ki-radio',
+        'ki-switch',
+      ]) {
+        expect(labelInk(selector), selector).toBe(enabled);
+      }
+    },
+  );
+
   it('S9: disabled controls keep their standard appearance under more contrast', async (context) => {
     // Every disabled ink the library paints: a field, a single option, a
     // whole group (its label too), and buttons whose disabled labels share

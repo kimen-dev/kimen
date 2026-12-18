@@ -94,7 +94,9 @@
       "brotli": 2890
     },
     "ki-tabs": {
-      "raw": 11050
+      "raw": 11385,
+      "gzip": 2585,
+      "brotli": 2166
     },
     "ki-dialog": {
       "gzip": 2439,
@@ -119,9 +121,9 @@
       "brotli": 3707
     },
     "tenComponents": {
-      "raw": 155900,
-      "brotli": 15750,
-      "gzip": 21450
+      "raw": 156115,
+      "brotli": 15821,
+      "gzip": 21545
     }
   }
 }

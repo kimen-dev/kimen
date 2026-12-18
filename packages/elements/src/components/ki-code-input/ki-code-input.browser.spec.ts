@@ -147,6 +147,26 @@ it('S2: accepts one whole alphanumeric replacement through the autofill input', 
   ]);
 });
 
+it('S2 filters an autofilled numeric replacement and retains the native insertion point', async () => {
+  const form = formFixture();
+  const element = await mount('name="otp" length="4"', form);
+  const events = codeEvents(element);
+  await textbox().fill('0a42');
+
+  await expect.element(textbox()).toHaveValue('042');
+  expect(inputOf(element).selectionStart).toBe(3);
+  expect(new FormData(form).getAll('otp')).toEqual(['042']);
+  await userEvent.keyboard('9');
+
+  await expect.element(textbox()).toHaveValue('0429');
+  expect(new FormData(form).getAll('otp')).toEqual(['0429']);
+  expect(events).toEqual([
+    ['ki-input', '042'],
+    ['ki-input', '0429'],
+    ['ki-complete', '0429'],
+  ]);
+});
+
 it('publishes a committed replacement carrying an IME marker without an active composition', async () => {
   const form = formFixture();
   const element = await mount('name="otp" required', form);

@@ -172,7 +172,7 @@ export const CONTEXTS = [
   { name: 'contrast-more', activation: "[data-ki-contrast='more']" },
 ];
 
-function shippedThemePolicy(theme, scheme, declarations) {
+function shippedThemePolicy(theme, declarations) {
   return {
     darkInversePrimary: theme === 'onmars' ? 'required' : 'forbidden',
     skipOverlayRamp({ hover, active }) {
@@ -185,8 +185,6 @@ function shippedThemePolicy(theme, scheme, declarations) {
         )
       );
     },
-    // Spec 180 documents the printed/tabulated Material 3 light gold.
-    skipChartMark: (name) => theme === 'material3' && scheme === 'light' && name === '5',
   };
 }
 
@@ -208,7 +206,7 @@ export function evaluateCss(theme, css) {
           standard: standard[scheme],
           scheme,
           mode: context.name,
-          exceptions: shippedThemePolicy(theme, scheme, declarations),
+          exceptions: shippedThemePolicy(theme, declarations),
         }),
       );
     }

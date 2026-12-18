@@ -160,6 +160,20 @@ it('keeps the label transparent when an ancestor sets the row fill', async () =>
   }
 });
 
+it.each(['light', 'dark'])(
+  'paints accepted and rejected file rows transparently in %s',
+  async (scheme) => {
+    const { upload } = await mount({ attributes: 'multiple accept=".csv"' });
+    upload.setAttribute('data-ki-color-scheme', scheme);
+    pick(upload, [aFile('accepted.csv'), aFile('rejected.jpg', 'image/jpeg')]);
+
+    const rows = list().getByRole('listitem');
+    await expect.element(rows.nth(1)).toBeVisible();
+    expect(getComputedStyle(rows.nth(0).element()).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    expect(getComputedStyle(rows.nth(1).element()).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  },
+);
+
 it('S1 appends dropped files and emits their queued originals once', async () => {
   const { form, upload } = await mount({ attributes: 'multiple accept=".csv,.pdf"' });
   const added = details<{ files: FileRow[] }>(form, 'ki-files-add');

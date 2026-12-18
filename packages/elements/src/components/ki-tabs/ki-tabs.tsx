@@ -121,9 +121,11 @@ export class KiTabs {
   @Prop({ reflect: true }) label?: string;
 
   /**
-   * Token-backed strip size: every `ki-tab` it holds is 24, 32, 40, 48 or
-   * 56px tall in onmars, with its text, and the gap between tabs follows.
-   * The strip decides for all its tabs; a tab has no size of its own. An
+   * The token-backed strip size sets tabs without icons and inline-icon tabs
+   * to 24, 32, 40, 48 or 56px in onmars, with matching text and gap, while
+   * stacked-icon tabs retain their taller minimum height.
+   * The strip decides the size for all its tabs, since a tab has no size of
+   * its own. An
    * unrecognized value matches no style rule and keeps the medium metrics.
    * When to use: match the size of the controls around the strip.
    * When NOT to use: do not pick a smaller size to fit a dense region or a
@@ -565,6 +567,8 @@ export class KiTabs {
     const variant = this.variant === 'secondary' ? 'secondary' : 'primary';
     return (
       <Host
+        data-variant={variant}
+        data-icon-layout={resolveIconLayout(variant, this.iconLayout)}
         onClick={this.handleClick}
         onKeyDown={this.handleKeyDown}
         onFocusin={this.handleFocusIn}
@@ -583,8 +587,6 @@ export class KiTabs {
               tablist. */}
           <div
             class="strip"
-            data-variant={variant}
-            data-icon-layout={resolveIconLayout(variant, this.iconLayout)}
             role="tablist"
             aria-label={this.label}
             tabIndex={-1}

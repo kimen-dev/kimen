@@ -6,7 +6,7 @@ const data = { base: [{
   "ki-chart-2": "#1a9a8a",
   "ki-chart-3": "#4a63c7",
   "ki-chart-4": "#d35d86",
-  "ki-chart-5": "#b98717",
+  "ki-chart-5": "#b48217",
   "ki-chart-6": "#1b7bb0",
   "ki-chart-7": "#2f8f4e",
   "ki-chart-8": "#7b4fa6",

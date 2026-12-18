@@ -24,7 +24,7 @@
 ## Derived from
 
 - Frame and heading derive from `ki-card`. Grid and baseline derive from `ki-divider`. Text uses card and caption typography.
-- Bars and filled areas derive from `ki-progress`. Dots and markers derive from `ki-indicator`. Series take categorical chart colors. Material 3 light gold is the sole exception to the 3:1 mark floor. The legend or View data always provides the exact value. Inactive bar and donut marks use an opaque outline. Forced colours distinguish series with patterns and direct labels.
+- Bars and filled areas derive from `ki-progress`. Dots and markers derive from `ki-indicator`. Series take categorical chart colors and meet the 3:1 mark floor against the chart surface. The legend or View data always provides the exact value. Inactive bar and donut marks use an opaque outline. Forced colours distinguish series with patterns and direct labels.
 - Funnel and histogram reuse the chart bars derived from `ki-progress`. Combo adds the same trend stroke; radar uses the chart area and indicator marks. Reference lines and radar spokes derive from `ki-divider`. Sankey bands and nodes use chart series and label tokens, with node values using card typography.
 - The value popup derives from `ki-tooltip` using its inverse surface and elevation. The popup sits beside the plot so the full plot remains selectable, and Escape dismisses it even when a pointer opened it outside keyboard focus.
 - The native data disclosure uses the `ki-button` quaternary xs geometry, typography and interaction states. The native table derives from compact `ki-table` styling.
@@ -141,7 +141,7 @@ Feature: Read and select chart values
     Given tools with long names and call counts in random order
     When the reader opens the bar list
     Then the list shows complete names and counts in descending order
-    And all fills use the series color in onmars when no row is highlighted
+    And all fills use the series color when no row is highlighted
 
   # S18
   Scenario: Open a destination in the ranking

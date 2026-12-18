@@ -59,6 +59,16 @@ it('S1 S6 S7 uses variant and authored icon layout and token-backed indicators',
   expect(labelLayout().flexDirection).toBe('column');
 });
 
+it('S8 keeps the stacked icon tab taller than the inline icon tab', async () => {
+  const view = await renderNavigation(roster('primary', 'stacked'), groups);
+  const height = () => styles(screen.getByRole('tab', { name: 'Inbox' })).minHeight as number;
+  const stacked = height();
+  await view.rerender(navigationThemed(roster('primary', 'inline'), groups));
+  const inline = height();
+  expect(stacked).toBeGreaterThan(inline);
+  expect(screen.getByText('Inbox')).toBeOnTheScreen();
+});
+
 it('S2 S3 S4 keeps icons decorative and excludes icon-only tabs from selection', async () => {
   const view = await renderNavigation(roster('primary'), groups);
   expect(screen.getByRole('tab', { name: 'Inbox' })).toBeOnTheScreen();

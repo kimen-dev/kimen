@@ -947,7 +947,7 @@ function sweepEnhancedContrast(profile, declarations) {
   return failures;
 }
 
-function sweepChartMarks(profile, declarations, mode, skipChartMark) {
+function sweepChartMarks(profile, declarations, mode) {
   const failures = [];
   const surface = compositeOver(
     resolveColour('--ki-chart-bg', declarations),
@@ -968,7 +968,6 @@ function sweepChartMarks(profile, declarations, mode, skipChartMark) {
     'div-mid',
     'div-above',
   ]) {
-    if (skipChartMark?.(name)) continue;
     const ratio = contrastRatio(mark(name), surface);
     if (ratio < NON_TEXT_MIN_RATIO)
       failures.push(
@@ -1005,7 +1004,7 @@ function evaluateContext(profile, declarations, scheme, mode, exceptions, explai
   failures.push(...sweepOverlayRamps(profile, declarations, exceptions.skipOverlayRamp));
   failures.push(...sweepPlaceholders(profile, declarations));
   failures.push(...sweepPageGraphics(profile, declarations));
-  failures.push(...sweepChartMarks(profile, declarations, mode, exceptions.skipChartMark));
+  failures.push(...sweepChartMarks(profile, declarations, mode));
   failures.push(...sweepToneInks(profile, declarations));
   failures.push(...sweepToneFamilies(profile, declarations, scheme, exceptions.darkInversePrimary));
 

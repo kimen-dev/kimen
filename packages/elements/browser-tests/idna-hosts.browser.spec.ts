@@ -50,3 +50,40 @@ it('S2 S4 renders the source links and hostnames accepted by the browser URL par
     )
     .toEqual(expected);
 });
+
+it.each([
+  ['https://bücher.example/', 'xn--bcher-kva.example', 'https://xn--bcher-kva.example/'],
+  ['https://xn--bcher-kva.example:443/', 'xn--bcher-kva.example', 'https://xn--bcher-kva.example/'],
+  ['https://раypal.example/', 'xn--ypal-43d9g.example', 'https://xn--ypal-43d9g.example/'],
+  ['https://[2001:0db8:0:0:0:0:0:1]:8443/', '[2001:db8::1]', 'https://[2001:db8::1]:8443/'],
+])(
+  'S2 S9 displays the canonical hostname and destination for %s',
+  async (href, hostname, destination) => {
+    const list = document.createElement('ki-sources');
+    const source = document.createElement('ki-source');
+    source.id = 'publication';
+    source.title = 'Publication';
+    source.setAttribute('href', href);
+    list.append(source);
+    fixture.append(list);
+
+    await page.getByText('1 source', { exact: true }).click();
+    const link = page.getByRole('link', { name: 'Publication', exact: true });
+    await expect.element(link).toBeVisible();
+    await expect.element(page.getByText(hostname, { exact: true })).toBeVisible();
+    await expect.element(link).toHaveAccessibleDescription(hostname);
+    expect((link.element() as HTMLAnchorElement).href).toBe(destination);
+  },
+);
+
+it('S4 omits an internationalized source with an invalid joiner and keeps valid sources', async () => {
+  fixture.innerHTML = `
+    <ki-sources open>
+      <ki-source id="valid" title="Publication" href="https://bücher.example/"></ki-source>
+      <ki-source id="invalid" title="Invalid source" href="https://a\u200cb.example/"></ki-source>
+    </ki-sources>`;
+
+  await expect.element(page.getByText('1 source', { exact: true })).toBeVisible();
+  await expect.element(page.getByRole('link', { name: 'Publication' })).toBeVisible();
+  await expect.element(page.getByRole('link', { name: 'Invalid source' })).not.toBeInTheDocument();
+});

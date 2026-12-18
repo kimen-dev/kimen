@@ -102,12 +102,19 @@ export function coverageOptions(
     // so only real src production files survive into the report (css sources,
     // Stencil runtime and spec/story files all fall out). Each component's
     // gallery.ts is a visual-test fixture, never shipped: it falls out too.
+    // The last group is shared logic that only React Native executes (the web
+    // components use the browser's URL and Intl instead); the native suites
+    // cover it, so it is not part of the web browser floor.
     include: ['src/**/*.{ts,tsx}', ...executedDistInclude],
     exclude: [
       'src/**/*.spec.{ts,tsx}',
       'src/**/*.stories.{ts,tsx}',
       'src/**/gallery.ts',
       'src/components.d.ts',
+      'src/**/*.native.ts',
+      'src/components/ki-sources/idna.ts',
+      'src/components/ki-sources/sources-hostname.ts',
+      'src/components/ki-format-number/ki-format-number.fallback.ts',
     ],
     excludeAfterRemap: true,
     ...(thresholds === undefined ? {} : { thresholds }),

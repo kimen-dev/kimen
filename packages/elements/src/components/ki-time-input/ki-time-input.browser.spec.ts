@@ -273,6 +273,24 @@ it('S13 opens suggestions from Choose time and commits the option clicked with a
   expect(host.shadowRoot?.activeElement).toBe(input());
 });
 
+it('S3 S5 updates the available slots while the picker is open', async () => {
+  const host = await mount('lang="en-GB" value="09:30" min="09:00" max="10:00"');
+  await openWithArrow();
+  await expect.element(option(/^0?9:00$/u)).toBeVisible();
+
+  host.setAttribute('min', '09:30');
+  host.setAttribute('step', '15');
+  const next = option(/^0?9:45$/u);
+  await expect.element(next).toBeVisible();
+  await expect.element(option(/^0?9:00$/u)).not.toBeInTheDocument();
+  await expect.element(option(/^0?9:30$/u)).toHaveAttribute('aria-selected', 'true');
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(field()).toHaveAttribute('aria-activedescendant', next.element().id);
+  await userEvent.keyboard('{Enter}');
+  expect(host.value).toBe('09:45');
+  await expect.element(suggestions()).not.toBeInTheDocument();
+});
+
 it('passes axe with the suggestion list closed and open', async () => {
   await mount('lang="en-GB" value="09:30" min="09:00" max="10:00" help-text="Local office time"');
   await expectAccessible(fixture);

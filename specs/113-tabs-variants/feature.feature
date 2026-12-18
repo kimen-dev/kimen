@@ -62,3 +62,22 @@ Feature: Tab variants and decorative icons
     Given an inline-icon group in a right-to-left region
     When the tabs render
     Then each icon appears to the right of its label
+
+  # S8
+  Scenario Outline: Inline and stacked icon tabs preserve their label and selection indicator
+    Given an onmars tab group of size <size> containing a labeled icon tab
+    When the tab renders with <layout> icons
+    Then the tab measures <height>px tall with an unclipped icon, label and indicator
+
+    Examples:
+      | size | layout  | height |
+      | xs   | inline  | 24     |
+      | sm   | inline  | 32     |
+      | md   | inline  | 40     |
+      | lg   | inline  | 48     |
+      | xl   | inline  | 56     |
+      | xs   | stacked | 64     |
+      | sm   | stacked | 64     |
+      | md   | stacked | 64     |
+      | lg   | stacked | 64     |
+      | xl   | stacked | 64     |
