@@ -123,7 +123,9 @@ div[part="track"] > [part="target"] {
 
 .dial {
   position: relative;
-  inline-size: min(100%, calc(6 * var(--ki-meter-gauge-size)));
+
+  /* Five gauge units fit a four-digit reading on one line above the arc. */
+  inline-size: min(100%, calc(5 * var(--ki-meter-gauge-size)));
   container-type: inline-size;
 }
 
