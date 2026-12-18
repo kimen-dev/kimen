@@ -114,7 +114,6 @@ export const catalogGuidance: CatalogGuidance = {
       "previous-label": "Name of the previous revision control.",
       "src": "Optional absolute HTTPS URL without credentials for a sandboxed preview.",
       "srcdoc": "Original source displayed literally in Code and as sandboxed, offline HTML in Preview.",
-      "subtitle": "Optional supporting context displayed below the heading.",
       "version": "Displayed revision, starting at one. Set it with or after the requested revision's content.",
       "version-label": "Revision announcement template. Use {version} and {versions} for the numbers.",
       "versions": "Number of available revisions.",
@@ -122,8 +121,6 @@ export const catalogGuidance: CatalogGuidance = {
       "view-label": "Accessible name of the view selector."
     },
     "slots": {
-      "after-download": "Application-authored action after Download.",
-      "before-download": "Application-authored action before Download.",
       "preview": "Application-authored preview content used in place of the iframe."
     },
     "whenNotToUse": "present a short source snippet or a file without preview controls.",
@@ -447,7 +444,6 @@ export const catalogGuidance: CatalogGuidance = {
       "center-label": "Optional caption underneath the donut total.",
       "chart-role-label": "Accessible description of the group role. Defaults to chart.",
       "color": "Series or tracker status field, or quantitative heatmap measure.",
-      "compact": "Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.",
       "conversion-label": "Funnel conversion label.",
       "count-label": "Histogram count column label.",
       "data": "Inline rows or the name of a dataset supplied by the host.",
@@ -1353,7 +1349,6 @@ export const catalogGuidance: CatalogGuidance = {
       "clear-label": "Label of the clear action.",
       "filters": "JSON array of menu definitions: key, label, options (value and label), and optional multiple.",
       "label": "Accessible name of the search landmark.",
-      "quick": "Presents filter choices as `ki-chip` toggles.",
       "remove-label": "Remove action name. Use {label} for the choice's label.",
       "results": "Current result count from the data view. Omit to keep the count empty.",
       "results-label": "Status template. Use {count} for the current number of results.",
@@ -1362,9 +1357,7 @@ export const catalogGuidance: CatalogGuidance = {
       "time-ranges": "JSON array of time-range choices with value and label.",
       "value": "Initial or programmatic filter state as a JSON object."
     },
-    "slots": {
-      "actions": "Optional toolbar action at the inline end of the controls."
-    },
+    "slots": {},
     "whenNotToUse": "Use a chip group for one quick filter, or a full query builder for expressions.",
     "whenToUse": "Narrow a list, table or board by several fields and show the applied choices."
   },
@@ -2797,7 +2790,7 @@ export const catalogGuidance: CatalogGuidance = {
     "props": {
       "icon-layout": "Positions the decorative icon relative to its tab label. When omitted,\nprimary stacks the icon above the label and secondary puts it inline.",
       "label": "Accessible name for the tablist. Always provide one when multiple tab\ngroups may appear in a view. When NOT to use: do not use `label` as a\nvisible heading; render visible context in surrounding content.",
-      "size": "Token-backed strip size: every `ki-tab` it holds is 24, 32, 40, 48 or\n56px tall in onmars, with its text, and the gap between tabs follows.\nThe strip decides for all its tabs; a tab has no size of its own. An\nunrecognized value matches no style rule and keeps the medium metrics.\nWhen to use: match the size of the controls around the strip.\nWhen NOT to use: do not pick a smaller size to fit a dense region or a\nlarger one for touch; declare `data-ki-density` on the region instead,\nwhich composes with every size.",
+      "size": "The token-backed strip size sets tabs without icons and inline-icon tabs\nto 24, 32, 40, 48 or 56px in onmars, with matching text and gap, while\nstacked-icon tabs retain their taller minimum height.\nThe strip decides the size for all its tabs, since a tab has no size of\nits own. An\nunrecognized value matches no style rule and keeps the medium metrics.\nWhen to use: match the size of the controls around the strip.\nWhen NOT to use: do not pick a smaller size to fit a dense region or a\nlarger one for touch; declare `data-ki-density` on the region instead,\nwhich composes with every size.",
       "value": "Resolved selected value. The attribute declares the initial request;\nthe live property falls back to the first enabled owner tab, or `\"\"`\nwhen no tab is selectable. Programmatic writes are silent.",
       "variant": "Visual treatment for the group. Use one primary group per screen and\nsecondary groups within content."
     },

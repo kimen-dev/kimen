@@ -372,6 +372,103 @@ it('keeps missing values in the table and breaks the trend at the missing catego
   ]);
 });
 
+it.each([
+  ['min', '2'],
+  ['max', '9'],
+  ['mean', '5'],
+] as const)('S6 discloses the %s of repeated observations', async (aggregate, expected) => {
+  const chart = mount('single', {
+    data: {
+      rows: [
+        { period: 'Mon', value: 2 },
+        { period: 'Mon', value: 9 },
+        { period: 'Mon', value: 4 },
+      ],
+    },
+    y: { field: 'value', type: 'quantitative', aggregate },
+  });
+  await count(chart, '.bar').toBe(1);
+  await openTable(chart);
+  expect(tableRows(chart)).toEqual([['Mon', expected]]);
+});
+
+it('S6 counts observations even when a measurement was not recorded', async () => {
+  const chart = mount('single', {
+    data: {
+      rows: [{ period: 'Mon', value: 2 }, { period: 'Mon', value: null }, { period: 'Mon' }],
+    },
+    y: { field: 'value', type: 'quantitative', aggregate: 'count' },
+  });
+  await count(chart, '.bar').toBe(1);
+  await openTable(chart);
+  expect(tableRows(chart)).toEqual([['Mon', '3']]);
+});
+
+it('S2 S6 orders temporal data chronologically and leaves impossible dates out', async () => {
+  const chart = mount('area', {
+    type: 'line',
+    x: { field: 'period', type: 'temporal', format: { dateStyle: 'medium', timeZone: 'UTC' } },
+    data: {
+      rows: [
+        { period: '2026-01-03', value: 9 },
+        { period: '2026-02-31', value: 99 },
+        { period: '2026-01-01', value: 2 },
+        { period: '2026-01-02', value: 4 },
+      ],
+    },
+  });
+  await count(chart, 'path.line').toBe(1);
+  await openTable(chart);
+  expect(tableRows(chart)).toEqual([
+    ['Jan 1, 2026', '2'],
+    ['Jan 2, 2026', '4'],
+    ['Jan 3, 2026', '9'],
+  ]);
+});
+
+it('S6 discloses an overflowing sum as missing and retains a finite total', async () => {
+  const chart = mount('single', {
+    data: {
+      rows: [
+        { period: 'Mon', value: 1e308 },
+        { period: 'Mon', value: 1e308 },
+        { period: 'Tue', value: 4 },
+        { period: 'Tue', value: null },
+        { period: 'Tue', value: 6 },
+      ],
+    },
+  });
+  await count(chart, '.bar').toBe(1);
+  await openTable(chart);
+  expect(tableRows(chart)).toEqual([
+    ['Mon', '—'],
+    ['Tue', '10'],
+  ]);
+});
+
+it('S2 S6 combines scatter x values by equal y and series, ordered by the aggregate', async () => {
+  const chart = mount('scatter', {
+    x: { field: 'duration', type: 'quantitative', aggregate: 'mean' },
+    y: { field: 'value', type: 'quantitative' },
+    color: { field: 'team' },
+    data: {
+      rows: [
+        { duration: 30, value: 8, team: 'API', name: 'API high' },
+        { duration: 100, value: 8, team: 'Web', name: 'Web high' },
+        { duration: 10, value: 8, team: 'API', name: 'API high' },
+        { duration: 5, value: 4, team: 'API', name: 'API low' },
+      ],
+    },
+  });
+  await count(chart, 'circle.marker').toBe(3);
+  await openTable(chart);
+  expect(tableRows(chart)).toEqual([
+    ['API low', '5', 'API', '4'],
+    ['API high', '20', 'API', '8'],
+    ['Web high', '100', 'Web', '8'],
+  ]);
+});
+
 it('keeps keyboard selection stable during pointer preview and lets Escape dismiss a hoverable popup', async () => {
   const chart = mount('single');
   const select = vi.fn<(event: Event) => void>();
@@ -1522,7 +1619,7 @@ it.each([
 );
 
 it.each(['light', 'dark'] as const)(
-  'S17 S21 keeps unhighlighted Material 3 rankings neutral in %s',
+  'S17 S21 uses the first series for unhighlighted Material 3 rankings in %s',
   async (scheme) => {
     fixture.setAttribute('data-ki-theme', 'material3');
     fixture.setAttribute('data-ki-color-scheme', scheme);
@@ -1537,13 +1634,13 @@ it.each(['light', 'dark'] as const)(
         [...part(chart, 'plot').querySelectorAll('.ranked-fill')].map(
           (mark) => getComputedStyle(mark).backgroundColor,
         );
-      const neutral = [neutralInk, neutralInk, neutralInk];
+      const series = [seriesInk, seriesInk, seriesInk];
       await count(chart, '.ranked-fill').toBe(3);
-      expect(fills()).toEqual(neutral);
+      expect(fills()).toEqual(series);
       chart.setAttribute('highlight', chartExamples['bar-list'].highlight);
       await expect.poll(fills).toEqual([seriesInk, neutralInk, neutralInk]);
       chart.removeAttribute('highlight');
-      await expect.poll(fills).toEqual(neutral);
+      await expect.poll(fills).toEqual(series);
     } finally {
       fixture.style.removeProperty('--ki-chart-neutral');
       fixture.style.removeProperty('--ki-chart-1');

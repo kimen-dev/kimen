@@ -55,7 +55,7 @@ tooltip, and Enter activates the current datum. When a band spans several
 series, activation returns its first series and inspection shows every value
 in the band.
 
-Gold, the fifth categorical color, measures 2.8:1 against white and 2.51:1 on the Material 3 light card. Every value
+Gold, the fifth categorical color, reaches at least 3:1 on the chart surface in every theme and scheme. Every value
 is available in the table.
 
 Strict tool schemas use JSON text for inline rows. Named sources and channel
@@ -128,7 +128,6 @@ Object.assign(chart, {
 - `bins` (number | undefined): Histogram bin count when bin-width is omitted. Defaults to 10.
 - `center-label` (string | undefined): Optional caption underneath the donut total.
 - `chart-role-label` (string, default 'chart'): Accessible description of the group role. Defaults to chart.
-- `compact` (boolean | undefined, default false): Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.
 - `conversion-label` (string, default 'Continue'): Funnel conversion label.
 - `count-label` (string, default 'Count'): Histogram count column label.
 - `dense-label` (string, default 'This chart has too many cells to plot. Open View data to read the values.'): Message for a matrix too large to plot.
@@ -243,7 +242,6 @@ None.
 - `--ki-chart-neutral`: Neutral chart marks and combined categories. Default: `var(--ki-color-chart-neutral)`.
 - `--ki-chart-padding`: Card inset. Default: `var(--ki-space-5xl)`.
 - `--ki-chart-radius`: Chart corner. Default: `var(--ki-radius-component-xl)`.
-- `--ki-chart-ranked-fill-radius`: Corner radius of a compact ranked fill. Default: `var(--ki-radius-component-sm)`.
 - `--ki-chart-ranked-radius`: Ranked row corner. Default: `var(--ki-button-sm-radius)`.
 - `--ki-chart-ranked-row-size`: Ranked row height. Default: `var(--ki-button-sm-height)`.
 - `--ki-chart-section-gap`: Chart section gap. Default: `var(--ki-space-xl)`.

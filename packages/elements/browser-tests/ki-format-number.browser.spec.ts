@@ -58,6 +58,28 @@ it('S7 leaves non-finite values blank and recovers when the value becomes finite
   await expectFormat(main, 'ki-format-number', '0');
 });
 
+it('S3 S7 removes stale text when Intl rejects a unit and recovers with a supported unit', async () => {
+  const main = mountFormat(
+    '<ki-format-number value="23" format-style="unit" unit="celsius"></ki-format-number>',
+  );
+  const number = main.querySelector('ki-format-number');
+  await expectFormat(
+    main,
+    'ki-format-number',
+    new Intl.NumberFormat('en-US', { style: 'unit', unit: 'celsius' }).format(23),
+  );
+
+  number?.setAttribute('unit', 'unknown');
+  await expect.poll(() => formatOutput(main, 'ki-format-number')).toBeNull();
+
+  number?.setAttribute('unit', 'meter');
+  await expectFormat(
+    main,
+    'ki-format-number',
+    new Intl.NumberFormat('en-US', { style: 'unit', unit: 'meter' }).format(23),
+  );
+});
+
 it('S11 inherits typography and color in RTL text and uses tabular figures', async () => {
   const main = mountFormat(`
     <section dir="rtl" style="color: rgb(23, 42, 58); font-size: 22px; line-height: 29px">

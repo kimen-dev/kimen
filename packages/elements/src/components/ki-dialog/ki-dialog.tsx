@@ -388,7 +388,7 @@ export class KiDialog {
     }
 
     if (
-      this.actual === 'closing' ||
+      (this.actual === 'closing' && this.dialog?.open) ||
       hasDialogAncestor(this.host, false) ||
       (source instanceof HTMLElement && hasDialogAncestor(source, true))
     ) {

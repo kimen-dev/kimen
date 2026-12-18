@@ -248,6 +248,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S5 | Applies | Both native variants retain a distinct selection marker and label ink in increased contrast. |
 | S6 | Adapted | Token-backed primary indicator spans content; secondary spans the target. |
 | S7 | Adapted | Native direction mirrors the inline icon placement. |
+| S8 | Applies | Inline icon tabs follow the strip height and stacked icon tabs keep their own taller height, with the label still shown. |
 
 ### ki-tab-panel variants
 
@@ -260,6 +261,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S5 | Not applicable | These are tab item presentation and traversal contracts. |
 | S6 | Not applicable | These are tab item presentation and traversal contracts. |
 | S7 | Not applicable | These are tab item presentation and traversal contracts. |
+| S8 | Not applicable | These are tab item presentation and traversal contracts. |
 
 ### ki-stepper
 

@@ -190,7 +190,7 @@ None.
 - `--ki-file-upload-fg`: Main drop zone text at rest. Default: `var(--ki-text-high-em)`.
 - `--ki-file-upload-radius`: Drop zone corner radius. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-file-upload-row-backdrop-filter`: Complete backdrop filter applied behind a file row. Default: `var(--ki-effect-no-backdrop-filter)`.
-- `--ki-file-upload-row-bg`: Background of a file row. Default: `var(--ki-surface-s0)`.
+- `--ki-file-upload-row-bg`: Background of a file row. Default: onmars `var(--ki-surface-transparent)`, material3 `var(--ki-surface-s0)`.
 - `--ki-file-upload-row-bg-image`: Optional image over the file row background. Default: `var(--ki-surface-image-none)`.
 - `--ki-file-upload-row-border`: Boundary of a file row without an error. Default: `var(--ki-outline-low-em)`.
 - `--ki-file-upload-row-fg`: File names, row action icons and the field label. Default: `var(--ki-text-high-em)`.
@@ -222,6 +222,6 @@ None.
 | — | — | active | `--ki-file-upload-active-bg` | `var(--ki-surface-primary-tint)` | Drop zone background while files are dragged over it. |
 | — | — | active | `--ki-file-upload-active-border` | `var(--ki-focus-ring-color)` | Drop zone boundary while files are dragged over it. |
 | — | — | active | `--ki-file-upload-active-fg` | `var(--ki-text-high-em)` | Main drop zone text while files are dragged over it. |
-| — | — | error | `--ki-file-upload-error-bg` | `var(--ki-surface-s0)` | Background of a file row with an error. |
+| — | — | error | `--ki-file-upload-error-bg` | onmars `var(--ki-file-upload-row-bg)`, material3 `var(--ki-surface-s0)` | Background of a file row with an error. |
 | — | — | error | `--ki-file-upload-error-border` | `var(--ki-outline-danger-med-em)` | Boundary of a file row with an error. |
 | — | — | error | `--ki-file-upload-error-fg` | `var(--ki-text-danger-high-em)` | Text of a file error or field error. |

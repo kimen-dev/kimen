@@ -2,8 +2,8 @@
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
-import { defineAllComponents } from '../../../browser-tests/all-components';
 import { expectAccessible } from '../../../browser-tests/axe';
+import { defineCustomElement } from '../../../dist/components/ki-filter-bar.js';
 import type { KiFilterState, KiFilterValue } from './ki-filter-bar.state';
 
 const fixture = document.createElement('main');
@@ -13,7 +13,9 @@ const { emulateReducedMotion } = commands as unknown as {
 };
 
 beforeAll(() => {
-  defineAllComponents();
+  // Exercise the standalone component entry: filter controls load as the
+  // application supplies their configuration, including when it arrives late.
+  defineCustomElement();
   style.textContent = tokensCss;
   document.head.append(style);
   document.body.append(fixture);
@@ -71,6 +73,56 @@ const remove = (label: string) =>
 function expectFocus(control: ReturnType<typeof page.getByRole>) {
   return expect.poll(() => control.element().matches(':focus')).toBe(true);
 }
+
+it('S10 makes controls available when menu and range definitions arrive after search', async () => {
+  const bar = document.createElement('ki-filter-bar');
+  fixture.append(bar);
+  await expect.element(search()).toBeVisible();
+  await search().fill('billing');
+  await expect.element(remove('billing')).toBeVisible();
+
+  bar.filters = menus;
+  bar.timeRanges = ranges;
+  await expect.element(page.getByRole('radio', { name: 'Any time' })).toBeChecked();
+  await statusMenu().click();
+  await page.getByRole('menuitemcheckbox', { name: 'Failed' }).click();
+  await userEvent.keyboard('{Escape}');
+  await expect.element(remove('Status: Failed')).toBeVisible();
+
+  bar.timeRanges = [
+    ...ranges,
+    { value: 'month', label: 'Last month' },
+    { value: 'quarter', label: 'Last quarter' },
+    { value: 'year', label: 'Last year' },
+    { value: 'older', label: 'Older' },
+  ];
+  await page.getByRole('combobox', { name: 'Time range' }).click();
+  await page.getByRole('option', { name: 'Last quarter' }).click();
+  await expect.element(remove('Last quarter')).toBeVisible();
+  expect(bar.value).toEqual({ search: 'billing', status: ['failed'], timeRange: 'quarter' });
+});
+
+it('S1 S9 unchecking a menu option removes only its applied chip', async () => {
+  const { changed, lastValue } = mount({ status: ['failed', 'succeeded'], owner: 'ana' });
+  await statusMenu().click();
+  const failed = page.getByRole('menuitemcheckbox', { name: 'Failed' });
+  await expect.element(failed).toBeChecked();
+  await failed.click();
+  await expect.element(failed).not.toBeChecked();
+  await expect.element(page.getByRole('menuitemcheckbox', { name: 'Succeeded' })).toBeChecked();
+  await userEvent.keyboard('{Escape}');
+
+  await expect.element(remove('Status: Failed')).not.toBeInTheDocument();
+  await expect.element(remove('Status: Succeeded')).toBeVisible();
+  await expect.element(remove('Owner: Ana')).toBeVisible();
+  expect(changed).toHaveBeenCalledOnce();
+  expect(lastValue()).toEqual({
+    search: '',
+    timeRange: 'all',
+    status: ['succeeded'],
+    owner: 'ana',
+  });
+});
 
 it('S1 publishes one complete snapshot when a menu choice changes', async () => {
   const { changed, lastValue } = mount({ owner: 'ana' });

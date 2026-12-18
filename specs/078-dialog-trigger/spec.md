@@ -9,7 +9,7 @@ Authors can connect `ki-button` or `ki-icon-button` to a shipped `ki-dialog` thr
 | Family | Scenarios | Evidence |
 | --- | --- | --- |
 | Core behavior | S1, S6, S8, S9, S10, S11 | Modal lifecycle, guarded references and A2UI translation |
-| Keyboard path | S2, S7 | Keyboard entry and Escape dismissal |
+| Keyboard path | S2, S7, S12 | Keyboard entry and Escape dismissal |
 | Assistive-tech outcome | S3, S7, S9 | Dialog role and name, trigger state and focus restoration |
 | Form participation | S4 | A form-associated trigger does not submit while invoking a command |
 | Theming | S5 | The shipped controls remain visible and operable in forced colors |
@@ -21,7 +21,7 @@ Each interpretation is an agent's choice, pending founder confirmation.
 - Authors need no application JavaScript. The client-side Kimen elements still run their component code. A native inner button cannot resolve a target outside its shadow tree through an HTML ID reference, so the components bridge that boundary with a command event.
 - The existing `ki-close` payload keeps its `reason` field. Both command close paths add `reason: 'command'`. The dialog's native cancel event provides the guard for `request-close`, while `close` dismisses directly.
 - A recognized command paired with `commandfor` takes precedence over the button's form action. A disabled or loading invoker stays inactive. The three supported commands target the first matching `ki-dialog` ID in the invoker's own tree under standard ID lookup.
-- Command opening refuses nested dialogs and triggers inside an already open dialog. Commands can still close the active dialog from its footer. The opener publishes the target dialog's live expanded state and regains focus. The dialog waits for the previous command close to finish before accepting another open command.
+- Command opening refuses nested dialogs and triggers inside an already open dialog. Commands can still close the active dialog from its footer. The opener publishes the target dialog's live expanded state and regains focus. After the native dialog closes, an open command is queued until the previous dismissal completes (founder, 2026-12-18).
 - A guarded surface uses the neutral node ID for `commandfor`. Rendering assigns a DOM ID unique to the rendered surface and limits the relationship to a dialog in that surface. A command can coexist with an explicitly declared surface action. A command click does not activate an ancestor action.
 - Streaming references stay within one validated chunk. Live surface references can link roots in the validated batch result.
 - The public API gate classifies the widened exported close-reason union as major. The declaration uses that classification.
@@ -106,4 +106,11 @@ Feature: Open and close a Kimen dialog from an invoker
     When the A2UI surface is translated
     Then the neutral surface pairs the entry point with the content dialog
     And the entry point declares a show-modal command
+
+  # S12
+  Scenario: An immediate Enter on the trigger queues a reopen after Cancel
+    Given "Cancel" has closed the modal and the opening trigger has focus
+    When the user presses Enter before the previous close notification completes
+    Then the modal reopens after the previous close completes
+    And the page receives one close notification followed by a new open notification
 ```

@@ -1876,14 +1876,6 @@
               "format": "text"
             },
             {
-              "name": "subtitle",
-              "fieldName": "subtitle",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Optional supporting context displayed below the heading."
-            },
-            {
               "name": "version",
               "fieldName": "version",
               "type": {
@@ -2138,17 +2130,6 @@
             },
             {
               "kind": "field",
-              "name": "subtitle",
-              "privacy": "public",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Optional supporting context displayed below the heading.",
-              "attribute": "subtitle",
-              "reflects": false
-            },
-            {
-              "kind": "field",
               "name": "version",
               "privacy": "public",
               "type": {
@@ -2239,14 +2220,6 @@
             }
           ],
           "slots": [
-            {
-              "name": "after-download",
-              "description": "Application-authored action after Download."
-            },
-            {
-              "name": "before-download",
-              "description": "Application-authored action before Download."
-            },
             {
               "name": "preview",
               "description": "Application-authored preview content used in place of the iframe."
@@ -2367,11 +2340,6 @@
               "default": "var(--ki-space-xxs)"
             },
             {
-              "name": "--ki-layout-spacing-20xl",
-              "description": "The 20xl spacing step for a stack or grid gap.",
-              "default": "var(--ki-space-20xl)"
-            },
-            {
               "name": "--ki-layout-spacing-md",
               "description": "The md spacing step for a stack or grid gap.",
               "default": "var(--ki-space-md)"
@@ -2398,36 +2366,9 @@
               "material3Default": "var(--ki-surface-s0)"
             },
             {
-              "name": "--ki-surface-s2",
-              "description": "semantic color for surface s2.",
-              "default": "light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))",
-              "material3Default": "light-dark(#f3edf7,#211f26)"
-            },
-            {
-              "name": "--ki-text-med-em",
-              "description": "semantic color for text med em.",
-              "default": "light-dark(#5e5953,#bfbcb6)",
-              "material3Default": "light-dark(#49454f,#cac4d0)"
-            },
-            {
               "name": "--ki-typography-family-body",
               "description": "semantic font family for typography family body.",
               "default": "var(--ki-font-family-body)"
-            },
-            {
-              "name": "--ki-typography-line-height-body-1",
-              "description": "semantic dimension for typography line height body 1.",
-              "default": "var(--ki-font-line-height-body-1)"
-            },
-            {
-              "name": "--ki-typography-line-height-caption-2",
-              "description": "semantic dimension for typography line height caption 2.",
-              "default": "var(--ki-font-line-height-caption-2)"
-            },
-            {
-              "name": "--ki-typography-size-caption-2",
-              "description": "semantic dimension for typography size caption 2.",
-              "default": "var(--ki-font-size-caption-2)"
             },
             {
               "name": "--ki-typography-weight-body-medium",
@@ -10898,15 +10839,6 @@
               "description": "Accessible description of the group role. Defaults to chart."
             },
             {
-              "name": "compact",
-              "fieldName": "compact",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure."
-            },
-            {
               "name": "conversion-label",
               "fieldName": "conversionLabel",
               "type": {
@@ -11244,18 +11176,6 @@
               "description": "Series or tracker status field, or quantitative heatmap measure.",
               "reflects": false,
               "catalogStructured": "chart-color"
-            },
-            {
-              "kind": "field",
-              "name": "compact",
-              "privacy": "public",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.",
-              "attribute": "compact",
-              "reflects": true
             },
             {
               "kind": "field",
@@ -11981,11 +11901,6 @@
               "name": "--ki-chart-radius",
               "description": "Chart corner.",
               "default": "var(--ki-radius-component-xl)"
-            },
-            {
-              "name": "--ki-chart-ranked-fill-radius",
-              "description": "Corner radius of a compact ranked fill.",
-              "default": "var(--ki-radius-component-sm)"
             },
             {
               "name": "--ki-chart-ranked-radius",
@@ -20028,16 +19943,8 @@
               "description": "The navigation enclosure."
             },
             {
-              "name": "open",
-              "description": "Control opening a conversation."
-            },
-            {
               "name": "row",
               "description": "A history row."
-            },
-            {
-              "name": "title",
-              "description": "Conversation title."
             }
           ],
           "cssProperties": [
@@ -31182,7 +31089,8 @@
             {
               "name": "--ki-file-upload-error-bg",
               "description": "Background of a file row with an error.",
-              "default": "var(--ki-surface-s0)"
+              "default": "var(--ki-file-upload-row-bg)",
+              "material3Default": "var(--ki-surface-s0)"
             },
             {
               "name": "--ki-file-upload-error-border",
@@ -31213,7 +31121,8 @@
             {
               "name": "--ki-file-upload-row-bg",
               "description": "Background of a file row.",
-              "default": "var(--ki-surface-s0)"
+              "default": "var(--ki-surface-transparent)",
+              "material3Default": "var(--ki-surface-s0)"
             },
             {
               "name": "--ki-file-upload-row-bg-image",
@@ -31425,14 +31334,6 @@
               "description": "Accessible name of the search landmark."
             },
             {
-              "name": "quick",
-              "fieldName": "quick",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "description": "Presents filter choices as `ki-chip` toggles."
-            },
-            {
               "name": "remove-label",
               "fieldName": "removeLabel",
               "type": {
@@ -31554,17 +31455,6 @@
             },
             {
               "kind": "field",
-              "name": "quick",
-              "privacy": "public",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "description": "Presents filter choices as `ki-chip` toggles.",
-              "attribute": "quick",
-              "reflects": true
-            },
-            {
-              "kind": "field",
               "name": "removeLabel",
               "privacy": "public",
               "type": {
@@ -31675,12 +31565,7 @@
               "description": "Reports the full applied filter state after a user edit."
             }
           ],
-          "slots": [
-            {
-              "name": "actions",
-              "description": "Optional toolbar action at the inline end of the controls."
-            }
-          ],
+          "slots": [],
           "cssParts": [
             {
               "name": "applied",
@@ -37202,8 +37087,9 @@
             },
             {
               "name": "--ki-input-sm-font-size",
-              "description": "dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm).",
-              "default": "var(--ki-typography-size-caption-2)"
+              "description": "Typed-text size of the sm input with a fine pointer (13px).",
+              "default": "var(--ki-typography-size-body-1)",
+              "material3Default": "0.8125rem"
             },
             {
               "name": "--ki-input-sm-height",
@@ -62848,7 +62734,7 @@
                 "text": "\"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\""
               },
               "default": "'md'",
-              "description": "Token-backed strip size: every `ki-tab` it holds is 24, 32, 40, 48 or\n56px tall in onmars, with its text, and the gap between tabs follows.\nThe strip decides for all its tabs; a tab has no size of its own. An\nunrecognized value matches no style rule and keeps the medium metrics.\nWhen to use: match the size of the controls around the strip.\nWhen NOT to use: do not pick a smaller size to fit a dense region or a\nlarger one for touch; declare `data-ki-density` on the region instead,\nwhich composes with every size."
+              "description": "The token-backed strip size sets tabs without icons and inline-icon tabs\nto 24, 32, 40, 48 or 56px in onmars, with matching text and gap, while\nstacked-icon tabs retain their taller minimum height.\nThe strip decides the size for all its tabs, since a tab has no size of\nits own. An\nunrecognized value matches no style rule and keeps the medium metrics.\nWhen to use: match the size of the controls around the strip.\nWhen NOT to use: do not pick a smaller size to fit a dense region or a\nlarger one for touch; declare `data-ki-density` on the region instead,\nwhich composes with every size."
             },
             {
               "name": "value",
@@ -62900,7 +62786,7 @@
                 "text": "\"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\""
               },
               "default": "'md'",
-              "description": "Token-backed strip size: every `ki-tab` it holds is 24, 32, 40, 48 or\n56px tall in onmars, with its text, and the gap between tabs follows.\nThe strip decides for all its tabs; a tab has no size of its own. An\nunrecognized value matches no style rule and keeps the medium metrics.\nWhen to use: match the size of the controls around the strip.\nWhen NOT to use: do not pick a smaller size to fit a dense region or a\nlarger one for touch; declare `data-ki-density` on the region instead,\nwhich composes with every size.",
+              "description": "The token-backed strip size sets tabs without icons and inline-icon tabs\nto 24, 32, 40, 48 or 56px in onmars, with matching text and gap, while\nstacked-icon tabs retain their taller minimum height.\nThe strip decides the size for all its tabs, since a tab has no size of\nits own. An\nunrecognized value matches no style rule and keeps the medium metrics.\nWhen to use: match the size of the controls around the strip.\nWhen NOT to use: do not pick a smaller size to fit a dense region or a\nlarger one for touch; declare `data-ki-density` on the region instead,\nwhich composes with every size.",
               "attribute": "size",
               "reflects": true
             },
