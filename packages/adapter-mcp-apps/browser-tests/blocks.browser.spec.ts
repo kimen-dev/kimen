@@ -480,7 +480,11 @@ it.each([390, 760, 1200])(
         expect(painted.left).toBeGreaterThan(effect.right);
         expect(painted.top + painted.height / 2).toBeCloseTo((label.top + effect.bottom) / 2, 0);
       }
-      const heading = ui().getByRole('heading', { name: 'Workspace' }).element();
+      const workspaceHeading = ui()
+        .getByRole('region', { name: 'Workspace', exact: true })
+        .getByRole('heading', { name: 'Workspace', level: 3, exact: true });
+      await expect.element(workspaceHeading).toBeVisible();
+      const heading = workspaceHeading.element();
       expect(style(heading).fontSize).toBe(theme === 'onmars' ? '15px' : '16px');
       expect(style(heading).fontWeight).toBe(theme === 'onmars' ? '600' : '500');
       const danger = ui().getByRole('region', { name: 'Delete workspace' }).element();
@@ -1708,7 +1712,8 @@ it('S9 places source markers between claims in the lead and next step', async ()
     root: {
       ...spec.root,
       lead: { segments },
-      next: [{ segments }],
+      // Each claim needs its own data tree.
+      next: [{ segments: structuredClone(segments) }],
       sources: [
         { id: 'runs', title: 'Run history', snippet: 'Latency fell by 29%.' },
         { id: 'deploy', title: 'Deploy log', snippet: 'Cache warm-up saved 80 ms.' },
@@ -1825,7 +1830,11 @@ it.each(pageModes)(
     expect(getComputedStyle(inner).borderTopWidth).toBe('0px');
     const action = ui().getByRole('button', { name: 'View data' });
     await expect.element(action).toBeVisible();
-    expect(action.element().querySelector('ki-icon[name="table"]')).not.toBeNull();
+    const icon = action.element().querySelector('ki-icon');
+    expect(icon && Reflect.get(icon, 'name')).toBe('table');
+    await expect
+      .poll(() => icon?.shadowRoot?.querySelector('svg')?.children.length)
+      .toBeGreaterThan(0);
     expect(doc.documentElement.scrollWidth).toBeLessThanOrEqual(width);
   },
 );
@@ -2251,9 +2260,12 @@ it.each(pageModes)(
     await expect
       .element(ui().getByRole('heading', { name: 'Failures by day' }))
       .toBeInTheDocument();
+    // The accessible-description matcher evaluates regular expressions in the element's frame.
     await expect
       .element(ui().getByRole('group', { name: 'Failures by day' }))
-      .toHaveAccessibleDescription(/Thursday had 52 failures\./u);
+      .toHaveAccessibleDescription(
+        'Thursday had 52 failures. Use the arrow keys to inspect values. Press Enter to select a value.',
+      );
     if (width === 1200) {
       expect(artifact.element().getBoundingClientRect().height).toBeLessThan(300);
       expect(pin.element().getBoundingClientRect().top).toBeCloseTo(
