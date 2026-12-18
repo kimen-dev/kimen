@@ -261,6 +261,38 @@ it('S8 reset restores group-authored selection after an invalid edit', async () 
   await expect.element(groupRole()).toHaveAccessibleDescription('Choose your regions');
 });
 
+it('S5 S8 restores the initially checked HTML options and their current form name on reset', async () => {
+  const { form, group } = await mount({
+    choices: options.replace('value="eu"', 'value="eu" checked'),
+  });
+  await expect.element(option('Europe')).toBeChecked();
+  await option('Americas').click();
+  await option('Europe').click();
+  expect(new FormData(form).getAll('regions')).toEqual(['am']);
+
+  group.setAttribute('name', 'shipping');
+  form.reset();
+
+  await expect.element(option('Europe')).toBeChecked();
+  await expect.element(option('Americas')).not.toBeChecked();
+  expect([...new FormData(form)]).toEqual([['shipping', 'eu']]);
+});
+
+it('S6 displays a native validation message when no selection error text is supplied', async () => {
+  const { form } = await mount({ attributes: 'min="1" help-text="Choose your regions"' });
+
+  expect(form.checkValidity()).toBe(false);
+  const group = form.querySelector('ki-checkbox-group');
+  const message = group?.shadowRoot?.querySelector('[part="error"]');
+  await expect.poll(() => message?.textContent.trim().length ?? 0).toBeGreaterThan(0);
+  await expect.element(groupRole()).toHaveAttribute('aria-invalid', 'true');
+  await expect.element(groupRole()).toHaveAccessibleDescription(message?.textContent.trim() ?? '');
+
+  await option('Europe').click();
+  await expect.element(groupRole()).toHaveAccessibleDescription('Choose your regions');
+  expect(form.checkValidity()).toBe(true);
+});
+
 it.each([false, true])(
   'S9 skips disabled options and entries (ancestor fieldset: %s)',
   async (fieldset) => {
@@ -498,4 +530,17 @@ it('S15 the group own label follows the page heading in its name', async () => {
     await accessibility.ariaSnapshotByRole('group', 'Where do you ship? Pick all that apply'),
   ).toMatch(/^- group "Where do you ship\? Pick all that apply":/u);
   await expect.element(page.getByText('Pick all that apply')).toBeVisible();
+});
+
+it('S14 follows a changed reference to the question on the page', async () => {
+  const group = await mountNamedFromPage('aria-labelledby="question"');
+  await accessibility.ariaSnapshotByRole('group', 'Where do you ship?');
+  group.insertAdjacentHTML('beforebegin', '<h2 id="billing">Where do you bill?</h2>');
+
+  group.setAttribute('aria-labelledby', 'billing');
+
+  expect(await accessibility.ariaSnapshotByRole('group', 'Where do you bill?')).toMatch(
+    /^- group "Where do you bill\?":/u,
+  );
+  await expect.element(option('Europe')).toBeVisible();
 });

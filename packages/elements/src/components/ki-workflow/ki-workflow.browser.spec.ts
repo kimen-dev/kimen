@@ -5,7 +5,6 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, type Locator, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible } from '../../../browser-tests/axe';
-import { GRID } from './workflow-geometry';
 import { defineCustomElement } from '../../../dist/components/ki-workflow.js';
 import type { KiWorkflowChangeDetail, KiWorkflowEdge, KiWorkflowNodeData } from './workflow-graph';
 import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
@@ -247,10 +246,33 @@ it('S3 reveals a connected step outside a narrow canvas', async () => {
         card.left >= canvas.left &&
         card.left < canvas.right &&
         Math.min(card.right, canvas.right) - card.left >=
-          Math.min(card.width, canvas.width - 2 * GRID) - 0.5
+          Math.min(card.width, canvas.width - 32) - 0.5
       );
     })
     .toBe(true);
+});
+
+it('S2 restores the original fitted positions after zooming and panning', async () => {
+  const { element } = mount();
+  await expect.poll(() => separation(element, true)).toBeLessThan(1);
+  const region = viewport().element();
+  const card = node(element, 'ticket');
+  const original = centre(card);
+  const width = card.getBoundingClientRect().width;
+
+  region.focus();
+  await userEvent.keyboard('+{ArrowRight}{ArrowDown}');
+  await expect.poll(() => card.getBoundingClientRect().width).toBeGreaterThan(width);
+  await expect.poll(() => centre(card)).not.toEqual(original);
+
+  await userEvent.keyboard('0');
+  await expect.poll(() => card.getBoundingClientRect().width).toBeCloseTo(width);
+  await expect
+    .poll(() => Math.hypot(centre(card).x - original.x, centre(card).y - original.y))
+    .toBeLessThan(1);
+  await expect.poll(() => separation(element, false)).toBeLessThan(1);
+  await expect.poll(() => separation(element, true)).toBeLessThan(1);
+  await expectFocus(viewport());
 });
 
 it('S4 selects and activates a step with Enter and a pointer', async () => {
