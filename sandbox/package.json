@@ -8,9 +8,9 @@
     "node": ">=22.0.0"
   },
   "dependencies": {
-    "@anthropic-ai/claude-code": "2.1.332",
-    "@openai/codex": "0.172.0",
-    "corepack": "0.36.0",
-    "playwright": "1.65.1"
+    "@anthropic-ai/claude-code": "2.1.345",
+    "@openai/codex": "0.177.1",
+    "corepack": "0.37.0",
+    "playwright": "1.66.0"
   }
 }
