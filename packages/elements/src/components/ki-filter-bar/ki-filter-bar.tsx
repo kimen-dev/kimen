@@ -230,7 +230,7 @@ export class KiFilterBar {
     this.write({ ...state, [filter.key]: value });
   }
 
-  private remove(event: CustomEvent, chip: AppliedFilter): void {
+  private removeChip(event: CustomEvent, chip: AppliedFilter): void {
     // Chip normally removes itself. This list is owned by Stencil's render.
     event.preventDefault();
     const current = event.currentTarget as HTMLKiChipElement;
@@ -413,7 +413,7 @@ export class KiFilterBar {
                       () => chip.label,
                     )}
                     onKi-remove={(event) => {
-                      this.remove(event, chip);
+                      this.removeChip(event, chip);
                     }}
                   >
                     {chip.label}
