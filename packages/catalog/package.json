@@ -37,12 +37,12 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@vitest/browser-playwright": "5.1.2",
     "esbuild": "0.28.2",
     "fast-check": "4.11.0",
     "happy-dom": "21.0.4",
-    "playwright": "1.65.2",
+    "playwright": "1.66.0",
     "vitest": "5.1.2"
   },
   "nx": {

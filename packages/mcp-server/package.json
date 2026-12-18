@@ -40,7 +40,7 @@
   "peerDependencies": {
     "@kimen/catalog": "workspace:*",
     "@modelcontextprotocol/server": "^2.4.0",
-    "playwright-core": "1.65.2"
+    "playwright-core": "1.66.0"
   },
   "peerDependenciesMeta": {
     "@kimen/catalog": {
@@ -58,11 +58,11 @@
     "@kimen/catalog": "workspace:*",
     "@kimen/emitter": "workspace:*",
     "@kimen/tokens": "workspace:*",
-    "@modelcontextprotocol/client": "2.4.0",
-    "@modelcontextprotocol/server": "2.4.0",
-    "@types/node": "26.6.11",
+    "@modelcontextprotocol/client": "2.5.0",
+    "@modelcontextprotocol/server": "2.5.0",
+    "@types/node": "26.6.12",
     "esbuild": "0.28.2",
-    "playwright-core": "1.65.2",
+    "playwright-core": "1.66.0",
     "vitest": "5.1.2",
     "zod": "4.6.7"
   },
