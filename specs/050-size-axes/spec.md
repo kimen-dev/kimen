@@ -80,7 +80,7 @@ padding (`space-xl`, 12px, against the master's 10px), the tab's icon gap
 |---|---|---|
 | `ki-input`, `ki-select` | field height, inline padding, text inset, radius, text, icon / indicator box | border, focus ring, colors, the select's listbox and options |
 | `ki-textarea` | inline and block padding, radius, text | `rows`, minimum height |
-| `ki-tabs` + `ki-tab` | tab height, text, strip gap | indicator thickness, block-end padding, icon gap |
+| `ki-tabs` + `ki-tab` | label-only and inline-icon tab height, text, strip gap | stacked-icon minimum height (spec 113), indicator thickness, block-end padding, icon gap |
 | `ki-list-item` | minimum height (one and two lines), inline and block padding, gap, primary and secondary text | radius, slotted content |
 | `ki-checkbox` | box, minimum target | radius, mark stroke |
 | `ki-radio-group` + `ki-radio` | circle, dot, minimum target | the group's own label, help and error |
@@ -257,8 +257,8 @@ Feature: Size axes for fields, tabs, list rows and choice controls
       | ki-select   | lg   | 15    | 15   |
 
   # S5
-  Scenario Outline: A tab strip's size sets every tab
-    Given an onmars page with a tab strip holding the tabs "Overview" and "Activity"
+  Scenario Outline: A tab strip's size sets every label-only tab
+    Given an onmars page with a tab strip holding the label-only tabs "Overview" and "Activity"
     When the strip renders with the size "<size>"
     Then every tab measures <height>px tall with <text>px text
     And the tabs sit <gap>px apart

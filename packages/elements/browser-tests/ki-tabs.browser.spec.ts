@@ -1191,6 +1191,52 @@ it('scales a marked pressed tab only when motion is allowed', async () => {
 
 describe('tabs variants and decorative icons', () => {
   it.each([
+    ['xs', 24, 16],
+    ['sm', 32, 20],
+    ['md', 40, 20],
+    ['lg', 48, 20],
+    ['xl', 56, 20],
+  ] as const)(
+    'S8 fits inline icons and preserves stacked icons at size %s',
+    async (size, height, inlineGlyph) => {
+      ensureMaterial3Tokens();
+      const group = await mount(iconTabFixture(`size="${size}" icon-layout="inline"`));
+      const selected = tab(group, 'inbox');
+      for (const theme of ['onmars', 'material3']) {
+        group.setAttribute('data-ki-theme', theme);
+        const inlineHeight = theme === 'onmars' ? height : 28;
+        for (const layout of ['inline', 'stacked']) {
+          group.setAttribute('icon-layout', layout);
+          const expectedHeight = layout === 'stacked' ? 64 : inlineHeight;
+          const expectedGlyph = layout === 'inline' && theme === 'onmars' ? inlineGlyph : 20;
+          await expect.poll(() => selected.getBoundingClientRect().height).toBe(expectedHeight);
+          await expect.element(page.getByRole('tab', { name: 'Inbox', exact: true })).toBeVisible();
+          await expect.poll(() => getComputedStyle(indicatorOf(group)).opacity).toBe('1');
+          const { icon, label } = inboxGeometry(group);
+          const indicator = indicatorOf(group).getBoundingClientRect();
+          const box = selected.getBoundingClientRect();
+          const strip = selected.assignedSlot?.parentElement?.getBoundingClientRect();
+          if (!strip) throw new Error('Missing tab strip');
+          expect(icon.height).toBe(expectedGlyph);
+          expect(icon.width).toBe(expectedGlyph);
+          expect(label.height).toBeGreaterThan(0);
+          expect(indicator.height).toBeGreaterThan(0);
+          expect(layout === 'stacked' ? icon.bottom <= label.top : icon.right <= label.left).toBe(
+            true,
+          );
+          for (const rect of [icon, label, indicator]) {
+            expect(rect.top).toBeGreaterThanOrEqual(box.top);
+            expect(rect.bottom).toBeLessThanOrEqual(box.bottom);
+            expect(rect.top).toBeGreaterThanOrEqual(strip.top);
+            expect(rect.bottom).toBeLessThanOrEqual(strip.bottom);
+          }
+          expect(label.bottom).toBeLessThanOrEqual(indicator.top);
+        }
+      }
+    },
+  );
+
+  it.each([
     ['', 'stacked'],
     ['variant="primary"', 'stacked'],
     ['variant="secondary"', 'inline'],

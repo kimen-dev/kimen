@@ -1,0 +1,22 @@
+{
+  "baselineSha256": "95979a85c9097db74c9f008f39855b29c5fadc88d9b38eb853f4c46730649c53",
+  "baselineVersions": {
+    "@kimen/elements": "0.13.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-tabs/attributes/size/description": {
+      "after": "4e3322851ab8e0bc02d0ed39a90991486de77f96a158d95cf9b58b00728d633a",
+      "before": "6525262c4d82554fd218616113cd3b0af3f1a77d6d4337c2dc6394dec3cc83f4"
+    },
+    "/packages/@kimen~1elements/components/ki-tabs/properties/size/description": {
+      "after": "4e3322851ab8e0bc02d0ed39a90991486de77f96a158d95cf9b58b00728d633a",
+      "before": "6525262c4d82554fd218616113cd3b0af3f1a77d6d4337c2dc6394dec3cc83f4"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Clarify the public strip size documentation to distinguish inline and stacked icon tab heights under the approved contract.",
+  "release": "patch",
+  "schemaVersion": 3
+}

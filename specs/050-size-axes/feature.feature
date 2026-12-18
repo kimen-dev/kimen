@@ -63,8 +63,8 @@ Feature: Size axes for fields, tabs, list rows and choice controls
       | ki-select   | lg   | 15    | 15   |
 
   # S5
-  Scenario Outline: A tab strip's size sets every tab
-    Given an onmars page with a tab strip holding the tabs "Overview" and "Activity"
+  Scenario Outline: A tab strip's size sets every label-only tab
+    Given an onmars page with a tab strip holding the label-only tabs "Overview" and "Activity"
     When the strip renders with the size "<size>"
     Then every tab measures <height>px tall with <text>px text
     And the tabs sit <gap>px apart

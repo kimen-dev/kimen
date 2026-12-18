@@ -6,7 +6,7 @@ decorative icons while keeping each tab visibly labeled.
 
 | Family | Scenarios | N/A justification |
 | --- | --- | --- |
-| Core behavior | S1, S4 | |
+| Core behavior | S1, S4, S8 | |
 | Keyboard path | S2 | |
 | Assistive-tech outcome | S3, S4, S5 | |
 | Form participation | | Tabs switch views and hold no submitted form value. |
@@ -28,6 +28,11 @@ decorative icons while keeping each tab visibly labeled.
   choice, pending founder confirmation)
 - Use the forced-colour palette's `LinkText` for the selected label and
   `Highlight` for the marker. (agent's choice, pending founder confirmation)
+
+- Inline icon tabs follow the strip height in onmars. Stacked icon tabs
+  keep their own 64px minimum height and the full decorative glyph size,
+  as in Material 3, at every strip size. Both layouts keep labels and
+  selection indicators visible (founder, 2026-12-18).
 
 ## Gherkin
 
@@ -96,4 +101,23 @@ Feature: Tab variants and decorative icons
     Given an inline-icon group in a right-to-left region
     When the tabs render
     Then each icon appears to the right of its label
+
+  # S8
+  Scenario Outline: Inline and stacked icon tabs preserve their label and selection indicator
+    Given an onmars tab group of size <size> containing a labeled icon tab
+    When the tab renders with <layout> icons
+    Then the tab measures <height>px tall with an unclipped icon, label and indicator
+
+    Examples:
+      | size | layout  | height |
+      | xs   | inline  | 24     |
+      | sm   | inline  | 32     |
+      | md   | inline  | 40     |
+      | lg   | inline  | 48     |
+      | xl   | inline  | 56     |
+      | xs   | stacked | 64     |
+      | sm   | stacked | 64     |
+      | md   | stacked | 64     |
+      | lg   | stacked | 64     |
+      | xl   | stacked | 64     |
 ```
