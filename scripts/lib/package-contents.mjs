@@ -72,9 +72,10 @@ export const packageContentRules = Object.freeze({
     // It unpacks to 11,248,383 B in CI; the unpacked cap keeps its headroom.
     // The design review train (#899) measures 2,396,302 B packed and
     // 11,281,029 B unpacked in CI; both caps keep their headroom.
-    // The design windows train (#904) unpacks to 11,300,278 B in CI; the
-    // unpacked cap keeps its headroom.
-    budget: Object.freeze({ packed: 2_401_000, unpacked: 11_315_000 }),
+    // The design windows train (#904) unpacks to 11,300,278 B in CI, and
+    // 11,313,194 B with the shared upgrade hook (#903, npm pack); the unpacked
+    // cap keeps its headroom.
+    budget: Object.freeze({ packed: 2_401_000, unpacked: 11_330_000 }),
   }),
   '@kimen/tokens': Object.freeze({
     assets: Object.freeze(['fonts/InstrumentSans-OFL.txt', 'fonts/Newsreader-OFL.txt']),
@@ -177,8 +178,9 @@ export const packageContentRules = Object.freeze({
     // The merged dialog measures 1,434,122 B packed and 5,619,436 B unpacked.
     // The founder approved 64 B above the 5,636,664 B CI unpacked measurement on 2026-12-06.
     // The design windows train (#904) packs to 1,436,782 B on main with the
-    // decisions train; 64 B above it.
-    budget: Object.freeze({ packed: 1_436_846, unpacked: 5_636_728 }),
+    // decisions train, and 1,437,668 B with the shared upgrade hook (#903,
+    // npm pack); 64 B above it.
+    budget: Object.freeze({ packed: 1_437_732, unpacked: 5_636_728 }),
   }),
   '@kimen/catalog': Object.freeze({
     assets: Object.freeze([]),
@@ -260,8 +262,9 @@ export const packageContentRules = Object.freeze({
     // decisions train (#902) measures 3,082,614 B unpacked, the design
     // windows train (#904) 759,342 B packed and 3,110,923 B unpacked before
     // it and the shared upgrade hook (#903) 3,086,849 B unpacked before it;
-    // together they keep the same headroom, rounded up.
-    budget: Object.freeze({ packed: 761_000, unpacked: 3_123_000 }),
+    // together they pack to 760,868 B and unpack to 3,122,476 B (npm pack)
+    // and keep the same headroom, rounded up.
+    budget: Object.freeze({ packed: 763_000, unpacked: 3_128_000 }),
   }),
   '@kimen/react': Object.freeze({
     assets: Object.freeze([]),
