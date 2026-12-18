@@ -213,6 +213,10 @@ export class KiTopNav {
       ],
     });
     this.syncContent();
+    // Establish a numeric expanded height before listening for scroll. The
+    // initial intrinsic height can wrap without JS, but auto cannot animate
+    // to the collapsed length if the first scroll beats the queued write.
+    this.syncExpandedHeight(true);
     this.syncCompact();
     this.updateScrollRoot();
   }
@@ -242,15 +246,19 @@ export class KiTopNav {
     this.compact = compact;
   };
 
-  private syncExpandedHeight(): void {
+  private syncExpandedHeight(initial = false): void {
     if (!this.titleProbe) return;
     const height = getComputedStyle(this.titleProbe).blockSize;
     const measured = Number.parseFloat(height) > 0 ? height : '';
     const token = '--_ki-top-nav-measured-height';
     if (this.host.style.getPropertyValue(token) !== measured) {
-      writeTask(() => {
+      if (initial) {
         this.host.style.setProperty(token, measured);
-      });
+      } else {
+        writeTask(() => {
+          this.host.style.setProperty(token, measured);
+        });
+      }
     }
   }
 

@@ -567,6 +567,8 @@ export class KiTabs {
     const variant = this.variant === 'secondary' ? 'secondary' : 'primary';
     return (
       <Host
+        data-variant={variant}
+        data-icon-layout={resolveIconLayout(variant, this.iconLayout)}
         onClick={this.handleClick}
         onKeyDown={this.handleKeyDown}
         onFocusin={this.handleFocusIn}
@@ -585,8 +587,6 @@ export class KiTabs {
               tablist. */}
           <div
             class="strip"
-            data-variant={variant}
-            data-icon-layout={resolveIconLayout(variant, this.iconLayout)}
             role="tablist"
             aria-label={this.label}
             tabIndex={-1}

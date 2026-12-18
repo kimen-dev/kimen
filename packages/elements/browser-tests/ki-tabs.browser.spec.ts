@@ -1205,7 +1205,7 @@ describe('tabs variants and decorative icons', () => {
       for (const theme of ['onmars', 'material3']) {
         group.setAttribute('data-ki-theme', theme);
         const inlineHeight = theme === 'onmars' ? height : 28;
-        for (const layout of ['inline', 'stacked']) {
+        for (const layout of ['inline', 'stacked', 'inline']) {
           group.setAttribute('icon-layout', layout);
           const expectedHeight = layout === 'stacked' ? 64 : inlineHeight;
           const expectedGlyph = layout === 'inline' && theme === 'onmars' ? inlineGlyph : 20;
