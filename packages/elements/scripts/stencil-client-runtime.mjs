@@ -14,6 +14,63 @@ const HYDRATE_RUNTIME = /[\\/]@stencil[\\/]core[\\/]internal[\\/]hydrate[\\/]ind
 /** Whether a Rollup module id is Stencil's server component runtime. */
 export const isStencilHydrateRuntime = (id) => HYDRATE_RUNTIME.test(id);
 
+// Stencil imports HTMLElement into each direct component module under its
+// native name. Keep that binding native, including for instanceof checks in
+// component code. The first instance field runs before any authored fields
+// can overwrite a property set on an element awaiting definition.
+const directClass = /\bclass(?: \w+)? extends HTMLElement \{/gu;
+const registerCall = 'this.__registerHost();';
+
+export const preserveStencilPreDefinitionProps = {
+  name: 'kimen-preserve-stencil-pre-definition-props',
+  transform(code, id) {
+    if (!isStencilClientRuntime(id)) {
+      if (!code.includes(registerCall)) return null;
+      if (code.match(directClass)?.length !== 1) {
+        throw new Error('Review Stencil direct component fields before publishing upgrade support');
+      }
+      return {
+        code: code.replace(directClass, '$& #kimenPreUpgrade = this.__capturePreUpgradeProps();'),
+        map: null,
+      };
+    }
+
+    const proxy = 'var proxyCustomElement = (Cstr, compactMeta) => {';
+    const register = `      __registerHost() {
+        registerHost(this, cmpMeta);
+      },`;
+    if ([proxy, register].some((anchor) => code.split(anchor).length !== 2)) {
+      throw new Error(
+        'Review Stencil direct component registration before publishing upgrade support',
+      );
+    }
+
+    return {
+      code: code.replace(proxy, `var preUpgradeProps;\n${proxy}`).replace(
+        register,
+        `      __capturePreUpgradeProps() {
+        let props;
+        for (const name of Object.getOwnPropertyNames(this)) {
+          if (!(cmpMeta.$members$?.[name]?.[0] & 31 /* Prop */)) continue;
+          const descriptor = Object.getOwnPropertyDescriptor(this, name);
+          if ("value" in descriptor) (props ??= []).push([name, descriptor]);
+        }
+        if (props) (preUpgradeProps ??= new WeakMap()).set(this, props);
+      },
+      __registerHost() {
+        const props = preUpgradeProps?.get(this);
+        if (props) {
+          preUpgradeProps.delete(this);
+          for (const [name, descriptor] of props) Object.defineProperty(this, name, descriptor);
+        }
+        registerHost(this, cmpMeta);
+      },`,
+      ),
+      map: null,
+    };
+  },
+};
+
 // Stencil registers instances in the constructor body and adopts their own
 // fields into its state map. A downstream compiler can lower fields to
 // assignments, which hit the inherited proxy setter before registration.
