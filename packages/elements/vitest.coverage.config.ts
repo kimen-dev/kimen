@@ -100,9 +100,15 @@ export function coverageOptions(
     // without them every dist chunk is dropped and src attribution is
     // impossible. After remapping, excludeAfterRemap re-applies this filter,
     // so only real src production files survive into the report (css sources,
-    // Stencil runtime and spec/story files all fall out).
+    // Stencil runtime and spec/story files all fall out). Each component's
+    // gallery.ts is a visual-test fixture, never shipped: it falls out too.
     include: ['src/**/*.{ts,tsx}', ...executedDistInclude],
-    exclude: ['src/**/*.spec.{ts,tsx}', 'src/**/*.stories.{ts,tsx}', 'src/components.d.ts'],
+    exclude: [
+      'src/**/*.spec.{ts,tsx}',
+      'src/**/*.stories.{ts,tsx}',
+      'src/**/gallery.ts',
+      'src/components.d.ts',
+    ],
     excludeAfterRemap: true,
     ...(thresholds === undefined ? {} : { thresholds }),
   };

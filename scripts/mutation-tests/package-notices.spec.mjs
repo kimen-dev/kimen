@@ -106,6 +106,7 @@ const mcpNotices = [
   '@csstools/css-tokenizer (MIT)',
   '@modelcontextprotocol/core (Apache-2.0)',
   '@modelcontextprotocol/server (Apache-2.0)',
+  '@opentelemetry/api (Apache-2.0)',
   'zod (MIT)',
 ];
 
