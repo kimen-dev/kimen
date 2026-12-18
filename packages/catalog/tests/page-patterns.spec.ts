@@ -587,13 +587,14 @@ function schemaRecord(schema: unknown, fields?: unknown, defs: unknown = { basic
     ...authored,
     root: {
       ...authored.root,
-      defs,
+      // A spec is a data tree: no object may appear twice in it.
+      defs: structuredClone(defs),
       sections: [
         {
           key: 'basics',
           title: 'Basics',
           why: 'Workspace identity.',
-          schema,
+          schema: structuredClone(schema),
           ...(fields === undefined ? {} : { fields }),
         },
       ],
@@ -859,8 +860,9 @@ it('S9 places segment citations directly after the related text and validates ev
   ];
   const root = {
     ...authored.root,
-    lead: { segments },
-    next: [{ segments }],
+    // A spec is a data tree: each claim gets its own copy of the segments.
+    lead: { segments: structuredClone(segments) },
+    next: [{ segments: structuredClone(segments) }],
     sources: [
       ...(authored.root['sources'] as object[]),
       { id: 'deploy', title: 'Deploy log', snippet: 'Cache warm-up saved 80 ms.' },

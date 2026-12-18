@@ -1062,23 +1062,8 @@ it('keeps the full-width Create Record action bar at the viewport bottom while s
   expect(bar.getBoundingClientRect().bottom).toBeCloseTo(host.view.innerHeight, 0);
 });
 
-// The packaged surface carries onmars. Load the reference theme into the same
-// document as an adopted sheet so the block and its custom elements restyle together.
-declare global {
-  interface ImportMeta {
-    glob<T>(
-      pattern: string,
-      options: { query: '?raw'; import: 'default'; eager: true },
-    ): Record<string, T>;
-  }
-}
-const material3Css = Object.values(
-  import.meta.glob<string>('../../tokens/dist/css/tokens.material3.css', {
-    query: '?raw',
-    import: 'default',
-    eager: true,
-  }),
-)[0];
+// The packaged surface carries onmars; tests load the reference theme into the
+// same document with material3Css, declared once above.
 
 it.each(
   [1200, 760, 390].flatMap((width) =>
@@ -2304,9 +2289,12 @@ it('S11 renders a named sandboxed HTML preview and event metadata', async () => 
   const spec = example('agent-workspace');
   const artifact = { ...(spec.root['artifact'] as Record<string, unknown>) };
   delete artifact['chart'];
+  // The preview body carries a script on purpose: the sandbox must not run it.
   host.paint({
+    // nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag
     ...spec,
     root: {
+      // nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag
       ...spec.root,
       conversation: {
         label: 'Conversation',
