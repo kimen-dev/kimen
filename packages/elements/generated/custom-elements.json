@@ -31332,6 +31332,14 @@
               "description": "Accessible name of the search landmark."
             },
             {
+              "name": "quick",
+              "fieldName": "quick",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "description": "Presents filter choices as `ki-chip` toggles."
+            },
+            {
               "name": "remove-label",
               "fieldName": "removeLabel",
               "type": {
@@ -31453,6 +31461,17 @@
             },
             {
               "kind": "field",
+              "name": "quick",
+              "privacy": "public",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "description": "Presents filter choices as `ki-chip` toggles.",
+              "attribute": "quick",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "removeLabel",
               "privacy": "public",
               "type": {
@@ -31563,7 +31582,12 @@
               "description": "Reports the full applied filter state after a user edit."
             }
           ],
-          "slots": [],
+          "slots": [
+            {
+              "name": "actions",
+              "description": "Optional toolbar action at the inline end of the controls."
+            }
+          ],
           "cssParts": [
             {
               "name": "applied",

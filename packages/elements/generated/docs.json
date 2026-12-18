@@ -40064,6 +40064,10 @@
           "text": "Use a chip group for one quick filter, or a full query builder for expressions."
         },
         {
+          "name": "slot",
+          "text": "actions - Optional toolbar action at the inline end of the controls."
+        },
+        {
           "name": "part",
           "text": "bar - The search landmark and card surface."
         },
@@ -40225,6 +40229,32 @@
             }
           ],
           "optional": false,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "quick",
+          "type": "boolean | undefined",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "quick",
+          "reflectToAttr": true,
+          "docs": "Presents filter choices as `ki-chip` toggles.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
           "required": false,
           "getter": false,
           "setter": false
@@ -40522,7 +40552,12 @@
       ],
       "listeners": [],
       "styles": [],
-      "slots": [],
+      "slots": [
+        {
+          "name": "actions",
+          "docs": "Optional toolbar action at the inline end of the controls."
+        }
+      ],
       "parts": [
         {
           "name": "applied",

@@ -46,3 +46,27 @@ and set `position` to the saved percentage (30–60).
 Supply `resizeLabel`, the list and detail labels, and a search label. Opening
 a row moves focus to the record heading. Back returns focus to the row that
 opened it. The resize separator works with the keyboard.
+
+## Toolbar and record presentation
+
+All presentation fields are optional. The existing text and single-choice menu
+formats continue to work.
+
+- Set `filter.options.presentation` to `"chips"` for direct toggle chips.
+  Set `multiple: true` and supply `value` as an array of distinct choice values
+  (or omit it when none are selected). Single-choice filters use a string.
+  The host receives the same filter-state JSON, with an array for a selected
+  multiple-choice filter. The toolbar also announces the current row count.
+- `create` appears at the end of the toolbar. Set `create.icon: "plus"` to include the add glyph.
+- `list.badgeTones` maps displayed values, for example
+  `{ "Urgent": "danger", "Open": "info", "Waiting": "warning", "Done": "success" }`.
+  Unmapped values use the neutral tone. The same mapping applies to detail badges.
+- `detail.idField` names a display column such as `id`. Record actions still
+  carry the routing ID. A detail field can set `presentation: "badge"` or
+  `presentation: "avatar"`; avatars use initials alongside the field's text.
+- `detail.overflow` accepts `{ "label": "More actions", "items": [{ "label": "Resolve", "action": "resolve" }] }`.
+  Declare each item action in the spec. Choosing it carries the selected record
+  ID in `data.value`. The menu supports keyboard navigation and Escape.
+
+The desktop split has independently scrolling panes. On narrow surfaces the
+active pane grows with its content, and Back returns to the list.

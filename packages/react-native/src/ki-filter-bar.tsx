@@ -63,6 +63,40 @@ const SegmentedRange = lazy(async () => {
   };
 });
 
+interface QuickProps {
+  filter: ReturnType<typeof readFilters>[number];
+  selected: KiFilterValue[string] | undefined;
+  onToggle: (value: string, selected: boolean) => void;
+}
+
+const QuickChips = lazy(async () => {
+  const [{ KiChip }, { KiChipGroup }] = await Promise.all([
+    import('./ki-chip.js'),
+    import('./ki-chip-group.js'),
+  ]);
+  return {
+    default: function QuickChips({ filter, selected, onToggle }: QuickProps) {
+      return (
+        <KiChipGroup label={filter.label} type="filter">
+          {filter.options.map(({ value, label }) => (
+            <KiChip
+              key={value}
+              value={value}
+              size="sm"
+              selected={isSelected(selected, value)}
+              onKiChange={(detail) => {
+                onToggle(value, detail.selected);
+              }}
+            >
+              {label}
+            </KiChip>
+          ))}
+        </KiChipGroup>
+      );
+    },
+  };
+});
+
 export function KiFilterBar(props: KiFilterBarProps): ReactElement {
   const options = resolveKiFilterBarProps(props);
   const text = useLocalizer('ki-filter-bar');
@@ -125,16 +159,18 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
     return Object.hasOwn(state, key) ? state[key] : undefined;
   }
 
-  const applied: AppliedFilter[] = menus.flatMap(({ key, label, options: values }) =>
-    values
-      .filter(({ value }) => isSelected(current(key), value))
-      .map((item) => ({
-        key,
-        value: item.value,
-        label: `${label}: ${item.label}`,
-      })),
+  const applied: AppliedFilter[] = (options.quick ? [] : menus).flatMap(
+    ({ key, label, options: values }) =>
+      values
+        .filter(({ value }) => isSelected(current(key), value))
+        .map((item) => ({
+          key,
+          value: item.value,
+          label: `${label}: ${item.label}`,
+        })),
   );
-  if (state.search) applied.unshift({ key: 'search', label: state.search, value: state.search });
+  if (state.search && !options.quick)
+    applied.unshift({ key: 'search', label: state.search, value: state.search });
   const selectedRange = ranges.find(({ value }) => value === state.timeRange);
   if (selectedRange && selectedRange !== ranges[0])
     applied.push({ key: 'timeRange', ...selectedRange });
@@ -304,14 +340,37 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
             }}
           />
         </View>
-        {menus.map(({ key, label }) =>
-          button(
-            key,
-            label,
-            () => {
-              activate(key);
-            },
-            icon('chevron-down'),
+        {menus.map((filter) =>
+          options.quick ? (
+            <Suspense key={filter.key} fallback={null}>
+              <QuickChips
+                filter={filter}
+                selected={current(filter.key)}
+                onToggle={(value, selected) => {
+                  const previous = current(filter.key);
+                  const items = typeof previous === 'string' ? [previous] : (previous ?? []);
+                  write({
+                    ...state,
+                    [filter.key]: filter.multiple
+                      ? selected
+                        ? [...items, value]
+                        : items.filter((item) => item !== value)
+                      : selected
+                        ? value
+                        : '',
+                  });
+                }}
+              />
+            </Suspense>
+          ) : (
+            button(
+              filter.key,
+              filter.label,
+              () => {
+                activate(filter.key);
+              },
+              icon('chevron-down'),
+            )
           ),
         )}
         {largeRangeList &&
@@ -336,6 +395,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
             />
           </Suspense>
         )}
+        {options.actions && <View style={{ marginStart: 'auto' }}>{options.actions}</View>}
       </View>
       {applied.length > 0 && (
         <View

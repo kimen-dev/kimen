@@ -3903,6 +3903,10 @@ export namespace Components {
          */
         "label": string;
         /**
+          * Presents filter choices as `ki-chip` toggles.
+         */
+        "quick"?: boolean;
+        /**
           * Remove action name. Use {label} for the choice's label.
           * @default 'Remove {label}'
          */
@@ -17013,6 +17017,10 @@ declare namespace LocalJSX {
          */
         "onKi-filter-change"?: (event: KiFilterBarCustomEvent<{ value: KiFilterState }>) => void;
         /**
+          * Presents filter choices as `ki-chip` toggles.
+         */
+        "quick"?: boolean;
+        /**
           * Remove action name. Use {label} for the choice's label.
           * @default 'Remove {label}'
          */
@@ -23553,6 +23561,7 @@ declare namespace LocalJSX {
         "requiredMessage": string;
     }
     interface KiFilterBarAttributes {
+        "quick"?: boolean;
         "filtersJson": string;
         "timeRangesJson": string;
         "valueJson": string;

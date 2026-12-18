@@ -668,3 +668,105 @@ it('S4 prepares all discovery examples under the standalone MCP URL policy', () 
     expect(prepared.ok, JSON.stringify(prepared.diagnostics)).toBe(true);
   }
 });
+
+it('S6 S7 S8 expands optional List Detail presentations and validates referenced columns and choices', () => {
+  const spec = example('list-detail');
+  const root = {
+    ...spec.root,
+    create: { label: 'New ticket', action: 'create', icon: 'plus' },
+    list: { ...(spec.root['list'] as object), badgeTones: { Open: 'info' } },
+    filter: {
+      ...(spec.root['filter'] as object),
+      options: {
+        key: 'status',
+        label: 'Status',
+        presentation: 'chips',
+        multiple: true,
+        choices: [
+          { value: 'open', label: 'Open' },
+          { value: 'mine', label: 'Assigned to me' },
+        ],
+        value: ['open'],
+      },
+    },
+    detail: {
+      ...(spec.root['detail'] as object),
+      idField: 'id',
+      fields: [
+        { key: 'status', label: 'Status', presentation: 'badge' },
+        { key: 'title', label: 'Reporter', presentation: 'avatar' },
+      ],
+      overflow: { label: 'More actions', items: [{ label: 'Resolve', action: 'resolve' }] },
+    },
+  };
+  const actions = spec.actions;
+  const result = prepareUiSpec({ ...spec, actions, root });
+  if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+  const all = nodes(result.spec.root);
+  expect(all.find(({ component }) => component === 'ki-filter-bar')?.props).toMatchObject({
+    quick: true,
+    results: 1,
+  });
+  expect(all.find(({ component }) => component === 'ki-badge')?.props).toEqual({
+    size: 'sm',
+    tone: 'info',
+  });
+  expect(all.find(({ component }) => component === 'ki-avatar')?.props).toMatchObject({
+    size: 'xs',
+  });
+  expect(all.find(({ component }) => component === 'ki-menu-item')).toMatchObject({
+    props: { value: 't1' },
+    action: { 'ki-activate': 'resolve' },
+  });
+  for (const invalid of [
+    { ...root, detail: { ...root.detail, idField: 'unknown' } },
+    { ...root, list: { ...root.list, badgeTones: { Open: 'invalid' } } },
+    {
+      ...root,
+      filter: { ...root.filter, options: { ...root.filter.options, value: ['unknown'] } },
+    },
+    { ...root, filter: { ...root.filter, options: { ...root.filter.options, multiple: false } } },
+  ])
+    expect(prepareUiSpec({ ...spec, actions, root: invalid }).ok).toBe(false);
+  expect(
+    prepareUiSpec({ ...spec, actions: spec.actions.filter((action) => action !== 'resolve'), root })
+      .ok,
+  ).toBe(false);
+});
+
+it('keeps earlier List Detail specs valid without the new presentation keys or icons', () => {
+  vi.stubGlobal(Symbol.for('kimen.icon-registry.v1'), new Map());
+  const spec = example('list-detail');
+  const result = prepareUiSpec({
+    ...spec,
+    root: {
+      ...spec.root,
+      create: { label: 'New ticket', action: 'create' },
+      filter: { label: 'Ticket filters', searchLabel: 'Search tickets', action: 'filter' },
+      list: {
+        label: 'Tickets',
+        open: 'open',
+        empty: 'No matching tickets',
+        title: 'title',
+        meta: ['id'],
+        badge: 'status',
+        columns: ['id', 'title', 'status'],
+        data: { rows: [{ id: 't1', cells: ['T1', 'Search index is stale', 'Open'] }] },
+      },
+      detail: {
+        label: 'Ticket details',
+        fields: [{ key: 'status', label: 'Status' }],
+        tabs: [{ key: 'details', label: 'Details' }],
+      },
+    },
+  });
+  if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+  const all = nodes(result.spec.root);
+  expect(
+    all.find(({ component }) => component === 'ki-filter-bar')?.props?.['quick'],
+  ).toBeUndefined();
+  expect(all.find(({ component }) => component === 'ki-badge')?.props?.['tone']).toBeUndefined();
+  expect(all.find(({ component }) => component === 'ki-description')?.slots?.['']).toEqual([
+    'Open',
+  ]);
+});

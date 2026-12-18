@@ -1581,14 +1581,14 @@ export declare interface KiFileUpload extends Components.KiFileUpload {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiFilterBar,
-  inputs: ['appliedLabel', 'clearLabel', 'filters', 'filtersJson', 'label', 'removeLabel', 'results', 'resultsLabel', 'searchLabel', 'timeRangeLabel', 'timeRanges', 'timeRangesJson', 'value', 'valueJson']
+  inputs: ['appliedLabel', 'clearLabel', 'filters', 'filtersJson', 'label', 'quick', 'removeLabel', 'results', 'resultsLabel', 'searchLabel', 'timeRangeLabel', 'timeRanges', 'timeRangesJson', 'value', 'valueJson']
 })
 @Component({
   selector: 'ki-filter-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['appliedLabel', 'clearLabel', 'filters', 'filtersJson', 'label', 'removeLabel', 'results', 'resultsLabel', 'searchLabel', 'timeRangeLabel', 'timeRanges', 'timeRangesJson', 'value', 'valueJson'],
+  inputs: ['appliedLabel', 'clearLabel', 'filters', 'filtersJson', 'label', 'quick', 'removeLabel', 'results', 'resultsLabel', 'searchLabel', 'timeRangeLabel', 'timeRanges', 'timeRangesJson', 'value', 'valueJson'],
 })
 export class KiFilterBar {
   protected el: HTMLKiFilterBarElement;

@@ -7474,6 +7474,7 @@ Attributes:
 - `clear-label` (string, default 'Clear all'): Label of the clear action.
 - `filters` (string | undefined): JSON array of menu definitions: key, label, options (value and label), and optional multiple.
 - `label` (string, default 'Filters'): Accessible name of the search landmark.
+- `quick` (boolean | undefined): Presents filter choices as `ki-chip` toggles.
 - `remove-label` (string, default 'Remove {label}'): Remove action name. Use {label} for the choice's label.
 - `results` (number | undefined, minimum 0): Current result count from the data view. Omit to keep the count empty.
 - `results-label` (string, default '{count} results'): Status template. Use {count} for the current number of results.
@@ -7487,7 +7488,8 @@ JavaScript properties:
 - `timeRanges` (readonly KiFilterOption[]): Time choices. Up to five use a segmented track. The first is the unfiltered range.
 - `value` (KiFilterValue | undefined): Applied search, timeRange and menu values. Reads resolve against the latest choices.
 
-Slots: none
+Slots:
+- `actions`: Optional toolbar action at the inline end of the controls.
 
 Parts:
 - `applied`: The applied choices, clear action and result count.

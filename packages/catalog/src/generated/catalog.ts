@@ -4195,6 +4195,10 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Accessible name of the search landmark.";
           readonly default: "Filters";
         };
+        readonly quick: {
+          readonly type: "boolean";
+          readonly description: "Presents filter choices as `ki-chip` toggles.";
+        };
         readonly "remove-label": {
           readonly type: "string";
           readonly description: "Remove action name. Use {label} for the choice's label.";
@@ -4229,7 +4233,9 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Initial or programmatic filter state as a JSON object.";
         };
       };
-      readonly slots: {};
+      readonly slots: {
+        readonly actions: "Optional toolbar action at the inline end of the controls.";
+      };
       readonly tag: "ki-filter-bar";
       readonly whenNotToUse: "Use a chip group for one quick filter, or a full query builder for expressions.";
       readonly whenToUse: "Narrow a list, table or board by several fields and show the applied choices.";

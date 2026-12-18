@@ -30,7 +30,7 @@ The card's icon-only view control becomes a named time range segment group for t
 
 | Family | Scenarios | Justification if N/A |
 | --- | --- | --- |
-| Core behavior | S1, S5, S7, S8, S9, S10, S11 | |
+| Core behavior | S1, S5, S7, S8, S9, S10, S11, S12 | |
 | Keyboard path | S2, S4, S5 | |
 | Assistive-tech outcome | S3, S4 | |
 | Form participation | N/A | The bar edits a live data view and submits no form value. |
@@ -115,4 +115,12 @@ Feature: ki-filter-bar edits filters for a data view
     Given a guarded filter bar bound to refresh the results
     When the user changes a filter
     Then the action reports the complete bounded filter state as JSON
+
+  # S12
+  Scenario: Quick filter chips toggle choices directly
+    Given a quick filter bar with Failed selected
+    When the person selects Succeeded
+    Then both choices are pressed and the change includes both values
 ```
+
+Quick mode presents filter options as toggle chips, with the same full-state event. The optional actions slot places a host action at the end of the controls. The count remains a polite live status in quick mode (S12).

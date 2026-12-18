@@ -1,0 +1,42 @@
+{
+  "baselineSha256": "95979a85c9097db74c9f008f39855b29c5fadc88d9b38eb853f4c46730649c53",
+  "baselineVersions": {
+    "@kimen/elements": "0.13.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-filter-bar/attributes/quick": {
+      "after": "165d0f2544ede4f935b0395e2e7d80f3cafe41c923e1e1cb81e18d5d178ee25e",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-filter-bar/properties/quick": {
+      "after": "165d0f2544ede4f935b0395e2e7d80f3cafe41c923e1e1cb81e18d5d178ee25e",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-filter-bar/slots/actions": {
+      "after": "8fe3e9d823eed90d102a366f9d68c8aebdc0cb06d0d834900b0b8acea322fc16",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": {
+      "after": "ccdb739425c07e5e0ce8561be905d698c39ce457780905d1413c4d358d9588c1",
+      "before": "26b4f39394b9d6d66b9c8c9826457cdf74a5c123e00d843dd4cd9be72f2a42db"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": {
+      "after": "004eec20db9d592329f3c9ae8ec9870676f745513f3d945eb92fc57624d12eab",
+      "before": "fea8a2e015c5f6b8e34a2606e05ac2a18a7c5cdbfb5047bfcae4041b90d6aa5f"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": {
+      "after": "ccdb739425c07e5e0ce8561be905d698c39ce457780905d1413c4d358d9588c1",
+      "before": "26b4f39394b9d6d66b9c8c9826457cdf74a5c123e00d843dd4cd9be72f2a42db"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": {
+      "after": "004eec20db9d592329f3c9ae8ec9870676f745513f3d945eb92fc57624d12eab",
+      "before": "fea8a2e015c5f6b8e34a2606e05ac2a18a7c5cdbfb5047bfcae4041b90d6aa5f"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Add optional direct filter choices and a toolbar action slot for List Detail.",
+  "release": "minor",
+  "schemaVersion": 3
+}

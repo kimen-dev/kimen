@@ -11,6 +11,7 @@ import { defineCustomElement as defineKiFilterBar } from '@kimen/elements/compon
 
 export const KiFilterBar: StencilVueComponent<JSX.KiFilterBar> = /*@__PURE__*/ defineContainer<JSX.KiFilterBar>('ki-filter-bar', defineKiFilterBar, [
   'filters',
+  'quick',
   'filtersJson',
   'timeRanges',
   'timeRangesJson',

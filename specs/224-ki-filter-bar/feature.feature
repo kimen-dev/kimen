@@ -74,3 +74,9 @@ Feature: ki-filter-bar edits filters for a data view
     Given a guarded filter bar bound to refresh the results
     When the user changes a filter
     Then the action reports the complete bounded filter state as JSON
+
+  # S12
+  Scenario: Quick filter chips toggle choices directly
+    Given a quick filter bar with Failed selected
+    When the person selects Succeeded
+    Then both choices are pressed and the change includes both values

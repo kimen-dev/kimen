@@ -1349,6 +1349,7 @@ export const catalogGuidance: CatalogGuidance = {
       "clear-label": "Label of the clear action.",
       "filters": "JSON array of menu definitions: key, label, options (value and label), and optional multiple.",
       "label": "Accessible name of the search landmark.",
+      "quick": "Presents filter choices as `ki-chip` toggles.",
       "remove-label": "Remove action name. Use {label} for the choice's label.",
       "results": "Current result count from the data view. Omit to keep the count empty.",
       "results-label": "Status template. Use {count} for the current number of results.",
@@ -1357,7 +1358,9 @@ export const catalogGuidance: CatalogGuidance = {
       "time-ranges": "JSON array of time-range choices with value and label.",
       "value": "Initial or programmatic filter state as a JSON object."
     },
-    "slots": {},
+    "slots": {
+      "actions": "Optional toolbar action at the inline end of the controls."
+    },
     "whenNotToUse": "Use a chip group for one quick filter, or a full query builder for expressions.",
     "whenToUse": "Narrow a list, table or board by several fields and show the applied choices."
   },

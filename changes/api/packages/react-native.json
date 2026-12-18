@@ -1284,7 +1284,7 @@
           "kinds": [
             "type"
           ],
-          "signature": "interface KiFilterBarProps {\n    appliedLabel?: string;\n    clearLabel?: string;\n    filters?: readonly KiFilterDefinition[] | undefined;\n    filtersJson?: string | undefined;\n    label?: string;\n    removeLabel?: string;\n    results?: number | undefined;\n    resultsLabel?: string;\n    searchLabel?: string;\n    timeRangeLabel?: string;\n    timeRanges?: readonly KiFilterOption[] | undefined;\n    timeRangesJson?: string | undefined;\n    value?: KiFilterValue | undefined;\n    valueJson?: string | undefined;\n    onKiFilterChange?: (detail: {\n        value: KiFilterState;\n    }) => void;\n    closeLabel?: string;\n    testID?: string | undefined;\n}"
+          "signature": "interface KiFilterBarProps {\n    appliedLabel?: string;\n    clearLabel?: string;\n    filters?: readonly KiFilterDefinition[] | undefined;\n    filtersJson?: string | undefined;\n    label?: string;\n    quick?: boolean | undefined;\n    removeLabel?: string;\n    results?: number | undefined;\n    resultsLabel?: string;\n    searchLabel?: string;\n    timeRangeLabel?: string;\n    timeRanges?: readonly KiFilterOption[] | undefined;\n    timeRangesJson?: string | undefined;\n    value?: KiFilterValue | undefined;\n    valueJson?: string | undefined;\n    onKiFilterChange?: (detail: {\n        value: KiFilterState;\n    }) => void;\n    actions?: ReactNode;\n    closeLabel?: string;\n    testID?: string | undefined;\n}"
         },
         "KiFilterDefinition": {
           "kinds": [
