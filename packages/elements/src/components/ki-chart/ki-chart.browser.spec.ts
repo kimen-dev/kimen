@@ -1522,7 +1522,7 @@ it.each([
 );
 
 it.each(['light', 'dark'] as const)(
-  'S17 S21 keeps unhighlighted Material 3 rankings neutral in %s',
+  'S17 S21 uses the first series for unhighlighted Material 3 rankings in %s',
   async (scheme) => {
     fixture.setAttribute('data-ki-theme', 'material3');
     fixture.setAttribute('data-ki-color-scheme', scheme);
@@ -1538,12 +1538,13 @@ it.each(['light', 'dark'] as const)(
           (mark) => getComputedStyle(mark).backgroundColor,
         );
       const neutral = [neutralInk, neutralInk, neutralInk];
+      const series = [seriesInk, seriesInk, seriesInk];
       await count(chart, '.ranked-fill').toBe(3);
-      expect(fills()).toEqual(neutral);
+      expect(fills()).toEqual(series);
       chart.setAttribute('highlight', chartExamples['bar-list'].highlight);
       await expect.poll(fills).toEqual([seriesInk, neutralInk, neutralInk]);
       chart.removeAttribute('highlight');
-      await expect.poll(fills).toEqual(neutral);
+      await expect.poll(fills).toEqual(series);
     } finally {
       fixture.style.removeProperty('--ki-chart-neutral');
       fixture.style.removeProperty('--ki-chart-1');
