@@ -103,7 +103,7 @@ Feature: Read and select chart values
     Given tools with long names and call counts in random order
     When the reader opens the bar list
     Then the list shows complete names and counts in descending order
-    And all fills use the series color in onmars when no row is highlighted
+    And all fills use the series color when no row is highlighted
 
   # S18
   Scenario: Open a destination in the ranking

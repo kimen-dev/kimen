@@ -7,10 +7,18 @@
         "$description": "Drop zone corner radius on the Material 3 shape scale."
       },
       "row": {
+        "bg": {
+          "$value": "{ki.surface.s0}"
+        },
         "radius": {
           "$type": "dimension",
           "$value": "{ki.radius.component.md}",
           "$description": "File row corner radius on the Material 3 shape scale."
+        }
+      },
+      "error": {
+        "bg": {
+          "$value": "{ki.surface.s0}"
         }
       },
       "bg": {

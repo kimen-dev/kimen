@@ -94,7 +94,7 @@ const data = { base: [{
   "ki-input-rest-label-fg": "#5e5953",
   "ki-input-rest-placeholder-fg": "#5e5953",
   "ki-input-sm-filled-radius": 8,
-  "ki-input-sm-font-size": 12,
+  "ki-input-sm-font-size": 13,
   "ki-input-sm-height": 32,
   "ki-input-sm-icon-size": 16,
   "ki-input-sm-label-font-size": 12,

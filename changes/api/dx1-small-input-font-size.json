@@ -1,0 +1,104 @@
+{
+  "baselineSha256": "95979a85c9097db74c9f008f39855b29c5fadc88d9b38eb853f4c46730649c53",
+  "baselineVersions": {
+    "@kimen/elements": "0.13.0",
+    "@kimen/tokens": "0.13.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-input/cssProperties/--ki-input-sm-font-size/description": {
+      "after": "5d10ed31aaf1ce428f830918ee74629cecf12f54d179b5aeb0d9e21476e1216b",
+      "before": "6db0ace9c1b7e9465ff40a75474e2dc7669efba3834e39ef3c0ac7dc9777ea34"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-input-sm-font-size": {
+      "after": "6470e3d0fb44446e749234932cb0d7efd389def2c3741f4e6910cfa18e09dc59",
+      "before": "ae2bcc9baede1a3c8b3a6a641ba859ef3030c795e95315a42a4e4ce363b43706"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-input-sm-font-size/description": {
+      "after": "5d10ed31aaf1ce428f830918ee74629cecf12f54d179b5aeb0d9e21476e1216b",
+      "before": "6db0ace9c1b7e9465ff40a75474e2dc7669efba3834e39ef3c0ac7dc9777ea34"
+    }
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Founder decision: the public small input text size changes from 12px to 13px in onmars and Material 3, with the 16px coarse-pointer floor retained.",
+  "release": "major",
+  "schemaVersion": 3
+}

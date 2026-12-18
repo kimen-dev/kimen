@@ -32,6 +32,9 @@ native `<select>` is a hidden validity donor that never takes focus.
 (material3): the larger text is applied under `@media (pointer: coarse)`,
 the devices whose browsers zoom into small fields.
 
+**D1a — Small input text (founder, 2026-12-18).** The sm input renders 13px
+text in both themes with a fine pointer and 16px with a coarse pointer.
+
 **D2 — At least 16px, through tokens.** `--ki-input-font-size-touch` and
 `--ki-textarea-font-size-touch` set the field text under a coarse pointer:
 16px in onmars (`space-3xl`, as `caption-1` and `caption-2` already resolve
@@ -126,13 +129,26 @@ Feature: Text fields large enough for a touch screen
     Given a page that sets --ki-input-font-size-touch to 20px around a ki-input labeled "Email" on a device whose primary pointer is coarse
     When the field receives focus
     Then the text in the field measures 20 CSS pixels
+
+  # S5
+  Scenario Outline: Small inputs keep readable text on fine and coarse pointers
+    Given a <theme> page with a small ki-input labeled "Email" on a device whose primary pointer is <pointer>
+    When the field receives focus
+    Then the text in the field measures <size> CSS pixels
+
+    Examples:
+      | theme     | pointer | size |
+      | onmars    | fine    | 13   |
+      | material3 | fine    | 13   |
+      | onmars    | coarse  | 16   |
+      | material3 | coarse  | 16   |
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenarios | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3 | |
+| Core behavior | S1, S2, S3, S5 | |
 | Keyboard path | — | N/A: no interaction changes; only the size of the typed text does |
 | Assistive-tech outcome | — | N/A: name, role, value and state are unchanged |
 | Form participation | — | N/A: value, validity and reset are unchanged |

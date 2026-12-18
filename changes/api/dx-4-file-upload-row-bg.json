@@ -1,0 +1,94 @@
+{
+  "baselineSha256": "95979a85c9097db74c9f008f39855b29c5fadc88d9b38eb853f4c46730649c53",
+  "baselineVersions": {
+    "@kimen/tokens": "0.13.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-file-upload-error-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-file-upload-row-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-file-upload-error-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-file-upload-row-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-file-upload-error-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-file-upload-row-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-file-upload-error-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-file-upload-row-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-file-upload-error-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-file-upload-row-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-file-upload-error-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-file-upload-row-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-file-upload-error-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-file-upload-row-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-file-upload-error-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-file-upload-row-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-file-upload-error-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-file-upload-row-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-file-upload-error-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-file-upload-row-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
+    }
+  },
+  "packages": [
+    "@kimen/tokens"
+  ],
+  "reason": "Restore transparent onmars file row backgrounds, including rejected files, while preserving the existing customization tokens and Material 3 values.",
+  "release": "major",
+  "schemaVersion": 3
+}

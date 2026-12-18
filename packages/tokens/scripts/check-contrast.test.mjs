@@ -769,14 +769,27 @@ test('S5 the built stylesheets pass every sweep in every context', () => {
   );
 });
 
+test('the fifth categorical mark reaches 3:1 on the card in every theme and scheme', () => {
+  const base = built('tokens.css');
+  for (const theme of Object.keys(themeRegistry)) {
+    const css = theme === 'onmars' ? base : `${base}\n${built(`tokens.${theme}.css`)}`;
+    for (const { name, activation } of CONTEXTS) {
+      const schemes = collectSchemeDeclarations(css, activation);
+      for (const [scheme, declarations] of Object.entries(schemes)) {
+        const surface = resolveColour('--ki-chart-bg', declarations);
+        const mark = resolveColour('--ki-chart-5', declarations);
+        const ratio = contrastRatio(compositeOver(mark, surface), surface);
+        assert.ok(ratio >= 3, `${theme}/${name}/${scheme}: ${ratio}:1`);
+      }
+    }
+  }
+});
+
 test('a similarly named consumer theme does not inherit reference contrast exceptions', () => {
   const css = `${built('tokens.css')}\n${built('tokens.material3.css')}`;
   const diagnostics = evaluateCss('fixture', css);
   for (const { name } of CONTEXTS) {
     const mode = name === 'standard' ? '' : `+${name}`;
-    assert.ok(
-      diagnostics.some((failure) => failure.startsWith(`fixture${mode}/light --ki-chart-5 `)),
-    );
     assert.ok(
       diagnostics.some((failure) =>
         failure.startsWith(`fixture${mode}/light --ki-ai-label-active-overlay `),

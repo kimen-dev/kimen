@@ -74,3 +74,10 @@ Feature: Open and close a Kimen dialog from an invoker
     When the A2UI surface is translated
     Then the neutral surface pairs the entry point with the content dialog
     And the entry point declares a show-modal command
+
+  # S12
+  Scenario: An immediate Enter on the trigger queues a reopen after Cancel
+    Given "Cancel" has closed the modal and the opening trigger has focus
+    When the user presses Enter before the previous close notification completes
+    Then the modal reopens after the previous close completes
+    And the page receives one close notification followed by a new open notification

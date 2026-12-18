@@ -104,7 +104,9 @@ helpers against `--ki-surface-s0/s1/s2`:
   strengthens under more contrast with every other enabled supporting text
   (spec 043). Under a disabled control the hint follows the label's disabled
   ink; `ki-checkbox` keeps its label ink when disabled, so its hint keeps the
-  supporting ink. Under forced colors it takes the label's forced ink.
+  supporting ink. Radio options and switches also retain their label ink
+  (spec 043, S16; founder, 2026-12-18). Under forced colors the hint takes
+  the label's forced ink.
   *Implementation note:* each control exposes two component tokens,
   `--ki-<control>-label-hint-fg` (aliasing `ki.text.supporting`) and
   `--ki-<control>-label-hint-gap` (aliasing `ki.space.xs`), and a part

@@ -1,0 +1,58 @@
+{
+  "baselineSha256": "95979a85c9097db74c9f008f39855b29c5fadc88d9b38eb853f4c46730649c53",
+  "baselineVersions": {
+    "@kimen/tokens": "0.13.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-chart-5": {
+      "after": "bd4a937108b5568348df340d08300b8be047d9fa50f65bee1e7896866d7aca62",
+      "before": "f10a17cc09ac5dc67b60ef10e3f6e65c749665f62def8b9448c568516dfa22be"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-chart-5": {
+      "after": "bd4a937108b5568348df340d08300b8be047d9fa50f65bee1e7896866d7aca62",
+      "before": "f10a17cc09ac5dc67b60ef10e3f6e65c749665f62def8b9448c568516dfa22be"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-chart-5": {
+      "after": "bd4a937108b5568348df340d08300b8be047d9fa50f65bee1e7896866d7aca62",
+      "before": "f10a17cc09ac5dc67b60ef10e3f6e65c749665f62def8b9448c568516dfa22be"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-chart-5": {
+      "after": "bd4a937108b5568348df340d08300b8be047d9fa50f65bee1e7896866d7aca62",
+      "before": "f10a17cc09ac5dc67b60ef10e3f6e65c749665f62def8b9448c568516dfa22be"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-chart-5": {
+      "after": "bd4a937108b5568348df340d08300b8be047d9fa50f65bee1e7896866d7aca62",
+      "before": "f10a17cc09ac5dc67b60ef10e3f6e65c749665f62def8b9448c568516dfa22be"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-chart-5": {
+      "after": "bd4a937108b5568348df340d08300b8be047d9fa50f65bee1e7896866d7aca62",
+      "before": "f10a17cc09ac5dc67b60ef10e3f6e65c749665f62def8b9448c568516dfa22be"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-chart-5": {
+      "after": "bd4a937108b5568348df340d08300b8be047d9fa50f65bee1e7896866d7aca62",
+      "before": "f10a17cc09ac5dc67b60ef10e3f6e65c749665f62def8b9448c568516dfa22be"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-chart-5": {
+      "after": "bd4a937108b5568348df340d08300b8be047d9fa50f65bee1e7896866d7aca62",
+      "before": "f10a17cc09ac5dc67b60ef10e3f6e65c749665f62def8b9448c568516dfa22be"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-chart-5": {
+      "after": "bd4a937108b5568348df340d08300b8be047d9fa50f65bee1e7896866d7aca62",
+      "before": "f10a17cc09ac5dc67b60ef10e3f6e65c749665f62def8b9448c568516dfa22be"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-chart-5": {
+      "after": "bd4a937108b5568348df340d08300b8be047d9fa50f65bee1e7896866d7aca62",
+      "before": "f10a17cc09ac5dc67b60ef10e3f6e65c749665f62def8b9448c568516dfa22be"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-chart-5/description": {
+      "after": "05ce098edf4d014d2736b291959dd1767cbd2ea4063ed5820703f2a51d8f7cb2",
+      "before": "614220e4cafd7bb0007e7e0277fb0af11ff38ca22bb8d2b59f6da5251ff96357"
+    }
+  },
+  "packages": [
+    "@kimen/tokens"
+  ],
+  "reason": "The fifth chart series token darkens to reach 3:1 against the card in every theme and scheme.",
+  "release": "major",
+  "schemaVersion": 3
+}

@@ -1469,6 +1469,17 @@ const DESIGN_REVIEW_2_SHARED_DELTAS = {
   mcpServer: { gzip: 536, brotli: 1_843 },
 };
 
+// Design decisions train (#902): the app bar height reservation, the small
+// input token and the chart series. With the CI zlib the Apps document
+// measures 2,177,246 B raw, 528,048 B gzip and 393,341 B Brotli, and MCP
+// startup 1,105,307 B gzip and 797,831 B Brotli; the full-sheet ten-component page 74,892 B
+// Brotli. Keep 64 B above each exceeded measurement.
+const DESIGN_DECISIONS_SHARED_DELTAS = {
+  mcpApps: { raw: 2_541, gzip: 397, brotli: 218 },
+  mcpServer: { gzip: 586, brotli: 251 },
+  fullSheetPages: { tenComponents: 67 },
+};
+
 // Dependency updates of 2026-12-18: @modelcontextprotocol/server 2.5.0 brings
 // @opentelemetry/api 1.9.1 into the kimen-mcp bundle. The CI measures MCP
 // startup at 4,403,945 B raw (within its limit), 1,107,477 B gzip and
@@ -1623,6 +1634,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DESIGN_REVIEW_SHARED_DELTAS,
     BLOCK_UPDATE_SHARED_DELTAS,
     DESIGN_REVIEW_2_SHARED_DELTAS,
+    DESIGN_DECISIONS_SHARED_DELTAS,
     DEPENDENCIES_2026_12_18_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {

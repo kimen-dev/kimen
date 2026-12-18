@@ -428,7 +428,7 @@
           }
         },
         "5": {
-          "$value": "light-dark(#b98717, #bf8c2c)",
+          "$value": "light-dark(#b48217, #bf8c2c)",
           "$extensions": {
             "dev.kimen.sheet-group": "chart-palette"
           }

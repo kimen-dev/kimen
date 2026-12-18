@@ -20,11 +20,14 @@ type Field = HTMLElement & {
 
 type Control =
   | 'ki-checkbox'
+  | 'ki-checkbox-group'
+  | 'ki-code-input'
   | 'ki-input'
   | 'ki-radio-group'
   | 'ki-select'
   | 'ki-switch'
-  | 'ki-textarea';
+  | 'ki-textarea'
+  | 'ki-time-input';
 
 // Each control labeled "Answer" and named "answer". `attrs` carries the
 // state a scenario needs (required, disabled) and `answered` an otherwise
@@ -39,6 +42,12 @@ function markup(control: Control, attrs: string, answered: boolean): string {
       return `<ki-select label="Answer" name="answer" ${answered ? 'value="a"' : ''} ${attrs}><ki-option value="a">Alpha</ki-option><ki-option value="b">Beta</ki-option></ki-select>`;
     case 'ki-checkbox':
       return `<ki-checkbox name="answer" ${answered ? 'checked' : ''} ${attrs}>Answer</ki-checkbox>`;
+    case 'ki-checkbox-group':
+      return `<ki-checkbox-group label="Answer" name="answer" ${attrs}><ki-checkbox value="a" ${answered ? 'checked' : ''}>Alpha</ki-checkbox><ki-checkbox value="b">Beta</ki-checkbox></ki-checkbox-group>`;
+    case 'ki-code-input':
+      return `<ki-code-input label="Answer" name="answer" length="4" ${answered ? 'value="1234"' : ''} ${attrs}></ki-code-input>`;
+    case 'ki-time-input':
+      return `<ki-time-input label="Answer" name="answer" lang="en-GB" ${answered ? 'value="09:30"' : ''} ${attrs}></ki-time-input>`;
     case 'ki-switch':
       return `<ki-switch name="answer" ${answered ? 'checked' : ''} ${attrs}>Answer</ki-switch>`;
     case 'ki-radio-group':
@@ -214,6 +223,46 @@ describe('field validation API', () => {
     expect(answer).toBe(false);
     expect(document.activeElement).toBe(field);
   });
+
+  it.each([
+    'ki-checkbox',
+    'ki-checkbox-group',
+    'ki-code-input',
+    'ki-radio-group',
+    'ki-select',
+    'ki-switch',
+    'ki-textarea',
+    'ki-time-input',
+  ] as const)(
+    'S3 S4 S6 reports an application error on %s and permits submission after correction',
+    async (control) => {
+      const { field, form, submits } = await mountForm(
+        control,
+        'help-text="Choose an answer"',
+        true,
+      );
+      expect(field.willValidate).toBe(true);
+
+      field.setCustomValidity('Choose another answer');
+      expect(field.reportValidity()).toBe(false);
+      expect(field.validity.customError).toBe(true);
+      expect(field.validationMessage).toBe('Choose another answer');
+      await expect.element(page.getByText('Choose another answer', { exact: true })).toBeVisible();
+      form.requestSubmit();
+      expect(submits()).toBe(0);
+
+      field.setCustomValidity('');
+      await expect.element(page.getByText('Choose an answer', { exact: true })).toBeVisible();
+      expect(field.checkValidity()).toBe(true);
+      expect(field.validationMessage).toBe('');
+      form.requestSubmit();
+      expect(submits()).toBe(1);
+
+      field.setAttribute('disabled', '');
+      expect(field.willValidate).toBe(false);
+      expect(new FormData(form).has('answer')).toBe(false);
+    },
+  );
 
   it('S7 a blocked submission exposes a ki-select with the application error as invalid', async () => {
     const main = await mount(
