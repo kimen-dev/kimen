@@ -52,6 +52,14 @@ allowBuilds:
   # through owned-private-dir, which uses only node:fs/os/path) changed. No
   # network or child processes; 24.1.0 cleared minimumReleaseAge.
   'nx@24.1.0': true
+  # 24.1.1, reviewed for the dependency batch of 2026-12-18: package.json
+  # postinstall and dist/bin/post-install.js are byte-for-byte those of 24.1.0.
+  # Of the modules it requires, logger and package-json only defer requires
+  # (and probe the package manager version for yarn alone), and update-manager
+  # keeps the Nx Cloud client state beside its install directory (cloud stays
+  # off, nx.json has no cloud config). No new network, child processes or
+  # eval; 24.1.1 cleared minimumReleaseAge.
+  'nx@24.1.1': true
 
 # Resolution pins. These live here and not under `pnpm.overrides` in
 # package.json: pnpm 10 stopped reading that field, and a pin it does not read
