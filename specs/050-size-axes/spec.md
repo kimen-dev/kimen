@@ -87,6 +87,10 @@ padding (`space-xl`, 12px, against the master's 10px), the tab's icon gap
 | `ki-switch` | track, thumb, thumb inset, radii, cell, minimum target | the glyph in the thumb |
 | `ki-badge` | height, inline padding, radius, text | weight, colors |
 
+**D3a — Small input text (founder, 2026-12-18).** The sm input renders typed
+text and placeholder at 13px in both themes with a fine pointer. The label
+and line height retain their existing sizes; the touch floor remains 16px.
+
 **D4 — The label follows the control in three steps.** Fields: xs and sm use
 the `sm` label (caption-2 12/16); md keeps today's label (13/20); lg and xl
 use the `lg` label (body-2 15/24). The help and error lines (spec 042) follow
@@ -223,7 +227,7 @@ Feature: Size axes for fields, tabs, list rows and choice controls
     Examples:
       | field     | size | text | radius | padding |
       | ki-input  | xs   | 12   | 6      | 6       |
-      | ki-input  | sm   | 12   | 8      | 8       |
+      | ki-input  | sm   | 13   | 8      | 8       |
       | ki-input  | lg   | 15   | 12     | 12      |
       | ki-input  | xl   | 18   | 14     | 14      |
       | ki-select | xs   | 12   | 6      | 6       |

@@ -662,6 +662,7 @@
   --ki-input-sm-outlined-radius:var(--ki-input-outlined-radius);
   --ki-input-sm-filled-radius:var(--ki-input-filled-radius);
   --ki-input-sm-radius:var(--ki-radius-component-xs);
+  --ki-input-sm-font-size:0.8125rem;
   --ki-input-lg-outlined-radius:var(--ki-input-outlined-radius);
   --ki-input-lg-filled-radius:var(--ki-input-filled-radius);
   --ki-input-lg-radius:var(--ki-radius-component-xs);

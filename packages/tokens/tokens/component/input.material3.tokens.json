@@ -300,6 +300,10 @@
         }
       },
       "sm": {
+        "font-size": {
+          "$value": "{ki.foundation.migrated.themes-onmars.font.size.body-1}",
+          "$description": "Typed-text size of the sm input with a fine pointer (13px in both themes)."
+        },
         "outlined-radius": {
           "$value": "{ki.input.outlined-radius}",
           "$description": "Material 3 sm outlined radius."

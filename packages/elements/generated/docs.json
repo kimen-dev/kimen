@@ -47710,8 +47710,9 @@
         },
         {
           "name": "--ki-input-sm-font-size",
-          "description": "dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm).",
-          "default": "var(--ki-typography-size-caption-2)"
+          "description": "Typed-text size of the sm input with a fine pointer (13px).",
+          "default": "var(--ki-typography-size-body-1)",
+          "material3Default": "0.8125rem"
         },
         {
           "name": "--ki-input-sm-height",
