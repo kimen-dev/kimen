@@ -885,6 +885,7 @@ it('S9 places segment citations directly after the related text and validates ev
       root: { ...root, lead: { segments: [{ text: 'Unsupported' }] } },
     }).ok,
   ).toBe(false);
+});
 
 it('S6 S7 S8 expands optional List Detail presentations and validates referenced columns and choices', () => {
   const spec = example('list-detail');

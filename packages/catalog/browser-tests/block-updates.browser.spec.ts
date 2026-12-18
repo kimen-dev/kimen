@@ -431,6 +431,7 @@ it('S9 renders inline claim markers in the original text order', () => {
       child.nodeType === Node.TEXT_NODE ? child.textContent : child.nodeName,
     ),
   ).toEqual(['Latency fell.', 'KI-CITATION', ' Cache warm-up helped.', 'KI-CITATION']);
+});
 
 it('S10 keeps the named navigation target and updates the filter count for empty results', () => {
   vi.stubGlobal(
