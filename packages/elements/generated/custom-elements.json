@@ -10839,15 +10839,6 @@
               "description": "Accessible description of the group role. Defaults to chart."
             },
             {
-              "name": "compact",
-              "fieldName": "compact",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure."
-            },
-            {
               "name": "conversion-label",
               "fieldName": "conversionLabel",
               "type": {
@@ -11185,18 +11176,6 @@
               "description": "Series or tracker status field, or quantitative heatmap measure.",
               "reflects": false,
               "catalogStructured": "chart-color"
-            },
-            {
-              "kind": "field",
-              "name": "compact",
-              "privacy": "public",
-              "type": {
-                "text": "boolean | undefined"
-              },
-              "default": "false",
-              "description": "Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.",
-              "attribute": "compact",
-              "reflects": true
             },
             {
               "kind": "field",
@@ -11922,11 +11901,6 @@
               "name": "--ki-chart-radius",
               "description": "Chart corner.",
               "default": "var(--ki-radius-component-xl)"
-            },
-            {
-              "name": "--ki-chart-ranked-fill-radius",
-              "description": "Corner radius of a compact ranked fill.",
-              "default": "var(--ki-radius-component-sm)"
             },
             {
               "name": "--ki-chart-ranked-radius",
@@ -31358,6 +31332,14 @@
               "description": "Accessible name of the search landmark."
             },
             {
+              "name": "quick",
+              "fieldName": "quick",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "description": "Presents filter choices as `ki-chip` toggles."
+            },
+            {
               "name": "remove-label",
               "fieldName": "removeLabel",
               "type": {
@@ -31479,6 +31461,17 @@
             },
             {
               "kind": "field",
+              "name": "quick",
+              "privacy": "public",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "description": "Presents filter choices as `ki-chip` toggles.",
+              "attribute": "quick",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "removeLabel",
               "privacy": "public",
               "type": {
@@ -31589,7 +31582,12 @@
               "description": "Reports the full applied filter state after a user edit."
             }
           ],
-          "slots": [],
+          "slots": [
+            {
+              "name": "actions",
+              "description": "Optional toolbar action at the inline end of the controls."
+            }
+          ],
           "cssParts": [
             {
               "name": "applied",

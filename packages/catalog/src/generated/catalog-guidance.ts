@@ -444,7 +444,6 @@ export const catalogGuidance: CatalogGuidance = {
       "center-label": "Optional caption underneath the donut total.",
       "chart-role-label": "Accessible description of the group role. Defaults to chart.",
       "color": "Series or tracker status field, or quantitative heatmap measure.",
-      "compact": "Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.",
       "conversion-label": "Funnel conversion label.",
       "count-label": "Histogram count column label.",
       "data": "Inline rows or the name of a dataset supplied by the host.",
@@ -1350,6 +1349,7 @@ export const catalogGuidance: CatalogGuidance = {
       "clear-label": "Label of the clear action.",
       "filters": "JSON array of menu definitions: key, label, options (value and label), and optional multiple.",
       "label": "Accessible name of the search landmark.",
+      "quick": "Presents filter choices as `ki-chip` toggles.",
       "remove-label": "Remove action name. Use {label} for the choice's label.",
       "results": "Current result count from the data view. Omit to keep the count empty.",
       "results-label": "Status template. Use {count} for the current number of results.",
@@ -1358,7 +1358,9 @@ export const catalogGuidance: CatalogGuidance = {
       "time-ranges": "JSON array of time-range choices with value and label.",
       "value": "Initial or programmatic filter state as a JSON object."
     },
-    "slots": {},
+    "slots": {
+      "actions": "Optional toolbar action at the inline end of the controls."
+    },
     "whenNotToUse": "Use a chip group for one quick filter, or a full query builder for expressions.",
     "whenToUse": "Narrow a list, table or board by several fields and show the applied choices."
   },

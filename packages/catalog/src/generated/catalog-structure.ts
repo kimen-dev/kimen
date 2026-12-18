@@ -614,7 +614,6 @@ export const catalogStructure: Catalog = {
         "center-label": {"type":"string","description":""},
         "chart-role-label": {"type":"string","description":"","default":"chart"},
         "color": {"type":"string","structured":"chart-color","description":""},
-        "compact": {"type":"boolean","description":"","default":false},
         "conversion-label": {"type":"string","description":"","default":"Continue"},
         "count-label": {"type":"string","description":"","default":"Count"},
         "data": {"type":"string","structured":"chart-data","format":"text","description":""},
@@ -1584,6 +1583,7 @@ export const catalogStructure: Catalog = {
         "clear-label": {"type":"string","description":"","default":"Clear all"},
         "filters": {"type":"string","description":""},
         "label": {"type":"string","description":"","default":"Filters"},
+        "quick": {"type":"boolean","description":""},
         "remove-label": {"type":"string","description":"","default":"Remove {label}"},
         "results": {"type":"number","description":"","minimum":0},
         "results-label": {"type":"string","description":"","default":"{count} results"},
@@ -1592,7 +1592,9 @@ export const catalogStructure: Catalog = {
         "time-ranges": {"type":"string","description":""},
         "value": {"type":"string","description":""}
       },
-      "slots": {},
+      "slots": {
+        "actions": ""
+      },
       "tag": "ki-filter-bar",
       "whenNotToUse": "",
       "whenToUse": ""

@@ -543,6 +543,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S9 | Applies | Removing a chip clears just that selection. |
 | S10 | Applies | Host updates resolve against the latest menu and range choices. |
 | S11 | Applies | The emitted state is normalized against the current menu definitions. |
+| S12 | Applies | Native filter chips toggle directly and report the combined state. |
 
 ### ki-form
 

@@ -28,3 +28,33 @@ Feature: Create Record and List Detail patterns
     Given a form with an empty required name
     When the person activates Create by keyboard
     Then the first invalid field receives focus and no create intent leaves
+
+  # S6
+  Scenario: Quick filters combine selected choices with the search
+    Given a ticket toolbar with Open and Assigned to me filter chips
+    When the person selects Assigned to me with Open already selected
+    Then the filter intent carries both choices and the search query
+
+  # S7
+  Scenario: A record shows its status and reporter in context
+    Given a selected ticket with a danger status and a reporter
+    When the host renders the ticket
+    Then the whole row is current and the badge and reporter avatar appear in the detail
+
+  # S8
+  Scenario: Overflow actions apply to the selected ticket
+    Given a ticket with Resolve in its More actions menu
+    When the person chooses Resolve by keyboard
+    Then the resolve intent carries that ticket's routing ID
+
+  # S9
+  Scenario: Opening a distant record keeps the list in view
+    Given a wide ticket browser with sixteen records
+    When the person opens the last record
+    Then the detail heading receives focus and the selected row remains visible in the bounded list
+
+  # S10
+  Scenario: Empty search results are announced
+    Given a ticket list with a focused search and one match
+    When the host returns no matching records
+    Then the result status reports zero and the named list remains available

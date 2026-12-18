@@ -1324,11 +1324,6 @@ export namespace Components {
          */
         "color"?: ChartField | MeasureChannel;
         /**
-          * Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.
-          * @default false
-         */
-        "compact"?: boolean;
-        /**
           * Funnel conversion label.
           * @default 'Continue'
          */
@@ -3907,6 +3902,10 @@ export namespace Components {
           * @default 'Filters'
          */
         "label": string;
+        /**
+          * Presents filter choices as `ki-chip` toggles.
+         */
+        "quick"?: boolean;
         /**
           * Remove action name. Use {label} for the choice's label.
           * @default 'Remove {label}'
@@ -14234,11 +14233,6 @@ declare namespace LocalJSX {
          */
         "color"?: ChartField | MeasureChannel;
         /**
-          * Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.
-          * @default false
-         */
-        "compact"?: boolean;
-        /**
           * Funnel conversion label.
           * @default 'Continue'
          */
@@ -17022,6 +17016,10 @@ declare namespace LocalJSX {
           * Reports the full applied filter state after a user edit.
          */
         "onKi-filter-change"?: (event: KiFilterBarCustomEvent<{ value: KiFilterState }>) => void;
+        /**
+          * Presents filter choices as `ki-chip` toggles.
+         */
+        "quick"?: boolean;
         /**
           * Remove action name. Use {label} for the choice's label.
           * @default 'Remove {label}'
@@ -23058,7 +23056,6 @@ declare namespace LocalJSX {
     }
     interface KiChartAttributes {
         "type": ChartType;
-        "compact"?: boolean;
         "heading": string;
         "description": string;
         "headingLevel": number;
@@ -23564,6 +23561,7 @@ declare namespace LocalJSX {
         "requiredMessage": string;
     }
     interface KiFilterBarAttributes {
+        "quick"?: boolean;
         "filtersJson": string;
         "timeRangesJson": string;
         "valueJson": string;

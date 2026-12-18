@@ -54,6 +54,7 @@ function choice(state: KiFilterState, key: string): KiFilterValue[string] | unde
  *
  * @whenToUse Narrow a list, table or board by several fields and show the applied choices.
  * @whenNotToUse Use a chip group for one quick filter, or a full query builder for expressions.
+ * @slot actions - Optional toolbar action at the inline end of the controls.
  * @part bar - The search landmark and card surface.
  * @part controls - The row of search, menu buttons and time ranges.
  * @part applied - The applied choices, clear action and result count.
@@ -65,6 +66,9 @@ export class KiFilterBar {
 
   /** Menu definitions supplied as a JavaScript property. */
   @Prop({ attribute: null }) filters?: readonly KiFilterDefinition[];
+
+  /** Presents filter choices as `ki-chip` toggles. */
+  @Prop({ reflect: true }) quick?: boolean;
 
   /** JSON array of menu definitions: key, label, options (value and label), and optional multiple. */
   @Prop({ attribute: 'filters' }) filtersJson?: string;
@@ -139,7 +143,7 @@ export class KiFilterBar {
     if ((menus.length || hasApplied) && !customElements.get(Button)) {
       pending.push(import('../ki-button/ki-button').then(register));
     }
-    if (menus.length) {
+    if (menus.length && !this.quick) {
       if (!customElements.get(Menu)) pending.push(import('../ki-menu/ki-menu').then(register));
       if (!customElements.get(MenuItem)) {
         pending.push(import('../ki-menu-item/ki-menu-item').then(register));
@@ -157,7 +161,7 @@ export class KiFilterBar {
       if (!customElements.get(Segment))
         pending.push(import('../ki-segment/ki-segment').then(register));
     }
-    if (hasApplied) {
+    if (hasApplied || (this.quick && menus.length)) {
       if (!customElements.get(ChipGroup))
         pending.push(import('../ki-chip-group/ki-chip-group').then(register));
       if (!customElements.get(Chip)) pending.push(import('../ki-chip/ki-chip').then(register));
@@ -209,7 +213,10 @@ export class KiFilterBar {
     this.write({ ...this.snapshot(), timeRange: select.value });
   };
 
-  private select(filter: KiFilterDefinition, detail: KiMenuSelectDetail): void {
+  private select(
+    filter: KiFilterDefinition,
+    detail: Pick<KiMenuSelectDetail, 'value' | 'checked'>,
+  ): void {
     const state = this.snapshot();
     const previous = choice(state, filter.key);
     const selected = typeof previous === 'string' ? [previous] : (previous ?? []);
@@ -217,7 +224,9 @@ export class KiFilterBar {
       ? detail.checked
         ? [...selected, detail.value]
         : selected.filter((item) => item !== detail.value)
-      : detail.value;
+      : this.quick && !detail.checked
+        ? ''
+        : detail.value;
     this.write({ ...state, [filter.key]: value });
   }
 
@@ -250,8 +259,9 @@ export class KiFilterBar {
     ranges: KiFilterOption[],
   ): AppliedFilter[] {
     const applied: AppliedFilter[] = [];
-    if (state.search) applied.push({ key: 'search', value: state.search, label: state.search });
-    for (const { key, label, options } of menus) {
+    if (state.search && !this.quick)
+      applied.push({ key: 'search', value: state.search, label: state.search });
+    for (const { key, label, options } of this.quick ? [] : menus) {
       for (const option of options) {
         if (isSelected(choice(state, key), option.value)) {
           applied.push({ key, value: option.value, label: `${label}: ${option.label}` });
@@ -303,6 +313,26 @@ export class KiFilterBar {
           </ki-input>
           {menus.map((menu, index) => {
             const id = `filter-${String(index)}`;
+            if (this.quick) {
+              return (
+                <ChipGroup key={menu.key} label={menu.label} type="filter">
+                  {menu.options.map((option, optionIndex) => (
+                    <Chip
+                      id={`${id}-choice-${String(optionIndex)}`}
+                      key={option.value}
+                      value={option.value}
+                      size="sm"
+                      selected={isSelected(choice(state, menu.key), option.value)}
+                      onKi-change={(event) => {
+                        this.select(menu, { value: option.value, checked: event.detail.selected });
+                      }}
+                    >
+                      {option.label}
+                    </Chip>
+                  ))}
+                </ChipGroup>
+              );
+            }
             return (
               <div class="filter" key={menu.key}>
                 <Button id={id} type="button" size="sm" variant="outline">
@@ -357,8 +387,12 @@ export class KiFilterBar {
               ))}
             </SegmentedControl>
           )}
+          <slot name="actions" />
         </div>
-        <div part="applied" class={{ empty: !applied.length && !hasCount }}>
+        <div
+          part="applied"
+          class={{ empty: !applied.length && !hasCount, 'count-only': !applied.length }}
+        >
           {applied.length > 0 && [
             <ChipGroup
               key="chips"

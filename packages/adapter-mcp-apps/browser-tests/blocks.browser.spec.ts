@@ -19,11 +19,12 @@ import {
 } from '../tests/spec-messages.js';
 import { expectFocused } from './focus.js';
 
+// Vite transforms the raw theme fixture at browser bundling time.
 declare global {
   interface ImportMeta {
     glob<T>(
       pattern: string,
-      options: { query: '?raw'; import: 'default'; eager: true },
+      options: { eager: true; query: string; import: string },
     ): Record<string, T>;
   }
 }
@@ -49,6 +50,11 @@ afterAll(() => page.viewport(innerWidth, innerHeight));
 afterEach(() => {
   for (const clean of dispose.splice(0)) clean();
 });
+
+function requiredElement<T extends Element>(element: T | null | undefined): T {
+  if (element == null) throw new Error('Missing fixture element');
+  return element;
+}
 
 function example(id: string) {
   const block = getBlock(id);
@@ -1106,7 +1112,14 @@ function findNode(
 
 it('keeps List Detail typing and split position through row patches and full responses', async () => {
   const host = await start();
-  const spec = example('list-detail');
+  const authored = example('list-detail');
+  const spec = {
+    ...authored,
+    root: {
+      ...authored.root,
+      filter: { label: 'Ticket filters', searchLabel: 'Search tickets', action: 'filter' },
+    },
+  };
   host.paint(spec);
   const split = ui().getByRole('separator', { name: 'Resize ticket list' });
   await expect.element(split).toHaveAttribute('aria-valuenow', '40');
@@ -1123,15 +1136,23 @@ it('keeps List Detail typing and split position through row patches and full res
     ...spec,
     root: {
       ...spec.root,
-      filter: { ...(spec.root['filter'] as object), search },
+      filter: { ...spec.root.filter, search },
       list: {
-        ...(spec.root['list'] as object),
+        ...(authored.root['list'] as object),
         data: { rows: [{ id: 't1', cells: ['T1', title, 'Open'] }] },
       },
     },
   });
   const patched = withRow('Stale search index', 'St');
+  vi.stubGlobal(
+    Symbol.for('kimen.icon-registry.v1'),
+    new Map([
+      ['plus', '<path />'],
+      ['ellipsis-vertical', '<path />'],
+    ]),
+  );
   const expanded = prepareUiSpec(patched);
+  vi.unstubAllGlobals();
   if (!expanded.ok) throw new Error(JSON.stringify(expanded.diagnostics));
   const rows = findNode(expanded.spec.root, ({ component }) => component === 'nav');
   expect(rows?.id).toBeDefined();
@@ -1549,3 +1570,295 @@ it.each(pageModes)(
     expect(doc.documentElement.scrollWidth).toBeLessThanOrEqual(width);
   },
 );
+
+it('S10 announces one, zero and restored matches in the filter bar', async () => {
+  const host = await start(390);
+  const spec = example('list-detail');
+  const initial = { ...spec, root: { ...spec.root, view: 'list' } };
+  host.paint(initial);
+  const count = () =>
+    host.view.document
+      .querySelector('ki-filter-bar')
+      ?.shadowRoot?.querySelector('[part="results"][role="status"]')
+      ?.textContent.trim();
+  await expect.poll(count).toBe('1 results');
+  const search = ui().getByRole('searchbox', { name: 'Search tickets' });
+  await search.fill('unknown');
+  await expect.poll(host.actions).toHaveLength(1);
+  const empty: Record<string, unknown> = {
+    ...initial.root,
+    filter: { ...(spec.root['filter'] as object), search: 'unknown' },
+    list: { ...(spec.root['list'] as object), data: { rows: [] } },
+  };
+  delete empty['current'];
+  host.reply({ ...spec, root: empty });
+  await expect.poll(count).toBe('0 results');
+  await expect
+    .element(ui().getByRole('navigation', { name: 'Tickets' }))
+    .toHaveTextContent('No matching tickets');
+  await expectFocused(search);
+  await search.fill('');
+  await expect.poll(host.actions).toHaveLength(2);
+  host.reply(initial);
+  await expect.poll(count).toBe('1 results');
+  await expectFocused(search);
+});
+
+it('S6 S7 S8 composes quick filters, one current row, typed detail fields and record overflow', async () => {
+  const host = await start(1200);
+  const spec = example('list-detail');
+  const root = {
+    ...spec.root,
+    create: { label: 'New ticket', action: 'create', icon: 'plus' },
+    list: {
+      ...(spec.root['list'] as object),
+      columns: ['id', 'title', 'status', 'reporter', 'body'],
+      meta: ['id', 'reporter'],
+      badgeTones: { Urgent: 'danger' },
+      data: {
+        rows: [
+          {
+            id: 't1',
+            cells: [
+              'T1',
+              'Search index is stale',
+              'Urgent',
+              'Leo Martín',
+              'Results lag behind the source.',
+            ],
+          },
+        ],
+      },
+    },
+    filter: {
+      ...(spec.root['filter'] as object),
+      options: {
+        key: 'status',
+        label: 'Status',
+        presentation: 'chips',
+        multiple: true,
+        choices: [
+          { value: 'open', label: 'Open' },
+          { value: 'mine', label: 'Assigned to me' },
+        ],
+        value: ['open'],
+      },
+    },
+    detail: {
+      ...(spec.root['detail'] as object),
+      idField: 'id',
+      fields: [
+        { key: 'status', label: 'Status', presentation: 'badge' },
+        { key: 'reporter', label: 'Reporter', presentation: 'avatar' },
+      ],
+      tabs: [{ key: 'details', label: 'Details', body: 'body' }],
+      actions: [{ label: 'Assign to me', action: 'assign' }],
+      overflow: { label: 'More actions', items: [{ label: 'Resolve', action: 'resolve' }] },
+    },
+  };
+  host.paint({ ...spec, actions: spec.actions, root });
+  const row = ui().getByRole('button', { name: /Search index is stale/u });
+  await expect.element(row).toHaveAttribute('aria-current', 'page');
+  const doc = host.view.document;
+  const rowHost = requiredElement(
+    doc.querySelector('[data-ki-block-layout="record-row"] ki-button'),
+  );
+  const bounds = row.element().getBoundingClientRect();
+  const label = requiredElement(rowHost.querySelector('p + p'));
+  const badge = requiredElement(rowHost.querySelector('ki-badge'));
+  expect(label.getBoundingClientRect().bottom).toBeLessThanOrEqual(bounds.bottom);
+  expect(badge.getBoundingClientRect().right).toBeLessThanOrEqual(bounds.right);
+  expect(host.view.getComputedStyle(label).fontSize).toBe('12px');
+  expect(badge.getAttribute('tone')).toBe('danger');
+  const detail = ui().getByRole('region', { name: 'Ticket details' });
+  const heading = detail.getByRole('heading', { name: 'Search index is stale' });
+  await expect.element(heading).toBeVisible();
+  const titleStyle = host.view.getComputedStyle(heading.element());
+  expect(titleStyle.fontFamily).toContain('Newsreader');
+  expect(titleStyle.fontSize).toBe('18px');
+  expect(titleStyle.fontWeight).toBe('700');
+  const recordId = requiredElement(
+    detail.element().querySelector('[data-ki-block-layout="bar"] > p'),
+  );
+  expect(recordId.textContent).toBe('T1');
+  expect(host.view.getComputedStyle(recordId).fontSize).toBe('12px');
+  expect(recordId.getBoundingClientRect().bottom).toBeLessThan(
+    heading.element().getBoundingClientRect().top,
+  );
+  const body = requiredElement(detail.element().querySelector('ki-tab-panel > p'));
+  expect(host.view.getComputedStyle(body).fontSize).toBe('13px');
+  expect(detail.element().querySelector('ki-description ki-badge')?.getAttribute('tone')).toBe(
+    'danger',
+  );
+  expect(detail.element().querySelector('ki-description ki-avatar')?.getAttribute('initials')).toBe(
+    'LM',
+  );
+  const toolbar = requiredElement(doc.querySelector('ki-filter-bar'));
+  const create = toolbar.querySelector('ki-button');
+  expect(create?.querySelector('ki-icon')?.getAttribute('name')).toBe('plus');
+  const searchField = requiredElement(toolbar.shadowRoot?.querySelector('ki-input'));
+  expect(toolbar.getBoundingClientRect().height).toBeLessThan(66);
+  expect(requiredElement(create).getBoundingClientRect().left).toBeGreaterThan(
+    searchField.getBoundingClientRect().right,
+  );
+  const mine = ui().getByRole('button', { name: 'Assigned to me', exact: true });
+  await mine.click();
+  await expect.element(mine).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => host.actions().length).toBe(1);
+  expect(host.actions()[0]).toMatchObject({ action: 'filter' });
+  const filterAction = host.actions()[0] as { data: { value: string } };
+  expect(JSON.parse(filterAction.data.value)).toMatchObject({
+    status: ['open', 'mine'],
+    search: '',
+  });
+  host.reply({
+    ...spec,
+    root: {
+      ...root,
+      filter: { ...root.filter, options: { ...root.filter.options, value: ['open', 'mine'] } },
+    },
+  });
+  await expectFocused(mine);
+  await expect.element(mine).toHaveAttribute('aria-pressed', 'true');
+  const overflow = ui().getByRole('button', { name: 'More actions', exact: true });
+  await overflow.click();
+  await expect.element(ui().getByRole('menuitem', { name: 'Resolve', exact: true })).toBeVisible();
+  await userEvent.keyboard('{Escape}');
+  await expectFocused(overflow);
+  await userEvent.keyboard('{Enter}');
+  await expect.element(ui().getByRole('menuitem', { name: 'Resolve', exact: true })).toBeVisible();
+  await userEvent.keyboard('{Enter}');
+  await expect
+    .poll(host.actions)
+    .toMatchObject([{ action: 'filter' }, { action: 'resolve', data: { value: 't1' } }]);
+  await ui().getByRole('button', { name: 'New ticket', exact: true }).click();
+  await expect
+    .poll(host.actions)
+    .toMatchObject([
+      { action: 'filter' },
+      { action: 'resolve', data: { value: 't1' } },
+      { action: 'create' },
+    ]);
+});
+
+it('S9 bounds the desktop split and keeps the opened record in the list viewport', async () => {
+  const host = await start(1200);
+  const spec = example('list-detail');
+  const rows = Array.from({ length: 16 }, (_, index) => ({
+    id: `t${String(index + 1)}`,
+    cells: [`T${String(index + 1)}`, `Ticket ${String(index + 1)}`, 'Open'],
+  }));
+  const root = { ...spec.root, list: { ...(spec.root['list'] as object), data: { rows } } };
+  host.paint({ ...spec, root });
+  const last = ui().getByRole('button', { name: /Ticket 16/u });
+  await last.click();
+  await expect.poll(host.actions).toMatchObject([{ action: 'open', data: { value: 't16' } }]);
+  const panel = () => requiredElement(host.view.document.querySelector('ki-split-panel'));
+  expect(panel().getBoundingClientRect().height).toBeCloseTo(320, 0);
+  const before = host.view.scrollY;
+  host.reply({ ...spec, root: { ...root, current: 't16' } });
+  const heading = ui().getByRole('heading', { name: 'Ticket 16', exact: true });
+  await expectFocused(heading);
+  await expect
+    .poll(() => {
+      const pane = panel().shadowRoot?.querySelector('[part="start"]');
+      if (!pane) return false;
+      const bounds = pane.getBoundingClientRect();
+      const row = last.element().getBoundingClientRect();
+      return row.top >= bounds.top && row.bottom <= bounds.bottom;
+    })
+    .toBe(true);
+  expect(host.view.scrollY).toBe(before);
+});
+
+it('S7 lays out List Detail in all four themes at desktop, tablet and phone widths', async () => {
+  const host = await start(1200);
+  const spec = example('list-detail');
+  const doc = host.view.document;
+  const overlay = Object.values(
+    import.meta.glob<string>('../../tokens/dist/css/tokens.material3.css', {
+      eager: true,
+      query: '?raw',
+      import: 'default',
+    }),
+  )[0];
+  if (!overlay) throw new Error('Missing Material 3 tokens');
+  const Sheet = (host.view as Window & typeof globalThis).CSSStyleSheet;
+  const sheet = new Sheet();
+  sheet.replaceSync(overlay);
+  doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
+  const longTitle = 'Search index is stale '.repeat(10).trim();
+  const root = {
+    ...spec.root,
+    list: {
+      ...(spec.root['list'] as object),
+      columns: ['id', 'title', 'status', 'body'],
+      data: {
+        rows: [{ id: 't1', cells: ['T1', longTitle, 'Urgent', 'The index needs attention.'] }],
+      },
+    },
+    detail: {
+      ...(spec.root['detail'] as object),
+      tabs: [{ key: 'details', label: 'Details', body: 'body' }],
+    },
+  };
+  for (const width of [1200, 760, 390]) {
+    const frame = page.getByTitle(frameName).element() as HTMLIFrameElement;
+    frame.style.inlineSize = `${String(width)}px`;
+    host.paint({ ...spec, root: { ...root, view: 'list' } });
+    const row = ui().getByRole('button', { name: /Search index is stale/u });
+    await expect.element(row).toBeVisible();
+    for (const theme of ['onmars', 'material3']) {
+      doc.documentElement.setAttribute('data-ki-theme', theme);
+      for (const scheme of ['light', 'dark']) {
+        doc.documentElement.setAttribute('data-ki-color-scheme', scheme);
+        const rowHost = requiredElement(
+          doc.querySelector('[data-ki-block-layout="record-row"] ki-button'),
+        );
+        const badge = requiredElement(rowHost.querySelector('ki-badge'));
+        const rowBounds = row.element().getBoundingClientRect();
+        const badgeBounds = badge.getBoundingClientRect();
+        expect(badgeBounds.right).toBeLessThanOrEqual(rowBounds.right);
+        expect(badgeBounds.left).toBeGreaterThanOrEqual(rowBounds.left);
+        expect(badgeBounds.width).toBeGreaterThan(0);
+        expect(doc.documentElement.scrollWidth).toBeLessThanOrEqual(
+          doc.documentElement.clientWidth,
+        );
+        const toolbar = requiredElement(doc.querySelector('ki-filter-bar'));
+        const action = requiredElement(toolbar.querySelector('ki-button'));
+        const search = requiredElement(toolbar.shadowRoot?.querySelector('ki-input'));
+        expect(action.getBoundingClientRect().right).toBeLessThanOrEqual(
+          toolbar.getBoundingClientRect().right,
+        );
+        if (width === 1200)
+          expect(
+            Math.abs(action.getBoundingClientRect().top - search.getBoundingClientRect().top),
+          ).toBeLessThan(8);
+      }
+    }
+    host.paint({ ...spec, root: { ...root, view: 'detail' } });
+    const heading = ui().getByRole('heading', { name: longTitle, exact: true });
+    await expect.element(heading).toBeVisible();
+    if (width === 390)
+      await expect.element(ui().getByRole('button', { name: 'Back to tickets' })).toBeVisible();
+    for (const theme of ['onmars', 'material3']) {
+      doc.documentElement.setAttribute('data-ki-theme', theme);
+      for (const scheme of ['light', 'dark']) {
+        doc.documentElement.setAttribute('data-ki-color-scheme', scheme);
+        const title = heading.element();
+        expect(host.view.getComputedStyle(title).fontSize).toBe(
+          theme === 'onmars' ? '18px' : '22px',
+        );
+        expect(title.getBoundingClientRect().right).toBeLessThanOrEqual(
+          doc.documentElement.clientWidth,
+        );
+        const paragraph = requiredElement(
+          doc.querySelector('[data-ki-block-layout="record-detail"] ki-tab-panel > p'),
+        );
+        expect(host.view.getComputedStyle(paragraph).fontSize).toBe(
+          theme === 'onmars' ? '13px' : '14px',
+        );
+      }
+    }
+  }
+});

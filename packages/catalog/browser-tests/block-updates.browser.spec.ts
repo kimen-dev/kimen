@@ -379,4 +379,30 @@ it('S9 renders inline claim markers in the original text order', () => {
       child.nodeType === Node.TEXT_NODE ? child.textContent : child.nodeName,
     ),
   ).toEqual(['Latency fell.', 'KI-CITATION', ' Cache warm-up helped.', 'KI-CITATION']);
+
+it('S10 keeps the named navigation target and updates the filter count for empty results', () => {
+  vi.stubGlobal(
+    Symbol.for('kimen.icon-registry.v1'),
+    new Map([
+      ['plus', '<path />'],
+      ['ellipsis-vertical', '<path />'],
+    ]),
+  );
+  const spec = example('list-detail');
+  render(spec);
+  expect(surface.querySelector('ki-filter-bar')?.getAttribute('results')).toBe('1');
+  const root: Record<string, unknown> = {
+    ...spec.root,
+    view: 'list',
+    list: { ...(spec.root['list'] as object), data: { rows: [] } },
+    filter: { ...(spec.root['filter'] as object), search: 'unknown' },
+  };
+  delete root['current'];
+  render({ ...spec, root });
+  expect(surface.querySelector('ki-filter-bar')?.getAttribute('results')).toBe('0');
+  const nav = surface.querySelector('nav[aria-label="Tickets"]');
+  expect(nav?.textContent).toBe('No matching tickets');
+  expect(nav?.querySelector('ki-button')).toBeNull();
+  render(spec);
+  expect(surface.querySelector('ki-filter-bar')?.getAttribute('results')).toBe('1');
 });

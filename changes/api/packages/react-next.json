@@ -524,7 +524,7 @@
   "KiFilterBar": {
     "signatures": [
       {
-        "effectiveProps": "e9886f641754b7087f7bdf94f73eaf73d883ff49d6af2c7a801c636cc771dfe7",
+        "effectiveProps": "0270bfa6a78397abbee5f7987f617c2597e8c44bedfc9cd1069134c6b6bcd3bd",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],

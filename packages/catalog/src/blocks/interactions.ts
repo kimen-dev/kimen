@@ -294,7 +294,12 @@ function keyedFocus(active: Element, next: Element): (() => Element | undefined)
       }
       return field;
     }
-    if (id) return target.shadowRoot?.getElementById(id) ?? undefined;
+    if (id) {
+      const control = target.shadowRoot?.getElementById(id);
+      return control?.localName === 'ki-chip'
+        ? (control.shadowRoot?.querySelector('button') ?? undefined)
+        : (control ?? undefined);
+    }
     if (inner !== null && inner !== undefined) {
       const part = inner.getAttribute('part');
       return [...(target.shadowRoot?.querySelectorAll(inner.localName) ?? [])].find(
@@ -369,6 +374,20 @@ export function blockFocusAfterPaint(
       if (title === null) return undefined;
       if (key != null) returnedFrom.set(targetPage, key);
       title.setAttribute('tabindex', '-1');
+      // A replacement split has fresh scroll containers. Keep the opened row
+      // in its own viewport while handing focus to the detail heading.
+      if (targetPage.matches(listDetail)) {
+        const pane = targetPage.querySelector(split)?.shadowRoot?.querySelector('[part="start"]');
+        const row = targetPage.querySelector(
+          '[data-ki-block-layout="record-row"] ki-button[current]',
+        );
+        if (pane instanceof HTMLElement && row?.getClientRects().length) {
+          const bounds = pane.getBoundingClientRect();
+          const record = row.getBoundingClientRect();
+          pane.scrollTop +=
+            Math.max(0, record.bottom - bounds.bottom) + Math.min(0, record.top - bounds.top);
+        }
+      }
       return title;
     }
     if (

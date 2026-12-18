@@ -265,3 +265,15 @@ it('S4 preserves the full localized remove name template', async () => {
     )
     .toBeVisible();
 });
+
+it('S12 toggles quick options directly and reports their combined state', async () => {
+  const { bar, lastValue } = mount({ status: ['failed'] });
+  bar.quick = true;
+  const succeeded = page.getByRole('button', { name: 'Succeeded', exact: true });
+  await succeeded.click();
+  await expect.element(succeeded).toHaveAttribute('aria-pressed', 'true');
+  await expect
+    .element(page.getByRole('button', { name: 'Failed', exact: true }))
+    .toHaveAttribute('aria-pressed', 'true');
+  expect(lastValue()?.status).toEqual(['failed', 'succeeded']);
+});
