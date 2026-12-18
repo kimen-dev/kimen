@@ -228,10 +228,10 @@ Feature: Details and accordion
     Then its frame draws the flat card surface and hairline
 
   # S23
-  Scenario: A disclosure uses the small secondary control
+  Scenario: A disclosure summary is a transparent row with an inner focus ring
     Given a standalone onmars disclosure
     When the user tabs to its summary
-    Then a small secondary control shows an outer focus ring with a glow
+    Then a borderless transparent row shows an inner focus ring
 ```
 
 ## Design derivation
