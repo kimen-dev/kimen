@@ -560,5 +560,11 @@
     "ki-split-panel.css": "85d05fbd482d131889bd9a83bf64a7615991b6656c376cb54aabd23db06bf616",
     "ki-workflow.css": "e1f35c0609ace0572c4bc2a06dd52190012f100d3385afa40e59b709eeb364ee",
     "ki-writing-assistant.css": "2e7eb9e08d8bdc84fb0e09f17a1774a636be62905fc62a89772f44bb350d87fd"
+  },
+  "decisionsTrain": {
+    "ki-chart.css": "ad0e338d2a7dcf43128da05f2cad37a8fddb6b125eec639cec1baab50608d393",
+    "ki-file-upload.css": "302caca4d2d1def8a226dc83782bd8a9c9cb3b7ccaa7b82fee2a3688020320b3",
+    "tokens.css": "607b732177293a1d60b46859e6218d1dfc585ce3fdfe457dae2fa5f205c5cee2",
+    "tokens.material3.css": "323f3111e58a453c47059715615292c0c6d943028b9273508600afb8f6c847ed"
   }
 }

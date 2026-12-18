@@ -2790,7 +2790,7 @@ tooltip, and Enter activates the current datum. When a band spans several
 series, activation returns its first series and inspection shows every value
 in the band.
 
-Gold, the fifth categorical color, measures 2.8:1 against white and 2.51:1 on the Material 3 light card. Every value
+Gold, the fifth categorical color, reaches at least 3:1 on the chart surface in every theme and scheme. Every value
 is available in the table.
 
 Strict tool schemas use JSON text for inline rows. Named sources and channel
