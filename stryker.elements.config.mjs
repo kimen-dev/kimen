@@ -60,6 +60,10 @@ const config = {
   // coverage; on a CI runner that takes far longer than Stryker's 5-minute
   // default, which ended the run before any mutant was tested.
   dryRunTimeoutMinutes: 60,
+  // A static mutant runs at module load, so Stryker reruns every browser spec
+  // for it: 429 of them (8 %) took 98 % of the weekly slice and ran it past
+  // the four-hour job limit. They are reported as ignored instead.
+  ignoreStatic: true,
   thresholds: {
     high: 70,
     low: 70,

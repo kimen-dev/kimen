@@ -202,6 +202,7 @@ test('the elements sandbox builds every output the browser specs load', async ()
 
   const config = await loadConfig('stryker.elements.config.mjs');
   assert.ok(config.dryRunTimeoutMinutes >= 30, 'the full browser dry run outlasts the default');
+  assert.equal(config.ignoreStatic, true, 'a static mutant reruns every browser spec');
 });
 
 test('no node-mutation spec reaches a package dist, which the Stryker sandbox leaves out', async () => {

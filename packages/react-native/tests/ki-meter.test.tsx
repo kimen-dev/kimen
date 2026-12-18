@@ -151,7 +151,8 @@ it('S8 keeps the round track and hairline edge of a bare bar', async () => {
   await renderData(<KiMeter label="Storage" value={72} unit="GB" />, [meter]);
   const tokens = meter.select({});
   const edge = tokens['ki-meter-track-edge-width'];
-  const size = tokens['ki-meter-track-size'];
+  // A missing size token turns the radius into NaN and fails the check.
+  const size = tokens['ki-meter-track-size'] ?? Number.NaN;
   expect(edge).toBeGreaterThan(0);
   expect(styles(trackView())).toMatchObject({ borderWidth: edge, borderRadius: size / 2 });
 });
