@@ -1473,13 +1473,17 @@ const DESIGN_REVIEW_2_SHARED_DELTAS = {
 // calls the shared upgrade hook. With the CI zlib the Apps document measures
 // 2,180,364 B raw, 527,865 B gzip and 393,296 B Brotli; the data profile
 // 263,416 B raw and 73,542 B gzip; the form profile 430,203 B raw and
-// 102,916 B gzip; MCP startup 1,104,977 B gzip and 797,922 B Brotli.
+// 102,916 B gzip; MCP startup 1,104,977 B gzip and 797,922 B Brotli; the
+// button page 24,248 B and 39,531 B Brotli and the ten-component page
+// 63,199 B and 75,005 B (split and full sheet).
 // Keep 64 B above each exceeded measurement.
 const PRE_DEFINITION_PROPS_SHARED_DELTAS = {
   mcpApps: { raw: 5_659, gzip: 214, brotli: 173 },
   mcpAppsData: { raw: 496, gzip: 142 },
   mcpAppsForm: { raw: 636, gzip: 133 },
   mcpServer: { gzip: 256, brotli: 342 },
+  pages: { button: 169, tenComponents: 180 },
+  fullSheetPages: { button: 176, tenComponents: 180 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
