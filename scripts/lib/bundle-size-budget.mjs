@@ -1469,6 +1469,14 @@ const DESIGN_REVIEW_2_SHARED_DELTAS = {
   mcpServer: { gzip: 536, brotli: 1_843 },
 };
 
+// Dependency updates of 2026-12-18: @modelcontextprotocol/server 2.5.0 brings
+// @opentelemetry/api 1.9.1 into the kimen-mcp bundle. The CI measures MCP
+// startup at 4,403,945 B raw (within its limit), 1,107,477 B gzip and
+// 798,944 B Brotli. Keep 64 B above each exceeded measurement.
+const DEPENDENCIES_2026_12_18_SHARED_DELTAS = {
+  mcpServer: { gzip: 2_756, brotli: 1_364 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1615,6 +1623,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DESIGN_REVIEW_SHARED_DELTAS,
     BLOCK_UPDATE_SHARED_DELTAS,
     DESIGN_REVIEW_2_SHARED_DELTAS,
+    DEPENDENCIES_2026_12_18_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
