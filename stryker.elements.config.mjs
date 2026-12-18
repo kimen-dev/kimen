@@ -13,7 +13,7 @@ if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
  * T026 supplies all scope-specific paths and flags programmatically.
  *
  * @satisfies {import('@stryker-mutator/api/core').PartialStrykerOptions & {
- *   vitest: { configFile: string, related: boolean, dir: string }
+ *   vitest: { configFile: string, related: boolean, dir: string, pool: string }
  * }}
  */
 const config = {
@@ -45,6 +45,11 @@ const config = {
     configFile: 'vitest.mutation.elements.config.ts',
     related: false,
     dir: '.',
+    // Stryker's default is worker threads, where a test that sets
+    // process.env.TZ leaves Date in the runner's zone: the ki-calendar
+    // daylight-saving spec failed the weekly initial run that way. Forks are
+    // what Vitest uses everywhere else.
+    pool: 'forks',
   },
   buildCommand: 'bash scripts/gates/build-mutation-elements.sh',
   // Each worker owns Chromium and Vitest. CI uses four; larger local machines
