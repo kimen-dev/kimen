@@ -23,6 +23,10 @@ module.exports = {
     // the gallery. The workspace also installs a different React patch for the library.
     '^react-native/react-private-interface$': join(appNative, 'src/react-private-interface.js'),
     '^react-native/setup-env$': join(appNative, 'src/setup-env.js'),
+    '^react-native/unstable-internals-do-not-use$': join(
+      appNative,
+      'src/unstable-internals-do-not-use.js',
+    ),
     '^react-native($|/.*)': join(appNative, '$1'),
     '^react-native-svg$': require.resolve('react-native-svg'),
   },

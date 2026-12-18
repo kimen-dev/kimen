@@ -50,6 +50,7 @@ export const PACKAGE_NOTICE_SECTIONS = Object.freeze({
     '@csstools/css-tokenizer (MIT)',
     '@modelcontextprotocol/core (Apache-2.0)',
     '@modelcontextprotocol/server (Apache-2.0)',
+    '@opentelemetry/api (Apache-2.0)',
     'zod (MIT)',
   ]),
   '@kimen/react': Object.freeze(['@stencil/react-output-target (MIT)']),

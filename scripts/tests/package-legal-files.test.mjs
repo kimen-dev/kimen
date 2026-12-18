@@ -108,6 +108,7 @@ test('the package notices include the third-party works shipped in each tarball'
     '@csstools/css-tokenizer (MIT)',
     '@modelcontextprotocol/core (Apache-2.0)',
     '@modelcontextprotocol/server (Apache-2.0)',
+    '@opentelemetry/api (Apache-2.0)',
     'zod (MIT)',
   ]);
   assert.deepEqual(PACKAGE_NOTICE_SECTIONS['@kimen/tokens'], ['onmars theme fonts (SIL OFL 1.1)']);

@@ -52,6 +52,14 @@ allowBuilds:
   # through owned-private-dir, which uses only node:fs/os/path) changed. No
   # network or child processes; 24.1.0 cleared minimumReleaseAge.
   'nx@24.1.0': true
+  # 24.1.1, reviewed for the dependency batch of 2026-12-18: package.json
+  # postinstall and dist/bin/post-install.js are byte-for-byte those of 24.1.0.
+  # Of the modules it requires, logger and package-json only defer requires
+  # (and probe the package manager version for yarn alone), and update-manager
+  # keeps the Nx Cloud client state beside its install directory (cloud stays
+  # off, nx.json has no cloud config). No new network, child processes or
+  # eval; 24.1.1 cleared minimumReleaseAge.
+  'nx@24.1.1': true
 
 # Resolution pins. These live here and not under `pnpm.overrides` in
 # package.json: pnpm 10 stopped reading that field, and a pin it does not read
@@ -66,13 +74,13 @@ overrides:
   # GHSA-42h9-826w-cgv3 and nine more, 1.16.0 → 1.18.0; then
   # GHSA-3pq3-5fj3-cg6v, GHSA-542g-h47m-68v8, GHSA-c29m-xwm3-cm6r,
   # GHSA-mghh-pgcx-3jjj, GHSA-x97p-jq2g-jp4f and seven more, 1.19.0 → 1.20.0.
-  axios: 1.21.1
+  axios: 1.22.0
   # GHSA-3jxr-9vmj-r5cp, GHSA-mh99-v99m-4gvg and GHSA-rgw5-rvv9-x895. The
   # 1.x line carries no fix for the later ones, so both lines resolve to
   # 5.0.9. Then GHSA-6j4f-fj2g-mc7p, GHSA-qhr7-859c-m2p7 (High) and
   # GHSA-q2hr-2g5m-vwhr, 5.0.9 → 5.0.12; then 5.0.12 → 5.0.13 → 5.1.0 (#789)
-  # → 5.1.2 (#799).
-  brace-expansion: 5.1.2
+  # → 5.1.2 (#799) → 5.1.4 (dependency batch of 2026-12-18).
+  brace-expansion: 5.1.4
   # GHSA-v2hh-gcrm-f6hx; then GHSA-5jgf-p345-68v8, GHSA-f65p-4m7j-42xc,
   # GHSA-fph4-wmhf-6fwf, GHSA-jqff-g426-hqxp, GHSA-qw65-cvwx-89v3 (High)
   # and five Medium/Low, 4.1.2 → 4.2.3.
@@ -81,7 +89,7 @@ overrides:
   # no range forcing it does not survive lockfile regeneration — the #104
   # rebase regenerated the lockfile and silently rolled this fix back.
   # GHSA-2883-xcg3-v3hh, 4.3.1 → 4.3.2.
-  js-yaml: 4.3.2
+  js-yaml: 4.3.3
   # GHSA-2v37-7h3g-55p8. Same regeneration story as js-yaml above.
   nanoid: 6.0.2
   # GHSA-r28c-9q8g-f849.
@@ -91,7 +99,7 @@ overrides:
   # these move a patch/minor within the same major; none changes a public
   # surface of a Kimen package.
   # GHSA-67c8-pqhq-4rmx (Critical), via ng-packagr (^5.0.0), 5.3.0 → 5.3.2.
-  piscina: 5.3.2
+  piscina: 5.4.0
   # GHSA-mcm9-63f2-9j32, GHSA-r9w8-h9r3-54w4, GHSA-x5rw-q4pp-hg5g,
   # GHSA-j22f-vq7h-c4qm (High) and four Medium/Low, via astro (^5.8.1),
   # 5.9.0 → 5.9.3.
@@ -113,7 +121,7 @@ overrides:
   svgo: 4.1.0
   # GHSA-587h-7wmj-h5pm (High) and five Medium/Low, via astro (^8.0.13),
   # vitest, storybook and unplugin-stencil (all accept 8.x), 8.2.0 → 8.2.4.
-  vite: 8.4.1
+  vite: 8.4.2
   # GHSA-2wm5-q62r-hmrv, via stylelint (^2.9.3), 2.9.3 → 2.9.4.
   colord: 2.14.1
   # GHSA-rj75-hqrm-r3gf on both majors in the tree: postcss-nested wants
@@ -131,13 +139,13 @@ overrides:
   # pin 11.0.8, so a lockfile refresh alone cannot update both copies.
   minimatch@11: 11.0.10
   # GHSA-4mjr-xmp4-gh2g, GHSA-6pq8-jhm2-2vcw, GHSA-x5fp-wj9c-mxmx, 6.15.3 → 6.16.1.
-  qs: 6.17.1
+  qs: 6.17.2
   # nx 23.3.1 pins undici 7.29.0 exactly. GHSA-4w7w-5xrc-9h26,
   # GHSA-2m5v-pch6-74hx, GHSA-qrxm-fqhp-jwvm, GHSA-w293-vg96-wgc3,
   # GHSA-xjj6-f33q-929c, GHSA-rfgv-xxqx-mfg5 (High) and seven Medium, all fixed
   # on the 7.x line by 7.30.1 (same major), like the smol-toml pin crossing
   # nx's exact 1.6.1. The 8.x line already resolves to a fixed 8.12.3.
-  undici@7: 7.30.3
+  undici@7: 7.30.5
   # GHSA-ghv9-86vm-4v8m (Critical), via eslint, execa and dev-only
   # @modelcontextprotocol/client. The override moves the transitive 7.x
   # resolutions to 7.1.2 instead of relying on a lockfile-only bump.

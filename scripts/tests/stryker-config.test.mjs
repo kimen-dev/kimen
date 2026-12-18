@@ -77,6 +77,11 @@ test('@spec:018 S3 elements mutation config rebuilds Stencil and never relies on
     'the standalone config owns its root-relative include; narrowing --dir duplicates the package prefix in Stryker sandboxes',
   );
   assert.equal(config.buildCommand, 'bash scripts/gates/build-mutation-elements.sh');
+  assert.equal(
+    config.vitest.pool,
+    'forks',
+    'in worker threads a spec that sets process.env.TZ cannot move Date to that zone',
+  );
 });
 
 test('elements mutation config leaves the bodies of @Prop() getters to Stencil', async () => {
