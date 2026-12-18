@@ -22,7 +22,7 @@ const { ariaSnapshotByRole } = commands as unknown as {
 };
 const media = commands as unknown as {
   emulateForcedColors: (value: 'active' | null) => Promise<void>;
-  emulateReducedMotion: (value: 'reduce' | null) => Promise<void>;
+  emulateReducedMotion: (value: 'reduce' | 'no-preference' | null) => Promise<void>;
 };
 const styles = document.createElement('style');
 const fixture = document.createElement('div');
@@ -1191,9 +1191,16 @@ it('S35 reserves the wrapped title rows when a narrow app bar collapses', async 
   await expect.element(heading()).toBeVisible();
   const surface = part(bar, 'bar');
   const subtitle = part(bar, 'subtitle');
+  const collapsedHeight = await extraLargeButtonHeight();
+  await expect
+    .poll(() => subtitle.getBoundingClientRect().height)
+    .toBeGreaterThan(Number.parseFloat(getComputedStyle(subtitle).lineHeight));
   await expect.poll(() => subtitle.scrollWidth).toBe(subtitle.clientWidth);
+  await expect
+    .poll(() => surface.getBoundingClientRect().bottom - subtitle.getBoundingClientRect().bottom)
+    .toBeGreaterThan(0);
   const expandedHeight = surface.getBoundingClientRect().height;
-  const collapsedHeight = appBarHeight(bar);
+  expect(expandedHeight).toBeGreaterThan(collapsedHeight);
 
   scroller.scrollTop = expandedHeight + 20;
   await expect.poll(() => surface.getBoundingClientRect().height).toBeCloseTo(collapsedHeight);
@@ -1203,22 +1210,30 @@ it('S35 reserves the wrapped title rows when a narrow app bar collapses', async 
 });
 
 it('S35 animates the onmars app bar to the extra-large button height on scroll', async () => {
-  const { scroller, bar } = mountScrollBar('size="xl" scroll-behavior="collapse"');
-  const buttonHeight = await extraLargeButtonHeight();
-  await expect.element(heading()).toBeVisible();
-  const surface = part(bar, 'bar');
-  const expanded = surface.getBoundingClientRect().height;
-  const resize = vi.fn();
-  surface.addEventListener('transitionend', (event) => {
-    if (['block-size', 'height'].includes(event.propertyName)) resize();
-  });
-  scroller.scrollTop = 160;
+  await media.emulateReducedMotion('no-preference');
+  try {
+    const { scroller, bar } = mountScrollBar('size="xl" scroll-behavior="collapse"');
+    const buttonHeight = await extraLargeButtonHeight();
+    await expect.element(heading()).toBeVisible();
+    const surface = part(bar, 'bar');
+    const expanded = surface.getBoundingClientRect().height;
+    expect(expanded).toBeGreaterThan(buttonHeight);
+    const resize = vi.fn();
+    surface.addEventListener('transitionend', (event) => {
+      if (event.target === surface && ['block-size', 'height'].includes(event.propertyName)) {
+        resize();
+      }
+    });
+    scroller.scrollTop = 160;
 
-  await expect.poll(() => surface.getBoundingClientRect().height).toBeCloseTo(buttonHeight);
-  await expect.poll(() => resize.mock.calls.length).toBe(1);
-  scroller.scrollTop = 0;
-  await expect.poll(() => surface.getBoundingClientRect().height).toBeCloseTo(expanded);
-  await expect.poll(() => resize.mock.calls.length).toBe(2);
+    await expect.poll(() => surface.getBoundingClientRect().height).toBeCloseTo(buttonHeight);
+    await expect.poll(() => resize.mock.calls.length).toBe(1);
+    scroller.scrollTop = 0;
+    await expect.poll(() => surface.getBoundingClientRect().height).toBeCloseTo(expanded);
+    await expect.poll(() => resize.mock.calls.length).toBe(2);
+  } finally {
+    await media.emulateReducedMotion(null);
+  }
 });
 
 async function referenceControl(markup: string, name: string): Promise<HTMLElement> {
