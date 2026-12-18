@@ -90,6 +90,54 @@ it('S3 puts the reading inside a half ring and places the target on its arc', as
   );
 });
 
+it.each(
+  ['onmars', 'material3'].flatMap((theme) =>
+    ['light', 'dark'].flatMap((scheme) =>
+      [120, 160, 320].map((width) => ({ theme, scheme, width })),
+    ),
+  ),
+)(
+  'S3 keeps a four-digit gauge reading clear of the entire ring in $theme $scheme at $width px',
+  async ({ theme, scheme, width }) => {
+    fixture.setAttribute('data-ki-theme', theme);
+    fixture.setAttribute('data-ki-color-scheme', scheme);
+    const meter = mount({
+      label: 'Response time',
+      variant: 'gauge',
+      value: 1280,
+      max: 2000,
+      target: 1400,
+      unit: 'ms',
+    });
+    meter.style.inlineSize = `${width}px`;
+    await expect.element(page.getByText('1,280 ms', { exact: true })).toBeVisible();
+    await document.fonts.ready;
+    const reading = part(meter, 'value');
+    const rect = reading.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(reading);
+    expect(range.getClientRects()).toHaveLength(1);
+    expect(range.getBoundingClientRect().width).toBeLessThanOrEqual(rect.width);
+    expect(parseColor(getComputedStyle(reading).backgroundColor).a).toBe(1);
+
+    const edge = meter.shadowRoot?.querySelector<SVGPathElement>('.track-edge');
+    const transform = edge?.getScreenCTM()?.inverse();
+    if (!edge || !transform) throw new Error('Missing gauge ring');
+    const start = edge.getPointAtLength(0);
+    const end = edge.getPointAtLength(edge.getTotalLength());
+    const center = (start.x + end.x) / 2;
+    const radius =
+      (end.x - start.x) / 2 - Number.parseFloat(getComputedStyle(edge).strokeWidth) / 2;
+    const distances = [rect.left, rect.right].flatMap((x) =>
+      [rect.top, rect.bottom].map((y) => {
+        const corner = new DOMPoint(x, y).matrixTransform(transform);
+        return Math.hypot(corner.x - center, corner.y - start.y);
+      }),
+    );
+    expect(Math.max(...distances)).toBeLessThan(radius);
+  },
+);
+
 it('S4 exposes the level, bounds, unit and active status with an icon', async () => {
   const meter = mount({
     label: 'API quota',
