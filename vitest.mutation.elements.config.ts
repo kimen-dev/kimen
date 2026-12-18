@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import browserConfig, { ssrFixtures } from './packages/elements/vitest.browser.config.ts';
 import unitConfig from './packages/elements/vitest.config.ts';
 
@@ -35,6 +35,15 @@ export default defineConfig(async () => ({
           include: [
             'browser-tests/ki-+([a-z-]).browser.spec.ts',
             'src/components/ki-*/ki-+([a-z0-9-]).browser.spec.ts',
+          ],
+          // Server-rendered fixtures need the hydrate build and the SSR fixture
+          // plugin, which the sandbox leaves out (see plugins above).
+          exclude: [...configDefaults.exclude, 'browser-tests/*-ssr.browser.spec.ts'],
+          // A missing sandbox output shows as Vite's error overlay over the
+          // test page; fail with its message instead of a click timeout.
+          setupFiles: [
+            ...[browserTest.setupFiles ?? []].flat(),
+            './browser-tests/mutation-vite-overlay.ts',
           ],
           browser: {
             ...browserTest.browser,

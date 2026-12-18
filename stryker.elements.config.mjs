@@ -56,6 +56,10 @@ const config = {
   // can explicitly budget more workers without changing the mutation policy.
   concurrency,
   coverageAnalysis: 'perTest',
+  // The initial run executes every component browser spec once with per-test
+  // coverage; on a CI runner that takes far longer than Stryker's 5-minute
+  // default, which ended the run before any mutant was tested.
+  dryRunTimeoutMinutes: 60,
   thresholds: {
     high: 70,
     low: 70,

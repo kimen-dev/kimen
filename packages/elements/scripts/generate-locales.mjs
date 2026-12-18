@@ -202,8 +202,13 @@ export async function readLocaleData(directory = new URL('src/locales/', element
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const docs = JSON.parse(await readFile(new URL('generated/docs.json', elements), 'utf8'));
-  await writeFile(new URL('src/locales/en.ts', elements), englishModule(deriveLocaleBase(docs)));
+  // src/locales/en.ts is committed. A mutation sandbox derives docs.json from
+  // instrumented sources, whose defaults no longer read as text, so it keeps
+  // the committed English base instead of rewriting it.
+  if (process.env['KIMEN_MUTATION_SANDBOX'] !== '1') {
+    const docs = JSON.parse(await readFile(new URL('generated/docs.json', elements), 'utf8'));
+    await writeFile(new URL('src/locales/en.ts', elements), englishModule(deriveLocaleBase(docs)));
+  }
   await generateLocaleModules({
     output: fileURLToPath(new URL('locales/', elements)),
     data: await readLocaleData(),
