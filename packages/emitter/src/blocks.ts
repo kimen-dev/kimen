@@ -19,9 +19,22 @@ export function emissionBlocks(
   });
 }
 
+// These arrays would exceed the strict provider's ten-level schema limit.
+// Keep their draft schema as authoring guidance and decode them before validation.
+const deepBlockArrays = new Set([
+  '.sections.fields.options',
+  '.sections.fields.value',
+  '.artifact.chart.data.rows',
+]);
+
+function isDeepBlockArray(schema: Readonly<Record<string, unknown>>, path: string): boolean {
+  return schema['type'] === 'array' && deepBlockArrays.has(path);
+}
+
 /** Lowers closed block objects to the same all-required nullable convention as component nodes. */
 export function strictBlockSchema(
   schema: Readonly<Record<string, unknown>>,
+  path = '',
 ): Record<string, unknown> {
   // Strict tools cannot declare record keys that come from an authored schema.
   // Decode the JSON record during emission normalization, before catalog validation.
@@ -30,6 +43,13 @@ export function strictBlockSchema(
       type: 'string',
       pattern: '\\S',
       description: 'JSON-encoded record. Use the keys and value schema from the block contract.',
+    };
+  }
+  if (isDeepBlockArray(schema, path)) {
+    return {
+      type: 'string',
+      pattern: '\\S',
+      description: `JSON-encoded array matching this schema: ${JSON.stringify(schema)}`,
     };
   }
   const { oneOf, anyOf, properties, required, items, ...rest } = { ...schema };
@@ -43,7 +63,10 @@ export function strictBlockSchema(
   delete rest['minContains'];
   if (Array.isArray(oneOf) || Array.isArray(anyOf)) {
     const variants: unknown[] = Array.isArray(oneOf) ? oneOf : Array.isArray(anyOf) ? anyOf : [];
-    return { ...rest, anyOf: variants.filter(isRecord).map(strictBlockSchema) };
+    return {
+      ...rest,
+      anyOf: variants.filter(isRecord).map((variant) => strictBlockSchema(variant, path)),
+    };
   }
   if (isRecord(properties)) {
     const members = Object.entries(properties).filter(
@@ -54,17 +77,17 @@ export function strictBlockSchema(
       ...rest,
       properties: Object.fromEntries(
         members.map(([name, value]) => {
-          const lowered = strictBlockSchema(value);
+          const lowered = strictBlockSchema(value, `${path}.${name}`);
           return [name, needed.includes(name) ? lowered : { anyOf: [lowered, { type: 'null' }] }];
         }),
       ),
       required: members.map(([name]) => name),
     };
   }
-  return isRecord(items) ? { ...rest, items: strictBlockSchema(items) } : rest;
+  return isRecord(items) ? { ...rest, items: strictBlockSchema(items, path) } : rest;
 }
 
-/** Removes null placeholders for known optional fields only. Other input remains for validation. */
+/** Decodes strict JSON fields and removes known optional placeholders before validation. */
 export function normalizeBlock(value: Record<string, unknown>): unknown {
   const id = value['block'];
   const schema = typeof id === 'string' ? getBlock(id)?.slotSchema : undefined;
@@ -72,8 +95,15 @@ export function normalizeBlock(value: Record<string, unknown>): unknown {
   return normalizeMembers(value, schema);
 }
 
-function normalizeMembers(value: unknown, schema: Readonly<Record<string, unknown>>): unknown {
-  if (typeof value === 'string' && isRecord(schema['additionalProperties'])) {
+function normalizeMembers(
+  value: unknown,
+  schema: Readonly<Record<string, unknown>>,
+  path = '',
+): unknown {
+  if (
+    typeof value === 'string' &&
+    (isRecord(schema['additionalProperties']) || isDeepBlockArray(schema, path))
+  ) {
     if (value.length > VALIDATION_MAX_BYTES) return value;
     try {
       return JSON.parse(value) as unknown;
@@ -100,11 +130,11 @@ function normalizeMembers(value: unknown, schema: Readonly<Record<string, unknow
         Object.keys(value).every((name) => Object.hasOwn(properties, name))
       );
     });
-    return isRecord(match) ? normalizeMembers(value, match) : value;
+    return isRecord(match) ? normalizeMembers(value, match, path) : value;
   }
   const items = schema['items'];
   if (Array.isArray(value) && isRecord(items)) {
-    return (value as unknown[]).map((child) => normalizeMembers(child, items));
+    return (value as unknown[]).map((child) => normalizeMembers(child, items, path));
   }
   const properties = schema['properties'];
   if (!isRecord(value) || !isRecord(properties)) return value;
@@ -115,7 +145,7 @@ function normalizeMembers(value: unknown, schema: Readonly<Record<string, unknow
       if (!isRecord(property)) return [[name, child]];
       return child === null && !required.includes(name)
         ? []
-        : [[name, normalizeMembers(child, property)]];
+        : [[name, normalizeMembers(child, property, `${path}.${name}`)]];
     }),
   );
 }

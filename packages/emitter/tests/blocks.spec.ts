@@ -1,4 +1,5 @@
 // @spec:256-catalog-blocks
+// @spec:033-emitter-kit
 import { catalogData, getBlock, listBlocks, validateUiSpec } from '@kimen/catalog';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { expect, it } from 'vitest';
@@ -79,6 +80,116 @@ it('normalizes strict Create Record sections with field placeholders and encoded
       sections: [{ ...base, schema: { ...schema, properties: 'not JSON' } }],
     },
   };
+  expect(validateUiSpec(normalizeEmission(invalid)).ok).toBe(false);
+});
+
+it('S20 lowers deep Create Record choices while preserving their default authoring shape', () => {
+  const block = getBlock('create-record');
+  if (block === undefined) throw new Error('Missing Create Record example');
+  const ajv = new Ajv2020({ strict: false });
+  const strict = ajv.compile(strictBlockSchema(block.slotSchema));
+  const draft = ajv.compile(block.slotSchema);
+  const base = { key: 'basics', title: 'Basics', why: 'Workspace identity.' };
+  const options = [{ key: 'studio', label: 'Studio', description: 'Shared workspace' }];
+  const field = {
+    key: 'workspace',
+    type: 'combobox',
+    label: 'Workspace',
+    options,
+    value: ['studio'],
+  };
+  const text = { key: 'name', type: 'text', label: 'Name', value: '["studio"]' };
+  const authored = {
+    ...block.example,
+    root: { ...block.example.root, sections: [{ ...base, fields: [field, text] }] },
+  };
+  const withValue = (value: string) => ({
+    ...authored,
+    root: {
+      ...authored.root,
+      breadcrumb: { ...(block.example.root['breadcrumb'] as object), href: null },
+      defs: null,
+      draft: null,
+      sections: [
+        {
+          ...base,
+          fields: [
+            {
+              ...field,
+              options: JSON.stringify(options),
+              value,
+              help: null,
+              required: null,
+              placeholder: null,
+            },
+            { ...text, help: null, required: null },
+          ],
+        },
+      ],
+    },
+  });
+  const emission = withValue('["studio"]');
+  expect(strict(emission.root)).toBe(true);
+  expect(draft(authored.root)).toBe(true);
+  expect(
+    draft({
+      ...authored.root,
+      sections: [{ ...base, fields: [{ ...field, options: JSON.stringify(options) }, text] }],
+    }),
+  ).toBe(false);
+  expect(normalizeEmission(emission)).toEqual(authored);
+  expect(validateUiSpec(normalizeEmission(emission)).ok).toBe(true);
+  expect(validateUiSpec(normalizeEmission(withValue('["unknown"]'))).ok).toBe(false);
+  expect(validateUiSpec(normalizeEmission(withValue('not JSON'))).ok).toBe(false);
+});
+
+it('S20 lowers Agent Workspace inline chart rows and preserves catalog validation', () => {
+  const block = getBlock('agent-workspace');
+  if (block === undefined) throw new Error('Missing Agent Workspace example');
+  const ajv = new Ajv2020({ strict: false });
+  const strict = ajv.compile(strictBlockSchema(block.slotSchema));
+  const draft = ajv.compile(block.slotSchema);
+  const artifact = block.example.root['artifact'] as { chart: { data: { rows: unknown[] } } };
+  const conversation = block.example.root['conversation'] as { messages: readonly object[] };
+  const emission = {
+    ...block.example,
+    root: {
+      ...block.example.root,
+      resizable: null,
+      conversation: {
+        ...conversation,
+        messages: conversation.messages.map((message) => ({
+          ...message,
+          author: null,
+          iconName: null,
+        })),
+      },
+      artifact: {
+        ...artifact,
+        subtitle: null,
+        body: null,
+        announcement: null,
+        version: null,
+        versions: null,
+        changeVersion: null,
+        pin: null,
+        dismiss: null,
+        chart: {
+          ...artifact.chart,
+          x: null,
+          y: null,
+          highlight: null,
+          data: { rows: JSON.stringify(artifact.chart.data.rows) },
+        },
+      },
+    },
+  };
+  expect(strict(emission.root)).toBe(true);
+  expect(draft(block.example.root)).toBe(true);
+  expect(normalizeEmission(emission)).toEqual(block.example);
+  expect(validateUiSpec(normalizeEmission(emission)).ok).toBe(true);
+  const invalid = structuredClone(emission);
+  invalid.root.artifact.chart.data.rows = '[{"label":"Thu","value":"bad"}]';
   expect(validateUiSpec(normalizeEmission(invalid)).ok).toBe(false);
 });
 
