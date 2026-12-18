@@ -46,3 +46,29 @@ Feature: Agent Workspace and Chat Welcome patterns
     Given a Chat Welcome inside a narrow region of an existing page
     When the person opens history
     Then the drawer shows the history and the page has one main landmark
+
+  # S9
+  Scenario: A chart result uses one compact artifact surface
+    Given a workspace with a chart and dashboard and dismiss actions
+    When the host renders the workspace on a wide surface
+    Then the chart and its named actions share a single framed artifact
+    And the compact plot is 150 pixels high with its title and description accessible
+
+  # S10
+  Scenario: Chat welcome frames the history and centered composer
+    Given a welcome page with four starters and history
+    When the host renders it on a wide surface
+    Then the composer is at most 30rem wide and history spans the page height
+    And history titles stay on one line
+
+  # S11
+  Scenario: Workspace metadata and HTML preview are optional
+    Given an artifact with a source subtitle and inline HTML and an event with a glyph
+    When the host renders the workspace
+    Then the event glyph and subtitle appear and the HTML preview remains sandboxed
+
+  # S12
+  Scenario: A dismissed artifact can be removed from a workspace
+    Given an open artifact and an unfinished follow-up draft
+    When the host returns the workspace without the artifact
+    Then the conversation and draft remain and the artifact is absent

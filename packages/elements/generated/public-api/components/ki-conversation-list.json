@@ -505,10 +505,26 @@
         "required": false,
         "type": null
       },
+      "open": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Control opening a conversation.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "row": {
         "default": null,
         "deprecatedSince": null,
         "description": "A history row.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "title": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Conversation title.",
         "replacement": null,
         "required": false,
         "type": null

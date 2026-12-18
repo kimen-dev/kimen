@@ -114,6 +114,7 @@ export const catalogGuidance: CatalogGuidance = {
       "previous-label": "Name of the previous revision control.",
       "src": "Optional absolute HTTPS URL without credentials for a sandboxed preview.",
       "srcdoc": "Original source displayed literally in Code and as sandboxed, offline HTML in Preview.",
+      "subtitle": "Optional supporting context displayed below the heading.",
       "version": "Displayed revision, starting at one. Set it with or after the requested revision's content.",
       "version-label": "Revision announcement template. Use {version} and {versions} for the numbers.",
       "versions": "Number of available revisions.",
@@ -121,6 +122,8 @@ export const catalogGuidance: CatalogGuidance = {
       "view-label": "Accessible name of the view selector."
     },
     "slots": {
+      "after-download": "Application-authored action after Download.",
+      "before-download": "Application-authored action before Download.",
       "preview": "Application-authored preview content used in place of the iframe."
     },
     "whenNotToUse": "present a short source snippet or a file without preview controls.",

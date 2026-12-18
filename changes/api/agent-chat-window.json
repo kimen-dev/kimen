@@ -1,0 +1,86 @@
+{
+  "baselineSha256": "95979a85c9097db74c9f008f39855b29c5fadc88d9b38eb853f4c46730649c53",
+  "baselineVersions": {
+    "@kimen/elements": "0.13.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-artifact/attributes/subtitle": {
+      "after": "46ed09f589095ff7f9ff8969da1e7eb9f6b0913b67ef93f6b24d71c5edc6d64b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-artifact/cssProperties/--ki-layout-spacing-20xl": {
+      "after": "27f25aabdf8daf136eee7a3b897db79db2fb32d4c183c99a58b8ef4d0edfc1b3",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-artifact/cssProperties/--ki-surface-s2": {
+      "after": "7832a0efb44d20ac19400764e23998c96f344848adfc0e0e2cbb704b9b1df165",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-artifact/cssProperties/--ki-text-med-em": {
+      "after": "3015d63910c3bf9f023484dfaa79d714b19965bac938542611927364aee79e23",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-artifact/cssProperties/--ki-typography-line-height-body-1": {
+      "after": "b2a72b1ab92b2cb62d9287cef7f4a2ed89f5676cecd6aba004cf6bbf36511a1a",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-artifact/cssProperties/--ki-typography-line-height-caption-2": {
+      "after": "9ef2149b17ecc32f70947c214f60c15aa75e9e510f8c7f2dc76649a7d9f71580",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-artifact/cssProperties/--ki-typography-size-caption-2": {
+      "after": "adc485424dcce1683e1adfc14bda07ab3335d3a7686303c3f7b08d2d2f274740",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-artifact/properties/subtitle": {
+      "after": "46ed09f589095ff7f9ff8969da1e7eb9f6b0913b67ef93f6b24d71c5edc6d64b",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-artifact/slots/after-download": {
+      "after": "7964e0f6b8b9ac556d1582f9cd34a35deba4dab3f5b0e8d9510836035a55e4e2",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-artifact/slots/before-download": {
+      "after": "4d1494c6e71fb88cdf81ceb69fa1e1a14b557589d6f7811a92ea057e79bd9118",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-chart/attributes/compact": {
+      "after": "b211dda758ee893f367bd13401f8e5b8d9a3d299374ede4b8dbad03cfbcf10f9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-chart/properties/compact": {
+      "after": "b211dda758ee893f367bd13401f8e5b8d9a3d299374ede4b8dbad03cfbcf10f9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-conversation-list/parts/open": {
+      "after": "884301b4f3cf3be94389e748df05f9742d18cd7a254d3d38acc9480057002bbe",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-conversation-list/parts/title": {
+      "after": "4947e4c42cdb044f6511204cad07544d65d6684e1542ae52571dff4a3fe63736",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": {
+      "after": "8f5bad2d82c1ad185e56bb8b1a509728d4c07bafe5cd2563da3fc28542b7ded4",
+      "before": "26b4f39394b9d6d66b9c8c9826457cdf74a5c123e00d843dd4cd9be72f2a42db"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": {
+      "after": "64115ac2adeb139fe753a6487f91a4b371901f7377e7e9c411c1be4a9071bf7e",
+      "before": "fea8a2e015c5f6b8e34a2606e05ac2a18a7c5cdbfb5047bfcae4041b90d6aa5f"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": {
+      "after": "8f5bad2d82c1ad185e56bb8b1a509728d4c07bafe5cd2563da3fc28542b7ded4",
+      "before": "26b4f39394b9d6d66b9c8c9826457cdf74a5c123e00d843dd4cd9be72f2a42db"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": {
+      "after": "64115ac2adeb139fe753a6487f91a4b371901f7377e7e9c411c1be4a9071bf7e",
+      "before": "fea8a2e015c5f6b8e34a2606e05ac2a18a7c5cdbfb5047bfcae4041b90d6aa5f"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Add optional artifact source context, toolbar slots, compact chart presentation and history styling parts.",
+  "release": "minor",
+  "schemaVersion": 3
+}

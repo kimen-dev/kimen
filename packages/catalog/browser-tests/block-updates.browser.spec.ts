@@ -459,3 +459,19 @@ it('S10 keeps the named navigation target and updates the filter count for empty
   render(spec);
   expect(surface.querySelector('ki-filter-bar')?.getAttribute('results')).toBe('1');
 });
+
+it('S12 keeps the prompt draft when the host removes the artifact', async () => {
+  const spec = example('agent-workspace');
+  render(spec);
+  const prompt = page.getByRole('textbox', { name: 'Message' });
+  await prompt.fill('Follow-up draft');
+  (prompt.element() as HTMLTextAreaElement).setSelectionRange(4, 9);
+  const root = { ...spec.root };
+  delete root['artifact'];
+  render({ ...spec, root });
+  await expectSelection('Message', 'Follow-up draft', 4, 9);
+  expect(surface.querySelector('ki-artifact')).toBeNull();
+  expect(surface.querySelector('ki-conversation')?.textContent).toContain(
+    'Failures rose on Thursday.',
+  );
+});

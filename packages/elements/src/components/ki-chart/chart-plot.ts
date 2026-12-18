@@ -62,6 +62,7 @@ export function plotHeight(
       222,
       ...(model?.sankey?.columns ?? []).map((column) => column.length * 24 + 12),
     );
+  // All compact page charts share this geometry on web and native.
   if (compact && (type === 'bar' || type === 'line' || type === 'area')) return 150;
   return 200;
 }

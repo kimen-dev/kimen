@@ -62,7 +62,7 @@ function example(id: string) {
   return block.example;
 }
 
-async function start(width = 1080) {
+async function start(width = 1080, theme: 'light' | 'dark' = 'light') {
   const frame = document.createElement('iframe');
   frame.title = frameName;
   frame.name = frameName;
@@ -78,7 +78,7 @@ async function start(width = 1080) {
     received.push(event.data);
     const id = event.data['id'];
     if (event.data['method'] === 'ui/initialize' && typeof id === 'number') {
-      send(initializeResult(id, undefined, { theme: 'light' }));
+      send(initializeResult(id, undefined, { theme }));
     }
   };
   window.addEventListener('message', receive);
@@ -741,13 +741,15 @@ it('S2 S4 renders the Report article with working citations and a chart data vie
 it('S1 S3 renders the workspace response and prompt in a named region beside its artifact', async () => {
   const host = await start();
   host.paint(example('agent-workspace'));
-  await expect.element(ui().getByRole('heading', { level: 1, name: 'Run analysis' })).toBeVisible();
+  await expect
+    .element(ui().getByRole('heading', { level: 1, name: 'Run analysis' }))
+    .toBeInTheDocument();
   const conversation = ui().getByRole('region', { name: 'Conversation', exact: true });
   const artifact = ui().getByRole('region', { name: 'Failed runs', exact: true });
   await expect.element(conversation.getByText('Failures rose on Thursday.')).toBeVisible();
   await expect.element(conversation.getByRole('textbox', { name: 'Message' })).toBeVisible();
   await expect.element(artifact).toBeVisible();
-  await expect.element(ui().getByRole('heading', { name: 'Failures by day' })).toBeVisible();
+  await expect.element(ui().getByRole('heading', { name: 'Failures by day' })).toBeInTheDocument();
   await expect.element(artifact.getByRole('radio', { name: 'Code' })).not.toBeInTheDocument();
   expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
 });
@@ -762,7 +764,7 @@ it('S5 S7 opens the artifact in a compact dialog and returns focus to its trigge
   const dialog = ui().getByRole('dialog', { name: 'Failed runs' });
   await expect.element(dialog).toBeVisible();
   // The chart is slotted into the artifact, which is itself slotted into the dialog.
-  await expect.element(ui().getByRole('heading', { name: 'Failures by day' })).toBeVisible();
+  await expect.element(ui().getByRole('heading', { name: 'Failures by day' })).toBeInTheDocument();
   const artifact = ui().getByRole('region', { name: 'Failed runs', exact: true });
   await expect
     .element(artifact.getByRole('button', { name: 'Open artifact' }))
@@ -1746,23 +1748,6 @@ it('S9 places source markers between claims in the lead and next step', async ()
   expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
 });
 
-declare global {
-  interface ImportMeta {
-    glob<T>(
-      pattern: string,
-      options: { query: '?raw'; import: 'default'; eager: true },
-    ): Record<string, T>;
-  }
-}
-
-const material3Styles = Object.values(
-  import.meta.glob<string>('../../tokens/dist/css/tokens.material3.css', {
-    query: '?raw',
-    import: 'default',
-    eager: true,
-  }),
-);
-
 const pageModes = (['onmars', 'material3'] as const).flatMap((theme) =>
   (['light', 'dark'] as const).flatMap((scheme) =>
     [1200, 760, 390].map((width) => ({ theme, scheme, width })),
@@ -1772,18 +1757,9 @@ const pageModes = (['onmars', 'material3'] as const).flatMap((theme) =>
 it.each(pageModes)(
   'S8 S10 composes Dashboard and Report at $width px in $theme $scheme',
   async ({ theme, scheme, width }) => {
-    const host = await start(width);
+    const host = await start(width, scheme);
     const doc = host.view.document;
-    if (theme === 'material3') {
-      const Sheet = doc.defaultView?.CSSStyleSheet;
-      const css = material3Styles[0];
-      if (!Sheet || !css) throw new Error('Missing Material 3 tokens');
-      const sheet = new Sheet();
-      sheet.replaceSync(css);
-      doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
-      doc.documentElement.setAttribute('data-ki-theme', theme);
-    }
-    host.send(hostContextChanged({ theme: scheme }));
+    applyBlockTheme(host.view, theme, scheme);
     host.paint(populatedDashboard());
     await expect.element(ui().getByRole('heading', { name: 'Runs by day' })).toBeVisible();
     await expect.element(ui().getByRole('heading', { name: 'Top tools' })).toBeVisible();
@@ -2159,4 +2135,210 @@ it('S7 lays out List Detail in all four themes at desktop, tablet and phone widt
       }
     }
   }
+});
+
+it.each(pageModes)(
+  'S9 S10 frames the agent pages at $width px in $theme $scheme',
+  async ({ width, theme, scheme }) => {
+    const host = await start(width, scheme);
+    applyBlockTheme(host.view, theme, scheme);
+    const welcome = example('chat-welcome');
+    host.paint({
+      ...welcome,
+      root: {
+        ...welcome.root,
+        starters: [
+          { title: 'Chart recent failures', description: 'From the runs table' },
+          { title: 'Build a ticket triage app', description: 'Search, filters and detail' },
+          { title: 'Draft the release notes', description: 'From merged changes' },
+          { title: 'Make the build green', description: 'Read and fix failing tests' },
+        ],
+        history: {
+          ...(welcome.root['history'] as object),
+          current: 'weekly',
+          items: [
+            { id: 'weekly', title: 'Weekly report from the runs table', updated: 1795900000000 },
+            { id: 'new', title: 'New chat', updated: 1795900000001 },
+            { id: 'fix', title: 'Fix pagination arrows', updated: 1795813600000 },
+            { id: 'mcp', title: 'MCP elicitation forms', updated: 1795813600001 },
+          ],
+        },
+      },
+    });
+    const prompt = ui().getByRole('textbox', { name: 'Message' });
+    await expectFocused(prompt);
+    const doc = host.view.document;
+    const history = ui().getByRole('navigation', { name: 'Chats' });
+    const composer = () =>
+      doc.querySelector('ki-prompt-input')?.getBoundingClientRect().width ?? Infinity;
+    await expect.poll(composer).toBeLessThanOrEqual(480);
+    const caution = doc.querySelector('[data-ki-block-layout="welcome-content"] > p');
+    expect(caution && host.view.getComputedStyle(caution).fontSize).toBe('12px');
+    if (width >= 760) {
+      await expect.element(history).toBeVisible();
+      const nav = () =>
+        doc.querySelector('ki-app-shell')?.shadowRoot?.querySelector('[part="navigation"]');
+      await expect.poll(() => nav()?.getBoundingClientRect().width).toBeCloseTo(192, 0);
+      expect(nav()?.getBoundingClientRect().height).toBeGreaterThanOrEqual(398);
+      const title = doc
+        .querySelector('ki-conversation-list')
+        ?.shadowRoot?.querySelector('[part="title"]');
+      expect(title && host.view.getComputedStyle(title).textOverflow).toBe('ellipsis');
+      expect(title && host.view.getComputedStyle(title).whiteSpace).toBe('nowrap');
+      const open = doc
+        .querySelector('ki-conversation-list')
+        ?.shadowRoot?.querySelector('[part="open"]');
+      expect(open?.getBoundingClientRect().height).toBeGreaterThanOrEqual(36);
+      expect(open && host.view.getComputedStyle(open).fontWeight).toBe('500');
+    } else {
+      await expect.element(ui().getByRole('button', { name: 'Chats' })).toBeVisible();
+      await expect.element(history).not.toBeInTheDocument();
+    }
+    const workspace = example('agent-workspace');
+    host.paint({
+      ...workspace,
+      actions: [...workspace.actions, 'pin', 'dismiss', 'version'],
+      root: {
+        ...workspace.root,
+        conversation: {
+          label: 'Conversation',
+          messages: [
+            { key: 'ask', role: 'user', text: 'Why did failures jump this week? Chart it.' },
+            { key: 'query', role: 'event', text: 'Queried runs · 7 days', iconName: 'database' },
+            {
+              key: 'result',
+              role: 'assistant',
+              text: 'Failures doubled on Thursday, right after the deploy.',
+            },
+          ],
+        },
+        artifact: {
+          ...(workspace.root['artifact'] as object),
+          version: 2,
+          versions: 3,
+          changeVersion: 'version',
+          chart: {
+            type: 'bar',
+            title: 'Failures by day',
+            description: 'Thursday had 52 failures.',
+            highlight: 'Thu',
+            data: {
+              rows: [
+                { label: 'Mon', value: 21 },
+                { label: 'Tue', value: 18 },
+                { label: 'Wed', value: 24 },
+                { label: 'Thu', value: 52 },
+                { label: 'Fri', value: 47 },
+                { label: 'Sat', value: 12 },
+                { label: 'Sun', value: 9 },
+              ],
+            },
+          },
+          subtitle: 'Chart · from the runs table',
+          pin: { label: 'Add to dashboard', action: 'pin' },
+          dismiss: { label: 'Close', action: 'dismiss' },
+        },
+      },
+    });
+    await expect
+      .element(ui().getByRole('heading', { name: 'Run analysis', level: 1 }))
+      .toBeInTheDocument();
+    await prompt.fill('Unfinished follow-up');
+    if (width < 760) await ui().getByRole('button', { name: 'Open artifact', exact: true }).click();
+    const artifact = ui().getByRole('region', { name: 'Failed runs', exact: true });
+    await expect.element(artifact).toBeVisible();
+    const pin = ui().getByRole('button', { name: 'Add to dashboard', exact: true });
+    const download = ui().getByRole('button', { name: 'Download', exact: true });
+    const dismiss = ui().getByRole('button', { name: 'Close', exact: true });
+    await expect.element(pin).toBeVisible();
+    await expect.element(download).toBeVisible();
+    await expect.element(dismiss).toBeVisible();
+    // The chart's public card part is inset without a second outline.
+    const visibleChart = () =>
+      [...doc.querySelectorAll('ki-chart')].find((item) => item.checkVisibility());
+    await expect
+      .poll(() => visibleChart()?.shadowRoot?.querySelector('svg')?.getBoundingClientRect().height)
+      .toBe(150);
+    const card = visibleChart()?.shadowRoot?.querySelector('[part="card"]');
+    expect(card && host.view.getComputedStyle(card).borderInlineStartWidth).toBe('0px');
+    const chartHeading = visibleChart()?.shadowRoot?.querySelector('[part=heading]');
+    expect(chartHeading?.getBoundingClientRect().height).toBeLessThanOrEqual(1);
+    await expect
+      .element(ui().getByRole('heading', { name: 'Failures by day' }))
+      .toBeInTheDocument();
+    await expect
+      .element(ui().getByRole('group', { name: 'Failures by day' }))
+      .toHaveAccessibleDescription(/Thursday had 52 failures\./u);
+    if (width === 1200) {
+      expect(artifact.element().getBoundingClientRect().height).toBeLessThan(300);
+      expect(pin.element().getBoundingClientRect().top).toBeCloseTo(
+        download.element().getBoundingClientRect().top,
+        0,
+      );
+      expect(dismiss.element().getBoundingClientRect().top).toBeCloseTo(
+        download.element().getBoundingClientRect().top,
+        0,
+      );
+    }
+    await pin.click();
+    await expect
+      .poll(host.actions)
+      .toMatchObject([
+        { action: 'pin', data: { size: 'sm', type: 'button', variant: 'quaternary' } },
+      ]);
+    await dismiss.click();
+    await expect.poll(host.actions).toMatchObject([{ action: 'pin' }, { action: 'dismiss' }]);
+    await expect.element(artifact).not.toBeInTheDocument();
+    await expectFocused(prompt);
+    const root = { ...workspace.root };
+    delete root['artifact'];
+    host.reply({ ...workspace, root });
+    await expect.poll(() => doc.querySelector('ki-artifact')).toBeNull();
+    await expect.element(prompt).toHaveValue('Unfinished follow-up');
+    await expectFocused(prompt);
+  },
+);
+
+it('S11 renders a named sandboxed HTML preview and event metadata', async () => {
+  const host = await start();
+  const spec = example('agent-workspace');
+  const artifact = { ...(spec.root['artifact'] as Record<string, unknown>) };
+  delete artifact['chart'];
+  host.paint({
+    ...spec,
+    root: {
+      ...spec.root,
+      conversation: {
+        label: 'Conversation',
+        messages: [{ key: 'query', role: 'event', text: 'Queried runs', iconName: 'database' }],
+      },
+      artifact: {
+        ...artifact,
+        kind: 'html',
+        subtitle: 'From the runs table',
+        body: '<p>Draft page</p><script>window.pwned=1</script>',
+      },
+    },
+  });
+  const doc = host.view.document;
+  await expect
+    .poll(
+      () =>
+        doc.querySelector('ki-artifact')?.shadowRoot?.querySelector('[part=header]')?.textContent,
+    )
+    .toContain('From the runs table');
+  await expect
+    .poll(() =>
+      doc
+        .querySelector('ki-message')
+        ?.shadowRoot?.querySelector('ki-icon')
+        ?.shadowRoot?.querySelector('svg'),
+    )
+    .toBeTruthy();
+  const icon = doc.querySelector('ki-message')?.shadowRoot?.querySelector('ki-icon');
+  expect(icon && Reflect.get(icon, 'name')).toBe('database');
+  const frame = () => doc.querySelector('ki-artifact')?.shadowRoot?.querySelector('iframe');
+  await expect.poll(() => frame()?.getAttribute('sandbox')).toBe('');
+  expect(frame()?.srcdoc).toContain("default-src 'none'");
+  expect(frame()?.srcdoc).toContain('<p>Draft page</p>');
 });

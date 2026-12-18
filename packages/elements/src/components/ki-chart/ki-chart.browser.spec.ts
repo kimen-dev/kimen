@@ -1571,3 +1571,21 @@ it('S34 paints compact ranked values over the filled bars and opens the data tab
   );
   await openTable(chart);
 });
+
+it.each(['bar', 'line', 'area'] as const)(
+  'S35 compacts the %s plot and keeps accessible readings',
+  async (type) => {
+    const chart = mount(type, { compact: true });
+    await expect.element(page.getByRole('heading', { name: 'Agent runs' })).toBeVisible();
+    await expect.element(page.getByText('Thursday had the most runs.')).toBeVisible();
+    await expect
+      .poll(() => part(chart, 'plot').querySelector('svg')?.getBoundingClientRect().height)
+      .toBe(150);
+    const button = page.elementLocator(chart).getByRole('button', { name: 'View data' });
+    await expect.element(button).toBeVisible();
+    expect(button.element().getBoundingClientRect().right).toBeCloseTo(
+      part(chart, 'plot').getBoundingClientRect().right,
+    );
+    await openTable(chart);
+  },
+);

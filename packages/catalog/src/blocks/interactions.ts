@@ -106,13 +106,25 @@ export function wireBlockInteractions(element: Element, node: UiSpecNode): void 
     );
   }
   if (layout === 'agent-workspace') {
-    element.addEventListener('ki-open', (event) => {
-      const artifact = element.querySelector(':scope > [data-ki-block-layout="body"] ki-artifact');
-      if (event.target !== artifact) return;
-      const dialog = element.querySelector(':scope > [data-ki-block-layout="body"] > ki-dialog');
-      const show: unknown = dialog === null ? undefined : Reflect.get(dialog, 'show');
-      if (typeof show === 'function') Reflect.apply(show, dialog, []);
-    });
+    element.addEventListener(
+      'click',
+      (event) => {
+        if (
+          !(event.target instanceof Element) ||
+          !event.target.closest('ki-artifact > ki-button[slot="after-download"]')
+        )
+          return;
+        if (!element.isConnected || event.target.closest(workspace) !== element) return;
+        element.setAttribute('data-artifact-dismissed', '');
+        const dialog = element.querySelector(`${body} > ki-dialog[open]`);
+        const close: unknown = dialog === null ? undefined : Reflect.get(dialog, 'close');
+        const focusPrompt = () => element.querySelector<HTMLElement>(prompt)?.focus();
+        if (typeof close === 'function')
+          void Promise.resolve(Reflect.apply(close, dialog, [])).then(focusPrompt);
+        else focusPrompt();
+      },
+      { capture: true },
+    );
   }
   if (node.component === 'ki-split-panel') {
     element.addEventListener('ki-resize', (event) => {
@@ -179,7 +191,7 @@ function restoreSheet(sheet: Element, page: Element, action: string | null | und
     sheet.removeEventListener('ki-close', restoreOpener);
     const compact = page.querySelector<HTMLElement>('ki-button[command="show-modal"]');
     if (compact?.getClientRects().length) compact.focus();
-    else artifactButton(page.querySelector(`${body} ki-artifact`), 'open')?.focus();
+    else page.querySelector<HTMLElement>(prompt)?.focus();
   };
   sheet.addEventListener('ki-close', restoreOpener);
   if (action == null) return;
@@ -230,7 +242,10 @@ export function blockStateAfterPaint(previous: Element, next: Element): () => vo
     const kind = page.matches(workspace) ? workspace : listDetail;
     const panel = page.querySelector(split);
     const position = panel === null ? undefined : resized.get(panel);
-    const sheet = kind === workspace ? page.querySelector(`${body} > ki-dialog[open]`) : null;
+    const sheet =
+      kind === workspace && !page.hasAttribute('data-artifact-dismissed')
+        ? page.querySelector(`${body} > ki-dialog[open]`)
+        : null;
     const action = sheet
       ?.querySelector('ki-artifact')
       ?.shadowRoot?.querySelector('[data-artifact-action]:focus-within')

@@ -513,6 +513,10 @@ export namespace Components {
          */
         "srcdoc"?: string;
         /**
+          * Optional supporting context displayed below the heading.
+         */
+        "subtitle"?: string;
+        /**
           * Displayed revision, starting at one. Set it with or after the requested revision's content.
           * @default 1
          */
@@ -13395,6 +13399,10 @@ declare namespace LocalJSX {
          */
         "srcdoc"?: string;
         /**
+          * Optional supporting context displayed below the heading.
+         */
+        "subtitle"?: string;
+        /**
           * Displayed revision, starting at one. Set it with or after the requested revision's content.
           * @default 1
          */
@@ -22900,6 +22908,7 @@ declare namespace LocalJSX {
     interface KiArtifactAttributes {
         "heading": string;
         "kind": string;
+        "subtitle"?: string;
         "version": number;
         "versions": number;
         "view": KiArtifactView;

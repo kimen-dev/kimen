@@ -538,6 +538,10 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Original source displayed literally in Code and as sandboxed, offline HTML in Preview.";
           readonly format: "text";
         };
+        readonly subtitle: {
+          readonly type: "string";
+          readonly description: "Optional supporting context displayed below the heading.";
+        };
         readonly version: {
           readonly type: "number";
           readonly description: "Displayed revision, starting at one. Set it with or after the requested revision's content.";
@@ -566,6 +570,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
+        readonly "after-download": "Application-authored action after Download.";
+        readonly "before-download": "Application-authored action before Download.";
         readonly preview: "Application-authored preview content used in place of the iframe.";
       };
       readonly tag: "ki-artifact";

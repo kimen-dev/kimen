@@ -257,6 +257,7 @@ export const catalogStructure: Catalog = {
         "previous-label": {"type":"string","description":"","default":"Previous version"},
         "src": {"type":"string","description":"","format":"url"},
         "srcdoc": {"type":"string","description":"","format":"text"},
+        "subtitle": {"type":"string","description":""},
         "version": {"type":"number","description":"","default":1},
         "version-label": {"type":"string","description":"","default":"Version {version} of {versions}"},
         "versions": {"type":"number","description":"","default":1},
@@ -264,6 +265,8 @@ export const catalogStructure: Catalog = {
         "view-label": {"type":"string","description":"","default":"Show"}
       },
       "slots": {
+        "after-download": "",
+        "before-download": "",
         "preview": ""
       },
       "tag": "ki-artifact",
