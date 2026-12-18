@@ -40,3 +40,16 @@ Feature: States and Settings patterns
     Given a custom base surface color
     When the host renders either page
     Then the page takes the custom base surface color
+
+  # S7
+  Scenario: A host reports an invalid workspace name
+    Given a workspace card with a host validation message on Name
+    When the person tries to save the card
+    Then the message is exposed and the invalid field receives focus
+    And the save action does not fire
+
+  # S8
+  Scenario: An embedded state follows the host heading
+    Given a host section headed Team searches at level two
+    When the host embeds No results with headingLevel 3 and no page title
+    Then the state has one level three heading and announces its status
