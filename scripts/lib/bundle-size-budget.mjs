@@ -1469,6 +1469,19 @@ const DESIGN_REVIEW_2_SHARED_DELTAS = {
   mcpServer: { gzip: 536, brotli: 1_843 },
 };
 
+// Properties assigned before definition (#903): every direct component module
+// calls the shared upgrade hook. With the CI zlib the Apps document measures
+// 2,180,364 B raw, 527,865 B gzip and 393,296 B Brotli; the data profile
+// 263,416 B raw and 73,542 B gzip; the form profile 430,203 B raw and
+// 102,916 B gzip; MCP startup 1,104,977 B gzip and 797,922 B Brotli.
+// Keep 64 B above each exceeded measurement.
+const PRE_DEFINITION_PROPS_SHARED_DELTAS = {
+  mcpApps: { raw: 5_659, gzip: 214, brotli: 173 },
+  mcpAppsData: { raw: 496, gzip: 142 },
+  mcpAppsForm: { raw: 636, gzip: 133 },
+  mcpServer: { gzip: 256, brotli: 342 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1615,6 +1628,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DESIGN_REVIEW_SHARED_DELTAS,
     BLOCK_UPDATE_SHARED_DELTAS,
     DESIGN_REVIEW_2_SHARED_DELTAS,
+    PRE_DEFINITION_PROPS_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

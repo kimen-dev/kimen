@@ -8,6 +8,9 @@
   "catalog": true,
   "formBinding": "text",
   "sizeBudget": {
+    "worstCase": {
+      "brotli": 12333
+    },
     "mcpApps": {
       "raw": 1278,
       "gzip": 229,

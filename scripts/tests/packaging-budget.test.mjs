@@ -657,14 +657,14 @@ test('Number Input uses its reviewed Brotli caps with the SSR runtime allowance'
     components: [{ tag: 'ki-number-input', budgetGroup: 'default' }],
     groups: [],
   });
-  assert.equal(marginal.limit, '6469 B');
-  assert.equal(standalone.limit, `${12_859 + SSR_CLIENT_BROTLI_ALLOWANCE} B`);
+  assert.equal(marginal.limit, '6542 B');
+  assert.equal(standalone.limit, `${12_963 + SSR_CLIENT_BROTLI_ALLOWANCE} B`);
 });
 
 test('calendar and form consumer caps reserve 64 bytes above their reviewed Brotli measurements', async () => {
   const measurements = {
-    'ki-calendar': [25_473, 31_840],
-    'ki-date-picker': [11_594, 21_155],
+    'ki-calendar': [25_473, 32_002],
+    'ki-date-picker': [11_594, 21_233],
     'ki-form': [45_041, 54_289],
     'ki-wizard': [45_744, 55_065],
   };
