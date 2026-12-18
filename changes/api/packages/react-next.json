@@ -38,7 +38,7 @@
   "KiArtifact": {
     "signatures": [
       {
-        "effectiveProps": "05b3840e10a8cde5c18cb44345f2b74f5013f440254a57e73141c47a129b928c",
+        "effectiveProps": "45a6f1c5d82da2bdfca0ead3adad4a299691218c1f4c591bbb493d29163cc85d",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
@@ -191,7 +191,7 @@
   "KiChart": {
     "signatures": [
       {
-        "effectiveProps": "b49531bd1c4056d6275629ff1d8e1033427045c18b555e8ae00a51cfd3f6f352",
+        "effectiveProps": "e2edfd7710771fdac24aac3a98d301e16c35cb2b55ba58c6eb74305084c82dda",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],

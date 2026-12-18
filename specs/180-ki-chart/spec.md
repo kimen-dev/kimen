@@ -243,14 +243,21 @@ Feature: Read and select chart values
     Given a scatter specification with a field and quantitative type for its bubble size
     When the guarded renderer mounts the chart
     Then the element receives the size channel
+
+  # S34
+  Scenario: An embedded chart has a compact plot and one surface
+    Given a bar chart with a title and description in compact mode
+    When the chart is displayed
+    Then the plot is 130 pixels high without an inner card border
+    And the title, description and data disclosure remain accessible
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S7, S8, S9, S11, S12, S14, S15, S17, S19, S21, S22, S23, S24, S25, S29, S31 |  |
+| Core behavior | S1, S2, S3, S4, S7, S8, S9, S11, S12, S14, S15, S17, S19, S21, S22, S23, S24, S25, S29, S31, S34 |  |
 | Keyboard path | S5, S6, S13, S16, S18, S26, S27 |  |
-| Assistive-tech outcome | S5, S6, S16, S19, S26, S27, S28 |  |
+| Assistive-tech outcome | S5, S6, S16, S19, S26, S27, S28, S34 |  |
 | Form participation | N/A | Read-only data display. |
 | Theming | S10, S20, S30 |  |

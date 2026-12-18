@@ -4,7 +4,7 @@ import { expect, it, jest } from '@jest/globals';
 import { KiChart } from '@kimen/react-native/ki-chart';
 import type { KiChartProps } from '@kimen/react-native/ki-chart';
 import { tokens as chart } from '@kimen/react-native/theme/onmars/ki-chart';
-import { act, fireEvent } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 import { renderData } from './data-support.js';
 import { first, hosts, paint, svgHost } from './support.js';
@@ -85,4 +85,12 @@ it('S9 resolves SVG tick weight from the body weight token override', async () =
   });
   const label = first(hosts('RNSVGText'));
   expect(label.props.font).toMatchObject({ fontWeight: 700 });
+});
+
+it('S34 displays a compact native plot and keeps the data disclosure available', async () => {
+  await renderData(<KiChart {...input} compact />, [chart]);
+  expect(Number(svgHost().props.vbHeight)).toBe(130);
+  expect(screen.getByRole('header', { name: 'Revenue' })).toBeVisible();
+  await fireEvent.press(screen.getByRole('button', { name: 'View data' }));
+  expect(screen.getByRole('list', { name: 'Revenue' })).toBeVisible();
 });

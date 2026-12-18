@@ -668,3 +668,54 @@ it('S4 prepares all discovery examples under the standalone MCP URL policy', () 
     expect(prepared.ok, JSON.stringify(prepared.diagnostics)).toBe(true);
   }
 });
+
+it('S11 expands optional artifact metadata and event glyph, with a sandboxed HTML source', () => {
+  const spec = example('agent-workspace');
+  const artifact = { ...(spec.root['artifact'] as Record<string, unknown>) };
+  delete artifact['chart'];
+  const result = prepareUiSpec({
+    ...spec,
+    root: {
+      ...spec.root,
+      conversation: {
+        label: 'Conversation',
+        messages: [{ key: 'query', role: 'event', text: 'Queried runs', iconName: 'database' }],
+      },
+      artifact: {
+        ...artifact,
+        kind: 'html',
+        subtitle: 'From the runs table',
+        body: '<p>Draft</p>',
+      },
+    },
+  });
+  if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+  const all = nodes(result.spec.root);
+  expect(all.find(({ component }) => component === 'ki-message')?.props).toMatchObject({
+    'icon-name': 'database',
+  });
+  const artifactProps = all
+    .filter(({ component }) => component === 'ki-artifact')
+    .map(({ props }) => props);
+  expect(artifactProps).toMatchObject([
+    { subtitle: 'From the runs table', srcdoc: '<p>Draft</p>' },
+    { subtitle: 'From the runs table', srcdoc: '<p>Draft</p>' },
+  ]);
+  expect(
+    prepareUiSpec({ ...spec, root: { ...spec.root, artifact: { ...artifact, kind: 'html' } } }).ok,
+  ).toBe(false);
+});
+
+it('S12 accepts a workspace without an artifact', () => {
+  const spec = example('agent-workspace');
+  const root = { ...spec.root };
+  delete root['artifact'];
+  const result = prepareUiSpec({ ...spec, root });
+  if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+  const tags = nodes(result.spec.root).map(({ component }) => component);
+  expect(tags).toContain('ki-prompt-input');
+  expect(tags).toContain('ki-conversation');
+  expect(tags).not.toContain('ki-artifact');
+  expect(tags).not.toContain('ki-dialog');
+  expect(tags).not.toContain('ki-split-panel');
+});

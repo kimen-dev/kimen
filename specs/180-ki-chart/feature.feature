@@ -205,3 +205,10 @@ Feature: Read and select chart values
     Given a scatter specification with a field and quantitative type for its bubble size
     When the guarded renderer mounts the chart
     Then the element receives the size channel
+
+  # S34
+  Scenario: An embedded chart has a compact plot and one surface
+    Given a bar chart with a title and description in compact mode
+    When the chart is displayed
+    Then the plot is 130 pixels high without an inner card border
+    And the title, description and data disclosure remain accessible

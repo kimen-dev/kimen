@@ -266,14 +266,14 @@ export declare interface KiAppShell extends Components.KiAppShell {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiArtifact,
-  inputs: ['codeLabel', 'copiedLabel', 'copyErrorLabel', 'copyLabel', 'downloadLabel', 'emptyLabel', 'heading', 'hideOpen', 'kind', 'label', 'nextLabel', 'openLabel', 'previewLabel', 'previewOnly', 'previousLabel', 'src', 'srcdoc', 'version', 'versionLabel', 'versions', 'view', 'viewLabel']
+  inputs: ['codeLabel', 'copiedLabel', 'copyErrorLabel', 'copyLabel', 'downloadLabel', 'emptyLabel', 'heading', 'hideOpen', 'kind', 'label', 'nextLabel', 'openLabel', 'previewLabel', 'previewOnly', 'previousLabel', 'src', 'srcdoc', 'subtitle', 'version', 'versionLabel', 'versions', 'view', 'viewLabel']
 })
 @Component({
   selector: 'ki-artifact',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['codeLabel', 'copiedLabel', 'copyErrorLabel', 'copyLabel', 'downloadLabel', 'emptyLabel', 'heading', 'hideOpen', 'kind', 'label', 'nextLabel', 'openLabel', 'previewLabel', 'previewOnly', 'previousLabel', 'src', 'srcdoc', 'version', 'versionLabel', 'versions', 'view', 'viewLabel'],
+  inputs: ['codeLabel', 'copiedLabel', 'copyErrorLabel', 'copyLabel', 'downloadLabel', 'emptyLabel', 'heading', 'hideOpen', 'kind', 'label', 'nextLabel', 'openLabel', 'previewLabel', 'previewOnly', 'previousLabel', 'src', 'srcdoc', 'subtitle', 'version', 'versionLabel', 'versions', 'view', 'viewLabel'],
 })
 export class KiArtifact {
   protected el: HTMLKiArtifactElement;
@@ -674,14 +674,14 @@ export declare interface KiCarouselItem extends Components.KiCarouselItem {}
 
 @ProxyCmp({
   defineCustomElementFn: defineKiChart,
-  inputs: ['allowedUrlOrigins', 'axes', 'binWidth', 'bins', 'centerLabel', 'chartRoleLabel', 'color', 'conversionLabel', 'countLabel', 'data', 'denseLabel', 'description', 'domain', 'dropOffLabel', 'emptyLabel', 'heading', 'headingLevel', 'hideDataLabel', 'highLabel', 'highlight', 'hrefField', 'keyboardLabel', 'label', 'legendLabel', 'line', 'links', 'lowLabel', 'markers', 'max', 'missingValueLabel', 'noDataLabel', 'nodes', 'orientation', 'otherLabel', 'rangeLabel', 'referenceLabel', 'resolveSource', 'shareLabel', 'size', 'sourceLabel', 'stacked', 'statuses', 'summary', 'targetLabel', 'totalLabel', 'type', 'valueLabel', 'viewDataLabel', 'x', 'y']
+  inputs: ['allowedUrlOrigins', 'axes', 'binWidth', 'bins', 'centerLabel', 'chartRoleLabel', 'color', 'compact', 'conversionLabel', 'countLabel', 'data', 'denseLabel', 'description', 'domain', 'dropOffLabel', 'emptyLabel', 'heading', 'headingLevel', 'hideDataLabel', 'highLabel', 'highlight', 'hrefField', 'keyboardLabel', 'label', 'legendLabel', 'line', 'links', 'lowLabel', 'markers', 'max', 'missingValueLabel', 'noDataLabel', 'nodes', 'orientation', 'otherLabel', 'rangeLabel', 'referenceLabel', 'resolveSource', 'shareLabel', 'size', 'sourceLabel', 'stacked', 'statuses', 'summary', 'targetLabel', 'totalLabel', 'type', 'valueLabel', 'viewDataLabel', 'x', 'y']
 })
 @Component({
   selector: 'ki-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['allowedUrlOrigins', 'axes', 'binWidth', 'bins', 'centerLabel', 'chartRoleLabel', 'color', 'conversionLabel', 'countLabel', 'data', 'denseLabel', { name: 'description', required: true }, 'domain', 'dropOffLabel', 'emptyLabel', { name: 'heading', required: true }, 'headingLevel', 'hideDataLabel', 'highLabel', 'highlight', 'hrefField', 'keyboardLabel', 'label', 'legendLabel', 'line', 'links', 'lowLabel', 'markers', 'max', 'missingValueLabel', 'noDataLabel', 'nodes', 'orientation', 'otherLabel', 'rangeLabel', 'referenceLabel', 'resolveSource', 'shareLabel', 'size', 'sourceLabel', 'stacked', 'statuses', 'summary', 'targetLabel', 'totalLabel', { name: 'type', required: true }, 'valueLabel', 'viewDataLabel', 'x', 'y'],
+  inputs: ['allowedUrlOrigins', 'axes', 'binWidth', 'bins', 'centerLabel', 'chartRoleLabel', 'color', 'compact', 'conversionLabel', 'countLabel', 'data', 'denseLabel', { name: 'description', required: true }, 'domain', 'dropOffLabel', 'emptyLabel', { name: 'heading', required: true }, 'headingLevel', 'hideDataLabel', 'highLabel', 'highlight', 'hrefField', 'keyboardLabel', 'label', 'legendLabel', 'line', 'links', 'lowLabel', 'markers', 'max', 'missingValueLabel', 'noDataLabel', 'nodes', 'orientation', 'otherLabel', 'rangeLabel', 'referenceLabel', 'resolveSource', 'shareLabel', 'size', 'sourceLabel', 'stacked', 'statuses', 'summary', 'targetLabel', 'totalLabel', { name: 'type', required: true }, 'valueLabel', 'viewDataLabel', 'x', 'y'],
 })
 export class KiChart {
   protected el: HTMLKiChartElement;

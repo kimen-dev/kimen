@@ -701,3 +701,26 @@ th {
     border: thin solid CanvasText;
   }
 }
+
+/* An enclosing artifact supplies the surface and visible title. The plot's
+ * heading and description still name and describe it for assistive technology. */
+[part="card"].compact {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+[part="card"].compact .chart-heading {
+  position: absolute;
+  inline-size: var(--ki-chart-border-width);
+  block-size: var(--ki-chart-border-width);
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+[part="card"].compact .disclosure button {
+  display: block;
+  margin-inline-start: auto;
+}

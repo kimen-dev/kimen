@@ -1550,3 +1550,14 @@ it.each(['light', 'dark'] as const)(
     }
   },
 );
+
+it('S34 embeds the compact chart with an accessible data disclosure', async () => {
+  const chart = mount('bar', { compact: true });
+  await expect.element(page.getByRole('heading', { name: 'Agent runs' })).toBeInTheDocument();
+  await expect
+    .poll(() => part(chart, 'plot').querySelector('svg')?.getBoundingClientRect().height)
+    .toBe(130);
+  expect(getComputedStyle(part(chart, 'card')).borderInlineStartWidth).toBe('0px');
+  expect(part(chart, 'description').textContent).toBe('Thursday had the most runs.');
+  await openTable(chart);
+});

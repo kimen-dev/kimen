@@ -80,6 +80,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S31 | Applies | Incomplete radar data displays the description and empty message. |
 | S32 | Adapted | Clearing the explicit width prop restores the requested count in the shared histogram model. |
 | S33 | Not applicable | Structured validation belongs to the guarded GenUI renderer. |
+| S34 | Adapted | The compact native plot has no inner frame, and the chart retains a visible title and description because the artifact frame is web-only. |
 
 ### ki-table
 

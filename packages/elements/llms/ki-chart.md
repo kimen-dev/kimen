@@ -128,6 +128,7 @@ Object.assign(chart, {
 - `bins` (number | undefined): Histogram bin count when bin-width is omitted. Defaults to 10.
 - `center-label` (string | undefined): Optional caption underneath the donut total.
 - `chart-role-label` (string, default 'chart'): Accessible description of the group role. Defaults to chart.
+- `compact` (boolean | undefined, default false): Compact embedded bar or trend plot with accessible readings.
 - `conversion-label` (string, default 'Continue'): Funnel conversion label.
 - `count-label` (string, default 'Count'): Histogram count column label.
 - `dense-label` (string, default 'This chart has too many cells to plot. Open View data to read the values.'): Message for a matrix too large to plot.

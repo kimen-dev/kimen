@@ -46,7 +46,13 @@ export interface ChartPlot {
   crosshair?: SvgChild;
 }
 
-export function plotHeight(type: ChartType, model?: ChartModel, minTargetSize?: number): number {
+export function plotHeight(
+  type: ChartType,
+  model?: ChartModel,
+  minTargetSize?: number,
+  compact = false,
+): number {
+  if (compact && (type === 'bar' || type === 'line' || type === 'area')) return 130;
   if (model?.grid) return gridHeight(model.grid, type === 'tracker', minTargetSize);
   if (type === 'donut') return 168;
   if (type === 'scatter') return 210;

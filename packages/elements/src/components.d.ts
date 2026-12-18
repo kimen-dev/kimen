@@ -513,6 +513,10 @@ export namespace Components {
          */
         "srcdoc"?: string;
         /**
+          * Optional supporting context displayed below the heading.
+         */
+        "subtitle"?: string;
+        /**
           * Displayed revision, starting at one. Set it with or after the requested revision's content.
           * @default 1
          */
@@ -1323,6 +1327,11 @@ export namespace Components {
           * @catalogStructured chart-color
          */
         "color"?: ChartField | MeasureChannel;
+        /**
+          * Compact embedded bar or trend plot with accessible readings.
+          * @default false
+         */
+        "compact"?: boolean;
         /**
           * Funnel conversion label.
           * @default 'Continue'
@@ -13386,6 +13395,10 @@ declare namespace LocalJSX {
          */
         "srcdoc"?: string;
         /**
+          * Optional supporting context displayed below the heading.
+         */
+        "subtitle"?: string;
+        /**
           * Displayed revision, starting at one. Set it with or after the requested revision's content.
           * @default 1
          */
@@ -14228,6 +14241,11 @@ declare namespace LocalJSX {
           * @catalogStructured chart-color
          */
         "color"?: ChartField | MeasureChannel;
+        /**
+          * Compact embedded bar or trend plot with accessible readings.
+          * @default false
+         */
+        "compact"?: boolean;
         /**
           * Funnel conversion label.
           * @default 'Continue'
@@ -22882,6 +22900,7 @@ declare namespace LocalJSX {
     interface KiArtifactAttributes {
         "heading": string;
         "kind": string;
+        "subtitle"?: string;
         "version": number;
         "versions": number;
         "view": KiArtifactView;
@@ -23048,6 +23067,7 @@ declare namespace LocalJSX {
     }
     interface KiChartAttributes {
         "type": ChartType;
+        "compact"?: boolean;
         "heading": string;
         "description": string;
         "headingLevel": number;

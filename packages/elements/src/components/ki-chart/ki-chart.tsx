@@ -138,6 +138,9 @@ export class KiChart {
    */
   @Prop() type!: ChartType;
 
+  /** Compact embedded bar or trend plot with accessible readings. */
+  @Prop({ reflect: true }) compact?: boolean = false;
+
   /** Name of the chart.
    * @catalogRequired
    */
@@ -528,7 +531,7 @@ export class KiChart {
         : undefined;
     const activeIndex = this.pointerIndex >= 0 ? this.pointerIndex : this.keyboardIndex;
     const width = Math.max(1, this.width);
-    const height = plotHeight(type, model, this.minTargetSize);
+    const height = plotHeight(type, model, this.minTargetSize, this.compact);
     const context =
       model && this.width && x && y && !list
         ? plotContext(model, width, height, rtl, x, y, locale)
@@ -630,7 +633,12 @@ export class KiChart {
       'aria-roledescription': this.t('chartRoleLabel'),
     };
     return (
-      <div part="card">
+      <div
+        part="card"
+        class={{
+          compact: this.compact === true && (type === 'bar' || type === 'line' || type === 'area'),
+        }}
+      >
         <div class="chart-heading">
           <Heading id="heading" part="heading">
             {this.heading}

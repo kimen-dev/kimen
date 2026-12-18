@@ -2150,6 +2150,14 @@
         },
         {
           "name": "slot",
+          "text": "before-download - Application-authored action before Download."
+        },
+        {
+          "name": "slot",
+          "text": "after-download - Application-authored action after Download."
+        },
+        {
+          "name": "slot",
           "text": "preview - Application-authored preview content used in place of the iframe."
         },
         {
@@ -2670,6 +2678,32 @@
           "setter": false
         },
         {
+          "name": "subtitle",
+          "type": "string | undefined",
+          "complexType": {
+            "original": "string",
+            "resolved": "string | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "subtitle",
+          "reflectToAttr": false,
+          "docs": "Optional supporting context displayed below the heading.",
+          "docsTags": [],
+          "values": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
           "name": "version",
           "type": "number",
           "complexType": {
@@ -2919,6 +2953,14 @@
       "styles": [],
       "slots": [
         {
+          "name": "after-download",
+          "docs": "Application-authored action after Download."
+        },
+        {
+          "name": "before-download",
+          "docs": "Application-authored action before Download."
+        },
+        {
           "name": "preview",
           "docs": "Application-authored preview content used in place of the iframe."
         }
@@ -3064,6 +3106,11 @@
           "default": "var(--ki-space-xxs)"
         },
         {
+          "name": "--ki-layout-spacing-20xl",
+          "description": "The 20xl spacing step for a stack or grid gap.",
+          "default": "var(--ki-space-20xl)"
+        },
+        {
           "name": "--ki-layout-spacing-md",
           "description": "The md spacing step for a stack or grid gap.",
           "default": "var(--ki-space-md)"
@@ -3090,9 +3137,36 @@
           "material3Default": "var(--ki-surface-s0)"
         },
         {
+          "name": "--ki-surface-s2",
+          "description": "semantic color for surface s2.",
+          "default": "light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))",
+          "material3Default": "light-dark(#f3edf7,#211f26)"
+        },
+        {
+          "name": "--ki-text-med-em",
+          "description": "semantic color for text med em.",
+          "default": "light-dark(#5e5953,#bfbcb6)",
+          "material3Default": "light-dark(#49454f,#cac4d0)"
+        },
+        {
           "name": "--ki-typography-family-body",
           "description": "semantic font family for typography family body.",
           "default": "var(--ki-font-family-body)"
+        },
+        {
+          "name": "--ki-typography-line-height-body-1",
+          "description": "semantic dimension for typography line height body 1.",
+          "default": "var(--ki-font-line-height-body-1)"
+        },
+        {
+          "name": "--ki-typography-line-height-caption-2",
+          "description": "semantic dimension for typography line height caption 2.",
+          "default": "var(--ki-font-line-height-caption-2)"
+        },
+        {
+          "name": "--ki-typography-size-caption-2",
+          "description": "semantic dimension for typography size caption 2.",
+          "default": "var(--ki-font-size-caption-2)"
         },
         {
           "name": "--ki-typography-weight-body-medium",
@@ -13634,6 +13708,38 @@
             },
             {
               "type": "ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; }"
+            },
+            {
+              "type": "undefined"
+            }
+          ],
+          "optional": true,
+          "required": false,
+          "getter": false,
+          "setter": false
+        },
+        {
+          "name": "compact",
+          "type": "boolean | undefined",
+          "complexType": {
+            "original": "boolean",
+            "resolved": "boolean | undefined",
+            "references": {}
+          },
+          "mutable": false,
+          "attr": "compact",
+          "reflectToAttr": true,
+          "docs": "Compact embedded bar or trend plot with accessible readings.",
+          "docsTags": [
+            {
+              "name": "default",
+              "text": "false"
+            }
+          ],
+          "default": "false",
+          "values": [
+            {
+              "type": "boolean"
             },
             {
               "type": "undefined"
@@ -24832,6 +24938,14 @@
         },
         {
           "name": "part",
+          "text": "open - Control opening a conversation."
+        },
+        {
+          "name": "part",
+          "text": "title - Conversation title."
+        },
+        {
+          "name": "part",
           "text": "row - A history row."
         },
         {
@@ -25603,8 +25717,16 @@
           "docs": "The navigation enclosure."
         },
         {
+          "name": "open",
+          "docs": "Control opening a conversation."
+        },
+        {
           "name": "row",
           "docs": "A history row."
+        },
+        {
+          "name": "title",
+          "docs": "Conversation title."
         }
       ],
       "states": [],

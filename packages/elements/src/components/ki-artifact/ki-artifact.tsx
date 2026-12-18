@@ -1,6 +1,7 @@
 import '../../../icons/chevron-left.js';
 import '../../../icons/chevron-right.js';
 import '../../../icons/code.js';
+import '../../../icons/chart-column.js';
 import '../../../icons/download.js';
 import '../../../icons/maximize-2.js';
 import {
@@ -28,6 +29,7 @@ export interface KiArtifactAction {
 interface DisplayedRevision extends KiArtifactAction {
   src: string | undefined;
   srcdoc: string | undefined;
+  subtitle: string | undefined;
 }
 
 type ArtifactText =
@@ -50,6 +52,8 @@ type ArtifactText =
  *
  * @whenToUse present a generated page, document, chart or component that has revisions.
  * @whenNotToUse present a short source snippet or a file without preview controls.
+ * @slot before-download - Application-authored action before Download.
+ * @slot after-download - Application-authored action after Download.
  * @slot preview - Application-authored preview content used in place of the iframe.
  * @part frame - The outer artifact surface.
  * @part header - Type, title, version and controls.
@@ -69,6 +73,9 @@ export class KiArtifact {
 
   /** Visible artifact type, such as HTML, Markdown or Chart. Also hints at the source grammar. */
   @Prop() kind = '';
+
+  /** Optional supporting context displayed below the heading. */
+  @Prop() subtitle?: string;
 
   /** Displayed revision, starting at one. Set it with or after the requested revision's content. */
   @Prop() version = 1;
@@ -199,6 +206,7 @@ export class KiArtifact {
         version,
         src: this.src,
         srcdoc: this.srcdoc,
+        subtitle: this.subtitle,
       };
       this.requested = undefined;
     }
@@ -271,7 +279,7 @@ export class KiArtifact {
   render() {
     this.localized = localizer(this.host, 'ki-artifact');
     if (!this.displayed) return;
-    const { heading, kind, version, src, srcdoc } = this.displayed;
+    const { heading, kind, version, src, srcdoc, subtitle } = this.displayed;
     const revision = { heading, kind, version };
     const name = heading || this.t('label');
     const count = this.versionCount;
@@ -287,12 +295,12 @@ export class KiArtifact {
       <section part="frame" aria-label={name}>
         <div part="header">
           <span class="tile" aria-hidden="true">
-            <ki-icon name="code" />
+            <ki-icon name={this.previewOnly && kind === 'chart' ? 'chart-column' : 'code'} />
           </span>
           <div class="identity">
             <bdi>{name}</bdi>
             <span class="meta">
-              {kind && <bdi>{kind}</bdi>}
+              {(subtitle ?? kind) && <bdi>{subtitle ?? kind}</bdi>}
               <span role="status" aria-atomic="true">
                 {versionText}
               </span>
@@ -370,6 +378,7 @@ export class KiArtifact {
                 />
               </span>
             )}
+            <slot name="before-download" />
             <ki-icon-button
               size="sm"
               variant="quaternary"
@@ -379,6 +388,7 @@ export class KiArtifact {
             >
               <ki-icon name="download" />
             </ki-icon-button>
+            <slot name="after-download" />
             {!this.hideOpen && (
               <ki-icon-button
                 size="sm"

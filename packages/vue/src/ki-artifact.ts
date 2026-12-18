@@ -12,6 +12,7 @@ import { defineCustomElement as defineKiArtifact } from '@kimen/elements/compone
 export const KiArtifact: StencilVueComponent<JSX.KiArtifact> = /*@__PURE__*/ defineContainer<JSX.KiArtifact>('ki-artifact', defineKiArtifact, [
   'heading',
   'kind',
+  'subtitle',
   'version',
   'versions',
   'view',

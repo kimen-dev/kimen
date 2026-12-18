@@ -45,6 +45,25 @@ export default defineConfig({
       screenshotFailures: false,
       instances: [{ browser: engine, fileParallelism: false }],
       commands: {
+        applyBlockTheme: defineBrowserCommand(
+          async ({ page }, frameName: string, theme: string) => {
+            const frame = page.frame({ name: frameName });
+            if (frame === null) throw new Error(`Missing browser fixture ${frameName}`);
+            const css = await readFile(
+              requireElements.resolve('@kimen/tokens/css/material3'),
+              'utf8',
+            );
+            await frame.evaluate(
+              ({ css, theme }) => {
+                const sheet = new CSSStyleSheet();
+                sheet.replaceSync(css);
+                document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+                document.documentElement.setAttribute('data-ki-theme', theme);
+              },
+              { css, theme },
+            );
+          },
+        ),
         scanBlockAccessibility: defineBrowserCommand(async ({ page }, frameName: string) => {
           const frame = page.frame({ name: frameName });
           if (frame === null) throw new Error(`Missing browser fixture ${frameName}`);

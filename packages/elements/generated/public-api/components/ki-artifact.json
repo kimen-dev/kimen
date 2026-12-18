@@ -137,6 +137,14 @@
         "required": false,
         "type": "string | undefined"
       },
+      "subtitle": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional supporting context displayed below the heading.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "version": {
         "default": "1",
         "deprecatedSince": null,
@@ -331,6 +339,14 @@
         "required": false,
         "type": null
       },
+      "--ki-layout-spacing-20xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The 20xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-layout-spacing-md": {
         "default": null,
         "deprecatedSince": null,
@@ -371,10 +387,50 @@
         "required": false,
         "type": null
       },
+      "--ki-surface-s2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-family-body": {
         "default": null,
         "deprecatedSince": null,
         "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-body-1": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height body 1.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -595,6 +651,14 @@
         "required": false,
         "type": "string | undefined"
       },
+      "subtitle": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional supporting context displayed below the heading.",
+        "replacement": null,
+        "required": false,
+        "type": "string | undefined"
+      },
       "version": {
         "default": "1",
         "deprecatedSince": null,
@@ -637,6 +701,22 @@
       }
     },
     "slots": {
+      "after-download": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Application-authored action after Download.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "before-download": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Application-authored action before Download.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "preview": {
         "default": null,
         "deprecatedSince": null,

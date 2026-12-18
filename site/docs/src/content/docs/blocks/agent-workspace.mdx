@@ -5,14 +5,18 @@ description: Keep the conversation next to the artifact the agent produced.
 
 import BlockExample from '../../../components/BlockExample.astro';
 
-Use Agent Workspace for a conversation with a chart or text result that people
+Use Agent Workspace for a conversation with a chart, text or HTML result that people
 can inspect and download.
 
 ## For agents
 
 Call `kimen_list_blocks`, then `kimen_get_block` with `{"id":"agent-workspace"}`.
 Supply `conversation.label` and `conversation.messages` with distinct message
-keys. Give the artifact exactly one of `chart` or `body`, matching `kind`.
+keys. Event messages can optionally supply `iconName` (a glyph registered by
+the host, such as `database`). Give the optional artifact exactly one of `chart`
+or `body`, matching `kind` (`chart`, `text` or `html`). HTML uses the artifact’s
+sandboxed inline preview and its offline resource policy. Supply `subtitle`
+to describe the source below the artifact title.
 Set `version` within `versions`. Both default to 1. Declare `changeVersion`
 when there is more than one version.
 
@@ -36,11 +40,13 @@ incompatible source rejects the spec.
   supplies the download for that revision. Keep the artifact title within 256
   characters for these two action payloads.
 - Optional `artifact.pin.action` and `artifact.dismiss.action` send the button
-  props `{ size: "sm", type: "button", variant: "quaternary" }`.
+  props `{ size: "sm", type: "button", variant: "quaternary" }`. Dismiss closes
+  the local result. Return the same workspace `id` with `artifact` omitted to
+  keep the conversation and follow-up composer without a result.
 
 ## Accessibility
 
 Label the conversation, prompt, and resize separator. On a compact surface,
 the artifact opens in a dialog. Give the Open and Close controls clear labels.
-Same-ID updates keep an open artifact dialog open. Use `artifact.announcement`
+Same-ID updates keep an open artifact dialog open while the artifact is present. Use `artifact.announcement`
 to describe a result change for assistive technology.

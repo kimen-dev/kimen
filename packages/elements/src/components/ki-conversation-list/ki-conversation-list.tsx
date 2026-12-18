@@ -30,6 +30,8 @@ import { conversationHref } from './ki-conversation-list.href';
  * @whenToUse Let people find and reopen previous assistant conversations.
  * @whenNotToUse Display messages in a conversation or app-wide destinations.
  * @part history - The navigation enclosure.
+ * @part open - Control opening a conversation.
+ * @part title - Conversation title.
  * @part row - A history row.
  * @part group-label - A calendar group caption.
  * @part actions - The head of the history.
@@ -291,6 +293,7 @@ export class KiConversationList {
           <Control
             key="open"
             class="row-control open"
+            part="open"
             aria-current={current ? 'page' : undefined}
             aria-label={metadata ? item.title : undefined}
             aria-describedby={metadata ? descriptionId : undefined}
@@ -298,7 +301,7 @@ export class KiConversationList {
             {...action}
           >
             <span class="row-text">
-              <span class="title" dir="auto">
+              <span class="title" part="title" dir="auto">
                 {item.title}
               </span>
               {metadata && (

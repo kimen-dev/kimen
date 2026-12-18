@@ -1876,6 +1876,14 @@
               "format": "text"
             },
             {
+              "name": "subtitle",
+              "fieldName": "subtitle",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Optional supporting context displayed below the heading."
+            },
+            {
               "name": "version",
               "fieldName": "version",
               "type": {
@@ -2130,6 +2138,17 @@
             },
             {
               "kind": "field",
+              "name": "subtitle",
+              "privacy": "public",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Optional supporting context displayed below the heading.",
+              "attribute": "subtitle",
+              "reflects": false
+            },
+            {
+              "kind": "field",
               "name": "version",
               "privacy": "public",
               "type": {
@@ -2220,6 +2239,14 @@
             }
           ],
           "slots": [
+            {
+              "name": "after-download",
+              "description": "Application-authored action after Download."
+            },
+            {
+              "name": "before-download",
+              "description": "Application-authored action before Download."
+            },
             {
               "name": "preview",
               "description": "Application-authored preview content used in place of the iframe."
@@ -2340,6 +2367,11 @@
               "default": "var(--ki-space-xxs)"
             },
             {
+              "name": "--ki-layout-spacing-20xl",
+              "description": "The 20xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-20xl)"
+            },
+            {
               "name": "--ki-layout-spacing-md",
               "description": "The md spacing step for a stack or grid gap.",
               "default": "var(--ki-space-md)"
@@ -2366,9 +2398,36 @@
               "material3Default": "var(--ki-surface-s0)"
             },
             {
+              "name": "--ki-surface-s2",
+              "description": "semantic color for surface s2.",
+              "default": "light-dark(var(--ki-color-gray-100),var(--ki-color-dark-800))",
+              "material3Default": "light-dark(#f3edf7,#211f26)"
+            },
+            {
+              "name": "--ki-text-med-em",
+              "description": "semantic color for text med em.",
+              "default": "light-dark(#5e5953,#bfbcb6)",
+              "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
               "name": "--ki-typography-family-body",
               "description": "semantic font family for typography family body.",
               "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-line-height-body-1",
+              "description": "semantic dimension for typography line height body 1.",
+              "default": "var(--ki-font-line-height-body-1)"
+            },
+            {
+              "name": "--ki-typography-line-height-caption-2",
+              "description": "semantic dimension for typography line height caption 2.",
+              "default": "var(--ki-font-line-height-caption-2)"
+            },
+            {
+              "name": "--ki-typography-size-caption-2",
+              "description": "semantic dimension for typography size caption 2.",
+              "default": "var(--ki-font-size-caption-2)"
             },
             {
               "name": "--ki-typography-weight-body-medium",
@@ -10839,6 +10898,15 @@
               "description": "Accessible description of the group role. Defaults to chart."
             },
             {
+              "name": "compact",
+              "fieldName": "compact",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "default": "false",
+              "description": "Compact embedded bar or trend plot with accessible readings."
+            },
+            {
               "name": "conversion-label",
               "fieldName": "conversionLabel",
               "type": {
@@ -11176,6 +11244,18 @@
               "description": "Series or tracker status field, or quantitative heatmap measure.",
               "reflects": false,
               "catalogStructured": "chart-color"
+            },
+            {
+              "kind": "field",
+              "name": "compact",
+              "privacy": "public",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "default": "false",
+              "description": "Compact embedded bar or trend plot with accessible readings.",
+              "attribute": "compact",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -19943,8 +20023,16 @@
               "description": "The navigation enclosure."
             },
             {
+              "name": "open",
+              "description": "Control opening a conversation."
+            },
+            {
               "name": "row",
               "description": "A history row."
+            },
+            {
+              "name": "title",
+              "description": "Conversation title."
             }
           ],
           "cssProperties": [

@@ -26,6 +26,10 @@ Assign channels and data as properties. To name host-owned data, use
 `data: { source: 'daily-runs' }` and supply a synchronous `resolveSource`
 function. A catalog spec can name a source. The host supplies the resolver.
 
+For a bar, line or area chart already framed by an artifact, `compact` removes the
+inner card and visually hides the heading and description while retaining their
+accessible names. The compact plot is 130 pixels high.
+
 Use View data to read exact values. Tab reaches the plot once. Arrow keys
 inspect the values, Home and End jump to the ends, Escape dismisses the popup
 and Enter emits `ki-select` with the selected datum. A multi-series band

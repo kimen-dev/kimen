@@ -90,3 +90,32 @@ iframe {
     min-block-size: var(--ki-layout-touch-target);
   }
 }
+
+/* Inset previews have a compact two-line identity and a neutral icon tile. */
+:host([preview-only]) .identity {
+  flex: 1 1 min(var(--ki-layout-spacing-20xl), 100%);
+  line-height: var(--ki-typography-line-height-body-1);
+}
+
+:host([preview-only]) .identity > bdi,
+:host([preview-only]) .meta > bdi {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+:host([preview-only]) .meta {
+  color: var(--ki-text-med-em);
+  font-size: var(--ki-typography-size-caption-2);
+  line-height: var(--ki-typography-line-height-caption-2);
+}
+
+:host([preview-only]) .tile {
+  color: var(--ki-text-med-em);
+  background: var(--ki-surface-s2);
+}
+
+:host([preview-only]) .controls {
+  align-items: center;
+  gap: var(--ki-layout-spacing-md);
+}

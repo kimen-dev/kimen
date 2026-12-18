@@ -174,8 +174,10 @@ export function KiChart(props: KiChartProps): ReactElement {
       ? donutParts(model.bands, otherLabel, preparedX, preparedY)
       : undefined;
   const minimum = tokens['ki-control-size-touch'];
-  const width = Math.max(minimum, measured ?? window.width - 2 * tokens['ki-chart-padding']);
-  const height = plotHeight(type, model, minimum);
+  const compact = options.compact && (type === 'bar' || type === 'line' || type === 'area');
+  const padding = compact ? tokens['ki-layout-spacing-zero'] : tokens['ki-chart-padding'];
+  const width = Math.max(minimum, measured ?? window.width - 2 * padding);
+  const height = plotHeight(type, model, minimum, compact);
   const ranked = type === 'bar-list' && model ? rankedRows(model) : undefined;
   const grid = model?.grid;
   const hasData = Boolean(grid?.cells.length ?? model?.sankey ?? model?.bands.length);
@@ -274,9 +276,9 @@ export function KiChart(props: KiChartProps): ReactElement {
       style={{
         direction,
         minWidth: tokens['ki-layout-spacing-zero'],
-        backgroundColor: tokens['ki-chart-bg'],
-        padding: tokens['ki-chart-padding'],
-        borderRadius: tokens['ki-chart-radius'],
+        backgroundColor: compact ? tokens['ki-surface-transparent'] : tokens['ki-chart-bg'],
+        padding,
+        borderRadius: compact ? tokens['ki-layout-spacing-zero'] : tokens['ki-chart-radius'],
         gap: tokens['ki-chart-gap'],
       }}
     >

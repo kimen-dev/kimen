@@ -266,3 +266,20 @@ it('S13 reserves separate 44px touch targets for the revision controls', async (
   const event = requested.mock.calls[0]?.[0] as CustomEvent<{ version: number }> | undefined;
   expect(event?.detail.version).toBe(1);
 });
+
+it('S14 displays a subtitle and adjacent application actions in the toolbar', async () => {
+  const artifact = mount({
+    heading: 'Failed runs',
+    kind: 'chart',
+    subtitle: 'From the runs table',
+  });
+  const action = document.createElement('button');
+  action.slot = 'before-download';
+  action.textContent = 'Add to dashboard';
+  artifact.append(action);
+  await expect.element(page.getByText('From the runs table')).toBeVisible();
+  await expect.element(page.getByRole('button', { name: 'Add to dashboard' })).toBeVisible();
+  const slot = artifact.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="before-download"]');
+  expect(slot?.assignedElements()).toEqual([action]);
+  await expect.element(page.getByRole('button', { name: 'Download' })).toBeVisible();
+});
