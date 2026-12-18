@@ -15,8 +15,12 @@
   },
   "./ki-filter-bar": {
     "filter-applied": 2320,
+    "filter-quick": 579,
     "ki-segment": 177,
     "ki-segmented-control": 1037,
+    "shared:filter-applied+filter-quick": 1852,
+    "shared:filter-applied+filter-quick+ki-segment+ki-segmented-control": 364,
+    "shared:filter-applied+filter-quick+ki-segmented-control": 453,
     "shared:filter-applied+ki-segment+ki-segmented-control": 364,
     "shared:filter-applied+ki-segmented-control": 445,
     "shared:ki-segment+ki-segmented-control": 1382
