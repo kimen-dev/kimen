@@ -11,7 +11,7 @@ import { tokens as chipGroup } from '@kimen/react-native/theme/onmars/ki-chip-gr
 import { tokens as filterBar } from '@kimen/react-native/theme/onmars/ki-filter-bar';
 import { tokens as segmented } from '@kimen/react-native/theme/onmars/ki-segmented-control';
 import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
-import { announce, hosts, renderThemed, styles, themed } from './support.js';
+import { announce, hosts, renderThemed, state, styles, themed } from './support.js';
 
 const groups = [chip, chipGroup, filterBar, segmented, select];
 const filters = [
@@ -191,15 +191,18 @@ it('S12 toggles quick options directly and renders the toolbar action', async ()
     { groups },
   );
   expect(await screen.findByRole('group', { name: 'City' })).toBeTruthy();
-  expect(await screen.findByRole('togglebutton', { name: 'Rome', checked: true })).toBeTruthy();
+  // The role matcher filters checked state for checkbox, radio and switch roles only.
+  const rome = await screen.findByRole('togglebutton', { name: 'Rome' });
+  expect(state(rome).checked).toBe(true);
   await fireEvent.press(await screen.findByRole('togglebutton', { name: 'Paris' }));
   expect(change).toHaveBeenLastCalledWith({
     value: { city: ['rome', 'paris'], search: '', timeRange: '' },
   });
-  expect(await screen.findByRole('togglebutton', { name: 'Paris', checked: true })).toBeTruthy();
-  await fireEvent.press(screen.getByRole('togglebutton', { name: 'Rome', checked: true }));
+  expect(state(await screen.findByRole('togglebutton', { name: 'Paris' })).checked).toBe(true);
+  await fireEvent.press(await screen.findByRole('togglebutton', { name: 'Rome' }));
   expect(change).toHaveBeenLastCalledWith({
     value: { city: ['paris'], search: '', timeRange: '' },
   });
+  expect(state(await screen.findByRole('togglebutton', { name: 'Rome' })).checked).toBe(false);
   expect(screen.getByText('New ticket')).toBeTruthy();
 });
