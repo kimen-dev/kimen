@@ -86,15 +86,15 @@ describe('Kimen MCP server: render (038 S9-S11)', () => {
   });
 
   it.each([
-    ['ki-icon name x', { component: 'ki-icon', props: { name: 'x' } }, 'root.props.name'],
+    ['ki-icon name copy', { component: 'ki-icon', props: { name: 'copy' } }, 'root.props.name'],
     [
       'ki-icon name chevron-down',
       { component: 'ki-icon', props: { name: 'chevron-down' } },
       'root.props.name',
     ],
     [
-      'ki-empty-state icon-name x',
-      { component: 'ki-empty-state', props: { heading: 'Nothing here', 'icon-name': 'x' } },
+      'ki-empty-state icon-name copy',
+      { component: 'ki-empty-state', props: { heading: 'Nothing here', 'icon-name': 'copy' } },
       'root.props.icon-name',
     ],
   ])(
@@ -117,17 +117,21 @@ describe('Kimen MCP server: render (038 S9-S11)', () => {
     },
   );
 
-  it('S14: the binary accepts the stock glyph in an icon-name prop too', async () => {
-    const spec = {
-      root: {
-        component: 'ki-empty-state',
-        props: { heading: 'Nothing here', 'icon-name': 'circle-check' },
-      },
-      version: 1,
-    };
-    const accepted = await render(spec);
-    expect(accepted.isError).not.toBe(true);
-  });
+  it.each(['circle-check', 'x'])(
+    'S14: the binary accepts the stock glyph %s in an icon-name prop too',
+    async (name) => {
+      const spec = {
+        root: {
+          component: 'ki-empty-state',
+          props: { heading: 'Nothing here', 'icon-name': name },
+        },
+        version: 1,
+      };
+      const accepted = await render(spec);
+      expect(accepted.isError).not.toBe(true);
+      expect(accepted.structuredContent).toEqual({ [KIMEN_SURFACE_KEY]: { spec } });
+    },
+  );
 
   it('S10: a spec containing an "iframe" is never rendered: the validation issues come back instead', async () => {
     const spec = {

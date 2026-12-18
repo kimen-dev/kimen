@@ -332,7 +332,7 @@ describe('the delivered document is a complete Kimen surface', () => {
     expect(host.violations).toEqual([]);
   });
 
-  it('S14 offers specs only the stock selection, never the glyphs its components draw', async () => {
+  it('S14 refuses component glyphs outside the stock selection', async () => {
     const host = await embed({ hostContext: { theme: 'light' } });
     const iconSpec = (name: string, label: string) => ({
       root: { component: 'ki-icon', props: { label, name } },
@@ -343,17 +343,23 @@ describe('the delivered document is a complete Kimen surface', () => {
     const registry = (
       host.view as unknown as Record<symbol, ReadonlyMap<string, string> | undefined>
     )[Symbol.for('kimen.icon-registry.v1')];
-    expect(registry?.has('x')).toBe(true);
+    expect(registry?.has('copy')).toBe(true);
     expect(registry?.has('chevron-down')).toBe(true);
+
+    host.send(toolResult(iconSpec('x', 'Close glyph')));
+    await expect.element(surfaceFrame().getByRole('img', { name: 'Close glyph' })).toBeVisible();
 
     host.send(toolResult(iconSpec('circle-check', 'Confirmed')));
     await expect.element(surfaceFrame().getByRole('img', { name: 'Confirmed' })).toBeVisible();
 
-    host.send(toolResult(iconSpec('x', 'Close glyph')));
+    host.send(toolResult(iconSpec('copy', 'Copy glyph')));
     host.send(toolResult(iconSpec('chevron-down', 'Chevron glyph')));
     host.send(
       toolResult({
-        root: { component: 'ki-empty-state', props: { heading: 'Nothing here', 'icon-name': 'x' } },
+        root: {
+          component: 'ki-empty-state',
+          props: { heading: 'Nothing here', 'icon-name': 'copy' },
+        },
         version: 1,
       }),
     );
@@ -364,7 +370,7 @@ describe('the delivered document is a complete Kimen surface', () => {
     // Each refusal is atomic: the confirmed glyph is still the surface.
     await expect.element(surfaceFrame().getByRole('img', { name: 'Confirmed' })).toBeVisible();
     await expect
-      .element(surfaceFrame().getByRole('img', { name: 'Close glyph' }))
+      .element(surfaceFrame().getByRole('img', { name: 'Copy glyph' }))
       .not.toBeInTheDocument();
     await expect
       .element(surfaceFrame().getByRole('img', { name: 'Chevron glyph' }))

@@ -88,11 +88,12 @@ Feature: ki-icon displays an imported Lucide glyph
     Then the server and packaged surface accept circle-check and diagnose house
 
   # S14
-  Scenario: Offer specs only the selected glyphs, never a component's own
-    Given the stock MCP surface has selected circle-check and its components draw x and triangle-alert
-    When a spec names circle-check, x or triangle-alert
-    Then the server and packaged surface accept circle-check
-    And both reject x and triangle-alert with the unavailable-icon issue
+  Scenario: Refuse component glyphs outside the stock selection
+    Given the stock MCP surface has selected circle-check and x
+    And its components draw copy and chevron-down
+    When a spec names circle-check, x, copy or chevron-down
+    Then the server and packaged surface accept circle-check and x
+    And both reject copy and chevron-down with the unavailable-icon issue
     And a component's icon-name prop is held to the same selection
 
   # S15
