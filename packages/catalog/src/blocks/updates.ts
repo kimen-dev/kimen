@@ -17,11 +17,11 @@ const pageLayouts = new Set([
 ]);
 const editors = 'ki-input, ki-textarea, ki-prompt-input';
 const choiceFields = 'ki-select, ki-radio-group, ki-combobox';
-const draftFields = `${editors}, ${choiceFields}`;
+const draftFields = `${editors}, ${choiceFields}, ki-switch`;
 const liveRegion = '[role="status"], [role="alert"], [aria-live]:not([aria-live="off"])';
 const built = new WeakMap<Element, UiSpecNode>();
 const refreshed = new WeakSet<Element>();
-const submitted = new WeakMap<Element, Set<string>>();
+const submitted = new WeakMap<Element, Set<string | boolean>>();
 const carried = new WeakSet<Element>();
 
 export function rememberBlockNode(element: Element, node: UiSpecNode): void {
@@ -104,11 +104,11 @@ export function noteBlockCollection(
     const field = fieldOf(id);
     const value = data[key];
     if (
-      typeof value === 'string' &&
+      (typeof value === 'string' || typeof value === 'boolean') &&
       field?.matches(draftFields) &&
       blockPage(field) !== undefined
     ) {
-      const pending = submitted.get(field) ?? new Set<string>();
+      const pending = submitted.get(field) ?? new Set<string | boolean>();
       pending.add(value);
       submitted.set(field, pending);
     }
@@ -119,7 +119,11 @@ export function hasCarriedDraft(element: Element): boolean {
   return carried.has(element);
 }
 
-function draftValue(field: Element, target: Element): string | string[] | undefined {
+function draftValue(field: Element, target: Element): string | string[] | boolean | undefined {
+  if (field.matches('ki-switch')) {
+    const checked: unknown = Reflect.get(field, 'checked');
+    return typeof checked === 'boolean' ? checked : undefined;
+  }
   const value: unknown = textEditor(field)?.value ?? Reflect.get(field, 'value');
   if (field.matches(editors)) return typeof value === 'string' ? value : undefined;
   // A local choice stays valid only while the host still offers that option.
@@ -150,18 +154,24 @@ function carryBlockDrafts(previous: Element, next: Element): void {
       if (target === undefined) continue;
       const value = draftValue(field, target);
       if (value === undefined) continue;
-      const prior = built.get(field)?.props?.['value'];
-      const authored = built.get(target)?.props?.['value'];
+      const prop = field.matches('ki-switch') ? 'checked' : 'value';
+      const prior = built.get(field)?.props?.[prop];
+      const authored = built.get(target)?.props?.[prop];
       const pending = submitted.get(field);
       // A repeated host value or an echo of the action acknowledges older
       // data. A different authored value replaces the local draft.
-      const acknowledged = typeof authored === 'string' && pending?.delete(authored) === true;
+      const acknowledged =
+        (typeof authored === 'string' || typeof authored === 'boolean') &&
+        pending?.delete(authored) === true;
       if (authored !== undefined && authored !== prior && !acknowledged) continue;
       if (pending !== undefined && pending.size !== 0) submitted.set(target, pending);
       const encoded = Array.isArray(value) ? JSON.stringify(value) : value;
-      const defaultValue = Array.isArray(value) ? '[]' : '';
-      if (encoded !== (prior ?? defaultValue) && encoded !== (authored ?? defaultValue)) {
-        Reflect.set(target, 'value', value);
+      const defaultValue = typeof value === 'boolean' ? false : Array.isArray(value) ? '[]' : '';
+      if (
+        (acknowledged || encoded !== (prior ?? defaultValue)) &&
+        encoded !== (authored ?? defaultValue)
+      ) {
+        Reflect.set(target, prop, value);
         carried.add(target);
       }
     }

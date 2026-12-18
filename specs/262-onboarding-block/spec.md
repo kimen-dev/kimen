@@ -2,9 +2,9 @@
 
 ## Derived from
 
-Page Header supplies the greeting, Progress describes completion, and the ordered checklist uses Card surfaces, Badge state text, Icon and Button. The help card uses Button for the host video and docs action. Hosts can supply an allowed documentation URL for Link. An optional Tour anchors tips to checklist steps.
+Page Header supplies the greeting, Progress describes completion, and the ordered checklist uses Card surfaces, Badge state text, Icon and Button. Current and future steps use numbered circles derived from Indicator and checked/selected ink tokens. The help card uses Feature Icon and Button with a play glyph for the host video and docs action. Hosts can supply an allowed documentation URL for Link. An optional Tour anchors tips to checklist steps.
 
-The host supplies localized state labels and a progress sentence. The numeric value is counted from the authored states. The current task leads the actionable steps and is the only primary action.
+The host supplies localized state labels and a compatibility progress sentence. Cards retain visible state badges, with trailing controls and a success check in place of the completed number. The help panel shares the heading row on wide surfaces and follows the checklist on narrow surfaces. The numeric value is counted from the authored states. The current task leads the actionable steps and is the only primary action.
 
 | Family | Scenarios | Rationale |
 | --- | --- | --- |

@@ -55,6 +55,32 @@ it('normalizes known optional block fields and preserves unknown data for the va
   expect(validateUiSpec(normalizeEmission(invalid)).ok).toBe(false);
 });
 
+it('normalizes strict Create Record sections with field placeholders and encoded schemas', () => {
+  const block = getBlock('create-record');
+  if (block === undefined) throw new Error('Missing Create Record example');
+  const base = { key: 'basics', title: 'Basics', why: 'Workspace identity.' };
+  const inline = {
+    ...base,
+    fields: [{ key: 'name', type: 'text', label: 'Name', value: null, required: null, help: null }],
+  };
+  const properties = { name: { type: 'string', title: 'Name' } };
+  const schema = { type: 'object', properties: JSON.stringify(properties), required: ['name'] };
+  const defs = JSON.stringify({ basics: { type: 'object', properties, required: ['name'] } });
+  const sections = [inline, { ...base, schema }, { ...base, schema: { $ref: '#/defs/basics' } }];
+  for (const section of sections) {
+    const spec = { ...block.example, root: { ...block.example.root, defs, sections: [section] } };
+    expect(validateUiSpec(normalizeEmission(spec)).ok).toBe(true);
+  }
+  const invalid = {
+    ...block.example,
+    root: {
+      ...block.example.root,
+      sections: [{ ...base, schema: { ...schema, properties: 'not JSON' } }],
+    },
+  };
+  expect(validateUiSpec(normalizeEmission(invalid)).ok).toBe(false);
+});
+
 it('publishes the same field-key restriction as Settings preflight', () => {
   const block = getBlock('settings');
   if (block === undefined) throw new Error('Missing settings example');

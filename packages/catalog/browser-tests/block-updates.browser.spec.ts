@@ -203,6 +203,58 @@ it.each(['agent-workspace', 'chat-welcome'])(
   },
 );
 
+it('S11 keeps schema-defined fields addressable when a host echoes the draft', async () => {
+  const spec = example('create-record');
+  const initial = {
+    ...spec,
+    actions: [...spec.actions, 'save'],
+    root: {
+      ...spec.root,
+      draft: { action: 'save', label: 'Save draft', status: 'Unsaved' },
+      sections: [
+        {
+          key: 'basics',
+          title: 'Basics',
+          why: 'Workspace identity.',
+          schema: {
+            type: 'object',
+            properties: { name: { type: 'string', title: 'Name', default: 'Old name' } },
+          },
+        },
+      ],
+    },
+  };
+  render(initial);
+  const name = page.getByRole('textbox', { name: 'Name' });
+  await name.fill('Saved name');
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  expect(actions).toMatchObject([{ action: 'save', data: { 'field-name': 'Saved name' } }]);
+  await name.fill('New name');
+  render({
+    ...initial,
+    root: {
+      ...initial.root,
+      sections: [
+        {
+          key: 'basics',
+          title: 'Basics',
+          why: 'Workspace identity.',
+          schema: {
+            type: 'object',
+            properties: { name: { type: 'string', title: 'Name', default: 'Saved name' } },
+          },
+        },
+      ],
+    },
+  });
+  await expect.element(name).toHaveValue('New name');
+  await page.getByRole('button', { name: 'Create workspace' }).click();
+  expect(actions).toMatchObject([
+    { action: 'save' },
+    { action: 'create', data: { 'field-name': 'New name' } },
+  ]);
+});
+
 it('preserves edits newer than Save draft, honors host values, and updates the mounted status', async () => {
   const spec = example('create-record');
   const fields = [

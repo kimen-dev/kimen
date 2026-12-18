@@ -3846,7 +3846,8 @@ export const catalogStructure: Catalog = {
       "description": "A native list of items in meaningful order.",
       "events": {},
       "props": {
-        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["checklist"]}
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["checklist"]},
+        "role": {"type":"enum","values":["list"],"description":"Preserve ordered-list semantics when markers are styled."}
       },
       "slots": {
         "": "Only li children, in reading order."
@@ -3859,7 +3860,7 @@ export const catalogStructure: Catalog = {
       "description": "A native paragraph (`<p>`) of running text that takes the host page's typography.",
       "events": {},
       "props": {
-        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["visually-hidden"]},
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["visually-hidden","step-number"]},
         "role": {"type":"enum","values":["status"],"description":"Announce updated status text politely."}
       },
       "slots": {
@@ -3874,7 +3875,8 @@ export const catalogStructure: Catalog = {
       "events": {},
       "props": {
         "aria-label": {"description":"The accessible name for this region.","type":"string"},
-        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["states","settings-group","settings-groups","pricing","dashboard","report","agent-workspace","chat-welcome","create-record","list-detail-list","list-detail-record","onboarding","settings-card","danger-zone","plan","plan-recommended","pane","form-section","record-detail"]}
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["states","settings-group","settings-groups","pricing","dashboard","report","agent-workspace","chat-welcome","create-record","list-detail-list","list-detail-record","onboarding","settings-card","danger-zone","plan","plan-recommended","pane","form-section","record-detail"]},
+        "role": {"type":"enum","values":["group"],"description":"Identify a named form group without adding a landmark."}
       },
       "slots": {
         "": "The content of this region."

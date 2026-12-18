@@ -58,3 +58,21 @@ Feature: Create Record and List Detail patterns
     Given a ticket list with a focused search and one match
     When the host returns no matching records
     Then the result status reports zero and the named list remains available
+
+  # S11
+  Scenario: Schema-defined sections collect the same values as inline fields
+    Given a Create Record section that references a local object schema with a required Name and a Private switch
+    When the person submits a valid record
+    Then the create intent carries the name and boolean switch under their field keys
+
+  # S12
+  Scenario: A schema section cannot bypass field validation
+    Given an empty required Name from a section schema
+    When the person saves a draft
+    Then Name receives focus and no save intent leaves
+
+  # S13
+  Scenario: Invite options distinguish people with the same name
+    Given a Members combobox with a search placeholder and option descriptions
+    When the person searches for an invitee
+    Then the search field and each matching option expose the authored copy

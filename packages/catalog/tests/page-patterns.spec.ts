@@ -566,6 +566,124 @@ it('S1 names two Create Record groups and collects only their authored fields', 
   expect(all.find(({ action }) => action === 'cancel')?.collect).toBeUndefined();
 });
 
+const recordSchema = {
+  type: 'object',
+  properties: {
+    name: { type: 'string', title: 'Name' },
+    private: { type: 'boolean', title: 'Private workspace', default: true },
+  },
+  required: ['name'],
+};
+
+function schemaRecord(schema: unknown, fields?: unknown, defs: unknown = { basics: recordSchema }) {
+  const authored = example('create-record');
+  return {
+    ...authored,
+    root: {
+      ...authored.root,
+      defs,
+      sections: [
+        {
+          key: 'basics',
+          title: 'Basics',
+          why: 'Workspace identity.',
+          schema,
+          ...(fields === undefined ? {} : { fields }),
+        },
+      ],
+    },
+  };
+}
+
+it.each([recordSchema, { $ref: '#/defs/basics' }])(
+  'S6 expands a schema section inside the guarded form',
+  (schema) => {
+    const prepared = prepareUiSpec(schemaRecord(schema));
+    if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
+    const all = nodes(prepared.spec.root);
+    const name = nodeMatching(all, ({ component }) => component === 'ki-input');
+    const privacy = nodeMatching(all, ({ component }) => component === 'ki-switch');
+    expect(name.props).toMatchObject({ label: 'Name', name: 'name', required: true });
+    expect(privacy.props).toMatchObject({ checked: true, name: 'private' });
+    expect(privacy.slots?.['']).toEqual(['Private workspace']);
+    expect(all.find(({ action }) => action === 'create')?.collect).toEqual({
+      'field-name': name.id,
+      'field-private': privacy.id,
+    });
+  },
+);
+
+it.each([
+  schemaRecord({ $ref: '#/defs/missing' }),
+  schemaRecord({ $ref: 'https://example.com/schema' }),
+  schemaRecord(recordSchema, [{ key: 'extra', type: 'text', label: 'Extra' }]),
+  schemaRecord({ ...recordSchema, required: ['unknown'] }),
+  schemaRecord({ ...recordSchema, additionalProperties: true }),
+  schemaRecord({ ...recordSchema, properties: {} }),
+  schemaRecord({ ...recordSchema, properties: { name: { type: 'string', default: false } } }),
+])('S7 rejects an ambiguous or unsupported section schema', (authored) => {
+  expect(prepareUiSpec(authored).ok).toBe(false);
+});
+
+it('S11 rejects duplicate keys across schema and inline sections', () => {
+  const authored = schemaRecord(recordSchema);
+  expect(
+    prepareUiSpec({
+      ...authored,
+      root: {
+        ...authored.root,
+        sections: [
+          ...authored.root.sections,
+          {
+            key: 'other',
+            title: 'Other',
+            why: 'Other details',
+            fields: [{ key: 'name', type: 'text', label: 'Name' }],
+          },
+        ],
+      },
+    }).ok,
+  ).toBe(false);
+});
+
+it('S13 forwards combobox search and option copy alongside an inline switch', () => {
+  const authored = example('create-record');
+  const prepared = prepareUiSpec({
+    ...authored,
+    root: {
+      ...authored.root,
+      sections: [
+        {
+          key: 'members',
+          title: 'Members',
+          why: 'Invite people.',
+          fields: [
+            { key: 'private', type: 'switch', label: 'Private workspace', value: true },
+            {
+              key: 'invite',
+              type: 'combobox',
+              label: 'Invite',
+              placeholder: 'Search people',
+              options: [{ key: 'ana', label: 'Ana', description: 'ana@example.com' }],
+            },
+          ],
+        },
+      ],
+    },
+  });
+  if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
+  const all = nodes(prepared.spec.root);
+  expect(nodeMatching(all, ({ component }) => component === 'ki-switch').props).toMatchObject({
+    checked: true,
+  });
+  expect(nodeMatching(all, ({ component }) => component === 'ki-combobox').props).toMatchObject({
+    placeholder: 'Search people',
+  });
+  expect(nodeMatching(all, ({ component }) => component === 'ki-option').props).toMatchObject({
+    description: 'ana@example.com',
+  });
+});
+
 it('accepts numeric retention choices without treating them as field identifiers', () => {
   const authored = example('create-record');
   const root = {
