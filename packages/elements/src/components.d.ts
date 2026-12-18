@@ -513,6 +513,10 @@ export namespace Components {
          */
         "srcdoc"?: string;
         /**
+          * Optional supporting context displayed below the heading.
+         */
+        "subtitle"?: string;
+        /**
           * Displayed revision, starting at one. Set it with or after the requested revision's content.
           * @default 1
          */
@@ -1323,6 +1327,11 @@ export namespace Components {
           * @catalogStructured chart-color
          */
         "color"?: ChartField | MeasureChannel;
+        /**
+          * Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.
+          * @default false
+         */
+        "compact"?: boolean;
         /**
           * Funnel conversion label.
           * @default 'Continue'
@@ -3902,6 +3911,10 @@ export namespace Components {
           * @default 'Filters'
          */
         "label": string;
+        /**
+          * Presents filter choices as `ki-chip` toggles.
+         */
+        "quick"?: boolean;
         /**
           * Remove action name. Use {label} for the choice's label.
           * @default 'Remove {label}'
@@ -13386,6 +13399,10 @@ declare namespace LocalJSX {
          */
         "srcdoc"?: string;
         /**
+          * Optional supporting context displayed below the heading.
+         */
+        "subtitle"?: string;
+        /**
           * Displayed revision, starting at one. Set it with or after the requested revision's content.
           * @default 1
          */
@@ -14228,6 +14245,11 @@ declare namespace LocalJSX {
           * @catalogStructured chart-color
          */
         "color"?: ChartField | MeasureChannel;
+        /**
+          * Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.
+          * @default false
+         */
+        "compact"?: boolean;
         /**
           * Funnel conversion label.
           * @default 'Continue'
@@ -17012,6 +17034,10 @@ declare namespace LocalJSX {
           * Reports the full applied filter state after a user edit.
          */
         "onKi-filter-change"?: (event: KiFilterBarCustomEvent<{ value: KiFilterState }>) => void;
+        /**
+          * Presents filter choices as `ki-chip` toggles.
+         */
+        "quick"?: boolean;
         /**
           * Remove action name. Use {label} for the choice's label.
           * @default 'Remove {label}'
@@ -22882,6 +22908,7 @@ declare namespace LocalJSX {
     interface KiArtifactAttributes {
         "heading": string;
         "kind": string;
+        "subtitle"?: string;
         "version": number;
         "versions": number;
         "view": KiArtifactView;
@@ -23048,6 +23075,7 @@ declare namespace LocalJSX {
     }
     interface KiChartAttributes {
         "type": ChartType;
+        "compact"?: boolean;
         "heading": string;
         "description": string;
         "headingLevel": number;
@@ -23553,6 +23581,7 @@ declare namespace LocalJSX {
         "requiredMessage": string;
     }
     interface KiFilterBarAttributes {
+        "quick"?: boolean;
         "filtersJson": string;
         "timeRangesJson": string;
         "valueJson": string;

@@ -114,6 +114,7 @@ export const catalogGuidance: CatalogGuidance = {
       "previous-label": "Name of the previous revision control.",
       "src": "Optional absolute HTTPS URL without credentials for a sandboxed preview.",
       "srcdoc": "Original source displayed literally in Code and as sandboxed, offline HTML in Preview.",
+      "subtitle": "Optional supporting context displayed below the heading.",
       "version": "Displayed revision, starting at one. Set it with or after the requested revision's content.",
       "version-label": "Revision announcement template. Use {version} and {versions} for the numbers.",
       "versions": "Number of available revisions.",
@@ -121,6 +122,8 @@ export const catalogGuidance: CatalogGuidance = {
       "view-label": "Accessible name of the view selector."
     },
     "slots": {
+      "after-download": "Application-authored action after Download.",
+      "before-download": "Application-authored action before Download.",
       "preview": "Application-authored preview content used in place of the iframe."
     },
     "whenNotToUse": "present a short source snippet or a file without preview controls.",
@@ -444,6 +447,7 @@ export const catalogGuidance: CatalogGuidance = {
       "center-label": "Optional caption underneath the donut total.",
       "chart-role-label": "Accessible description of the group role. Defaults to chart.",
       "color": "Series or tracker status field, or quantitative heatmap measure.",
+      "compact": "Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.",
       "conversion-label": "Funnel conversion label.",
       "count-label": "Histogram count column label.",
       "data": "Inline rows or the name of a dataset supplied by the host.",
@@ -1349,6 +1353,7 @@ export const catalogGuidance: CatalogGuidance = {
       "clear-label": "Label of the clear action.",
       "filters": "JSON array of menu definitions: key, label, options (value and label), and optional multiple.",
       "label": "Accessible name of the search landmark.",
+      "quick": "Presents filter choices as `ki-chip` toggles.",
       "remove-label": "Remove action name. Use {label} for the choice's label.",
       "results": "Current result count from the data view. Omit to keep the count empty.",
       "results-label": "Status template. Use {count} for the current number of results.",
@@ -1357,7 +1362,9 @@ export const catalogGuidance: CatalogGuidance = {
       "time-ranges": "JSON array of time-range choices with value and label.",
       "value": "Initial or programmatic filter state as a JSON object."
     },
-    "slots": {},
+    "slots": {
+      "actions": "Optional toolbar action at the inline end of the controls."
+    },
     "whenNotToUse": "Use a chip group for one quick filter, or a full query builder for expressions.",
     "whenToUse": "Narrow a list, table or board by several fields and show the applied choices."
   },

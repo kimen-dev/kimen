@@ -1477,11 +1477,12 @@ const DESIGN_REVIEW_2_SHARED_DELTAS = {
 // raw, 102,860 B gzip and 86,168 B Brotli; MCP startup 1,113,804 B gzip and
 // 803,178 B Brotli; the GenUI host 306,442 B raw, 71,271 B gzip and 60,864 B
 // Brotli (306,614 B, 71,400 B and 60,998 B after the last fix lot, and the
-// Apps document 2,203,795 B raw and 533,200 B gzip); the button page 24,166 B Brotli split and 39,439 B with the full
+// Apps document 2,203,795 B raw and 533,200 B gzip; on main with the
+// decisions train, 533,720 B gzip and 397,461 B Brotli); the button page 24,166 B Brotli split and 39,439 B with the full
 // sheet. Keep 64 B above each exceeded measurement.
 const DESIGN_WINDOWS_SHARED_DELTAS = {
-  genuiHost: { raw: 25_615, gzip: 4_655, brotli: 3_773 },
-  mcpApps: { raw: 29_090, gzip: 5_549, brotli: 3_984 },
+  genuiHost: { raw: 25_615, gzip: 4_719, brotli: 3_837 },
+  mcpApps: { raw: 29_090, gzip: 5_672, brotli: 4_120 },
   mcpAppsData: { raw: 233, gzip: 74 },
   mcpAppsForm: { raw: 233, gzip: 77, brotli: 158 },
   mcpServer: { gzip: 9_174, brotli: 5_598 },

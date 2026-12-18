@@ -538,6 +538,10 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Original source displayed literally in Code and as sandboxed, offline HTML in Preview.";
           readonly format: "text";
         };
+        readonly subtitle: {
+          readonly type: "string";
+          readonly description: "Optional supporting context displayed below the heading.";
+        };
         readonly version: {
           readonly type: "number";
           readonly description: "Displayed revision, starting at one. Set it with or after the requested revision's content.";
@@ -566,6 +570,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
       };
       readonly slots: {
+        readonly "after-download": "Application-authored action after Download.";
+        readonly "before-download": "Application-authored action before Download.";
         readonly preview: "Application-authored preview content used in place of the iframe.";
       };
       readonly tag: "ki-artifact";
@@ -1414,6 +1420,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "string";
           readonly structured: "chart-color";
           readonly description: "Series or tracker status field, or quantitative heatmap measure.";
+        };
+        readonly compact: {
+          readonly type: "boolean";
+          readonly description: "Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.";
+          readonly default: false;
         };
         readonly "conversion-label": {
           readonly type: "string";
@@ -4195,6 +4206,10 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Accessible name of the search landmark.";
           readonly default: "Filters";
         };
+        readonly quick: {
+          readonly type: "boolean";
+          readonly description: "Presents filter choices as `ki-chip` toggles.";
+        };
         readonly "remove-label": {
           readonly type: "string";
           readonly description: "Remove action name. Use {label} for the choice's label.";
@@ -4229,7 +4244,9 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "Initial or programmatic filter state as a JSON object.";
         };
       };
-      readonly slots: {};
+      readonly slots: {
+        readonly actions: "Optional toolbar action at the inline end of the controls.";
+      };
       readonly tag: "ki-filter-bar";
       readonly whenNotToUse: "Use a chip group for one quick filter, or a full query builder for expressions.";
       readonly whenToUse: "Narrow a list, table or board by several fields and show the applied choices.";
@@ -10087,6 +10104,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "enum";
           readonly values: readonly ["checklist"];
         };
+        readonly role: {
+          readonly type: "enum";
+          readonly values: readonly ["list"];
+          readonly description: "Preserve ordered-list semantics when markers are styled.";
+        };
       };
       readonly slots: {
         readonly "": "Only li children, in reading order.";
@@ -10102,7 +10124,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "data-ki-block-layout": {
           readonly description: "A named layout used in an expanded Kimen page pattern.";
           readonly type: "enum";
-          readonly values: readonly ["visually-hidden"];
+          readonly values: readonly ["visually-hidden", "step-number"];
         };
         readonly role: {
           readonly type: "enum";
@@ -10129,6 +10151,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "A named layout used in an expanded Kimen page pattern.";
           readonly type: "enum";
           readonly values: readonly ["states", "settings-group", "settings-groups", "pricing", "dashboard", "report", "agent-workspace", "chat-welcome", "create-record", "list-detail-list", "list-detail-record", "onboarding", "settings-card", "danger-zone", "plan", "plan-recommended", "pane", "form-section", "record-detail"];
+        };
+        readonly role: {
+          readonly type: "enum";
+          readonly values: readonly ["group"];
+          readonly description: "Identify a named form group without adding a landmark.";
         };
       };
       readonly slots: {
