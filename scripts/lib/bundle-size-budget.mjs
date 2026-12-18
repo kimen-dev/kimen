@@ -1469,6 +1469,15 @@ const DESIGN_REVIEW_2_SHARED_DELTAS = {
   mcpServer: { gzip: 536, brotli: 1_843 },
 };
 
+// Design decisions train (#902): the app bar height reservation, the small
+// input token and the chart series. With the CI zlib the Apps document
+// measures 2,177,246 B raw, 528,048 B gzip and 393,341 B Brotli, and MCP
+// startup 1,105,307 B gzip. Keep 64 B above each exceeded measurement.
+const DESIGN_DECISIONS_SHARED_DELTAS = {
+  mcpApps: { raw: 2_541, gzip: 397, brotli: 218 },
+  mcpServer: { gzip: 586 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1615,6 +1624,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DESIGN_REVIEW_SHARED_DELTAS,
     BLOCK_UPDATE_SHARED_DELTAS,
     DESIGN_REVIEW_2_SHARED_DELTAS,
+    DESIGN_DECISIONS_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
