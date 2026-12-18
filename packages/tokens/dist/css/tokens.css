@@ -2067,13 +2067,13 @@
   --ki-file-upload-active-bg:var(--ki-surface-primary-tint);
   --ki-file-upload-active-fg:var(--ki-text-high-em);
   --ki-file-upload-active-border:var(--ki-focus-ring-color);
-  --ki-file-upload-row-bg:var(--ki-surface-s0);
+  --ki-file-upload-row-bg:var(--ki-surface-transparent);
   --ki-file-upload-row-fg:var(--ki-text-high-em);
   --ki-file-upload-row-bg-image:var(--ki-surface-image-none);
   --ki-file-upload-row-backdrop-filter:var(--ki-effect-no-backdrop-filter);
   --ki-file-upload-row-border:var(--ki-outline-low-em);
   --ki-file-upload-row-radius:var(--ki-radius-component-md);
-  --ki-file-upload-error-bg:var(--ki-surface-s0);
+  --ki-file-upload-error-bg:var(--ki-file-upload-row-bg);
   --ki-file-upload-error-fg:var(--ki-text-danger-high-em);
   --ki-file-upload-error-border:var(--ki-outline-danger-med-em);
   --ki-filter-bar-bg:var(--ki-card-bg);
@@ -3857,7 +3857,7 @@
   --ki-color-chart-2:light-dark(#1a9a8a,#33b3a1);
   --ki-color-chart-3:light-dark(#4a63c7,#7088de);
   --ki-color-chart-4:light-dark(#d35d86,#d46d92);
-  --ki-color-chart-5:light-dark(#b98717,#bf8c2c);
+  --ki-color-chart-5:light-dark(#b48217,#bf8c2c);
   --ki-color-chart-6:light-dark(#1b7bb0,#3d95c8);
   --ki-color-chart-7:light-dark(#2f8f4e,#4caa6a);
   --ki-color-chart-8:light-dark(#7b4fa6,#9b74c6);

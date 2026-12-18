@@ -563,8 +563,15 @@
   },
   "decisionsTrain": {
     "ki-chart.css": "ad0e338d2a7dcf43128da05f2cad37a8fddb6b125eec639cec1baab50608d393",
+    "ki-color-picker.css": "4dc904f463921843b4de59a524b28f6d5fe0dbd46c88693efd233095e0e4b12b",
+    "ki-conversation-list.css": "aade0a8bed040a20c8f2a2f6450cebeb532d1af138bd095a8ae7004296caa170",
+    "ki-data-table.css": "5c6ba91628d6912a89854eb64a3e42d0a31a7d618db19c937416e04e13ad7628",
     "ki-file-upload.css": "302caca4d2d1def8a226dc83782bd8a9c9cb3b7ccaa7b82fee2a3688020320b3",
-    "tokens.css": "607b732177293a1d60b46859e6218d1dfc585ce3fdfe457dae2fa5f205c5cee2",
-    "tokens.material3.css": "323f3111e58a453c47059715615292c0c6d943028b9273508600afb8f6c847ed"
+    "ki-filter-bar.css": "00b0d09ef12f36d4ef5dbb9e450fa93388b2e78de3a9b37c21b95f511e46ec2f",
+    "ki-form.css": "16872a7322c315afa734c4d55ee79ed44490e32985c77b24ad169da429f6fdb3",
+    "ki-input.css": "9a0d139ad1d57eb886a1e63ee645e23297e52d9e92c0ea44ad8bda0cbe6c0c02",
+    "ki-transcript.css": "fbe990da24e126c84af15139a91d47de0247be6f928c708b01e4f63d6f4dfdef",
+    "tokens.css": "be5571995a6024e631a81888c781c03c43294fc206a27d1c06b47bcb88c06c3f",
+    "tokens.material3.css": "2e284388a216e4520db71450866ce0aaa3c4c05d0d9a1a2aa3310387e7ce6fda"
   }
 }
