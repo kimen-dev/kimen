@@ -2930,7 +2930,7 @@
       },
       "5": {
         "$value": "{ki.color.chart.5}",
-        "$description": "Gold series. 2.8:1 on white. Provide exact values.",
+        "$description": "Gold series. At least 3:1 on the chart surface. Provide exact values.",
         "$extensions": {
           "dev.kimen.sheet-group": "chart-palette"
         }
