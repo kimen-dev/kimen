@@ -110,7 +110,7 @@ it('S36 lets a callback refuse the move and announces the cancellation', async (
 });
 
 it('S37 offers no reordering to a tree that is not reorderable', async () => {
-  const moved = jest.fn();
+  const moved = jest.fn<(detail: Move) => void>();
   await renderNavigation(files({ reorderable: false, onKiMove: moved }), [tree]);
 
   expect(names('package.json')).toEqual(['select']);
@@ -119,7 +119,7 @@ it('S37 offers no reordering to a tree that is not reorderable', async () => {
 });
 
 it('S39 still selects a pressed row in a reorderable tree', async () => {
-  const moved = jest.fn();
+  const moved = jest.fn<(detail: Move) => void>();
   const selected = jest.fn();
   await renderNavigation(files({ onKiMove: moved, onKiSelectionChange: selected }), [tree]);
 
