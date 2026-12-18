@@ -174,7 +174,8 @@ export const packageContentRules = Object.freeze({
     // Allow 256 B packed and 1 KiB unpacked for release metadata.
     // The merged dialog measures 1,434,122 B packed and 5,619,436 B unpacked.
     // The founder approved 64 B above the 5,636,664 B CI unpacked measurement on 2026-12-06.
-    budget: Object.freeze({ packed: 1_434_186, unpacked: 5_636_728 }),
+    // The design windows train (#904) packs to 1,436,092 B; 64 B above it.
+    budget: Object.freeze({ packed: 1_436_156, unpacked: 5_636_728 }),
   }),
   '@kimen/catalog': Object.freeze({
     assets: Object.freeze([]),
@@ -225,7 +226,9 @@ export const packageContentRules = Object.freeze({
     // rounded up to the next 1,000 B, so the headroom stays.
     // 0.13 (select groups, prompt busy bar, tree reordering) unpacks to
     // 1,434,326 B in CI, 1,002 B over; the base rises by 2,000 B.
-    budget: Object.freeze({ packed: 123_000, unpacked: 1_053_000 }),
+    // The design windows train (#904) unpacks to 1,436,274 B, 950 B over;
+    // the base rises by 2,000 B.
+    budget: Object.freeze({ packed: 123_000, unpacked: 1_055_000 }),
   }),
   '@kimen/adapter-mcp-apps': Object.freeze({
     assets: Object.freeze([]),
@@ -250,8 +253,10 @@ export const packageContentRules = Object.freeze({
     // The design review train (#899) measures 750,474 B packed and
     // 3,071,558 B unpacked; the caps keep the same headroom, rounded up.
     // Train 2 (#900, page blocks keep their state) measures 753,496 B packed
-    // and 3,080,012 B unpacked; same headroom, rounded up.
-    budget: Object.freeze({ packed: 755_000, unpacked: 3_082_000 }),
+    // and 3,080,012 B unpacked; same headroom, rounded up. The design windows
+    // train (#904) measures 759,342 B packed and 3,110,923 B unpacked; same
+    // headroom, rounded up.
+    budget: Object.freeze({ packed: 761_000, unpacked: 3_113_000 }),
   }),
   '@kimen/react': Object.freeze({
     assets: Object.freeze([]),
