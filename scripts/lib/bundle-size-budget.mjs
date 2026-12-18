@@ -1469,6 +1469,22 @@ const DESIGN_REVIEW_2_SHARED_DELTAS = {
   mcpServer: { gzip: 536, brotli: 1_843 },
 };
 
+// Design windows train (#904): the ten page blocks follow v2 and gain their
+// optional keys (plan tiers, typed records, citation segments, quick filters,
+// overflow actions, schema sections, artifact state). With the CI zlib the
+// Apps document measures 2,203,623 B raw, 533,119 B gzip and 397,107 B Brotli;
+// the data profile 263,153 B raw and 73,474 B gzip; the form profile 429,800 B
+// raw, 102,860 B gzip and 86,168 B Brotli; MCP startup 1,113,804 B gzip and
+// 803,178 B Brotli; the GenUI host 306,442 B raw, 71,271 B gzip and 60,864 B
+// Brotli. Keep 64 B above each exceeded measurement.
+const DESIGN_WINDOWS_SHARED_DELTAS = {
+  genuiHost: { raw: 25_443, gzip: 4_590, brotli: 3_703 },
+  mcpApps: { raw: 28_918, gzip: 5_468, brotli: 3_984 },
+  mcpAppsData: { raw: 233, gzip: 74 },
+  mcpAppsForm: { raw: 233, gzip: 77, brotli: 158 },
+  mcpServer: { gzip: 9_083, brotli: 5_598 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1615,6 +1631,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DESIGN_REVIEW_SHARED_DELTAS,
     BLOCK_UPDATE_SHARED_DELTAS,
     DESIGN_REVIEW_2_SHARED_DELTAS,
+    DESIGN_WINDOWS_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
