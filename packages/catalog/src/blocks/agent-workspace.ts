@@ -64,7 +64,7 @@ export const agentWorkspaceInfo = {
   whenToUse: 'Show work an agent produced alongside the conversation.',
   whenNotToUse: 'Use chat-welcome for a new conversation or conversation alone for short replies.',
   rules:
-    'Give an artifact a closed chart or a body matching text or html kind. Inline HTML previews are sandboxed. Event messages can name a registered icon. Omit the artifact to show only conversation and prompt. A compact surface opens the result in a dialog. Actions go to the host.',
+    'Use a closed chart or matching text/html body. HTML is sandboxed. Only event messages name registered icons. Omit artifact for chat alone. Compact surfaces open it in a dialog. Host handles actions.',
   tags: [
     'main',
     'section',

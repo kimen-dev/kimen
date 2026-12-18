@@ -51,7 +51,7 @@ const schema = z.discriminatedUnion('kind', [
 
 export const statesInfo = {
   rules:
-    'Use pageTitle on full pages. Set headingLevel (2–6) to fit the surrounding heading outline. first-use can offer a template; no-results can interpolate query at {query}, or use a plain localized heading when query is absent; no-access offers a way to request access or leave; error requires errorId, errorIdLabel and copyLabel.',
+    'Use pageTitle on full pages. Match headingLevel (2–6) to the outline. first-use may offer a template. no-results can interpolate {query} or use a plain localized heading. no-access offers access or exit. error requires errorId, errorIdLabel and copyLabel.',
   description: 'First use, no results, no access or a recoverable error.',
   whenToUse: 'The current content area is empty, inaccessible or failed to load.',
   whenNotToUse: 'Use field error text for a field or a toast for a passing problem.',

@@ -404,12 +404,12 @@ it('S4 compares chart contracts and guarded rendering for every single and paire
         }
       }
     }
-    expect(cases).toBe(196_768);
+    expect(failures).toEqual([]);
+    expect(cases).toBe(203_216);
     expect(omissionChecks).toBeGreaterThan(0);
     console.log(
       `Chart render differential: ${String(cases)} general and ${String(omissionChecks)} required/optional checks`,
     );
-    expect(failures).toEqual([]);
   } finally {
     await realm.happyDOM.close();
   }

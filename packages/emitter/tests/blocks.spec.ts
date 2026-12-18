@@ -4,6 +4,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { expect, it } from 'vitest';
 
 import { catalogPrompt, normalizeEmission, uiSpecJsonSchema } from '../src/index.js';
+import { strictBlockSchema } from '../src/blocks.js';
 
 it('S5 derives blocks from the selected catalog and glyph vocabulary in both targets', () => {
   // Validate a handful of examples without optimizing Ajv's generated code for the full catalog.
@@ -79,6 +80,37 @@ it('normalizes strict Create Record sections with field placeholders and encoded
     },
   };
   expect(validateUiSpec(normalizeEmission(invalid)).ok).toBe(false);
+});
+
+it.each([
+  ['dashboard', 'table', 'tones'],
+  ['list-detail', 'list', 'badgeTones'],
+])('keeps %s tone records compatible with both schema targets', (id, section, field) => {
+  const block = getBlock(id);
+  if (block === undefined) throw new Error(`Missing ${id} example`);
+  const ajv = new Ajv2020({ strict: false });
+  const draft = ajv.compile(block.slotSchema);
+  const strict = strictBlockSchema(block.slotSchema);
+  const path = ['properties', section, 'properties', field];
+  expect(block.slotSchema).toHaveProperty([...path, 'propertyNames']);
+  expect(strict).toHaveProperty(path, {
+    anyOf: [expect.objectContaining({ type: 'string' }), { type: 'null' }],
+  });
+  expect(JSON.stringify(strict)).not.toContain('"propertyNames"');
+
+  const withTones = (tones: unknown) => ({
+    ...block.example,
+    root: {
+      ...block.example.root,
+      [section]: { ...(block.example.root[section] as object), [field]: tones },
+    },
+  });
+  const tones = { Open: 'info', Done: 'success' };
+  const authored = withTones(tones);
+  expect(draft(authored.root)).toBe(true);
+  expect(normalizeEmission(withTones(JSON.stringify(tones)))).toEqual(authored);
+  expect(validateUiSpec(authored).ok).toBe(true);
+  expect(validateUiSpec(normalizeEmission(withTones('{"Open":"invalid"}'))).ok).toBe(false);
 });
 
 it('publishes the same field-key restriction as Settings preflight', () => {

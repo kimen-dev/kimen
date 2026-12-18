@@ -46,7 +46,7 @@ export const reportInfo = {
   whenToUse: 'Write a data-backed review, incident summary, or research report.',
   whenNotToUse: 'Use dashboard for monitoring or an editor for a shared draft.',
   rules:
-    'Cite each claim, metric and chart. Use ordered segments with their own refs for separate claims in the same paragraph or step. Use excerpts in standalone apps or links allowed by the host.',
+    'Cite each claim, metric and chart. Use ordered segments with distinct refs within a paragraph or step. Cite excerpts in standalone apps or host-allowed links.',
   tags: [
     'main',
     'section',

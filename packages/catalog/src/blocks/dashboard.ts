@@ -57,7 +57,7 @@ export const dashboardInfo = {
   whenToUse: 'Show how an app or workspace is doing.',
   whenNotToUse: 'Use report for a cited analysis or list-detail to work through records.',
   rules:
-    'Give each metric one value or source. Named sources require a host lookup. Show different measures in the headline chart and ranking. Use rows in column order for recent records; optional column type, numeric, sortable, unit, tones and pageSize control presentation.',
+    'Give each metric a value or host-resolved source. Chart and ranking show different measures. Table cells follow column order. Use type, numeric, sortable, unit, tones and pageSize for presentation.',
   tags: [
     'main',
     'section',

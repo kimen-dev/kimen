@@ -83,7 +83,7 @@ export const listDetailInfo = {
   whenToUse: 'Read and act on one record at a time without losing the list.',
   whenNotToUse: 'Use data table for side-by-side comparison or create-record for a long form.',
   rules:
-    'Give unique row ids and cells in column order. Route open/back through the host, updating current and view. Bind filters to host filtering. Use chips for quick choices; set multiple with an array of selected values. Badge tones map displayed values. Overflow items dispatch declared record actions.',
+    'Use unique row ids and cells in column order. Host open/back updates current and view. Filters update results. Use chips for quick choices and multiple with selected-value arrays. badgeTones maps displayed values. Overflow dispatches declared record actions.',
   tags: [
     'main',
     'section',

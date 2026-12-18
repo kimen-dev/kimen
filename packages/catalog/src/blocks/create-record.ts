@@ -93,7 +93,7 @@ export const createRecordInfo = {
   whenToUse: 'Create a record with several fields or consequences.',
   whenNotToUse: 'Use a dialog for a quick add or a wizard for ordered steps.',
   rules:
-    'Give each field a unique key across all sections. Use fields or a closed object schema with string and boolean properties (optionally referenced by #/defs/<key>). Submit and save draft collect validated values as field-<key>.',
+    'Field keys are unique across sections. Use fields or closed object schemas (string/boolean properties, optional #/defs/<key> refs). Submit and draft collect validated field-<key> values.',
   tags: [
     'main',
     'section',
