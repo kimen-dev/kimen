@@ -1,4 +1,4 @@
-import { type BlockDescription, getBlock, listBlocks } from '@kimen/catalog';
+import { type BlockDescription, getBlock, listBlocks, VALIDATION_MAX_BYTES } from '@kimen/catalog';
 
 import { isRecord, type ResolvedEntry } from './issues.js';
 
@@ -23,6 +23,15 @@ export function emissionBlocks(
 export function strictBlockSchema(
   schema: Readonly<Record<string, unknown>>,
 ): Record<string, unknown> {
+  // Strict tools cannot declare record keys that come from an authored schema.
+  // Decode the JSON record during emission normalization, before catalog validation.
+  if (isRecord(schema['additionalProperties'])) {
+    return {
+      type: 'string',
+      pattern: '\\S',
+      description: 'JSON-encoded record. Use the keys and value schema from the block contract.',
+    };
+  }
   const { oneOf, anyOf, properties, required, items, ...rest } = { ...schema };
   // This provider's string subset uses pattern. The runtime still checks the length cap.
   delete rest['maxLength'];
@@ -64,6 +73,14 @@ export function normalizeBlock(value: Record<string, unknown>): unknown {
 }
 
 function normalizeMembers(value: unknown, schema: Readonly<Record<string, unknown>>): unknown {
+  if (typeof value === 'string' && isRecord(schema['additionalProperties'])) {
+    if (value.length > VALIDATION_MAX_BYTES) return value;
+    try {
+      return JSON.parse(value) as unknown;
+    } catch {
+      return value;
+    }
+  }
   const variants = schema['oneOf'] ?? schema['anyOf'];
   if (Array.isArray(variants) && isRecord(value)) {
     const match = (variants as unknown[]).find((candidate) => {
@@ -71,11 +88,16 @@ function normalizeMembers(value: unknown, schema: Readonly<Record<string, unknow
       const discriminants = Object.entries(candidate['properties']).filter(
         ([, property]) => isRecord(property) && Object.hasOwn(property, 'const'),
       );
-      return (
-        discriminants.length > 0 &&
-        discriminants.every(
+      if (discriminants.length > 0) {
+        return discriminants.every(
           ([name, property]) => isRecord(property) && property['const'] === value[name],
-        )
+        );
+      }
+      const required: unknown[] = Array.isArray(candidate['required']) ? candidate['required'] : [];
+      const properties = candidate['properties'];
+      return (
+        required.every((name) => typeof name === 'string' && Object.hasOwn(value, name)) &&
+        Object.keys(value).every((name) => Object.hasOwn(properties, name))
       );
     });
     return isRecord(match) ? normalizeMembers(value, match) : value;

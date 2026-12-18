@@ -34,7 +34,7 @@ const { innerWidth, innerHeight } = window;
 
 // Wide fixtures must fit inside the runner's viewport. A native modal is
 // positioned in the iframe and scrolling the opener cannot bring it into view.
-beforeAll(() => page.viewport(1120, 800));
+beforeAll(() => page.viewport(1240, 800));
 afterAll(() => page.viewport(innerWidth, innerHeight));
 
 afterEach(() => {
@@ -619,7 +619,7 @@ it('S1 S3 S5 renders the Create Record fields in compact reading order and focus
   await expect
     .element(ui().getByRole('heading', { level: 1, name: 'New workspace' }))
     .toBeVisible();
-  const group = ui().getByRole('region', { name: 'Basics' });
+  const group = ui().getByRole('group', { name: 'Basics' });
   await expect.element(group).toBeVisible();
   const name = group.getByRole('textbox', { name: 'Name' });
   await expect.element(name).toBeVisible();
@@ -631,7 +631,7 @@ it('S1 S3 S5 renders the Create Record fields in compact reading order and focus
   await userEvent.keyboard('{Enter}');
   await expectFocused(name);
   expect(host.actions()).toEqual([]);
-  const data = ui().getByRole('region', { name: 'Data' });
+  const data = ui().getByRole('group', { name: 'Data' });
   const region = data.getByRole('textbox', { name: 'Data region' });
   await expect.element(region).toBeVisible();
   expect(
@@ -657,6 +657,304 @@ it('S1 S3 S5 renders the Create Record fields in compact reading order and focus
     data: { 'field-name': 'Research', 'field-region': 'Europe' },
   });
   expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
+});
+
+it('S6 S7 validates a schema section and collects its live answers with inline switches', async () => {
+  const host = await start();
+  const spec = example('create-record');
+  const initial = {
+    ...spec,
+    actions: [...spec.actions, 'save'],
+    root: {
+      ...spec.root,
+      draft: { label: 'Save draft', action: 'save', status: 'Unsaved' },
+      defs: {
+        basics: {
+          type: 'object',
+          properties: {
+            name: { type: 'string', title: 'Name' },
+            private: { type: 'boolean', title: 'Private workspace', default: true },
+          },
+          required: ['name'],
+        },
+      },
+      sections: [
+        {
+          key: 'basics',
+          title: 'Basics',
+          why: 'Workspace identity.',
+          schema: { $ref: '#/defs/basics' },
+        },
+        {
+          key: 'preferences',
+          title: 'Preferences',
+          why: 'Choose settings.',
+          fields: [{ key: 'notify', type: 'switch', label: 'Notify members' }],
+        },
+      ],
+    },
+  };
+  host.paint(initial);
+  const name = ui().getByRole('textbox', { name: 'Name' });
+  const privacy = ui().getByRole('switch', { name: 'Private workspace' });
+  const notify = ui().getByRole('switch', { name: 'Notify members' });
+  await expect.element(privacy).toBeChecked();
+  await ui().getByRole('button', { name: 'Save draft' }).click();
+  await expectFocused(name);
+  expect(host.actions()).toEqual([]);
+  await name.fill('Research');
+  await privacy.click();
+  await notify.click();
+  await ui().getByRole('button', { name: 'Save draft' }).click();
+  await expect.poll(host.actions).toMatchObject([
+    {
+      action: 'save',
+      data: { 'field-name': 'Research', 'field-private': false, 'field-notify': true },
+    },
+  ]);
+  await privacy.click();
+  host.reply({
+    ...initial,
+    root: {
+      ...initial.root,
+      draft: { ...initial.root.draft, status: 'Saved' },
+      defs: {
+        basics: {
+          ...initial.root.defs.basics,
+          properties: {
+            name: { ...initial.root.defs.basics.properties.name, default: 'Research' },
+            private: { ...initial.root.defs.basics.properties.private, default: false },
+          },
+        },
+      },
+    },
+  });
+  await expect.element(ui().getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+  await expect.element(privacy).toBeChecked();
+  await ui().getByRole('button', { name: 'Create workspace' }).click();
+  await expect.poll(host.actions).toMatchObject([
+    { action: 'save' },
+    {
+      action: 'create',
+      data: { 'field-name': 'Research', 'field-private': true, 'field-notify': true },
+    },
+  ]);
+});
+
+it('S8 exposes the invite search placeholder and option description', async () => {
+  const host = await start();
+  const spec = example('create-record');
+  host.paint({
+    ...spec,
+    root: {
+      ...spec.root,
+      sections: [
+        {
+          key: 'members',
+          title: 'Members',
+          why: 'Invite people.',
+          fields: [
+            {
+              key: 'invite',
+              type: 'combobox',
+              label: 'Invite',
+              placeholder: 'Search people',
+              options: [{ key: 'ana', label: 'Ana Ruiz', description: 'ana@example.com' }],
+            },
+          ],
+        },
+      ],
+    },
+  });
+  const combo = ui().getByRole('combobox', { name: 'Invite' });
+  await expect.element(combo).toHaveAttribute('placeholder', 'Search people');
+  await combo.fill('Ana');
+  const option = ui().getByRole('option', { name: 'Ana Ruiz', exact: true });
+  await expect.element(option).toHaveAccessibleDescription('ana@example.com');
+  await option.click();
+  await ui().getByRole('button', { name: 'Create workspace' }).click();
+  await expect
+    .poll(host.actions)
+    .toMatchObject([{ action: 'create', data: { 'field-invite': '["ana"]' } }]);
+});
+
+it('keeps the full-width Create Record action bar at the viewport bottom while scrolling', async () => {
+  const host = await start(390);
+  const spec = example('create-record');
+  host.paint({
+    ...spec,
+    root: {
+      ...spec.root,
+      sections: Array.from({ length: 5 }, (_, index) => ({
+        key: `section-${String(index)}`,
+        title: `Section ${String(index + 1)}`,
+        why: 'Describe this section.',
+        fields: [
+          { key: `name-${String(index)}`, type: 'text', label: `Name ${String(index + 1)}` },
+          {
+            key: `description-${String(index)}`,
+            type: 'textarea',
+            label: `Description ${String(index + 1)}`,
+          },
+        ],
+      })),
+    },
+  });
+  await expect.element(ui().getByRole('textbox', { name: 'Name 1', exact: true })).toBeVisible();
+  const bar = host.view.document.querySelector('[data-ki-block-layout="form-actions"]');
+  if (bar === null) throw new Error('Missing action bar');
+  expect(host.view.document.documentElement.scrollHeight).toBeGreaterThan(host.view.innerHeight);
+  expect(bar.getBoundingClientRect().bottom).toBeCloseTo(host.view.innerHeight, 0);
+  host.view.scrollBy(0, 250);
+  await expect.poll(() => host.view.scrollY).toBeGreaterThan(0);
+  expect(bar.getBoundingClientRect().bottom).toBeCloseTo(host.view.innerHeight, 0);
+});
+
+// The packaged surface carries onmars. Load the reference theme into the same
+// document as an adopted sheet so the block and its custom elements restyle together.
+declare global {
+  interface ImportMeta {
+    glob<T>(
+      pattern: string,
+      options: { query: '?raw'; import: 'default'; eager: true },
+    ): Record<string, T>;
+  }
+}
+const material3Css = Object.values(
+  import.meta.glob<string>('../../tokens/dist/css/tokens.material3.css', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+)[0];
+
+it.each(
+  [1200, 760, 390].flatMap((width) =>
+    ['light', 'dark', 'material3-light', 'material3-dark'].map((theme) => ({ width, theme })),
+  ),
+)('paints the record form and checklist at $width px in $theme', async ({ width, theme }) => {
+  const host = await start(width);
+  const doc = host.view.document;
+  host.send(hostContextChanged({ theme: theme.endsWith('dark') ? 'dark' : 'light' }));
+  await expect
+    .poll(() => doc.documentElement.getAttribute('data-ki-color-scheme'))
+    .toBe(theme.endsWith('dark') ? 'dark' : 'light');
+  if (theme.startsWith('material3')) {
+    if (material3Css === undefined) throw new Error('Missing reference theme');
+    const Sheet = Reflect.get(host.view, 'CSSStyleSheet') as typeof CSSStyleSheet;
+    const sheet = new Sheet();
+    sheet.replaceSync(material3Css);
+    doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
+    doc.documentElement.setAttribute('data-ki-theme', 'material3');
+  }
+  const rect = (element: Element) => element.getBoundingClientRect();
+  const painted = (element: Element) => host.view.getComputedStyle(element);
+  const element = (selector: string) => {
+    const match = doc.querySelector(selector);
+    if (match === null) throw new Error(`Missing ${selector}`);
+    return match;
+  };
+  const record = example('create-record');
+  host.paint({
+    ...record,
+    actions: [...record.actions, 'save'],
+    root: {
+      ...record.root,
+      sections: [
+        ...(record.root['sections'] as object[]),
+        {
+          key: 'data',
+          title: 'Data',
+          why: 'Choose a location.',
+          fields: [{ key: 'region', type: 'text', label: 'Region' }],
+        },
+      ],
+      draft: { action: 'save', label: 'Save draft', status: 'Unsaved' },
+    },
+  });
+  const group = ui().getByRole('group', { name: 'Basics' });
+  await expect.element(group.getByRole('textbox', { name: 'Name' })).toBeVisible();
+  const form = element('ki-form');
+  const card = form.shadowRoot?.querySelector('.form');
+  if (card === null || card === undefined) throw new Error('Missing form surface');
+  const reason = group.getByText('Names appear in menus and invites.').element();
+  const field = element('ki-input[name="name"]');
+  const actions = element('[data-ki-block-layout="form-actions"]');
+  const main = element('main');
+  expect(painted(card).backgroundColor).toBe(painted(main).backgroundColor);
+  expect(painted(card).borderBlockStartWidth).toBe('0px');
+  expect(painted(group.element()).borderBlockStartWidth).toBe('0px');
+  expect(painted(group.element()).paddingBlockStart).toBe('24px');
+  expect(painted(element('[data-ki-block-layout="fields"]')).rowGap).toBe('16px');
+  expect(painted(ui().getByRole('group', { name: 'Data' }).element()).borderBlockStartWidth).toBe(
+    '1px',
+  );
+  expect(rect(actions).width).toBeCloseTo(rect(main).width, 0);
+  expect(painted(actions).position).toBe('sticky');
+  expect(rect(actions).height).toBeGreaterThanOrEqual(65);
+  expect(painted(actions).backgroundColor).not.toBe(painted(main).backgroundColor);
+  expect(rect(field).width).toBeLessThanOrEqual(416);
+  if (width >= 760) {
+    expect(rect(field).width).toBeCloseTo(416, 0);
+    expect(rect(field).left - rect(reason).left).toBeCloseTo(232, 0);
+  } else {
+    expect(rect(reason).bottom).toBeLessThan(rect(field).top);
+  }
+  if (!theme.startsWith('material3')) {
+    expect(painted(group.getByRole('heading', { name: 'Basics' }).element()).fontSize).toBe('15px');
+    expect(painted(reason).fontSize).toBe('13px');
+  }
+
+  const onboarding = example('onboarding');
+  const [done, current] = onboarding.root['steps'] as object[];
+  host.paint({
+    ...onboarding,
+    root: {
+      ...onboarding.root,
+      steps: [
+        { ...done, description: 'Completed yesterday' },
+        { ...current, description: 'Ask the agent for a dashboard' },
+      ],
+    },
+  });
+  const list = ui().getByRole('list');
+  const step = list.getByRole('listitem').nth(1);
+  const button = step.getByRole('button', { name: 'Ask the agent' });
+  await expect.element(button).toBeVisible();
+  const help = ui().getByRole('complementary', { name: 'Need help?' });
+  const heading = ui().getByRole('heading', { name: 'Welcome, Mars' });
+  const marker = element('[data-ki-block-layout="step-number"]');
+  expect(rect(marker).width).toBeCloseTo(20, 0);
+  expect(rect(marker).height).toBeCloseTo(20, 0);
+  expect(painted(marker).backgroundColor).not.toBe(painted(step.element()).backgroundColor);
+  expect(painted(list.element()).listStyleType).toBe('none');
+  const doneStep = list.getByRole('listitem').nth(0).element();
+  expect(doneStep.querySelector('[data-ki-block-layout="step-number"]')).toBeNull();
+  expect(doneStep.querySelector('ki-icon[name="circle-check"]')).not.toBeNull();
+  const doneTitle = list.getByText('Connect data', { exact: true }).element();
+  expect(painted(doneTitle).textDecorationLine).toContain('line-through');
+  expect(help.element().querySelector('ki-feature-icon ki-icon[name="lightbulb"]')).not.toBeNull();
+  expect(
+    help.element().querySelector('ki-button ki-icon[slot="start"][name="play"]'),
+  ).not.toBeNull();
+  const hide = ui().getByRole('button', { name: 'Hide for now' }).element();
+  expect(rect(hide).right).toBeCloseTo(rect(list.element()).right, 0);
+  const title = step.getByText('Build your first app', { exact: true }).element();
+  if (width >= 760) {
+    expect(rect(help.element()).width).toBeCloseTo(208, 0);
+    expect(rect(help.element()).left - rect(list.element()).right).toBeCloseTo(24, 0);
+    expect(rect(help.element()).top).toBeLessThanOrEqual(rect(heading.element()).top + 1);
+    expect(rect(button.element()).left).toBeGreaterThan(rect(title).right);
+    expect(rect(button.element()).top).toBeLessThan(rect(step.element()).bottom - 12);
+  } else {
+    expect(rect(help.element()).top).toBeGreaterThan(rect(list.element()).bottom);
+  }
+  if (!theme.startsWith('material3')) {
+    expect(painted(doneTitle).fontSize).toBe('13px');
+    expect(painted(doneTitle).fontWeight).toBe('600');
+    if (width === 1200) expect(rect(step.element()).height).toBeCloseTo(66, 0);
+    expect(painted(help.getByRole('heading').element()).fontSize).toBe('13px');
+  }
 });
 
 it('S2 S4 reads a selected record in the narrow List Detail pane and returns to the list', async () => {

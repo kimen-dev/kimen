@@ -10087,6 +10087,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly type: "enum";
           readonly values: readonly ["checklist"];
         };
+        readonly role: {
+          readonly type: "enum";
+          readonly values: readonly ["list"];
+          readonly description: "Preserve ordered-list semantics when markers are styled.";
+        };
       };
       readonly slots: {
         readonly "": "Only li children, in reading order.";
@@ -10102,7 +10107,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         readonly "data-ki-block-layout": {
           readonly description: "A named layout used in an expanded Kimen page pattern.";
           readonly type: "enum";
-          readonly values: readonly ["visually-hidden"];
+          readonly values: readonly ["visually-hidden", "step-number"];
         };
         readonly role: {
           readonly type: "enum";
@@ -10129,6 +10134,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly description: "A named layout used in an expanded Kimen page pattern.";
           readonly type: "enum";
           readonly values: readonly ["states", "settings-group", "settings-groups", "pricing", "dashboard", "report", "agent-workspace", "chat-welcome", "create-record", "list-detail-list", "list-detail-record", "onboarding", "settings-card", "danger-zone", "plan", "plan-recommended", "pane", "form-section", "record-detail"];
+        };
+        readonly role: {
+          readonly type: "enum";
+          readonly values: readonly ["group"];
+          readonly description: "Identify a named form group without adding a landmark.";
         };
       };
       readonly slots: {

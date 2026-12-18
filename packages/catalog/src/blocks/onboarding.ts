@@ -69,12 +69,13 @@ export const onboardingInfo = {
     'ki-progress',
     'ki-badge',
     'ki-icon',
+    'ki-feature-icon',
     'ki-button',
     'ki-link',
     'ki-tour',
     'ki-tour-step',
   ],
-  icons: ['circle-check'],
+  icons: ['circle-check', 'lightbulb', 'play'],
   example: {
     version: 1,
     actions: ['hide', 'start', 'watch', 'docs'],
@@ -122,26 +123,37 @@ export const onboardingBlock = /* @__PURE__ */ defineBlock(schema, (data, contex
   const ordered = [...data.steps].sort((a, b) => rank[a.state] - rank[b.state]);
   const list = node(
     'ol',
-    ordered.map((item) =>
+    ordered.map((item, index) =>
       part(
         context,
         `step-${item.key}`,
         node(
           'li',
           [
+            item.state === 'done'
+              ? node('ki-icon', [], { name: 'circle-check', size: 'md' })
+              : node('p', [String(index + 1)], {
+                  'data-ki-block-layout': 'step-number',
+                  'aria-hidden': 'true',
+                }),
             node(
               'div',
               [
-                ...(item.state === 'done' ? [node('ki-icon', [], { name: 'circle-check' })] : []),
-                node('strong', [item.title]),
-                node('ki-badge', [data.states[item.state]], {
-                  size: 'sm',
-                  tone: item.state === 'done' ? 'success' : 'neutral',
-                }),
+                node(
+                  'div',
+                  [
+                    node('strong', [item.title]),
+                    node('ki-badge', [data.states[item.state]], {
+                      size: 'xs',
+                      tone: item.state === 'done' ? 'success' : 'neutral',
+                    }),
+                  ],
+                  { 'data-ki-block-layout': 'bar' },
+                ),
+                ...(item.description === undefined ? [] : [node('p', [item.description])]),
               ],
-              { 'data-ki-block-layout': 'bar' },
+              { gap: 'zero' },
             ),
-            ...(item.description === undefined ? [] : [node('p', [item.description])]),
             ...(item.control === undefined
               ? []
               : [
@@ -159,7 +171,7 @@ export const onboardingBlock = /* @__PURE__ */ defineBlock(schema, (data, contex
         ),
       ),
     ),
-    { 'data-ki-block-layout': 'checklist' },
+    { 'data-ki-block-layout': 'checklist', role: 'list' },
   );
   const completed = ordered.filter(({ state }) => state === 'done').length;
   const progress = [
@@ -193,9 +205,16 @@ export const onboardingBlock = /* @__PURE__ */ defineBlock(schema, (data, contex
   const help = node(
     'aside',
     [
+      node('ki-feature-icon', [node('ki-icon', [], { name: 'lightbulb' })], {
+        tone: 'primary-light',
+        size: 'md',
+      }),
       node(context.page ? 'h2' : 'h3', [data.help.title]),
       node('p', [data.help.description]),
-      control(data.help.video.label, data.help.video.action),
+      {
+        ...control(data.help.video.label, data.help.video.action),
+        slots: { '': [data.help.video.label], start: [node('ki-icon', [], { name: 'play' })] },
+      },
       documentation,
     ],
     { 'aria-label': data.help.title, 'data-ki-block-layout': 'panel' },
@@ -219,10 +238,13 @@ export const onboardingBlock = /* @__PURE__ */ defineBlock(schema, (data, contex
           }),
         ];
   return shell(context, data.title, 'onboarding', [
-    header(context, data.title),
-    node('div', [node('div', [...progress, list], { gap: '3xl' }), help], {
-      'data-ki-block-layout': 'onboarding-grid',
-    }),
+    node(
+      'div',
+      [node('div', [header(context, data.title), ...progress, list], { gap: 'xl' }), help],
+      {
+        'data-ki-block-layout': 'onboarding-grid',
+      },
+    ),
     ...tour,
   ]);
 });
