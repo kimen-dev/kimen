@@ -72,7 +72,9 @@ export const packageContentRules = Object.freeze({
     // It unpacks to 11,248,383 B in CI; the unpacked cap keeps its headroom.
     // The design review train (#899) measures 2,396,302 B packed and
     // 11,281,029 B unpacked in CI; both caps keep their headroom.
-    budget: Object.freeze({ packed: 2_401_000, unpacked: 11_296_000 }),
+    // The design windows train (#904) unpacks to 11,300,278 B in CI; the
+    // unpacked cap keeps its headroom.
+    budget: Object.freeze({ packed: 2_401_000, unpacked: 11_315_000 }),
   }),
   '@kimen/tokens': Object.freeze({
     assets: Object.freeze(['fonts/InstrumentSans-OFL.txt', 'fonts/Newsreader-OFL.txt']),
@@ -174,8 +176,9 @@ export const packageContentRules = Object.freeze({
     // Allow 256 B packed and 1 KiB unpacked for release metadata.
     // The merged dialog measures 1,434,122 B packed and 5,619,436 B unpacked.
     // The founder approved 64 B above the 5,636,664 B CI unpacked measurement on 2026-12-06.
-    // The design windows train (#904) packs to 1,436,092 B; 64 B above it.
-    budget: Object.freeze({ packed: 1_436_156, unpacked: 5_636_728 }),
+    // The design windows train (#904) packs to 1,436,782 B on main with the
+    // decisions train; 64 B above it.
+    budget: Object.freeze({ packed: 1_436_846, unpacked: 5_636_728 }),
   }),
   '@kimen/catalog': Object.freeze({
     assets: Object.freeze([]),
