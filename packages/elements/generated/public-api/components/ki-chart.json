@@ -33,6 +33,14 @@
         "required": false,
         "type": "string"
       },
+      "compact": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
+      },
       "conversion-label": {
         "default": "'Continue'",
         "deprecatedSince": null,
@@ -547,6 +555,14 @@
         "required": false,
         "type": null
       },
+      "--ki-chart-ranked-fill-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius of a compact ranked fill.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-chart-ranked-radius": {
         "default": null,
         "deprecatedSince": null,
@@ -1026,6 +1042,14 @@
         "replacement": null,
         "required": false,
         "type": "ChartField | ChartField & { title?: string; type: \"quantitative\"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } | undefined"
+      },
+      "compact": {
+        "default": "false",
+        "deprecatedSince": null,
+        "description": "Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
       },
       "conversionLabel": {
         "default": "'Continue'",

@@ -1143,6 +1143,7 @@ export interface NativeComponentTokens {
   readonly "ki-chart-neutral": string;
   readonly "ki-chart-padding": number;
   readonly "ki-chart-radius": number;
+  readonly "ki-chart-ranked-fill-radius": number;
   readonly "ki-chart-ranked-radius": number;
   readonly "ki-chart-ranked-row-size": number;
   readonly "ki-chart-section-gap": number;

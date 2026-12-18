@@ -1,6 +1,7 @@
 import '../../../icons/circle-check.js';
 import '../../../icons/circle-x.js';
 import '../../../icons/triangle-alert.js';
+import '../../../icons/table.js';
 
 import {
   Component,
@@ -137,6 +138,9 @@ export class KiChart {
    * @catalogRequired
    */
   @Prop() type!: ChartType;
+
+  /** Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure. */
+  @Prop({ reflect: true }) compact?: boolean = false;
 
   /** Name of the chart.
    * @catalogRequired
@@ -528,7 +532,7 @@ export class KiChart {
         : undefined;
     const activeIndex = this.pointerIndex >= 0 ? this.pointerIndex : this.keyboardIndex;
     const width = Math.max(1, this.width);
-    const height = plotHeight(type, model, this.minTargetSize);
+    const height = plotHeight(type, model, this.minTargetSize, this.compact);
     const context =
       model && this.width && x && y && !list
         ? plotContext(model, width, height, rtl, x, y, locale)
@@ -868,6 +872,7 @@ export class KiChart {
               onKeyUp={releaseKeyboardPress}
               onBlur={endKeyboardPress}
             >
+              {this.compact && <ki-icon name="table" size="sm" aria-hidden="true" />}
               {this.tableOpen ? this.t('hideDataLabel') : this.t('viewDataLabel')}
             </button>
             <div

@@ -556,9 +556,11 @@
   },
   "designReview": {
     "ki-audio.css": "c1617baae2927b2cb6578ee0d81e2d4147e1cd1b18df5b0d35beec84e665d0eb",
+    "ki-chart.css": "4b96e5cefb19e263ea1683bc89d1d648a0c26471eb26b18dc766c88c90926841",
     "ki-menu.css": "9b3febc0e1aa50631f2c709d7d772253c4965b8ada438594b4c76acad4aa5f1c",
     "ki-split-panel.css": "85d05fbd482d131889bd9a83bf64a7615991b6656c376cb54aabd23db06bf616",
     "ki-workflow.css": "e1f35c0609ace0572c4bc2a06dd52190012f100d3385afa40e59b709eeb364ee",
-    "ki-writing-assistant.css": "2e7eb9e08d8bdc84fb0e09f17a1774a636be62905fc62a89772f44bb350d87fd"
+    "ki-writing-assistant.css": "2e7eb9e08d8bdc84fb0e09f17a1774a636be62905fc62a89772f44bb350d87fd",
+    "tokens.css": "9adc39b47bebc7522fff1c76a5d52fe32ba5acc2ab04c64459854e36f9ccd7e5"
   }
 }

@@ -664,3 +664,12 @@ it('S4 previews a category independently of selection and clears the preview on 
   expect(onKiSelect).toHaveBeenCalledTimes(1);
   expect(screen.getByText(/April.*revenue.*52/i)).toBeOnTheScreen();
 });
+
+it('S34 reduces the compact plot height and keeps the end-aligned data action', async () => {
+  await renderData(<KiChart {...props} compact />, [nativeTokenGroup]);
+  expect(svgHost().props.vbHeight).toBe(150);
+  const disclosure = screen.getByRole('button', { name: 'View data' });
+  expect(styles(disclosure).alignSelf).toBe('flex-end');
+  await fireEvent.press(disclosure);
+  expect(screen.getByRole('button', { name: /April.*revenue.*52/i })).toBeOnTheScreen();
+});

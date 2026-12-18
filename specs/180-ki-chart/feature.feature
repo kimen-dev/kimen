@@ -205,3 +205,11 @@ Feature: Read and select chart values
     Given a scatter specification with a field and quantitative type for its bubble size
     When the guarded renderer mounts the chart
     Then the element receives the size channel
+
+
+  # S34
+  Scenario: Present compact charts in a dashboard or report
+    Given a compact bar list with one highlighted category
+    When the chart is displayed
+    Then the ranked fills sit behind the labels and counts
+    And the data view is available at the inline end

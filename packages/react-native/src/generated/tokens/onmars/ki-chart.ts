@@ -36,6 +36,7 @@ const data = { base: [{
   "ki-chart-neutral": "#8a847c",
   "ki-chart-padding": 20,
   "ki-chart-radius": 14,
+  "ki-chart-ranked-fill-radius": 8,
   "ki-chart-ranked-radius": 8,
   "ki-chart-ranked-row-size": 32,
   "ki-chart-section-gap": 12,

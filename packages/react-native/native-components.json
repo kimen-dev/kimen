@@ -1334,6 +1334,7 @@
           "css:--ki-chart-neutral",
           "css:--ki-chart-padding",
           "css:--ki-chart-radius",
+          "css:--ki-chart-ranked-fill-radius",
           "css:--ki-chart-ranked-radius",
           "css:--ki-chart-ranked-row-size",
           "css:--ki-chart-section-gap",

@@ -191,7 +191,7 @@
   "KiChart": {
     "signatures": [
       {
-        "effectiveProps": "b49531bd1c4056d6275629ff1d8e1033427045c18b555e8ae00a51cfd3f6f352",
+        "effectiveProps": "e2edfd7710771fdac24aac3a98d301e16c35cb2b55ba58c6eb74305084c82dda",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
