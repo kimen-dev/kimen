@@ -109,7 +109,7 @@ it.each(
       target: 1400,
       unit: 'ms',
     });
-    meter.style.inlineSize = `${width}px`;
+    meter.style.inlineSize = `${String(width)}px`;
     await expect.element(page.getByText('1,280 ms', { exact: true })).toBeVisible();
     await document.fonts.ready;
     const reading = part(meter, 'value');

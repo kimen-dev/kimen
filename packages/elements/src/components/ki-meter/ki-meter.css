@@ -142,6 +142,7 @@ div[part="track"] > [part="target"] {
   inset-inline: 20%;
   inset-block-end: 10%;
   background-color: var(--ki-surface-s0);
+
   /* Keep the plate within the inner radius even when the dial shrinks. */
   font-size: min(var(--ki-typography-size-heading-1), 10cqi);
   font-weight: var(--ki-typography-weight-body-medium);

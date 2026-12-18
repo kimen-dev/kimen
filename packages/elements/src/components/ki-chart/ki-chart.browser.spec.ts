@@ -1537,7 +1537,6 @@ it.each(['light', 'dark'] as const)(
         [...part(chart, 'plot').querySelectorAll('.ranked-fill')].map(
           (mark) => getComputedStyle(mark).backgroundColor,
         );
-      const neutral = [neutralInk, neutralInk, neutralInk];
       const series = [seriesInk, seriesInk, seriesInk];
       await count(chart, '.ranked-fill').toBe(3);
       expect(fills()).toEqual(series);
