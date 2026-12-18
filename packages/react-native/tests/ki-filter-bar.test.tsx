@@ -190,9 +190,16 @@ it('S12 toggles quick options directly and renders the toolbar action', async ()
     />,
     { groups },
   );
+  expect(await screen.findByRole('group', { name: 'City' })).toBeTruthy();
+  expect(await screen.findByRole('togglebutton', { name: 'Rome', checked: true })).toBeTruthy();
   await fireEvent.press(await screen.findByRole('togglebutton', { name: 'Paris' }));
   expect(change).toHaveBeenLastCalledWith({
     value: { city: ['rome', 'paris'], search: '', timeRange: '' },
+  });
+  expect(await screen.findByRole('togglebutton', { name: 'Paris', checked: true })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('togglebutton', { name: 'Rome', checked: true }));
+  expect(change).toHaveBeenLastCalledWith({
+    value: { city: ['paris'], search: '', timeRange: '' },
   });
   expect(screen.getByText('New ticket')).toBeTruthy();
 });

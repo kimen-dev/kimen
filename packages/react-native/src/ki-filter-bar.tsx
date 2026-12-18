@@ -63,39 +63,9 @@ const SegmentedRange = lazy(async () => {
   };
 });
 
-interface QuickProps {
-  filter: ReturnType<typeof readFilters>[number];
-  selected: KiFilterValue[string] | undefined;
-  onToggle: (value: string, selected: boolean) => void;
-}
-
-const QuickChips = lazy(async () => {
-  const [{ KiChip }, { KiChipGroup }] = await Promise.all([
-    import('./ki-chip.js'),
-    import('./ki-chip-group.js'),
-  ]);
-  return {
-    default: function QuickChips({ filter, selected, onToggle }: QuickProps) {
-      return (
-        <KiChipGroup label={filter.label} type="filter">
-          {filter.options.map(({ value, label }) => (
-            <KiChip
-              key={value}
-              value={value}
-              size="sm"
-              selected={isSelected(selected, value)}
-              onKiChange={(detail) => {
-                onToggle(value, detail.selected);
-              }}
-            >
-              {label}
-            </KiChip>
-          ))}
-        </KiChipGroup>
-      );
-    },
-  };
-});
+const QuickChips = lazy(async () => ({
+  default: (await import('./filter-quick.js')).FilterQuick,
+}));
 
 export function KiFilterBar(props: KiFilterBarProps): ReactElement {
   const options = resolveKiFilterBarProps(props);
@@ -157,6 +127,21 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
 
   function current(key: string) {
     return Object.hasOwn(state, key) ? state[key] : undefined;
+  }
+
+  function choose(filter: ReturnType<typeof readFilters>[number], value: string, checked: boolean) {
+    const previous = current(filter.key);
+    const items = typeof previous === 'string' ? [previous] : (previous ?? []);
+    write({
+      ...state,
+      [filter.key]: filter.multiple
+        ? checked
+          ? [...items, value]
+          : items.filter((item) => item !== value)
+        : checked
+          ? value
+          : '',
+    });
   }
 
   const applied: AppliedFilter[] = (options.quick ? [] : menus).flatMap(
@@ -347,18 +332,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
                 filter={filter}
                 selected={current(filter.key)}
                 onToggle={(value, selected) => {
-                  const previous = current(filter.key);
-                  const items = typeof previous === 'string' ? [previous] : (previous ?? []);
-                  write({
-                    ...state,
-                    [filter.key]: filter.multiple
-                      ? selected
-                        ? [...items, value]
-                        : items.filter((item) => item !== value)
-                      : selected
-                        ? value
-                        : '',
-                  });
+                  choose(filter, value, selected);
                 }}
               />
             </Suspense>
@@ -449,16 +423,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
               onActivate={() => {
                 if (!presentation.active()) return;
                 if (!menu.multiple) dismiss();
-                const previous = current(menu.key);
-                const items = typeof previous === 'string' ? [previous] : (previous ?? []);
-                write({
-                  ...state,
-                  [menu.key]: menu.multiple
-                    ? selected
-                      ? items.filter((item) => item !== value)
-                      : [...items, value]
-                    : value,
-                });
+                choose(menu, value, !menu.multiple || !selected);
               }}
             />
           );
