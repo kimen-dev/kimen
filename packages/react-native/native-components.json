@@ -2160,7 +2160,14 @@
     "status": "landed",
     "exclusions": [
       {
-        "members": ["part:actions", "part:group-label", "part:history", "part:row"],
+        "members": [
+          "part:actions",
+          "part:group-label",
+          "part:history",
+          "part:open",
+          "part:row",
+          "part:title"
+        ],
         "reason": "React Native views have no shadow parts."
       },
       {

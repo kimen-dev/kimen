@@ -77,3 +77,9 @@ Feature: ki-artifact inspect an artifact and its versions
     Given a middle revision is displayed in a narrow touch layout
     When the person taps near the inside edge of Previous
     Then the artifact requests the earlier revision
+
+  # S14
+  Scenario: Source metadata and host actions appear beside Download
+    Given a chart artifact with a subtitle and adjacent host actions
+    When the artifact is displayed
+    Then the subtitle and the labelled host actions are available in the header

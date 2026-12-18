@@ -266,14 +266,14 @@ export declare interface KiAppShell extends Components.KiAppShell {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiArtifact,
-  inputs: ['codeLabel', 'copiedLabel', 'copyErrorLabel', 'copyLabel', 'downloadLabel', 'emptyLabel', 'heading', 'hideOpen', 'kind', 'label', 'nextLabel', 'openLabel', 'previewLabel', 'previewOnly', 'previousLabel', 'src', 'srcdoc', 'version', 'versionLabel', 'versions', 'view', 'viewLabel']
+  inputs: ['codeLabel', 'copiedLabel', 'copyErrorLabel', 'copyLabel', 'downloadLabel', 'emptyLabel', 'heading', 'hideOpen', 'kind', 'label', 'nextLabel', 'openLabel', 'previewLabel', 'previewOnly', 'previousLabel', 'src', 'srcdoc', 'subtitle', 'version', 'versionLabel', 'versions', 'view', 'viewLabel']
 })
 @Component({
   selector: 'ki-artifact',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: ['codeLabel', 'copiedLabel', 'copyErrorLabel', 'copyLabel', 'downloadLabel', 'emptyLabel', 'heading', 'hideOpen', 'kind', 'label', 'nextLabel', 'openLabel', 'previewLabel', 'previewOnly', 'previousLabel', 'src', 'srcdoc', 'version', 'versionLabel', 'versions', 'view', 'viewLabel'],
+  inputs: ['codeLabel', 'copiedLabel', 'copyErrorLabel', 'copyLabel', 'downloadLabel', 'emptyLabel', 'heading', 'hideOpen', 'kind', 'label', 'nextLabel', 'openLabel', 'previewLabel', 'previewOnly', 'previousLabel', 'src', 'srcdoc', 'subtitle', 'version', 'versionLabel', 'versions', 'view', 'viewLabel'],
 })
 export class KiArtifact {
   protected el: HTMLKiArtifactElement;

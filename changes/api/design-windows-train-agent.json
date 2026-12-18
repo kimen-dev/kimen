@@ -1,0 +1,30 @@
+{
+  "baselineSha256": "95979a85c9097db74c9f008f39855b29c5fadc88d9b38eb853f4c46730649c53",
+  "baselineVersions": {
+    "@kimen/elements": "0.13.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": {
+      "after": "cf3d216c2f1f46a5229506794fdbeeab0dbb25308e8709ca231f38caab8ae8fb",
+      "before": "26b4f39394b9d6d66b9c8c9826457cdf74a5c123e00d843dd4cd9be72f2a42db"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": {
+      "after": "11c92421c3faabbdc369c909119108d8146e3d25fcde135a40c1930da9267ff7",
+      "before": "fea8a2e015c5f6b8e34a2606e05ac2a18a7c5cdbfb5047bfcae4041b90d6aa5f"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": {
+      "after": "cf3d216c2f1f46a5229506794fdbeeab0dbb25308e8709ca231f38caab8ae8fb",
+      "before": "26b4f39394b9d6d66b9c8c9826457cdf74a5c123e00d843dd4cd9be72f2a42db"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": {
+      "after": "11c92421c3faabbdc369c909119108d8146e3d25fcde135a40c1930da9267ff7",
+      "before": "fea8a2e015c5f6b8e34a2606e05ac2a18a7c5cdbfb5047bfcae4041b90d6aa5f"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Integrate optional artifact subtitles, toolbar actions and history styling parts with the windows train and its shared compact chart contract.",
+  "release": "minor",
+  "schemaVersion": 3
+}

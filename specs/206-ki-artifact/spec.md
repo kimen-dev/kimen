@@ -12,11 +12,13 @@ The outer frame derives from `ki-card` and the type tile from `ki-icon-button`. 
 
 `ki-version-change` requests a revision. The host supplies its content and commits it by setting `version` in the same update or after the content. The displayed revision remains stable while the request is pending. Copy snapshots the displayed heading, kind, version and source at activation. Download and open report the displayed revision.
 
+Optional `subtitle` describes the source under the heading. The `before-download` and `after-download` slots accept labelled host controls beside the existing download action.
+
 ## Scenario Family Coverage
 
 | Family | Scenario IDs | Coverage |
 | --- | --- | --- |
-| Core behavior | S1, S5, S6, S7, S8, S9, S10, S12, S13 | Inspection and component actions. |
+| Core behavior | S1, S5, S6, S7, S8, S9, S10, S12, S13, S14 | Inspection and component actions. |
 | Keyboard path | S2, S11 | Native or inherited keyboard interaction. |
 | Assistive-tech outcome | S3 | Named structure and axe. |
 | Form participation | N/A | A viewer has no form value to submit, validate or reset. |
@@ -102,4 +104,10 @@ Feature: ki-artifact inspect an artifact and its versions
     Given a middle revision is displayed in a narrow touch layout
     When the person taps near the inside edge of Previous
     Then the artifact requests the earlier revision
+
+  # S14
+  Scenario: Source metadata and host actions appear beside Download
+    Given a chart artifact with a subtitle and adjacent host actions
+    When the artifact is displayed
+    Then the subtitle and the labelled host actions are available in the header
 ```
