@@ -1476,13 +1476,16 @@ const DESIGN_REVIEW_2_SHARED_DELTAS = {
 // the data profile 263,153 B raw and 73,474 B gzip; the form profile 429,800 B
 // raw, 102,860 B gzip and 86,168 B Brotli; MCP startup 1,113,804 B gzip and
 // 803,178 B Brotli; the GenUI host 306,442 B raw, 71,271 B gzip and 60,864 B
-// Brotli. Keep 64 B above each exceeded measurement.
+// Brotli; the button page 24,166 B Brotli split and 39,439 B with the full
+// sheet. Keep 64 B above each exceeded measurement.
 const DESIGN_WINDOWS_SHARED_DELTAS = {
   genuiHost: { raw: 25_443, gzip: 4_590, brotli: 3_703 },
   mcpApps: { raw: 28_918, gzip: 5_468, brotli: 3_984 },
   mcpAppsData: { raw: 233, gzip: 74 },
   mcpAppsForm: { raw: 233, gzip: 77, brotli: 158 },
   mcpServer: { gzip: 9_174, brotli: 5_598 },
+  pages: { button: 87 },
+  fullSheetPages: { button: 84 },
 };
 
 // Dependency updates of 2026-12-18: @modelcontextprotocol/server 2.5.0 brings
