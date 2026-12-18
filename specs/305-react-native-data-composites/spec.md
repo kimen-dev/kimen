@@ -80,6 +80,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S31 | Applies | Incomplete radar data displays the description and empty message. |
 | S32 | Adapted | Clearing the explicit width prop restores the requested count in the shared histogram model. |
 | S33 | Not applicable | Structured validation belongs to the guarded GenUI renderer. |
+| S34 | Adapted | Compact geometry shares the shorter plot height and native filled ranking. The native disclosure aligns to the end and keeps its platform touch target. |
 
 ### ki-table
 

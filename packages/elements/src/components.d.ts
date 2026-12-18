@@ -1324,6 +1324,11 @@ export namespace Components {
          */
         "color"?: ChartField | MeasureChannel;
         /**
+          * Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.
+          * @default false
+         */
+        "compact"?: boolean;
+        /**
           * Funnel conversion label.
           * @default 'Continue'
          */
@@ -14229,6 +14234,11 @@ declare namespace LocalJSX {
          */
         "color"?: ChartField | MeasureChannel;
         /**
+          * Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.
+          * @default false
+         */
+        "compact"?: boolean;
+        /**
           * Funnel conversion label.
           * @default 'Continue'
          */
@@ -23048,6 +23058,7 @@ declare namespace LocalJSX {
     }
     interface KiChartAttributes {
         "type": ChartType;
+        "compact"?: boolean;
         "heading": string;
         "description": string;
         "headingLevel": number;

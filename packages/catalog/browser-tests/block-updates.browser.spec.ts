@@ -357,3 +357,26 @@ it.each([390, 760, 1200])(
     ]);
   },
 );
+
+it('S9 renders inline claim markers in the original text order', () => {
+  const spec = example('report');
+  render({
+    ...spec,
+    root: {
+      ...spec.root,
+      lead: {
+        segments: [
+          { text: 'Latency fell.', refs: ['runs'] },
+          { text: ' Cache warm-up helped.', refs: ['runs'] },
+        ],
+      },
+    },
+  });
+  const claim = surface.querySelector('article > p');
+  if (!claim) throw new Error('Missing report claim');
+  expect(
+    [...claim.childNodes].map((child) =>
+      child.nodeType === Node.TEXT_NODE ? child.textContent : child.nodeName,
+    ),
+  ).toEqual(['Latency fell.', 'KI-CITATION', ' Cache warm-up helped.', 'KI-CITATION']);
+});

@@ -115,7 +115,7 @@ function chartImage(props: ChartProps): string | undefined {
     conversionLabel: props['conversion-label'] as string | undefined,
     dropOffLabel: props['drop-off-label'] as string | undefined,
   };
-  const baseHeight = plotHeight(type, model);
+  const baseHeight = plotHeight(type, model, undefined, props['compact'] === true);
   const context = plotContext(model, 640, baseHeight, false, x, y, 'en');
   const donut = type === 'donut' ? donutParts(model.bands, other, x, y) : undefined;
   const plot =

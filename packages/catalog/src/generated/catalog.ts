@@ -1415,6 +1415,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly structured: "chart-color";
           readonly description: "Series or tracker status field, or quantitative heatmap measure.";
         };
+        readonly compact: {
+          readonly type: "boolean";
+          readonly description: "Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.";
+          readonly default: false;
+        };
         readonly "conversion-label": {
           readonly type: "string";
           readonly description: "Funnel conversion label.";
