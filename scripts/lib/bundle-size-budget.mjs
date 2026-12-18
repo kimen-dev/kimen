@@ -1476,12 +1476,14 @@ const DESIGN_REVIEW_2_SHARED_DELTAS = {
 // 102,916 B gzip; MCP startup 1,104,977 B gzip and 797,922 B Brotli; the
 // button page 24,248 B and 39,531 B Brotli and the ten-component page
 // 63,199 B and 75,005 B (split and full sheet).
-// After the dependency updates MCP startup measures 1,107,802 B gzip.
+// After the dependency updates MCP startup measures 1,107,802 B gzip; on main
+// with the decisions train the Apps document 528,382 B gzip and 393,598 B
+// Brotli and the form profile 86,149 B Brotli.
 // Keep 64 B above each exceeded measurement.
 const PRE_DEFINITION_PROPS_SHARED_DELTAS = {
-  mcpApps: { raw: 5_659, gzip: 214, brotli: 173 },
+  mcpApps: { raw: 5_659, gzip: 334, brotli: 257 },
   mcpAppsData: { raw: 496, gzip: 142 },
-  mcpAppsForm: { raw: 636, gzip: 133 },
+  mcpAppsForm: { raw: 636, gzip: 133, brotli: 139 },
   mcpServer: { gzip: 325, brotli: 342 },
   pages: { button: 169, tenComponents: 180 },
   fullSheetPages: { button: 176, tenComponents: 180 },
