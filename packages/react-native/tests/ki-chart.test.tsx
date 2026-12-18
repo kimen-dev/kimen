@@ -3,7 +3,7 @@
 import { KiChart } from '@kimen/react-native/ki-chart';
 import type { KiChartProps } from '@kimen/react-native/ki-chart';
 import { tokens as nativeTokenGroup } from '@kimen/react-native/theme/onmars/ki-chart';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import { expect, it, jest } from '@jest/globals';
 import { Dimensions, I18nManager } from 'react-native';
 import { dataView, renderData } from './data-support.js';
@@ -690,5 +690,10 @@ it('S34 retains the highlighted ranking and end-aligned disclosure in compact mo
   const disclosure = screen.getByRole('button', { name: 'View data' });
   expect(styles(disclosure).alignSelf).toBe('flex-end');
   await fireEvent.press(disclosure);
-  expect(screen.getByRole('list', { name: 'Monthly revenue' })).toBeVisible();
+  // The list groups individually accessible readings without taking their focus.
+  const readings = screen.getByLabelText('Monthly revenue');
+  expect(readings).toBeVisible();
+  expect(readings).toHaveProp('role', 'list');
+  expect(readings).not.toHaveProp('accessible', true);
+  expect(within(readings).getByRole('button', { name: /April.*revenue.*52/i })).toBeVisible();
 });
