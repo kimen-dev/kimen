@@ -105,3 +105,16 @@ Feature: More contrast when the person asks for it
     When the page renders under a "more" contrast system preference
     Then the text field boundary inside the region renders in "#000000"
     And the text field boundary outside the region keeps the more-contrast boundary colour
+
+  # S16
+  Scenario Outline: Disabled choice labels retain the same ink across controls
+    Given a <theme> page in the <scheme> scheme with a disabled checkbox, radio option and switch
+    When the page renders
+    Then the three labels have the same ink as an enabled checkbox label
+
+    Examples:
+      | theme     | scheme |
+      | onmars    | light  |
+      | onmars    | dark   |
+      | material3 | light  |
+      | material3 | dark   |

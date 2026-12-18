@@ -243,18 +243,50 @@ describe('dialog invoker commands', () => {
     },
   );
 
-  it('ignores a repeated open command until the previous command close settles', async () => {
+  it('S12 queues a repeated open command until the previous command close settles', async () => {
     const fixture = await mount(trigger + dialog);
-    const reasons = watchClose(fixture);
+    const lifecycle: string[] = [];
+    fixture.addEventListener('ki-open', (event) => {
+      lifecycle.push(
+        `open:${String((event as CustomEvent<{ openingId: number }>).detail.openingId)}`,
+      );
+    });
+    fixture.addEventListener('ki-close', (event) => {
+      lifecycle.push(
+        `close:${String((event as CustomEvent<{ openingId: number }>).detail.openingId)}`,
+      );
+    });
     await openWithPointer();
+    await expect.poll(() => lifecycle).toEqual(['open:1']);
 
     buttonPart(fixture, '[slot="footer"]').click();
-    buttonPart(fixture).click();
-
-    await expect.poll(() => reasons).toEqual(['command']);
     expect(dialogPart(fixture).open).toBe(false);
-    await openWithPointer();
-    expect(reasons).toEqual(['command']);
+    // Enter activates the focused opener through the same native click path.
+    // Issue it in this task, before the queued native close event can run.
+    buttonPart(fixture).click();
+    expect(dialogPart(fixture).open).toBe(false);
+    expect(lifecycle).toEqual(['open:1']);
+
+    await expect.poll(() => lifecycle).toEqual(['open:1', 'close:1', 'open:2']);
+    await expect.element(page.getByRole('dialog', { name: 'Delete project?' })).toBeVisible();
+    expect(dialogPart(fixture).matches(':modal')).toBe(true);
+    await expect.poll(() => buttonPart(fixture, '[slot="footer"]').matches(':focus')).toBe(true);
+  });
+
+  it('S12 reopens from the restored trigger with Enter', async () => {
+    const fixture = await mount(trigger + dialog);
+    const reasons = watchClose(fixture);
+    buttonPart(fixture).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.element(page.getByRole('dialog', { name: 'Delete project?' })).toBeVisible();
+    await settleEntryMotion();
+    await expect.poll(() => buttonPart(fixture, '[slot="footer"]').matches(':focus')).toBe(true);
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => buttonPart(fixture).matches(':focus')).toBe(true);
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => reasons).toEqual(['command']);
+    await expect.element(page.getByRole('dialog', { name: 'Delete project?' })).toBeVisible();
+    expect(dialogPart(fixture).matches(':modal')).toBe(true);
   });
 
   it('opens before a host click action stops propagation', async () => {

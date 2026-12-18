@@ -262,6 +262,6 @@ it.each(['onmars', 'material3'])(
     transcript.setAttribute('data-ki-theme', theme);
     const search = page.getByRole('searchbox');
     await search.fill('Ready');
-    expect(getComputedStyle(search.element()).fontSize).toBe('12px');
+    expect(getComputedStyle(search.element()).fontSize).toBe('13px');
   },
 );

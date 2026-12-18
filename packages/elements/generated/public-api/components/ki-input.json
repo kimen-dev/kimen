@@ -926,7 +926,7 @@
       "--ki-input-sm-font-size": {
         "default": null,
         "deprecatedSince": null,
-        "description": "dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm).",
+        "description": "Typed-text size of the sm input with a fine pointer (13px).",
         "replacement": null,
         "required": false,
         "type": null

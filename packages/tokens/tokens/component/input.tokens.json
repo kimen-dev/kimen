@@ -429,8 +429,8 @@
           "$description": "Radius at size sm."
         },
         "font-size": {
-          "$value": "{ki.typography.size.caption-2}",
-          "$description": "dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm)."
+          "$value": "{ki.typography.size.body-1}",
+          "$description": "Typed-text size of the sm input with a fine pointer (13px)."
         },
         "line-height": {
           "$value": "{ki.typography.line-height.caption-2}",

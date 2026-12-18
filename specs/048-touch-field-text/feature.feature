@@ -34,3 +34,16 @@ Feature: Text fields large enough for a touch screen
     Given a page that sets --ki-input-font-size-touch to 20px around a ki-input labeled "Email" on a device whose primary pointer is coarse
     When the field receives focus
     Then the text in the field measures 20 CSS pixels
+
+  # S5
+  Scenario Outline: Small inputs keep readable text on fine and coarse pointers
+    Given a <theme> page with a small ki-input labeled "Email" on a device whose primary pointer is <pointer>
+    When the field receives focus
+    Then the text in the field measures <size> CSS pixels
+
+    Examples:
+      | theme     | pointer | size |
+      | onmars    | fine    | 13   |
+      | material3 | fine    | 13   |
+      | onmars    | coarse  | 16   |
+      | material3 | coarse  | 16   |

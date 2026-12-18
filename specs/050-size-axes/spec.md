@@ -80,12 +80,16 @@ padding (`space-xl`, 12px, against the master's 10px), the tab's icon gap
 |---|---|---|
 | `ki-input`, `ki-select` | field height, inline padding, text inset, radius, text, icon / indicator box | border, focus ring, colors, the select's listbox and options |
 | `ki-textarea` | inline and block padding, radius, text | `rows`, minimum height |
-| `ki-tabs` + `ki-tab` | tab height, text, strip gap | indicator thickness, block-end padding, icon gap |
+| `ki-tabs` + `ki-tab` | label-only and inline-icon tab height, text, strip gap | stacked-icon minimum height (spec 113), indicator thickness, block-end padding, icon gap |
 | `ki-list-item` | minimum height (one and two lines), inline and block padding, gap, primary and secondary text | radius, slotted content |
 | `ki-checkbox` | box, minimum target | radius, mark stroke |
 | `ki-radio-group` + `ki-radio` | circle, dot, minimum target | the group's own label, help and error |
 | `ki-switch` | track, thumb, thumb inset, radii, cell, minimum target | the glyph in the thumb |
 | `ki-badge` | height, inline padding, radius, text | weight, colors |
+
+**D3a — Small input text (founder, 2026-12-18).** The sm input renders typed
+text and placeholder at 13px in both themes with a fine pointer. The label
+and line height retain their existing sizes; the touch floor remains 16px.
 
 **D4 — The label follows the control in three steps.** Fields: xs and sm use
 the `sm` label (caption-2 12/16); md keeps today's label (13/20); lg and xl
@@ -223,7 +227,7 @@ Feature: Size axes for fields, tabs, list rows and choice controls
     Examples:
       | field     | size | text | radius | padding |
       | ki-input  | xs   | 12   | 6      | 6       |
-      | ki-input  | sm   | 12   | 8      | 8       |
+      | ki-input  | sm   | 13   | 8      | 8       |
       | ki-input  | lg   | 15   | 12     | 12      |
       | ki-input  | xl   | 18   | 14     | 14      |
       | ki-select | xs   | 12   | 6      | 6       |
@@ -253,8 +257,8 @@ Feature: Size axes for fields, tabs, list rows and choice controls
       | ki-select   | lg   | 15    | 15   |
 
   # S5
-  Scenario Outline: A tab strip's size sets every tab
-    Given an onmars page with a tab strip holding the tabs "Overview" and "Activity"
+  Scenario Outline: A tab strip's size sets every label-only tab
+    Given an onmars page with a tab strip holding the label-only tabs "Overview" and "Activity"
     When the strip renders with the size "<size>"
     Then every tab measures <height>px tall with <text>px text
     And the tabs sit <gap>px apart

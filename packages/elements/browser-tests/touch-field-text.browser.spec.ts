@@ -164,6 +164,21 @@ describe('text fields on a touch screen (spec 048)', () => {
     expect(fontSize(control)).toBe(13);
   });
 
+  it.for(['onmars', 'material3'] as const)(
+    'S5 a small input in %s paints 13px on fine pointers and 16px on coarse pointers',
+    async (theme, context) => {
+      await withoutCoarsePointer();
+      const fine = await mount('ki-input', theme, 'size="sm"');
+      fine.control.focus();
+      expect(fontSize(fine.control)).toBe(13);
+
+      await underCoarsePointer(context);
+      const coarse = await mount('ki-input', theme, 'size="sm"');
+      coarse.control.focus();
+      expect(fontSize(coarse.control)).toBe(16);
+    },
+  );
+
   it('S3 the label and the help text keep their size on a touch screen', async (context) => {
     const attributes = 'help-text="We never share it"';
     await withoutCoarsePointer();

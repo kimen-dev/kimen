@@ -2790,7 +2790,7 @@ tooltip, and Enter activates the current datum. When a band spans several
 series, activation returns its first series and inspection shows every value
 in the band.
 
-Gold, the fifth categorical color, reaches at least 3:1 on the chart surface in every theme and scheme. Every value
+Gold, the fifth categorical color, measures 2.8:1 against white and 2.51:1 on the Material 3 light card. Every value
 is available in the table.
 
 Strict tool schemas use JSON text for inline rows. Named sources and channel
@@ -7391,7 +7391,7 @@ Other CSS custom properties:
 - `--ki-file-upload-fg`: Main drop zone text at rest. Default: `var(--ki-text-high-em)`.
 - `--ki-file-upload-radius`: Drop zone corner radius. Default: onmars `var(--ki-card-radius)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-file-upload-row-backdrop-filter`: Complete backdrop filter applied behind a file row. Default: `var(--ki-effect-no-backdrop-filter)`.
-- `--ki-file-upload-row-bg`: Background of a file row. Default: onmars `var(--ki-surface-transparent)`, material3 `var(--ki-surface-s0)`.
+- `--ki-file-upload-row-bg`: Background of a file row. Default: `var(--ki-surface-s0)`.
 - `--ki-file-upload-row-bg-image`: Optional image over the file row background. Default: `var(--ki-surface-image-none)`.
 - `--ki-file-upload-row-border`: Boundary of a file row without an error. Default: `var(--ki-outline-low-em)`.
 - `--ki-file-upload-row-fg`: File names, row action icons and the field label. Default: `var(--ki-text-high-em)`.
@@ -7422,7 +7422,7 @@ Other CSS custom properties:
 | — | — | active | `--ki-file-upload-active-bg` | `var(--ki-surface-primary-tint)` | Drop zone background while files are dragged over it. |
 | — | — | active | `--ki-file-upload-active-border` | `var(--ki-focus-ring-color)` | Drop zone boundary while files are dragged over it. |
 | — | — | active | `--ki-file-upload-active-fg` | `var(--ki-text-high-em)` | Main drop zone text while files are dragged over it. |
-| — | — | error | `--ki-file-upload-error-bg` | onmars `var(--ki-file-upload-row-bg)`, material3 `var(--ki-surface-s0)` | Background of a file row with an error. |
+| — | — | error | `--ki-file-upload-error-bg` | `var(--ki-surface-s0)` | Background of a file row with an error. |
 | — | — | error | `--ki-file-upload-error-border` | `var(--ki-outline-danger-med-em)` | Boundary of a file row with an error. |
 | — | — | error | `--ki-file-upload-error-fg` | `var(--ki-text-danger-high-em)` | Text of a file error or field error. |
 
@@ -8606,7 +8606,7 @@ Other CSS custom properties:
 - `--ki-input-padding-inline`: dimension used by the input component for padding inline. Default: onmars `var(--ki-space-lg)`, material3 `var(--ki-space-3xl)`.
 - `--ki-input-radius`: Medium field corner radius (10px), linked to the component radius scale. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-component-xs)`.
 - `--ki-input-sm-filled-radius`: Block-start radius of a sm filled field. Default: onmars `var(--ki-input-sm-radius)`, material3 `var(--ki-input-filled-radius)`.
-- `--ki-input-sm-font-size`: dimension used by the input component for sm font size: caption-2 (Input-cell 8016:286 sm). Default: `var(--ki-typography-size-caption-2)`.
+- `--ki-input-sm-font-size`: Typed-text size of the sm input with a fine pointer (13px). Default: onmars `var(--ki-typography-size-body-1)`, material3 `0.8125rem`.
 - `--ki-input-sm-height`: dimension used by the input component for sm height (Input-cell 8016:286 sm: 32px; consumed as min-block-size). Default: `var(--ki-space-10xl)`.
 - `--ki-input-sm-icon-size`: dimension used by the input component for the sm icon box (Input-cell 8016:286 sm icon 16px). Default: `var(--ki-space-3xl)`.
 - `--ki-input-sm-label-font-size`: dimension used by the input component for the sm label font size: the Input-label 12021:6068 sm step, caption-2. Default: `var(--ki-typography-size-caption-2)`.
@@ -15581,7 +15581,7 @@ appears before the label in secondary tabs. Set `icon-layout="inline"` or
 Attributes:
 - `icon-layout` ("inline" | "stacked" | undefined): Positions the decorative icon relative to its tab label. When omitted, primary stacks the icon above the label and secondary puts it inline.
 - `label` (string | undefined): Accessible name for the tablist. Always provide one when multiple tab groups may appear in a view. When NOT to use: do not use `label` as a visible heading; render visible context in surrounding content.
-- `size` ("lg" | "md" | "sm" | "xl" | "xs", default 'md'): Token-backed strip size: every `ki-tab` it holds is 24, 32, 40, 48 or 56px tall in onmars, with its text, and the gap between tabs follows. The strip decides for all its tabs; a tab has no size of its own. An unrecognized value matches no style rule and keeps the medium metrics. When to use: match the size of the controls around the strip. When NOT to use: do not pick a smaller size to fit a dense region or a larger one for touch; declare `data-ki-density` on the region instead, which composes with every size.
+- `size` ("lg" | "md" | "sm" | "xl" | "xs", default 'md'): The token-backed strip size sets tabs without icons and inline-icon tabs to 24, 32, 40, 48 or 56px in onmars, with matching text and gap, while stacked-icon tabs retain their taller minimum height. The strip decides the size for all its tabs, since a tab has no size of its own. An unrecognized value matches no style rule and keeps the medium metrics. When to use: match the size of the controls around the strip. When NOT to use: do not pick a smaller size to fit a dense region or a larger one for touch; declare `data-ki-density` on the region instead, which composes with every size.
 - `value` (string, default ''): Resolved selected value. The attribute declares the initial request; the live property falls back to the first enabled owner tab, or `""` when no tab is selectable. Programmatic writes are silent.
 - `variant` ("primary" | "secondary" | undefined, default 'primary'): Visual treatment for the group. Use one primary group per screen and secondary groups within content.
 

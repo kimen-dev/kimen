@@ -485,7 +485,9 @@ Feature: Switch
   (APG switch pattern).
 - **FR-004**: A disabled switch MUST NOT toggle, MUST NOT be reachable in
   the tab order, and MUST expose its unavailable state to assistive
-  technology (002 disabled semantics).
+  technology (002 disabled semantics). The disabled switch label retains the
+  enabled checkbox label ink in both themes and schemes (spec 043 S16,
+  founder decision 2026-12-18).
 - **FR-005**: The switch MUST participate in native forms (form-associated
   via ElementInternals, 002 pattern): `name` and `value` attributes; when on
   it contributes `name`/`value` (default value "on", native checkbox parity;

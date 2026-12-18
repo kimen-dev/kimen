@@ -20,7 +20,7 @@
       "size": {
         "default": "'md'",
         "deprecatedSince": null,
-        "description": "Token-backed strip size: every `ki-tab` it holds is 24, 32, 40, 48 or\n56px tall in onmars, with its text, and the gap between tabs follows.\nThe strip decides for all its tabs; a tab has no size of its own. An\nunrecognized value matches no style rule and keeps the medium metrics.\nWhen to use: match the size of the controls around the strip.\nWhen NOT to use: do not pick a smaller size to fit a dense region or a\nlarger one for touch; declare `data-ki-density` on the region instead,\nwhich composes with every size.",
+        "description": "The token-backed strip size sets tabs without icons and inline-icon tabs\nto 24, 32, 40, 48 or 56px in onmars, with matching text and gap, while\nstacked-icon tabs retain their taller minimum height.\nThe strip decides the size for all its tabs, since a tab has no size of\nits own. An\nunrecognized value matches no style rule and keeps the medium metrics.\nWhen to use: match the size of the controls around the strip.\nWhen NOT to use: do not pick a smaller size to fit a dense region or a\nlarger one for touch; declare `data-ki-density` on the region instead,\nwhich composes with every size.",
         "replacement": null,
         "required": false,
         "type": "\"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\""
@@ -326,7 +326,7 @@
       "size": {
         "default": "'md'",
         "deprecatedSince": null,
-        "description": "Token-backed strip size: every `ki-tab` it holds is 24, 32, 40, 48 or\n56px tall in onmars, with its text, and the gap between tabs follows.\nThe strip decides for all its tabs; a tab has no size of its own. An\nunrecognized value matches no style rule and keeps the medium metrics.\nWhen to use: match the size of the controls around the strip.\nWhen NOT to use: do not pick a smaller size to fit a dense region or a\nlarger one for touch; declare `data-ki-density` on the region instead,\nwhich composes with every size.",
+        "description": "The token-backed strip size sets tabs without icons and inline-icon tabs\nto 24, 32, 40, 48 or 56px in onmars, with matching text and gap, while\nstacked-icon tabs retain their taller minimum height.\nThe strip decides the size for all its tabs, since a tab has no size of\nits own. An\nunrecognized value matches no style rule and keeps the medium metrics.\nWhen to use: match the size of the controls around the strip.\nWhen NOT to use: do not pick a smaller size to fit a dense region or a\nlarger one for touch; declare `data-ki-density` on the region instead,\nwhich composes with every size.",
         "replacement": null,
         "required": false,
         "type": "\"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\""

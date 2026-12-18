@@ -53,7 +53,15 @@
   --_ki-tab-line-height: var(--ki-tab-xl-line-height);
 }
 
+/* Only inline icons fit the strip's available content height. The label's
+ * line height remains a floor for themes with taller text. Stacked icons
+ * use their own minimum height and retain the full icon size. */
+.strip[data-icon-layout="inline"] ::slotted(ki-tab) {
+  --_ki-tab-icon-max-size: var(--_ki-tab-inline-icon-max-size);
+}
+
 .strip[data-icon-layout="stacked"] ::slotted(ki-tab) {
+  --_ki-tab-icon-max-size: initial;
   --_ki-tab-icon-direction: column;
   --_ki-tab-icon-gap: var(--ki-tab-icon-stacked-gap);
   --_ki-tab-icon-height: var(--ki-tab-icon-stacked-min-block-size);

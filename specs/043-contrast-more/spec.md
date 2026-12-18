@@ -75,8 +75,13 @@ remapped, because disabled borders draw from it. For the same reason the
 mode strengthens the role `--ki-text-supporting` (enabled labels,
 placeholders, list secondary lines, quiet button labels, unselected tabs),
 which those component tokens alias in both themes, and not the `med-em`
-emphasis step: disabled ink also draws from `med-em`, directly (radio and
-radio-group labels) or through `text.muted` (every disabled button label).
+emphasis step: disabled ink also draws from `med-em`, directly (radio-group
+field labels) or through `text.muted` (every disabled button label).
+
+**Choice labels (founder, 2026-12-18).** Disabled checkbox, radio option and
+switch labels retain the same high-emphasis ink as enabled choice labels in
+both themes and schemes. The disabled control marks retain their disabled
+palette. The radio group's own field label still follows its field state.
 The token sweep holds every disabled cell to its standard value under each
 mode, and every component's focus-ring width to 3px under more contrast.
 
@@ -362,13 +367,26 @@ Feature: More contrast when the person asks for it
     When the page renders under a "more" contrast system preference
     Then the text field boundary inside the region renders in "#000000"
     And the text field boundary outside the region keeps the more-contrast boundary colour
+
+  # S16
+  Scenario Outline: Disabled choice labels retain the same ink across controls
+    Given a <theme> page in the <scheme> scheme with a disabled checkbox, radio option and switch
+    When the page renders
+    Then the three labels have the same ink as an enabled checkbox label
+
+    Examples:
+      | theme     | scheme |
+      | onmars    | light  |
+      | onmars    | dark   |
+      | material3 | light  |
+      | material3 | dark   |
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*
 
 | Family | Scenario IDs | N/A justification |
 |---|---|---|
-| Core behavior | S1, S2, S3, S5, S6, S7, S8, S9 | |
+| Core behavior | S1, S2, S3, S5, S6, S7, S8, S9, S16 | |
 | Keyboard path | S4 | |
 | Assistive-tech outcome | — | Token-only feature: no role, name, state or announcement changes; the visual outcome for low-vision users is measured by S1–S6 |
 | Form participation | — | No form behavior changes: values, validity and reset are untouched; only how fields are painted |

@@ -33,7 +33,7 @@ Feature: Size axes for fields, tabs, list rows and choice controls
     Examples:
       | field     | size | text | radius | padding |
       | ki-input  | xs   | 12   | 6      | 6       |
-      | ki-input  | sm   | 12   | 8      | 8       |
+      | ki-input  | sm   | 13   | 8      | 8       |
       | ki-input  | lg   | 15   | 12     | 12      |
       | ki-input  | xl   | 18   | 14     | 14      |
       | ki-select | xs   | 12   | 6      | 6       |
@@ -63,8 +63,8 @@ Feature: Size axes for fields, tabs, list rows and choice controls
       | ki-select   | lg   | 15    | 15   |
 
   # S5
-  Scenario Outline: A tab strip's size sets every tab
-    Given an onmars page with a tab strip holding the tabs "Overview" and "Activity"
+  Scenario Outline: A tab strip's size sets every label-only tab
+    Given an onmars page with a tab strip holding the label-only tabs "Overview" and "Activity"
     When the strip renders with the size "<size>"
     Then every tab measures <height>px tall with <text>px text
     And the tabs sit <gap>px apart

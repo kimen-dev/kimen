@@ -10,14 +10,19 @@
   --_ki-tab-min-block-size: var(--ki-tab-min-block-size);
   --_ki-tab-font-size: var(--ki-tab-font-size);
   --_ki-tab-line-height: var(--ki-tab-line-height);
+  --_ki-tab-strip-height: max(
+    var(--ki-density-target-min),
+    calc(var(--_ki-tab-min-block-size) + var(--ki-density-control-offset))
+  );
+  --_ki-tab-inline-icon-max-size: max(
+    var(--_ki-tab-line-height),
+    calc(var(--_ki-tab-strip-height) - var(--ki-tab-padding-block-end))
+  );
 
   box-sizing: border-box;
   display: inline-flex;
   position: relative;
-  min-block-size: max(
-    var(--ki-density-target-min),
-    calc(var(--_ki-tab-min-block-size) + var(--ki-density-control-offset))
-  );
+  min-block-size: var(--_ki-tab-strip-height);
   color: var(--_ki-tab-fg);
   font-family: var(--ki-typography-family-body);
   font-size: var(--_ki-tab-font-size);
@@ -87,10 +92,7 @@
   /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-user-select: none;
   user-select: none;
-  min-block-size: max(
-    var(--ki-density-target-min),
-    calc(var(--_ki-tab-min-block-size) + var(--ki-density-control-offset))
-  );
+  min-block-size: var(--_ki-tab-strip-height);
 
   /* Use block-end padding to keep the 2px underline clear of the label. */
   padding-block: 0 var(--ki-tab-padding-block-end);
@@ -127,10 +129,15 @@
 }
 
 .icon {
+  --_ki-tab-icon-size: min(
+    var(--ki-tab-icon-size),
+    var(--_ki-tab-icon-max-size, var(--ki-tab-icon-size))
+  );
+
   display: inline-flex;
   flex: none;
-  inline-size: var(--ki-tab-icon-size);
-  block-size: var(--ki-tab-icon-size);
+  inline-size: var(--_ki-tab-icon-size);
+  block-size: var(--_ki-tab-icon-size);
 }
 
 ::slotted(svg[slot="icon"]) {
@@ -139,7 +146,7 @@
 }
 
 slot[name="icon"]::slotted(ki-icon) {
-  --_ki-icon-size: var(--ki-tab-icon-size);
+  --_ki-icon-size: var(--_ki-tab-icon-size);
 }
 
 [part="indicator"] {

@@ -197,7 +197,7 @@ describe('050 size axes: text fields', () => {
 
   it.each([
     ['ki-input', 'xs', 12, 6, 6],
-    ['ki-input', 'sm', 12, 8, 8],
+    ['ki-input', 'sm', 13, 8, 8],
     ['ki-input', 'lg', 15, 12, 12],
     ['ki-input', 'xl', 18, 14, 14],
     ['ki-select', 'xs', 12, 6, 6],
