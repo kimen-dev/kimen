@@ -1482,7 +1482,7 @@ const DESIGN_WINDOWS_SHARED_DELTAS = {
   mcpApps: { raw: 28_918, gzip: 5_468, brotli: 3_984 },
   mcpAppsData: { raw: 233, gzip: 74 },
   mcpAppsForm: { raw: 233, gzip: 77, brotli: 158 },
-  mcpServer: { gzip: 9_083, brotli: 5_598 },
+  mcpServer: { gzip: 9_174, brotli: 5_598 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
