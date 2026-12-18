@@ -2,19 +2,18 @@
 
 ### Derived from
 
-The billing control uses `ki-segmented-control` and `ki-segment`. It reports the selected period, and the host supplies updated price text. Prices include localized units and currency supplied by the consumer. Cards use the base and ink tokens of `ki-card` and `ki-button`. Named `ki-icon` check marks appear in the native comparison table inside `ki-table`. Comparison data has the closed source `plans.features` and local rows aligned to the input plans. The recommended plan leads on both wide and narrow surfaces, preserving the same reading and focus order across widths.
+The billing control uses `ki-segmented-control` and `ki-segment`. It reports the selected period, and the host supplies updated price text. Prices include localized units and currency supplied by the consumer. Cards use the base and ink tokens of `ki-card` and `ki-button`. Named `ki-icon` check marks appear in the native comparison table inside `ki-table`. Comparison data has the closed source `plans.features` and local rows aligned to the input plans. One to three distinct plans are accepted, with exactly one recommendation and one comparison value per plan. At wide widths the cards follow the authored order. Narrow cards put the recommendation first in reading and focus order. The comparison retains authored plan order at every width.
 
 | Family | Scenarios |
 | --- | --- |
-| Core behavior | S1, S4 |
-| Keyboard path | S2 |
+| Core behavior | S1, S4, S6, S7 |
+| Keyboard path | S2, S6 |
 | Assistive-tech outcome | S3 |
 | Form participation | N/A | Reports a period and plan actions and owns no form. |
 | Theming | S5 |
 
 The page shell measures the available inline size before applying padding.
-The recommendation leads the cards and the comparison columns. Native
-table headers and cells follow the same order as the plan actions.
+The recommended card has a primary action and a two-pixel primary outline. Native table headers and cells stay aligned with the authored plans.
 
 ## Behavior contract
 
@@ -38,7 +37,7 @@ Feature: Pricing pattern
     Given a complete Pricing page
     When the host renders it
     Then the page has one heading and each plan is a named region
-    And the comparison has named headers and included marks in card order
+    And the comparison has named headers and included marks in authored plan order
 
   # S4
   Scenario: Recommended pricing leads the narrow layout
@@ -51,4 +50,23 @@ Feature: Pricing pattern
     Given a custom base surface color
     When the host renders a Pricing page
     Then the page takes the custom base surface color
+
+  # S6
+  Scenario: Authored pricing order leads the wide layout
+    Given a Pricing page with Free, Pro and Enterprise and Pro recommended
+    When the page is displayed at or above the narrow breakpoint
+    Then the cards and comparison columns follow the authored plan order
+    And the plan actions follow that order by keyboard
+
+  # S7
+  Scenario Outline: Pricing supports up to three plans
+    Given <count> distinct plans with one recommendation
+    When the host supplies one comparison value per plan in authored order
+    Then the page shows <count> named plans and matching comparison columns
+
+    Examples:
+      | count |
+      | 1     |
+      | 2     |
+      | 3     |
 ```

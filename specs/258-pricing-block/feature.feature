@@ -17,7 +17,7 @@ Feature: Pricing pattern
     Given a complete Pricing page
     When the host renders it
     Then the page has one heading and each plan is a named region
-    And the comparison has named headers and included marks in card order
+    And the comparison has named headers and included marks in authored plan order
 
   # S4
   Scenario: Recommended pricing leads the narrow layout
@@ -30,3 +30,22 @@ Feature: Pricing pattern
     Given a custom base surface color
     When the host renders a Pricing page
     Then the page takes the custom base surface color
+
+  # S6
+  Scenario: Authored pricing order leads the wide layout
+    Given a Pricing page with Free, Pro and Enterprise and Pro recommended
+    When the page is displayed at or above the narrow breakpoint
+    Then the cards and comparison columns follow the authored plan order
+    And the plan actions follow that order by keyboard
+
+  # S7
+  Scenario Outline: Pricing supports up to three plans
+    Given <count> distinct plans with one recommendation
+    When the host supplies one comparison value per plan in authored order
+    Then the page shows <count> named plans and matching comparison columns
+
+    Examples:
+      | count |
+      | 1     |
+      | 2     |
+      | 3     |

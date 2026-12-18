@@ -330,3 +330,30 @@ it.each([
     ]);
   },
 );
+
+it.each([390, 760, 1200])(
+  'S4 S6 has a single visible plan action sequence at %i px',
+  async (width) => {
+    surface.style.inlineSize = `${String(width)}px`;
+    render(example('pricing'));
+    const actions =
+      width < 760
+        ? (['Start a trial', 'Start free', 'Talk to us'] as const)
+        : (['Start free', 'Start a trial', 'Talk to us'] as const);
+    const first = page.getByRole('button', { name: actions[0] });
+    await expect.element(first).toBeVisible();
+    (first.element() as HTMLElement).focus();
+    for (const name of actions.slice(1)) {
+      await userEvent.keyboard('{Tab}');
+      await expect
+        .poll(() => page.getByRole('button', { name }).element().matches(':focus'))
+        .toBe(true);
+    }
+    expect([...surface.querySelectorAll('thead th')].map((cell) => cell.textContent)).toEqual([
+      'Feature',
+      'Free',
+      'Pro',
+      'Enterprise',
+    ]);
+  },
+);

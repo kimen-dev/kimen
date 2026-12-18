@@ -19,6 +19,15 @@ import {
 } from '../tests/spec-messages.js';
 import { expectFocused } from './focus.js';
 
+declare global {
+  interface ImportMeta {
+    glob<T>(
+      pattern: string,
+      options: { query: '?raw'; import: 'default'; eager: true },
+    ): Record<string, T>;
+  }
+}
+
 declare module 'vitest/browser' {
   interface BrowserCommands {
     scanBlockAccessibility(
@@ -34,7 +43,7 @@ const { innerWidth, innerHeight } = window;
 
 // Wide fixtures must fit inside the runner's viewport. A native modal is
 // positioned in the iframe and scrolling the opener cannot bring it into view.
-beforeAll(() => page.viewport(1120, 800));
+beforeAll(() => page.viewport(1280, 800));
 afterAll(() => page.viewport(innerWidth, innerHeight));
 
 afterEach(() => {
@@ -128,17 +137,11 @@ it('S3 S7 displays hostile text literally and relays the declared action from an
   await expect.poll(host.actions).toEqual([expect.objectContaining({ action: 'clear-filters' })]);
 });
 
-it('S4 S6 renders an accessible States page on the base token and copies the error id', async () => {
-  const host = await start();
+function errorState() {
   const states = example('states');
   const root = { ...states.root };
   delete root['query'];
-  const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined);
-  Object.defineProperty(host.view.navigator, 'clipboard', {
-    configurable: true,
-    value: { writeText },
-  });
-  host.paint({
+  return {
     ...states,
     root: {
       ...root,
@@ -150,11 +153,28 @@ it('S4 S6 renders an accessible States page on the base token and copies the err
       kind: 'error',
       description: 'We could not reach the server. Your work is saved.',
     },
+  };
+}
+
+it('S4 S6 renders an accessible States page on the base token and copies the error id', async () => {
+  const host = await start();
+  const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined);
+  Object.defineProperty(host.view.navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText },
   });
+  host.paint(errorState());
   await expect.element(ui().getByRole('heading', { level: 1 })).toHaveTextContent('Search');
   expect(host.view.document.querySelectorAll('h1')).toHaveLength(1);
   await expect.element(ui().getByRole('main')).toBeVisible();
   expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
+  const errorId = ui().getByText('req_8f3a21', { exact: true }).element();
+  const caption = errorId.parentElement;
+  if (caption === null) throw new Error('Missing error caption');
+  expect(host.view.getComputedStyle(caption).fontSize).toBe('12px');
+  expect(host.view.getComputedStyle(caption).gap).toBe('4px');
+  expect(host.view.getComputedStyle(errorId).fontFamily).toContain('Mono');
+  expect(host.view.getComputedStyle(errorId).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
   await ui().getByRole('button', { name: 'Copy error ID' }).click();
   await expect.poll(() => writeText.mock.calls).toEqual([['req_8f3a21']]);
   assertBaseColor(host.view);
@@ -174,17 +194,16 @@ it('S2 S3 S4 S6 saves one Settings card and confirms the danger action independe
   await expect.element(ui().getByRole('navigation', { name: 'Settings' })).toBeVisible();
   const current = ui().getByRole('button', { name: 'General' });
   await expect.element(current).toHaveAttribute('aria-current', 'page');
-  expect(host.view.getComputedStyle(current.element()).borderInlineStartStyle).toBe('solid');
-  expect(
-    parseFloat(host.view.getComputedStyle(current.element()).borderInlineStartWidth),
-  ).toBeGreaterThan(
-    parseFloat(
-      host.view.getComputedStyle(ui().getByRole('button', { name: 'Members' }).element())
-        .borderInlineStartWidth,
-    ),
+  const member = ui().getByRole('button', { name: 'Members' });
+  expect(host.view.getComputedStyle(current.element()).backgroundColor).not.toBe(
+    host.view.getComputedStyle(member.element()).backgroundColor,
   );
+  expect(host.view.getComputedStyle(current.element()).borderInlineStartWidth).toBe('0px');
   const name = ui().getByRole('textbox', { name: 'Name' });
   await name.fill('Updated studio');
+  const summarySwitch = ui().getByRole('switch', { name: 'Weekly summary' });
+  await summarySwitch.click();
+  await expect.element(summarySwitch).not.toBeChecked();
   expect(await commands.scanBlockAccessibility(frameName)).toEqual([]);
   await ui().getByRole('button', { name: 'Save workspace' }).click();
   await expect.poll(host.actions).toHaveLength(1);
@@ -194,7 +213,7 @@ it('S2 S3 S4 S6 saves one Settings card and confirms the danger action independe
   const { 'workspace-name': workspaceName, language, summary, ...buttonProps } = saved.data;
   expect({ language, summary, workspaceName }).toEqual({
     language: 'en',
-    summary: true,
+    summary: false,
     workspaceName: 'Updated studio',
   });
   expect(buttonProps).toEqual({ size: 'sm', type: 'button', variant: 'primary' });
@@ -290,11 +309,13 @@ it('S2 S3 S4 S5 exposes accessible Pricing and reports the keyboard-selected int
   const names = ['Pro', 'Free', 'Enterprise'];
   const plans = names.map((name) => ui().getByRole('region', { name }).element());
   expect([
-    ...host.view.document.querySelectorAll('[data-ki-block-layout="plan-grid"] > section'),
+    ...Array.from(
+      host.view.document.querySelectorAll('[data-ki-block-layout="plan-grid"] > section'),
+    ).filter((plan) => plan.checkVisibility()),
   ]).toEqual(plans);
   expect(
     [...host.view.document.querySelectorAll('thead th')].map((header) => header.textContent),
-  ).toEqual(['Feature', ...names]);
+  ).toEqual(['Feature', 'Free', 'Pro', 'Enterprise']);
   for (const [index, plan] of plans.entries()) {
     const next = plans[index + 1];
     if (next)
@@ -315,6 +336,229 @@ it('S2 S3 S4 S5 exposes accessible Pricing and reports the keyboard-selected int
     .toMatchObject([{ action: 'billing.period', data: { value: 'year' } }]);
   assertBaseColor(host.view);
 });
+
+it('S7 blocks a Settings save with a host validation message', async () => {
+  const host = await start();
+  const spec = example('settings');
+  const cards = structuredClone(spec.root['cards']) as { fields: Record<string, unknown>[] }[];
+  const field = cards[0]?.fields[0];
+  if (field === undefined) throw new Error('Missing workspace field');
+  field['custom-error'] = 'Name is already in use';
+  host.paint({ ...spec, root: { ...spec.root, cards } });
+  const name = ui().getByRole('textbox', { name: 'Name' });
+  await expect.element(name).toBeVisible();
+  await ui().getByRole('button', { name: 'Save workspace' }).click();
+  await expectFocused(name);
+  await expect.element(name).toHaveAccessibleDescription('Name is already in use');
+  expect(host.actions()).toEqual([]);
+  await name.fill('Available studio');
+  await ui().getByRole('button', { name: 'Save workspace' }).click();
+  await expect
+    .poll(host.actions)
+    .toMatchObject([{ action: 'workspace.save', data: { 'workspace-name': 'Available studio' } }]);
+});
+
+it('S8 embeds a state heading at the requested level', async () => {
+  const host = await start(390);
+  const spec = example('states');
+  const embedded = { ...spec.root, headingLevel: 3 };
+  delete (embedded as Record<string, unknown>)['pageTitle'];
+  host.paint({
+    ...spec,
+    root: {
+      component: 'section',
+      slots: { '': [{ component: 'h2', slots: { '': ['Team searches'] } }, embedded] },
+    },
+  });
+  await expect
+    .element(ui().getByRole('heading', { level: 2, name: 'Team searches' }))
+    .toBeVisible();
+  await expect
+    .element(ui().getByRole('heading', { level: 3, name: 'No results for “webhok”' }))
+    .toBeVisible();
+  expect(ui().getByRole('heading', { level: 2 }).elements()).toHaveLength(1);
+});
+
+it.each([1, 2])('S7 renders %i plan tiers and matched comparison cells', async (count) => {
+  const host = await start();
+  const spec = example('pricing');
+  const indices = count === 1 ? [1] : [0, 1];
+  const plans = spec.root['plans'] as { name: string }[];
+  const compare = spec.root['compare'] as { rows: { values: unknown[] }[] };
+  host.paint({
+    ...spec,
+    root: {
+      ...spec.root,
+      plans: indices.map((index) => plans[index]),
+      compare: {
+        ...compare,
+        rows: compare.rows.map((row) => ({
+          ...row,
+          values: indices.map((index) => row.values[index]),
+        })),
+      },
+    },
+  });
+  await expect.element(ui().getByRole('region', { name: 'Pro' })).toBeVisible();
+  expect(
+    ui()
+      .getByRole('columnheader')
+      .elements()
+      .map((cell) => cell.textContent),
+  ).toEqual(['Feature', ...indices.map((index) => plans[index]?.name)]);
+  expect(host.view.document.querySelectorAll('tbody tr:first-child td')).toHaveLength(count);
+  await ui().getByRole('button', { name: 'Start a trial' }).click();
+  await expect.poll(host.actions).toMatchObject([{ action: 'plan.pro' }]);
+});
+
+const [material3Css] = Object.values(
+  import.meta.glob<string>('../../tokens/dist/css/tokens.material3.css', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+);
+
+// The standalone surface has onmars tokens. Apply the reference theme's
+// published stylesheet to this same document, as a consumer would.
+function applyBlockTheme(view: Window, theme: string, scheme: string) {
+  const doc = view.document;
+  if (theme === 'material3' && doc.documentElement.getAttribute('data-ki-theme') !== theme) {
+    const Sheet = doc.defaultView?.CSSStyleSheet;
+    if (Sheet === undefined || material3Css === undefined)
+      throw new Error('Missing theme stylesheet');
+    const sheet = new Sheet();
+    sheet.replaceSync(material3Css);
+    doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
+    doc.documentElement.setAttribute('data-ki-theme', theme);
+  }
+  doc.documentElement.setAttribute('data-ki-color-scheme', scheme);
+}
+
+it.each([390, 760, 1200])(
+  'S4 S6 paints Settings, Pricing and States at %i px in each theme',
+  async (width) => {
+    const host = await start(width + 40);
+    const doc = host.view.document;
+    const mount = doc.getElementById('kimen-surface');
+    if (mount === null) throw new Error('Missing packaged surface');
+    mount.style.inlineSize = `${String(width)}px`;
+    const style = (element: Element) => host.view.getComputedStyle(element);
+    const geometry = (selector: string) => {
+      const element = doc.querySelector(selector);
+      if (element === null) throw new Error(`Missing ${selector}`);
+      return element.getBoundingClientRect();
+    };
+    for (const [theme, scheme] of [
+      ['onmars', 'light'],
+      ['onmars', 'dark'],
+      ['material3', 'light'],
+      ['material3', 'dark'],
+    ] as const) {
+      applyBlockTheme(host.view, theme, scheme);
+      host.paint(example('settings'));
+      for (const [key, name, help] of [
+        ['summary', 'Weekly summary', 'An email every Monday with runs, spend and failures.'],
+        ['notify', 'Run failures', 'Get an email when a run fails.'],
+      ] as const) {
+        const toggle = ui().getByRole('switch', { name });
+        await expect.element(toggle).toBeVisible();
+        await expect.element(toggle).toHaveAccessibleDescription(help);
+        const selector = `ki-switch[name="${key}"]`;
+        const track = doc.querySelector(selector)?.shadowRoot?.querySelector('[part="track"]');
+        if (track === null || track === undefined) throw new Error('Missing switch track');
+        const label = geometry(`${selector} strong`);
+        const effect = geometry(`${selector} p`);
+        const painted = track.getBoundingClientRect();
+        expect(label.left).toBe(effect.left);
+        expect(painted.left).toBeGreaterThan(effect.right);
+        expect(painted.top + painted.height / 2).toBeCloseTo((label.top + effect.bottom) / 2, 0);
+      }
+      const heading = ui().getByRole('heading', { name: 'Workspace' }).element();
+      expect(style(heading).fontSize).toBe(theme === 'onmars' ? '15px' : '16px');
+      expect(style(heading).fontWeight).toBe(theme === 'onmars' ? '600' : '500');
+      const danger = ui().getByRole('region', { name: 'Delete workspace' }).element();
+      const description = danger.querySelector('p');
+      if (description === null) throw new Error('Missing danger description');
+      expect(style(danger).paddingInlineStart).toBe('20px');
+      expect(style(description).fontSize).toBe(theme === 'onmars' ? '13px' : '14px');
+      if (width >= 760) {
+        const nav = ui().getByRole('navigation', { name: 'Settings' }).element();
+        const selected = ui().getByRole('button', { name: 'General' }).element();
+        const inactive = ui().getByRole('button', { name: 'Members' }).element();
+        expect(nav.getBoundingClientRect().bottom).toBeCloseTo(
+          geometry('[data-ki-block-layout="settings-content"]').bottom,
+          0,
+        );
+        const caption = nav.querySelector('p');
+        if (caption === null) throw new Error('Missing navigation caption');
+        expect(style(caption).fontSize).toBe('11px');
+        expect(style(caption).textTransform).toBe('uppercase');
+        expect(style(nav).borderInlineEndWidth).toBe('1px');
+        expect(style(nav).borderInlineStartWidth).toBe('0px');
+        expect(style(selected).backgroundColor).not.toBe(style(inactive).backgroundColor);
+        expect(style(inactive).borderInlineStartWidth).toBe('0px');
+        expect(inactive.getBoundingClientRect().height).toBeGreaterThanOrEqual(36);
+        expect(parseFloat(style(inactive).borderStartStartRadius)).toBeLessThan(12);
+      }
+      host.paint(example('pricing'));
+      const pro = ui().getByRole('region', { name: 'Pro' });
+      await expect.element(pro).toBeVisible();
+      const free = ui().getByRole('region', { name: 'Free' }).element();
+      const proCard = pro.element();
+      if (width < 760)
+        expect(proCard.getBoundingClientRect().bottom).toBeLessThan(
+          free.getBoundingClientRect().top,
+        );
+      else
+        expect(free.getBoundingClientRect().right).toBeLessThan(
+          proCard.getBoundingClientRect().left,
+        );
+      for (const plan of [
+        free,
+        proCard,
+        ui().getByRole('region', { name: 'Enterprise' }).element(),
+      ]) {
+        const name = plan.querySelector('h2');
+        const price = plan.querySelector('strong');
+        const button = plan
+          .querySelector('ki-button')
+          ?.shadowRoot?.querySelector('[part="button"]');
+        if (!name || !price || !button) throw new Error('Incomplete plan card');
+        expect(name.getBoundingClientRect().bottom).toBeLessThan(price.getBoundingClientRect().top);
+        expect(style(name).fontSize).toBe(theme === 'onmars' ? '15px' : '16px');
+        expect(style(plan).paddingInlineStart).toBe('20px');
+        expect(style(price).fontSize).toBe('28px');
+        expect(style(price).fontWeight).toBe('500');
+        expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(40);
+      }
+      const note = proCard.querySelector('div');
+      if (note === null) throw new Error('Missing recommendation note');
+      expect(style(note).fontSize).toBe('12px');
+      expect(
+        [...doc.querySelectorAll('ki-button[variant="primary"]')].filter((button) =>
+          button.checkVisibility(),
+        ),
+      ).toHaveLength(1);
+      expect(style(proCard).borderInlineStartWidth).toBe('2px');
+      const primaryColors = {
+        onmars: { light: 'rgb(29, 26, 22)', dark: 'rgb(237, 235, 231)' },
+        material3: { light: 'rgb(103, 80, 164)', dark: 'rgb(208, 188, 255)' },
+      };
+      expect(style(proCard).borderInlineStartColor).toBe(primaryColors[theme][scheme]);
+      host.paint(errorState());
+      const error = ui().getByText('req_8f3a21', { exact: true });
+      await expect.element(error).toBeVisible();
+      const errorId = error.element();
+      const caption = errorId.parentElement;
+      if (caption === null) throw new Error('Missing error caption');
+      expect(style(caption).fontSize).toBe('12px');
+      expect(style(caption).gap).toBe('4px');
+      expect(style(errorId).fontFamily).toContain('Mono');
+      expect(style(errorId).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    }
+  },
+);
 
 it('S3 confines long comparison values and absent feature labels to the scroll frame', async () => {
   const host = await start(390);

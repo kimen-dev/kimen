@@ -42,6 +42,7 @@ const fields = z.discriminatedUnion('type', [
     value: z.string().check(z.maxLength(textFieldLimit)),
     help,
     required: z.optional(z.boolean()),
+    'custom-error': z.optional(text),
   }),
   z.strictObject({ ...field, type: z.literal('switch'), checked: z.boolean(), help: text }),
   z.strictObject({ ...field, type: z.literal('choice'), value: key, help, options }),
@@ -86,7 +87,12 @@ function fieldNode(data: Field, id: string): UiSpecNode {
   const support = data.help === undefined ? {} : { 'help-text': data.help };
   if (data.type === 'switch') {
     return {
-      ...node('ki-switch', [data.label], { checked: data.checked, name: data.key, ...support }),
+      ...node('ki-switch', [node('strong', [data.label]), node('p', [data.help])], {
+        'aria-label': data.label,
+        checked: data.checked,
+        name: data.key,
+        ...support,
+      }),
       id,
     };
   }
@@ -112,6 +118,7 @@ function fieldNode(data: Field, id: string): UiSpecNode {
       name: data.key,
       value: data.value,
       required: data.required ?? false,
+      ...(data['custom-error'] === undefined ? {} : { 'custom-error': data['custom-error'] }),
       ...support,
     }),
     id,
@@ -189,7 +196,7 @@ function dangerZone(data: z.output<typeof danger>, id: string, headingTag: strin
 
 export const settingsInfo = {
   rules:
-    'Use unique group keys, card keys and per-card field keys. current names a group; choice values are unique and value names one option. Approval must use its own declared action.',
+    'Use unique group keys, card keys and per-card field keys. current names a group; choice values are unique and value names one option. Text fields accept custom-error for host validation. Approval must use its own declared action.',
   description:
     'Settings navigation with cards that save separately and a confirmation for destructive changes.',
   whenToUse: 'Workspace, account or agent settings spread across groups.',
@@ -205,6 +212,7 @@ export const settingsInfo = {
     'h3',
     'h4',
     'p',
+    'strong',
     'ki-button',
     'ki-card',
     'ki-confirmation',

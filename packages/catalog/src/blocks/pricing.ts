@@ -32,7 +32,8 @@ const schema = z.strictObject({
   plans: z
     .array(plan)
     .check(
-      z.length(3),
+      z.minLength(1),
+      z.maxLength(3),
       z.refine((items) => items.filter((item) => item.recommendation !== undefined).length === 1, {
         error: 'Exactly one plan needs a recommendation',
       }),
@@ -52,7 +53,7 @@ const schema = z.strictObject({
       .array(
         z.strictObject({
           feature: text,
-          values: z.array(z.union([text, z.boolean()])).check(z.length(3)),
+          values: z.array(z.union([text, z.boolean()])).check(z.minLength(1), z.maxLength(3)),
         }),
       )
       .check(z.minLength(1), z.maxLength(16)),
@@ -61,8 +62,8 @@ const schema = z.strictObject({
 
 export const pricingInfo = {
   rules:
-    'Use three distinct plan names and one recommendation. Give comparison values in authored plan order; the page puts the recommendation first throughout.',
-  description: 'Three plan cards, a billing period selector and a feature comparison.',
+    'Use one to three distinct plan names and one recommendation. Give one comparison value per plan in authored order. Narrow cards put the recommendation first.',
+  description: 'Up to three plan cards, a billing period selector and a feature comparison.',
   whenToUse: 'Help someone choose or change a plan.',
   whenNotToUse: 'Use a payment form for checkout and a tour for feature discovery.',
   tags: [
@@ -141,14 +142,19 @@ export const pricingInfo = {
 } satisfies BlockMetadata<typeof schema>;
 
 export const pricingBlock = /* @__PURE__ */ defineBlock(schema, (data, context) => {
-  if (new Set(data.plans.map((item) => item.name)).size !== 3) {
-    return 'Give three distinct plan names';
+  if (new Set(data.plans.map((item) => item.name)).size !== data.plans.length) {
+    return 'Give distinct plan names';
+  }
+  if (data.compare.rows.some(({ values }) => values.length !== data.plans.length)) {
+    return 'Give one comparison value per plan';
   }
   const order = data.plans.map((plan, index) => ({ index, plan }));
-  const recommended = order.findIndex(({ plan }) => plan.recommendation !== undefined);
-  const [first] = order.splice(recommended, 1);
-  if (first === undefined) return 'Exactly one plan needs a recommendation';
-  order.unshift(first);
+  // Both card sequences use native reading and focus order. CSS exposes only
+  // the sequence for the available width, including in engines without CSS reading-flow.
+  const narrowOrder = [...order].sort(
+    (a, b) =>
+      Number(b.plan.recommendation !== undefined) - Number(a.plan.recommendation !== undefined),
+  );
   const periods = {
     ...node(
       'ki-segmented-control',
@@ -160,34 +166,40 @@ export const pricingBlock = /* @__PURE__ */ defineBlock(schema, (data, context) 
     ),
     action: data.period.action,
   };
-  const planCards = order.map(({ plan: item }) =>
-    node(
-      'section',
-      [
-        ...(item.recommendation === undefined
-          ? []
-          : [
-              node(
-                'div',
-                [node('ki-icon', [], { name: 'star', size: 'sm' }), item.recommendation],
-                { align: 'center', direction: 'row' },
-              ),
-            ]),
-        node(context.page ? 'h2' : 'h3', [item.name]),
-        node('p', [node('strong', [item.price]), ` ${item.per}`]),
-        node('p', [item.description]),
-        control(
-          item.actionLabel,
-          item.action,
-          item.recommendation === undefined ? 'secondary' : 'primary',
-        ),
-      ],
-      {
-        'aria-label': item.name,
-        'data-ki-block-layout': item.recommendation === undefined ? 'plan' : 'plan-recommended',
-      },
-    ),
-  );
+  const planCards = (items: typeof order, view: string) =>
+    items.map(({ plan: item, index }) =>
+      node(
+        'section',
+        [
+          ...(item.recommendation === undefined
+            ? []
+            : [
+                node(
+                  'div',
+                  [node('ki-icon', [], { name: 'star', size: 'sm' }), item.recommendation],
+                  { align: 'center', direction: 'row', gap: 'xs' },
+                ),
+              ]),
+          node(context.page ? 'h2' : 'h3', [item.name]),
+          node('p', [node('strong', [item.price]), ` ${item.per}`]),
+          node('p', [item.description]),
+          part(
+            context,
+            `plan-${view}-${String(index)}`,
+            control(
+              item.actionLabel,
+              item.action,
+              item.recommendation === undefined ? 'secondary' : 'primary',
+              { size: 'md' },
+            ),
+          ),
+        ],
+        {
+          'aria-label': item.name,
+          'data-ki-block-layout': item.recommendation === undefined ? 'plan' : 'plan-recommended',
+        },
+      ),
+    );
   const { compare } = data;
   const header = [compare.featureLabel, ...order.map(({ plan: item }) => item.name)].map((title) =>
     node('th', [title], { scope: 'col' }),
@@ -218,7 +230,12 @@ export const pricingBlock = /* @__PURE__ */ defineBlock(schema, (data, context) 
     node('div', [pageTitle(context.page, data.title), periods], {
       'data-ki-block-layout': 'pricing-header',
     }),
-    node('div', planCards, { 'data-ki-block-layout': 'plan-grid' }),
+    node('div', planCards(order, 'wide'), { 'data-ki-block-layout': 'plan-grid' }),
+    node(
+      'div',
+      [node('div', planCards(narrowOrder, 'narrow'), { 'data-ki-block-layout': 'plan-grid' })],
+      { 'data-ki-block-layout': 'compact-only' },
+    ),
     node('ki-table', [
       node('table', [
         node('caption', [compare.title]),
