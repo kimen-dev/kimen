@@ -1164,6 +1164,44 @@ it.each([
   expect(part(bar, 'bar').getBoundingClientRect().height).toBeCloseTo(heightInRem * rem);
 });
 
+it.each(['lg', 'xl'])('S34 grows the %s app bar for a longer subtitle at 320px', async (size) => {
+  const bar = mountHeader(
+    `variant="app-bar" size="${size}" title="Release notes" subtitle="Version 2.4" style="inline-size: 320px"`,
+    '<button slot="leading">Back</button><button slot="actions">Share</button>',
+  );
+  await expect.element(heading()).toBeVisible();
+  const surface = part(bar, 'bar');
+  const subtitle = part(bar, 'subtitle');
+  const initialHeight = surface.getBoundingClientRect().height;
+  bar.setAttribute('subtitle', 'Version 2.4 · Workspace permissions and notification preferences');
+  await expect.poll(() => surface.getBoundingClientRect().height).toBeGreaterThan(initialHeight);
+  expect(subtitle.scrollWidth).toBe(subtitle.clientWidth);
+  expect(subtitle.getBoundingClientRect().height).toBeGreaterThan(
+    Number.parseFloat(getComputedStyle(subtitle).lineHeight),
+  );
+  expect(subtitle.getBoundingClientRect().bottom).toBeLessThan(
+    surface.getBoundingClientRect().bottom,
+  );
+});
+
+it('S35 reserves the wrapped title rows when a narrow app bar collapses', async () => {
+  const { scroller, bar } = mountScrollBar('size="lg" scroll-behavior="collapse"');
+  bar.style.inlineSize = '320px';
+  bar.setAttribute('subtitle', 'Workspace permissions and notification preferences for your team');
+  await expect.element(heading()).toBeVisible();
+  const surface = part(bar, 'bar');
+  const subtitle = part(bar, 'subtitle');
+  await expect.poll(() => subtitle.scrollWidth).toBe(subtitle.clientWidth);
+  const expandedHeight = surface.getBoundingClientRect().height;
+  const collapsedHeight = appBarHeight(bar);
+
+  scroller.scrollTop = expandedHeight + 20;
+  await expect.poll(() => surface.getBoundingClientRect().height).toBeCloseTo(collapsedHeight);
+  expect(bar.getBoundingClientRect().height).toBeCloseTo(expandedHeight);
+  scroller.scrollTop = 0;
+  await expect.poll(() => surface.getBoundingClientRect().height).toBeCloseTo(expandedHeight);
+});
+
 it('S35 animates the onmars app bar to the extra-large button height on scroll', async () => {
   const { scroller, bar } = mountScrollBar('size="xl" scroll-behavior="collapse"');
   const buttonHeight = await extraLargeButtonHeight();

@@ -133,6 +133,7 @@ export class KiTopNav {
   private menu: HTMLElement | undefined;
   private trigger: HTMLButtonElement | undefined;
   private probe: HTMLElement | undefined;
+  private titleProbe: HTMLElement | undefined;
   private linkSlot: HTMLSlotElement | undefined;
   private actionSlot: HTMLSlotElement | undefined;
   private searchSlot: HTMLSlotElement | undefined;
@@ -193,6 +194,7 @@ export class KiTopNav {
     this.resizeObserver = new ResizeObserver(this.syncCompact);
     this.resizeObserver.observe(this.host);
     if (this.probe) this.resizeObserver.observe(this.probe);
+    if (this.titleProbe) this.resizeObserver.observe(this.titleProbe, { box: 'border-box' });
     this.observeHeader();
     this.contentObserver = new MutationObserver(this.syncContent);
     this.contentObserver.observe(this.host, {
@@ -216,8 +218,10 @@ export class KiTopNav {
   }
 
   private readonly syncCompact = (): void => {
+    this.syncExpandedHeight();
     const bar = this.host.shadowRoot?.querySelector<HTMLElement>('.bar');
     if (!this.probe || !bar) return;
+    if (this.appBar) this.syncScroll();
     const inlineSize = (element: HTMLElement) =>
       Number.parseFloat(getComputedStyle(element).inlineSize);
     // The breakpoint compares the width the row lays out in: the bar fills the
@@ -237,6 +241,18 @@ export class KiTopNav {
     }
     this.compact = compact;
   };
+
+  private syncExpandedHeight(): void {
+    if (!this.titleProbe) return;
+    const height = getComputedStyle(this.titleProbe).blockSize;
+    const measured = Number.parseFloat(height) > 0 ? height : '';
+    const token = '--_ki-top-nav-measured-height';
+    if (this.host.style.getPropertyValue(token) !== measured) {
+      writeTask(() => {
+        this.host.style.setProperty(token, measured);
+      });
+    }
+  }
 
   private observeHeader(): void {
     const observer = this.resizeObserver;
@@ -682,6 +698,14 @@ export class KiTopNav {
               this.probe = element;
             }}
             style={{ inlineSize: breakpoint }}
+          />
+          <span
+            class="title-probe"
+            data-title={this.screenTitle || undefined}
+            data-subtitle={this.subtitle || undefined}
+            ref={(element) => {
+              this.titleProbe = element;
+            }}
           />
         </span>
         {this.appBar ? this.renderAppBar() : this.renderHeader(wrap)}
