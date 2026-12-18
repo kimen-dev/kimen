@@ -1565,7 +1565,11 @@ it('S34 paints compact ranked values over the filled bars and opens the data tab
   expect(Number(getComputedStyle(fill).opacity)).toBeLessThan(0.5);
   const button = page.elementLocator(chart).getByRole('button', { name: 'View data' });
   await expect.element(button).toBeVisible();
-  expect(button.element().querySelector('ki-icon[name="table"]')).not.toBeNull();
+  const icon = button.element().querySelector('ki-icon');
+  expect(icon?.name).toBe('table');
+  await expect
+    .poll(() => icon?.shadowRoot?.querySelector('svg')?.children.length)
+    .toBeGreaterThan(0);
   expect(button.element().getBoundingClientRect().right).toBeCloseTo(
     plot.getBoundingClientRect().right,
   );
