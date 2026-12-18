@@ -39875,7 +39875,8 @@
         {
           "name": "--ki-file-upload-error-bg",
           "description": "Background of a file row with an error.",
-          "default": "var(--ki-surface-s0)"
+          "default": "var(--ki-file-upload-row-bg)",
+          "material3Default": "var(--ki-surface-s0)"
         },
         {
           "name": "--ki-file-upload-error-border",
@@ -39906,7 +39907,8 @@
         {
           "name": "--ki-file-upload-row-bg",
           "description": "Background of a file row.",
-          "default": "var(--ki-surface-s0)"
+          "default": "var(--ki-surface-transparent)",
+          "material3Default": "var(--ki-surface-s0)"
         },
         {
           "name": "--ki-file-upload-row-bg-image",
