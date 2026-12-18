@@ -156,7 +156,11 @@ export async function writeLoader({
 async function registrationGroups({ packageRoot, components }) {
   const docs = JSON.parse(await readFile(join(packageRoot, 'generated/docs.json'), 'utf8'));
   const graph = registrationGraph(docs.components);
-  checkRegistrationClosure(join(packageRoot, 'src/components'), graph);
+  // The closure check reads the real sources. A mutation sandbox builds from
+  // instrumented ones, whose render sites no longer parse as written.
+  if (process.env['KIMEN_MUTATION_SANDBOX'] !== '1') {
+    checkRegistrationClosure(join(packageRoot, 'src/components'), graph);
+  }
   const groups = new Map();
   for (const { tag } of components) {
     const dependencies = graph

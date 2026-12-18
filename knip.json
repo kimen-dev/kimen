@@ -71,6 +71,7 @@
         "!src/components/*/*.stories.tsx",
         "src/components/ki-*/gallery.ts",
         "browser-tests/doc-example-fixture.ts",
+        "browser-tests/mutation-vite-overlay.ts",
         "scripts/generate-week-data.mjs",
         "*.config.{ts,mjs}",
         "size-limit/**/*.{ts,tsx}"
