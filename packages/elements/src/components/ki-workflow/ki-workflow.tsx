@@ -149,10 +149,6 @@ export class KiWorkflow {
    */
   @Prop() label = 'Workflow';
 
-  // Read the own property before Stencil's class field initializes over it.
-  private upgradeNodes = Object.getOwnPropertyDescriptor(this, 'nodes')
-    ?.value as KiWorkflow['nodes'];
-
   /** Steps in reading order. Omit to use direct ki-workflow-node children. */
   @Prop({ attribute: null }) nodes?: readonly KiWorkflowNodeData[];
 
@@ -280,13 +276,6 @@ export class KiWorkflow {
   private focusAfterRender: string | undefined;
 
   private unwatchLocale: (() => void) | undefined;
-
-  constructor() {
-    if (this.upgradeNodes !== undefined) {
-      this.nodes = this.upgradeNodes;
-      this.upgradeNodes = undefined;
-    }
-  }
 
   private text(key: string, value: string): string {
     return localizer(this.host, 'ki-workflow')(key, value);

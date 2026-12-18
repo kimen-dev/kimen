@@ -19,6 +19,7 @@ import {
   compactStencilHydration,
   foldStencilPlatformGuard,
   preserveStencilFieldInitializers,
+  preserveStencilPreDefinitionProps,
 } from './scripts/stencil-client-runtime.mjs';
 
 // Form controls re-dispatch native input/change events across the shadow
@@ -55,6 +56,7 @@ export const config: Config = {
       selectValueWrites,
       guardStencilHydrate,
       preserveStencilFieldInitializers,
+      preserveStencilPreDefinitionProps,
       compactStencilHydration,
       foldStencilPlatformGuard,
       componentChunkNames,

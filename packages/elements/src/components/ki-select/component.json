@@ -17,7 +17,7 @@
       "managedPositionFallbackGzip": 3325
     },
     "worstCase": {
-      "brotli": 15533
+      "brotli": 15663
     },
     "mcpApps": {
       "raw": 1292,

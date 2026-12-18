@@ -257,10 +257,11 @@ export const packageContentRules = Object.freeze({
     // 3,071,558 B unpacked; the caps keep the same headroom, rounded up.
     // Train 2 (#900, page blocks keep their state) measures 753,496 B packed
     // and 3,080,012 B unpacked; same headroom, rounded up. The design
-    // decisions train (#902) measures 3,082,614 B unpacked and the design
+    // decisions train (#902) measures 3,082,614 B unpacked, the design
     // windows train (#904) 759,342 B packed and 3,110,923 B unpacked before
-    // it; together they keep the same headroom, rounded up.
-    budget: Object.freeze({ packed: 761_000, unpacked: 3_116_000 }),
+    // it and the shared upgrade hook (#903) 3,086,849 B unpacked before it;
+    // together they keep the same headroom, rounded up.
+    budget: Object.freeze({ packed: 761_000, unpacked: 3_123_000 }),
   }),
   '@kimen/react': Object.freeze({
     assets: Object.freeze([]),

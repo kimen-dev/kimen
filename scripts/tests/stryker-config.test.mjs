@@ -164,6 +164,44 @@ test('@spec:018 S3 each Stryker runner has an independently scoped Vitest config
   ]);
   assert.equal(browser.test.browser.enabled, true);
   assert.ok(browser.test.browser.instances.every((instance) => instance.browser === 'chromium'));
+  // ki-calendar-ssr matches the include glob, but its server-rendered fixture
+  // needs the SSR plugin and hydrate build the sandbox leaves out.
+  assert.ok(browser.test.exclude.includes('browser-tests/*-ssr.browser.spec.ts'));
+  assert.ok(browser.test.exclude.includes('**/node_modules/**'));
+  assert.ok(browser.test.setupFiles.includes('./browser-tests/mutation-vite-overlay.ts'));
+});
+
+// From 2026-11 to 2026-12-18 every elements run died in its initial test run:
+// the sandbox built a hand-picked subset of the outputs the browser specs
+// load (no locale packs, no animation scenes the browser config registers),
+// Vite's overlay covered the page, and Stryker's 5-minute dry run limit cut
+// the rest short.
+test('the elements sandbox builds every output the browser specs load', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const script = await readFile(
+    new URL('../gates/build-mutation-elements.sh', import.meta.url),
+    'utf8',
+  );
+  const steps = script.split('\n').filter((line) => line && !line.startsWith('#'));
+
+  assert.ok(steps.includes('export KIMEN_MUTATION_SANDBOX=1'), 'generators keep committed outputs');
+  for (const step of [
+    'pnpm --filter @kimen/tokens build',
+    'node packages/elements/scripts/generate-icons.mjs',
+    'pnpm --filter @kimen/elements exec stencil build',
+    'node packages/elements/scripts/generate-locales.mjs',
+    'node packages/elements/scripts/write-loader.mjs',
+    'pnpm --filter @kimen/animation build',
+  ]) {
+    assert.ok(steps.includes(step), `the sandbox build runs ${step}`);
+  }
+  assert.ok(
+    !steps.includes('pnpm --filter @kimen/elements build'),
+    'the package build regenerates committed sources by concatenating instrumented ones',
+  );
+
+  const config = await loadConfig('stryker.elements.config.mjs');
+  assert.ok(config.dryRunTimeoutMinutes >= 30, 'the full browser dry run outlasts the default');
 });
 
 test('no node-mutation spec reaches a package dist, which the Stryker sandbox leaves out', async () => {
