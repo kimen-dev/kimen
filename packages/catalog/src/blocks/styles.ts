@@ -296,7 +296,8 @@ const css = `
 }
 [data-ki-block-layout="plots"] ki-chart::part(heading) {
   font-size: min(var(--ki-typography-size-title-2), var(--ki-layout-spacing-4xl));
-  font-weight: var(--ki-typography-weight-body-bold);
+  font-weight: var(--_ki-onmars, var(--ki-typography-weight-body-semibold))
+    var(--_ki-material3, var(--ki-typography-weight-body-bold));
 }
 [data-ki-block-layout="workspace-fixed"] {
   grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
@@ -480,7 +481,8 @@ li[data-ki-block-layout^="step-"] {
 }
 [data-ki-block-layout="chat-welcome"] ki-conversation-list::part(open) {
   min-block-size: max(var(--ki-density-target-min), var(--ki-space-11xl));
-  font-weight: var(--ki-typography-weight-body-medium);
+  font-weight: var(--_ki-onmars, var(--ki-typography-weight-body-normal))
+    var(--_ki-material3, var(--ki-typography-weight-body-medium));
 }
 [data-ki-block-layout="chat-welcome"] ki-conversation-list::part(title) {
   overflow: hidden;
