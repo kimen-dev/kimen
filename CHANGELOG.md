@@ -7,6 +7,21 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
+## [0.14.0] - 2026-12-19
+
+### Fixed
+
+- green security and mutation jobs on main — css-what ignores, stale wrapper pin ([#888](https://github.com/kimen-dev/kimen/pull/888))
+- design review train against the newest design system ([#899](https://github.com/kimen-dev/kimen/pull/899))
+- design review train 2 (upgrade props, page blocks, charts) ([#900](https://github.com/kimen-dev/kimen/pull/900))
+- design decisions train (meter, charts, cards) ([#902](https://github.com/kimen-dev/kimen/pull/902))
+- closing loose ends (weekly mutation, native spec types) ([#906](https://github.com/kimen-dev/kimen/pull/906))
+- design windows train (page blocks against v2) ([#904](https://github.com/kimen-dev/kimen/pull/904))
+- **elements:** keep properties assigned before definition ([#903](https://github.com/kimen-dev/kimen/pull/903))
+- **mutation:** let Stencil compile instrumented @Prop() getters ([#895](https://github.com/kimen-dev/kimen/pull/895))
+- **mutation:** run the elements mutation tests in forks ([#898](https://github.com/kimen-dev/kimen/pull/898))
+- **mutation:** build every output the elements browser specs load ([#905](https://github.com/kimen-dev/kimen/pull/905))
+
 ## [0.13.0] - 2026-12-12
 
 ### Added
