@@ -110,6 +110,12 @@ export interface KiChartProps {
    */
   color?: ChartField | ChartField & { title?: string; type: "quantitative"; format?: ChartNumberFormat; } & { aggregate?: ChartAggregate; } | undefined;
   /**
+   * Compact page presentation with reduced plot height, filled rankings and end-aligned disclosure.
+   *
+   * @defaultValue false
+   */
+  compact?: boolean | undefined;
+  /**
    * Funnel conversion label.
    *
    * @defaultValue 'Continue'
@@ -338,6 +344,7 @@ export interface KiChartProps {
 
 const KiChartDefaults = {
   chartRoleLabel: "chart",
+  compact: false,
   conversionLabel: "Continue",
   countLabel: "Count",
   denseLabel: "This chart has too many cells to plot. Open View data to read the values.",

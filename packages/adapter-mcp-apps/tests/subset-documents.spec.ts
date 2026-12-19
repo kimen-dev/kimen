@@ -452,14 +452,21 @@ describe('the server’s verdict on glyphs is the document’s', () => {
         'check',
         'circle-check',
         'credit-card',
+        'database',
+        'download',
+        'ellipsis-vertical',
         'key-round',
         'layout-dashboard',
+        'lightbulb',
         'lock',
+        'play',
+        'plus',
         'search',
         'settings',
         'star',
         'triangle-alert',
         'users',
+        'x',
       ]);
     } else {
       expect(icons()).toEqual(['circle-check']);

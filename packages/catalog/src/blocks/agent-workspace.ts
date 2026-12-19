@@ -9,12 +9,13 @@ import {
   defineBlock,
   key,
   node,
+  pageTitle,
   rootId,
   shell,
   text,
 } from './definition.js';
 import { chartSlot, plot } from './measurements.js';
-import { header, intent, part, prompt, promptSlot } from './page-parts.js';
+import { intent, part, prompt, promptSlot } from './page-parts.js';
 
 const schema = z.strictObject({
   block: z.literal('agent-workspace'),
@@ -31,27 +32,31 @@ const schema = z.strictObject({
           role: z.enum(['user', 'assistant', 'event']),
           text,
           author: z.optional(text),
+          iconName: z.optional(key),
         }),
       )
       .check(z.maxLength(16)),
   }),
   prompt: promptSlot,
-  artifact: z.strictObject({
-    kind: z.enum(['chart', 'text']),
-    title: text,
-    chart: z.optional(chartSlot),
-    body: z.optional(text),
-    announcement: z.optional(text),
-    openLabel: text,
-    closeLabel: text,
-    download: actionName,
-    downloadLabel: text,
-    version: z.optional(z.int().check(z.minimum(1), z.maximum(99))),
-    versions: z.optional(z.int().check(z.minimum(1), z.maximum(99))),
-    changeVersion: z.optional(actionName),
-    pin: z.optional(intent),
-    dismiss: z.optional(intent),
-  }),
+  artifact: z.optional(
+    z.strictObject({
+      kind: z.enum(['chart', 'text', 'html']),
+      title: text,
+      subtitle: z.optional(text),
+      chart: z.optional(chartSlot),
+      body: z.optional(text),
+      announcement: z.optional(text),
+      openLabel: text,
+      closeLabel: text,
+      download: actionName,
+      downloadLabel: text,
+      version: z.optional(z.int().check(z.minimum(1), z.maximum(99))),
+      versions: z.optional(z.int().check(z.minimum(1), z.maximum(99))),
+      changeVersion: z.optional(actionName),
+      pin: z.optional(intent),
+      dismiss: z.optional(intent),
+    }),
+  ),
 });
 
 export const agentWorkspaceInfo = {
@@ -59,13 +64,14 @@ export const agentWorkspaceInfo = {
   whenToUse: 'Show work an agent produced alongside the conversation.',
   whenNotToUse: 'Use chat-welcome for a new conversation or conversation alone for short replies.',
   rules:
-    'Give an artifact either a closed chart or a text body. A compact surface opens it in a dialog. Actions go to the host.',
+    'Use a closed chart or matching text/html body. HTML is sandboxed. Only event messages name registered icons. Omit artifact for chat alone. Compact surfaces open it in a dialog. Host handles actions.',
   tags: [
     'main',
     'section',
     'div',
     'p',
-    'ki-page-header',
+    'h1',
+    'h2',
     'ki-split-panel',
     'ki-conversation',
     'ki-message',
@@ -74,8 +80,9 @@ export const agentWorkspaceInfo = {
     'ki-chart',
     'ki-dialog',
     'ki-button',
+    'ki-icon',
   ],
-  icons: [],
+  icons: ['layout-dashboard', 'x', 'database'],
   example: {
     version: 1,
     actions: ['send', 'download'],
@@ -115,6 +122,48 @@ export const agentWorkspaceBlock = /* @__PURE__ */ defineBlock(schema, (data, co
   ) {
     return 'Message keys must be distinct';
   }
+  const heading = node('div', [pageTitle(context.page, data.title)], {
+    'data-ki-block-layout': 'visually-hidden',
+  });
+  function chat(opener?: UiSpecNode) {
+    return node(
+      'section',
+      [
+        part(
+          context,
+          'conversation',
+          node(
+            'ki-conversation',
+            data.conversation.messages.map((message) =>
+              part(
+                context,
+                `message-${message.key}`,
+                node('ki-message', [message.text], {
+                  'message-role': message.role,
+                  ...(message.author !== undefined && { author: message.author }),
+                  ...(message.iconName !== undefined && { 'icon-name': message.iconName }),
+                }),
+              ),
+            ),
+            { label: data.conversation.label, 'stick-to-bottom': true },
+          ),
+        ),
+        prompt(context, data.prompt),
+        ...(opener === undefined
+          ? []
+          : [node('div', [opener], { 'data-ki-block-layout': 'compact-only' })]),
+      ],
+      { 'aria-label': data.conversation.label, 'data-ki-block-layout': 'pane' },
+    );
+  }
+  if (
+    data.conversation.messages.some(
+      ({ role, iconName }) => iconName !== undefined && role !== 'event',
+    )
+  ) {
+    return 'Give iconName only to event messages';
+  }
+  if (item === undefined) return shell(context, data.title, 'agent-workspace', [heading, chat()]);
   if (
     (item.version ?? 1) > (item.versions ?? 1) ||
     ((item.versions ?? 1) > 1 && item.changeVersion === undefined)
@@ -126,12 +175,14 @@ export const agentWorkspaceBlock = /* @__PURE__ */ defineBlock(schema, (data, co
       ? item.chart === undefined || item.body !== undefined
       : item.body === undefined || item.chart !== undefined
   ) {
-    return 'Give the artifact exactly one chart or text body matching its kind';
+    return 'Give the artifact exactly one chart or body matching its kind';
   }
   const preview =
-    item.chart === undefined
-      ? part(context, 'artifact-text', node('p', [item.body ?? '']))
-      : plot(context, 'artifact-chart', item.chart);
+    item.kind === 'html'
+      ? undefined
+      : item.chart === undefined
+        ? part(context, 'artifact-text', node('p', [item.body ?? '']))
+        : plot(context, 'artifact-chart', item.chart, true);
   if (typeof preview === 'string') return preview;
   const dialog = part(
     context,
@@ -142,83 +193,62 @@ export const agentWorkspaceBlock = /* @__PURE__ */ defineBlock(schema, (data, co
       'close-on-backdrop': true,
     }),
   );
-  function openArtifact() {
-    return node('ki-button', [item.openLabel], {
-      size: 'sm',
-      type: 'button',
-      command: 'show-modal',
-      commandfor: dialog.id ?? '',
-    });
-  }
-  function artifact(name: string, preview: UiSpecNode) {
+  const opener = node('ki-button', [item.openLabel], {
+    size: 'sm',
+    type: 'button',
+    command: 'show-modal',
+    commandfor: dialog.id ?? '',
+  });
+  const tools = (label: string, action: string, glyph: string) => ({
+    ...control(label, action, 'quaternary'),
+    slots: { '': [label], start: [node('ki-icon', [], { name: glyph })] },
+  });
+  const artifact = (name: string, preview?: UiSpecNode) => {
     return part(context, name, {
       component: 'ki-artifact',
       props: {
         heading: item.title,
         kind: item.kind,
+        ...(item.subtitle !== undefined && { subtitle: item.subtitle }),
+        ...(item.kind === 'html' && { srcdoc: item.body ?? '' }),
         'download-label': item.downloadLabel,
         'open-label': item.openLabel,
         'preview-only': true,
-        ...(name === 'sheet-artifact' && { 'hide-open': true }),
+        'hide-open': true,
         version: item.version ?? 1,
         versions: item.versions ?? 1,
       },
-      slots: { preview: [preview] },
+      slots: {
+        ...(preview !== undefined && { preview: [preview] }),
+        ...(item.pin !== undefined && {
+          'before-download': [tools(item.pin.label, item.pin.action, 'layout-dashboard')],
+        }),
+        ...(item.dismiss !== undefined && {
+          'after-download': [tools(item.dismiss.label, item.dismiss.action, 'x')],
+        }),
+      },
       action: {
         'ki-download': item.download,
         ...(item.changeVersion !== undefined && { 'ki-version-change': item.changeVersion }),
       },
     });
-  }
-  const tools: UiSpecNode[] = [];
-  if (item.pin !== undefined) tools.push(control(item.pin.label, item.pin.action, 'quaternary'));
-  if (item.dismiss !== undefined)
-    tools.push(control(item.dismiss.label, item.dismiss.action, 'quaternary'));
-  const chat = node(
-    'section',
-    [
-      part(
-        context,
-        'conversation',
-        node(
-          'ki-conversation',
-          data.conversation.messages.map((message) =>
-            part(
-              context,
-              `message-${message.key}`,
-              node('ki-message', [message.text], {
-                'message-role': message.role,
-                ...(message.author !== undefined && { author: message.author }),
-              }),
-            ),
-          ),
-          { label: data.conversation.label, 'stick-to-bottom': true },
-        ),
-      ),
-      prompt(context, data.prompt),
-      node('div', [openArtifact()], { 'data-ki-block-layout': 'compact-only' }),
-    ],
-    { 'aria-label': data.conversation.label, 'data-ki-block-layout': 'pane' },
-  );
-  const result = node(
-    'div',
-    [
-      artifact('artifact', preview),
-      ...(tools.length !== 0 ? [node('div', tools, { 'data-ki-block-layout': 'bar' })] : []),
-    ],
-    { 'data-ki-block-layout': 'pane' },
-  );
+  };
+  const conversation = chat(opener);
+  const result = node('div', [artifact('artifact', preview)], {
+    'data-ki-block-layout': 'pane',
+  });
   const pane =
     data.resizable === false
-      ? node('div', [chat, result], { 'data-ki-block-layout': 'workspace-fixed' })
+      ? node('div', [conversation, result], { 'data-ki-block-layout': 'workspace-fixed' })
       : part(context, 'split', {
           component: 'ki-split-panel',
           props: { position: 45, 'handle-label': data.resizeLabel },
-          slots: { start: [chat], end: [result] },
+          slots: { start: [conversation], end: [result] },
         });
-  const sheetPreview = clonePlain(preview);
+  const sheetPreview =
+    preview === undefined ? undefined : part(context, 'sheet-preview', clonePlain(preview));
   return shell(context, data.title, 'agent-workspace', [
-    header(context, data.title),
+    heading,
     pane,
     part(
       context,
@@ -231,9 +261,8 @@ export const agentWorkspaceBlock = /* @__PURE__ */ defineBlock(schema, (data, co
     {
       ...dialog,
       slots: {
-        '': [artifact('sheet-artifact', part(context, 'sheet-preview', sheetPreview))],
+        '': [artifact('sheet-artifact', sheetPreview)],
         footer: [
-          ...clonePlain(tools),
           node('ki-button', [item.closeLabel], {
             size: 'sm',
             type: 'button',

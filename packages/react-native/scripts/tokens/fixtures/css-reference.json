@@ -556,6 +556,7 @@
   },
   "designReview": {
     "ki-audio.css": "c1617baae2927b2cb6578ee0d81e2d4147e1cd1b18df5b0d35beec84e665d0eb",
+    "ki-chart.css": "4b96e5cefb19e263ea1683bc89d1d648a0c26471eb26b18dc766c88c90926841",
     "ki-menu.css": "9b3febc0e1aa50631f2c709d7d772253c4965b8ada438594b4c76acad4aa5f1c",
     "ki-split-panel.css": "85d05fbd482d131889bd9a83bf64a7615991b6656c376cb54aabd23db06bf616",
     "ki-workflow.css": "e1f35c0609ace0572c4bc2a06dd52190012f100d3385afa40e59b709eeb364ee",
@@ -573,5 +574,9 @@
     "ki-transcript.css": "fbe990da24e126c84af15139a91d47de0247be6f928c708b01e4f63d6f4dfdef",
     "tokens.css": "be5571995a6024e631a81888c781c03c43294fc206a27d1c06b47bcb88c06c3f",
     "tokens.material3.css": "2e284388a216e4520db71450866ce0aaa3c4c05d0d9a1a2aa3310387e7ce6fda"
+  },
+  "windowsTrain": {
+    "ki-chart.css": "cec52fa7c0ba3df2c425c91a4c2530a9bfd7bb3d477e7441bfa96e1e8aa3b97c",
+    "tokens.css": "d5a70682ec2e5863a40dcc21d6786793612b8b1cc84bc9d6b02c86dea2406f6a"
   }
 }

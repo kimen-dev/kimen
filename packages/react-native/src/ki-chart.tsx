@@ -73,6 +73,7 @@ export function KiChart(props: KiChartProps): ReactElement {
   const [open, setOpen] = useState(false);
   const {
     type,
+    compact,
     data,
     resolveSource,
     x,
@@ -175,7 +176,7 @@ export function KiChart(props: KiChartProps): ReactElement {
       : undefined;
   const minimum = tokens['ki-control-size-touch'];
   const width = Math.max(minimum, measured ?? window.width - 2 * tokens['ki-chart-padding']);
-  const height = plotHeight(type, model, minimum);
+  const height = plotHeight(type, model, minimum, compact);
   const ranked = type === 'bar-list' && model ? rankedRows(model) : undefined;
   const grid = model?.grid;
   const hasData = Boolean(grid?.cells.length ?? model?.sankey ?? model?.bands.length);
@@ -372,7 +373,8 @@ export function KiChart(props: KiChartProps): ReactElement {
                       width: `${String(size)}%`,
                       borderWidth: tokens['ki-chart-border-width'],
                       borderColor: tokens['ki-outline-strong'],
-                      borderRadius: tokens['ki-chart-ranked-radius'],
+                      borderRadius:
+                        tokens[compact ? 'ki-chart-ranked-fill-radius' : 'ki-chart-ranked-radius'],
                       overflow: 'hidden',
                     }}
                   >
@@ -382,7 +384,7 @@ export function KiChart(props: KiChartProps): ReactElement {
                         backgroundColor:
                           tokens[
                             String(category) === options.highlight ||
-                            (theme !== 'material3' && options.highlight === undefined)
+                            (!compact && theme !== 'material3' && options.highlight === undefined)
                               ? 'ki-chart-1'
                               : 'ki-chart-neutral'
                           ],
@@ -460,6 +462,7 @@ export function KiChart(props: KiChartProps): ReactElement {
       {hasData && (
         <DataAction
           state={{ expanded: open }}
+          style={compact ? { alignSelf: 'flex-end' } : undefined}
           onActivate={() => {
             setOpen(!open);
           }}

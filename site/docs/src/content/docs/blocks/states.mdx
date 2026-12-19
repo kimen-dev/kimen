@@ -15,7 +15,9 @@ Use field error text for input problems and a toast for a passing problem.
 
 Call `kimen_get_block` with `{"id":"states"}` for the full contract and example.
 Supply `pageTitle` for a standalone page. In a slot, omit it when the
-surrounding content has a heading. Use `{query}` to place the supplied query
+surrounding content has a heading. Set `headingLevel` to an integer from 2
+through 6 to fit that outline. With no override, the status heading is level 2,
+or level 3 when an embedded block has its own `pageTitle`. Use `{query}` to place the supplied query
 in a no-results heading. For an error, supply `errorId`, `errorIdLabel`, and
 `copyLabel`.
 

@@ -25,6 +25,7 @@ const common = {
   id: rootId,
   pageTitle: z.optional(text),
   heading: text,
+  headingLevel: z.optional(z.int().check(z.minimum(2), z.maximum(6))),
   description: text,
   action: actionName,
   actionLabel: text,
@@ -50,11 +51,21 @@ const schema = z.discriminatedUnion('kind', [
 
 export const statesInfo = {
   rules:
-    'Use pageTitle on full pages. first-use can offer a template; no-results can interpolate query at {query}, or use a plain localized heading when query is absent; no-access offers a way to request access or leave; error requires errorId, errorIdLabel and copyLabel.',
+    'Use pageTitle on full pages. Match headingLevel (2–6) to the outline. first-use may offer a template. no-results can interpolate {query} or use a plain localized heading. no-access offers access or exit. error requires errorId, errorIdLabel and copyLabel.',
   description: 'First use, no results, no access or a recoverable error.',
   whenToUse: 'The current content area is empty, inaccessible or failed to load.',
   whenNotToUse: 'Use field error text for a field or a toast for a passing problem.',
-  tags: ['main', 'section', 'div', 'h1', 'h2', 'ki-button', 'ki-empty-state', 'ki-copy-button'],
+  tags: [
+    'main',
+    'section',
+    'div',
+    'h1',
+    'h2',
+    'p',
+    'ki-button',
+    'ki-empty-state',
+    'ki-copy-button',
+  ],
   icons: Object.values(states).map(({ icon }) => icon),
   example: {
     actions: ['clear-filters'],
@@ -94,7 +105,8 @@ export const statesBlock = /* @__PURE__ */ defineBlock(schema, (data, context) =
       props: {
         announce: true,
         heading,
-        'heading-level': !context.page && data.pageTitle !== undefined ? 3 : 2,
+        'heading-level':
+          data.headingLevel ?? (!context.page && data.pageTitle !== undefined ? 3 : 2),
         'icon-name': icon,
         size: 'sm',
         tone,
@@ -108,7 +120,8 @@ export const statesBlock = /* @__PURE__ */ defineBlock(schema, (data, context) =
       node(
         'div',
         [
-          `${errorIdLabel} ${errorId}`,
+          errorIdLabel,
+          node('p', [errorId]),
           node('ki-copy-button', [], {
             label: copyLabel,
             size: 'xs',
@@ -119,7 +132,7 @@ export const statesBlock = /* @__PURE__ */ defineBlock(schema, (data, context) =
               : { 'copy-error-label': data.copyErrorLabel }),
           }),
         ],
-        { align: 'center', direction: 'row', justify: 'center', wrap: true },
+        { align: 'center', direction: 'row', gap: 'xs', justify: 'center', wrap: true },
       ),
     );
   }

@@ -203,6 +203,58 @@ it.each(['agent-workspace', 'chat-welcome'])(
   },
 );
 
+it('S11 keeps schema-defined fields addressable when a host echoes the draft', async () => {
+  const spec = example('create-record');
+  const initial = {
+    ...spec,
+    actions: [...spec.actions, 'save'],
+    root: {
+      ...spec.root,
+      draft: { action: 'save', label: 'Save draft', status: 'Unsaved' },
+      sections: [
+        {
+          key: 'basics',
+          title: 'Basics',
+          why: 'Workspace identity.',
+          schema: {
+            type: 'object',
+            properties: { name: { type: 'string', title: 'Name', default: 'Old name' } },
+          },
+        },
+      ],
+    },
+  };
+  render(initial);
+  const name = page.getByRole('textbox', { name: 'Name' });
+  await name.fill('Saved name');
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  expect(actions).toMatchObject([{ action: 'save', data: { 'field-name': 'Saved name' } }]);
+  await name.fill('New name');
+  render({
+    ...initial,
+    root: {
+      ...initial.root,
+      sections: [
+        {
+          key: 'basics',
+          title: 'Basics',
+          why: 'Workspace identity.',
+          schema: {
+            type: 'object',
+            properties: { name: { type: 'string', title: 'Name', default: 'Saved name' } },
+          },
+        },
+      ],
+    },
+  });
+  await expect.element(name).toHaveValue('New name');
+  await page.getByRole('button', { name: 'Create workspace' }).click();
+  expect(actions).toMatchObject([
+    { action: 'save' },
+    { action: 'create', data: { 'field-name': 'New name' } },
+  ]);
+});
+
 it('preserves edits newer than Save draft, honors host values, and updates the mounted status', async () => {
   const spec = example('create-record');
   const fields = [
@@ -330,3 +382,96 @@ it.each([
     ]);
   },
 );
+
+it.each([390, 760, 1200])(
+  'S4 S6 has a single visible plan action sequence at %i px',
+  async (width) => {
+    surface.style.inlineSize = `${String(width)}px`;
+    render(example('pricing'));
+    const actions =
+      width < 760
+        ? (['Start a trial', 'Start free', 'Talk to us'] as const)
+        : (['Start free', 'Start a trial', 'Talk to us'] as const);
+    const first = page.getByRole('button', { name: actions[0] });
+    await expect.element(first).toBeVisible();
+    (first.element() as HTMLElement).focus();
+    for (const name of actions.slice(1)) {
+      await userEvent.keyboard('{Tab}');
+      await expect
+        .poll(() => page.getByRole('button', { name }).element().matches(':focus'))
+        .toBe(true);
+    }
+    expect([...surface.querySelectorAll('thead th')].map((cell) => cell.textContent)).toEqual([
+      'Feature',
+      'Free',
+      'Pro',
+      'Enterprise',
+    ]);
+  },
+);
+
+it('S9 renders inline claim markers in the original text order', () => {
+  const spec = example('report');
+  render({
+    ...spec,
+    root: {
+      ...spec.root,
+      lead: {
+        segments: [
+          { text: 'Latency fell.', refs: ['runs'] },
+          { text: ' Cache warm-up helped.', refs: ['runs'] },
+        ],
+      },
+    },
+  });
+  const claim = surface.querySelector('article > p');
+  if (!claim) throw new Error('Missing report claim');
+  expect(
+    [...claim.childNodes].map((child) =>
+      child.nodeType === Node.TEXT_NODE ? child.textContent : child.nodeName,
+    ),
+  ).toEqual(['Latency fell.', 'KI-CITATION', ' Cache warm-up helped.', 'KI-CITATION']);
+});
+
+it('S10 keeps the named navigation target and updates the filter count for empty results', () => {
+  vi.stubGlobal(
+    Symbol.for('kimen.icon-registry.v1'),
+    new Map([
+      ['plus', '<path />'],
+      ['ellipsis-vertical', '<path />'],
+    ]),
+  );
+  const spec = example('list-detail');
+  render(spec);
+  expect(surface.querySelector('ki-filter-bar')?.getAttribute('results')).toBe('1');
+  const root: Record<string, unknown> = {
+    ...spec.root,
+    view: 'list',
+    list: { ...(spec.root['list'] as object), data: { rows: [] } },
+    filter: { ...(spec.root['filter'] as object), search: 'unknown' },
+  };
+  delete root['current'];
+  render({ ...spec, root });
+  expect(surface.querySelector('ki-filter-bar')?.getAttribute('results')).toBe('0');
+  const nav = surface.querySelector('nav[aria-label="Tickets"]');
+  expect(nav?.textContent).toBe('No matching tickets');
+  expect(nav?.querySelector('ki-button')).toBeNull();
+  render(spec);
+  expect(surface.querySelector('ki-filter-bar')?.getAttribute('results')).toBe('1');
+});
+
+it('S12 keeps the prompt draft when the host removes the artifact', async () => {
+  const spec = example('agent-workspace');
+  render(spec);
+  const prompt = page.getByRole('textbox', { name: 'Message' });
+  await prompt.fill('Follow-up draft');
+  (prompt.element() as HTMLTextAreaElement).setSelectionRange(4, 9);
+  const root = { ...spec.root };
+  delete root['artifact'];
+  render({ ...spec, root });
+  await expectSelection('Message', 'Follow-up draft', 4, 9);
+  expect(surface.querySelector('ki-artifact')).toBeNull();
+  expect(surface.querySelector('ki-conversation')?.textContent).toContain(
+    'Failures rose on Thursday.',
+  );
+});

@@ -59,6 +59,7 @@ Five or fewer time ranges use a segmented track. Use the same options format for
 - `clear-label` (string, default 'Clear all'): Label of the clear action.
 - `filters` (string | undefined): JSON array of menu definitions: key, label, options (value and label), and optional multiple.
 - `label` (string, default 'Filters'): Accessible name of the search landmark.
+- `quick` (boolean | undefined): Presents filter choices as `ki-chip` toggles.
 - `remove-label` (string, default 'Remove {label}'): Remove action name. Use {label} for the choice's label.
 - `results` (number | undefined, minimum 0): Current result count from the data view. Omit to keep the count empty.
 - `results-label` (string, default '{count} results'): Status template. Use {count} for the current number of results.
@@ -75,7 +76,7 @@ Five or fewer time ranges use a segmented track. Use the same options format for
 
 ## Slots
 
-None.
+- `actions`: Optional toolbar action at the inline end of the controls.
 
 ## Parts
 

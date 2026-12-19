@@ -11,6 +11,7 @@ import { defineCustomElement as defineKiChart } from '@kimen/elements/components
 
 export const KiChart: StencilVueComponent<JSX.KiChart> = /*@__PURE__*/ defineContainer<JSX.KiChart>('ki-chart', defineKiChart, [
   'type',
+  'compact',
   'heading',
   'description',
   'headingLevel',

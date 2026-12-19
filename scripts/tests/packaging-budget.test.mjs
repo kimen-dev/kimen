@@ -663,7 +663,7 @@ test('Number Input uses its reviewed Brotli caps with the SSR runtime allowance'
 
 test('calendar and form consumer caps reserve 64 bytes above their reviewed Brotli measurements', async () => {
   const measurements = {
-    'ki-calendar': [25_473, 32_002],
+    'ki-calendar': [25_473, 32_072],
     'ki-date-picker': [11_594, 21_233],
     'ki-form': [45_041, 54_289],
     'ki-wizard': [45_744, 55_065],

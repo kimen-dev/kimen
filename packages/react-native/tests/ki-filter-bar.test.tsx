@@ -3,7 +3,7 @@
 
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, Platform, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Platform, Text, TextInput, View } from 'react-native';
 import { mockScreenReaderTarget } from './overlay-support.js';
 import { KiFilterBar } from '@kimen/react-native/ki-filter-bar';
 import { tokens as chip } from '@kimen/react-native/theme/onmars/ki-chip';
@@ -11,7 +11,7 @@ import { tokens as chipGroup } from '@kimen/react-native/theme/onmars/ki-chip-gr
 import { tokens as filterBar } from '@kimen/react-native/theme/onmars/ki-filter-bar';
 import { tokens as segmented } from '@kimen/react-native/theme/onmars/ki-segmented-control';
 import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
-import { announce, hosts, renderThemed, styles, themed } from './support.js';
+import { announce, hosts, renderThemed, state, styles, themed } from './support.js';
 
 const groups = [chip, chipGroup, filterBar, segmented, select];
 const filters = [
@@ -176,4 +176,33 @@ it('S4 requests screen-reader focus on the next filter and input focus on the li
   await fireEvent.press(paris);
   expect(screen.queryByRole('button', { name: 'Remove City: Paris' })).toBeNull();
   expect(hardware.mock.instances[0]).toMatchObject({ props: { role: 'searchbox' } });
+});
+
+it('S12 toggles quick options directly and renders the toolbar action', async () => {
+  const change = jest.fn();
+  await renderThemed(
+    <KiFilterBar
+      quick
+      filters={filters}
+      valueJson='{"city":["rome"]}'
+      onKiFilterChange={change}
+      actions={<Text>New ticket</Text>}
+    />,
+    { groups },
+  );
+  expect(await screen.findByRole('group', { name: 'City' })).toBeTruthy();
+  // The role matcher filters checked state for checkbox, radio and switch roles only.
+  const rome = await screen.findByRole('togglebutton', { name: 'Rome' });
+  expect(state(rome).checked).toBe(true);
+  await fireEvent.press(await screen.findByRole('togglebutton', { name: 'Paris' }));
+  expect(change).toHaveBeenLastCalledWith({
+    value: { city: ['rome', 'paris'], search: '', timeRange: '' },
+  });
+  expect(state(await screen.findByRole('togglebutton', { name: 'Paris' })).checked).toBe(true);
+  await fireEvent.press(await screen.findByRole('togglebutton', { name: 'Rome' }));
+  expect(change).toHaveBeenLastCalledWith({
+    value: { city: ['paris'], search: '', timeRange: '' },
+  });
+  expect(state(await screen.findByRole('togglebutton', { name: 'Rome' })).checked).toBe(false);
+  expect(screen.getByText('New ticket')).toBeTruthy();
 });

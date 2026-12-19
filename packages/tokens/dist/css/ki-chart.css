@@ -83,6 +83,7 @@
 --ki-chart-label-gap:var(--ki-space-sm);
 --ki-chart-description-gap:var(--ki-space-xxs);
 --ki-chart-ranked-radius:var(--ki-button-sm-radius);
+--ki-chart-ranked-fill-radius:var(--ki-radius-component-sm);
 --ki-chart-ranked-row-size:var(--ki-button-sm-height);
 --ki-data-graphic-stroke:var(--ki-chart-metric-stroke);
 --ki-data-graphic-sparkline-stroke:var(--ki-chart-metric-sparkline-stroke);

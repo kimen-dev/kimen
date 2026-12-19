@@ -1,0 +1,30 @@
+{
+  "baselineSha256": "95979a85c9097db74c9f008f39855b29c5fadc88d9b38eb853f4c46730649c53",
+  "baselineVersions": {
+    "@kimen/elements": "0.13.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/modules/.~1components/symbols/Components": {
+      "after": "2a5132303b9077eb9a3aebb17a569b727021fd243ae1e308c45ac092c2991570",
+      "before": "26b4f39394b9d6d66b9c8c9826457cdf74a5c123e00d843dd4cd9be72f2a42db"
+    },
+    "/packages/@kimen~1elements/modules/.~1components/symbols/JSX": {
+      "after": "82e47bbe4ece1be67ce3862a98dc34501c53c6f4b580cd0b984aa79e957a6d71",
+      "before": "fea8a2e015c5f6b8e34a2606e05ac2a18a7c5cdbfb5047bfcae4041b90d6aa5f"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/Components": {
+      "after": "2a5132303b9077eb9a3aebb17a569b727021fd243ae1e308c45ac092c2991570",
+      "before": "26b4f39394b9d6d66b9c8c9826457cdf74a5c123e00d843dd4cd9be72f2a42db"
+    },
+    "/packages/@kimen~1elements/modules/.~1loader/symbols/JSX": {
+      "after": "82e47bbe4ece1be67ce3862a98dc34501c53c6f4b580cd0b984aa79e957a6d71",
+      "before": "fea8a2e015c5f6b8e34a2606e05ac2a18a7c5cdbfb5047bfcae4041b90d6aa5f"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "The window lots add optional block keys and chart, filter bar and list detail options together; this records their combined surface.",
+  "release": "minor",
+  "schemaVersion": 3
+}

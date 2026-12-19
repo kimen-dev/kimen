@@ -126,13 +126,11 @@ it('S1 S9 checks every stock and consumer single and pair removal in both prompt
       }
     }
   }
-  // The train adds ToolCall passive and Textarea maxlengthMode. Dialog adds description.
-  // ColorPicker and FileUpload add customError.
-  expect(propsChecked).toBe(1512);
+  expect(failures).toEqual([]);
+  expect(propsChecked).toBe(1517);
   expect(removals).toBeGreaterThan(propsChecked);
   expect(checked).toBe(removals * 16);
   expect(survivors).toBeGreaterThan(0);
-  expect(failures).toEqual([]);
   console.log(
     `Prompt allowlist: ${String(removals)} removal sets, ${String(checked)} artifacts, ${String(survivors)} reviewed sentences retained`,
   );

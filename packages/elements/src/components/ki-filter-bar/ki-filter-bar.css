@@ -91,3 +91,21 @@ ki-chip::part(remove):focus-visible {
     transform: scale(0.98);
   }
 }
+
+slot[name="actions"]::slotted(*) {
+  margin-inline-start: auto;
+}
+
+/* Quick choices expose their pressed state directly. Keep the live count
+ * available to assistive technology without adding a second control row. */
+:host([quick]) [part="applied"].count-only {
+  position: absolute;
+  inline-size: var(--ki-outline-hairline-width);
+  block-size: var(--ki-outline-hairline-width);
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

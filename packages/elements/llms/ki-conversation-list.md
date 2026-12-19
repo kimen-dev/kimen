@@ -85,7 +85,9 @@ None.
 - `actions`: The head of the history.
 - `group-label`: A calendar group caption.
 - `history`: The navigation enclosure.
+- `open`: Control opening a conversation.
 - `row`: A history row.
+- `title`: Conversation title.
 
 ## Events
 

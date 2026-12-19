@@ -59,11 +59,15 @@ const pageLayouts = [
   'onboarding',
 ];
 
-function region(tag, use, layouts) {
+function region(tag, use, layouts, extraProps = {}) {
   return {
     description: `A native ${tag} landmark for catalog content.`,
     events: {},
-    props: { 'aria-label': ariaLabel, 'data-ki-block-layout': blockLayout(...layouts) },
+    props: {
+      'aria-label': ariaLabel,
+      'data-ki-block-layout': blockLayout(...layouts),
+      ...extraProps,
+    },
     slots: { '': 'The content of this region.' },
     tag,
     whenNotToUse: 'Use a div for layout without a landmark. Never bind an action.',
@@ -239,7 +243,14 @@ export const NATIVE_PRIMITIVES = {
   ol: {
     description: 'A native list of items in meaningful order.',
     events: {},
-    props: { 'data-ki-block-layout': blockLayout('checklist') },
+    props: {
+      'data-ki-block-layout': blockLayout('checklist'),
+      role: {
+        type: 'enum',
+        values: ['list'],
+        description: 'Preserve ordered-list semantics when markers are styled.',
+      },
+    },
     slots: { '': 'Only li children, in reading order.' },
     tag: 'ol',
     whenToUse: 'Present steps or numbered recommendations.',
@@ -255,7 +266,7 @@ export const NATIVE_PRIMITIVES = {
         values: ['status'],
         description: 'Announce updated status text politely.',
       },
-      'data-ki-block-layout': blockLayout('visually-hidden'),
+      'data-ki-block-layout': blockLayout('visually-hidden', 'step-number'),
     },
     slots: { '': 'Text with optional strong, em and inline ki-citation children.' },
     tag: 'p',
@@ -263,16 +274,27 @@ export const NATIVE_PRIMITIVES = {
       'Do not use it as a heading, to hold layout, images or interactive controls beyond citations. Never bind an action.',
     whenToUse: 'Write one paragraph of explanatory text in a generated panel.',
   },
-  section: region('section', 'Group content with its own accessible name.', [
-    ...pageLayouts,
-    'settings-card',
-    'danger-zone',
-    'plan',
-    'plan-recommended',
-    'pane',
-    'form-section',
-    'record-detail',
-  ]),
+  section: region(
+    'section',
+    'Group content with its own accessible name.',
+    [
+      ...pageLayouts,
+      'settings-card',
+      'danger-zone',
+      'plan',
+      'plan-recommended',
+      'pane',
+      'form-section',
+      'record-detail',
+    ],
+    {
+      role: {
+        type: 'enum',
+        values: ['group'],
+        description: 'Identify a named form group without adding a landmark.',
+      },
+    },
+  ),
   strong: {
     description:
       'Native strong importance (`<strong>`) inside a heading, a paragraph or another emphasis element.',

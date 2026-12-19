@@ -179,11 +179,84 @@ describe('page patterns', () => {
     }
   });
 
+  it.each([{ indices: [1] }, { indices: [0, 1] }, { indices: [0, 1, 2] }])(
+    'S7 accepts plan indices $indices with matching rows',
+    ({ indices }) => {
+      const example = required(getBlock('pricing')).example;
+      const plans = example.root['plans'] as object[];
+      const compare = example.root['compare'] as { rows: { values: unknown[] }[] };
+      const rows = compare.rows.map((row) => ({
+        ...row,
+        values: indices.map((index) => row.values[index]),
+      }));
+      const root = {
+        ...example.root,
+        plans: indices.map((index) => plans[index]),
+        compare: { ...compare, rows },
+      };
+      const result = prepareUiSpec({ ...example, root });
+      if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+      const nodes = [...descendants(result.spec.root)];
+      expect(
+        nodes.filter(({ component, props }) => component === 'th' && props?.['scope'] === 'col'),
+      ).toHaveLength(indices.length + 1);
+      expect(
+        validateUiSpec({
+          ...example,
+          root: {
+            ...root,
+            compare: {
+              ...compare,
+              rows: rows.map((row) => ({ ...row, values: [...row.values, false] })),
+            },
+          },
+        }).ok,
+      ).toBe(false);
+    },
+  );
+
+  it('S7 passes bounded host errors to the Settings input', () => {
+    const example = required(getBlock('settings')).example;
+    const cards = structuredClone(example.root['cards']) as { fields: Record<string, unknown>[] }[];
+    const field = required(required(cards[0]).fields[0]);
+    field['custom-error'] = 'Name is already in use';
+    const result = prepareUiSpec({ ...example, root: { ...example.root, cards } });
+    if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+    expect(
+      [...descendants(result.spec.root)].find(({ component }) => component === 'ki-input')?.props?.[
+        'custom-error'
+      ],
+    ).toBe('Name is already in use');
+    field['custom-error'] = 42;
+    expect(validateUiSpec({ ...example, root: { ...example.root, cards } }).ok).toBe(false);
+  });
+
+  it('S8 accepts an embedded heading level and rejects levels outside 2 through 6', () => {
+    const example = required(getBlock('states')).example;
+    for (const headingLevel of [1, 2, 3, 6, 7, 3.5]) {
+      const spec = {
+        ...example,
+        root: { component: 'section', slots: { '': [{ ...example.root, headingLevel }] } },
+      };
+      expect(validateUiSpec(spec).ok).toBe([2, 3, 6].includes(headingLevel));
+    }
+  });
+
   it('S1 expands the Pricing recommendation and comparison instead of authoring HTML', () => {
     const result = prepareUiSpec(getBlock('pricing')?.example);
-    expect(result.ok, JSON.stringify(result)).toBe(true);
+    if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+    const grids = [...descendants(result.spec.root)].filter(
+      ({ props }) => props?.['data-ki-block-layout'] === 'plan-grid',
+    );
+    expect(grids).toHaveLength(2);
+    for (const grid of grids) {
+      expect(
+        [...descendants(grid)].filter(
+          ({ component, props }) => component === 'ki-button' && props?.['variant'] === 'primary',
+        ),
+      ).toHaveLength(1);
+    }
     const output = JSON.stringify(result);
-    expect(output.match(/"variant":"primary"/gu)).toHaveLength(1);
     expect(output).toContain('"name":"check"');
     expect(output).toContain('"component":"ki-table"');
   });
@@ -317,7 +390,7 @@ it('S8 inserts two Settings instances, replaces the selected root, then removes 
   }
 });
 
-it('S1 uses the same plan order for cards, headers and recommendation cells', () => {
+it('S1 S6 uses authored plan order for wide cards, headers and comparison cells', () => {
   vi.stubGlobal(
     Symbol.for('kimen.icon-registry.v1'),
     new Map([
@@ -328,15 +401,19 @@ it('S1 uses the same plan order for cards, headers and recommendation cells', ()
   try {
     const surface = document.createElement('div');
     expect(renderUiSpec(getBlock('pricing')?.example, { surface }).ok).toBe(true);
-    const plans = [...surface.querySelectorAll('[data-ki-block-layout="plan-grid"] > section')];
+    const plans = [
+      ...surface.querySelectorAll(
+        '[data-ki-block-layout="body"] > [data-ki-block-layout="plan-grid"] > section',
+      ),
+    ];
     expect(
       plans.map((plan) => [
         plan.getAttribute('aria-label'),
         plan.querySelector('ki-button')?.getAttribute('variant'),
       ]),
     ).toEqual([
-      ['Pro', 'primary'],
       ['Free', 'secondary'],
+      ['Pro', 'primary'],
       ['Enterprise', 'secondary'],
     ]);
     expect(
@@ -346,8 +423,8 @@ it('S1 uses the same plan order for cards, headers and recommendation cells', ()
       ]),
     ).toEqual([
       ['Feature', 'col'],
-      ['Pro', 'col'],
       ['Free', 'col'],
+      ['Pro', 'col'],
       ['Enterprise', 'col'],
     ]);
     const featureRow = required(surface.querySelectorAll('tbody tr')[1]);
@@ -355,7 +432,7 @@ it('S1 uses the same plan order for cards, headers and recommendation cells', ()
       [...featureRow.querySelectorAll('td')].map(
         (cell) => cell.querySelector('ki-icon')?.getAttribute('label') ?? cell.textContent,
       ),
-    ).toEqual(['Included', '—Not included', 'Included']);
+    ).toEqual(['—Not included', 'Included', 'Included']);
   } finally {
     vi.unstubAllGlobals();
   }

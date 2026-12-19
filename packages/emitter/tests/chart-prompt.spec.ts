@@ -200,8 +200,8 @@ it('S4 compares required and optional chart fields with both schemas for every s
       }
     }
   }
-  expect(checked).toBe(15_128);
   expect(disagreements).toEqual([]);
+  expect(checked).toBe(15_624);
   console.log(
     `Chart prompt differential: ${String(checked)} artifacts, 0 enum, field or profile disagreements`,
   );

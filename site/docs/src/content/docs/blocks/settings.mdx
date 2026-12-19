@@ -16,7 +16,9 @@ Call `kimen_get_block` with `{"id":"settings"}` for the full contract and
 example. Give groups and cards distinct keys. Set `current` to a group key and
 give each field a key unique within its card. Keys such as `name` that match a
 `ki-button` prop are reserved. A choice field supplies distinct options inline
-and sets `value` to one of them.
+and sets `value` to one of them. A text field may supply `custom-error`
+with a localized host validation message. The input shows the error, and
+Save waits until the field is valid.
 
 Declare an action reserved for approval in `danger.action`. The validator
 rejects the block if this name is also used for `danger.denyAction` (Cancel),

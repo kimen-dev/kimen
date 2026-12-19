@@ -81,6 +81,10 @@
         "$value": "{ki.button.sm.radius}",
         "$description": "Ranked row corner."
       },
+      "ranked-fill-radius": {
+        "$value": "{ki.radius.component.sm}",
+        "$description": "Corner radius of a compact ranked fill."
+      },
       "ranked-row-size": {
         "$value": "{ki.button.sm.height}",
         "$description": "Ranked row height."

@@ -22,9 +22,8 @@ const fieldBase = {
   required: z.optional(z.boolean()),
 };
 const choiceValue = z.string().check(z.regex(/^[a-z0-9][a-z0-9_-]{0,31}$/u));
-const options = z
-  .array(z.strictObject({ key: choiceValue, label: text }))
-  .check(z.minLength(1), z.maxLength(8));
+const option = z.strictObject({ key: choiceValue, label: text });
+const options = z.array(option).check(z.minLength(1), z.maxLength(8));
 const field = z.discriminatedUnion('type', [
   z.strictObject({ ...fieldBase, type: z.literal('text') }),
   z.strictObject({ ...fieldBase, type: z.literal('textarea') }),
@@ -33,25 +32,57 @@ const field = z.discriminatedUnion('type', [
   z.strictObject({
     ...fieldBase,
     type: z.literal('combobox'),
-    options,
+    options: z
+      .array(z.strictObject({ ...option.shape, description: z.optional(text) }))
+      .check(z.minLength(1), z.maxLength(8)),
+    placeholder: z.optional(text),
     value: z.optional(z.array(choiceValue).check(z.maxLength(8))),
   }),
+  z.strictObject({
+    ...fieldBase,
+    type: z.literal('switch'),
+    value: z.optional(z.boolean()),
+    required: z.optional(z.literal(false)),
+  }),
+]);
+
+// An intentionally closed object schema. Expand it into the authored Form's
+// ordinary controls so its fields retain the same guarded collection and IDs.
+const schemaFieldBase = { title: z.optional(text), description: z.optional(text) };
+const schemaField = z.discriminatedUnion('type', [
+  z.strictObject({
+    ...schemaFieldBase,
+    type: z.literal('string'),
+    default: z.optional(text),
+    enum: z.optional(z.array(choiceValue).check(z.minLength(1), z.maxLength(8))),
+    enumNames: z.optional(z.array(text).check(z.minLength(1), z.maxLength(8))),
+  }),
+  z.strictObject({
+    ...schemaFieldBase,
+    type: z.literal('boolean'),
+    default: z.optional(z.boolean()),
+  }),
+]);
+const objectSchema = z.strictObject({
+  type: z.literal('object'),
+  properties: z.record(key, schemaField),
+  required: z.optional(z.array(key).check(z.maxLength(6))),
+});
+const schemaReference = z.strictObject({
+  $ref: z.string().check(z.regex(/^#\/defs\/[a-z][a-z0-9_-]{0,31}$/u)),
+});
+const sectionBase = { key, title: text, why: text };
+const section = z.union([
+  z.strictObject({ ...sectionBase, fields: z.array(field).check(z.minLength(1), z.maxLength(6)) }),
+  z.strictObject({ ...sectionBase, schema: z.union([objectSchema, schemaReference]) }),
 ]);
 const schema = z.strictObject({
   block: z.literal('create-record'),
   id: rootId,
   title: text,
   breadcrumb: z.strictObject({ label: text, parent: text, href: z.optional(text) }),
-  sections: z
-    .array(
-      z.strictObject({
-        key,
-        title: text,
-        why: text,
-        fields: z.array(field).check(z.minLength(1), z.maxLength(6)),
-      }),
-    )
-    .check(z.minLength(1), z.maxLength(5)),
+  sections: z.array(section).check(z.minLength(1), z.maxLength(5)),
+  defs: z.optional(z.record(key, objectSchema)),
   submit: intent,
   cancel: intent,
   draft: z.optional(z.strictObject({ ...intent.shape, status: text })),
@@ -62,7 +93,7 @@ export const createRecordInfo = {
   whenToUse: 'Create a record with several fields or consequences.',
   whenNotToUse: 'Use a dialog for a quick add or a wizard for ordered steps.',
   rules:
-    'Give each field a unique key across all sections. Submit and save draft collect validated values as field-<key>.',
+    'Field keys are unique across sections. Use fields or closed object schemas (string/boolean properties, optional #/defs/<key> refs). Submit and draft collect validated field-<key> values.',
   tags: [
     'main',
     'section',
@@ -81,6 +112,7 @@ export const createRecordInfo = {
     'ki-radio-group',
     'ki-radio',
     'ki-combobox',
+    'ki-switch',
     'ki-button',
   ],
   icons: [],
@@ -106,27 +138,92 @@ export const createRecordInfo = {
   },
 } satisfies BlockMetadata<typeof schema>;
 
+type Field = z.output<typeof field>;
+
+function schemaFields(definition: z.output<typeof objectSchema>): Field[] | string {
+  const properties = Object.entries(definition.properties);
+  const required = new Set(definition.required ?? []);
+  if (
+    properties.length < 1 ||
+    properties.length > 6 ||
+    [...required].some((name) => !Object.hasOwn(definition.properties, name)) ||
+    required.size !== (definition.required?.length ?? 0)
+  ) {
+    return 'Section schemas need one to six properties and distinct, known required keys';
+  }
+  const fields: Field[] = [];
+  for (const [key, property] of properties) {
+    const base = { key, label: property.title ?? key, help: property.description };
+    if (property.type === 'boolean') {
+      fields.push({ ...base, type: 'switch', value: property.default });
+    } else if (property.enum !== undefined) {
+      if (property.enumNames !== undefined && property.enumNames.length !== property.enum.length)
+        return 'Schema enum names must match the choices';
+      fields.push({
+        ...base,
+        type: property.enum.length <= 3 ? 'radio' : 'select',
+        required: required.has(key),
+        value: property.default,
+        options: property.enum.map((key, index) => ({
+          key,
+          label: property.enumNames?.[index] ?? key,
+        })),
+      });
+    } else {
+      if (property.enumNames !== undefined) return 'Schema enum names require choices';
+      fields.push({ ...base, type: 'text', required: required.has(key), value: property.default });
+    }
+  }
+  return fields;
+}
+
 export const createRecordBlock = /* @__PURE__ */ defineBlock(schema, (data, context) => {
   const sectionKeys = new Set<string>();
   const entries = new Map<string, string>();
   const sections: UiSpecNode[] = [];
+  if (Object.keys(data.defs ?? {}).length > 5)
+    return 'At most five local section schemas are allowed';
   for (const section of data.sections) {
     if (sectionKeys.has(section.key)) return 'Section keys must be distinct';
     sectionKeys.add(section.key);
     const fields: UiSpecNode[] = [];
-    for (const entry of section.fields) {
+    let definitions: Field[];
+    if ('fields' in section) {
+      definitions = section.fields;
+    } else {
+      const schema = section.schema;
+      const ref = '$ref' in schema ? schema.$ref.slice('#/defs/'.length) : undefined;
+      const definition =
+        '$ref' in schema
+          ? ref !== undefined && data.defs && Object.hasOwn(data.defs, ref)
+            ? data.defs[ref]
+            : undefined
+          : schema;
+      if (definition === undefined) return 'Unknown local section schema';
+      const expanded = schemaFields(definition);
+      if (typeof expanded === 'string') return expanded;
+      definitions = expanded;
+    }
+    for (const entry of definitions) {
       if (entries.has(`field-${entry.key}`)) return 'Field keys must be distinct';
       const props = {
         label: entry.label,
         name: entry.key,
         required: entry.required ?? false,
-        ...(entry.value !== undefined && {
-          value: entry.type === 'combobox' ? JSON.stringify(entry.value) : entry.value,
-        }),
+        ...(entry.type !== 'switch' &&
+          entry.value !== undefined && {
+            value: entry.type === 'combobox' ? JSON.stringify(entry.value) : entry.value,
+          }),
         ...(entry.help !== undefined && { 'help-text': entry.help }),
       };
       let input: UiSpecNode;
-      if ('options' in entry) {
+      if (entry.type === 'switch') {
+        input = node('ki-switch', [entry.label], {
+          name: entry.key,
+          checked: entry.value ?? false,
+          ...(entry.help !== undefined && { 'help-text': entry.help }),
+        });
+      } else if ('options' in entry) {
         const choices = new Set(entry.options.map((item) => item.key));
         const values =
           entry.type === 'combobox'
@@ -146,10 +243,20 @@ export const createRecordBlock = /* @__PURE__ */ defineBlock(schema, (data, cont
         input = node(
           fieldTag,
           entry.options.map((option) => ({
-            ...node(optionTag, [option.label], { value: option.key }),
+            ...node(optionTag, [option.label], {
+              value: option.key,
+              ...('description' in option &&
+                option.description !== undefined && { description: option.description }),
+            }),
             id: childId(context, 'field-option', entry.key, option.key),
           })),
-          { ...props, ...(entry.type === 'combobox' && { multiple: true }) },
+          {
+            ...props,
+            ...(entry.type === 'combobox' && {
+              multiple: true,
+              ...(entry.placeholder !== undefined && { placeholder: entry.placeholder }),
+            }),
+          },
         );
       } else {
         input = node(entry.type === 'text' ? 'ki-input' : 'ki-textarea', [], props);
@@ -158,12 +265,14 @@ export const createRecordBlock = /* @__PURE__ */ defineBlock(schema, (data, cont
       entries.set(`field-${entry.key}`, identified.id ?? '');
       fields.push(identified);
     }
-    const introduction = node('div', [
-      node(context.page ? 'h2' : 'h3', [section.title]),
-      node('p', [section.why]),
-    ]);
+    const introduction = node(
+      'div',
+      [node(context.page ? 'h2' : 'h3', [section.title]), node('p', [section.why])],
+      { gap: 'zero' },
+    );
     sections.push(
       node('section', [introduction, node('div', fields, { 'data-ki-block-layout': 'fields' })], {
+        role: 'group',
         'aria-label': section.title,
         'data-ki-block-layout': 'form-section',
       }),
@@ -171,7 +280,11 @@ export const createRecordBlock = /* @__PURE__ */ defineBlock(schema, (data, cont
   }
   const collect = Object.fromEntries(entries);
   const actions: UiSpecNode[] = [
-    part(context, 'cancel', control(data.cancel.label, data.cancel.action, 'quaternary')),
+    part(
+      context,
+      'cancel',
+      control(data.cancel.label, data.cancel.action, 'quaternary', { size: 'md' }),
+    ),
   ];
   if (data.draft !== undefined) {
     actions.unshift(
@@ -179,14 +292,14 @@ export const createRecordBlock = /* @__PURE__ */ defineBlock(schema, (data, cont
     );
     actions.push(
       part(context, 'save-draft', {
-        ...control(data.draft.label, data.draft.action),
+        ...control(data.draft.label, data.draft.action, 'secondary', { size: 'md' }),
         collect: { ...collect },
       }),
     );
   }
   actions.push(
     part(context, 'submit', {
-      ...control(data.submit.label, data.submit.action, 'primary'),
+      ...control(data.submit.label, data.submit.action, 'primary', { size: 'md' }),
       collect,
     }),
   );

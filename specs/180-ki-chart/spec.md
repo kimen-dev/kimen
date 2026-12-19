@@ -19,6 +19,7 @@
 - Combo takes category x, quantitative y and a required `line` with a field and label. Both measurements inherit the y unit and formatter, using one scale that includes zero. A missing line value leaves a gap. Repeated line observations in a category are averaged. Optional `stacked` and `color` apply to the bars, and an ungrouped bar uses the neutral palette slot.
 - Radar uses category x for score names, quantitative y for values and color for item names. The required ordered `axes` list names each of the five to eight string categories once. It sets the spoke, table and keyboard order independently of row order. Two or three named items supply complete scores from zero to `max` (default 100).
 - Sankey takes `nodes` and `links` directly. Up to 64 nodes have unique IDs, names and nonnegative integer columns. Up to 200 positive links run to a later column. Nodes use the larger of their incoming and outgoing totals; links use one linear thickness scale. Navigation follows reading order through columns and includes flows and nodes. Flow shares use the total volume introduced at all nodes, including additions downstream. Isolated nodes remain inspectable with a zero-flow marker. A highlight matches a node ID or label and uses a route pattern in forced colours.
+- Optional compact presentation uses a shorter bar, line or area plot, tinted ranked fills behind readable labels and an inline-end data disclosure with a table glyph. Default charts retain their existing presentation.
 - Structured settings are properties on the element and closed records or bounded arrays in the guarded contract. Computed labels use overridable label props. The added types use the shared chart frame, tooltip, data disclosure, keyboard model and static SVG render path.
 
 ## Derived from
@@ -243,14 +244,29 @@ Feature: Read and select chart values
     Given a scatter specification with a field and quantitative type for its bubble size
     When the guarded renderer mounts the chart
     Then the element receives the size channel
+
+
+  # S34
+  Scenario: Present compact charts in a dashboard or report
+    Given a compact bar list with one highlighted category
+    When the chart is displayed
+    Then the ranked fills sit behind the labels and counts
+    And the data view is available at the inline end
+
+  # S35
+  Scenario: Compact bar and trend charts keep their accessible readings
+    Given a bar, line or area chart with a title and description in compact mode
+    When the chart is displayed
+    Then the plot is 150 pixels high
+    And the title, description and end-aligned data disclosure remain accessible
 ```
 
 ## Scenario Family Coverage
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S2, S3, S4, S7, S8, S9, S11, S12, S14, S15, S17, S19, S21, S22, S23, S24, S25, S29, S31 |  |
+| Core behavior | S1, S2, S3, S4, S7, S8, S9, S11, S12, S14, S15, S17, S19, S21, S22, S23, S24, S25, S29, S31, S34, S35 |  |
 | Keyboard path | S5, S6, S13, S16, S18, S26, S27 |  |
-| Assistive-tech outcome | S5, S6, S16, S19, S26, S27, S28 |  |
+| Assistive-tech outcome | S5, S6, S16, S19, S26, S27, S28, S35 |  |
 | Form participation | N/A | Read-only data display. |
 | Theming | S10, S20, S30 |  |

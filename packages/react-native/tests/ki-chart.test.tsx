@@ -3,7 +3,7 @@
 import { KiChart } from '@kimen/react-native/ki-chart';
 import type { KiChartProps } from '@kimen/react-native/ki-chart';
 import { tokens as nativeTokenGroup } from '@kimen/react-native/theme/onmars/ki-chart';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import { expect, it, jest } from '@jest/globals';
 import { Dimensions, I18nManager } from 'react-native';
 import { dataView, renderData } from './data-support.js';
@@ -663,4 +663,37 @@ it('S4 previews a category independently of selection and clears the preview on 
   await fireEvent.press(target, { nativeEvent: { locationX: 120, locationY: 72 } });
   expect(onKiSelect).toHaveBeenCalledTimes(1);
   expect(screen.getByText(/April.*revenue.*52/i)).toBeOnTheScreen();
+});
+
+it.each(['bar', 'line', 'area'] as const)(
+  'S35 reduces the compact %s plot height and keeps the end-aligned data action',
+  async (type) => {
+    await renderData(<KiChart {...props} type={type} compact />, [nativeTokenGroup]);
+    expect(screen.getByRole('header', { name: 'Monthly revenue' })).toBeVisible();
+    expect(screen.getByText('Revenue by month')).toBeVisible();
+    expect(svgHost().props.vbHeight).toBe(150);
+    const disclosure = screen.getByRole('button', { name: 'View data' });
+    expect(styles(disclosure).alignSelf).toBe('flex-end');
+    await fireEvent.press(disclosure);
+    expect(screen.getByRole('button', { name: /April.*revenue.*52/i })).toBeOnTheScreen();
+  },
+);
+
+it('S34 retains the highlighted ranking and end-aligned disclosure in compact mode', async () => {
+  await renderData(
+    <KiChart {...props} type="bar-list" compact highlight="April" />,
+    [nativeTokenGroup],
+    { tokens: { 'ki-chart-1': '#a24120' } },
+  );
+  const marks = hosts('View').filter((view) => styles(view).opacity !== undefined);
+  expect(marks.map((mark) => styles(mark).backgroundColor)).toContain('#a24120');
+  const disclosure = screen.getByRole('button', { name: 'View data' });
+  expect(styles(disclosure).alignSelf).toBe('flex-end');
+  await fireEvent.press(disclosure);
+  // The list groups individually accessible readings without taking their focus.
+  const readings = screen.getByLabelText('Monthly revenue');
+  expect(readings).toBeVisible();
+  expect(readings).toHaveProp('role', 'list');
+  expect(readings).not.toHaveProp('accessible', true);
+  expect(within(readings).getByRole('button', { name: /April.*revenue.*52/i })).toBeVisible();
 });

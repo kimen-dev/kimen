@@ -1469,6 +1469,30 @@ const DESIGN_REVIEW_2_SHARED_DELTAS = {
   mcpServer: { gzip: 536, brotli: 1_843 },
 };
 
+// Design windows train (#904): the ten page blocks follow v2 and gain their
+// optional keys (plan tiers, typed records, citation segments, quick filters,
+// overflow actions, schema sections, artifact state). With the CI zlib the
+// Apps document measures 2,203,623 B raw, 533,119 B gzip and 397,107 B Brotli;
+// the data profile 263,153 B raw and 73,474 B gzip; the form profile 429,800 B
+// raw, 102,860 B gzip and 86,168 B Brotli; MCP startup 1,113,804 B gzip and
+// 803,178 B Brotli; the GenUI host 306,442 B raw, 71,271 B gzip and 60,864 B
+// Brotli (306,614 B, 71,400 B and 60,998 B after the last fix lot, and the
+// Apps document 2,203,795 B raw and 533,200 B gzip; on main with the
+// decisions train, 533,720 B gzip and 397,461 B Brotli); the button page
+// 24,166 B Brotli split and 39,439 B with the full sheet. On main with the
+// shared upgrade hook (#903) the Apps document measures 2,212,079 B raw and
+// 397,828 B Brotli, the data profile 63,865 B Brotli and MCP startup
+// 805,828 B Brotli. Keep 64 B above each exceeded measurement.
+const DESIGN_WINDOWS_SHARED_DELTAS = {
+  genuiHost: { raw: 25_615, gzip: 4_719, brotli: 3_837 },
+  mcpApps: { raw: 29_174, gzip: 5_672, brotli: 4_230 },
+  mcpAppsData: { raw: 233, gzip: 74, brotli: 163 },
+  mcpAppsForm: { raw: 233, gzip: 77, brotli: 158 },
+  mcpServer: { gzip: 9_174, brotli: 6_291 },
+  pages: { button: 87 },
+  fullSheetPages: { button: 84 },
+};
+
 // Properties assigned before definition (#903): every direct component module
 // calls the shared upgrade hook. With the CI zlib the Apps document measures
 // 2,180,364 B raw, 527,865 B gzip and 393,296 B Brotli; the data profile
@@ -1654,6 +1678,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DESIGN_REVIEW_SHARED_DELTAS,
     BLOCK_UPDATE_SHARED_DELTAS,
     DESIGN_REVIEW_2_SHARED_DELTAS,
+    DESIGN_WINDOWS_SHARED_DELTAS,
     PRE_DEFINITION_PROPS_SHARED_DELTAS,
     DESIGN_DECISIONS_SHARED_DELTAS,
     DEPENDENCIES_2026_12_18_SHARED_DELTAS,

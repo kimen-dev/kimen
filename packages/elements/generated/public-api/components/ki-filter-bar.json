@@ -33,6 +33,14 @@
         "required": false,
         "type": "string"
       },
+      "quick": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Presents filter choices as `ki-chip` toggles.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
+      },
       "remove-label": {
         "default": "'Remove {label}'",
         "deprecatedSince": null,
@@ -299,6 +307,14 @@
         "required": false,
         "type": "string"
       },
+      "quick": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Presents filter choices as `ki-chip` toggles.",
+        "replacement": null,
+        "required": false,
+        "type": "boolean | undefined"
+      },
       "removeLabel": {
         "default": "'Remove {label}'",
         "deprecatedSince": null,
@@ -372,7 +388,16 @@
         "type": "string | undefined"
       }
     },
-    "slots": {}
+    "slots": {
+      "actions": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Optional toolbar action at the inline end of the controls.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      }
+    }
   },
   "exports": {
     "deprecatedSince": null,

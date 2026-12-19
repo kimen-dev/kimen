@@ -592,6 +592,7 @@ th {
 }
 
 .ranked-row {
+  position: relative;
   display: grid;
   min-block-size: var(--ki-chart-ranked-row-size);
   grid-template-columns: minmax(0, 1fr) auto;
@@ -632,6 +633,29 @@ th {
   overflow-wrap: anywhere;
 }
 
+:host([compact]) .ranked-track {
+  position: absolute;
+  inset: 0;
+  block-size: auto;
+  pointer-events: none;
+}
+
+:host([compact]) .ranked-fill {
+  block-size: 100%;
+  border-radius: var(--ki-chart-ranked-fill-radius);
+  background: var(--ki-chart-neutral);
+  opacity: calc(var(--ki-chart-area-opacity) * 1.6);
+}
+
+:host([compact]) .highlighted .ranked-fill {
+  background: var(--ki-chart-1);
+  opacity: calc(var(--ki-chart-area-opacity) * 1.7);
+}
+
+:host([compact]) :is(.ranked-label, .ranked-value, .ranked-row a) {
+  z-index: 1;
+}
+
 .ranked-row a {
   display: flex;
   min-block-size: var(--ki-density-target-min);
@@ -662,6 +686,15 @@ th {
 .scroller:focus-visible {
   outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
   outline-offset: calc(-1 * var(--ki-focus-ring-width));
+}
+
+:host([compact]) .disclosure button {
+  display: flex;
+  align-items: center;
+  gap: var(--ki-chart-label-gap);
+  inline-size: max-content;
+  max-inline-size: 100%;
+  margin-inline-start: auto;
 }
 
 .ranked-value,
@@ -699,5 +732,10 @@ th {
 
   .ranked-fill {
     border: thin solid CanvasText;
+  }
+
+  :host([compact]) :is(.ranked-fill, .highlighted .ranked-fill) {
+    opacity: 1;
+    background: transparent;
   }
 }

@@ -63,6 +63,10 @@ const SegmentedRange = lazy(async () => {
   };
 });
 
+const QuickChips = lazy(async () => ({
+  default: (await import('./filter-quick.js')).FilterQuick,
+}));
+
 export function KiFilterBar(props: KiFilterBarProps): ReactElement {
   const options = resolveKiFilterBarProps(props);
   const text = useLocalizer('ki-filter-bar');
@@ -125,16 +129,33 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
     return Object.hasOwn(state, key) ? state[key] : undefined;
   }
 
-  const applied: AppliedFilter[] = menus.flatMap(({ key, label, options: values }) =>
-    values
-      .filter(({ value }) => isSelected(current(key), value))
-      .map((item) => ({
-        key,
-        value: item.value,
-        label: `${label}: ${item.label}`,
-      })),
+  function choose(filter: ReturnType<typeof readFilters>[number], value: string, checked: boolean) {
+    const previous = current(filter.key);
+    const items = typeof previous === 'string' ? [previous] : (previous ?? []);
+    write({
+      ...state,
+      [filter.key]: filter.multiple
+        ? checked
+          ? [...items, value]
+          : items.filter((item) => item !== value)
+        : checked
+          ? value
+          : '',
+    });
+  }
+
+  const applied: AppliedFilter[] = (options.quick ? [] : menus).flatMap(
+    ({ key, label, options: values }) =>
+      values
+        .filter(({ value }) => isSelected(current(key), value))
+        .map((item) => ({
+          key,
+          value: item.value,
+          label: `${label}: ${item.label}`,
+        })),
   );
-  if (state.search) applied.unshift({ key: 'search', label: state.search, value: state.search });
+  if (state.search && !options.quick)
+    applied.unshift({ key: 'search', label: state.search, value: state.search });
   const selectedRange = ranges.find(({ value }) => value === state.timeRange);
   if (selectedRange && selectedRange !== ranges[0])
     applied.push({ key: 'timeRange', ...selectedRange });
@@ -304,14 +325,26 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
             }}
           />
         </View>
-        {menus.map(({ key, label }) =>
-          button(
-            key,
-            label,
-            () => {
-              activate(key);
-            },
-            icon('chevron-down'),
+        {menus.map((filter) =>
+          options.quick ? (
+            <Suspense key={filter.key} fallback={null}>
+              <QuickChips
+                filter={filter}
+                selected={current(filter.key)}
+                onToggle={(value, selected) => {
+                  choose(filter, value, selected);
+                }}
+              />
+            </Suspense>
+          ) : (
+            button(
+              filter.key,
+              filter.label,
+              () => {
+                activate(filter.key);
+              },
+              icon('chevron-down'),
+            )
           ),
         )}
         {largeRangeList &&
@@ -336,6 +369,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
             />
           </Suspense>
         )}
+        {options.actions && <View style={{ marginStart: 'auto' }}>{options.actions}</View>}
       </View>
       {applied.length > 0 && (
         <View
@@ -389,16 +423,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
               onActivate={() => {
                 if (!presentation.active()) return;
                 if (!menu.multiple) dismiss();
-                const previous = current(menu.key);
-                const items = typeof previous === 'string' ? [previous] : (previous ?? []);
-                write({
-                  ...state,
-                  [menu.key]: menu.multiple
-                    ? selected
-                      ? items.filter((item) => item !== value)
-                      : [...items, value]
-                    : value,
-                });
+                choose(menu, value, !menu.multiple || !selected);
               }}
             />
           );

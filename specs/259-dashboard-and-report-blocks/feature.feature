@@ -34,3 +34,31 @@ Feature: Dashboard and Report patterns
     Given a Dashboard with 7 days selected
     When the person switches to 30 days by keyboard
     Then the host receives the selected period
+
+
+  # S7
+  Scenario: Recent records preserve their numeric and status presentation
+    Given a Dashboard with typed status and numeric columns and four records per page
+    When the host renders the recent records
+    Then status badges, grouped numbers, units and numeric alignment are visible
+    And sortable columns and pagination remain operable
+
+  # S8
+  Scenario: Dashboard presents two distinct visual readings
+    Given a Dashboard with a headline plot and a highlighted ranking
+    When the host renders the charts
+    Then each plot has one surface and the ranking shows filled bars behind its values
+
+  # S9
+  Scenario: Report cites separate spans in reading order
+    Given a Report with two separately cited claims in its lead and next step
+    When the host renders the Report
+    Then each source marker immediately follows its supported claim
+    And each marker opens its named source
+
+  # S10
+  Scenario: Report retains a three-metric reading row
+    Given a Report with three cited metrics in a narrow host
+    When the host renders the article
+    Then all three metrics remain side by side with one card surface apiece
+    And the chart has one surface and an operable data view

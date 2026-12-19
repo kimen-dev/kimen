@@ -205,3 +205,18 @@ Feature: Read and select chart values
     Given a scatter specification with a field and quantitative type for its bubble size
     When the guarded renderer mounts the chart
     Then the element receives the size channel
+
+
+  # S34
+  Scenario: Present compact charts in a dashboard or report
+    Given a compact bar list with one highlighted category
+    When the chart is displayed
+    Then the ranked fills sit behind the labels and counts
+    And the data view is available at the inline end
+
+  # S35
+  Scenario: Compact bar and trend charts keep their accessible readings
+    Given a bar, line or area chart with a title and description in compact mode
+    When the chart is displayed
+    Then the plot is 150 pixels high
+    And the title, description and end-aligned data disclosure remain accessible

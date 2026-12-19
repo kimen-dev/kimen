@@ -15,7 +15,13 @@ import { chartSlot, metric, plot, stat } from './measurements.js';
 import { header, part } from './page-parts.js';
 
 const cited = { refs: z.array(key).check(z.minLength(1), z.maxLength(4)) };
-const claim = z.strictObject({ text, ...cited });
+const citedText = z.strictObject({ text, ...cited });
+const claim = z.union([
+  citedText,
+  z.strictObject({ segments: z.array(citedText).check(z.minLength(1), z.maxLength(8)) }),
+]);
+const claimSegments = (item: z.output<typeof claim>) =>
+  'segments' in item ? item.segments : [item];
 const citedMetric = z.strictObject({ ...metric.shape, ...cited });
 const citedChart = z.strictObject({ ...chartSlot.shape, ...cited });
 const schema = z.strictObject({
@@ -40,7 +46,7 @@ export const reportInfo = {
   whenToUse: 'Write a data-backed review, incident summary, or research report.',
   whenNotToUse: 'Use dashboard for monitoring or an editor for a shared draft.',
   rules:
-    'Cite each claim, metric and chart. Use excerpts in standalone apps or links allowed by the host.',
+    'Cite each claim, metric and chart. Use ordered segments with distinct refs within a paragraph or step. Cite excerpts in standalone apps or host-allowed links.',
   tags: [
     'main',
     'section',
@@ -67,7 +73,7 @@ export const reportInfo = {
       block: 'report',
       id: 'review',
       title: 'Platform health',
-      byline: 'Ops agent · 29 November',
+      byline: 'Ops agent · 29 November · from 1 source',
       lead: { text: 'Latency fell this week.', refs: ['runs'] },
       kpis: [{ key: 'p95', label: 'p95 latency', value: 455, unit: 'ms', refs: ['runs'] }],
       chart: {
@@ -93,7 +99,12 @@ export const reportInfo = {
 
 export const reportBlock = /* @__PURE__ */ defineBlock(schema, (data, context) => {
   const ids = new Set(data.sources.map(({ id }) => id));
-  const parts = [data.lead, ...data.kpis, data.chart, ...data.next];
+  const parts = [
+    ...claimSegments(data.lead),
+    ...data.kpis,
+    data.chart,
+    ...data.next.flatMap(claimSegments),
+  ];
   if (
     ids.size !== data.sources.length ||
     parts.some(
@@ -104,19 +115,26 @@ export const reportBlock = /* @__PURE__ */ defineBlock(schema, (data, context) =
   }
   if (new Set(data.kpis.map(({ key }) => key)).size !== data.kpis.length)
     return 'Metric keys must be distinct';
-  const chart = plot(context, 'chart', data.chart);
+  const chart = plot(context, 'chart', data.chart, true);
   if (typeof chart === 'string') return chart;
 
   const sourceId = (id: string) => childId(context, 'source', id);
   const citations = (refs: readonly string[]): UiSpecNode[] =>
     refs.map((id) => node('ki-citation', [], { ref: sourceId(id) }));
+  const citationRow = (refs: readonly string[]) =>
+    node('div', citations(refs), { 'data-ki-block-layout': 'bar' });
   const withCitations = (item: z.output<typeof claim>) =>
-    node('p', [item.text, ' ', ...citations(item.refs)]);
+    node(
+      'p',
+      'segments' in item
+        ? item.segments.flatMap((segment) => [segment.text, ...citations(segment.refs)])
+        : [item.text, ' ', ...citations(item.refs)],
+    );
   return shell(context, data.title, 'report', [
     node(
       'article',
       [
-        node('div', [node('ki-ai-label'), node('p', [data.byline])], {
+        node('div', [node('ki-ai-label', [], { size: 'sm' }), node('p', [data.byline])], {
           'data-ki-block-layout': 'bar',
         }),
         header(context, data.title),
@@ -124,13 +142,13 @@ export const reportBlock = /* @__PURE__ */ defineBlock(schema, (data, context) =
         node(
           'div',
           data.kpis.map((item) =>
-            node('div', [stat(context, item), ...citations(item.refs)], {
+            node('div', [stat(context, item), citationRow(item.refs)], {
               'data-ki-block-layout': 'panel',
             }),
           ),
           { 'data-ki-block-layout': 'metrics' },
         ),
-        node('div', [chart, ...citations(data.chart.refs)], { 'data-ki-block-layout': 'panel' }),
+        node('div', [chart, citationRow(data.chart.refs)], { 'data-ki-block-layout': 'panel' }),
         node(context.page ? 'h2' : 'h3', [data.nextHeading]),
         node(
           'ol',

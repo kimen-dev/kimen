@@ -94,6 +94,7 @@ export function plot(
   context: BlockContext,
   name: string,
   chart: Omit<z.output<typeof chartSlot>, 'type'> & { type: 'bar' | 'line' | 'area' | 'bar-list' },
+  compact = false,
 ): UiSpecNode | string {
   const { data } = chart;
   let points = 'rows' in data ? data.rows : undefined;
@@ -115,6 +116,7 @@ export function plot(
     name,
     node('ki-chart', [], {
       type: chart.type,
+      ...(compact && { compact }),
       heading: chart.title,
       'heading-level': context.page ? 2 : 3,
       description: chart.description,

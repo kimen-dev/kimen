@@ -250,7 +250,13 @@ it('limits Workspace artifacts to their preview and avoids a second open action 
   const all = nodes(prepared.spec.root);
   expect(
     all.filter(({ component }) => component === 'ki-artifact').map(({ props }) => props),
-  ).toMatchObject([{ 'preview-only': true }, { 'preview-only': true, 'hide-open': true }]);
+  ).toMatchObject([
+    { 'preview-only': true, 'hide-open': true },
+    { 'preview-only': true, 'hide-open': true },
+  ]);
+  expect(
+    all.filter(({ component }) => component === 'ki-chart').map(({ props }) => props),
+  ).toMatchObject([{ compact: true }, { compact: true }]);
 });
 
 it('keeps chat history opening available without exposing unbound management controls', () => {
@@ -566,6 +572,125 @@ it('S1 names two Create Record groups and collects only their authored fields', 
   expect(all.find(({ action }) => action === 'cancel')?.collect).toBeUndefined();
 });
 
+const recordSchema = {
+  type: 'object',
+  properties: {
+    name: { type: 'string', title: 'Name' },
+    private: { type: 'boolean', title: 'Private workspace', default: true },
+  },
+  required: ['name'],
+};
+
+function schemaRecord(schema: unknown, fields?: unknown, defs: unknown = { basics: recordSchema }) {
+  const authored = example('create-record');
+  return {
+    ...authored,
+    root: {
+      ...authored.root,
+      // A spec is a data tree: no object may appear twice in it.
+      defs: structuredClone(defs),
+      sections: [
+        {
+          key: 'basics',
+          title: 'Basics',
+          why: 'Workspace identity.',
+          schema: structuredClone(schema),
+          ...(fields === undefined ? {} : { fields }),
+        },
+      ],
+    },
+  };
+}
+
+it.each([recordSchema, { $ref: '#/defs/basics' }])(
+  'S6 expands a schema section inside the guarded form',
+  (schema) => {
+    const prepared = prepareUiSpec(schemaRecord(schema));
+    if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
+    const all = nodes(prepared.spec.root);
+    const name = nodeMatching(all, ({ component }) => component === 'ki-input');
+    const privacy = nodeMatching(all, ({ component }) => component === 'ki-switch');
+    expect(name.props).toMatchObject({ label: 'Name', name: 'name', required: true });
+    expect(privacy.props).toMatchObject({ checked: true, name: 'private' });
+    expect(privacy.slots?.['']).toEqual(['Private workspace']);
+    expect(all.find(({ action }) => action === 'create')?.collect).toEqual({
+      'field-name': name.id,
+      'field-private': privacy.id,
+    });
+  },
+);
+
+it.each([
+  schemaRecord({ $ref: '#/defs/missing' }),
+  schemaRecord({ $ref: 'https://example.com/schema' }),
+  schemaRecord(recordSchema, [{ key: 'extra', type: 'text', label: 'Extra' }]),
+  schemaRecord({ ...recordSchema, required: ['unknown'] }),
+  schemaRecord({ ...recordSchema, additionalProperties: true }),
+  schemaRecord({ ...recordSchema, properties: {} }),
+  schemaRecord({ ...recordSchema, properties: { name: { type: 'string', default: false } } }),
+])('S7 rejects an ambiguous or unsupported section schema', (authored) => {
+  expect(prepareUiSpec(authored).ok).toBe(false);
+});
+
+it('S11 rejects duplicate keys across schema and inline sections', () => {
+  const authored = schemaRecord(recordSchema);
+  expect(
+    prepareUiSpec({
+      ...authored,
+      root: {
+        ...authored.root,
+        sections: [
+          ...authored.root.sections,
+          {
+            key: 'other',
+            title: 'Other',
+            why: 'Other details',
+            fields: [{ key: 'name', type: 'text', label: 'Name' }],
+          },
+        ],
+      },
+    }).ok,
+  ).toBe(false);
+});
+
+it('S13 forwards combobox search and option copy alongside an inline switch', () => {
+  const authored = example('create-record');
+  const prepared = prepareUiSpec({
+    ...authored,
+    root: {
+      ...authored.root,
+      sections: [
+        {
+          key: 'members',
+          title: 'Members',
+          why: 'Invite people.',
+          fields: [
+            { key: 'private', type: 'switch', label: 'Private workspace', value: true },
+            {
+              key: 'invite',
+              type: 'combobox',
+              label: 'Invite',
+              placeholder: 'Search people',
+              options: [{ key: 'ana', label: 'Ana', description: 'ana@example.com' }],
+            },
+          ],
+        },
+      ],
+    },
+  });
+  if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
+  const all = nodes(prepared.spec.root);
+  expect(nodeMatching(all, ({ component }) => component === 'ki-switch').props).toMatchObject({
+    checked: true,
+  });
+  expect(nodeMatching(all, ({ component }) => component === 'ki-combobox').props).toMatchObject({
+    placeholder: 'Search people',
+  });
+  expect(nodeMatching(all, ({ component }) => component === 'ki-option').props).toMatchObject({
+    description: 'ana@example.com',
+  });
+});
+
 it('accepts numeric retention choices without treating them as field identifiers', () => {
   const authored = example('create-record');
   const root = {
@@ -667,4 +792,258 @@ it('S4 prepares all discovery examples under the standalone MCP URL policy', () 
     const prepared = prepareUiSpec(example(id), { allowedUrlOrigins: [], requireBlockIds: true });
     expect(prepared.ok, JSON.stringify(prepared.diagnostics)).toBe(true);
   }
+});
+
+it('S7 expands typed Dashboard records without changing the legacy column defaults', () => {
+  const authored = example('dashboard');
+  const prepared = prepareUiSpec({
+    ...authored,
+    root: {
+      ...authored.root,
+      table: {
+        title: 'Recent runs',
+        pageSize: 4,
+        tones: { Passed: 'success' },
+        columns: [
+          { key: 'name', label: 'Run' },
+          { key: 'status', label: 'Status', type: 'status' },
+          { key: 'tokens', label: 'Tokens', type: 'number', sortable: true },
+          { key: 'time', label: 'Time', numeric: true, unit: 'ms' },
+        ],
+        data: { rows: [{ id: 'r1', cells: ['Search', 'Passed', 18240, 842] }] },
+      },
+    },
+  });
+  if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
+  const table = nodes(prepared.spec.root).find(({ component }) => component === 'ki-data-table');
+  expect(table?.props).toMatchObject({
+    'page-size': 4,
+    tones: '{"Passed":"success"}',
+  });
+  expect(JSON.parse(String(table?.props?.['columns']))).toEqual([
+    { key: 'name', label: 'Run', type: 'text' },
+    { key: 'status', label: 'Status', type: 'status' },
+    { key: 'tokens', label: 'Tokens', type: 'number', sortable: true },
+    { key: 'time', label: 'Time', type: 'number', numeric: true, unit: 'ms' },
+  ]);
+  const legacy = prepareUiSpec(authored);
+  if (!legacy.ok) throw new Error(JSON.stringify(legacy.diagnostics));
+  expect(
+    nodes(legacy.spec.root).find(({ component }) => component === 'ki-data-table')?.props,
+  ).toMatchObject({ 'page-size': 5, columns: '[{"key":"name","label":"Run","type":"text"}]' });
+});
+
+it.each([
+  { pageSize: 0 },
+  { pageSize: 6 },
+  { tones: { Passed: 'invalid' } },
+  { columns: [{ key: 'name', label: 'Run', type: 'html' }] },
+  { columns: [{ key: 'name', label: 'Run', sortable: 'true' }] },
+])('S7 rejects malformed table presentation %j', (table) => {
+  const authored = example('dashboard');
+  expect(
+    prepareUiSpec({
+      ...authored,
+      root: {
+        ...authored.root,
+        table: { ...(authored.root['table'] as object), ...table },
+      },
+    }).ok,
+  ).toBe(false);
+});
+
+it('S9 places segment citations directly after the related text and validates every ref', () => {
+  const authored = example('report');
+  const segments = [
+    { text: 'Latency fell by 29%.', refs: ['runs'] },
+    { text: ' Cache warm-up saved 80 ms.', refs: ['deploy'] },
+  ];
+  const root = {
+    ...authored.root,
+    // A spec is a data tree: each claim gets its own copy of the segments.
+    lead: { segments: structuredClone(segments) },
+    next: [{ segments: structuredClone(segments) }],
+    sources: [
+      ...(authored.root['sources'] as object[]),
+      { id: 'deploy', title: 'Deploy log', snippet: 'Cache warm-up saved 80 ms.' },
+    ],
+  };
+  const prepared = prepareUiSpec({ ...authored, root });
+  if (!prepared.ok) throw new Error(JSON.stringify(prepared.diagnostics));
+  const all = nodes(prepared.spec.root);
+  const refs = all
+    .filter(({ component }) => component === 'ki-source')
+    .map((source) => source.props?.['source-id']);
+  const claim = all.find(({ slots }) => slots?.['']?.[0] === segments[0]?.text);
+  expect(claim?.slots?.['']).toEqual([
+    segments[0]?.text,
+    expect.objectContaining({ component: 'ki-citation', props: { ref: refs[0] } }),
+    segments[1]?.text,
+    expect.objectContaining({ component: 'ki-citation', props: { ref: refs[1] } }),
+  ]);
+  expect(
+    prepareUiSpec({
+      ...authored,
+      root: { ...root, lead: { segments: [{ text: 'Unsupported', refs: ['missing'] }] } },
+    }).ok,
+  ).toBe(false);
+  expect(
+    prepareUiSpec({
+      ...authored,
+      root: { ...root, lead: { segments: [{ text: 'Unsupported' }] } },
+    }).ok,
+  ).toBe(false);
+});
+
+it('S6 S7 S8 expands optional List Detail presentations and validates referenced columns and choices', () => {
+  const spec = example('list-detail');
+  const root = {
+    ...spec.root,
+    create: { label: 'New ticket', action: 'create', icon: 'plus' },
+    list: { ...(spec.root['list'] as object), badgeTones: { Open: 'info' } },
+    filter: {
+      ...(spec.root['filter'] as object),
+      options: {
+        key: 'status',
+        label: 'Status',
+        presentation: 'chips',
+        multiple: true,
+        choices: [
+          { value: 'open', label: 'Open' },
+          { value: 'mine', label: 'Assigned to me' },
+        ],
+        value: ['open'],
+      },
+    },
+    detail: {
+      ...(spec.root['detail'] as object),
+      idField: 'id',
+      fields: [
+        { key: 'status', label: 'Status', presentation: 'badge' },
+        { key: 'title', label: 'Reporter', presentation: 'avatar' },
+      ],
+      overflow: { label: 'More actions', items: [{ label: 'Resolve', action: 'resolve' }] },
+    },
+  };
+  const actions = spec.actions;
+  const result = prepareUiSpec({ ...spec, actions, root });
+  if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+  const all = nodes(result.spec.root);
+  expect(all.find(({ component }) => component === 'ki-filter-bar')?.props).toMatchObject({
+    quick: true,
+    results: 1,
+  });
+  expect(all.find(({ component }) => component === 'ki-badge')?.props).toEqual({
+    size: 'sm',
+    tone: 'info',
+  });
+  expect(all.find(({ component }) => component === 'ki-avatar')?.props).toMatchObject({
+    size: 'xs',
+  });
+  expect(all.find(({ component }) => component === 'ki-menu-item')).toMatchObject({
+    props: { value: 't1' },
+    action: { 'ki-activate': 'resolve' },
+  });
+  for (const invalid of [
+    { ...root, detail: { ...root.detail, idField: 'unknown' } },
+    { ...root, list: { ...root.list, badgeTones: { Open: 'invalid' } } },
+    {
+      ...root,
+      filter: { ...root.filter, options: { ...root.filter.options, value: ['unknown'] } },
+    },
+    { ...root, filter: { ...root.filter, options: { ...root.filter.options, multiple: false } } },
+  ])
+    expect(prepareUiSpec({ ...spec, actions, root: invalid }).ok).toBe(false);
+  expect(
+    prepareUiSpec({ ...spec, actions: spec.actions.filter((action) => action !== 'resolve'), root })
+      .ok,
+  ).toBe(false);
+});
+
+it('keeps earlier List Detail specs valid without the new presentation keys or icons', () => {
+  vi.stubGlobal(Symbol.for('kimen.icon-registry.v1'), new Map());
+  const spec = example('list-detail');
+  const result = prepareUiSpec({
+    ...spec,
+    root: {
+      ...spec.root,
+      create: { label: 'New ticket', action: 'create' },
+      filter: { label: 'Ticket filters', searchLabel: 'Search tickets', action: 'filter' },
+      list: {
+        label: 'Tickets',
+        open: 'open',
+        empty: 'No matching tickets',
+        title: 'title',
+        meta: ['id'],
+        badge: 'status',
+        columns: ['id', 'title', 'status'],
+        data: { rows: [{ id: 't1', cells: ['T1', 'Search index is stale', 'Open'] }] },
+      },
+      detail: {
+        label: 'Ticket details',
+        fields: [{ key: 'status', label: 'Status' }],
+        tabs: [{ key: 'details', label: 'Details' }],
+      },
+    },
+  });
+  if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+  const all = nodes(result.spec.root);
+  expect(
+    all.find(({ component }) => component === 'ki-filter-bar')?.props?.['quick'],
+  ).toBeUndefined();
+  expect(all.find(({ component }) => component === 'ki-badge')?.props?.['tone']).toBeUndefined();
+  expect(all.find(({ component }) => component === 'ki-description')?.slots?.['']).toEqual([
+    'Open',
+  ]);
+});
+
+it('S11 expands optional artifact metadata and event glyph, with a sandboxed HTML source', () => {
+  const spec = example('agent-workspace');
+  const artifact = { ...(spec.root['artifact'] as Record<string, unknown>) };
+  delete artifact['chart'];
+  const result = prepareUiSpec({
+    ...spec,
+    root: {
+      ...spec.root,
+      conversation: {
+        label: 'Conversation',
+        messages: [{ key: 'query', role: 'event', text: 'Queried runs', iconName: 'database' }],
+      },
+      artifact: {
+        ...artifact,
+        kind: 'html',
+        subtitle: 'From the runs table',
+        body: '<p>Draft</p>',
+      },
+    },
+  });
+  if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+  const all = nodes(result.spec.root);
+  expect(all.find(({ component }) => component === 'ki-message')?.props).toMatchObject({
+    'icon-name': 'database',
+  });
+  const artifactProps = all
+    .filter(({ component }) => component === 'ki-artifact')
+    .map(({ props }) => props);
+  expect(artifactProps).toMatchObject([
+    { subtitle: 'From the runs table', srcdoc: '<p>Draft</p>' },
+    { subtitle: 'From the runs table', srcdoc: '<p>Draft</p>' },
+  ]);
+  expect(
+    prepareUiSpec({ ...spec, root: { ...spec.root, artifact: { ...artifact, kind: 'html' } } }).ok,
+  ).toBe(false);
+});
+
+it('S12 accepts a workspace without an artifact', () => {
+  const spec = example('agent-workspace');
+  const root = { ...spec.root };
+  delete root['artifact'];
+  const result = prepareUiSpec({ ...spec, root });
+  if (!result.ok) throw new Error(JSON.stringify(result.diagnostics));
+  const tags = nodes(result.spec.root).map(({ component }) => component);
+  expect(tags).toContain('ki-prompt-input');
+  expect(tags).toContain('ki-conversation');
+  expect(tags).not.toContain('ki-artifact');
+  expect(tags).not.toContain('ki-dialog');
+  expect(tags).not.toContain('ki-split-panel');
 });

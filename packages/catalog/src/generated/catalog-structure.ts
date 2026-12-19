@@ -257,6 +257,7 @@ export const catalogStructure: Catalog = {
         "previous-label": {"type":"string","description":"","default":"Previous version"},
         "src": {"type":"string","description":"","format":"url"},
         "srcdoc": {"type":"string","description":"","format":"text"},
+        "subtitle": {"type":"string","description":""},
         "version": {"type":"number","description":"","default":1},
         "version-label": {"type":"string","description":"","default":"Version {version} of {versions}"},
         "versions": {"type":"number","description":"","default":1},
@@ -264,6 +265,8 @@ export const catalogStructure: Catalog = {
         "view-label": {"type":"string","description":"","default":"Show"}
       },
       "slots": {
+        "after-download": "",
+        "before-download": "",
         "preview": ""
       },
       "tag": "ki-artifact",
@@ -614,6 +617,7 @@ export const catalogStructure: Catalog = {
         "center-label": {"type":"string","description":""},
         "chart-role-label": {"type":"string","description":"","default":"chart"},
         "color": {"type":"string","structured":"chart-color","description":""},
+        "compact": {"type":"boolean","description":"","default":false},
         "conversion-label": {"type":"string","description":"","default":"Continue"},
         "count-label": {"type":"string","description":"","default":"Count"},
         "data": {"type":"string","structured":"chart-data","format":"text","description":""},
@@ -1583,6 +1587,7 @@ export const catalogStructure: Catalog = {
         "clear-label": {"type":"string","description":"","default":"Clear all"},
         "filters": {"type":"string","description":""},
         "label": {"type":"string","description":"","default":"Filters"},
+        "quick": {"type":"boolean","description":""},
         "remove-label": {"type":"string","description":"","default":"Remove {label}"},
         "results": {"type":"number","description":"","minimum":0},
         "results-label": {"type":"string","description":"","default":"{count} results"},
@@ -1591,7 +1596,9 @@ export const catalogStructure: Catalog = {
         "time-ranges": {"type":"string","description":""},
         "value": {"type":"string","description":""}
       },
-      "slots": {},
+      "slots": {
+        "actions": ""
+      },
       "tag": "ki-filter-bar",
       "whenNotToUse": "",
       "whenToUse": ""
@@ -3842,7 +3849,8 @@ export const catalogStructure: Catalog = {
       "description": "A native list of items in meaningful order.",
       "events": {},
       "props": {
-        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["checklist"]}
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["checklist"]},
+        "role": {"type":"enum","values":["list"],"description":"Preserve ordered-list semantics when markers are styled."}
       },
       "slots": {
         "": "Only li children, in reading order."
@@ -3855,7 +3863,7 @@ export const catalogStructure: Catalog = {
       "description": "A native paragraph (`<p>`) of running text that takes the host page's typography.",
       "events": {},
       "props": {
-        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["visually-hidden"]},
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["visually-hidden","step-number"]},
         "role": {"type":"enum","values":["status"],"description":"Announce updated status text politely."}
       },
       "slots": {
@@ -3870,7 +3878,8 @@ export const catalogStructure: Catalog = {
       "events": {},
       "props": {
         "aria-label": {"description":"The accessible name for this region.","type":"string"},
-        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["states","settings-group","settings-groups","pricing","dashboard","report","agent-workspace","chat-welcome","create-record","list-detail-list","list-detail-record","onboarding","settings-card","danger-zone","plan","plan-recommended","pane","form-section","record-detail"]}
+        "data-ki-block-layout": {"description":"A named layout used in an expanded Kimen page pattern.","type":"enum","values":["states","settings-group","settings-groups","pricing","dashboard","report","agent-workspace","chat-welcome","create-record","list-detail-list","list-detail-record","onboarding","settings-card","danger-zone","plan","plan-recommended","pane","form-section","record-detail"]},
+        "role": {"type":"enum","values":["group"],"description":"Identify a named form group without adding a landmark."}
       },
       "slots": {
         "": "The content of this region."
