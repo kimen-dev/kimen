@@ -1532,6 +1532,16 @@ const DEPENDENCIES_2026_12_18_SHARED_DELTAS = {
   mcpServer: { gzip: 2_756, brotli: 1_364 },
 };
 
+// 0.14.0 release commit: the version and release texts embedded in the Apps
+// documents move their Brotli measure. On release/next (fcc6bfc0) the CI zlib
+// measures the Apps document at 397,922 B and the data profile at 63,980 B
+// Brotli. Keep 128 B above each, since the release PR regenerates after this
+// change lands.
+const RELEASE_014_SHARED_DELTAS = {
+  mcpApps: { brotli: 158 },
+  mcpAppsData: { brotli: 179 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1682,6 +1692,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     PRE_DEFINITION_PROPS_SHARED_DELTAS,
     DESIGN_DECISIONS_SHARED_DELTAS,
     DEPENDENCIES_2026_12_18_SHARED_DELTAS,
+    RELEASE_014_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
