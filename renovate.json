@@ -86,6 +86,12 @@
       "enabled": false
     },
     {
+      "description": "Expo Go runs the React Native, React and SVG builds of its own SDK, not the newest ones: #901 moved the native gallery to react-native 0.89.0 while Expo Go for SDK 58 runs 0.88, and the gallery opened on a version-mismatch screen. These four move with `npx expo install --fix` when the gallery changes SDK, never on their own.",
+      "matchFileNames": ["tools/react-native-gallery/package.json"],
+      "matchDepNames": ["react", "react-native", "react-native-svg", "@react-native/jest-preset"],
+      "enabled": false
+    },
+    {
       "description": "node is a floor here, not a pin, in both places it appears. `engines` says >=22 on purpose and .npmrc sets engine-strict, so an exact value locks every install out of every machine that is not on that patch — CI included. `node-version` in the workflows names a major so setup-node uses the toolchain already on the runner; an exact one makes it fetch a build from actions/node-versions, which the harden-runner egress allowlist refuses (ECONNREFUSED). Renovate proposed both in #79 and CI went red on the second.",
       "matchDepNames": ["node"],
       "matchDepTypes": ["engines", "uses-with"],
