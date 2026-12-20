@@ -1,6 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import { commands } from 'vitest/browser';
 import { parkPointer, settleEntryMotion } from './axe';
+import { settledTransform } from './settled-transform';
+
+describe('settledTransform under a stalled press transition', () => {
+  // On the nightly release run WebKit held ki-fab's press transition at its
+  // start value, matrix(1, 0, 0, 1, 0, 0), for longer than the poll waited
+  // (S17 S18, twice in thirty runs). A paused transition is the local stand-in
+  // for one that makes no progress: the pressed value is still the fact under
+  // test.
+  it('reads the end of a transform transition that makes no progress', () => {
+    const box = document.createElement('div');
+    box.style.cssText = 'inline-size: 24px; block-size: 24px; transition: transform 60s linear;';
+    document.body.append(box);
+    try {
+      expect(getComputedStyle(box).transform).toBe('none');
+      box.style.transform = 'scale(0.98)';
+      const transitions = box.getAnimations();
+      expect(transitions).toHaveLength(1);
+      const [transition] = transitions as [Animation];
+      expect(transition).toBeInstanceOf(CSSTransition);
+      transition.pause();
+      transition.currentTime = 0;
+      expect(getComputedStyle(box).transform).toBe('matrix(1, 0, 0, 1, 0, 0)');
+
+      expect(settledTransform(box)).toBe('matrix(0.98, 0, 0, 0.98, 0, 0)');
+    } finally {
+      box.remove();
+    }
+  });
+});
 
 describe('settleEntryMotion under a stalled animation', () => {
   // Regression for issue #105: on loaded CI runners an entry transition can

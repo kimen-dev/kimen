@@ -1,6 +1,7 @@
 import { expect } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { parkPointer } from './axe';
+import { settledTransform } from './settled-transform';
 
 const browser = commands as unknown as {
   emulateReducedMotion: (motion: 'reduce' | 'no-preference' | null) => Promise<void>;
@@ -41,7 +42,7 @@ async function expectHeld(control: HTMLElement, stem: string, motion: 'reduce' |
       .toBe(tokenColor(control, `${stem}-active-bg`));
     expectState(control, stem, 'active');
     await expect
-      .poll(() => paint(control).transform)
+      .poll(() => settledTransform(control))
       .toBe(motion === 'reduce' ? 'none' : 'matrix(0.98, 0, 0, 0.98, 0, 0)');
   } finally {
     await browser.setMousePressed(null);
@@ -128,7 +129,7 @@ export async function expectFabKeyboardPress(
     expectState(control, stem, 'active');
     expect(paint(control).backgroundImage).not.toBe(rest.backgroundImage);
     if (motion === 'reduce') expect(paint(control).transform).toBe('none');
-    else await expect.poll(() => paint(control).transform).toBe('matrix(0.98, 0, 0, 0.98, 0, 0)');
+    else await expect.poll(() => settledTransform(control)).toBe('matrix(0.98, 0, 0, 0.98, 0, 0)');
   } finally {
     try {
       await userEvent.keyboard('{/ }');
