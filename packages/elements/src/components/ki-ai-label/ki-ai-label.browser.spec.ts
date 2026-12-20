@@ -10,6 +10,7 @@ import { defineCustomElement } from '../../../dist/components/ki-ai-label.js';
 import { defineCustomElement as defineKiButton } from '../../../dist/components/ki-button.js';
 import { defineCustomElement as defineKiInput } from '../../../dist/components/ki-input.js';
 import { mediaPreferencePollOptions } from '../../../browser-tests/media-preference';
+import { settledTransform } from '../../../browser-tests/settled-transform';
 
 const explanation = 'Written from the incident reports of the last 30 days.';
 const triggerName = 'AI-generated: about this content';
@@ -404,7 +405,7 @@ it.each(['no-preference', 'reduce'] as const)(
         .toBe(motion === 'reduce');
       await browserCommands.setMousePressed('ki-button [part="button"]');
       await expect
-        .poll(() => getComputedStyle(button).transform)
+        .poll(() => settledTransform(button))
         .toBe(motion === 'reduce' ? 'none' : 'matrix(0.98, 0, 0, 0.98, 0, 0)');
       expect(button.matches(':active')).toBe(true);
       const { backgroundImage, transform } = getComputedStyle(button);
@@ -413,7 +414,7 @@ it.each(['no-preference', 'reduce'] as const)(
       await browserCommands.setMousePressed('ki-ai-label [part="trigger"]');
       expect(disclosure.matches(':active')).toBe(true);
       expect(stateLayer(part(label, 'label'))).toBe(backgroundImage);
-      await expect.poll(() => getComputedStyle(disclosure).transform).toBe(transform);
+      await expect.poll(() => settledTransform(disclosure)).toBe(transform);
     } finally {
       await browserCommands.setMousePressed(null);
       await browserCommands.emulateReducedMotion(null);
