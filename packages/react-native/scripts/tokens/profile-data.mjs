@@ -33,9 +33,12 @@ function densityModeDeltas(variants, scheme) {
 
 // A composite's own theme group includes the source-role paint it renders itself.
 // This keeps existing independent imports valid and projects the same colors,
-// metrics and preference modes for built-in and compiled consumer themes.
+// metrics and preference modes for built-in and compiled consumer themes. The web
+// chart consumes the button and link tokens directly, so its group carries them too.
 const presentationTokens = {
   'ki-calendar': /^ki-segmented-(?:track-(?:bg|gap|padding)|radius)$/u,
+  'ki-chart':
+    /^(?:ki-link-fg|ki-button-(?:border-width|font-family|font-weight|padding-block|xs-(?:height|radius|font-size|line-height|padding-inline)|quaternary-neutral-(?:rest|hover|active)-(?:bg|fg|border)))$/u,
   'ki-description-list': /^ki-(?:description-value-gap|list-item-primary-font-(?:size|weight))$/u,
   'ki-form':
     /^(?:ki-card-(?:bg|body-padding|border-color|border-width|radius)|ki-button-(?:md-.+|font-family|font-weight|justify-content|inline-size|padding-block|border-width|focus-ring-.+|(?:primary|secondary)-(?:neutral-.+|(?:rest|hover|active|disabled)-shadow|(?:hover|active)-overlay)))$/u,

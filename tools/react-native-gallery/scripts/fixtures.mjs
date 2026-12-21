@@ -317,6 +317,18 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
     }
     if (tag === 'ki-avatar' && props.src === chartData.avatarPortrait)
       props.src = nativeAvatarPortrait;
+    // The meter's flat-bar gallery uses these four DTCG dimensions. Carry
+    // their authored dp equivalents separately from portable component props.
+    const tokenOverrides =
+      tag === 'ki-meter'
+        ? Object.fromEntries(
+            [
+              ...String(attributes.style ?? '').matchAll(
+                /(?:^|;)\s*--(ki-meter-(?:track-radius|indicator-radius|track-edge-width|track-size)):\s*(\d+(?:\.\d+)?)px(?=\s*(?:;|$))/gu,
+              ),
+            ].map(([, name, value]) => [name, Number(value)]),
+          )
+        : {};
     const conversationDayOffsets = {};
     if (tag === 'ki-conversation-list' && attributes.items !== undefined) {
       const items = JSON.parse(attributes.items);
@@ -503,6 +515,7 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       ...(clockOffset === undefined ? {} : { clockOffset }),
       ...(Object.keys(conversationDayOffsets).length ? { conversationDayOffsets } : {}),
       ...(expectedText === undefined ? {} : { expectedText }),
+      ...(Object.keys(tokenOverrides).length ? { tokenOverrides } : {}),
     };
   }
 

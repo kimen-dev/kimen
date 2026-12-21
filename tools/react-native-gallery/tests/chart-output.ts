@@ -125,7 +125,11 @@ export function inspectChart(
       ({ props: host }) =>
         typeof host['style']?.width === 'string' &&
         host['style'].width.endsWith('%') &&
-        host['style'].overflow === 'hidden',
+        host['style'].position === 'absolute' &&
+        typeof host['style'].backgroundColor === 'string' &&
+        (props.compact
+          ? host['style'].opacity !== undefined
+          : typeof host['style'].height === 'number'),
     );
     if (bars.length !== reading.length) report(`should paint ${reading.length} ranked bars`);
   } else if (props.type === 'funnel') {

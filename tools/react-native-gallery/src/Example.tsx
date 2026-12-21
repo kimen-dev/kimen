@@ -1491,16 +1491,15 @@ export function Example({ node }: { readonly node: FixtureNode }) {
     () => bindFixtureActions(node, (label) => setFeedback(copy.activated(label))),
     [node],
   );
+  const counterRing = [...fixtureNodes(node)].some((item) => item.tag === 'ki-counter')
+    ? { 'ki-counter-ring': theme.tokens['ki-card-bg'] ?? theme.tokens['ki-surface-base'] }
+    : undefined;
+  const themeOverrides =
+    counterRing || node.tokenOverrides ? { ...counterRing, ...node.tokenOverrides } : undefined;
   return (
     <KimenThemeProvider
       theme={() => theme}
-      {...([...fixtureNodes(node)].some((item) => item.tag === 'ki-counter')
-        ? {
-            tokens: {
-              'ki-counter-ring': theme.tokens['ki-card-bg'] ?? theme.tokens['ki-surface-base'],
-            },
-          }
-        : {})}
+      {...(themeOverrides === undefined ? {} : { tokens: themeOverrides })}
       onNavigate={(href) => setFeedback(copy.openedRoute(href))}
     >
       <ActionFeedback value={(label) => setFeedback(copy.activated(label))}>
