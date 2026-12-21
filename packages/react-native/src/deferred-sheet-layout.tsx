@@ -1,6 +1,6 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Ref, RefObject } from 'react';
-import { Animated, ScrollView, Text, View } from 'react-native';
+import { Animated, Keyboard, Platform, ScrollView, Text, View } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
@@ -91,18 +91,29 @@ export function DeferredSheetLayout({
   const { panel, onLayout } = usePanelLayout(external);
   const bounds = safeLayout ?? insetWindow(window, insets, direction);
   const refinement = viewport.frame;
-  const usable =
+  const viewportBounds =
     refinement?.width === bounds.width && refinement.height === bounds.height
       ? { ...bounds, x: refinement.x, y: refinement.y }
       : bounds;
+  const usable = useKeyboardViewport(viewportBounds);
+  const [contentHeight, setContentHeight] = useState<number>();
+  const [closeHeight, setCloseHeight] = useState<number>();
   const maxWidth = Math.min(surface.maxWidth, usable.width);
   const maxHeight = Math.min(surface.maxHeight ?? usable.height, usable.height);
+  const chrome = 2 * (Number(surface.padding ?? zero) + (surface.borderWidth ?? zero));
+  const height =
+    contentHeight === undefined || closeHeight === undefined
+      ? undefined
+      : Math.min(maxHeight, contentHeight + closeHeight + chrome);
   const effective =
     anchor &&
     panel &&
     anchorPosition(
       anchor,
-      { width: Math.min(panel.width, maxWidth), height: Math.min(panel.height, maxHeight) },
+      {
+        width: Math.min(panel.width, maxWidth),
+        height: height ?? Math.min(panel.height, maxHeight),
+      },
       usable,
       placement,
       direction,
@@ -117,7 +128,12 @@ export function DeferredSheetLayout({
     };
   }, [focusReady, onReady]);
   const closeAction = (
-    <View style={{ alignSelf: 'flex-end' }}>
+    <View
+      onLayout={({ nativeEvent: { layout } }) => {
+        setCloseHeight(layout.height);
+      }}
+      style={{ alignSelf: 'flex-end', flexShrink: zero }}
+    >
       <CompositeAction
         controlRef={childEntry ? undefined : entry}
         label={closeLabel}
@@ -144,7 +160,7 @@ export function DeferredSheetLayout({
         direction,
         alignSelf: sheet ? 'center' : (surface.alignSelf ?? 'stretch'),
         position: effective || sheet ? 'absolute' : undefined,
-        bottom: sheet ? zero : undefined,
+        bottom: sheet ? viewportBounds.height - usable.height : undefined,
         width: sheet ? (fillSheet ? fullUsableExtent : maxWidth) : undefined,
         start: effective?.start,
         top: effective?.y,
@@ -154,9 +170,16 @@ export function DeferredSheetLayout({
           maxWidth,
         ),
         maxHeight,
+        height,
       }}
     >
-      <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1 }}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        onContentSizeChange={(_width, measuredHeight) => {
+          setContentHeight(measuredHeight);
+        }}
+        style={{ flexGrow: zero, flexShrink: 1 }}
+      >
         {children(entry, close, closing)}
       </ScrollView>
       {closeAction}
@@ -177,4 +200,32 @@ export function DeferredSheetLayout({
       {panelView}
     </View>
   );
+}
+
+/** Intersect the measured safe viewport with the keyboard's top in window coordinates. */
+function useKeyboardViewport(bounds: Frame): Frame {
+  const [keyboardTop, setKeyboardTop] = useState(() => Keyboard.metrics()?.screenY);
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', ({ endCoordinates }) => {
+      setKeyboardTop(endCoordinates.screenY);
+    });
+    const hidden = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardTop(undefined);
+    });
+    // UIKit leaves the modal window at its original size while the keyboard moves.
+    const moved =
+      Platform.OS === 'ios'
+        ? Keyboard.addListener('keyboardWillChangeFrame', ({ endCoordinates }) => {
+            setKeyboardTop(endCoordinates.height > 0 ? endCoordinates.screenY : undefined);
+          })
+        : undefined;
+    return () => {
+      shown.remove();
+      hidden.remove();
+      moved?.remove();
+    };
+  }, []);
+  return keyboardTop === undefined
+    ? bounds
+    : { ...bounds, height: Math.max(0, Math.min(bounds.height, keyboardTop - bounds.y)) };
 }

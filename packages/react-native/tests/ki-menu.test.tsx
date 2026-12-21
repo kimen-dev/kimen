@@ -1,9 +1,11 @@
 // @native:ki-menu
 // @spec:081-ki-menu
+import { formComposite, formContrast } from '../src/form-contrast.js';
+import { themeSelector } from './theme-support.js';
 import type { ReactNode } from 'react';
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
-import { Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { Dimensions, Keyboard, Platform, Pressable, Text, TextInput, View } from 'react-native';
 
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiMenu } from '@kimen/react-native/ki-menu';
@@ -13,6 +15,8 @@ import { state } from './support.js';
 import { compositeTests } from './composite-support.js';
 import {
   action,
+  first,
+  hosts,
   material,
   measureFrames,
   measurePanel,
@@ -298,7 +302,9 @@ it('S10 S11 S12 S19 S20 S21 filters in place, announces matches and exposes the 
     </KiMenu>,
   );
   const filter = screen.getByLabelText('Search actions');
-  expect(styles(filter).borderWidth).toBeGreaterThan(0);
+  const filterRow = filter.parent;
+  if (!filterRow) throw new Error('Expected filter row');
+  expect(styles(filterRow).borderWidth).toBeGreaterThan(0);
   await fireEvent.changeText(filter, 'file');
   expect(announce).toHaveBeenCalledWith('Matching actions: 3');
   expect(screen.queryByRole('radio')).toBeNull();
@@ -406,3 +412,71 @@ it('S6 S12 maps Android focus from the filter and around disabled and filtered a
     target.restore();
   }
 });
+
+it('S16 constrains an intrinsic menu and its close action to the keyboard-adjusted viewport', async () => {
+  jest
+    .spyOn(Dimensions, 'get')
+    .mockReturnValue({ width: 320, height: 600, scale: 1, fontScale: 1 });
+  const listeners = new Map<string, () => void>();
+  const original = Keyboard.addListener.bind(Keyboard);
+  jest.spyOn(Keyboard, 'addListener').mockImplementation((event, listener) => {
+    listeners.set(event, () =>
+      listener({ endCoordinates: { screenY: 260, height: 340 } } as Parameters<typeof listener>[0]),
+    );
+    return original(event, listener);
+  });
+  measureFrames([40, 100, 80, 20], [40, 100, 80, 20], [0, 0, 320, 600]);
+  await renderOverlay(
+    <KiMenu open anchor={<Pressable accessibilityLabel="Actions" />} filterLabel="Search">
+      <KiMenuItem>Open</KiMenuItem>
+    </KiMenu>,
+  );
+  const panel = screen.getByTestId('kimen-composite-sheet');
+  const viewport = panel.parent;
+  if (!viewport) throw new Error('Expected safe viewport');
+  await fireEvent(viewport, 'layout', layout(320, 600));
+  const scroll = first(hosts('RCTScrollView'));
+  expect(styles(scroll).flexGrow).toBe(0);
+  await fireEvent(scroll, 'contentSizeChange', 224, 120);
+  const close = screen.getByRole('button', { name: 'Close' });
+  const footer = close.parent;
+  if (!footer) throw new Error('Expected close footer');
+  await fireEvent(footer, 'layout', layout(50, 44));
+  expect(Number(styles(panel).height)).toBeLessThan(180);
+  await fireEvent(panel, 'layout', layout(224, 174));
+  await act(() => listeners.get('keyboardDidShow')?.());
+  expect(Number(styles(panel).top) + Number(styles(panel).height)).toBeLessThanOrEqual(260);
+  expect(Number(styles(panel).maxHeight)).toBeLessThanOrEqual(260);
+  expect(close).toBeOnTheScreen();
+  await fireEvent(scroll, 'contentSizeChange', 224, 420);
+  expect(styles(panel).height).toBe(260);
+  expect(styles(panel).top).toBe(0);
+  expect(styles(footer).flexShrink).toBe(0);
+  expect(styles(scroll).flexShrink).toBe(1);
+  await act(() => listeners.get('keyboardDidHide')?.());
+  expect(Number(styles(panel).maxHeight)).toBe(600);
+});
+
+it.each(['onmars', 'material3'] as const)(
+  'S15 S18 draws a 3:1 increased-contrast menu edge in %s',
+  async (name) => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const theme = themeSelector(name);
+      const view = await renderOverlay(<KiMenu open>{choices}</KiMenu>, {
+        theme,
+        scheme,
+        increasedContrast: true,
+      });
+      const page = theme({ scheme }).tokens['ki-surface-s0'];
+      const { borderColor, backgroundColor, borderWidth } = styles(
+        screen.getByTestId('kimen-composite-sheet'),
+      );
+      const fill = String(backgroundColor);
+      const edge = formComposite(String(borderColor), fill);
+      expect(borderWidth).toBeGreaterThan(0);
+      expect(formContrast(edge, fill, page)).toBeGreaterThanOrEqual(3);
+      expect(formContrast(edge, page, page)).toBeGreaterThanOrEqual(3);
+      await view.unmount();
+    }
+  },
+);
