@@ -15,6 +15,7 @@ import { EdgeLayer } from './overlay-layer-insets.js';
 interface ConfirmationModalProps {
   testID?: string | undefined;
   heading: string;
+  identifier?: ReactNode;
   closeLabel: string;
   requested: boolean;
   onClose: () => void;
@@ -34,7 +35,7 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
     },
     undefined,
   );
-  const { heading, closeLabel, children } = usePresentedProps(props, open && requested);
+  const { heading, identifier, closeLabel, children } = usePresentedProps(props, open && requested);
   const closing = useOverlayClosing(open && attempt.openingId !== undefined);
   const { opacity, present, exitOpacity } = useOverlayMotion(
     open,
@@ -139,13 +140,20 @@ export function ConfirmationModal(props: ConfirmationModalProps) {
                         if (!closing.current) close(undefined);
                       }}
                     />
-                    <DialogHeading
-                      entry={entry}
-                      heading={heading}
-                      color={ink}
-                      fontFamily={tokens['ki-confirmation-heading-font-family']}
-                      grow={!stacked}
-                    />
+                    <View
+                      style={{
+                        flex: stacked ? undefined : 1,
+                        gap: tokens['ki-confirmation-heading-gap'],
+                      }}
+                    >
+                      <DialogHeading
+                        entry={entry}
+                        heading={heading}
+                        color={ink}
+                        fontFamily={tokens['ki-confirmation-heading-font-family']}
+                      />
+                      {identifier}
+                    </View>
                   </View>
                 )}
               >

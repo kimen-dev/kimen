@@ -1,7 +1,9 @@
+import '#kimen-glyph/rotate-ccw';
 import { restoreTarget } from '#kimen-shared/ki-checkpoint-behavior';
 import { useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
+import Svg, { Line } from 'react-native-svg';
 
 import '#kimen-glyph/history';
 
@@ -41,34 +43,62 @@ export function KiCheckpoint(props: KiCheckpointProps): ReactElement {
   useAnnouncement(resolved.resultLabel);
   const color = tokens['ki-checkpoint-fg'];
   const gap = tokens['ki-layout-spacing-xs'];
-  const rule = {
-    flexGrow: 1,
-    minWidth: gap,
-    height: tokens['ki-control-border-width'],
-    backgroundColor: tokens['ki-checkpoint-line-color'],
-  };
+  const width = tokens['ki-outline-hairline-width'];
+  const rule = (
+    <View
+      style={{ flexGrow: 1, minWidth: gap }}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Svg width="100%" height={width}>
+        <Line
+          x1="0%"
+          x2="100%"
+          y1={width / 2}
+          y2={width / 2}
+          stroke={tokens['ki-checkpoint-line-color']}
+          strokeWidth={width}
+          strokeDasharray={[gap, tokens['ki-layout-spacing-xxs']]}
+        />
+      </Svg>
+    </View>
+  );
 
   return (
     <View testID={resolved.testID} style={{ direction, gap }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap }}>
-        <View style={rule} />
+        {rule}
         <GlyphPresentationContext.Provider value={{ color, size: tokens['ki-icon-size-sm'] }}>
           <KiIcon name="history" size="sm" />
         </GlyphPresentationContext.Provider>
         <Text
           accessibilityRole="text"
           accessibilityLabel={resolved.label}
-          style={{ ...typography['body-1'], color, flexShrink: 1 }}
+          style={{
+            ...typography['caption-1'],
+            color,
+            flexShrink: 1,
+            fontWeight: tokens['ki-typography-weight-body-semibold'],
+          }}
         >
           {resolved.label}
         </Text>
         {resolved.time && (
-          <Text style={{ ...typography['caption-1'], color }}>{resolved.time}</Text>
+          <Text
+            style={{
+              ...typography['caption-1'],
+              color,
+              fontWeight: tokens['ki-typography-weight-body-semibold'],
+            }}
+          >
+            {resolved.time}
+          </Text>
         )}
         {target && (
           <KiButton
             size="xs"
             variant="quaternary"
+            start={<KiIcon name="rotate-ccw" />}
             onClick={() => {
               armed.current = target;
               setDecision(target);
@@ -77,7 +107,7 @@ export function KiCheckpoint(props: KiCheckpointProps): ReactElement {
             {localized('restoreLabel', resolved.restoreLabel)}
           </KiButton>
         )}
-        <View style={rule} />
+        {rule}
       </View>
       {confirming && (
         <View

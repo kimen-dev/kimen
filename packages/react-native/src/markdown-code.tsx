@@ -1,3 +1,4 @@
+import { tokenizeCode } from '#kimen-shared/ki-code-block-behavior';
 import '#kimen-glyph/check';
 import '#kimen-glyph/circle-alert';
 import '#kimen-glyph/copy';
@@ -6,7 +7,7 @@ import { Platform, ScrollView, Text, View } from 'react-native';
 
 import { DisclosureAction } from './ai-disclosure.js';
 import { passiveAccessibility } from './passive-focus.js';
-import { codeTextStyle, useCodeScroll } from './code-frame.js';
+import { CodeRuns, codeTextStyle, useCodeScroll } from './code-frame.js';
 import { useCopyFeedback } from './copy-feedback.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { KiCodeBlockDefaults as defaults } from './generated/ki-code-block.js';
@@ -56,7 +57,7 @@ function CopyCode({ source, writeClipboard }: CopyCodeProps) {
   );
 }
 
-/** Plain fenced samples share the public code surface and copy feedback. */
+/** Fenced samples share the public code surface and copy feedback. */
 export function MarkdownCode({ source, language, writeClipboard }: MarkdownCodeProps) {
   const { direction, tokens, typography } = useComponentTheme('ki-code-block');
   const scroll = useCodeScroll(tokens);
@@ -82,6 +83,8 @@ export function MarkdownCode({ source, language, writeClipboard }: MarkdownCodeP
           justifyContent: 'space-between',
           gap: tokens['ki-layout-spacing-xs'],
           padding: tokens['ki-code-header-padding'],
+          borderBottomWidth: tokens['ki-code-border-width'],
+          borderBottomColor: tokens['ki-code-border'],
         }}
       >
         <Text
@@ -93,22 +96,19 @@ export function MarkdownCode({ source, language, writeClipboard }: MarkdownCodeP
         </Text>
         {writeClipboard && <CopyCode source={source} writeClipboard={writeClipboard} />}
       </View>
-      <ScrollView {...scroll} horizontal>
+      <ScrollView {...scroll} horizontal contentContainerStyle={{ flexGrow: 1 }}>
         <View
           {...passiveAccessibility()}
           accessibilityRole="text"
           accessibilityLabel={label}
           accessibilityValue={{ text: source }}
-          style={{ paddingVertical: padding }}
+          style={{ paddingVertical: padding, flexGrow: 1 }}
         >
-          {source
-            .replaceAll(/\r\n?/gu, '\n')
-            .split('\n')
-            .map((line, index) => (
-              <Text key={index} selectable={Platform.OS === 'ios'} style={lineStyle}>
-                {line || '\n'}
-              </Text>
-            ))}
+          {tokenizeCode(source, language).map((runs, index) => (
+            <Text key={index} selectable={Platform.OS === 'ios'} style={lineStyle}>
+              <CodeRuns runs={runs} tokens={tokens} />
+            </Text>
+          ))}
         </View>
       </ScrollView>
     </View>

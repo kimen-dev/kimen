@@ -1,3 +1,4 @@
+import { KiNote } from './ki-note.js';
 import {
   canReportDecision,
   hasText,
@@ -12,7 +13,7 @@ import type { KiConfirmationProps } from './generated/ki-confirmation.js';
 import { resolveKiConfirmationProps } from './generated/ki-confirmation.js';
 import { useLocalizer } from './locale-text.js';
 import { OverlayContent } from './overlay-content.js';
-import { useComponentTheme } from './theme-context.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiConfirmationProps } from './generated/ki-confirmation.js';
 
@@ -48,6 +49,7 @@ export function KiConfirmation(props: KiConfirmationProps) {
   const expiredLabel = localized('expiredLabel', expiredLabelProp);
   const rememberLabel = localized('rememberLabel', rememberLabelProp);
   const { direction, tokens } = useComponentTheme('ki-confirmation');
+  const optionalTokens = useThemeContext().value.tokens;
   const [previous, setPrevious] = useState({ action, state, revision: 0 });
   const [dismissed, setDismissed] = useState(false);
   const [preference, setPreference] = useState(false);
@@ -83,6 +85,13 @@ export function KiConfirmation(props: KiConfirmationProps) {
   const body = { color: ink, fontSize: tokens['ki-typography-size-body'] };
   const actionText = {
     ...body,
+    alignSelf: 'flex-start' as const,
+    fontSize: tokens['ki-typography-size-caption-2'],
+    lineHeight: tokens['ki-typography-line-height-caption-2'],
+    backgroundColor: optionalTokens['ki-markdown-inline-code-bg'] ?? tokens['ki-surface-s2'],
+    borderRadius: tokens['ki-corner-inline'],
+    paddingInline: tokens['ki-layout-spacing-xs'],
+    paddingBlock: tokens['ki-spacing-action-hairline'],
     color: tokens['ki-confirmation-supporting-fg'],
     fontFamily: tokens['ki-typography-family-mono'],
   };
@@ -121,6 +130,7 @@ export function KiConfirmation(props: KiConfirmationProps) {
     <ConfirmationModal
       testID={request.testID}
       heading={heading}
+      identifier={action ? <Text style={actionText}>{action}</Text> : undefined}
       requested={!dismissed}
       closeLabel={localized(
         'closeLabel',
@@ -133,21 +143,8 @@ export function KiConfirmation(props: KiConfirmationProps) {
     >
       {(closing) => (
         <View style={{ direction, gap: tokens['ki-confirmation-gap'] }}>
-          {!!action && <Text style={actionText}>{action}</Text>}
           <OverlayContent style={body}>{children}</OverlayContent>
-          {!!consequence && (
-            <Text
-              style={{
-                ...body,
-                color: tokens['ki-text-warning-high-em'],
-                backgroundColor: tokens['ki-surface-warning-tint'],
-                padding: tokens['ki-confirmation-padding'],
-                borderRadius: tokens['ki-confirmation-radius'],
-              }}
-            >
-              {consequence}
-            </Text>
-          )}
+          {!!consequence && <KiNote tone="warning">{consequence}</KiNote>}
           {isDecisionAvailable(request) && (
             <Suspense fallback={null}>
               <ConfirmationActions

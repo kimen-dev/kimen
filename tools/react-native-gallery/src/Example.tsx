@@ -326,11 +326,29 @@ function MessageExample({ node }: { readonly node: FixtureNode }) {
   const [branchIndex, setBranchIndex] = useState(
     typeof authoredIndex === 'number' ? authoredIndex : undefined,
   );
+  const [ratings, setRatings] = useState<Record<number, KiMessageProps['feedback']>>(() => ({
+    1: 'bad',
+    ...(typeof authoredIndex === 'number'
+      ? { [authoredIndex]: node.props['feedback'] as KiMessageProps['feedback'] }
+      : {}),
+  }));
   const control: Pick<KiMessageProps, 'branchIndex' | 'onKiBranchChange'> = {
     branchIndex,
     onKiBranchChange: (detail) => setBranchIndex(detail.index),
   };
-  return nativeExample(node, 0, control);
+  if (branchIndex === undefined || node.state?.id !== 'reply-branches')
+    return nativeExample(node, 0, control);
+  const replies = [
+    ['Start by checking the export settings.'],
+    node.children,
+    ['Open the export guide and choose the CSV format.'],
+  ];
+  return nativeExample({ ...node, children: replies[branchIndex - 1] ?? node.children }, 0, {
+    ...control,
+    feedback: ratings[branchIndex],
+    onKiFeedback: ({ value }: { value: KiMessageProps['feedback'] }) =>
+      setRatings((previous) => ({ ...previous, [branchIndex]: value })),
+  });
 }
 
 function SearchExample({ node }: { readonly node: FixtureNode }) {
@@ -1198,7 +1216,9 @@ function ChipRemovalExample({ node }: { readonly node: FixtureNode }) {
 function ScrollbackExample({ node }: { readonly node: FixtureNode }) {
   const { tokens } = useKimenTheme();
   return (
-    <View style={{ maxHeight: tokens['ki-layout-spacing-21xl'] }}>{nativeExample(node, 0)}</View>
+    <View style={{ flex: 1, maxHeight: 2 * tokens['ki-layout-spacing-20xl'] }}>
+      {nativeExample(node, 0)}
+    </View>
   );
 }
 

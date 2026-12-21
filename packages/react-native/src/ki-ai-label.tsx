@@ -45,7 +45,11 @@ export function KiAiLabel(props: KiAiLabelProps) {
   const radius = tokens['ki-ai-label-radius'];
   const borderWidth = tokens['ki-ai-label-border-width'];
   const gap = tokens['ki-ai-label-gap'];
-  const text = { ...typography['body-1'], color: ink };
+  const text = {
+    ...typography['caption-2'],
+    color: ink,
+    fontWeight: tokens['ki-typography-weight-body-semibold'],
+  };
   const transform = tokens['ki-ai-label-active-transform'];
   const detail = { ...typography['body-1'], color: tokens['ki-popover-fg'] };
 

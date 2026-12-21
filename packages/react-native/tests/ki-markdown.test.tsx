@@ -1,6 +1,7 @@
 // @native:ki-markdown
 // @spec:130-ki-markdown
 import { KiMarkdown } from '@kimen/react-native/ki-markdown';
+import { registerLocale, setLocale } from '@kimen/react-native/locale';
 import { tokens as markdown } from '@kimen/react-native/theme/onmars/ki-markdown';
 import { tokens as checkbox } from '@kimen/react-native/theme/onmars/ki-checkbox';
 import { tokens as code } from '@kimen/react-native/theme/onmars/ki-code-block';
@@ -47,7 +48,10 @@ it('S2 S3 S6 S7 keeps markup inert, routes relative links and scopes links and i
   const view = await renderThemed(<KiMarkdown srcText={source} />, themedOptions);
   expect(screen.getByText('<script>alert(1)</script>')).toBeOnTheScreen();
   expect(screen.queryByRole('link', { name: 'Blocked' })).toBeNull();
-  await fireEvent.press(screen.getByRole('link', { name: 'Guide' }));
+  const guide = screen.getByRole('link', { name: 'Guide' });
+  expect(guide.props.accessibilityHint).toBeUndefined();
+  expect(guide.queryAll((node) => node.type.startsWith('RNSVGSvgView'))).toHaveLength(0);
+  await fireEvent.press(guide);
   expect(onNavigate).toHaveBeenCalledTimes(1);
   expect(onNavigate).toHaveBeenCalledWith('/guide');
   expect(hosts('Image')).toHaveLength(0);
@@ -59,7 +63,9 @@ it('S2 S3 S6 S7 keeps markup inert, routes relative links and scopes links and i
     ),
   );
   expect(screen.getAllByRole('link')).toHaveLength(1);
-  expect(screen.getByRole('link', { name: 'Docs' })).toBeOnTheScreen();
+  const docs = screen.getByRole('link', { name: 'Docs' });
+  expect(docs.props.accessibilityHint).toBe('Opens in an external app');
+  expect(docs.queryAll((node) => node.type.startsWith('RNSVGSvgView'))).toHaveLength(1);
   expect(screen.getByLabelText('Diagram')).toBeOnTheScreen();
   expect(screen.queryByLabelText('Hidden')).toBeNull();
   expect(hosts('Image')).toHaveLength(1);
@@ -72,12 +78,15 @@ it('S4 retains code and table roots while an answer streams', async () => {
     '| Name | Value |\n| --- | --- |\n| First | Second |\n\n```ts\nconst first = 1;\nconst second = 2;\n```';
   const view = await renderThemed(<KiMarkdown streaming srcText={start} />, options);
   const title = screen.getByText('Name');
-  const codeLine = screen.getByText('const first = 1;');
+  const codeLine = screen.getByText('const', { includeHiddenElements: true });
+  expect(styles(codeLine).color).toBe('#ad411c');
   await view.rerender(themed(<KiMarkdown streaming srcText={next} />, options));
   expect(screen.getByText('Name')).toBe(title);
-  expect(screen.getByText('const first = 1;')).toBe(codeLine);
+  expect(screen.getAllByText('const', { includeHiddenElements: true })[0]).toBe(codeLine);
   expect(screen.getByText('Second')).toBeOnTheScreen();
-  expect(screen.getByText('const second = 2;')).toBeOnTheScreen();
+  expect(screen.getByRole('text', { name: 'ts' }).props.accessibilityValue).toEqual({
+    text: 'const first = 1;\nconst second = 2;',
+  });
 });
 
 it('S7 S8 S12 exposes the code language and a touch-sized host copy action', async () => {
@@ -134,6 +143,7 @@ it('S8 S9 S10 S11 S13 S14 S15 S16 S17 exposes styled prose, read-only tasks and 
   expect(screen.getByRole('checkbox', { name: 'Complete' })).toBeChecked();
   expect(screen.getByRole('checkbox', { name: 'Pending' })).not.toBeChecked();
   expect(screen.getByRole('checkbox', { name: 'Pending' })).toBeDisabled();
+  expect(styles(screen.getByRole('checkbox', { name: 'Pending' })).borderColor).toBe('#000000a3');
   expect(screen.getByRole('separator')).toBeOnTheScreen();
   expect(screen.getByRole('header', { name: 'Underlined' })).toBeOnTheScreen();
   expect(screen.getByText(/Unknown marker/u)).toBeOnTheScreen();
@@ -142,4 +152,19 @@ it('S8 S9 S10 S11 S13 S14 S15 S16 S17 exposes styled prose, read-only tasks and 
   const markerColumns = hosts('View').filter((view) => styles(view).minWidth === 56);
   expect(markerColumns).toHaveLength(4);
   expect(styles(first(hosts('View'))).direction).toBe('rtl');
+});
+
+it('S3 S7 localizes the native system link hint without changing its accessible name', async () => {
+  registerLocale('es-test', {
+    'ki-markdown': { externalLinkHint: 'Se abre en una aplicación externa' },
+  });
+  setLocale('es-test');
+  try {
+    await renderThemed(<KiMarkdown srcText="[Guía](https://example.com/guide)" />, options);
+    expect(screen.getByRole('link', { name: 'Guía' }).props.accessibilityHint).toBe(
+      'Se abre en una aplicación externa',
+    );
+  } finally {
+    setLocale(undefined);
+  }
 });

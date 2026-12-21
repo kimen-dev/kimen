@@ -2,13 +2,16 @@
 // @spec:209-ki-conversation-list
 import { KiConversationList } from '@kimen/react-native/ki-conversation-list';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { tokens as input } from '@kimen/react-native/theme/onmars/ki-input';
 import { tokens as history } from '@kimen/react-native/theme/onmars/ki-conversation-list';
 import { tokens as menu } from '@kimen/react-native/theme/onmars/ki-menu';
 import { tokens as item } from '@kimen/react-native/theme/onmars/ki-menu-item';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Linking, Platform } from 'react-native';
-import { state } from './support.js';
+import { state, styles } from './support.js';
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
+import { formContrast } from '../src/form-contrast.js';
 import {
   action,
   layout,
@@ -23,7 +26,7 @@ const items = [
   { id: 'release', title: 'Release notes', updated: Date.now() },
   { id: 'chart', title: 'Chart review', updated: Date.now(), pinned: true },
 ] as const;
-const groups = [history, menu, item];
+const groups = [history, menu, item, input];
 const noMotion = {
   theme: (settings: Parameters<typeof selectNativeTheme>[0]) =>
     selectNativeTheme({ ...settings, reducedMotion: true }),
@@ -42,7 +45,10 @@ it('S1 S2 S3 S4 groups, names, filters and opens the current place', async () =>
   expect(screen.getByText('Pinned')).toBeOnTheScreen();
   expect(screen.getByText('Today')).toBeOnTheScreen();
   expect(state(action('Release notes, current page')).selected).toBe(true);
-  expect(action('Release notes, current page')).toHaveStyle({ borderStartWidth: 1 });
+  expect(action('Release notes, current page')).toHaveStyle({
+    backgroundColor: '#ffebe5',
+    borderRadius: 8,
+  });
   expect(screen.getByTestId('kimen-conversation-history').props.role).toBe('navigation');
   expect(action('Options for Release notes')).toBeOnTheScreen();
   await fireEvent(action('Release notes, current page'), 'accessibilityTap');
@@ -159,13 +165,13 @@ it('S6 restores screen-reader focus to a surviving row after confirmed deletion'
 
 it('S4 paints the shared focus ring on conversation search', async () => {
   await renderNavigation(<KiConversationList items={items} searchable />, groups, {
-    tokens: { 'ki-focus-ring-color': '#226699' },
+    tokens: { 'ki-input-focus-ring-color': '#226699' },
   });
   const search = screen.getByLabelText('Search chats');
   await fireEvent(search, 'focus');
-  expect(search).toHaveStyle({ outlineColor: '#226699', outlineWidth: 2 });
+  expect(search.parent).toHaveStyle({ outlineColor: '#226699', outlineWidth: 2 });
   await fireEvent(search, 'blur');
-  expect(search).not.toHaveStyle({ outlineWidth: 2 });
+  expect(search.parent).not.toHaveStyle({ outlineWidth: 2 });
 });
 
 it('S5 paints and clears the shared outline on the rename editor opened from the row menu', async () => {
@@ -401,4 +407,79 @@ it('S5 paints and clears the shared keyboard focus ring on history options', asy
   expect(opener).toHaveStyle({ outlineColor: ring });
   await fireEvent(opener, 'blur');
   expect(opener).not.toHaveStyle({ outlineColor: ring });
+});
+
+it.each(themeProfiles)('S2 paints a readable, themed search field in %o', async (profile) => {
+  const theme = themeSelector(profile.name)(profile);
+  await renderNavigation(
+    <KiConversationList items={items} searchable />,
+    themeGroups(
+      profile.name,
+      'ki-conversation-list',
+      'ki-menu',
+      'ki-menu-item',
+      'ki-input',
+      'ki-button',
+      'ki-icon',
+      'ki-icon-button',
+      'ki-spinner',
+    ),
+    { theme: () => theme },
+  );
+  const search = screen.getByLabelText('Search chats');
+  const shell = search.parent;
+  if (!shell) throw new Error('Expected input shell');
+  const paint = styles(shell);
+  expect(
+    formContrast(
+      String(search.props.placeholderTextColor),
+      String(paint.backgroundColor),
+      theme.tokens['ki-surface-base'],
+    ),
+  ).toBeGreaterThanOrEqual(4.5);
+  expect(paint.borderTopWidth).toBe(profile.name === 'material3' ? 0 : 1);
+  expect(paint.borderBottomWidth).toBe(profile.name === 'material3' ? 2 : 1);
+  expect(shell.queryAll((node) => node.type.startsWith('RNSVGSvgView'))).toHaveLength(1);
+  await fireEvent.changeText(search, 'chart');
+  expect(screen.queryByText('Release notes')).toBeNull();
+  expect(screen.getByText('Chart review')).toBeOnTheScreen();
+});
+
+it('S1 S9 uses a running indicator and stronger hierarchy in the history', async () => {
+  await renderNavigation(<KiConversationList items={[{ ...items[0], running: true }]} />, groups);
+  expect(screen.getByRole('progressbar', { name: 'Agent working' })).toBeOnTheScreen();
+  expect(screen.queryByText('Agent working')).toBeNull();
+  expect(styles(screen.getByRole('header', { name: 'Chats' })).fontWeight).toBe(800);
+  expect(styles(screen.getByRole('header', { name: 'Today' }))).toMatchObject({
+    fontWeight: 700,
+    textTransform: 'uppercase',
+  });
+});
+
+it('S4 S9 paints the Material 3 current row and outlined action controls', async () => {
+  const theme = themeSelector('material3');
+  await renderNavigation(
+    <KiConversationList items={items} current="release" />,
+    themeGroups(
+      'material3',
+      'ki-conversation-list',
+      'ki-menu',
+      'ki-menu-item',
+      'ki-button',
+      'ki-spinner',
+      'ki-icon-button',
+      'ki-icon',
+    ),
+    { theme },
+  );
+  const current = action('Release notes, current page');
+  expect(styles(current)).toMatchObject({ backgroundColor: '#eaddff', borderRadius: 9999 });
+  for (const name of ['New chat', 'Options for Release notes']) {
+    expect(styles(action(name))).toMatchObject({
+      borderRadius: 9999,
+      borderColor: '#b69df8',
+      minWidth: 44,
+      minHeight: 44,
+    });
+  }
 });

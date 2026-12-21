@@ -42,7 +42,7 @@ stays out of hardware traversal. The filter announces the number of matches.
 ## Confirmation
 
 Mount a pending `KiConfirmation` when the user needs to decide. Include the
-`ki-confirmation`, `ki-dialog`, `ki-button`, `ki-spinner` and `ki-checkbox`
+`ki-confirmation`, `ki-dialog`, `ki-button`, `ki-spinner`, `ki-checkbox` and `ki-note`
 groups. The pending request shows context, the refusal before approval and the
 optional conversation checkbox. An approval runs once and shows the button's
 loading state until the host supplies an outcome. The named close action leaves

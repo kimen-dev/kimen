@@ -41,6 +41,10 @@ it('S3 S4 updates the named progress and announces a supplied failure on the mou
   jest.replaceProperty(Platform, 'OS', 'ios');
   const speak = announce();
   const view = await renderThemed(<KiFileCard {...file} state="uploading" />, options);
+  expect(
+    screen.getByRole('progressbar', { name: 'Uploading q3-runs.csv' }).props.accessibilityValue,
+  ).toBeUndefined();
+  expect(styles(screen.getByTestId('kimen-progress-fill')).width).toBe('25%');
   await view.rerender(themed(<KiFileCard {...file} state="uploading" progress={64} />, options));
   expect(
     screen.getByRole('progressbar', { name: 'Uploading q3-runs.csv' }).props.accessibilityValue,
@@ -194,4 +198,26 @@ it('S6 S7 reads a host Blob for native Image and drops failed and stale previews
     if (descriptor) Object.defineProperty(globalThis, 'FileReader', descriptor);
     else Reflect.deleteProperty(globalThis, 'FileReader');
   }
+});
+
+it('S2 paints a Material 3 removal control with its outlined circular action', async () => {
+  const theme = themeSelector('material3');
+  await renderThemed(<KiFileCard {...file} action="remove" />, {
+    theme,
+    groups: themeGroups(
+      'material3',
+      'ki-file-card',
+      'ki-button',
+      'ki-progress',
+      'ki-icon-button',
+      'ki-icon',
+    ),
+  });
+  const remove = screen.getByRole('button', { name: 'Remove q3-runs.csv' });
+  expect(styles(remove)).toMatchObject({ minWidth: 44, minHeight: 44 });
+  expect(
+    remove.queryAll(
+      (node) => styles(node).borderWidth === 1 && styles(node).borderColor === '#b69df8',
+    ).length,
+  ).toBeGreaterThan(0);
 });
