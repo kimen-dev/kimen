@@ -1333,6 +1333,7 @@ export interface NativeComponentTokens {
   readonly "ki-contrast-more-calendar-line-color": string;
   readonly "ki-contrast-more-card-border-color": string;
   readonly "ki-contrast-more-card-border-width": number;
+  readonly "ki-contrast-more-card-outlined-border": string;
   readonly "ki-contrast-more-chart-axis": string;
   readonly "ki-contrast-more-chart-grid": string;
   readonly "ki-contrast-more-description-list-row-divider-color": string;
@@ -1343,10 +1344,13 @@ export interface NativeComponentTokens {
   readonly "ki-contrast-more-filter-bar-fg": string;
   readonly "ki-contrast-more-image-fallback-fg": string;
   readonly "ki-contrast-more-indicator-dot-color": string;
+  readonly "ki-contrast-more-list-border-color": string;
   readonly "ki-contrast-more-list-item-divider-color": string;
   readonly "ki-contrast-more-select-placeholder-fg": string;
   readonly "ki-contrast-more-select-separator-color": string;
   readonly "ki-contrast-more-sources-summary-border": string;
+  readonly "ki-contrast-more-stat-border": string;
+  readonly "ki-contrast-more-table-border": string;
   readonly "ki-contrast-more-tabs-divider-color": string;
   readonly "ki-contrast-more-timeline-dot-fg": string;
   readonly "ki-contrast-more-timeline-line": string;
@@ -1848,6 +1852,7 @@ export interface NativeComponentTokens {
   readonly "ki-link-underline-offset": Readonly<{ em: number }>;
   readonly "ki-link-underline-thickness": number;
   readonly "ki-list-bg": string;
+  readonly "ki-list-border-color": string;
   readonly "ki-list-gap": number;
   readonly "ki-list-item-checkbox-radius": number;
   readonly "ki-list-item-checkbox-selected-bg": string;
@@ -2074,6 +2079,8 @@ export interface NativeComponentTokens {
   readonly "ki-number-input-stepper-bg": string;
   readonly "ki-number-input-stepper-disabled-fg": string;
   readonly "ki-number-input-stepper-fg": string;
+  readonly "ki-number-input-stepper-hover-bg": string;
+  readonly "ki-number-input-stepper-hover-fg": string;
   readonly "ki-number-input-stepper-padding-inline": number;
   readonly "ki-number-input-unit-bg": string;
   readonly "ki-number-input-unit-fg": string;
@@ -3063,6 +3070,21 @@ export interface NativeComponentTokens {
   readonly "ki-textarea-lg-filled-radius": number;
   readonly "ki-textarea-xl-outlined-radius": number;
   readonly "ki-textarea-xl-filled-radius": number;
+  readonly "ki-dialog-confirm-primary-rest-bg"?: string;
+  readonly "ki-dialog-confirm-primary-rest-fg"?: string;
+  readonly "ki-dialog-confirm-primary-active-bg"?: string;
+  readonly "ki-dialog-confirm-primary-active-fg"?: string;
+  readonly "ki-dialog-confirm-ghost-rest-bg"?: string;
+  readonly "ki-dialog-confirm-ghost-rest-fg"?: string;
+  readonly "ki-dialog-confirm-ghost-active-bg"?: string;
+  readonly "ki-dialog-confirm-ghost-active-fg"?: string;
+  readonly "ki-dialog-confirm-primary-active-overlay"?: string;
+  readonly "ki-dialog-confirm-radius"?: number;
+  readonly "ki-dialog-confirm-padding-inline"?: number;
+  readonly "ki-drawer-footer-divider-width"?: number;
+  readonly "ki-notification-center-panel-border"?: string;
+  readonly "ki-notification-center-panel-border-width"?: number;
+  readonly "ki-notification-center-panel-shadow"?: readonly NativeBoxShadow[];
 }
 export type NativeTokens = NativeSemanticTokens & NativeComponentTokens;
 export interface NativeTypography {
