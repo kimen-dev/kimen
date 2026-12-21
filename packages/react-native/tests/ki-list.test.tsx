@@ -8,6 +8,7 @@ import { I18nManager } from 'react-native';
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
 import { KiSwitch } from '@kimen/react-native/ki-switch';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-list';
 import { tokens as itemTokens } from '@kimen/react-native/theme/onmars/ki-list-item';
 import { tokens as switchTokens } from '@kimen/react-native/theme/onmars/ki-switch';
@@ -110,3 +111,30 @@ it.each(accessories)(
     }
   },
 );
+
+it('S7 S10 S17 composes compact padding with multiline typography and the touch floor', async () => {
+  const rows = (
+    <KiList selection="multiple">
+      <KiListItem secondary="Design">Ana Garcia</KiListItem>
+      <KiListItem>Luis Perez</KiListItem>
+    </KiList>
+  );
+  const view = await renderThemed(rows, theme);
+  const ana = () => screen.getByRole('checkbox', { name: 'Ana Garcia' });
+  const detail = () => screen.getByText('Design', { includeHiddenElements: true });
+  expect(styles(detail()).fontWeight).toBe(500);
+  expect(styles(ana()).paddingBlock).toBe(10);
+  await view.rerender(themed(rows, { ...theme, density: 'compact' }));
+  expect(styles(ana()).paddingBlock).toBe(7.5);
+  expect(styles(ana()).minHeight).toBeLessThan(56);
+  expect(
+    styles(screen.getByRole('checkbox', { name: 'Luis Perez' })).minHeight,
+  ).toBeGreaterThanOrEqual(44);
+  await view.rerender(
+    themed(rows, {
+      ...theme,
+      theme: (options) => selectNativeTheme({ ...options, boldText: true }),
+    }),
+  );
+  expect(styles(detail()).fontWeight).toBe(800);
+});
