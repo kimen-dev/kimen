@@ -1,5 +1,5 @@
-import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:116-ki-prompt-input
+import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -1121,19 +1121,22 @@ it.each(['light', 'dark'] as const)(
 
 it('S16 S18 reads independent Send and Stop action paint from the composer tokens', async () => {
   const host = await mount('value="Hello"');
+  await parkPointer();
   host.style.setProperty('--ki-prompt-input-send-rest-bg', 'rgb(25, 30, 35)');
   host.style.setProperty('--ki-prompt-input-send-rest-fg', 'rgb(240, 241, 242)');
   host.style.setProperty('--ki-prompt-input-send-rest-border', 'rgb(55, 60, 65)');
   host.style.setProperty('--ki-prompt-input-action-radius', '11px');
   const send = part(host, 'send');
-  expect(getComputedStyle(send).backgroundColor).toBe('rgb(25, 30, 35)');
-  expect(getComputedStyle(send).color).toBe('rgb(240, 241, 242)');
+  await expect.poll(() => getComputedStyle(send).backgroundColor).toBe('rgb(25, 30, 35)');
+  await expect.poll(() => getComputedStyle(send).color).toBe('rgb(240, 241, 242)');
   expect(getComputedStyle(send).borderBlockStartColor).toBe('rgb(55, 60, 65)');
   expect(getComputedStyle(send).borderStartStartRadius).toBe('11px');
   host.style.setProperty('--ki-prompt-input-stop-rest-bg', 'rgb(85, 90, 95)');
   host.style.setProperty('--ki-prompt-input-stop-rest-fg', 'rgb(248, 249, 250)');
   host.status = 'streaming';
   await expect.element(page.getByRole('button', { name: 'Stop generating' })).toBeVisible();
-  expect(getComputedStyle(part(host, 'stop')).backgroundColor).toBe('rgb(85, 90, 95)');
-  expect(getComputedStyle(part(host, 'stop')).color).toBe('rgb(248, 249, 250)');
+  await expect
+    .poll(() => getComputedStyle(part(host, 'stop')).backgroundColor)
+    .toBe('rgb(85, 90, 95)');
+  await expect.poll(() => getComputedStyle(part(host, 'stop')).color).toBe('rgb(248, 249, 250)');
 });
