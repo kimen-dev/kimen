@@ -6520,7 +6520,7 @@ CSS custom properties:
 - `--ki-card-radius`: 16px card corner radius. Increase it for larger cards. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-empty-state-backdrop-filter`: Complete filter applied behind the empty view. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-empty-state-bg`: Background behind the empty view. Default: `var(--ki-surface-transparent)`.
+- `--ki-empty-state-bg`: Background behind the empty view. Default: onmars `var(--ki-surface-transparent)`, material3 `var(--ki-surface-s0)`.
 - `--ki-empty-state-bg-image`: Optional image above the background color. Default: `var(--ki-surface-image-none)`.
 - `--ki-empty-state-description-bg`: Background layer behind the supporting copy. Default: `var(--ki-surface-transparent)`.
 - `--ki-empty-state-description-fg`: Supporting text ink, strengthened in contrast-more mode. Default: `var(--ki-text-supporting)`.
@@ -6536,7 +6536,7 @@ CSS custom properties:
 - `--ki-empty-state-heading-size-sm`: Heading font size in a compact empty view. Default: `var(--ki-typography-size-title-1)`.
 - `--ki-empty-state-heading-weight`: Weight of the heading. Default: onmars `var(--ki-typography-weight-body-semibold)`, material3 `var(--ki-typography-weight-body-medium)`.
 - `--ki-empty-state-max-width`: Maximum inline size of the centered content. Default: `var(--ki-empty-layout-max-width)`.
-- `--ki-empty-state-padding`: Inset around the empty view without a card surface, in both sizes. Default: `var(--ki-space-7xl)`.
+- `--ki-empty-state-padding`: Inset around the empty view without a card surface, in both sizes. Default: onmars `var(--ki-space-7xl)`, material3 `var(--ki-space-zero)`.
 - `--ki-empty-state-tile-danger-bg`: Background of the danger decorative tile. Default: `var(--ki-surface-danger-tint)`.
 - `--ki-empty-state-tile-danger-fg`: Glyph ink on the danger decorative tile. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-empty-state-tile-info-bg`: Background of the info decorative tile. Default: `var(--ki-surface-info-tint)`.
@@ -6807,6 +6807,7 @@ Other CSS custom properties:
 - `--ki-button-lg-radius`: Corner radius for lg buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-xl-radius`: Corner radius for xl buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-round)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.
+- `--ki-elevation-none`: Flat surfaces carry no resting shadow. Default: `0 0 #0000`.
 - `--ki-fab-active-bg`: Fill when pressed. Default: `var(--ki-fab-bg)`.
 - `--ki-fab-active-overlay`: Layer when pressed. Default: `var(--ki-button-secondary-active-overlay)`.
 - `--ki-fab-backdrop-filter`: Complete optional filter behind the FAB. Default: `var(--ki-effect-component-no-backdrop-filter)`.
@@ -6847,6 +6848,8 @@ Other CSS custom properties:
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
+- `--ki-surface-disabled-low-em`: semantic color for surface disabled low em. Default: onmars `light-dark(var(--ki-color-gray-200),var(--ki-color-white-12))`, material3 `light-dark(#e7e0ec,var(--ki-color-white-12))`.
+- `--ki-text-base-em`: semantic color for text base em. Default: onmars `light-dark(var(--ki-color-brand-base-em),var(--ki-color-white-32))`, material3 `light-dark(#938f99,#79747e)`.
 #### CSS custom properties by variant and state
 
 | Variant | Tone | State | Token | Default | Description |
@@ -11377,17 +11380,15 @@ under about one second.
 
 Examples:
 
-A determinate task; `label` names what is progressing (without it the progressbar exposes no accessible name) and `value` is clamped to `0..max` for both presentation and ARIA. Supply the current value in visible text alongside determinate progress, updating both together:
+A determinate task; `label` names what is progressing (without it the progressbar exposes no accessible name) and `value` is clamped to `0..max` for both presentation and ARIA:
 
 ```html
-<p>Uploading report.pdf (42%)</p>
 <ki-progress label="Uploading report.pdf" value="42"></ki-progress>
 ```
 
 When the total is not 100, set `max`; non-finite, zero or negative totals normalize to `100`:
 
 ```html
-<p>Installing dependencies (3 of 8)</p>
 <ki-progress label="Installing dependencies" value="3" max="8"></ki-progress>
 ```
 
@@ -11400,7 +11401,6 @@ Unknown-duration work sets `indeterminate` instead of a fabricated `value` (whic
 `shape="circular"` fits compact or centered placements; unknown shape values render linear:
 
 ```html
-<p>Export progress (80%)</p>
 <ki-progress label="Export progress" shape="circular" value="80"></ki-progress>
 ```
 

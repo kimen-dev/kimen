@@ -35283,7 +35283,8 @@
         {
           "name": "--ki-empty-state-bg",
           "description": "Background behind the empty view.",
-          "default": "var(--ki-surface-transparent)"
+          "default": "var(--ki-surface-transparent)",
+          "material3Default": "var(--ki-surface-s0)"
         },
         {
           "name": "--ki-empty-state-bg-image",
@@ -35364,7 +35365,8 @@
         {
           "name": "--ki-empty-state-padding",
           "description": "Inset around the empty view without a card surface, in both sizes.",
-          "default": "var(--ki-space-7xl)"
+          "default": "var(--ki-space-7xl)",
+          "material3Default": "var(--ki-space-zero)"
         },
         {
           "name": "--ki-empty-state-tile-danger-bg",
@@ -36593,6 +36595,11 @@
           "default": "var(--ki-size-target-min)"
         },
         {
+          "name": "--ki-elevation-none",
+          "description": "Flat surfaces carry no resting shadow.",
+          "default": "0 0 #0000"
+        },
+        {
           "name": "--ki-fab-active-bg",
           "description": "Fill when pressed.",
           "default": "var(--ki-fab-bg)"
@@ -36845,6 +36852,18 @@
           "description": "Decelerating interaction transition easing curve.",
           "default": "var(--ki-easing-out)",
           "material3Default": "cubic-bezier(0,0,0,1)"
+        },
+        {
+          "name": "--ki-surface-disabled-low-em",
+          "description": "semantic color for surface disabled low em.",
+          "default": "light-dark(var(--ki-color-gray-200),var(--ki-color-white-12))",
+          "material3Default": "light-dark(#e7e0ec,var(--ki-color-white-12))"
+        },
+        {
+          "name": "--ki-text-base-em",
+          "description": "semantic color for text base em.",
+          "default": "light-dark(var(--ki-color-brand-base-em),var(--ki-color-white-32))",
+          "material3Default": "light-dark(#938f99,#79747e)"
         }
       ],
       "tokenStates": [
@@ -60751,7 +60770,7 @@
         }
       ],
       "usage": {
-        "examples": "A determinate task; `label` names what is progressing (without it the progressbar exposes no accessible name) and `value` is clamped to `0..max` for both presentation and ARIA. Supply the current value in visible text alongside determinate progress, updating both together:\n\n```html\n<p>Uploading report.pdf (42%)</p>\n<ki-progress label=\"Uploading report.pdf\" value=\"42\"></ki-progress>\n```\n\nWhen the total is not 100, set `max`; non-finite, zero or negative totals normalize to `100`:\n\n```html\n<p>Installing dependencies (3 of 8)</p>\n<ki-progress label=\"Installing dependencies\" value=\"3\" max=\"8\"></ki-progress>\n```\n\nUnknown-duration work sets `indeterminate` instead of a fabricated `value` (which is ignored while it is set); the motion is declared only when reduced motion is not requested:\n\n```html\n<ki-progress label=\"Contacting server\" indeterminate></ki-progress>\n```\n\n`shape=\"circular\"` fits compact or centered placements; unknown shape values render linear:\n\n```html\n<p>Export progress (80%)</p>\n<ki-progress label=\"Export progress\" shape=\"circular\" value=\"80\"></ki-progress>\n```\n"
+        "examples": "A determinate task; `label` names what is progressing (without it the progressbar exposes no accessible name) and `value` is clamped to `0..max` for both presentation and ARIA:\n\n```html\n<ki-progress label=\"Uploading report.pdf\" value=\"42\"></ki-progress>\n```\n\nWhen the total is not 100, set `max`; non-finite, zero or negative totals normalize to `100`:\n\n```html\n<ki-progress label=\"Installing dependencies\" value=\"3\" max=\"8\"></ki-progress>\n```\n\nUnknown-duration work sets `indeterminate` instead of a fabricated `value` (which is ignored while it is set); the motion is declared only when reduced motion is not requested:\n\n```html\n<ki-progress label=\"Contacting server\" indeterminate></ki-progress>\n```\n\n`shape=\"circular\"` fits compact or centered placements; unknown shape values render linear:\n\n```html\n<ki-progress label=\"Export progress\" shape=\"circular\" value=\"80\"></ki-progress>\n```\n"
       },
       "props": [
         {

@@ -4,6 +4,8 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { DeviceInfo, Dimensions, LayoutAnimation, Linking, Platform, Text } from 'react-native';
 
+import { formContrast } from '../src/form-contrast.js';
+import { themeProfiles, themeSelector } from './theme-support.js';
 import { KiFab } from '@kimen/react-native/ki-fab';
 import { tokens as fabBase } from '@kimen/react-native/theme/onmars/ki-fab';
 import { compositeTests } from './composite-support.js';
@@ -197,3 +199,25 @@ it('S17 S21 S22 S24 uses the hover fill, layer and elevation of each FAB variant
     action('Compose').queryAll((node) => styles(node).backgroundColor === '#446688').length,
   ).toBeGreaterThan(0);
 });
+
+it.each(themeProfiles.filter((profile) => profile.increasedContrast))(
+  'S16 gives the tinted FAB a visible boundary in $name $scheme',
+  async ({ name, scheme }) => {
+    const theme = themeSelector(name);
+    const settings = { theme, scheme };
+    const example = <KiFab label="Compose" variant="secondary" />;
+    const view = await renderOverlay(example, settings);
+    expect(styles(action('Compose')).borderColor).toBeUndefined();
+    await view.rerender(overlayTheme(example, { ...settings, increasedContrast: true }));
+    const { borderColor, borderWidth, backgroundColor } = styles(action('Compose'));
+    const { tokens } = theme({ scheme, increasedContrast: true });
+    const surface = tokens['ki-surface-s0'];
+    expect(
+      formContrast(String(borderColor), tokens['ki-surface-s1'], surface),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      formContrast(String(borderColor), String(backgroundColor), surface),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(borderWidth).toBeGreaterThan(0);
+  },
+);

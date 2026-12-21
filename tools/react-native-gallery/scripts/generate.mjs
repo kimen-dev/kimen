@@ -38,7 +38,12 @@ drawerExamples.splice(editDrawerIndex, 0, {
 declareDeviceStates(examples);
 // A state without an authored title is named after what sets it apart: its
 // attributes and a short label, such as "variant primary · tone success".
-function describeExample({ props = {}, children = [] }) {
+function describeExample({ tag, props = {}, children = [] }) {
+  if (tag === 'ki-copy-button' && props.feedbackDuration === 0) {
+    return props.value === undefined
+      ? 'Press Copy code to preview the error glyph.'
+      : 'Press the copy action to preview the success glyph.';
+  }
   const value = (raw) => {
     const text = String(raw).replaceAll(/\s+/gu, ' ').trim();
     return text.length > 24 ? `${text.slice(0, 23)}…` : text;

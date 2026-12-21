@@ -1,10 +1,11 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import '#kimen-glyph/check';
 import '#kimen-glyph/circle-alert';
 import '#kimen-glyph/copy';
 
+import { buttonText } from './button-text.js';
 import { Control, controlSize, controlVariant } from './control.js';
 import { useCopyFeedback } from './copy-feedback.js';
 import { resolveKiCopyButtonProps } from './generated/ki-copy-button.js';
@@ -27,7 +28,8 @@ export function CopyControl({
   caption?: ReactNode;
 }): ReactElement {
   const context = useThemeContext();
-  const { tokens, typography, theme } = useComponentTheme('ki-button', 'ki-copy-button', 'ki-icon');
+  const presentation = useComponentTheme('ki-button', 'ki-copy-button', 'ki-icon');
+  const { tokens, theme } = presentation;
   const text = useLocalizer('ki-copy-button');
   const { copy, feedback } = useCopyFeedback({
     ...resolved,
@@ -107,18 +109,7 @@ export function CopyControl({
                 />
               </View>
             </GlyphPresentationContext.Provider>
-            {visible && (
-              <Text
-                style={{
-                  ...typography['body-1'],
-                  color: ink,
-                  fontSize: tokens[`ki-button-${size}-font-size`],
-                  flexShrink: 1,
-                }}
-              >
-                {caption}
-              </Text>
-            )}
+            {visible && buttonText(presentation, size, ink, caption)}
           </>
         )}
       </Control>

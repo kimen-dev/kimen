@@ -9,6 +9,7 @@ import type { GestureResponderEvent, PressableProps, TextStyle } from 'react-nat
 import { canonicalGenUiViews } from './genui-registry.js';
 import { markInteractive } from './interactive-mark.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
+import { formPressed } from './form-contrast.js';
 import { resolveKiLinkProps } from './generated/ki-link.js';
 import type { KiLinkProps } from './generated/ki-link.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
@@ -34,15 +35,17 @@ export function KiLink(props: KiLinkProps): ReactElement {
     testID,
   } = resolveKiLinkProps(props);
   const { route } = useThemeContext();
-  const { boldText, direction, tokens, fontScale } = useComponentTheme('ki-link');
+  const { boldText, direction, tokens, typography, fontScale, reducedMotion } =
+    useComponentTheme('ki-link');
   const [hovered, setHovered] = useState(false);
   const [hasHover, setHasHover] = useState(false);
+  const [pressed, setPressed] = useState(false);
   const { focused, focusEvents } = useNativeFocus();
   const active = href !== undefined;
   const neutral = variant === 'neutral';
   const rest = tokens[neutral ? 'ki-link-neutral-fg' : 'ki-link-fg'];
   const hover = tokens[neutral ? 'ki-link-neutral-hover-fg' : 'ki-link-hover-fg'];
-  const ink = hovered && hover !== 'inherit' ? hover : rest;
+  const ink = (hovered || pressed) && hover !== 'inherit' ? hover : rest;
   const background = tokens[neutral ? 'ki-link-neutral-bg' : 'ki-link-bg'];
   const hint = external && externalLabel !== defaultExternalLabel ? externalLabel : undefined;
   const nominalWeight = tokens['ki-link-font-weight'];
@@ -102,14 +105,21 @@ export function KiLink(props: KiLinkProps): ReactElement {
 
   const textStyle: TextStyle = {
     color: ink,
-    backgroundColor: background,
+    backgroundColor: inline || !active ? background : undefined,
     fontWeight: boldText
       ? tokens['ki-typography-weight-body-bold']
       : typeof nominalWeight === 'number'
         ? nominalWeight
-        : undefined,
+        : inline
+          ? undefined
+          : typography['body-1'].fontWeight,
     textDecorationLine:
-      underline !== 'hover' || !hasHover || hovered || focused ? 'underline' : 'none',
+      underline !== 'hover' || !hasHover || hovered || focused || pressed ? 'underline' : 'none',
+    ...(!inline && {
+      fontSize: tokens['ki-typography-size-body'],
+      lineHeight: tokens['ki-typography-line-height-body-1'],
+      fontFamily: tokens['ki-link-font-family'],
+    }),
   };
   const trailing = (end != null || external) && (
     <View
@@ -171,6 +181,12 @@ export function KiLink(props: KiLinkProps): ReactElement {
       focusable
       onPress={activate}
       onAccessibilityTap={activate}
+      onPressIn={() => {
+        setPressed(true);
+      }}
+      onPressOut={() => {
+        setPressed(false);
+      }}
       onHoverIn={enterHover}
       onHoverOut={leaveHover}
       {...focusEvents}
@@ -185,7 +201,11 @@ export function KiLink(props: KiLinkProps): ReactElement {
         flexShrink: 1,
         minWidth: target,
         minHeight: target,
-        backgroundColor: background,
+        backgroundColor: pressed
+          ? formPressed(tokens, background, background, tokens['ki-surface-s0'])
+          : background,
+        transform:
+          pressed && !reducedMotion ? [{ scale: tokens['ki-motion-scale-pressed'] }] : undefined,
         borderRadius: tokens['ki-link-radius'],
         outlineColor: focused ? tokens['ki-focus-ring-color'] : undefined,
         outlineWidth: focused ? tokens['ki-focus-ring-width'] : undefined,

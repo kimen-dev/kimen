@@ -352,9 +352,18 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       if (entry === null) continue;
       const slot = attr(child).slot;
       if (!slot && child.tagName === 'a' && entry.tag === 'ki-link') {
-        if (tag === 'ki-fab') {
+        if (tag === 'ki-fab' || tag === 'ki-fab-menu-item') {
           props.href ??= entry.props.href;
           entry = textOf(child);
+        } else if (tag === 'ki-link') {
+          entry = {
+            ...entry,
+            props: {
+              ...entry.props,
+              ...(props.variant === undefined ? {} : { variant: props.variant }),
+              ...(props.underline === undefined ? {} : { underline: props.underline }),
+            },
+          };
         } else if (tag === 'ki-source') {
           props.href ??= entry.props.href;
           props.sourceTitle ??= textOf(child);
@@ -365,7 +374,12 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
         (tag === 'ki-fab' && slot === 'icon') ||
         (['ki-alert', 'ki-note'].includes(tag) && slot === 'icon') ||
         (tag === 'ki-segment' && slot === 'start');
-      if (controlIcon && entry.tag === 'svg' && entry.props.shapes.length === 1) {
+      if (
+        controlIcon &&
+        entry.tag === 'svg' &&
+        entry.props.shapes.length === 1 &&
+        !(slot === 'selected' && entry.props.fill === 'currentColor')
+      ) {
         const glyph = controlGlyphs.get(entry.props.shapes[0].geometry.d);
         if (glyph) entry = { ...entry, props: { ...entry.props, nativeGlyph: glyph } };
       }

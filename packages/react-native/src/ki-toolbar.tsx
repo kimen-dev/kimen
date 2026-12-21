@@ -14,6 +14,8 @@ import { formInk } from './form-contrast.js';
 import type { KiToolbarProps } from './generated/ki-toolbar.js';
 import { resolveKiToolbarProps } from './generated/ki-toolbar.js';
 import { GroupedControl } from './grouped-control.js';
+import { dividerKind, hasKind } from './list-kinds.js';
+import { ToolbarCompanionFocus } from './toolbar-companion-focus.js';
 import { isMarkedInteractive } from './interactive-mark.js';
 import { NavigationName, disabledAndroidFocus } from './navigation-accessibility.js';
 import { OverlayContent } from './overlay-content.js';
@@ -68,11 +70,15 @@ function ToolbarItem({
   hidden,
   report,
   onFocus,
+  divider,
+  flexDirection,
 }: {
   node: ReactNode;
   itemKey: ItemKey;
   actionProps: ActionProps | undefined;
   hidden: boolean;
+  divider: boolean;
+  flexDirection: 'row' | 'column';
   report: (key: ItemKey, item: MeasuredItem) => () => void;
   onFocus: (identity: string, value: boolean) => void;
 }) {
@@ -112,7 +118,9 @@ function ToolbarItem({
               start: tokens['ki-layout-spacing-zero'],
               opacity: tokens['ki-layout-spacing-zero'],
             }
-          : undefined
+          : divider
+            ? { alignSelf: 'stretch', flexDirection }
+            : undefined
       }
       onLayout={(event) => {
         setWidth(event.nativeEvent.layout.width);
@@ -176,7 +184,7 @@ export function KiToolbar(props: KiToolbarProps) {
     variant,
     testID,
   } = resolveKiToolbarProps(props);
-  const { tokens, direction, reducedMotion } = useComponentTheme('ki-toolbar');
+  const { tokens, direction, reducedMotion, increasedContrast } = useComponentTheme('ki-toolbar');
   const localized = useLocalizer('ki-toolbar');
   const docked = variant === 'docked';
   const floating = variant === 'floating';
@@ -286,7 +294,9 @@ export function KiToolbar(props: KiToolbarProps) {
   const fill = tokens[tone === 'vibrant' ? 'ki-toolbar-vibrant-bg' : 'ki-toolbar-bg'];
   const ink = tokens[tone === 'vibrant' ? 'ki-toolbar-vibrant-fg' : 'ki-toolbar-fg'];
   const text = { color: ink, fontFamily: tokens['ki-typography-family-body'] };
-  const border = formInk(tokens, tokens['ki-toolbar-border'], fill);
+  const border = increasedContrast
+    ? formInk(tokens, tokens['ki-toolbar-border'], fill)
+    : tokens['ki-toolbar-border'];
   const measure = (event: LayoutChangeEvent) => {
     setWidth(event.nativeEvent.layout.width);
     setHeight(event.nativeEvent.layout.height);
@@ -302,6 +312,10 @@ export function KiToolbar(props: KiToolbarProps) {
       actionProps={actionProps}
       node={
         typeof run === 'string' ? <OverlayContent style={text}>{run}</OverlayContent> : run.node
+      }
+      flexDirection={flexDirection}
+      divider={
+        typeof run !== 'string' && isValidElement(run.node) && hasKind(run.node.type, dividerKind)
       }
       hidden={Overflow !== undefined && !vertical && order >= mountWidth && action !== undefined}
       report={report}
@@ -414,7 +428,9 @@ export function KiToolbar(props: KiToolbarProps) {
           }}
           style={styles.companion}
         >
-          <OverlayContent style={text}>{fab}</OverlayContent>
+          <ToolbarCompanionFocus.Provider value={focus}>
+            <OverlayContent style={text}>{fab}</OverlayContent>
+          </ToolbarCompanionFocus.Provider>
         </View>
       )}
     </Animated.View>

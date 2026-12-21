@@ -8,6 +8,7 @@ import { KiIcon } from '@kimen/react-native/ki-icon';
 import '@kimen/react-native/icons/x';
 import { tokens as icon } from '@kimen/react-native/theme/onmars/ki-icon';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-link';
+import { selectNativeTheme as onmars } from '@kimen/react-native/theme/onmars';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialLink } from '@kimen/react-native/theme/material3/ki-link';
 import { hosts, renderThemed, styles, themed } from './support.js';
@@ -195,4 +196,59 @@ it('S14 S15 S16 preserves a native Pressable link owned by the app router', asyn
   await fireEvent.press(link('Account'));
   expect(route).toHaveBeenCalledTimes(1);
   expect(fallback).not.toHaveBeenCalled();
+});
+
+it('S7 S9 S12 paints a held standalone link and honors reduced motion', async () => {
+  const route = jest.fn();
+  const view = await renderThemed(
+    <KiLink href="/catalog" underline="hover">
+      {label}
+    </KiLink>,
+    { ...options, onNavigate: route },
+  );
+  const rest = styles(link()).backgroundColor;
+  await fireEvent(link(), 'pressIn');
+  expect(styles(link()).backgroundColor).not.toBe(rest);
+  expect(styles(link()).transform).toEqual([{ scale: 0.98 }]);
+  expect(route).not.toHaveBeenCalled();
+  await fireEvent(link(), 'pressOut');
+  expect(styles(link()).backgroundColor).toBe(rest);
+  await view.rerender(
+    themed(<KiLink href="/catalog">{label}</KiLink>, {
+      ...options,
+      theme: (settings) => onmars({ ...settings, reducedMotion: true }),
+    }),
+  );
+  await fireEvent(link(), 'pressIn');
+  expect(styles(link()).transform).toBeUndefined();
+  expect(styles(link()).backgroundColor).not.toBe(rest);
+});
+
+it('S6 S11 S12 uses scaled standalone UI metrics and leaves inline inheritance intact', async () => {
+  const view = await renderThemed(
+    <KiLink href="/catalog" external>
+      {label}
+    </KiLink>,
+    {
+      ...options,
+      tokens: { 'ki-typography-size-body': 26, 'ki-typography-line-height-body-1': 48 },
+    },
+  );
+  expect(styles(screen.getByText(label))).toMatchObject({
+    fontSize: 26,
+    lineHeight: 48,
+    fontWeight: 500,
+  });
+  expect(screen.getByText(label).props.allowFontScaling).toBe(true);
+  await view.rerender(
+    themed(
+      <Text>
+        <KiLink inline href="/catalog">
+          {label}
+        </KiLink>
+      </Text>,
+      options,
+    ),
+  );
+  expect(styles(link()).fontSize).toBeUndefined();
 });

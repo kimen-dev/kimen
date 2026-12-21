@@ -87,7 +87,17 @@ function nativeExample(
       ) {
         return ['iconName', icon.props['nativeGlyph']];
       }
-      const rendered = content.map((item, index) => paint(item, index));
+      const rendered = content.map((item, index) =>
+        node.tag === 'ki-icon-button' &&
+        name === 'selectedSlot' &&
+        typeof item !== 'string' &&
+        item.tag === 'svg' &&
+        item.props['fill'] === 'currentColor' ? (
+          <Media key={index} node={item} selectedIconButton={node} />
+        ) : (
+          paint(item, index)
+        ),
+      );
       return [name, rendered.length === 1 ? rendered[0] : rendered];
     }),
   );
@@ -562,9 +572,21 @@ function dialogFooter(node: FixtureNode, close: () => void): FixtureProps {
 
 const svgShapes = { circle: Circle, path: Path, rect: Rect };
 
-function Media({ node }: { readonly node: FixtureNode }) {
+function Media({
+  node,
+  selectedIconButton,
+}: {
+  readonly node: FixtureNode;
+  readonly selectedIconButton?: FixtureNode;
+}) {
   const { tokens } = useKimenTheme();
-  const size = tokens['ki-icon-size-md'] ?? tokens['ki-layout-spacing-lg'];
+  const controlSize = (selectedIconButton?.props['size'] ?? 'md') as NonNullable<
+    KiIconButtonProps['size']
+  >;
+  const size =
+    (selectedIconButton ? tokens[`ki-icon-button-${controlSize}-icon-size`] : undefined) ??
+    tokens['ki-icon-size-md'] ??
+    tokens['ki-layout-spacing-lg'];
   const nativeGlyph = node.props['nativeGlyph'];
   if (typeof nativeGlyph === 'string') return <KiIcon name={nativeGlyph} />;
   if (node.tag === 'image' && typeof node.props['uri'] === 'string') {
@@ -578,7 +600,13 @@ function Media({ node }: { readonly node: FixtureNode }) {
   }
   const shapes = node.props['shapes'] as readonly FixtureSvgShape[];
   const { stroke: rootStroke, strokeWidth: rootStrokeWidth } = node.props;
-  const ink = tokens['ki-text-high-em'];
+  const variant = (selectedIconButton?.props['variant'] ?? 'secondary') as NonNullable<
+    KiIconButtonProps['variant']
+  >;
+  const selectedVariant = variant === 'tertiary' ? 'secondary' : variant;
+  const ink = selectedIconButton
+    ? (tokens[`ki-icon-button-${selectedVariant}-selected-fg`] ?? tokens['ki-text-high-em'])
+    : tokens['ki-text-high-em'];
   function color(value: string) {
     const [, name] = /^var\(--(ki-[\w-]+)\)$/u.exec(value) ?? [];
     if (!name) return value;

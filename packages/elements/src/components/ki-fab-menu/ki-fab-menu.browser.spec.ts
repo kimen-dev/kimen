@@ -218,10 +218,17 @@ it('S4: limits the stack and keyboard range to six visible direct items', async 
 it('S5: enables the trigger when a second action becomes available', async () => {
   const host = mount('', '<ki-fab-menu-item>New message</ki-fab-menu-item>');
   await expect.element(create).toBeDisabled();
+  const trigger = part(host, 'trigger');
+  const disabled = getComputedStyle(trigger);
+  const disabledFill = disabled.backgroundColor;
+  const disabledInk = disabled.color;
+  expect(disabled.boxShadow).toContain('rgba(0, 0, 0, 0)');
   await expectClosedMenu(host, 0);
 
   host.insertAdjacentHTML('beforeend', '<ki-fab-menu-item>New event</ki-fab-menu-item>');
   await expect.element(create).toBeEnabled();
+  expect(getComputedStyle(trigger).backgroundColor).not.toBe(disabledFill);
+  expect(getComputedStyle(trigger).color).not.toBe(disabledInk);
   await create.click();
   await expect.element(eventItem).toBeVisible();
 

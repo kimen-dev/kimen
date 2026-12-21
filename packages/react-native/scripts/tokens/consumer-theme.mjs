@@ -134,6 +134,7 @@ function compile(compiled) {
         projectColor,
         included,
         relative,
+        id.endsWith('/contrast-more'),
       );
       for (const [name, source] of aliases) composition.tokens[name] = composition.tokens[source];
       for (const name of required) {
