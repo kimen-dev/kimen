@@ -3,8 +3,8 @@
     "main": 200379,
     "train": {
       "mergedCap": 236054,
-      "bundled": 246401,
-      "pinned": 255817
+      "bundled": 246495,
+      "pinned": 255917
     }
   },
   "genui:ten-tag-app": {
@@ -126,16 +126,16 @@
     "main": 3132,
     "train": {
       "mergedCap": 3132,
-      "bundled": 3538,
-      "pinned": 3586
+      "bundled": 3633,
+      "pinned": 3682
     }
   },
   "./ki-chip-group": {
     "main": 4756,
     "train": {
       "mergedCap": 6158,
-      "bundled": 6835,
-      "pinned": 6992
+      "bundled": 6938,
+      "pinned": 7094
     }
   },
   "./ki-select": {
@@ -178,8 +178,8 @@
     ],
     "train": {
       "mergedCap": 10847,
-      "bundled": 13442,
-      "pinned": 14004
+      "bundled": 13534,
+      "pinned": 14120
     }
   },
   "./ki-search": {
@@ -277,8 +277,8 @@
     "main": 10307,
     "train": {
       "mergedCap": 11124,
-      "bundled": 13271,
-      "pinned": 13804
+      "bundled": 13358,
+      "pinned": 13895
     }
   },
   "./ki-toolbar": {

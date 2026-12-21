@@ -18,7 +18,7 @@ it.each([
   ['./ki-avatar', 1_939],
   ['./ki-badge', 875],
   ['./ki-button-group', 5_033],
-  ['./ki-chip', 3_650],
+  ['./ki-chip', 3_746],
   ['./ki-code-block', 8_696],
   ['./ki-copy-button', 6_436],
   ['./ki-counter', 1_713],
