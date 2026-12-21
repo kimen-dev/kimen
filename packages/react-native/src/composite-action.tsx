@@ -15,7 +15,7 @@ interface CompositePaint {
   ink: string;
   hoverFill?: string;
   hoverOverlay?: string | null;
-  shadow?: readonly NativeBoxShadow[];
+  shadow?: readonly NativeBoxShadow[] | undefined;
   hoverShadow?: readonly NativeBoxShadow[];
   pressedScale?: number;
   pressedFill?: string;
@@ -43,6 +43,7 @@ interface CompositeActionProps
   navigation?: DirectionalFocus | undefined;
   paint: CompositePaint;
   radius?: number;
+  focusStyle?: ViewStyle;
   style?: ViewStyle;
   children: (ink: string) => ReactNode;
 }
@@ -61,6 +62,7 @@ export function CompositeAction({
   navigation,
   paint,
   radius,
+  focusStyle,
   style,
   children,
   accessibilityRole = 'button',
@@ -161,6 +163,7 @@ export function CompositeAction({
               ? (paint.hoverFill ?? paint.fill)
               : paint.fill,
           ...surfaceShadow,
+          ...(focusVisible && focusStyle),
           transform:
             pressed && paint.pressedScale !== undefined
               ? [{ scale: paint.pressedScale }]
@@ -185,24 +188,24 @@ export function CompositeAction({
               style={{ ...overlayStyle, backgroundColor: paint.hoverOverlay }}
             />
           )}
-          {pressed && (
+          {pressed && !focusStyle && (
             <View
               pointerEvents="none"
               style={innerStroke(2 * ringWidth, tokens['ki-control-border-width'], paint.ink)}
             />
           )}
           {children(paint.ink)}
-          {focusVisible && (
-            <View
-              pointerEvents="none"
-              style={innerStroke(zero, ringWidth, tokens['ki-surface-black'])}
-            />
-          )}
-          {focusVisible && (
-            <View
-              pointerEvents="none"
-              style={innerStroke(ringWidth, ringWidth, tokens['ki-surface-white'])}
-            />
+          {focusVisible && !focusStyle && (
+            <>
+              <View
+                pointerEvents="none"
+                style={innerStroke(zero, ringWidth, tokens['ki-surface-black'])}
+              />
+              <View
+                pointerEvents="none"
+                style={innerStroke(ringWidth, ringWidth, tokens['ki-surface-white'])}
+              />
+            </>
           )}
         </>
       )}

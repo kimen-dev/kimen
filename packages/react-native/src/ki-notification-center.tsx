@@ -3,8 +3,8 @@ import {
   isNotificationUnread,
   reconcileNotificationReadState,
 } from '#kimen-shared/ki-notification-center-read';
-import { Children, isValidElement, useLayoutEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Children, isValidElement, lazy, useLayoutEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
 import { CompositeSheet } from './composite-sheet.js';
@@ -18,8 +18,9 @@ import type {
 } from './generated/ki-notification-center.js';
 import { resolveKiNotificationCenterProps } from './generated/ki-notification-center.js';
 import { useLocalizer } from './locale-text.js';
+import { KiCounter } from './ki-counter.js';
+import { notificationButton } from './notification-button.js';
 import { notificationDeclarations } from './notification-declaration.js';
-import { NotificationActionRow } from './notification-row.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { useNamedOverlayTrigger } from './overlay-trigger-name.js';
 import { useOverlayValue } from './overlay-value.js';
@@ -31,6 +32,10 @@ export type {
   KiNotificationAction,
   KiNotificationSelectDetail,
 } from './generated/ki-notification-center.js';
+
+const NotificationFeed = lazy(async () => ({
+  default: (await import('./notification-feed.js')).NotificationFeed,
+}));
 
 export function KiNotificationCenter(props: KiNotificationCenterProps) {
   const {
@@ -58,7 +63,15 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
   } = resolveKiNotificationCenterProps(props);
   const localized = useLocalizer('ki-notification-center');
   const title = localized('heading', heading);
-  const { tokens } = useComponentTheme('ki-notification-center');
+  const { tokens, reducedMotion } = useComponentTheme(
+    'ki-notification-center',
+    'ki-button',
+    'ki-icon-button',
+    'ki-icon',
+    'ki-segmented-control',
+    'ki-avatar',
+    'ki-feature-icon',
+  );
   const [open, setOpen] = useOverlayValue(requested, provided.open);
   const [filter, setFilter] = useOverlayValue(requestedFilter, provided.filter);
   const [readIds, setReadIds] = useState(() => new Set<string>());
@@ -113,10 +126,7 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
   const count = String(unread.length);
   const ink = tokens['ki-notification-center-panel-fg'];
   const fill = tokens['ki-notification-center-panel-bg'];
-  const text = { color: ink, fontSize: tokens['ki-typography-size-body'] };
   const gap = tokens['ki-layout-spacing-md'];
-  const paint = { fill, ink };
-  const row = { flexDirection: 'row', flexWrap: 'wrap', gap } as const;
   const external = isValidElement(trigger);
   const { node: namedTrigger, name: triggerName } = useNamedOverlayTrigger(trigger);
   const name = unread.length
@@ -138,23 +148,12 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
     if (readIds) markRead(readIds);
     setSelection({ value: id, id, ...(readIds && { readIds }) });
   }
-  function action(label: string, value: string, disabled = false) {
-    return (
-      <CompositeAction
-        label={label}
-        disabled={disabled}
-        paint={paint}
-        onActivate={() => {
-          if (value === 'mark-all-read') {
-            const readIds = unread.map(({ id }) => id);
-            markRead(readIds);
-            setSelection({ value, readIds });
-          } else setSelection({ value });
-        }}
-      >
-        {() => <Text style={text}>{label}</Text>}
-      </CompositeAction>
-    );
+  function reportHeaderAction(value: string) {
+    if (value === 'mark-all-read') {
+      const readIds = unread.map(({ id }) => id);
+      markRead(readIds);
+      setSelection({ value, readIds });
+    } else setSelection({ value });
   }
   return (
     <>
@@ -163,21 +162,34 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
           controlRef={opener}
           label={name}
           accessibilityState={{ expanded: open }}
-          paint={paint}
+          {...notificationButton(tokens, 'quaternary', false, true, reducedMotion)}
+          radius={tokens['ki-button-md-radius']}
           onActivate={() => {
             setOpen(!open);
           }}
-          style={{ alignSelf: 'flex-start' }}
         >
-          {() => (
+          {(color) => (
             <>
               <DecorativeGlyph
                 name="bell"
-                ink={ink}
-                size={tokens['ki-control-size-xs']}
+                ink={color}
+                size={tokens['ki-icon-button-md-icon-size']}
                 strokeWidth={tokens['ki-glyph-stroke-width']}
               />
-              {!!unread.length && <Text style={text}>{count}</Text>}
+              {!!unread.length && (
+                <View
+                  pointerEvents="none"
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  style={{
+                    position: 'absolute',
+                    top: tokens['ki-layout-spacing-zero'],
+                    end: tokens['ki-layout-spacing-zero'],
+                  }}
+                >
+                  <KiCounter tone="primary" value={unread.length} />
+                </View>
+              )}
             </>
           )}
         </CompositeAction>
@@ -202,74 +214,27 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
         }}
       >
         {(entryFocus) => (
-          <View style={{ gap }}>
-            <Text
-              accessibilityRole="header"
-              style={{ ...text, fontWeight: tokens['ki-typography-weight-body-semibold'] }}
-            >
-              {title}
-            </Text>
-            <View style={row}>
-              {action(localized('markAllLabel', markAllLabel), 'mark-all-read', !unread.length)}
-              {!!settingsLabel && action(settingsLabel, 'settings')}
-            </View>
-            <View
-              accessibilityLabel={localized('filterLabel', filterLabel)}
-              role="group"
-              style={row}
-            >
-              {filters.map(([value, label]) => (
-                <CompositeAction
-                  key={value}
-                  label={label}
-                  accessibilityState={{ selected: filter === value }}
-                  onFocus={() => {
-                    // Hardware focus can reach a filter before the native Modal reports onShow.
-                    entryFocus.current = null;
-                  }}
-                  onActivate={() => {
-                    entryFocus.current = null;
-                    setFilter(value);
-                  }}
-                  paint={
-                    filter === value
-                      ? {
-                          fill: tokens['ki-surface-primary-med-em'],
-                          ink: tokens['ki-text-primary-on-primary'],
-                        }
-                      : paint
-                  }
-                >
-                  {(color) => <Text style={{ ...text, color }}>{label}</Text>}
-                </CompositeAction>
-              ))}
-            </View>
-            {!groups.size && <Text style={text}>{localized('emptyLabel', emptyLabel)}</Text>}
-            {[...groups].map(([group, entries]) => (
-              <View key={group} style={{ gap }}>
-                {!!group && (
-                  <Text accessibilityRole="header" style={text}>
-                    {group}
-                  </Text>
-                )}
-                {entries.map((item) => (
-                  <NotificationActionRow
-                    key={item.id}
-                    item={item}
-                    unread={isNotificationUnread(item, activeRead)}
-                    unreadLabel={localized('unreadLabel', unreadLabel)}
-                    onActivate={() => {
-                      openItem(item);
-                    }}
-                    onAction={(value) => {
-                      setSelection({ id: item.id, value });
-                    }}
-                  />
-                ))}
-              </View>
-            ))}
-            {!!viewAllLabel && action(viewAllLabel, 'view-all')}
-          </View>
+          <NotificationFeed
+            entryFocus={entryFocus}
+            title={title}
+            markAllLabel={localized('markAllLabel', markAllLabel)}
+            settingsLabel={settingsLabel}
+            filterLabel={localized('filterLabel', filterLabel)}
+            emptyLabel={localized('emptyLabel', emptyLabel)}
+            unreadLabel={localized('unreadLabel', unreadLabel)}
+            viewAllLabel={viewAllLabel}
+            unreadCount={unread.length}
+            filter={filter}
+            filters={filters}
+            groups={groups}
+            isUnread={(item) => isNotificationUnread(item, activeRead)}
+            onFilter={setFilter}
+            onHeaderAction={reportHeaderAction}
+            onOpenItem={openItem}
+            onItemAction={(id, value) => {
+              setSelection({ id, value });
+            }}
+          />
         )}
       </CompositeSheet>
     </>
