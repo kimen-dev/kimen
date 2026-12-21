@@ -230,3 +230,42 @@ it('[006 S25] two label activations return to unchecked and keep the label nonse
   expect(state(option()).checked).toBe(false);
   expect(label().props.selectable).not.toBe(true);
 });
+
+it('[006 S7] includes an authored optional hint in the explicit checkbox name', async () => {
+  await renderFields(
+    <KiCheckbox
+      accessibilityLabel="Email permission"
+      labelHint="(optional)"
+      helpText="Updates by email"
+    >
+      Email
+    </KiCheckbox>,
+    [tokens],
+  );
+  expect(screen.getByRole('checkbox', { name: 'Email permission (optional)' })).toHaveProp(
+    'accessibilityHint',
+    'Updates by email',
+  );
+});
+
+it('[006 S14] paints an error with a decorative inaccessible danger glyph', async () => {
+  await renderFields(<KiCheckbox customError="Consent required">Consent</KiCheckbox>, [tokens]);
+  expect(screen.getByText('Consent required')).toBeOnTheScreen();
+  const glyph = first(hosts('RNSVGSvgView'));
+  expect(glyph.props.importantForAccessibility).toBe('no-hide-descendants');
+});
+
+it('[006 S16] keeps disabled choice label readable and insets the checked mark', async () => {
+  await renderFields(
+    <KiCheckbox checked disabled>
+      Fax
+    </KiCheckbox>,
+    [tokens],
+    { scheme: 'light' },
+  );
+  expect(styles(screen.getByText('Fax')).color).toBe('#181613');
+  const mark = first(hosts('RNSVGSvgView'));
+  expect(Number(mark.props.bbWidth)).toBe(16);
+  expect(Number(mark.props.bbHeight)).toBe(16);
+  expect(Number(first(hosts('RNSVGGroup')).props.strokeWidth)).toBe(2);
+});

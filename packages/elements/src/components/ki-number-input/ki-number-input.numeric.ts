@@ -93,13 +93,65 @@ function formatter(
   }
 }
 
+function asciiDigits(text: string, digits: readonly string[]): string {
+  return digits.reduce((value, digit, index) => value.replaceAll(digit, String(index)), text);
+}
+
+/** Some native Intl implementations expose format() but lack formatToParts(). */
+function decimalSymbols(symbols: Intl.NumberFormat, digits: readonly string[]) {
+  const parts =
+    typeof symbols.formatToParts === 'function' ? symbols.formatToParts(-1234567890.1) : undefined;
+  if (parts) return parts;
+
+  const normalized = (number: number) => asciiDigits(trimNumber(symbols.format(number)), digits);
+  const minus = normalized(-1).replace('1', '') || '-';
+  const decimal = normalized(1.1).replaceAll('1', '') || '.';
+  const integer = normalized(1234567890);
+  const group = /[^0-9]+/u.exec(integer)?.[0];
+  return [
+    { type: 'minusSign', value: minus },
+    { type: 'decimal', value: decimal },
+    ...(group
+      ? [
+          { type: 'group', value: group },
+          ...integer.split(group).map((value) => ({ type: 'integer', value })),
+        ]
+      : [{ type: 'integer', value: integer }]),
+  ];
+}
+
+function formatAffixes(
+  formatted: NumberFormatter,
+  sample: number,
+  digits: readonly string[],
+  minus: string,
+): string[] {
+  if (typeof formatted.formatToParts === 'function') {
+    return formatted
+      .formatToParts(sample)
+      .filter(({ type }) => type === 'currency' || type === 'unit' || type === 'percentSign')
+      .map(({ value }) => value);
+  }
+  // With the number's localized digits normalized, only the outer text can
+  // be a currency, unit or percent affix. Leave grouping and decimal symbols
+  // inside the numeric substring for the ordinary parser to validate.
+  const text = asciiDigits(trimNumber(formatted.format(sample)), digits);
+  const match = /^([^0-9]*).*?[0-9]([^0-9]*)$/u.exec(text);
+  return match
+    ? [match[1] ?? '', match[2] ?? '']
+        .map((affix) => affix.replaceAll(minus, '').replace(/[()+]/gu, '').trim())
+        .filter(Boolean)
+    : [];
+}
+
 function localizedDecimal(symbols: Intl.NumberFormat) {
   let minus = '-';
   let decimal = '.';
   let group = '';
   let primary = 3;
   let secondary = 3;
-  for (const { type, value } of symbols.formatToParts(-1234567890.1)) {
+  const digits = Array.from({ length: 10 }, (_, digit) => symbols.format(digit));
+  for (const { type, value } of decimalSymbols(symbols, digits)) {
     if (type === 'minusSign') minus = value;
     if (type === 'decimal') decimal = value;
     if (type === 'group') group = value;
@@ -108,8 +160,6 @@ function localizedDecimal(symbols: Intl.NumberFormat) {
       primary = Array.from(value).length;
     }
   }
-  const digits = Array.from({ length: 10 }, (_, digit) => symbols.format(digit));
-
   function localize(text: string): string {
     return text.replace(/[0-9.]/gu, (symbol) =>
       symbol === '.' ? decimal : (digits[Number(symbol)] ?? symbol),
@@ -132,7 +182,7 @@ function localizedDecimal(symbols: Intl.NumberFormat) {
     return finiteNumber(Number(`${parsed.sign}${parsed.digits}e${String(parsed.power - scale)}`));
   }
 
-  return [localize, parse, minus] as const;
+  return [localize, parse, minus, digits] as const;
 }
 
 function trimNumber(text: string): string {
@@ -155,15 +205,16 @@ export function createNumberCodec(
   const plain = formatter(locale) ?? new Intl.NumberFormat();
   const formatted = options ? formatter(plain.resolvedOptions().locale, options) : undefined;
   const settings = (formatted ?? plain).resolvedOptions();
-  const [localize, parseLocalized, minus] = localizedDecimal(
+  const [localize, parseLocalized, minus, digits] = localizedDecimal(
     new Intl.NumberFormat(settings.locale, { numberingSystem: settings.numberingSystem }),
   );
   const percent = settings.style === 'percent' ? 2 : 0;
-  const affixes = [1, -1, 1234.5, -1234.5].flatMap((sample) =>
-    (formatted?.formatToParts(sample) ?? [])
-      .filter(({ type }) => type === 'currency' || type === 'unit' || type === 'percentSign')
-      .map(({ value }) => value),
-  );
+  const affixes =
+    formatted && (percent || settings.style === 'currency' || settings.style === 'unit')
+      ? [1, -1, 1234.5, -1234.5].flatMap((sample) =>
+          formatAffixes(formatted, sample, digits, minus),
+        )
+      : [];
 
   function edit(value: number): string {
     const text = String(value);

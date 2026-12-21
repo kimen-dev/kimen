@@ -9,6 +9,7 @@ export interface ChipGripProps {
   readonly reorderLabel: string;
   readonly reorderHelp: string | undefined;
   readonly actionRef: ((node: ChipTarget | null) => void) | undefined;
+  readonly onPressedChange: (pressed: boolean) => void;
 }
 
 interface ChipGroupItem {

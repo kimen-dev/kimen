@@ -1,4 +1,5 @@
 // @spec:295-react-native-expo-gallery
+import type { KiFormSchema } from '@kimen/react-native/ki-form';
 import { afterAll, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { requireNativeModule } from 'expo';
@@ -96,6 +97,38 @@ const combinations = pages.flatMap((page) =>
   ),
 );
 
+const numberPage = pages.find(({ tag }) => tag === 'ki-number-input');
+if (!numberPage) throw new Error('Missing number input gallery');
+it.each(
+  appearances.flatMap(({ theme, scheme }) =>
+    numberPage.examples.map((example, state) => ({ theme, scheme, example, state })),
+  ),
+)(
+  'S1 renders number input state $state without formatToParts ($theme.id $scheme)',
+  async ({ theme, scheme, example }) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const descriptor = Object.getOwnPropertyDescriptor(
+      Intl.NumberFormat.prototype,
+      'formatToParts',
+    );
+    Object.defineProperty(Intl.NumberFormat.prototype, 'formatToParts', {
+      configurable: true,
+      value: undefined,
+    });
+    try {
+      await render(
+        <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme }}>
+          <Example node={example} />
+        </Presentation>,
+      );
+      expect(screen.getAllByRole('adjustable').length).toBeGreaterThan(0);
+    } finally {
+      if (descriptor)
+        Object.defineProperty(Intl.NumberFormat.prototype, 'formatToParts', descriptor);
+    }
+  },
+);
+
 afterAll(() => {
   console.log(`Rendered fixture invariants ${JSON.stringify(checked)}`);
 });
@@ -128,6 +161,17 @@ it.each(combinations)(
       await act(async () => {
         await jest.advanceTimersByTimeAsync(500);
       });
+      // Schema field editors can suspend on their first mount. A fully
+      // rendered schema fixture includes its visible field labels.
+      const schema =
+        fixture.tag === 'ki-form'
+          ? (fixture.props['schema'] as KiFormSchema | undefined)
+          : undefined;
+      if (schema) {
+        for (const [name, field] of Object.entries(schema.properties)) {
+          await within(example).findByText(field.title ?? name);
+        }
+      }
       checked.states += 1;
       const stateViolations: string[] = [];
       if (theme === themes[0] && scheme === 'light' && density === 'default')
@@ -1360,6 +1404,7 @@ it('S4 validates, focuses, submits and resets the authored shipping address', as
   await render(<Gallery />);
   await openComponent('ki-form');
   await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  await screen.findByLabelText('City Required');
   const city = () => screen.getByLabelText('City Required');
   const send = () => fireEvent.press(screen.getByRole('button', { name: 'Send' }));
   const error = () => screen.getByRole('button', { name: 'City: Required' });

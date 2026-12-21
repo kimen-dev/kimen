@@ -74,7 +74,10 @@ it('S2 S10 passes an over-limit host draft to TextInput and reports the error on
   expect(editor).toHaveProp('maxLength', 4);
   expect(screen.getByText('4 / 3')).toBeOnTheScreen();
   expect(editor).toHaveProp('value', 'ABCD');
-  expect(editor).toHaveProp('accessibilityHint', 'Shorten the text to fit the character limit.');
+  expect(editor).toHaveProp(
+    'accessibilityHint',
+    'Shorten the text to fit the character limit. · 4 / 3',
+  );
 });
 
 it.each(['android', 'ios'] as const)(
@@ -103,7 +106,7 @@ it.each(['android', 'ios'] as const)(
     expect(screen.getByText('4 / 3')).toBeOnTheScreen();
     expect(editor()).toHaveProp(
       'accessibilityHint',
-      'Shorten the text to fit the character limit.',
+      'Shorten the text to fit the character limit. · 4 / 3',
     );
     const backspaceCapacity = ceiling - displayed.length + 1;
     if (os === 'android' || backspaceCapacity > 0) {
@@ -113,7 +116,7 @@ it.each(['android', 'ios'] as const)(
     expect(editor()).toHaveProp('value', 'ABC');
     expect(editor()).toHaveProp('maxLength', 3);
     expect(screen.getByText('3 / 3')).toBeOnTheScreen();
-    expect(editor().props.accessibilityHint).toBeUndefined();
+    expect(editor().props.accessibilityHint).toBe('3 / 3');
     expect(onInput.mock.calls).toEqual([[{ value: 'ABC' }]]);
   },
 );
@@ -242,7 +245,7 @@ it('S4 exposes help and announces when a native edit reaches the limit', async (
     [tokens],
   );
   const editor = screen.getByLabelText('Notes');
-  expect(editor).toHaveProp('accessibilityHint', 'Keep it short');
+  expect(editor).toHaveProp('accessibilityHint', 'Keep it short · 0 / 3');
   await fireEvent.changeText(editor, 'ABC');
   expect(speak).toHaveBeenLastCalledWith('3 / 3', { queue: true });
 });

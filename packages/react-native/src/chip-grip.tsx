@@ -8,7 +8,13 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { FormFocusRing } from './form-focus-ring.js';
 import { useComponentTheme } from './theme-context.js';
 
-export function ChipGrip({ label, reorderLabel, reorderHelp, actionRef }: ChipGripProps) {
+export function ChipGrip({
+  label,
+  reorderLabel,
+  reorderHelp,
+  actionRef,
+  onPressedChange,
+}: ChipGripProps) {
   const { tokens } = useComponentTheme('ki-chip');
   const group = use(ChipGroupItemContext);
   const reorder = group?.reorder;
@@ -50,6 +56,12 @@ export function ChipGrip({ label, reorderLabel, reorderHelp, actionRef }: ChipGr
         accessibilityActions={actions}
         accessibilityState={{ selected: reorder.picked }}
         onPress={pick}
+        onPressIn={() => {
+          onPressedChange(true);
+        }}
+        onPressOut={() => {
+          onPressedChange(false);
+        }}
         onAccessibilityTap={pick}
         onAccessibilityAction={({ nativeEvent: { actionName } }) => {
           if (actionName === 'next' || actionName === 'previous') group.move(actionName, label);
@@ -65,16 +77,23 @@ export function ChipGrip({ label, reorderLabel, reorderHelp, actionRef }: ChipGr
           minHeight: target,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: reorder.picked ? tokens['ki-chip-selected-bg'] : undefined,
           borderRadius: radius,
         }}
       >
-        <DecorativeGlyph
-          name="grip-vertical"
-          size={tokens['ki-chip-icon-size']}
-          ink={tokens[reorder.picked ? 'ki-chip-selected-fg' : 'ki-chip-fg']}
-          strokeWidth={tokens['ki-control-border-width']}
-        />
+        <View
+          style={{
+            backgroundColor: reorder.picked ? tokens['ki-chip-selected-bg'] : undefined,
+            borderRadius: radius,
+            padding: tokens['ki-chip-grip-inset'],
+          }}
+        >
+          <DecorativeGlyph
+            name="grip-vertical"
+            size={tokens['ki-chip-icon-size']}
+            ink={tokens[reorder.picked ? 'ki-chip-selected-fg' : 'ki-chip-fg']}
+            strokeWidth={tokens['ki-control-border-width']}
+          />
+        </View>
         {focused && <FormFocusRing tokens={tokens} radius={radius} />}
       </Pressable>
     </View>

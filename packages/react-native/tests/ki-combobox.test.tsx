@@ -7,15 +7,21 @@ import { increasedTheme } from './visual-contrast.fixture.js';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager, Text, View } from 'react-native';
+import { Dimensions, I18nManager, Text, View } from 'react-native';
 import { KiCombobox } from '@kimen/react-native/ki-combobox';
 import { KiOption } from '@kimen/react-native/ki-option';
 import { tokens as chip } from '@kimen/react-native/theme/onmars/ki-chip';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-combobox';
 import { modal } from './overlay-support.js';
-import { announce, hosts, renderThemed, state, styles, themed } from './support.js';
+import { announce, first, hosts, renderThemed, state, styles, themed } from './support.js';
 
 const groups = [tokens, chip];
+const fieldSurface = () =>
+  first(
+    hosts('View').filter(
+      (node) => styles(node).borderRadius === 10 && styles(node).borderWidth === 1,
+    ),
+  );
 const options = [
   <KiOption key="r" value="ro">
     Rome
@@ -587,4 +593,55 @@ it('[095 S26] hides the label from view and keeps it as the field name', async (
   );
   expect(screen.queryByText('Assignee')).toBeNull();
   expect(screen.getByRole('combobox', { name: 'Assignee' })).toBeOnTheScreen();
+});
+
+it('[095 S17] contains selected tags and the editor inside one field outline', async () => {
+  await renderThemed(
+    <KiCombobox label="Labels" multiple value={['ro', 'pa']}>
+      {options}
+    </KiCombobox>,
+    { groups, scheme: 'light' },
+  );
+  const shell = fieldSurface();
+  const field = screen.getByRole('combobox', { name: 'Labels' });
+  expect(shell.children).toContain(field);
+  expect(within(shell).getByRole('button', { name: 'Remove Rome' })).toBeOnTheScreen();
+  expect(styles(field).borderWidth).toBeUndefined();
+  expect(styles(shell).flexWrap).toBe('wrap');
+});
+
+it('[095 S13] paints the active placeholder with supporting ink and the disabled field with disabled roles', async () => {
+  const view = await renderThemed(
+    <KiCombobox label="Country" placeholder="Search countries">
+      {options}
+    </KiCombobox>,
+    { groups, scheme: 'light' },
+  );
+  const field = () => screen.getByRole('combobox', { name: 'Country' });
+  expect(field()).toHaveProp('placeholderTextColor', '#5e5953');
+  const enabled = styles(fieldSurface());
+  await view.rerender(
+    themed(
+      <KiCombobox label="Country" placeholder="Search countries" disabled>
+        {options}
+      </KiCombobox>,
+      { groups, scheme: 'light' },
+    ),
+  );
+  expect(field()).toHaveProp('editable', false);
+  expect(styles(fieldSurface()).backgroundColor).not.toBe(enabled.backgroundColor);
+  expect(styles(fieldSurface()).borderColor).not.toBe(enabled.borderColor);
+  expect(styles(screen.getByText('Country')).color).toBe(styles(field()).color);
+});
+
+it('[095 S13] [095 S17] reserves enough editor height for 200% text', async () => {
+  const window = Dimensions.get('window');
+  Dimensions.set({ window: { ...window, fontScale: 2 }, screen: { ...window, fontScale: 2 } });
+  try {
+    await renderThemed(<KiCombobox label="Labels" placeholder="Add a label" />, { groups });
+    expect(styles(screen.getByRole('combobox')).minHeight).toBeGreaterThanOrEqual(48);
+    expect(styles(screen.getByRole('combobox')).flexBasis).toBe('100%');
+  } finally {
+    Dimensions.set({ window, screen: window });
+  }
 });

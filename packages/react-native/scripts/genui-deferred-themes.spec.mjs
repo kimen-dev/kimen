@@ -11,3 +11,7 @@ it.each([
 ])('preserves the reviewed theme groups for deferred views used by %s', (tag, groups) => {
   expect(nativeGenUiMap[tag].themeGroups).toEqual(expect.arrayContaining(groups));
 });
+
+it('keeps form clients on their existing token group when the built-in actions share button paint', () => {
+  expect(nativeGenUiMap['ki-form'].themeGroups).toEqual(['ki-form']);
+});

@@ -42,7 +42,7 @@ interface ChoiceLabel {
 export function KiCombobox(props: KiComboboxProps): ReactElement {
   const options = resolveKiComboboxProps(props);
   const localized = useLocalizer('ki-combobox');
-  const { tokens, direction, typography } = useComponentTheme('ki-combobox');
+  const { tokens, direction, typography, fontScale } = useComponentTheme('ki-combobox');
   const disabled = useFormDisabled(options.disabled);
   const initial = useRef<Selection>(options.defaultValue ?? '');
   const [picked, setPicked] = useState<Selection | undefined>(
@@ -210,6 +210,39 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     options.onKiInput?.({ value });
   }
 
+  const fontSize = Math.max(
+    typography['body-1'].fontSize,
+    tokens['ki-combobox-input-touch-font-size'],
+  );
+  const vertical = tokens['ki-layout-spacing-xxs'];
+  const height = Math.max(
+    tokens['ki-control-size-touch'],
+    tokens['ki-combobox-field-height'],
+    Math.max(typography['body-1'].lineHeight, fontSize) * fontScale + 2 * vertical,
+  );
+  const fullEditorRow =
+    Math.max(typography['body-1'].lineHeight, fontSize) * fontScale + 2 * vertical >
+    tokens['ki-control-size-touch'];
+  const fieldPaint = {
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
+    alignItems: 'center' as const,
+    gap: tokens['ki-layout-spacing-xs'],
+    borderColor: disabled
+      ? tokens['ki-outline-low-em']
+      : error
+        ? tokens['ki-outline-danger-high-em']
+        : tokens['ki-combobox-field-border'],
+    backgroundColor: tokens[disabled ? 'ki-surface-disabled-base-em' : 'ki-combobox-field-bg'],
+    borderWidth: tokens['ki-outline-hairline-width'],
+    borderRadius: tokens['ki-corner-field-surface'],
+    paddingStart: tokens['ki-layout-spacing-md'] * tokens['ki-density-space-scale'],
+    paddingEnd: tokens['ki-layout-spacing-md'] * tokens['ki-density-space-scale'],
+    outlineColor: focused && !disabled ? tokens['ki-focus-ring-color'] : undefined,
+    outlineWidth: focused && !disabled ? tokens['ki-focus-ring-width'] : undefined,
+    outlineOffset: focused && !disabled ? tokens['ki-focus-ring-offset'] : undefined,
+  };
+
   function input(modal: boolean) {
     return (
       <TextInput
@@ -239,6 +272,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         }
         onAccessibilityEscape={!modal && presented && !pickerReady ? dismiss : undefined}
         placeholder={options.placeholder}
+        placeholderTextColor={tokens[disabled ? 'ki-text-base-em' : 'ki-text-supporting']}
         onFocus={() => {
           if (modal && !presentation.active()) return;
           setFocused(true);
@@ -266,24 +300,14 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         submitBehavior={modal ? 'submit' : undefined}
         style={{
           ...typography['body-1'],
-          fontSize: Math.max(
-            typography['body-1'].fontSize,
-            tokens['ki-combobox-input-touch-font-size'],
-          ),
+          fontSize,
           minWidth: tokens['ki-control-size-touch'],
-          minHeight: Math.max(tokens['ki-control-size-touch'], tokens['ki-combobox-field-height']),
-          borderColor: error
-            ? tokens['ki-text-danger-high-em']
-            : tokens['ki-combobox-field-border'],
-          backgroundColor: tokens['ki-combobox-field-bg'],
-          color: tokens['ki-combobox-field-fg'],
-          borderWidth: tokens['ki-control-border-width'],
-          borderRadius: tokens['ki-control-radius-item'],
-          paddingStart: tokens['ki-layout-spacing-sm'],
-          paddingEnd: tokens['ki-layout-spacing-sm'],
-          outlineColor: focused ? tokens['ki-focus-ring-color'] : undefined,
-          outlineWidth: focused ? tokens['ki-focus-ring-width'] : undefined,
-          outlineOffset: focused ? tokens['ki-focus-ring-offset'] : undefined,
+          flexBasis: fullEditorRow ? `${String(100)}%` : tokens['ki-combobox-input-basis'],
+          flexGrow: 1,
+          flexShrink: 1,
+          minHeight: height,
+          color: tokens[disabled ? 'ki-text-base-em' : 'ki-combobox-field-fg'],
+          paddingVertical: vertical,
           ...singleLineInput(),
         }}
       />
@@ -296,47 +320,46 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
         <Text
           accessible={false}
           importantForAccessibility="no"
-          style={{ ...typography['body-1'], color: tokens['ki-combobox-field-fg'] }}
+          style={{
+            ...typography['body-1'],
+            color: tokens[disabled ? 'ki-text-base-em' : 'ki-combobox-field-fg'],
+          }}
         >
           {options.label}
         </Text>
       )}
-      {options.multiple && selected.length > 0 && (
-        <View
-          style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-xs'] }}
-        >
-          {chips.map(({ display, value, name }) => {
-            const collision = chips.some(
-              (peer) => peer.value !== value && (peer.value === name || peer.name === name),
-            );
-            return (
-              <ChipControl
-                key={value}
-                label={display.trim()}
-                options={resolveKiChipProps({
-                  value,
-                  type: 'input',
-                  removable: true,
-                  disabled: disabled,
-                  children: display,
-                  removeAriaLabel: localized('removeLabel', options.removeLabel).replaceAll(
-                    '{label}',
-                    () => (collision ? value : name),
-                  ),
-                  onKiRemove: () => {
-                    if (!disabled) {
-                      commit(selected.filter((item) => item !== value));
-                      focusOverlayTarget(opener.current);
-                    }
-                    return false;
-                  },
-                })}
-              />
-            );
-          })}
-        </View>
-      )}
-      {input(false)}
+      <View style={fieldPaint}>
+        {chips.map(({ display, value, name }) => {
+          const collision = chips.some(
+            (peer) => peer.value !== value && (peer.value === name || peer.name === name),
+          );
+          return (
+            <ChipControl
+              key={value}
+              label={display.trim()}
+              options={resolveKiChipProps({
+                value,
+                type: 'input',
+                removable: true,
+                disabled: disabled,
+                children: display,
+                removeAriaLabel: localized('removeLabel', options.removeLabel).replaceAll(
+                  '{label}',
+                  () => (collision ? value : name),
+                ),
+                onKiRemove: () => {
+                  if (!disabled) {
+                    commit(selected.filter((item) => item !== value));
+                    focusOverlayTarget(opener.current);
+                  }
+                  return false;
+                },
+              })}
+            />
+          );
+        })}
+        {input(false)}
+      </View>
       <FieldMessage error={error} help={options.helpText} />
       {(presented || pickerReady) && (
         <Suspense fallback={null}>
@@ -350,7 +373,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
             editor={editor}
             dismiss={dismiss}
             choose={choose}
-            header={input(true)}
+            header={<View style={fieldPaint}>{input(true)}</View>}
             onMount={setPickerReady}
           />
         </Suspense>

@@ -55,12 +55,31 @@ export function PickerField({
   start,
   testID,
 }: PickerFieldProps): ReactElement {
-  const { tokens, typography, direction, boldText } = useComponentTheme('ki-input');
+  const { tokens, typography, direction, boldText, density, fontScale } =
+    useComponentTheme('ki-input');
   const [focused, setFocused] = useState(false);
   const [editing, setEditing] = useState(false);
   const state = disabled ? 'disabled' : error ? 'invalid' : editing ? 'focus' : 'rest';
   const paint = textFieldAppearance(tokens, 'ki-input', 'ki-input', undefined, state, editing);
+  const date = glyph === 'calendar';
+  const dateShell = date
+    ? {
+        borderRadius: tokens['ki-control-radius-track'],
+        backgroundColor:
+          tokens[disabled ? 'ki-surface-disabled-base-em' : 'ki-date-picker-field-bg'],
+        borderStartWidth: tokens['ki-control-border-width'],
+        borderEndWidth: tokens['ki-control-border-width'],
+        borderTopWidth: tokens['ki-control-border-width'],
+        borderBottomWidth: tokens['ki-control-border-width'],
+        borderColor: tokens[disabled ? 'ki-outline-low-em' : 'ki-outline-control'],
+      }
+    : undefined;
   const targetSize = tokens['ki-control-size-touch'];
+  const fontSize =
+    density === 'touch'
+      ? Math.max(typography['body-1'].fontSize, tokens['ki-input-font-size-touch'])
+      : typography['body-1'].fontSize;
+  const paddingBlock = tokens['ki-layout-spacing-xxs'];
   const radius = tokens['ki-control-radius-item'];
   const ink = tokens[disabled ? 'ki-input-disabled-fg' : 'ki-input-rest-fg'];
   const androidDisabled = disabled && Platform.OS === 'android';
@@ -99,6 +118,7 @@ export function PickerField({
           flexDirection: 'row',
           alignItems: 'center',
           ...paint.shell,
+          ...dateShell,
           ...(state === 'invalid' && { borderColor: tokens['ki-text-danger-high-em'] }),
         }}
       >
@@ -126,9 +146,13 @@ export function PickerField({
             writingDirection: direction,
             fontWeight:
               tokens[boldText ? 'ki-typography-weight-body-bold' : 'ki-input-font-weight'],
-            color: paint.ink,
+            color: date && !disabled ? tokens['ki-date-picker-field-fg'] : paint.ink,
+            fontSize,
             flex: 1,
-            minHeight: targetSize,
+            minHeight: Math.max(
+              targetSize,
+              Math.max(fontSize, typography['body-1'].lineHeight) * fontScale + 2 * paddingBlock,
+            ),
             minWidth: targetSize,
             paddingStart: tokens['ki-input-padding-inline'],
             paddingEnd: tokens['ki-input-padding-inline'],

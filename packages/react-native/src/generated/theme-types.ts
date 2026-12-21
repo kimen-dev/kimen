@@ -2072,6 +2072,8 @@ export interface NativeComponentTokens {
   readonly "ki-number-input-stepper-bg": string;
   readonly "ki-number-input-stepper-disabled-fg": string;
   readonly "ki-number-input-stepper-fg": string;
+  readonly "ki-number-input-stepper-hover-bg": string;
+  readonly "ki-number-input-stepper-hover-fg": string;
   readonly "ki-number-input-stepper-padding-inline": number;
   readonly "ki-number-input-unit-bg": string;
   readonly "ki-number-input-unit-fg": string;

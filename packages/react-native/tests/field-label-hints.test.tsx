@@ -10,7 +10,7 @@ it('renders a checkbox with an accessible name and only a visible label hint', a
   await renderFields(<KiCheckbox accessibilityLabel="Regions" labelHint="(obligatorio)" />, [
     checkbox,
   ]);
-  expect(screen.getByRole('checkbox', { name: 'Regions' })).toBeOnTheScreen();
+  expect(screen.getByRole('checkbox', { name: 'Regions (obligatorio)' })).toBeOnTheScreen();
   expect(screen.getByText('(obligatorio)')).toBeOnTheScreen();
 });
 

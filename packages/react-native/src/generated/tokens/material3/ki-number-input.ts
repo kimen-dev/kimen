@@ -27,10 +27,12 @@ const data = { base: [{
   "ki-number-input-stepper-bg": "#00000000",
   "ki-number-input-stepper-disabled-fg": "#79747e",
   "ki-number-input-stepper-fg": "#1d1b20",
+  "ki-number-input-stepper-hover-bg": "#f3edf7",
+  "ki-number-input-stepper-hover-fg": "#1d1b20",
   "ki-number-input-stepper-padding-inline": 2,
   "ki-number-input-unit-bg": "#00000000",
   "ki-number-input-unit-fg": "#49454f",
-}, {}], dark: [{"ki-number-input-field-bg":"#1d1b20","ki-number-input-field-border":"#938f99","ki-number-input-field-disabled-bg":"#ffffff14","ki-number-input-field-disabled-border":"#36343b","ki-number-input-field-disabled-fg":"#938f99","ki-number-input-field-fg":"#e6e0e9","ki-number-input-field-focus-bg":"#1d1b20","ki-number-input-field-focus-fg":"#e6e0e9","ki-number-input-field-invalid-border":"#f2b8b5","ki-number-input-stepper-disabled-fg":"#938f99","ki-number-input-stepper-fg":"#e6e0e9","ki-number-input-unit-fg":"#cac4d0"},{}], profiles: {
+}, {}], dark: [{"ki-number-input-field-bg":"#1d1b20","ki-number-input-field-border":"#938f99","ki-number-input-field-disabled-bg":"#ffffff14","ki-number-input-field-disabled-border":"#36343b","ki-number-input-field-disabled-fg":"#938f99","ki-number-input-field-fg":"#e6e0e9","ki-number-input-field-focus-bg":"#1d1b20","ki-number-input-field-focus-fg":"#e6e0e9","ki-number-input-field-invalid-border":"#f2b8b5","ki-number-input-stepper-disabled-fg":"#938f99","ki-number-input-stepper-fg":"#e6e0e9","ki-number-input-stepper-hover-bg":"#211f26","ki-number-input-stepper-hover-fg":"#e6e0e9","ki-number-input-unit-fg":"#cac4d0"},{}], profiles: {
   "light/default/contrast-more": [{"ki-number-input-field-border":"#000000a3","ki-number-input-unit-fg":"#000000b8"},{}],
   "dark/default/contrast-more": [{"ki-number-input-field-border":"#ffffffa3","ki-number-input-unit-fg":"#ffffffb8"},{}],
 } } as const;

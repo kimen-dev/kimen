@@ -219,3 +219,18 @@ it('[075 S8] paints the group’s visible label with semantic theme ink', async 
   );
   expect(screen.getByText('Regions')).toHaveStyle({ color: '#cceeff' });
 });
+
+it('[075 S7] [281 S12] paints and presses the reorder grip within the input chip surface', async () => {
+  await renderThemed(chips(jest.fn()), { groups: [chip, group] });
+  const handle = grip('Priority');
+  const pill = handle.parent?.parent;
+  const paint = pill?.children.find(
+    (child) => typeof child !== 'string' && styles(child).backgroundColor === '#f3f0eb',
+  );
+  if (!paint || typeof paint === 'string') throw new Error('Missing chip paint around grip');
+  expect(styles(handle)).toMatchObject({ minWidth: 44, minHeight: 44 });
+  await fireEvent(handle, 'pressIn');
+  expect(styles(paint).transform).toEqual([{ scale: 0.98 }]);
+  await fireEvent(handle, 'pressOut');
+  expect(styles(paint).transform).toBeUndefined();
+});

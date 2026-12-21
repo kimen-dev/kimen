@@ -1,7 +1,7 @@
 import { composeRefs } from './compose-refs.js';
 import { use, useMemo, useEffect, useState } from 'react';
 import type { ComponentRef, ReactElement, ReactNode, Ref, RefObject } from 'react';
-import { Platform, Pressable, View, processColor } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import type {
   AccessibilityRole,
   AccessibilityState,
@@ -13,6 +13,7 @@ import type { OverlayFocusTarget } from './overlay-focus.js';
 
 import type { DisclosureHandlers } from './clearable-disclosure.js';
 import { ActivityRing } from './activity.js';
+import { buttonPaint, buttonShadow } from './button-paint.js';
 import type { KiButtonProps } from './generated/ki-button.js';
 import { GroupedControl } from './grouped-control.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
@@ -131,14 +132,14 @@ export function Control({
   const { hovered, pointer } = usePointerHover();
   const blocked = pending || !!disabled;
 
-  const palette = `ki-button-${variant === 'outline' ? 'secondary' : variant}-${tone}` as const;
   const interacting = (pressed || keyPressed) && !blocked;
   // Outline and toggle controls retain their own selection palette.
   const active = interacting && !toggle && variant !== 'outline';
   const showHover = hovered && !blocked && !interacting && !selected;
   const paint = disabled ? 'disabled' : active ? 'active' : showHover ? 'hover' : 'rest';
   const fallbackPaint = disabled ? 'disabled' : active ? 'active' : 'rest';
-  const basePalette = `${palette}-${fallbackPaint}` as const;
+  const base = buttonPaint(tokens, variant, tone, size, paint, fallbackPaint);
+  const { palette, fallbackPalette: basePalette } = base;
   const outlineRest = variant === 'outline' && !disabled;
   const prefix = iconOnly ? 'ki-icon-button' : 'ki-button';
   const outlinePaint = `${prefix}-outline-${showHover ? 'hover' : 'rest'}` as const;
@@ -159,22 +160,23 @@ export function Control({
     ? selectedPaint
       ? tokens[`${prefix}-outline-selected-border`]
       : tokens[`${outlinePaint}-border`]
-    : (tokens[`${palette}-${paint}-border`] ?? tokens[`${basePalette}-border`]);
-  const shape = tokens[`ki-button-${size}-radius`];
+    : base.borderColor;
+  const shape = base.radius;
   const radius = toggle
     ? tokens[`${prefix}-toggle-${selectedPaint ? 'selected-radius' : 'radius'}`]
     : shape;
   const iconSize = tokens[`${prefix}-${size}-icon-size`];
   const spinnerSize = tokens[`${prefix}-${size}-spinner-size`];
-  const logicalSize = iconOnly
-    ? tokens[`ki-icon-button-${size}-size`]
-    : tokens[`ki-button-${size}-height`];
-  const densityOffset = tokens['ki-density-control-offset'];
   const touchTarget = tokens['ki-control-size-touch'];
-  const controlSize = Math.max(
-    tokens['ki-density-target-min'],
-    iconOnly ? Math.min(logicalSize, logicalSize + densityOffset) : logicalSize + densityOffset,
-  );
+  const controlSize = iconOnly
+    ? Math.max(
+        tokens['ki-density-target-min'],
+        Math.min(
+          tokens[`ki-icon-button-${size}-size`],
+          tokens[`ki-icon-button-${size}-size`] + tokens['ki-density-control-offset'],
+        ),
+      )
+    : base.height;
   const targetSize = Math.max(controlSize, touchTarget);
   const hitWidth = iconOnly ? targetSize : touchTarget;
   const paintedHeight = joined ? targetSize : controlSize;
@@ -185,40 +187,10 @@ export function Control({
     ? undefined
     : toggle
       ? tokens[`${prefix}-toggle-unselected-hover-overlay`]
-      : variant === 'primary' ||
-          ((variant === 'secondary' || variant === 'tertiary') && tone === 'neutral')
-        ? tokens[`ki-button-${variant}-hover-overlay`]
-        : undefined;
-  const overlay = !active
-    ? showHover
-      ? hoverOverlay
-      : undefined
-    : variant === 'primary'
-      ? tokens['ki-button-primary-active-overlay']
-      : tone === 'neutral' && (variant === 'secondary' || variant === 'tertiary')
-        ? tokens['ki-button-secondary-active-overlay']
-        : undefined;
-  const shadow =
-    variant === 'outline'
-      ? undefined
-      : (tokens[`ki-button-${variant}-${paint}-shadow`] ??
-        tokens[`ki-button-${variant}-${fallbackPaint}-shadow`]);
-  // Android 7–8 can draw elevation shadows but ignores outset box shadows.
-  const legacyShadow = Platform.OS === 'android' && Platform.Version < 28;
-  const elevation = legacyShadow
-    ? shadow?.reduce<number | undefined>((depth, layer) => {
-        if (layer.inset) return depth;
-        const color = processColor(layer.color);
-        if (typeof color !== 'number' || color >>> 24 === 0) return depth;
-        return Math.max(
-          depth ?? tokens['ki-layout-spacing-zero'],
-          Math.abs(layer.offsetX),
-          Math.abs(layer.offsetY),
-          layer.blurRadius,
-          layer.spreadDistance,
-        );
-      }, undefined)
-    : undefined;
+      : base.hoverOverlay;
+  const overlay = active ? base.activeOverlay : showHover ? hoverOverlay : undefined;
+  const { shadow } = base;
+  const { boxShadow, elevation } = buttonShadow(tokens, shadow);
   let pressCue: ReactElement | undefined;
   let backing: string | undefined;
   if (group?.resolveInk) {
@@ -335,7 +307,7 @@ export function Control({
           ...group?.corners,
           borderWidth: tokens['ki-button-border-width'],
           borderStartWidth: group?.startBorder,
-          boxShadow: legacyShadow || backing !== undefined ? undefined : shadow,
+          boxShadow: backing !== undefined ? undefined : boxShadow,
           elevation,
           ...(focused && !disabled
             ? {

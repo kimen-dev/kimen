@@ -18,6 +18,7 @@ export function KiRadio(props: KiRadioProps): ReactElement {
   const group = use(RadioOption);
   const [selected, setSelected] = useState(false);
   const { tokens, boldText, reducedMotion } = useComponentTheme('ki-radio');
+  const metric = group?.size === 'sm' ? 'ki-radio-sm' : 'ki-radio';
   const checked = group?.checked ?? selected;
   const disabled = options.disabled || Boolean(group?.disabled);
   const recordTarget = group?.recordTarget;
@@ -40,19 +41,16 @@ export function KiRadio(props: KiRadioProps): ReactElement {
       disabled={disabled}
       controlRef={android && recordTarget ? bindTarget : undefined}
       navigation={group?.navigation}
-      minTarget={tokens['ki-radio-min-target']}
-      gap={tokens['ki-radio-gap']}
+      minTarget={tokens[`${metric}-min-target`]}
+      gap={tokens[`${metric}-gap`]}
       labelStyle={{
         fontFamily: tokens['ki-typography-family-base'],
-        fontSize:
-          group?.size === 'sm'
-            ? tokens['ki-typography-size-body']
-            : tokens['ki-radio-label-font-size'],
-        lineHeight: tokens['ki-radio-label-line-height'],
+        fontSize: tokens[`${metric}-label-font-size`],
+        lineHeight: tokens[`${metric}-label-line-height`],
         fontWeight: boldText
           ? tokens['ki-typography-weight-body-bold']
           : tokens['ki-radio-label-font-weight'],
-        color: disabled ? tokens['ki-text-base-em'] : tokens['ki-text-high-em'],
+        color: tokens['ki-text-high-em'],
         flexShrink: 1,
       }}
       indicator={(pressed, focused) => {
@@ -65,8 +63,8 @@ export function KiRadio(props: KiRadioProps): ReactElement {
             style={{
               alignItems: 'center',
               justifyContent: 'center',
-              width: tokens['ki-radio-control-size'],
-              height: tokens['ki-radio-control-size'],
+              width: tokens[`${metric}-control-size`],
+              height: tokens[`${metric}-control-size`],
               borderRadius: tokens['ki-radio-control-radius'],
               borderWidth: tokens['ki-radio-border-width'],
               borderColor: tokens[`ki-radio-${state}-${paint}-border`],
@@ -83,8 +81,8 @@ export function KiRadio(props: KiRadioProps): ReactElement {
             {checked && (
               <View
                 style={{
-                  width: tokens['ki-radio-dot-size'],
-                  height: tokens['ki-radio-dot-size'],
+                  width: tokens[`${metric}-dot-size`],
+                  height: tokens[`${metric}-dot-size`],
                   borderRadius: tokens['ki-radio-control-radius'],
                   backgroundColor: tokens[`ki-radio-${state}-${paint}-fg`],
                   boxShadow: tokens['ki-radio-dot-shadow'],
