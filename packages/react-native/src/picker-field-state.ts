@@ -116,6 +116,7 @@ export function usePickerField(
     text: draft ?? codec.format(value),
     error,
     edit(text: string) {
+      if (options.disabled) return;
       custom.withdraw();
       setDraft(text);
     },
