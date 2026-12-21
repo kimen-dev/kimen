@@ -373,9 +373,13 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
             },
           };
         } else if (
-          ['ki-fab', 'ki-fab-menu-item', 'ki-breadcrumb-item', 'ki-mobile-nav-item', 'ki-tree-item'].includes(
-            tag,
-          )
+          [
+            'ki-fab',
+            'ki-fab-menu-item',
+            'ki-breadcrumb-item',
+            'ki-mobile-nav-item',
+            'ki-tree-item',
+          ].includes(tag)
         ) {
           props.href ??= entry.props.href;
           if (tag === 'ki-mobile-nav-item') {

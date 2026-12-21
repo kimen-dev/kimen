@@ -1639,6 +1639,7 @@ it('S8 displays a written determinate value alongside the accessible progressbar
     max: 100,
     now: 0,
   });
+});
 
 it('S25 projects an authored FAB menu item anchor as a single navigation action', async () => {
   const page = pages.find(({ tag }) => tag === 'ki-fab-menu-item');
