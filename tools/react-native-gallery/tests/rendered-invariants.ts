@@ -687,7 +687,11 @@ export function inspectNamedGlyphs(
   for (const node of expected) {
     const label = String(node.props['label'] ?? '');
     const buttons = example.queryAll((host) => control(host) && name(host) === label);
-    const glyphs = [...fixtureNodes(node)]
+    const selected = node.props['selected'] === true || node.props['pressed'] === true;
+    const selectedSlot = node.slots['selectedSlot'];
+    const content = selected && selectedSlot?.length ? selectedSlot : node.children;
+    const glyphs = content
+      .flatMap((child) => [...fixtureNodes(child)])
       .filter(({ tag }) => tag === 'ki-icon' || tag === 'svg')
       .map(({ props }) => props['nativeGlyph'] ?? props['name']);
     for (const glyph of glyphs) {

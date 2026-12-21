@@ -861,6 +861,7 @@ it('S1 copies the exact authored text and announces success or the missing sourc
   await next();
   await next();
   await next();
+  expect(screen.getByText('Press the copy action to preview the success glyph.')).toBeVisible();
   await fireEvent.press(screen.getByRole('button', { name: 'Copy token' }));
   expect(requireNativeModule).toHaveBeenCalledWith('ExpoClipboard');
   expect(nativeWrite).toHaveBeenCalledTimes(1);
@@ -869,6 +870,7 @@ it('S1 copies the exact authored text and announces success or the missing sourc
 
   await next();
   await next();
+  expect(screen.getByText('Press Copy code to preview the error glyph.')).toBeVisible();
   await fireEvent.press(screen.getByRole('button', { name: 'Copy code' }));
   expect(announce).toHaveBeenLastCalledWith("Couldn't copy", { queue: true });
   expect(nativeWrite).toHaveBeenCalledTimes(1);
@@ -1428,4 +1430,81 @@ it('S6 names what sets a state apart and themes the search keyboard', async () =
   await openComponent('ki-button');
   await fireEvent.press(screen.getByRole('button', { name: copy.next }));
   expect(screen.getByText(/variant secondary/u)).toBeOnTheScreen();
+});
+
+it('S25 projects an authored FAB menu item anchor as a single navigation action', async () => {
+  const page = pages.find(({ tag }) => tag === 'ki-fab-menu-item');
+  const example = page?.examples.find((node) => node.props['href'] === '/events/new');
+  const theme = themes.find((entry) => entry.id === 'onmars');
+  if (!example || !theme) throw new Error('Missing authored FAB menu item or theme');
+  expect(example.children).toEqual(['New event link']);
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={example} />
+    </Presentation>,
+  );
+  expect(screen.getAllByRole('link', { name: 'New event link' })).toHaveLength(1);
+  expect(screen.queryByRole('menuitem')).toBeNull();
+  await fireEvent.press(screen.getByRole('link', { name: 'New event link' }));
+  expect(screen.getByText(copy.openedRoute('/events/new'))).toBeVisible();
+});
+
+it('S17 projects the neutral authored link with its own styling', async () => {
+  const page = pages.find(({ tag }) => tag === 'ki-link');
+  const example = page?.examples.find(
+    (node) =>
+      node.props['variant'] === 'neutral' &&
+      node.children.some((child) => typeof child !== 'string' && child.tag === 'ki-link'),
+  );
+  const theme = themes.find((entry) => entry.id === 'onmars');
+  if (!example || !theme) throw new Error('Missing authored neutral link or theme');
+  expect(example.children).toEqual([
+    expect.objectContaining({
+      tag: 'ki-link',
+      props: expect.objectContaining({ variant: 'neutral', underline: 'hover' }),
+    }),
+  ]);
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={example} />
+    </Presentation>,
+  );
+  expect(StyleSheet.flatten(screen.getByText('Changelog').props['style']).color).toBe('#181613');
+  expect(screen.getAllByRole('link', { name: 'Changelog' })).toHaveLength(1);
+});
+
+it('S19 preserves the selected bookmark SVG fill', async () => {
+  const page = pages.find(({ tag }) => tag === 'ki-icon-button');
+  const selected = page?.examples.find(
+    (node) =>
+      node.props['label'] === 'Bookmark' &&
+      node.props['variant'] === 'outline' &&
+      node.props['selected'],
+  );
+  const theme = themes.find((entry) => entry.id === 'onmars');
+  if (!selected || !theme) throw new Error('Missing selected bookmark or theme');
+  expect(selected.slots['selectedSlot']).toEqual([
+    expect.objectContaining({
+      tag: 'svg',
+      props: expect.objectContaining({ fill: 'currentColor' }),
+    }),
+  ]);
+  expect(selected.slots['selectedSlot']?.[0]).not.toEqual(
+    expect.objectContaining({ props: expect.objectContaining({ nativeGlyph: 'bookmark' }) }),
+  );
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={selected} />
+    </Presentation>,
+  );
+  const toggle = screen.getByRole('togglebutton', { name: 'Bookmark' });
+  const [glyph] = toggle.queryAll((node) => String(node.type).startsWith('RNSVGSvg'));
+  expect(glyph?.props['color']).toBe('#ffffff');
+  expect(glyph?.props['bbWidth']).toBe(20);
+  expect(
+    toggle
+      .queryAll((node) => String(node.type).startsWith('RNSVGGroup'))
+      .map((node) => node.props['fill']),
+  ).toContainEqual({ type: 2 });
+  expectSvgOutput(toggle, authoredSvgShapes(selected));
 });
