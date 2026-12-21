@@ -56,6 +56,7 @@ export function OverlayArrow({
       }}
     >
       <Svg
+        testID="kimen-overlay-arrow"
         width={horizontalExtent}
         height={verticalExtent}
         viewBox={`${String(-borderWidth)} ${String(-borderWidth)} ${String(horizontalExtent)} ${String(verticalExtent)}`}

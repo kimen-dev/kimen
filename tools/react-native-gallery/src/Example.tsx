@@ -47,7 +47,7 @@ import {
   useState,
 } from 'react';
 import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref } from 'react';
-import { AccessibilityInfo, Image, Pressable, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Image, Pressable, TextInput, View } from 'react-native';
 import type { PressableProps } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import hills from '../assets/hills.png';
@@ -65,11 +65,6 @@ const ActionFeedback = createContext<((label: string) => void) | null>(null);
 function metroImageUri() {
   const uri = Image.resolveAssetSource(hills)?.uri;
   return uri && /^https?:\/\//u.test(uri) ? uri : '';
-}
-
-function LinkCaption({ children }: { readonly children: string }) {
-  const { tokens } = useKimenTheme();
-  return <Text style={{ fontSize: tokens['ki-typography-size-body'] }}>{children}</Text>;
 }
 
 function nativeExample(
@@ -121,8 +116,6 @@ function nativeExample(
     Component,
     { key, ...props, ...slots, ...clipboard, ...toggle, ...overrides },
     ...node.children.map((child, index) => {
-      if (node.tag === 'ki-link' && typeof child === 'string')
-        return <LinkCaption key={index}>{child}</LinkCaption>;
       if (node.tag === 'ki-wizard-step' && typeof child === 'string') {
         return <GalleryText key={index}>{child}</GalleryText>;
       }
