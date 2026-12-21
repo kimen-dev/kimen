@@ -84,6 +84,8 @@ interface ControlProps {
   readonly toggle?: boolean;
   readonly selected?: boolean;
   readonly iconOnly?: boolean;
+  readonly borderless?: boolean;
+  readonly stretch?: boolean;
   readonly counter?: ReactNode;
   readonly onActivate: () => void;
   readonly children: (ink: string, background: string) => ReactNode;
@@ -111,6 +113,8 @@ export function Control({
   toggle,
   selected,
   iconOnly,
+  borderless,
+  stretch,
   counter,
   onActivate,
   children,
@@ -160,6 +164,7 @@ export function Control({
       ? tokens[`${prefix}-outline-selected-border`]
       : tokens[`${outlinePaint}-border`]
     : (tokens[`${palette}-${paint}-border`] ?? tokens[`${basePalette}-border`]);
+  if (borderless) borderColor = tokens['ki-surface-transparent'];
   const shape = tokens[`ki-button-${size}-radius`];
   const radius = toggle
     ? tokens[`${prefix}-toggle-${selectedPaint ? 'selected-radius' : 'radius'}`]
@@ -320,7 +325,7 @@ export function Control({
         minWidth: hitWidth,
         minHeight: touchTarget,
         flexGrow: joined ? 1 : undefined,
-        alignSelf: width ? 'stretch' : 'flex-start',
+        alignSelf: stretch || width ? 'stretch' : 'flex-start',
         justifyContent: 'center',
         alignItems: iconOnly ? 'center' : 'stretch',
         width: iconOnly ? undefined : width,
