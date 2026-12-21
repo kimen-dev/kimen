@@ -1429,3 +1429,76 @@ it('S6 names what sets a state apart and themes the search keyboard', async () =
   await fireEvent.press(screen.getByRole('button', { name: copy.next }));
   expect(screen.getByText(/variant secondary/u)).toBeOnTheScreen();
 });
+
+it('S1 preserves the authored S9 flat meter bar overrides in the rendered fixture', async () => {
+  const theme = themes.find(({ id }) => id === 'onmars');
+  const flat = pages
+    .find(({ tag }) => tag === 'ki-meter')
+    ?.examples.find(({ props }) => props['label'] === 'Flat bar');
+  if (!flat || !theme) throw new Error('Missing flat meter fixture');
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={flat} />
+    </Presentation>,
+  );
+  expect(flat.tokenOverrides).toMatchObject({
+    'ki-meter-track-radius': 2,
+    'ki-meter-track-edge-width': 0,
+    'ki-meter-track-size': 6,
+  });
+  const root = screen.getByTestId('ki-meter', { includeHiddenElements: true });
+  const edge = root.queryAll(
+    (node) => node.type === 'View' && StyleSheet.flatten(node.props['style'])?.borderRadius === 2,
+  );
+  expect(edge.some((node) => StyleSheet.flatten(node.props['style'])?.borderWidth === 0)).toBe(
+    true,
+  );
+  expect(
+    root
+      .queryAll((node) => node.type.startsWith('RNSVGSvgView'))
+      .some((node) => node.props['vbHeight'] === 6),
+  ).toBe(true);
+});
+
+it.each([
+  'Runs per day',
+  'Runs by weekday',
+  'Runs by team and day',
+  'Workspace activation',
+  'Model evaluation',
+  'Team share',
+])(
+  'S3 previews %s SVG geometry and text at the same effective 200 percent scale',
+  async (heading) => {
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+    const theme = themes.find(({ id }) => id === 'onmars');
+    const example = pages
+      .find(({ tag }) => tag === 'ki-chart')
+      ?.examples.find(({ props }) => props['heading'] === heading);
+    if (!theme || !example) throw new Error('Missing authored chart fixture');
+    const preview = (largeText: boolean) => (
+      <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), largeText }}>
+        <Example node={example} />
+      </Presentation>
+    );
+    const view = await render(preview(false));
+    const geometry = () => {
+      const root = screen.getByTestId('ki-chart');
+      const svg = root.queryAll((node) => node.type.startsWith('RNSVGSvgView'))[0];
+      const label = root.queryAll((node) => node.type === 'RNSVGText')[0];
+      if (!svg || !label) throw new Error('Expected plot and labels');
+      return {
+        width: Number(svg.props['bbWidth']),
+        height: Number(svg.props['bbHeight']),
+        size: Number((label.props['font'] as { fontSize: number | string }).fontSize),
+      };
+    };
+    const normal = geometry();
+    await view.rerender(preview(true));
+    expect(geometry()).toEqual({
+      width: normal.width * 2,
+      height: normal.height * 2,
+      size: normal.size * 2,
+    });
+  },
+);

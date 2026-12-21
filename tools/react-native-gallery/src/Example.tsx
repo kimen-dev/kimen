@@ -1267,6 +1267,7 @@ export function Example({ node }: { readonly node: FixtureNode }) {
   return (
     <KimenThemeProvider
       theme={() => theme}
+      {...(node.tokenOverrides === undefined ? {} : { tokens: node.tokenOverrides })}
       onNavigate={(href) => setFeedback(copy.openedRoute(href))}
     >
       <ActionFeedback value={(label) => setFeedback(copy.activated(label))}>
