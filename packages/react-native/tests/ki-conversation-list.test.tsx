@@ -430,6 +430,7 @@ it.each(themeProfiles)('S2 paints a readable, themed search field in %o', async 
   const shell = search.parent;
   if (!shell) throw new Error('Expected input shell');
   const paint = styles(shell);
+  expect(styles(search).minWidth).toBeGreaterThanOrEqual(44);
   expect(
     formContrast(
       String(search.props.placeholderTextColor),

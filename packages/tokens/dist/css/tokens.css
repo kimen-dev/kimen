@@ -793,13 +793,14 @@
   --ki-contrast-more-filter-bar-fg:var(--ki-text-high-em);
   --ki-contrast-more-image-fallback-fg:var(--ki-text-supporting);
   --ki-contrast-more-indicator-dot-color:var(--ki-outline-strong);
-  --ki-contrast-more-list-border-color:var(--ki-contrast-more-card-border-color);
+  --ki-contrast-more-list-border-color:var(--ki-card-border-color);
   --ki-contrast-more-list-item-divider-color:var(--ki-outline-strong);
   --ki-contrast-more-rich-text-editor-divider-color:var(--ki-outline-strong);
   --ki-contrast-more-scene-ink-muted:var(--ki-text-high-em);
   --ki-contrast-more-scene-ink-subtle:var(--ki-text-high-em);
   --ki-contrast-more-select-separator-color:var(--ki-outline-strong);
-  --ki-contrast-more-sources-summary-border:var(--ki-contrast-more-outline-control);
+  --ki-contrast-more-sources-summary-border:var(--ki-outline-control);
+  --ki-contrast-more-sources-summary-border-width:var(--ki-size-border-hairline);
   --ki-contrast-more-stat-border:var(--ki-outline-strong);
   --ki-contrast-more-table-border:var(--ki-outline-strong);
   --ki-contrast-more-tabs-divider-color:var(--ki-outline-strong);
@@ -4198,6 +4199,7 @@
     --ki-select-placeholder-fg:var(--ki-contrast-more-select-placeholder-fg) !important;
     --ki-select-separator-color:var(--ki-contrast-more-select-separator-color) !important;
     --ki-sources-summary-border:var(--ki-contrast-more-sources-summary-border) !important;
+    --ki-sources-summary-border-width:var(--ki-contrast-more-sources-summary-border-width) !important;
     --ki-stat-border:var(--ki-contrast-more-stat-border) !important;
     --ki-table-border:var(--ki-contrast-more-table-border) !important;
     --ki-tabs-divider-color:var(--ki-contrast-more-tabs-divider-color) !important;
@@ -4247,6 +4249,7 @@
   --ki-select-placeholder-fg:var(--ki-contrast-more-select-placeholder-fg) !important;
   --ki-select-separator-color:var(--ki-contrast-more-select-separator-color) !important;
   --ki-sources-summary-border:var(--ki-contrast-more-sources-summary-border) !important;
+  --ki-sources-summary-border-width:var(--ki-contrast-more-sources-summary-border-width) !important;
   --ki-stat-border:var(--ki-contrast-more-stat-border) !important;
   --ki-table-border:var(--ki-contrast-more-table-border) !important;
   --ki-tabs-divider-color:var(--ki-contrast-more-tabs-divider-color) !important;

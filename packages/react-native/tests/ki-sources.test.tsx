@@ -201,24 +201,33 @@ it('S12 keeps the citation underline and open source card boundary in increased 
   ).toBeGreaterThanOrEqual(3);
 });
 
-it('S12 S18 centers the count and strengthens both sides of the summary edge', async () => {
-  const theme = themeSelector('onmars');
-  await renderThemed(
-    <KiSources>
-      <KiSource sourceTitle="Study" href="/study" />
-    </KiSources>,
-    {
-      ...options,
-      scheme: 'dark',
-      theme: (input) => theme({ ...input, increasedContrast: true }),
-    },
-  );
-  const style = styles(screen.getByRole('button', { name: '1 source' }));
-  expect(style.alignContent).toBe('center');
-  const fill = String(style.backgroundColor);
-  for (const surface of [fill, '#22201d'])
-    expect(formContrast(String(style.borderColor), surface, '#22201d')).toBeGreaterThanOrEqual(4.5);
-});
+it.each(
+  nativeThemeNames.flatMap((name) =>
+    (['light', 'dark'] as const).map((scheme) => ({ name, scheme })),
+  ),
+)(
+  'S12 S18 centers the count and draws a strong summary edge in $name $scheme',
+  async ({ name, scheme }) => {
+    const theme = themeSelector(name);
+    await renderThemed(
+      <KiSources>
+        <KiSource sourceTitle="Study" href="/study" />
+      </KiSources>,
+      {
+        groups: themeGroups(name, ...tags),
+        scheme,
+        theme: (input) => theme({ ...input, increasedContrast: true }),
+      },
+    );
+    const style = styles(screen.getByRole('button', { name: '1 source' }));
+    expect(style.alignContent).toBe('center');
+    expect(style.borderWidth).toBe(1);
+    const base = theme({ scheme, increasedContrast: true }).tokens['ki-surface-base'];
+    const fill = String(style.backgroundColor);
+    for (const surface of [fill, base])
+      expect(formContrast(String(style.borderColor), surface, base)).toBeGreaterThanOrEqual(4.5);
+  },
+);
 
 it('S2 S11 places the numbered source at the top and keeps metadata subordinate', async () => {
   await renderThemed(

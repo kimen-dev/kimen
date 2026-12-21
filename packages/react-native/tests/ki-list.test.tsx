@@ -17,6 +17,7 @@ import { tokens as materialList } from '@kimen/react-native/theme/material3/ki-l
 import { tokens as materialItem } from '@kimen/react-native/theme/material3/ki-list-item';
 
 import { first, hosts, renderThemed, styles, themed } from './support.js';
+import { formContrast } from '../src/form-contrast.js';
 import { accessories, accessoryTheme, activationPaths } from './list-accessory-cases.js';
 
 const theme = { groups: [tokens, itemTokens] };
@@ -138,3 +139,27 @@ it('S7 S10 composes compact padding with multiline typography and the touch floo
   );
   expect(styles(detail()).fontWeight).toBe(800);
 });
+
+it.each(['light', 'dark'] as const)(
+  'S14 draws a contrasting Material 3 list frame in %s increased contrast',
+  async (scheme) => {
+    const select = (settings: Parameters<typeof material>[0]) =>
+      material({ ...settings, increasedContrast: true });
+    await renderThemed(
+      <KiList label="Results">
+        <KiListItem>Report</KiListItem>
+      </KiList>,
+      {
+        scheme,
+        theme: select,
+        groups: [materialList, materialItem],
+      },
+    );
+    const frame = styles(screen.getByLabelText('Results'));
+    const base = select({ scheme }).tokens['ki-surface-base'];
+    expect(frame.borderWidth).toBe(1);
+    for (const surface of [base, String(frame.backgroundColor)]) {
+      expect(formContrast(String(frame.borderColor), surface, base)).toBeGreaterThanOrEqual(3);
+    }
+  },
+);

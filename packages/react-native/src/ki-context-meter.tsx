@@ -89,7 +89,12 @@ export function KiContextMeter(props: KiContextMeterProps): ReactElement {
             pressed && !reducedMotion ? [{ scale: tokens['ki-motion-scale-pressed'] }] : undefined,
         })}
       >
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View
+          testID="kimen-context-capacity-ring"
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
           <DeterminateRing
             size={buttonTokens['ki-button-md-icon-size'] ?? tokens['ki-glyph-size-md']}
             stroke={

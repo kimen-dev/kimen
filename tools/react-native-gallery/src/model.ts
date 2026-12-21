@@ -118,6 +118,7 @@ export interface FixtureNode {
   readonly tag: string;
   readonly state?: FixtureState;
   readonly fieldName?: string;
+  readonly messageAction?: 'good' | 'bad';
   readonly direction?: 'ltr' | 'rtl';
   readonly clockOffset?: number;
   readonly conversationDayOffsets?: Readonly<Record<string, number>>;

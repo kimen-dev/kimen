@@ -218,8 +218,13 @@
       "sources": {
         "summary-border": {
           "$type": "color",
-          "$value": "{ki.contrast-more.outline.control}",
-          "$description": "Visible sources boundary in increased contrast."
+          "$value": "{ki.outline.control}",
+          "$description": "Visible sources boundary in increased contrast at 4.5:1 or more."
+        },
+        "summary-border-width": {
+          "$type": "dimension",
+          "$value": "{ki.size.border.hairline}",
+          "$description": "Draw the source-count control boundary in increased contrast in every theme."
         }
       }
     }

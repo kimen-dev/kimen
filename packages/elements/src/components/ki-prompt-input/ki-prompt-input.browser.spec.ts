@@ -1118,3 +1118,22 @@ it.each(['light', 'dark'] as const)(
     expect(getComputedStyle(part(host, 'attach')).borderBlockStartColor).toBe('rgba(0, 0, 0, 0)');
   },
 );
+
+it('S16 S18 reads independent Send and Stop action paint from the composer tokens', async () => {
+  const host = await mount('value="Hello"');
+  host.style.setProperty('--ki-prompt-input-send-rest-bg', 'rgb(25, 30, 35)');
+  host.style.setProperty('--ki-prompt-input-send-rest-fg', 'rgb(240, 241, 242)');
+  host.style.setProperty('--ki-prompt-input-send-rest-border', 'rgb(55, 60, 65)');
+  host.style.setProperty('--ki-prompt-input-action-radius', '11px');
+  const send = part(host, 'send');
+  expect(getComputedStyle(send).backgroundColor).toBe('rgb(25, 30, 35)');
+  expect(getComputedStyle(send).color).toBe('rgb(240, 241, 242)');
+  expect(getComputedStyle(send).borderBlockStartColor).toBe('rgb(55, 60, 65)');
+  expect(getComputedStyle(send).borderStartStartRadius).toBe('11px');
+  host.style.setProperty('--ki-prompt-input-stop-rest-bg', 'rgb(85, 90, 95)');
+  host.style.setProperty('--ki-prompt-input-stop-rest-fg', 'rgb(248, 249, 250)');
+  host.status = 'streaming';
+  await expect.element(page.getByRole('button', { name: 'Stop generating' })).toBeVisible();
+  expect(getComputedStyle(part(host, 'stop')).backgroundColor).toBe('rgb(85, 90, 95)');
+  expect(getComputedStyle(part(host, 'stop')).color).toBe('rgb(248, 249, 250)');
+});

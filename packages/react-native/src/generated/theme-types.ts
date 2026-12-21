@@ -1349,6 +1349,7 @@ export interface NativeComponentTokens {
   readonly "ki-contrast-more-select-placeholder-fg": string;
   readonly "ki-contrast-more-select-separator-color": string;
   readonly "ki-contrast-more-sources-summary-border": string;
+  readonly "ki-contrast-more-sources-summary-border-width": number;
   readonly "ki-contrast-more-stat-border": string;
   readonly "ki-contrast-more-table-border": string;
   readonly "ki-contrast-more-tabs-divider-color": string;

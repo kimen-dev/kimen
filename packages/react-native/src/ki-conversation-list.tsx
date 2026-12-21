@@ -105,6 +105,7 @@ function HistorySearch({
           lineHeight: tokens['ki-input-line-height'],
           ...singleLineInput(),
           flex: 1,
+          minWidth: tokens['ki-control-size-touch'],
           minHeight: height,
           textAlignVertical: 'center',
           paddingBlock: tokens['ki-layout-spacing-xxs'],
