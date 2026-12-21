@@ -104,7 +104,7 @@ export function KiStep(props: KiStepProps): ReactElement {
       testID={testID}
       style={{
         direction,
-        flexGrow: horizontal && !row.ends ? 1 : undefined,
+        flexGrow: horizontal ? 1 : undefined,
         flexShrink: horizontal ? 1 : undefined,
         flexDirection: 'row',
         gap,

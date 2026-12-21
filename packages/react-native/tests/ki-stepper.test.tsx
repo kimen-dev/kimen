@@ -25,7 +25,7 @@ const steps = [
   <KiStep key="review" description="Verify details">
     Review
   </KiStep>,
-  <KiStep key="publish" state="error">
+  <KiStep key="publish" state="error" testID="last-step">
     Publish
   </KiStep>,
 ];
@@ -219,6 +219,7 @@ it('S1 S8 uses flexible horizontal connectors and reveals a compact list when st
     .map(styles)
     .filter((style) => style.height === 2 && style.flexGrow === 1);
   expect(lines).toHaveLength(3);
+  expect(styles(screen.getByTestId('last-step')).flexGrow).toBe(1);
   await layout(360);
   expect(screen.getByRole('button', { name: 'Step 2 of 4, Setup progress' })).toBeOnTheScreen();
 });
