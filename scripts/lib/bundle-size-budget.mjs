@@ -1552,6 +1552,14 @@ const NATIVE_REVIEW_T1_SHARED_DELTAS = {
   mcpServer: { brotli: 354 },
 };
 
+// Native design review, third train: the data, layout, chart and AI fixes add
+// contrast and composer tokens and widen the shared chart bars. With the CI
+// zlib the Apps document measures 2,216,106 B raw, 534,919 B gzip and
+// 398,328 B Brotli. Keep 64 B above each exceeded measurement.
+const NATIVE_REVIEW_T3_SHARED_DELTAS = {
+  mcpApps: { raw: 3_267, gzip: 440, brotli: 342 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1704,6 +1712,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DEPENDENCIES_2026_12_18_SHARED_DELTAS,
     RELEASE_014_SHARED_DELTAS,
     NATIVE_REVIEW_T1_SHARED_DELTAS,
+    NATIVE_REVIEW_T3_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

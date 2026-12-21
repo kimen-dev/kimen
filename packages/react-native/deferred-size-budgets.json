@@ -7,7 +7,7 @@
   },
   "./ki-conversation-list": {
     "conversation-delete-action": 385,
-    "conversation-history-body": 8219,
+    "conversation-history-body": 8311,
     "deferred-sheet-layout": 2813,
     "shared:conversation-history-body+deferred-sheet-layout": 497,
     "shared:conversation-history-body+simple-menu-rows": 189,
@@ -21,20 +21,24 @@
     "shared:filter-applied+filter-quick": 2202,
     "shared:filter-applied+filter-quick+ki-segment+ki-segmented-control": 364,
     "shared:filter-applied+filter-quick+ki-segmented-control": 552,
-    "shared:ki-segment+ki-segmented-control": 1474
+    "shared:ki-segment+ki-segmented-control": 1474,
+    "choice-row": 1289,
+    "shared:choice-row+ki-segment+ki-segmented-control": 794,
+    "shared:choice-row+filter-applied+filter-quick+ki-segment+ki-segmented-control": 404
   },
   "./ki-form": {
     "form-schema-field": 10436
   },
   "./ki-markdown": {
     "ki-note": 1492,
-    "markdown-code": 1910,
+    "markdown-code": 3230,
     "markdown-image": 444,
-    "markdown-link-flow": 1021,
+    "markdown-link-flow": 1375,
     "markdown-list": 837,
     "shared:markdown-code+markdown-link-flow": 996,
     "shared:markdown-code+markdown-list": 521,
-    "shared:markdown-image+markdown-link-flow": 470
+    "shared:markdown-image+markdown-link-flow": 470,
+    "shared:markdown-code+markdown-link-flow+markdown-list": 539
   },
   "./ki-menu": {
     "composite-sheet-window": 5477

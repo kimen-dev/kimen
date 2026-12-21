@@ -18,8 +18,8 @@ it.each([
   ['./ki-avatar', 1_939],
   ['./ki-badge', 875],
   ['./ki-button-group', 5_033],
-  ['./ki-chip', 3_650],
-  ['./ki-code-block', 8_696],
+  ['./ki-chip', 3_746],
+  ['./ki-code-block', 8_823],
   ['./ki-copy-button', 6_436],
   ['./ki-counter', 1_713],
   ['./ki-divider', 725],
@@ -28,14 +28,14 @@ it.each([
   ['./ki-icon-button', 5_460],
   ['./ki-indicator', 1_271],
   ['./ki-link', 3_254],
-  ['./ki-markdown', 13_916],
+  ['./ki-markdown', 15_493],
   ['./ki-skeleton', 1_625],
   // Rebase sources after merging shared hover controls.
   ['./ki-source', 4_355],
   ['./ki-sources', 5_924],
   ['./ki-spinner', 1_677],
   ['./ki-status', 1_374],
-  ['./ki-suggestions', 700],
+  ['./ki-suggestions', 896],
 ])('retains the approved %s cap', (entry, cap) => {
   expect(budgets[entry]).toBe(cap);
 });
