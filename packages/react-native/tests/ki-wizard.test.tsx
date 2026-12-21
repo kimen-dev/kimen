@@ -37,6 +37,13 @@ it('S1 S2 S3 advances, focuses Review after it is visible, and returns to a moun
     await fireEvent(action('Next'), 'accessibilityTap');
     expect(screen.getByRole('header', { name: 'Review' })).toBeOnTheScreen();
     expect(await screen.findByRole('listitem', { name: 'Workspace, Completed' })).toBeOnTheScreen();
+    expect(screen.getByRole('listitem', { name: 'Review, Current' })).toBeVisible();
+    expect(screen.getByRole('progressbar', { name: 'Setup' })).toHaveAccessibilityValue({
+      min: 0,
+      max: 2,
+      now: 2,
+      text: 'Step 2 of 2',
+    });
     expect(target.focus).toHaveBeenCalledWith(target.nativeTag);
     expect(hardware).not.toHaveBeenCalled();
     expect(onKiStepChange).toHaveBeenNthCalledWith(1, { current: 'review' });
@@ -44,6 +51,13 @@ it('S1 S2 S3 advances, focuses Review after it is visible, and returns to a moun
     await fireEvent.press(action('Back'));
     expect(screen.getByText('Studio')).toBeOnTheScreen();
     expect(screen.queryByText('Ready')).toBeNull();
+    expect(screen.getByRole('listitem', { name: 'Workspace, Current' })).toBeVisible();
+    expect(screen.getByRole('progressbar', { name: 'Setup' })).toHaveAccessibilityValue({
+      min: 0,
+      max: 2,
+      now: 1,
+      text: 'Step 1 of 2',
+    });
     expect(onKiStepChange).toHaveBeenNthCalledWith(2, { current: 'workspace' });
     expect(onKiStepChange).toHaveBeenCalledTimes(2);
   } finally {

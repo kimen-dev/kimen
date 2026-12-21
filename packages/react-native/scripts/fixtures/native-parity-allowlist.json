@@ -1800,6 +1800,38 @@
       "after": ["Guide", " Outside"],
       "scenario": "115/S9",
       "reason": "The native author heading exposes its accessibility label without an invisible text child."
+    },
+    {
+      "example": "Wizard and WizardStep display the next step",
+      "field": "displayedClosed",
+      "before": [
+        "Project, Current",
+        "Review, Not started",
+        "Project",
+        "Release",
+        "Step 1 of 2",
+        "Back",
+        "Next"
+      ],
+      "after": ["Step 1 of 2", "1", "Project", "2", "Review", "Project", "Release", "Back", "Next"],
+      "scenario": "218/S1",
+      "reason": "Wizard progress uses numbered stepper markers and a leading count; step status remains in the accessible name."
+    },
+    {
+      "example": "Wizard and WizardStep display the next step",
+      "field": "displayedOpen",
+      "before": [
+        "Project, Completed",
+        "Review, Current",
+        "Review",
+        "Confirm",
+        "Step 2 of 2",
+        "Back",
+        "Finish"
+      ],
+      "after": ["Step 2 of 2", "Project", "2", "Review", "Review", "Confirm", "Back", "Finish"],
+      "scenario": "218/S1",
+      "reason": "The completed step displays a check glyph instead of its number, and the stepper count advances with the current step."
     }
   ]
 }
