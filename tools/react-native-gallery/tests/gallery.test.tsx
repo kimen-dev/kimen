@@ -1008,23 +1008,46 @@ it.each([
   },
 );
 
-it.each(themes)('S3 doubles the search field font size in $id', async ({ id }) => {
+it.each(themes)('S3 doubles the search field font size in $id', async (theme) => {
+  const settings = initialAppearance(theme.id);
+  const node = pages.find(({ tag }) => tag === 'ki-search')?.examples[0];
+  const searchGroup = theme.groups.find(({ component }) => component === 'ki-search');
+  if (!node || !searchGroup) throw new Error('Expected search fixture and theme group');
+  const { tokens, typography } = theme.select(settings);
+  const searchTokens = searchGroup.select(settings);
+  const barHeight = searchTokens['ki-search-bar-height'];
+  if (barHeight === undefined) throw new Error('Expected search bar height');
+  const lineBox = searchTokens['ki-search-input-line-height'] ?? typography['body-1'].lineHeight;
+  const padding = tokens['ki-layout-spacing-xs'];
+
+  jest.replaceProperty(Platform, 'OS', 'ios');
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
-  await render(<Gallery />);
-  await openComponent('ki-search');
-  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
-  await fireEvent.press(screen.getByRole('radio', { name: id }));
+  const view = await render(
+    <Presentation theme={theme} settings={settings}>
+      <Example node={node} />
+    </Presentation>,
+  );
   const metrics = () => {
-    const field = screen.getByPlaceholderText('Search Kimen');
+    const field = screen.getByRole('searchbox', { name: 'Search Kimen' });
     const { fontSize, lineHeight, minHeight } = StyleSheet.flatten(field.props['style']);
     return { fontSize, lineHeight, minHeight };
   };
-  const { fontSize, lineHeight } = metrics();
+  const { fontSize, lineHeight, minHeight } = metrics();
   expect(fontSize).toBeGreaterThan(0);
   // UIKit sizes a single-line field's line box itself, so it grows with the text.
   expect(lineHeight).toBeUndefined();
-  await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
-  expect(metrics()).toEqual({ fontSize: fontSize * 2, lineHeight, minHeight: 56 });
+  const minimum = Math.max(tokens['ki-control-size-touch'], barHeight);
+  expect(minHeight).toBe(Math.max(minimum, Math.max(lineBox, fontSize) + padding * 2));
+  await view.rerender(
+    <Presentation theme={theme} settings={{ ...settings, largeText: true }}>
+      <Example node={node} />
+    </Presentation>,
+  );
+  expect(metrics()).toEqual({
+    fontSize: fontSize * 2,
+    lineHeight,
+    minHeight: Math.max(minimum, Math.max(lineBox, fontSize) * 2 + padding * 2),
+  });
 });
 
 it('S1 keeps edits in the composed dialog title after blur', async () => {
