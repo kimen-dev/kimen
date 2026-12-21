@@ -4,6 +4,9 @@ import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { useEffect, useState } from 'react';
 import { Animated, I18nManager, Platform, Pressable, Text } from 'react-native';
+import { KiFab } from '@kimen/react-native/ki-fab';
+import { KiDivider } from '@kimen/react-native/ki-divider';
+import { themeGroups, themeSelector } from './theme-support.js';
 import { KiToolbar } from '@kimen/react-native/ki-toolbar';
 import { KiButton } from '@kimen/react-native/ki-button';
 import { KiIconButton } from '@kimen/react-native/ki-icon-button';
@@ -13,7 +16,7 @@ import type { NativeThemeSource } from '@kimen/react-native/theme';
 
 import { layout, material, styles } from './overlay-support.js';
 import { toolbarWidths, toolbars } from './navigation-workflows-support.js';
-import { state } from './support.js';
+import { first, state } from './support.js';
 
 const { renderOverlay, overlayTheme } = toolbars;
 const surface = () => screen.getByTestId('kimen-toolbar-surface');
@@ -363,5 +366,58 @@ it.each(['Italics', 'More actions'])(
     expect(screen.queryByRole('button', { name })).toBeNull();
     await view.rerender(overlayTheme(toolbar(40)));
     expect(bar().props.pointerEvents).toBe('none');
+  },
+);
+
+it('S3 S4 S10 keeps the toolbar visible while its companion FAB has focus and releases focus on removal', async () => {
+  const example = (scrollOffset: number, companion = true) => (
+    <KiToolbar
+      label="Formatting"
+      variant="floating"
+      hideOnScroll
+      scrollOffset={scrollOffset}
+      scrollExtent={100}
+      fab={companion ? <KiFab label="Compose" /> : undefined}
+    >
+      <KiButton>Bold</KiButton>
+    </KiToolbar>
+  );
+  const settings = { groups: themeGroups('onmars', 'ki-button', 'ki-toolbar', 'ki-fab') };
+  const view = await renderOverlay(example(0), settings);
+  await fireEvent(screen.getByRole('button', { name: 'Compose' }), 'focus');
+  await view.rerender(overlayTheme(example(40), settings));
+  expect(bar().props.pointerEvents).toBeUndefined();
+  await view.rerender(overlayTheme(example(60, false), settings));
+  expect(bar().props.pointerEvents).toBe('none');
+});
+
+it.each([
+  ['onmars', 'rgba(24, 22, 19, 0.1)'],
+  ['material3', '#ffffff00'],
+] as const)(
+  'S1 S14 S20 retains the %s ordinary hairline and gives a divider the row cross axis',
+  async (name, border) => {
+    const example = (
+      <KiToolbar label="Formatting">
+        <KiButton>Bold</KiButton>
+        <KiDivider testID="divider" orientation="vertical" />
+        <KiButton>Italic</KiButton>
+      </KiToolbar>
+    );
+    await renderOverlay(example, {
+      theme: themeSelector(name),
+      groups: themeGroups(name, 'ki-button', 'ki-toolbar', 'ki-divider'),
+      scheme: 'light',
+    });
+    expect(styles(surface()).borderColor).toBe(border);
+    expect(
+      styles(
+        first(
+          [screen.getByTestId('divider', { includeHiddenElements: true }).parent].filter(
+            (node) => node !== null,
+          ),
+        ),
+      ),
+    ).toMatchObject({ alignSelf: 'stretch', flexDirection: 'row' });
   },
 );

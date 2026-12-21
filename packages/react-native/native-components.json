@@ -3114,6 +3114,7 @@
           "css:--ki-button-xl-radius",
           "css:--ki-focus-primary",
           "css:--ki-density-target-min",
+          "css:--ki-elevation-none",
           "css:--ki-fab-active-bg",
           "css:--ki-fab-active-overlay",
           "css:--ki-fab-backdrop-filter",
@@ -3160,7 +3161,9 @@
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
           "css:--ki-motion-duration-fast",
-          "css:--ki-motion-easing-out"
+          "css:--ki-motion-easing-out",
+          "css:--ki-surface-disabled-low-em",
+          "css:--ki-text-base-em"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       }

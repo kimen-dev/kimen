@@ -299,7 +299,10 @@ export function KiFabMenu(props: KiFabMenuProps) {
                   style={{
                     flexGrow: 0,
                     flexShrink: 1,
-                    maxWidth: tokens['ki-anchored-surface-max-width'],
+                    maxWidth: Math.min(
+                      tokens['ki-anchored-surface-max-width'],
+                      Math.max(zero, width - (anchored ? zero : 2 * offset)),
+                    ),
                     transform: anchored
                       ? [{ translateX: direction === 'rtl' ? panelEnd : -panelEnd }]
                       : undefined,
