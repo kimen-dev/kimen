@@ -14,6 +14,8 @@ export interface OptionContext {
   readonly captionFallback?: string | undefined;
   readonly surface: string;
   readonly selected: boolean;
+  readonly selectedFill?: string;
+  readonly selectedInk?: string;
   readonly highlighted: boolean;
   readonly onActivate: () => void;
   readonly target?: Ref<ComponentRef<typeof View>> | undefined;
