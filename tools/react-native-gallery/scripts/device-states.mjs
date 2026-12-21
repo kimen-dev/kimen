@@ -342,6 +342,12 @@ export function declareDeviceStates(examples) {
     },
     children: [],
   });
+  const fileUpload = examples['ki-file-card'].find(({ props }) => props.state === 'uploading');
+  const uploadProps = { ...fileUpload.props };
+  delete uploadProps.progress;
+  add('ki-file-card', fileUpload, 'indeterminate-upload', 'Upload with unknown progress', {
+    props: uploadProps,
+  });
   const conversation = examples['ki-conversation'].find(({ props }) => props.stickToBottom);
   add(
     'ki-conversation',
