@@ -18,7 +18,7 @@
     "filter-quick": 579,
     "ki-segment": 177,
     "ki-segmented-control": 1037,
-    "shared:filter-applied+filter-quick": 2103,
+    "shared:filter-applied+filter-quick": 2202,
     "shared:filter-applied+filter-quick+ki-segment+ki-segmented-control": 364,
     "shared:filter-applied+filter-quick+ki-segmented-control": 552,
     "shared:ki-segment+ki-segmented-control": 1474
