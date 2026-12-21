@@ -199,3 +199,54 @@ it('S6 S15 keeps native focus visible on the compact summary and completed links
   await fireEvent(link, 'blur');
   expect(styles(link).outlineWidth).toBeUndefined();
 });
+
+it('S1 S7 keeps interpolated labels in native Text and uses muted upcoming ink', async () => {
+  await renderNavigation(
+    <KiStepper label="Review progress" orientation="vertical">
+      <KiStep state="upcoming">Review {2}</KiStep>
+    </KiStepper>,
+    groups,
+  );
+  expect(styles(screen.getByText('Review 2', { includeHiddenElements: true })).color).toBe(
+    '#5e5953',
+  );
+});
+
+it('S1 S8 uses flexible horizontal connectors and reveals a compact list when steps cannot fit', async () => {
+  await renderNavigation(horizontal(), groups);
+  await layout(800);
+  const lines = hosts('View')
+    .map(styles)
+    .filter((style) => style.height === 2 && style.flexGrow === 1);
+  expect(lines).toHaveLength(3);
+  await layout(360);
+  expect(screen.getByRole('button', { name: 'Step 2 of 4, Setup progress' })).toBeOnTheScreen();
+});
+
+it('S10 keeps scaled numeric markers square and S11 suppresses press scaling with reduced motion', async () => {
+  await renderNavigation(horizontal(), groups, {
+    tokens: { 'ki-typography-line-height-caption-2': 32, 'ki-state-layer-pressed': '#112233' },
+    theme: (options) => increasedTheme({ ...options, reducedMotion: true }),
+  });
+  await layout(800);
+  const number = screen.getByText('2', { includeHiddenElements: true });
+  if (!number.parent) throw new Error('Expected the numeric marker');
+  expect(styles(number.parent)).toMatchObject({ height: 36, width: 36 });
+  const link = screen.getByRole('link', { name: 'Account, Completed' });
+  await fireEvent(link, 'pressIn');
+  const paint = first(link.queryAll((node) => styles(node).backgroundColor === '#112233'));
+  expect(styles(paint).transform).toBeUndefined();
+  expect(styles(link).minHeight).toBe(44);
+});
+
+it('S11 paints the compact summary during a press and restores its resting state', async () => {
+  await renderNavigation(horizontal(), groups, { tokens: { 'ki-state-layer-pressed': '#112233' } });
+  await layout(240);
+  const summary = screen.getByRole('button', { name: 'Step 2 of 4, Setup progress' });
+  await fireEvent(summary, 'pressIn');
+  const paint = first(summary.queryAll((node) => styles(node).backgroundColor === '#112233'));
+  expect(styles(paint).transform).toEqual([{ scale: 0.98 }]);
+  expect(styles(summary).minHeight).toBe(44);
+  await fireEvent(summary, 'pressOut');
+  expect(summary.queryAll((node) => styles(node).backgroundColor === '#112233')).toHaveLength(0);
+});

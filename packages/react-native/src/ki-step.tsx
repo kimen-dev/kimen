@@ -2,9 +2,9 @@ import '#kimen-glyph/check';
 import '#kimen-glyph/circle-alert';
 
 import { completedStepHref } from '#kimen-shared/stepper-state';
-import { Children, cloneElement, isValidElement, use } from 'react';
+import { Children, cloneElement, isValidElement, use, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 
 import { readAccessibilityProp, nativeRole } from './accessibility-props.js';
 import type { NativeAccessibilityProps } from './accessibility-props.js';
@@ -13,6 +13,7 @@ import { resolveKiStepProps } from './generated/ki-step.js';
 import type { KiStepProps } from './generated/ki-step.js';
 import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiIcon } from './ki-icon.js';
+import { OverlayContent } from './overlay-content.js';
 import { NavigationName } from './navigation-accessibility.js';
 import { navigateNative } from './navigation.js';
 import { useLocalizer } from './locale-text.js';
@@ -42,8 +43,9 @@ export function KiStep(props: KiStepProps): ReactElement {
   const localized = useLocalizer('ki-stepper');
   const row = use(StepContext);
   const focus = useFocusOutline();
+  const [pressed, setPressed] = useState(false);
   const { route } = useThemeContext();
-  const { tokens, direction, boldText, fontScale } = useComponentTheme(
+  const { tokens, direction, boldText, reducedMotion } = useComponentTheme(
     'ki-step',
     'ki-stepper',
     'ki-icon',
@@ -55,40 +57,43 @@ export function KiStep(props: KiStepProps): ReactElement {
   const authored = authoredLink(children);
   const destination = completedStepHref(status, href, authored !== null);
   const glyph = status === 'done' ? 'check' : status === 'error' ? 'circle-alert' : undefined;
-  const extent = tokens['ki-stepper-dot-size'];
+  const { fontScale } = useWindowDimensions();
+  const index = row?.index ?? 1;
+  const numberWidth = tokens['ki-typography-size-caption-2'] * String(index).length;
+  const extent = Math.max(
+    tokens['ki-stepper-dot-size'],
+    Math.max(tokens['ki-typography-line-height-caption-2'], numberWidth) * fontScale +
+      2 * tokens['ki-stepper-stroke'],
+  );
   const ink = tokens[`ki-stepper-${status}-fg`];
   const target = Math.max(tokens['ki-layout-touch-target'], tokens['ki-density-target-min']);
   const horizontal = row?.horizontal === true;
   const gap = tokens['ki-layout-spacing-sm'];
-  const connectorWidth = row?.ends ? 0 : tokens['ki-layout-spacing-xs'] + gap;
-  const labelMinimum = tokens['ki-layout-spacing-17xl'] * Math.max(fontScale, 1);
-  // Reserve room for the label as well as the marker and connector before wrapping.
-  const rowMinimum =
-    row && horizontal
-      ? Math.min(row.availableWidth, extent + gap + labelMinimum + connectorWidth)
-      : undefined;
   const passive = !authored && !destination;
-  const title =
-    typeof children === 'string' || typeof children === 'number' ? (
-      <Text
-        style={{
-          color: destination ? tokens['ki-text-primary-high-em'] : tokens['ki-stepper-label-fg'],
-          backgroundColor: tokens['ki-stepper-label-bg'],
-          fontFamily: tokens['ki-typography-family-body'],
-          fontSize: tokens['ki-typography-size-body-1'],
-          lineHeight: tokens['ki-typography-line-height-body-1'],
-          fontWeight:
-            isCurrent || boldText
-              ? tokens['ki-typography-weight-body-semibold']
-              : tokens['ki-typography-weight-body-normal'],
-          textDecorationLine: destination ? 'underline' : 'none',
-        }}
-      >
-        {children}
-      </Text>
-    ) : (
-      children
-    );
+  const title = (
+    <OverlayContent
+      style={{
+        color: destination
+          ? tokens['ki-text-primary-high-em']
+          : status === 'upcoming'
+            ? ink
+            : tokens['ki-stepper-label-fg'],
+        backgroundColor: tokens['ki-stepper-label-bg'],
+        fontFamily: tokens['ki-typography-family-body'],
+        fontSize: tokens['ki-typography-size-body-1'],
+        lineHeight: tokens['ki-typography-line-height-body-1'],
+        fontWeight:
+          isCurrent || boldText
+            ? tokens['ki-typography-weight-body-semibold']
+            : tokens['ki-typography-weight-body-normal'],
+        textDecorationLine: destination ? 'underline' : 'none',
+      }}
+    >
+      {children}
+    </OverlayContent>
+  );
+  const titleHeight = horizontal || destination || authored ? Math.max(extent, target) : extent;
+  const markerOffset = (titleHeight - extent) / 2;
 
   function activate() {
     if (destination) navigateNative(destination, route);
@@ -99,8 +104,8 @@ export function KiStep(props: KiStepProps): ReactElement {
       testID={testID}
       style={{
         direction,
-        flexGrow: horizontal ? 1 : undefined,
-        minWidth: rowMinimum,
+        flexGrow: horizontal && !row.ends ? 1 : undefined,
+        flexShrink: horizontal ? 1 : undefined,
         flexDirection: 'row',
         gap,
       }}
@@ -116,12 +121,16 @@ export function KiStep(props: KiStepProps): ReactElement {
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={{ alignItems: 'center', gap: tokens['ki-layout-spacing-xs'] }}
+        style={{
+          alignItems: 'center',
+          gap: tokens['ki-layout-spacing-xs'],
+          paddingBlockStart: markerOffset,
+        }}
       >
         <View
           style={{
-            minHeight: extent,
-            minWidth: extent,
+            height: extent,
+            width: extent,
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: tokens[`ki-stepper-${status}-bg`],
@@ -145,10 +154,12 @@ export function KiStep(props: KiStepProps): ReactElement {
                 color: ink,
                 fontFamily: tokens['ki-typography-family-body'],
                 fontSize: tokens['ki-typography-size-caption-2'],
+                lineHeight: tokens['ki-typography-line-height-caption-2'],
                 fontWeight: tokens['ki-typography-weight-body-semibold'],
+                includeFontPadding: false,
               }}
             >
-              {row?.index ?? 1}
+              {index}
             </Text>
           )}
         </View>
@@ -170,41 +181,64 @@ export function KiStep(props: KiStepProps): ReactElement {
         accessibilityElementsHidden={passive || undefined}
         importantForAccessibility={passive ? 'no-hide-descendants' : undefined}
         style={{
-          flex: 1,
+          flexGrow: horizontal ? 0 : 1,
+          flexShrink: 1,
+          alignSelf: horizontal ? 'flex-start' : undefined,
           gap: tokens['ki-layout-spacing-xxs'],
           paddingBlockEnd: horizontal ? undefined : tokens['ki-layout-spacing-sm'],
         }}
       >
-        {destination ? (
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel={accessibleName}
-            accessibilityHint={description}
-            focusable
-            {...focus.events}
-            onAccessibilityTap={activate}
-            onPress={activate}
-            style={{
-              minWidth: target,
-              minHeight: target,
-              alignSelf: 'flex-start',
-              justifyContent: 'center',
-              ...focus.outline,
-            }}
-          >
-            {title}
-          </Pressable>
-        ) : authored && isCurrent ? (
-          cloneElement(authored, {
-            accessibilityState: {
-              ...authored.props.accessibilityState,
-              selected: true,
-            },
-            'aria-selected': true,
-          })
-        ) : (
-          title
-        )}
+        <View style={{ minHeight: titleHeight, justifyContent: 'center' }}>
+          {destination ? (
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={accessibleName}
+              accessibilityHint={description}
+              focusable
+              {...focus.events}
+              onAccessibilityTap={activate}
+              onPress={activate}
+              onPressIn={() => {
+                setPressed(true);
+              }}
+              onPressOut={() => {
+                setPressed(false);
+              }}
+              style={{
+                minWidth: target,
+                minHeight: target,
+                alignSelf: 'flex-start',
+                justifyContent: 'center',
+                ...focus.outline,
+              }}
+            >
+              <View
+                style={{
+                  minHeight: target,
+                  minWidth: target,
+                  justifyContent: 'center',
+                  backgroundColor: pressed ? tokens['ki-state-layer-pressed'] : undefined,
+                  transform:
+                    pressed && !reducedMotion
+                      ? [{ scale: tokens['ki-motion-scale-pressed'] }]
+                      : undefined,
+                }}
+              >
+                {title}
+              </View>
+            </Pressable>
+          ) : authored && isCurrent ? (
+            cloneElement(authored, {
+              accessibilityState: {
+                ...authored.props.accessibilityState,
+                selected: true,
+              },
+              'aria-selected': true,
+            })
+          ) : (
+            title
+          )}
+        </View>
         {!!description && (
           <Text
             style={{
@@ -224,8 +258,9 @@ export function KiStep(props: KiStepProps): ReactElement {
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           style={{
-            marginBlockStart: (extent - tokens['ki-stepper-stroke']) / 2,
-            width: tokens['ki-layout-spacing-xs'],
+            marginBlockStart: (titleHeight - tokens['ki-stepper-stroke']) / 2,
+            flexGrow: 1,
+            minWidth: tokens['ki-layout-spacing-xs'],
             height: tokens['ki-stepper-stroke'],
             backgroundColor:
               status === 'done'
