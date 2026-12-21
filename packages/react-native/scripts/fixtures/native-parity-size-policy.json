@@ -869,8 +869,8 @@
     "main": 1757,
     "train": {
       "mergedCap": 1827,
-      "bundled": 2106,
-      "pinned": 2132
+      "bundled": 2532,
+      "pinned": 2562
     }
   },
   "./ki-date-picker": {
