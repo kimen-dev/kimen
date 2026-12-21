@@ -25,9 +25,11 @@ export function useGalleryFocus() {
 export function GalleryText({
   children,
   heading = false,
+  strong = false,
 }: {
   readonly children: ReactNode;
   readonly heading?: boolean;
+  readonly strong?: boolean;
 }) {
   const { tokens, typography } = useKimenTheme();
   const { fontSize, fontWeight, lineHeight } = typography[heading ? 'title-2' : 'body-2'];
@@ -35,7 +37,12 @@ export function GalleryText({
     <Text
       allowFontScaling
       {...(heading ? { accessibilityRole: 'header' as const } : {})}
-      style={{ color: tokens['ki-text-high-em'], fontSize, fontWeight, lineHeight }}
+      style={{
+        color: tokens['ki-text-high-em'],
+        fontSize,
+        fontWeight: strong ? tokens['ki-typography-weight-body-bold'] : fontWeight,
+        lineHeight,
+      }}
     >
       {children}
     </Text>

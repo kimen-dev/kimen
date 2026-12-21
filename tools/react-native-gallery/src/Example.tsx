@@ -164,6 +164,12 @@ function paint(node: Fixture, key: number): ReactNode {
       return <Media key={key} node={node} />;
     case 'trigger':
       return <FixtureTrigger key={key} label={String(node.props['label'])} />;
+    case 'strong':
+      return (
+        <GalleryText key={key} strong>
+          {node.children.map((child, index) => paint(child, index))}
+        </GalleryText>
+      );
     case 'heading':
       return (
         <GalleryText key={key} heading>
@@ -1153,6 +1159,7 @@ function ComposerExample({ node }: { readonly node: FixtureNode }) {
 
 function ExampleContent({ node }: { readonly node: FixtureNode }) {
   const feedback = use(ActionFeedback);
+  const { tokens } = useKimenTheme();
   switch (node.state?.demo) {
     case 'alert-actions':
     case 'passive-alert':
@@ -1187,6 +1194,25 @@ function ExampleContent({ node }: { readonly node: FixtureNode }) {
     node.children.some((child) => typeof child !== 'string' && child.fieldName !== undefined)
   )
     return <AuthoredFormExample node={node} />;
+  if (node.tag === 'ki-qr' && typeof node.props['value'] === 'string') {
+    const payload = node.props['value'];
+    return (
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: tokens['ki-layout-spacing-md'],
+        }}
+      >
+        {nativeExample(node, 0)}
+        {nativeExample(
+          { tag: 'ki-link', props: { href: payload }, slots: {}, children: [payload] },
+          1,
+        )}
+      </View>
+    );
+  }
   if (node.tag === 'ki-card') return <CardExample node={node} />;
   if (node.tag === 'ki-prompt-input') return <ComposerExample node={node} />;
   if (node.tag === 'ki-plan') {
