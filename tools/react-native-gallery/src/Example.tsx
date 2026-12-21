@@ -760,8 +760,16 @@ function Media({
   return (
     <Svg
       accessible={false}
-      width={typeof node.props['width'] === 'number' || typeof node.props['width'] === 'string' ? node.props['width'] : size}
-      height={typeof node.props['height'] === 'number' || typeof node.props['height'] === 'string' ? node.props['height'] : size}
+      width={
+        typeof node.props['width'] === 'number' || typeof node.props['width'] === 'string'
+          ? node.props['width']
+          : size
+      }
+      height={
+        typeof node.props['height'] === 'number' || typeof node.props['height'] === 'string'
+          ? node.props['height']
+          : size
+      }
       color={ink}
       viewBox={String(node.props['viewBox'] ?? '')}
       fill={color(String(node.props['fill'] ?? 'currentColor'))}
