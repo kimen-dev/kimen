@@ -7,7 +7,7 @@ import { tokens as markdown } from '@kimen/react-native/theme/onmars/ki-markdown
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { Platform } from 'react-native';
-import { first, hosts, renderThemed, themed } from './support.js';
+import { first, hosts, renderThemed, styles, themed } from './support.js';
 
 const groups = [markdown, checkbox, link];
 const header = '| Name | Value |\n| --- | --- |';
@@ -85,4 +85,20 @@ it.each(platforms)('S8 includes column context in a cell link name on %s', async
   await fireEvent.press(firstLink);
   expect(onNavigate).toHaveBeenCalledTimes(1);
   expect(onNavigate).toHaveBeenCalledWith('/guide');
+});
+
+it('S8 fills a narrow table viewport and allows wide tables to scroll', async () => {
+  await renderThemed(<KiMarkdown srcText={`${header}\n| First | Second |`} />, { groups });
+  const table = first(hosts('View').filter(({ props }) => props.role === 'table'));
+  expect(styles(table).flexGrow).toBe(1);
+  const column = screen.getByRole('heading', { name: 'Name' }).parent;
+  if (!column) throw new Error('Expected the column container');
+  expect(styles(column)).toMatchObject({
+    flex: 1,
+    minWidth: 88,
+  });
+  expect(styles(column).width).toBeUndefined();
+  expect(
+    table.queryAll((node) => styles(node).borderBottomColor === 'rgba(24, 22, 19, 0.1)').length,
+  ).toBeGreaterThan(0);
 });

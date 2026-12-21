@@ -8,7 +8,7 @@ import { Platform, ScrollView, Text, View } from 'react-native';
 
 import { plainText } from './ai-content.js';
 import { passiveAccessibility } from './passive-focus.js';
-import { codeTextStyle, useCodeScroll } from './code-frame.js';
+import { CodeRuns, codeTextStyle, useCodeScroll } from './code-frame.js';
 import { resolveKiCodeBlockProps } from './generated/ki-code-block.js';
 import type { KiCodeBlockProps } from './generated/ki-code-block.js';
 import { NamedCopyButton } from './copy-control.js';
@@ -38,7 +38,6 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
     .map(({ start, end }) => (start === end ? start : [start, end].join('–')))
     .join(', ');
   const codeStyle = codeTextStyle(tokens);
-  const keywordWeight = tokens['ki-code-keyword-weight'];
   const padding = tokens['ki-code-padding'];
   let rangeIndex = 0;
   let range = ranges[rangeIndex];
@@ -63,6 +62,8 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
             justifyContent: resolved.headerHidden ? 'flex-end' : 'space-between',
             gap: tokens['ki-layout-spacing-xs'],
             padding: tokens['ki-code-header-padding'],
+            borderBottomWidth: resolved.headerHidden ? undefined : tokens['ki-code-border-width'],
+            borderBottomColor: tokens['ki-code-border'],
           }}
         >
           {!resolved.headerHidden && (
@@ -92,7 +93,11 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
           )}
         </View>
       )}
-      <ScrollView {...scroll} horizontal={!resolved.wrap}>
+      <ScrollView
+        {...scroll}
+        horizontal={!resolved.wrap}
+        contentContainerStyle={!resolved.wrap ? { flexGrow: 1 } : undefined}
+      >
         <View
           {...passiveAccessibility()}
           accessibilityRole="text"
@@ -103,7 +108,7 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
               : undefined
           }
           accessibilityValue={{ text: source }}
-          style={{ paddingVertical: padding }}
+          style={{ paddingVertical: padding, flexGrow: 1 }}
         >
           {lines.map((runs, index) => {
             const number = index + 1;
@@ -136,26 +141,7 @@ export function KiCodeBlock(props: KiCodeBlockProps): ReactElement {
                   style={{ ...codeStyle, flexShrink: resolved.wrap ? 1 : 0 }}
                   selectable={Platform.OS === 'ios'}
                 >
-                  {runs.length === 0
-                    ? '\n'
-                    : runs.map(({ text, kind }, run) =>
-                        kind ? (
-                          <Text
-                            key={run}
-                            style={{
-                              color: tokens[`ki-code-${kind}`],
-                              fontWeight:
-                                kind === 'keyword' && keywordWeight !== 'inherit'
-                                  ? keywordWeight
-                                  : undefined,
-                            }}
-                          >
-                            {text}
-                          </Text>
-                        ) : (
-                          text
-                        ),
-                      )}
+                  <CodeRuns runs={runs} tokens={tokens} />
                 </Text>
               </View>
             );
