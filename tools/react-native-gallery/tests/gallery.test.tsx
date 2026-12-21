@@ -1072,6 +1072,7 @@ it('S1 keeps edits in the composed dialog title after blur', async () => {
 });
 
 it('S1 keeps an edit in the initially empty Tickets field and lets it be cleared', async () => {
+  // Steps through six whole-gallery examples, like the other full-gallery checks.
   await render(<Gallery />);
   await openComponent('ki-number-input');
   await advanceExamples(6);
@@ -1085,7 +1086,7 @@ it('S1 keeps an edit in the initially empty Tickets field and lets it be cleared
   await fireEvent.changeText(field(), '');
   await fireEvent(field(), 'blur');
   expect(field()).toHaveDisplayValue('');
-});
+}, 20_000);
 
 it('S1 preserves the authored Discount percentage before and after editing', async () => {
   await render(<Gallery />);
