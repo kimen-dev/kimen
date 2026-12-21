@@ -27542,8 +27542,7 @@
             {
               "name": "--ki-empty-state-bg",
               "description": "Background behind the empty view.",
-              "default": "var(--ki-surface-transparent)",
-              "material3Default": "var(--ki-surface-s0)"
+              "default": "var(--ki-surface-transparent)"
             },
             {
               "name": "--ki-empty-state-bg-image",
@@ -27624,8 +27623,7 @@
             {
               "name": "--ki-empty-state-padding",
               "description": "Inset around the empty view without a card surface, in both sizes.",
-              "default": "var(--ki-space-7xl)",
-              "material3Default": "var(--ki-space-zero)"
+              "default": "var(--ki-space-7xl)"
             },
             {
               "name": "--ki-empty-state-tile-danger-bg",
