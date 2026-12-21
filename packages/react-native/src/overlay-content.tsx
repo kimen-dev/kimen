@@ -8,10 +8,18 @@ import type { OverlayFocusTarget } from './overlay-focus.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { useThemeContext } from './theme-context.js';
 
-export function OverlayContent({ children, style }: { children: ReactNode; style: TextStyle }) {
+export function OverlayContent({
+  children,
+  style,
+  selectable,
+}: {
+  children: ReactNode;
+  style: TextStyle;
+  selectable?: boolean;
+}) {
   return overlayTextRuns(children).map((child, index) =>
     typeof child === 'string' ? (
-      <Text key={index} style={style}>
+      <Text key={index} style={style} selectable={selectable}>
         {child}
       </Text>
     ) : (

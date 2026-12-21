@@ -5,6 +5,10 @@
         "$value": "{ki.card.bg}",
         "$description": "color used by the list component for background."
       },
+      "border-color": {
+        "$value": "{ki.card.border-color}",
+        "$description": "Frame colour derived from the card boundary."
+      },
       "padding": {
         "$value": "{ki.space.xs}",
         "$description": "List container padding."
@@ -271,6 +275,11 @@
     },
     "contrast-more": {
       "list": {
+        "border-color": {
+          "$type": "color",
+          "$value": "{ki.contrast-more.card.border-color}",
+          "$description": "List frame under more contrast follows the stronger card boundary."
+        },
         "item": {
           "divider-color": {
             "$type": "color",

@@ -54,7 +54,7 @@ Controls use one scale. Height and corner always travel together, and a control 
 ### 4. Surfaces and depth
 
 - The page is `ki-surface-base`. A component that sits on the page is flat: the card surface (`--ki-card-bg`: s0 in light, s1 in dark) with a 1px `ki-outline-low-em` hairline and no shadow. A field takes `--ki-input-rest-bg`. A control that can be empty is edged with `ki-outline-control`.
-- Only what floats over content casts a shadow, and always from the scale: `ki-elevation-e2` for small floating controls (FAB, FAB menu actions), `e3` for menus, popovers, tooltips, search panels and floating bars, `e4` for dialogs and toasts. A floating layer may keep the hairline `ki-menu` keeps, so it holds its edge on a white page.
+- Floating layers use shadows from the elevation scale: `ki-elevation-e2` for small floating controls (FAB, FAB menu actions), `e3` for menus, popovers, tooltips, search panels and floating bars, `e4` for dialogs and toasts. An explicitly elevated `ki-card` has a resting shadow from `ki-card-elevated-shadow`. A floating layer may keep the hairline `ki-menu` keeps, so it holds its edge on a white page.
 - Never a shadow that is not a token. Never a surface the same colour as the page with only a border to show it (a player in s1 on an s1 page): use the card surface.
 - Surfaces are opaque, with no blur and no bevel.
 
@@ -123,7 +123,7 @@ Before a component, or a visual change to one, is ready for review:
 
 - [ ] Each part names its source component, and the spec says "Derived from" for every visual decision.
 - [ ] Heights and corners come from the control scale; containers from 8 to 18px; round only where section 2 allows.
-- [ ] On the page: the card surface, a hairline, no shadow. Floating: one elevation token.
+- [ ] On the page: the card surface and hairline, or the documented elevated/filled card treatment. Floating: one elevation token.
 - [ ] Colours by role; tones only for state; controls of the same level share one colour.
 - [ ] Hover, pressed, focus-visible and disabled, plus selected or on; transitions behind the reduced-motion gate.
 - [ ] No native part left unstyled.

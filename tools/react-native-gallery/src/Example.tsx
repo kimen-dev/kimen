@@ -53,7 +53,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import hills from '../assets/hills.png';
 import { components } from '../generated/registry';
 import { writeClipboard } from './clipboard';
-import { Action, GalleryText, useGalleryFocus } from './controls';
+import { Action, GalleryLinkText, GalleryText, useGalleryFocus } from './controls';
 import { copy } from './copy';
 import type { Fixture, FixtureNode, FixtureSvgShape } from './model';
 import { fixtureNodes } from './model';
@@ -77,6 +77,7 @@ function nativeExample(
   key: number,
   overrides?: FixtureProps,
   registrations: readonly ReactNode[] = [],
+  linkCaption?: 'body-1' | 'title-1',
 ): ReactNode {
   // The generator projects only values and slots admitted by this tag's contract.
   const Component = components[node.tag as NativeComponentTag] as ComponentType<FixtureProps>;
@@ -92,17 +93,38 @@ function nativeExample(
       ) {
         return ['iconName', icon.props['nativeGlyph']];
       }
-      const rendered = content.map((item, index) =>
-        node.tag === 'ki-icon-button' &&
-        name === 'selectedSlot' &&
-        typeof item !== 'string' &&
-        item.tag === 'svg' &&
-        item.props['fill'] === 'currentColor' ? (
-          <Media key={index} node={item} selectedIconButton={node} />
-        ) : (
-          paint(item, index)
-        ),
-      );
+      const rendered = content.map((item, index) => {
+        if (
+          node.tag === 'ki-icon-button' &&
+          name === 'selectedSlot' &&
+          typeof item !== 'string' &&
+          item.tag === 'svg' &&
+          item.props['fill'] === 'currentColor'
+        ) {
+          return <Media key={index} node={item} selectedIconButton={node} />;
+        }
+        if (
+          node.tag === 'ki-details' &&
+          name === 'summarySlot' &&
+          typeof item !== 'string' &&
+          item.tag === 'heading'
+        ) {
+          return (
+            <GalleryText key={index} heading summary>
+              {item.children.filter((child) => typeof child === 'string').join(' ')}
+            </GalleryText>
+          );
+        }
+        if (
+          node.tag === 'ki-card' &&
+          name === 'header' &&
+          typeof item !== 'string' &&
+          item.tag === 'ki-link'
+        ) {
+          return nativeExample(item, index, undefined, [], 'title-1');
+        }
+        return paint(item, index);
+      });
       return [name, rendered.length === 1 ? rendered[0] : rendered];
     }),
   );
@@ -121,8 +143,18 @@ function nativeExample(
     Component,
     { key, ...props, ...slots, ...clipboard, ...toggle, ...overrides },
     ...node.children.map((child, index) => {
+      if (linkCaption && node.props['inline'] !== true && typeof child === 'string') {
+        return (
+          <GalleryLinkText key={index} role={linkCaption}>
+            {child}
+          </GalleryLinkText>
+        );
+      }
       if (node.tag === 'ki-link' && typeof child === 'string')
         return <LinkCaption key={index}>{child}</LinkCaption>;
+      if (node.tag === 'ki-list-item' && typeof child !== 'string' && child.tag === 'ki-link') {
+        return nativeExample(child, index, undefined, [], 'body-1');
+      }
       if (node.tag === 'ki-wizard-step' && typeof child === 'string') {
         return <GalleryText key={index}>{child}</GalleryText>;
       }
@@ -198,7 +230,14 @@ function paint(node: Fixture, key: number): ReactNode {
       );
     case 'group':
       return (
-        <View key={key}>
+        <View
+          key={key}
+          style={
+            node.props['grow'] === true
+              ? { flexGrow: 1, flexShrink: 1, maxWidth: '100%' }
+              : undefined
+          }
+        >
           {node.children.map((child, index) =>
             typeof child === 'string' ? (
               <GalleryText key={index}>{child}</GalleryText>
@@ -1349,6 +1388,7 @@ function ProgressExample({ node }: { readonly node: FixtureNode }) {
 
 function CardExample({ node }: { readonly node: FixtureNode }) {
   const feedback = use(ActionFeedback);
+  const { tokens, typography, boldText } = useKimenTheme();
   const label = node.slots['header']
     ?.flatMap((item) =>
       typeof item === 'string'
@@ -1356,7 +1396,47 @@ function CardExample({ node }: { readonly node: FixtureNode }) {
         : item.children.filter((child) => typeof child === 'string'),
     )
     .join(' ');
+  const heading = node.slots['header']?.[0];
+  const generated = node.props['href'] !== undefined || node.props['interactive'] === true;
+  const headingStyle = typography[generated ? 'title-1' : 'title-2'];
+  const media = node.slots['media']?.[0];
   return nativeExample(node, 0, {
+    ...(generated && label ? { accessibilityLabel: label } : {}),
+    ...(typeof heading !== 'string' && heading?.tag === 'heading' && label
+      ? {
+          header: (
+            <Text
+              accessibilityRole="header"
+              allowFontScaling
+              style={{
+                ...headingStyle,
+                color: tokens['ki-text-high-em'],
+                fontWeight: boldText
+                  ? tokens['ki-typography-weight-body-bold']
+                  : tokens['ki-typography-weight-body-semibold'],
+              }}
+            >
+              {label}
+            </Text>
+          ),
+        }
+      : {}),
+    ...(typeof media !== 'string' &&
+    media?.tag === 'image' &&
+    media.props['uri'] === 'metro-asset:hills'
+      ? {
+          media: (
+            <Image
+              source={hills}
+              resizeMode="cover"
+              style={{ maxHeight: tokens['ki-layout-spacing-22xl'] }}
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={String(media.props['label'])}
+            />
+          ),
+        }
+      : {}),
     onKiActivate: () => feedback?.(label ?? node.tag),
   });
 }

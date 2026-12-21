@@ -4,6 +4,7 @@
 --ki-card-border-color:var(--ki-outline-low-em);
 --ki-card-border-width:var(--ki-size-border-hairline);
 --ki-list-bg:var(--ki-card-bg);
+--ki-list-border-color:var(--ki-card-border-color);
 --ki-list-padding:var(--ki-space-xs);
 --ki-list-gap:var(--ki-space-xxs);
 --ki-list-radius:var(--ki-radius-component-lg);
@@ -66,6 +67,7 @@
 --ki-list-item-radio-radius:var(--ki-corner-activity-mark);
 --ki-contrast-more-card-border-width:var(--ki-size-border-hairline);
 --ki-contrast-more-card-border-color:var(--ki-outline-strong);
+--ki-contrast-more-list-border-color:var(--ki-contrast-more-card-border-color);
 --ki-contrast-more-list-item-divider-color:var(--ki-outline-strong);
 }
 
@@ -74,6 +76,7 @@
   :where([data-ki-theme]) {
 --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
 --ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
+--ki-list-border-color:var(--ki-contrast-more-list-border-color) !important;
 --ki-list-item-divider-color:var(--ki-contrast-more-list-item-divider-color) !important;
   }
 }
@@ -83,5 +86,6 @@
 :where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
 --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
 --ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
+--ki-list-border-color:var(--ki-contrast-more-list-border-color) !important;
 --ki-list-item-divider-color:var(--ki-contrast-more-list-item-divider-color) !important;
 }

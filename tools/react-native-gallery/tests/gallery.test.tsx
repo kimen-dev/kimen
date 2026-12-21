@@ -1917,3 +1917,175 @@ it('S1 keeps the authored inline timeline summary together', async () => {
   await openComponent('ki-timeline');
   expect(screen.getByText('Luis Perez merged a fix')).toBeOnTheScreen();
 });
+
+it('S1 [009 S1] [009 S15] exposes both generated card actions and independent secondary buttons', async () => {
+  const theme = themes.find(({ id }) => id === 'onmars');
+  const page = pages.find(({ tag }) => tag === 'ki-card');
+  if (!theme || !page) throw new Error('Missing card gallery');
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <TestPage page={page} />
+    </Presentation>,
+  );
+  for (const [advance, label] of [
+    [0, 'Download'],
+    [2, 'Close'],
+    [3, 'Bookmark'],
+  ] as const) {
+    await advanceExamples(advance);
+    const control = screen.getByRole('button', { name: label });
+    const paint = () => {
+      const surface = control.queryAll(
+        (node) => StyleSheet.flatten(node.props['style'])?.borderWidth > 0,
+      )[0];
+      if (!surface) throw new Error('Missing secondary button paint');
+      return StyleSheet.flatten(surface.props['style']);
+    };
+    const rest = paint();
+    expect(rest.borderWidth).toBeGreaterThan(0);
+    await fireEvent(control, 'pressIn');
+    expect(paint()).not.toEqual(rest);
+    await fireEvent(control, 'pressOut');
+    await fireEvent.press(control);
+    expect(screen.getByText(`Activated ${label}`)).toBeVisible();
+  }
+  const link = screen.getByRole('link', { name: 'Search index rebuild' });
+  expect(
+    StyleSheet.flatten(
+      screen.getByText('Search index rebuild', { includeHiddenElements: true }).props['style'],
+    ).textDecorationLine,
+  ).toBe('underline');
+  await fireEvent.press(link);
+  expect(screen.getByText('Opened #incident-42')).toBeVisible();
+  await advanceExamples(1);
+  const button = screen.getByRole('button', { name: 'Preview report' });
+  expect(
+    StyleSheet.flatten(
+      screen.getByText('Preview report', { includeHiddenElements: true }).props['style'],
+    ).textDecorationLine,
+  ).toBe('underline');
+  await fireEvent.press(button);
+  expect(screen.getByText('Activated Preview report')).toBeVisible();
+});
+
+it('S1 [009 S1] [085 S20] styles card headings with emphasis and matches rich disclosure typography', async () => {
+  const theme = themes.find(({ id }) => id === 'onmars');
+  const cardPage = pages.find(({ tag }) => tag === 'ki-card');
+  const detailsPage = pages.find(({ tag }) => tag === 'ki-details');
+  if (!theme || !cardPage || !detailsPage) throw new Error('Missing layout gallery');
+  const show = (page: Page) => (
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <TestPage page={page} />
+    </Presentation>
+  );
+  const card = await render(show(cardPage));
+  const heading = screen.getByRole('header', { name: 'Monthly report' });
+  expect(StyleSheet.flatten(heading.props['style'])).toMatchObject({
+    fontSize: 18,
+    fontWeight: 700,
+  });
+  expect(screen.getByRole('image', { name: 'Low green hills under a pale sky' })).toBeVisible();
+  await card.unmount();
+  await render(show(detailsPage));
+  const plain = screen.getByText('Who can see my workspace?');
+  const { fontSize, fontWeight, lineHeight } = StyleSheet.flatten(plain.props['style']);
+  await advanceExamples(1);
+  const summary = screen.getByRole('button', { name: 'Workspace settings' });
+  expect(
+    StyleSheet.flatten(within(summary).getByText('Workspace settings').props['style']),
+  ).toMatchObject({ fontSize, fontWeight, lineHeight });
+});
+
+it('S1 [020 S2] shows both vertical dividers stretching between toolbar labels', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-divider');
+  await advanceExamples(1);
+  const rules = screen.getAllByTestId('ki-divider', { includeHiddenElements: true });
+  expect(rules).toHaveLength(2);
+  for (const rule of rules) {
+    expect(StyleSheet.flatten(rule.props['style'])).toMatchObject({
+      alignSelf: 'stretch',
+      width: expect.any(Number),
+    });
+    expect(StyleSheet.flatten(rule.props['style']).width).toBeGreaterThan(0);
+    const row = rule.parent;
+    if (!row) throw new Error('Missing divider row');
+    expect(StyleSheet.flatten(row.props['style']).flexDirection).toBe('row');
+    for (const caption of ['Edit', 'Share', 'Delete'])
+      expect(within(row).getByText(caption)).toBeVisible();
+  }
+});
+
+it.each(
+  themes.flatMap((theme) =>
+    (
+      [
+        ['ki-card', 7, 'Projects'],
+        ['ki-list-item', 0, 'Reports'],
+      ] as const
+    ).map(([tag, index, label]) => ({ theme, tag, index, label })),
+  ),
+)(
+  'S3 doubles standalone $tag link text in the $theme.id large preview',
+  async ({ theme, tag, index, label }) => {
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+    const node = pages.find((page) => page.tag === tag)?.examples[index];
+    if (!node) throw new Error('Missing link fixture');
+    const appearance = initialAppearance(theme.id);
+    const show = (largeText: boolean) => (
+      <Presentation theme={theme} settings={{ ...appearance, largeText }}>
+        <Example node={node} />
+      </Presentation>
+    );
+    const view = await render(show(false));
+    const text = () => within(screen.getByRole('link', { name: label })).getByText(label);
+    const before = StyleSheet.flatten(text().props['style']);
+    expect(before.fontSize).toBeGreaterThan(0);
+    expect(before.lineHeight).toBeGreaterThan(0);
+    await view.rerender(show(true));
+    expect(StyleSheet.flatten(text().props['style'])).toMatchObject({
+      fontSize: before.fontSize * 2,
+      lineHeight: before.lineHeight * 2,
+    });
+  },
+);
+
+it('S3 [074 S2] [016 S2] uses real wrapping stack actions and realistic list-item content', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+  const theme = themes.find(({ id }) => id === 'onmars');
+  const node = pages.find(({ tag }) => tag === 'ki-stack')?.examples[0];
+  if (!theme || !node) throw new Error('Missing stack fixture');
+  const stack = await render(
+    <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), largeText: true }}>
+      <View style={{ width: 320 }}>
+        <Example node={node} />
+      </View>
+    </Presentation>,
+  );
+  const toolbar = screen
+    .getAllByTestId('ki-stack')
+    .find(
+      (node) =>
+        within(node).queryByText('Order summary') &&
+        StyleSheet.flatten(node.props['style']).justifyContent === 'space-between',
+    );
+  expect(toolbar).toBeDefined();
+  if (!toolbar) throw new Error('Missing toolbar');
+  expect(StyleSheet.flatten(toolbar.props['style']).flexWrap).toBe('wrap');
+  const title = within(toolbar).getByText('Order summary');
+  expect(StyleSheet.flatten(title.props['style']).fontSize).toBe(30);
+  expect(StyleSheet.flatten(title.parent?.props['style'])).toMatchObject({
+    flexGrow: 1,
+    flexShrink: 1,
+    maxWidth: '100%',
+  });
+  for (const label of ['Cancel', 'Save'])
+    await fireEvent.press(within(toolbar).getByRole('button', { name: label }));
+  expect(screen.getByText('Activated Save')).toBeVisible();
+  await stack.unmount();
+  await render(<Gallery />);
+  await openComponent('ki-list-item');
+  for (const label of ['Quarterly report', 'Updated 2 days ago', '1.2 MB'])
+    expect(screen.getByText(label)).toBeVisible();
+  expect(screen.getByTestId('ki-icon', { includeHiddenElements: true })).toBeVisible();
+});

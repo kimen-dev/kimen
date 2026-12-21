@@ -517,6 +517,7 @@
 --ki-workflow-edge-label-bg:var(--ki-card-bg);
 --ki-workflow-edge-label-fg:var(--ki-text-high-em);
 --ki-contrast-more-card-border-color:var(--ki-outline-strong);
+--ki-contrast-more-card-outlined-border:var(--ki-outline-strong);
 --ki-contrast-more-tooltip-border-color:var(--ki-outline-strong);
 --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
 }
@@ -538,6 +539,7 @@
   :root,
   :where([data-ki-theme]) {
 --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
+--ki-card-outlined-border:var(--ki-contrast-more-card-outlined-border) !important;
 --ki-tooltip-border-color:var(--ki-contrast-more-tooltip-border-color) !important;
   }
 }
@@ -546,5 +548,6 @@
 :where([data-ki-theme]:is([data-ki-contrast='more'])),
 :where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
 --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
+--ki-card-outlined-border:var(--ki-contrast-more-card-outlined-border) !important;
 --ki-tooltip-border-color:var(--ki-contrast-more-tooltip-border-color) !important;
 }
