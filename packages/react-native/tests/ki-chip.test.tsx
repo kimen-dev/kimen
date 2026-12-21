@@ -182,13 +182,41 @@ it.each([
         Marketing
       </KiChip>
     </View>,
-    { groups: [tokens] },
+    { groups: [tokens], theme: (settings) => selectNativeTheme({ ...settings, fontScale: 1 }) },
   );
   const button = screen.getByRole('togglebutton', { name: 'Marketing' });
-  expect(screen.getByTestId('standalone-chip')).toHaveStyle({ alignSelf: 'flex-start' });
+  expect(screen.getByTestId('standalone-chip')).toHaveStyle({
+    alignSelf: 'flex-start',
+    minHeight: 44,
+  });
   expect(button).toHaveStyle({ minWidth: 44, minHeight: 44, paddingVertical: (44 - height) / 2 });
   expect(labelPaint('Marketing')).toHaveStyle({ minHeight: height, borderWidth: 1 });
 });
+
+it.each([
+  ['sm', 34, 44],
+  ['md', 50, 50],
+] as const)(
+  '[075 S18] expands the %s paint for 200%% text within the smallest accessible target',
+  async (size, paintHeight, targetHeight) => {
+    await renderThemed(
+      <KiChip testID="standalone-chip" size={size}>
+        Marketing
+      </KiChip>,
+      {
+        groups: [tokens],
+        theme: (settings) => selectNativeTheme({ ...settings, fontScale: 2 }),
+      },
+    );
+    expect(screen.getByTestId('standalone-chip')).toHaveStyle({ minHeight: targetHeight });
+    expect(screen.getByRole('togglebutton', { name: 'Marketing' })).toHaveStyle({
+      minHeight: targetHeight,
+      minWidth: 44,
+      paddingVertical: (targetHeight - paintHeight) / 2,
+    });
+    expect(labelPaint('Marketing')).toHaveStyle({ minHeight: paintHeight, borderWidth: 1 });
+  },
+);
 
 it.each(['light', 'dark'] as const)(
   '[075 S11] [075 S18] paints the selected label and check inside a contrasting pill in %s',
