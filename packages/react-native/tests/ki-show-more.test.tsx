@@ -48,7 +48,13 @@ it('S4 S5 counts literal code lines and uses the selected output ink', async () 
   const output = <KiShowMore variant="code">{code}</KiShowMore>;
   const view = await renderOverlay(output);
   expect(action('Show all 8 lines')).toBeEnabled();
-  const codeView = () => screen.getByLabelText('Code preview');
+  const codeView = () => screen.getByText(/^0\s+1/u);
+  const region = () => screen.getByLabelText('Code preview');
+  expect(region().props.horizontal).toBe(true);
+  expect(codeView().props.accessibilityLabel).toBeUndefined();
+  expect(codeView().props.children).toBe(code.split('\n').slice(0, 6).join('\n'));
+  expect(styles(region()).borderWidth).toBeGreaterThan(0);
+  expect(styles(region()).borderRadius).toBeGreaterThan(0);
   const color = styles(codeView()).color;
   await view.rerender(overlayTheme(output, { theme: material, scheme: 'dark' }));
   expect(styles(codeView()).color).not.toBe(color);

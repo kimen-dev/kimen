@@ -4,6 +4,7 @@ import { disclosureCodeLineCount, disclosureLineLimit } from '#kimen-shared/ki-s
 import { useId, useLayoutEffect, useState } from 'react';
 import { LayoutAnimation, ScrollView, Text, View } from 'react-native';
 
+import { codeTextStyle, useCodeScroll } from './code-frame.js';
 import { CompositeAction } from './composite-action.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import type { KiShowMoreProps } from './generated/ki-show-more.js';
@@ -32,7 +33,8 @@ export function KiShowMore(props: KiShowMoreProps) {
     testID,
   } = resolveKiShowMoreProps(props);
   const localized = useLocalizer('ki-show-more');
-  const { tokens, direction, reducedMotion } = useComponentTheme('ki-show-more');
+  const { tokens, direction, reducedMotion, increasedContrast } = useComponentTheme('ki-show-more');
+  const scroll = useCodeScroll(tokens);
   const [open, setOpen] = useOverlayValue(requested, provided.open);
   const [toggle, reportToggle] = useState<boolean>();
   const [textLines, setTextLines] = useState(0);
@@ -91,13 +93,36 @@ export function KiShowMore(props: KiShowMoreProps) {
         </Text>
       )}
       {code ? (
-        <ScrollView horizontal>
+        <ScrollView
+          {...scroll}
+          horizontal
+          accessibilityLabel={
+            localized('codePreviewLabel', codePreviewLabel) || defaults.codePreviewLabel
+          }
+          accessible={false}
+          role="region"
+          style={[
+            scroll.style,
+            {
+              backgroundColor: tokens['ki-code-bg'],
+              borderColor: tokens[increasedContrast ? 'ki-outline-strong' : 'ki-code-border'],
+              borderWidth: tokens['ki-code-border-width'],
+              borderRadius: tokens['ki-code-radius'],
+            },
+          ]}
+          contentContainerStyle={{
+            paddingHorizontal: tokens['ki-code-padding'],
+            paddingVertical: tokens['ki-layout-spacing-md'],
+          }}
+        >
           <Text
             nativeID={bodyId}
-            accessibilityLabel={
-              localized('codePreviewLabel', codePreviewLabel) || defaults.codePreviewLabel
-            }
-            style={text}
+            accessible
+            style={{
+              ...codeTextStyle(tokens),
+              color: text.color,
+              lineHeight: tokens['ki-show-more-code-line-height'],
+            }}
           >
             {visibleCode}
           </Text>
