@@ -77,7 +77,7 @@ it('S3 includes an indeterminate file upload example', async () => {
   expect(
     screen.getByRole('progressbar', { name: 'Uploading spec-v2.pdf' }).props['accessibilityValue'],
   ).toBeUndefined();
-  expect(screen.getByTestId('kimen-progress-fill')).toHaveStyle({ width: '25%' });
+  expect(screen.getByTestId('kimen-progress-fill')).toHaveStyle({ width: '40%' });
 });
 
 it('S4 S9 S10 changes the example reply and its saved feedback with the branch', async () => {
@@ -87,10 +87,23 @@ it('S4 S9 S10 changes the example reply and its saved feedback with the branch',
   await fireEvent.press(screen.getByRole('button', { name: 'Next response' }));
   expect(screen.getByText('Open the export guide and choose the CSV format.')).toBeOnTheScreen();
   expect(screen.getByRole('status', { name: 'Response 3 of 3' })).toBeOnTheScreen();
-  expect(screen.getAllByRole('togglebutton', { checked: false })).toHaveLength(2);
+  expect(
+    screen.getByRole('togglebutton', { name: 'Good response', checked: false }),
+  ).toBeOnTheScreen();
+  expect(
+    screen.getByRole('togglebutton', { name: 'Bad response', checked: false }),
+  ).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('togglebutton', { name: 'Bad response' }));
+  expect(
+    screen.getByRole('togglebutton', { name: 'Bad response', checked: true }),
+  ).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'Previous response' }));
   expect(screen.getByRole('status', { name: 'Response 2 of 3' })).toBeOnTheScreen();
   expect(
     screen.getByRole('togglebutton', { name: 'Good response', checked: true }),
+  ).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Next response' }));
+  expect(
+    screen.getByRole('togglebutton', { name: 'Bad response', checked: true }),
   ).toBeOnTheScreen();
 });

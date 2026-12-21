@@ -362,12 +362,27 @@ function MessageExample({ node }: { readonly node: FixtureNode }) {
     node.children,
     ['Open the export guide and choose the CSV format.'],
   ];
-  return nativeExample({ ...node, children: replies[branchIndex - 1] ?? node.children }, 0, {
-    ...control,
-    feedback: ratings[branchIndex],
-    onKiFeedback: ({ value }: { value: KiMessageProps['feedback'] }) =>
-      setRatings((previous) => ({ ...previous, [branchIndex]: value })),
+  const actions = (node.slots['actions'] ?? []).map((action) => {
+    if (typeof action === 'string' || !action.messageAction) return action;
+    const kind = action.messageAction;
+    return {
+      ...action,
+      props: {
+        ...action.props,
+        pressed: ratings[branchIndex] === kind,
+        onClick: () => setRatings((previous) => ({ ...previous, [branchIndex]: kind })),
+      },
+    };
   });
+  return nativeExample(
+    {
+      ...node,
+      children: replies[branchIndex - 1] ?? node.children,
+      slots: { ...node.slots, actions },
+    },
+    0,
+    { ...control, feedback: ratings[branchIndex] },
+  );
 }
 
 function SearchExample({ node }: { readonly node: FixtureNode }) {

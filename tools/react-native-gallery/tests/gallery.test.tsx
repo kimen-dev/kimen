@@ -43,6 +43,7 @@ import {
   inspectRenderedTree,
   inspectTouchTargets,
   renderedText,
+  visible,
 } from './rendered-invariants';
 
 jest.mock('expo', () => ({ requireNativeModule: jest.fn() }));
@@ -1941,13 +1942,21 @@ it('S1 preserves the authored table row heading and its cell context', async () 
   expect(screen.getByRole('checkbox', { name: 'Select Billing' })).toBeOnTheScreen();
 });
 
-it('S1 renders the description commit using the code font beside its copy action', async () => {
-  await render(<Gallery />);
-  await openComponent('ki-description');
-  const sha = screen.getByText('9f3c2e1');
-  expect(StyleSheet.flatten(sha.props['style']).fontFamily).toBe('JetBrains Mono');
-  expect(screen.getByRole('button', { name: 'Copy commit' })).toBeOnTheScreen();
-});
+it.each([
+  ['onmars', 'JetBrains Mono'],
+  ['material3', 'Roboto Mono'],
+])(
+  'S1 renders the description commit using the %s code font beside its copy action',
+  async (theme, font) => {
+    await render(<Gallery />);
+    await openComponent('ki-description');
+    await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+    await fireEvent.press(screen.getByRole('radio', { name: theme }));
+    const sha = screen.getByText('9f3c2e1');
+    expect(StyleSheet.flatten(sha.props['style']).fontFamily).toBe(font);
+    expect(screen.getByRole('button', { name: 'Copy commit' })).toBeOnTheScreen();
+  },
+);
 
 it('S1 keeps the authored inline timeline summary together', async () => {
   await render(<Gallery />);
@@ -2124,7 +2133,11 @@ it('S3 [074 S2] [016 S2] uses real wrapping stack actions and realistic list-ite
   await openComponent('ki-list-item');
   for (const label of ['Quarterly report', 'Updated 2 days ago', '1.2 MB'])
     expect(screen.getByText(label)).toBeVisible();
-  expect(screen.getByTestId('ki-icon', { includeHiddenElements: true })).toBeVisible();
+  const icon = screen.getByTestId('ki-icon', { includeHiddenElements: true });
+  expect(icon).toBeOnTheScreen();
+  expect(visible(icon)).toBe(true);
+  expect(icon.props['accessibilityElementsHidden']).toBe(true);
+  expect(icon.queryAll((host) => host.type === 'RNSVGPath').length).toBeGreaterThan(0);
 });
 
 it('S1 preserves the authored S9 flat meter bar overrides in the rendered fixture', async () => {
@@ -2206,14 +2219,19 @@ it('S4 supplies an intake control in the opening attachment-enabled composer', a
   expect(screen.getByRole('button', { name: 'Remove incidents-q3.csv' })).toBeVisible();
 });
 
-it('S4 projects numbered reasoning steps with matching supporting ink', async () => {
+it.each([
+  ['onmars', '#5e5953'],
+  ['material3', '#49454f'],
+])('S4 projects numbered reasoning steps with matching %s supporting ink', async (theme, ink) => {
   await render(<Gallery />);
   await openComponent('ki-reasoning');
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('radio', { name: theme }));
   await fireEvent.press(screen.getByRole('button', { name: copy.next }));
   const step = screen.getByText('1. Check the inputs.');
   expect(step).toBeVisible();
   expect(screen.getByText('2. Read the field rules.')).toBeVisible();
-  expect(StyleSheet.flatten(step.props['style']).color).toBe('#5e5953');
+  expect(StyleSheet.flatten(step.props['style']).color).toBe(ink);
 });
 
 it('S4 exposes transcript playback, seek and copy in the populated fixture', async () => {

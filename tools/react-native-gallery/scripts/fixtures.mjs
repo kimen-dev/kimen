@@ -515,6 +515,9 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       children: contract.has('children') ? content : [],
       ...(['rtl', 'ltr'].includes(attributes.dir) ? { direction: attributes.dir } : {}),
       ...(tag === 'ki-input' && attributes.name ? { fieldName: attributes.name } : {}),
+      ...(tag === 'ki-icon-button' && ['good', 'bad'].includes(attributes['data-message-action'])
+        ? { messageAction: attributes['data-message-action'] }
+        : {}),
       ...(clockOffset === undefined ? {} : { clockOffset }),
       ...(Object.keys(conversationDayOffsets).length ? { conversationDayOffsets } : {}),
       ...(expectedText === undefined ? {} : { expectedText }),
