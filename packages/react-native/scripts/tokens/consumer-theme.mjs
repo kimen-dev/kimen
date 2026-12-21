@@ -32,9 +32,14 @@ function tokenInventory() {
     ['semantic', semantic],
     ...components.map((tag) => [tag, load(`${reference}/${tag}.js`).tokens.select({})]),
   ];
-  const owners = Object.fromEntries(
-    entries.flatMap(([owner, tokens]) => Object.keys(tokens).map((name) => [name, owner])),
-  );
+  // A composite's group can carry tokens it composes (ki-form carries the card and
+  // button paint); each token still belongs to the group its name starts with.
+  const owners = {};
+  for (const [owner, tokens] of entries) {
+    for (const name of Object.keys(tokens)) {
+      if (!Object.hasOwn(owners, name) || name.startsWith(`${owner}-`)) owners[name] = owner;
+    }
+  }
   const relative = {
     ratios: new Set(),
     percentages: new Set(['ki-button-inline-size']),
