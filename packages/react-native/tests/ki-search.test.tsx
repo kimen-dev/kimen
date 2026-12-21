@@ -567,7 +567,12 @@ it('S24 elevates the docked suggestions and strengthens their boundary in increa
       theme: increasedTheme,
     },
   );
-  const panel = screen.getByRole('list').parent;
+  // The list is a container, leaving its option rows individually accessible.
+  const list = screen.getByLabelText('Suggestions');
+  expect(list).toHaveProp('role', 'list');
+  expect(within(list).getByRole('option', { name: 'Paris' })).toBeOnTheScreen();
+  expect(within(list).getByRole('option', { name: 'Rome' })).toBeOnTheScreen();
+  const panel = list.parent;
   if (!panel) throw new Error('Missing docked panel');
   expect(styles(panel).boxShadow).toEqual(
     expect.arrayContaining([expect.objectContaining({ blurRadius: expect.any(Number) })]),
@@ -602,14 +607,14 @@ it('S11 paints the recent heading as smaller supporting text', async () => {
 
 it('S24 projects the docked panel shadow to Android 24 elevation', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
-  jest.replaceProperty(Platform, 'Version', 24);
+  jest.spyOn(Platform, 'Version', 'get').mockReturnValue(24);
   await renderThemed(
     <KiSearch mode="docked" open>
       {suggestions}
     </KiSearch>,
     { groups },
   );
-  const panel = screen.getByRole('list').parent;
+  const panel = screen.getByLabelText('Suggestions').parent;
   if (!panel) throw new Error('Missing docked panel');
   expect(Number(styles(panel).elevation)).toBeGreaterThan(0);
   expect(styles(panel).boxShadow).toBeUndefined();

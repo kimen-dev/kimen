@@ -38,10 +38,12 @@ export function ChipControl({
   const height = tokens[small ? 'ki-chip-height-sm' : 'ki-chip-height'];
   const lineHeight = tokens[small ? 'ki-chip-line-height-sm' : 'ki-chip-line-height'];
   const zero = tokens['ki-layout-spacing-zero'];
-  const inset = Math.max(zero, (target - height) / 2);
   const inline = tokens[small ? 'ki-chip-inset-sm' : 'ki-chip-inset'];
   const radius = tokens[selected ? 'ki-chip-selected-radius' : 'ki-chip-radius'];
   const border = input ? zero : tokens['ki-chip-border-width'];
+  const paintHeight = Math.max(height, lineHeight * fontScale + 2 * border);
+  // Larger text uses the spare touch-target space before increasing the row height.
+  const inset = Math.max(zero, (target - paintHeight) / 2);
   const ink =
     tokens[
       disabled
@@ -142,7 +144,7 @@ export function ChipControl({
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     flexShrink: 1,
-    minHeight: Math.max(target, height),
+    minHeight: Math.max(target, paintHeight),
   };
   const paint = {
     borderWidth: border,
@@ -175,14 +177,13 @@ export function ChipControl({
   const targetStyle = {
     ...layout,
     minWidth: input ? undefined : target,
-    minHeight: Math.max(target, lineHeight * fontScale + 2 * (inset + border)),
     paddingVertical: inset,
     paddingStart: joined ? (Grip ? border : inline + border) : undefined,
     paddingEnd: joined ? (removable ? border : inline + border) : undefined,
   };
   const pillStyle = {
     ...layout,
-    minHeight: joined ? undefined : Math.max(height, lineHeight * fontScale + 2 * border),
+    minHeight: joined ? undefined : paintHeight,
     minWidth: joined || input ? undefined : target,
     gap: tokens['ki-chip-gap'],
     paddingStart: joined ? undefined : inline,
