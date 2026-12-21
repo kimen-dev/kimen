@@ -2,7 +2,7 @@
 // @spec:005-ki-select
 // @spec:281-react-native-form-composites
 
-import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { KiForm, KiFormFieldset } from '@kimen/react-native/ki-form';
 import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
@@ -19,6 +19,7 @@ import {
 } from '../../elements/browser-tests/fixtures/select-value-cases.js';
 import { action, measurePanel, modal, modalContainer, scrim } from './overlay-support.js';
 import { hosts, renderThemed, state, styles, themed } from './support.js';
+import { themeGroups, themeSelector } from './theme-support.js';
 import type * as MockNativeHost from './timeline-host-mock.js';
 
 jest.mock('react-native/Libraries/Text/Text', () => ({
@@ -775,4 +776,51 @@ it('[005 S35] hides the label from view and keeps it as the field name', async (
   );
   expect(screen.queryByText('Request kind')).toBeNull();
   expect(screen.getByRole('combobox', { name: 'Request kind' })).toBeOnTheScreen();
+});
+
+it('[005 S7] [005 S17] keeps the selected tint as the typeahead highlight moves', async () => {
+  await renderThemed(
+    <KiSelect label="Country" value="France">
+      <KiOption>France</KiOption>
+      <KiOption>Spain</KiOption>
+    </KiSelect>,
+    { groups: themeGroups('onmars', 'ki-select', 'ki-option') },
+  );
+  await fireEvent.press(screen.getByRole('combobox'));
+  const selected = screen.getByRole('option', { name: 'France' });
+  expect(styles(selected).backgroundColor).toBe('#ffebe5');
+  await fireEvent.changeText(screen.getByDisplayValue(''), 's');
+  expect(styles(selected).backgroundColor).toBe('#ffebe5');
+  expect(styles(screen.getByRole('option', { name: 'Spain' })).backgroundColor).not.toBe('#ffebe5');
+});
+
+it('[005 S17] uses the Material 3 bottom indicator and elevation', async () => {
+  await renderThemed(<KiSelect label="Country">{options}</KiSelect>, {
+    theme: themeSelector('material3'),
+    groups: themeGroups('material3', 'ki-select'),
+  });
+  const trigger = styles(screen.getByRole('combobox'));
+  expect(trigger).toMatchObject({ borderTopWidth: 0, borderStartWidth: 0, borderEndWidth: 0 });
+  expect(trigger.borderBottomWidth).toBeGreaterThan(0);
+  expect(trigger.boxShadow).toEqual(
+    expect.arrayContaining([expect.objectContaining({ blurRadius: expect.any(Number) })]),
+  );
+});
+
+it('[005 S7] [005 S17] keeps the tint for schema-owned fallback rows without an option theme group', async () => {
+  await renderThemed(
+    <KiForm
+      schema={{
+        type: 'object',
+        properties: { country: { type: 'string', title: 'Country', enum: ['France', 'Spain'] } },
+      }}
+      value={{ country: 'France' }}
+    />,
+    { groups: themeGroups('onmars', 'ki-form', 'ki-select') },
+  );
+  await fireEvent.press(await screen.findByRole('combobox'));
+  const selected = screen.getByRole('option', { name: 'France' });
+  expect(styles(selected).backgroundColor).toBe('#ffebe5');
+  await fireEvent.changeText(screen.getByDisplayValue(''), 's');
+  expect(styles(selected).backgroundColor).toBe('#ffebe5');
 });

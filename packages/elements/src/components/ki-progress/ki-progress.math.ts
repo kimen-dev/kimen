@@ -1,3 +1,5 @@
+export const linearActivityFraction = 0.4;
+
 export function normalizeMax(raw: number | undefined): number {
   return raw === undefined || !Number.isFinite(raw) || raw <= 0 ? 100 : raw;
 }

@@ -5,11 +5,11 @@ import { bundleNativeEntry } from './size.mjs';
 
 // Reviewed caps for the combined native entries.
 it.each([
-  ['./ki-form', 17_447],
-  ['./ki-wizard', 21_287],
-  ['./ki-wizard-step', 18_028],
-  ['./ki-calendar', 13_464],
-  ['./ki-date-picker', 16_774],
+  ['./ki-form', 18_661],
+  ['./ki-wizard', 26_082],
+  ['./ki-wizard-step', 19_272],
+  ['./ki-calendar', 13_691],
+  ['./ki-date-picker', 17_434],
 ])('enforces the %s consumer cap', (entry, cap) => {
   expect(budgets[entry]).toBe(cap);
 });

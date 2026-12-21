@@ -11,7 +11,8 @@ duration work — uploads, downloads, installations, multi-step processing.
 
 <Demo
   layout="block"
-  code={`<ki-progress value="64" label="Uploading report.pdf"></ki-progress>`}
+  code={`<p>Uploading report.pdf (64%)</p>
+<ki-progress value="64" label="Uploading report.pdf"></ki-progress>`}
 />
 
 ## Examples
@@ -24,7 +25,8 @@ use cases:
 
 <Demo
   layout="block"
-  code={`<ki-progress value="30" max="120" label="Processing 30 of 120 records"></ki-progress>
+  code={`<p>Processing 30 of 120 records</p>
+<ki-progress value="30" max="120" label="Processing 30 of 120 records"></ki-progress>
 <ki-progress indeterminate label="Connecting"></ki-progress>`}
 />
 
@@ -34,7 +36,8 @@ use cases:
 placements:
 
 <Demo
-  code={`<ki-progress shape="circular" value="64" label="Uploading report.pdf"></ki-progress>
+  code={`<p>Uploading report.pdf (64%)</p>
+<ki-progress shape="circular" value="64" label="Uploading report.pdf"></ki-progress>
 <ki-progress shape="circular" indeterminate label="Loading results"></ki-progress>`}
 />
 
@@ -45,7 +48,7 @@ placements:
 ## Accessibility
 
 Always set `label` to *what is progressing* ("Uploading report.pdf", never
-just "Progress"). For static measurements within a known range (disk usage,
+just "Progress"). Show the current determinate value as visible text alongside the indicator and update both together. The progressbar exposes its current value to assistive technology. For static measurements within a known range (disk usage,
 scores) a gauge/meter is the right pattern, and step-by-step wizard
 navigation belongs to `ki-stepper` — not this component.
 

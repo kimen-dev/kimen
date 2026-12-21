@@ -39,7 +39,7 @@ Controls use one scale. Height and corner always travel together, and a control 
 | `xl` | 56px | 14px | 18px | 24px |
 
 - Take the values from `--ki-button-<size>-height`, `-radius`, `-font-size` and `-icon-size`. Never mix a height from one size with a corner from another: a 56px control has a 14px corner, never 16px or a pill.
-- Nothing outside the scale: no 64, 80, 96 or 112px controls or bars.
+- Nothing outside the scale: no 64, 80, 96 or 112px controls or bars. The composed segmented-control track has a 28px `xs` size, including its track padding.
 - Containers: tooltips 8px, menus, popovers and alerts 12px, cards 14px, toasts 16px, dialogs 18px, all from `ki-radius-component-*` through the source component's token.
 - Nested corners step down: the inner corner is the outer one minus the gap between them (a segmented track at 10px holds 8px segments; a 12px menu holds 8px rows).
 - Round (`ki-radius-round`) only for things that are round by nature: avatars, status dots, radios, indicator and position dots, progress and slider tracks, spinners. And for one state: a toggle or filter chip that is selected becomes a pill, as `ki-button` toggle does. Never a whole bar, field, card, menu row or unselected chip.
@@ -89,7 +89,7 @@ Everything you can click has rest, hover, pressed, focus-visible and disabled, p
 - Pressed: the hover layer plus `transform: scale(0.98)` on `:active` and `[data-ki-pressed]`, as `ki-button` does.
 - Focus: a solid 2px `ki-focus-ring-color` ring at a 2px offset plus the `ki-focus-primary` glow. Restyle it, never remove it.
 - Focusable scroll areas are the one exception. A container that clips its content, such as a scroller, a code block, a table or a terminal output, would cut the outer ring, so it draws one 2px `ki-focus-ring-color` ring inside its edge with no glow. The ring keeps 3:1 against the content under it and paints above sticky content such as a table's header.
-- Disabled: `ki-surface-disabled-*` and `ki-text-base-em`.
+- Disabled: `ki-surface-disabled-*` and `ki-text-base-em`. Checkbox, radio and switch labels retain high-emphasis ink so the disabled choice remains readable.
 - Motion: background, colour, shadow and scale move with `ki-motion-duration-fast` and `ki-motion-easing-standard`, inside `@media (prefers-reduced-motion: no-preference)`.
 
 ### 8. No unstyled native parts

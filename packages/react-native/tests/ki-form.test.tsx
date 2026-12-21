@@ -20,8 +20,9 @@ import type {
   KiNativeFormFile,
 } from '@kimen/react-native/ki-form';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-form';
+import { themeGroups, themeSelector } from './theme-support.js';
 import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
-import { announce, hosts, renderThemed, styles, themed } from './support.js';
+import { announce, controlPaint, first, hosts, renderThemed, styles, themed } from './support.js';
 
 const groups = [tokens, select];
 const prototypeNames = ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf'];
@@ -1102,4 +1103,62 @@ it('[217 S3] keeps schema text entry at least 44 dp wide and high', async () => 
     { groups },
   );
   expect(await screen.findByLabelText('City')).toHaveStyle({ minWidth: 44, minHeight: 44 });
+});
+
+it('[217 S5] paints a density-scaled card and title-2 header with compact message spacing', async () => {
+  await renderThemed(<KiForm heading="Contact details" message="Tell us about yourself" />, {
+    groups,
+    scheme: 'light',
+    density: 'compact',
+  });
+  const form = screen.getByLabelText('Contact details');
+  expect(styles(form)).toMatchObject({
+    padding: 12,
+    borderWidth: 1,
+    borderRadius: 14,
+    backgroundColor: '#ffffff',
+  });
+  const heading = screen.getByRole('heading', { name: 'Contact details' });
+  expect(styles(heading)).toMatchObject({ fontSize: 18, fontWeight: 700 });
+  expect(heading.parent).toBe(screen.getByText('Tell us about yourself').parent);
+  expect(styles(heading.parent ?? heading).gap).toBeLessThan(16);
+});
+
+it('[217 S2] paints the built-in actions like the shared material3 buttons with only form tokens supplied', async () => {
+  await renderThemed(<KiForm heading="Contact details" />, {
+    theme: themeSelector('material3'),
+    groups: themeGroups('material3', 'ki-form'),
+    scheme: 'light',
+  });
+  const submit = screen.getByRole('button', { name: 'Submit' });
+  const reset = screen.getByRole('button', { name: 'Reset' });
+  expect(controlPaint(submit)).toMatchObject({ backgroundColor: '#6750a4', borderRadius: 9999 });
+  expect(controlPaint(reset)).toMatchObject({ backgroundColor: '#f3edf7cc', borderRadius: 9999 });
+  expect(styles(submit)).toMatchObject({ minHeight: 44, minWidth: 44 });
+});
+
+it('[217 S5] keeps explicit card and button theme overrides when the form group comes last', async () => {
+  const card = first(themeGroups('onmars', 'ki-card'));
+  const button = first(themeGroups('onmars', 'ki-button'));
+  const cardOverride = {
+    ...card,
+    select: (options: Parameters<typeof card.select>[0]) => ({
+      ...card.select(options),
+      'ki-card-body-padding': 20,
+    }),
+  };
+  const buttonOverride = {
+    ...button,
+    select: (options: Parameters<typeof button.select>[0]) => ({
+      ...button.select(options),
+      'ki-button-primary-neutral-rest-bg': '#2468aa',
+    }),
+  };
+  await renderThemed(<KiForm heading="Contact details" />, {
+    groups: [cardOverride, buttonOverride, tokens],
+  });
+  expect(styles(screen.getByLabelText('Contact details')).padding).toBe(20);
+  expect(controlPaint(screen.getByRole('button', { name: 'Submit' })).backgroundColor).toBe(
+    '#2468aa',
+  );
 });

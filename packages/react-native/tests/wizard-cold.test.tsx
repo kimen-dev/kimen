@@ -40,7 +40,9 @@ it('S5 shows the initial step while loading and submits both schema answers', as
   await wizards.renderOverlay(<KiWizard steps={steps} onKiFinish={onKiFinish} />);
   expect(screen.getByRole('header', { name: 'Workspace' })).toBeOnTheScreen();
   expect(screen.getByText('Choose a name')).toBeOnTheScreen();
-  expect(screen.getByText('Step 1 of 2')).toBeOnTheScreen();
+  expect(screen.getByRole('progressbar').props.accessibilityValue).toMatchObject({
+    text: 'Step 1 of 2',
+  });
   expect(action('Next')).toBeDisabled();
   await act(release);
   await fireEvent.changeText(await screen.findByLabelText('Workspace name Required'), 'Studio');

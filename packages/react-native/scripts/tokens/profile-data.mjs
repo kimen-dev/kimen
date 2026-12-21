@@ -31,6 +31,8 @@ function densityModeDeltas(variants, scheme) {
   return differences;
 }
 
+const formPaint =
+  /^(?:ki-card-(?:bg|body-padding|border-color|border-width|radius)|ki-button-(?:md-.+|font-family|font-weight|justify-content|inline-size|padding-block|border-width|focus-ring-.+|(?:primary|secondary)-(?:neutral-.+|(?:rest|hover|active|disabled)-shadow|(?:hover|active)-overlay)))$/u;
 export function splitThemeData(variants, owners, sections) {
   return sections.map((owner) => {
     const filtered = Object.fromEntries(
@@ -38,7 +40,14 @@ export function splitThemeData(variants, owners, sections) {
         id,
         {
           tokens: Object.fromEntries(
-            Object.entries(value.tokens).filter(([name]) => owners[name] === owner),
+            Object.entries(value.tokens).filter(
+              ([name]) =>
+                owners[name] === owner ||
+                // A form has always needed only its own group. Carry the card
+                // and built-in action tokens so that composing their paint
+                // preserves that contract for themes and existing hosts.
+                (owner === 'ki-form' && formPaint.test(name)),
+            ),
           ),
           typography: owner === 'semantic' ? value.typography : {},
         },

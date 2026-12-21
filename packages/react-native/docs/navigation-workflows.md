@@ -28,7 +28,7 @@ Use direct KiWizardStep children or pass steps with ids, labels and schemas. Sup
 </KiWizard>
 ```
 
-An authored field registers its value and validation with useKiFormField from the native form entry. Apps that provide a document picker can register file descriptors with name, type, size and uri. Finish validates each step and reports repeated names as ordered arrays. Next and Back use platform activation. Moving to a step requests accessibility focus on its heading. Install the wizard, wizard-step, card and form theme groups plus any groups used by the fields.
+An authored field registers its value and validation with useKiFormField from the native form entry. Apps that provide a document picker can register file descriptors with name, type, size and uri. Finish validates each step and reports repeated names as ordered arrays. Next and Back use platform activation. Moving to a step requests accessibility focus on its heading. Install the wizard, wizard-step, card, form, stepper, step and icon theme groups plus any groups used by the fields. Progress uses a vertical stepper so each marker stays visible at narrow widths.
 
 ## Account menu
 

@@ -18,6 +18,7 @@ import type { ComponentRef, ReactElement } from 'react';
 import { useWindowDimensions } from 'react-native';
 import type { ScrollView } from 'react-native';
 import { DatePickerCalendar } from './date-picker-calendar.js';
+import { useFormDisabled } from './form-controller.js';
 import { fieldHint } from './field-ui.js';
 import { resolveKiDatePickerProps } from './generated/ki-date-picker.js';
 import type { KiDatePickerProps } from './generated/ki-date-picker.js';
@@ -74,6 +75,7 @@ export function KiDatePicker(props: KiDatePickerProps): ReactElement {
   const text = useLocalizer('ki-date-picker');
   const options = {
     ...resolved,
+    disabled: useFormDisabled(resolved.disabled),
     applyLabel: text('applyLabel', resolved.applyLabel),
     cancelLabel: text('cancelLabel', resolved.cancelLabel),
     changeLabel: text('changeLabel', resolved.changeLabel),

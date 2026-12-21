@@ -12,6 +12,8 @@ import {
 import { useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { DecorativeGlyph } from './decorative-glyph.js';
+import { useFormDisabled } from './form-controller.js';
+import { resolveKiFormProps } from './generated/ki-form.js';
 import { fieldHint } from './field-ui.js';
 import { resolveKiTimeInputProps } from './generated/ki-time-input.js';
 import type { KiTimeInputProps } from './generated/ki-time-input.js';
@@ -36,6 +38,11 @@ const { closeLabel: defaultCloseLabel, invalidTimeText: defaultInvalidTimeText }
 export function KiTimeInput(props: KiTimeInputProps): ReactElement {
   const options = resolveKiTimeInputProps(props);
   const localized = useLocalizer('ki-time-input');
+  const localizeForm = useLocalizer('ki-form');
+  const disabled = useFormDisabled(options.disabled);
+  const requiredInstruction = options.required
+    ? localizeForm('requiredFieldLabel', resolveKiFormProps({}).requiredFieldLabel)
+    : undefined;
   const { tokens, typography } = useComponentTheme('ki-time-input', 'ki-input');
   const locale = useMemo(() => createTimeLocale(options.lang), [options.lang]);
   const bounds = timeBounds(options.min, options.max);
@@ -43,10 +50,10 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
   const shell = useRef<OverlayFocusTarget>(null);
   const initial = useRef<OverlayFocusTarget>(null);
   const [open, setOpen] = useState(false);
-  const [enabled, setEnabled] = useState(!options.disabled);
-  if (enabled === options.disabled) {
-    setEnabled(!options.disabled);
-    if (options.disabled) setOpen(false);
+  const [enabled, setEnabled] = useState(!disabled);
+  if (enabled === disabled) {
+    setEnabled(!disabled);
+    if (disabled) setOpen(false);
   }
 
   function canonical(text: string, minutes: number | undefined) {
@@ -54,7 +61,7 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
     return issue ? undefined : committedTime(minutes);
   }
   const field = usePickerField(
-    options,
+    { ...options, disabled },
     {
       invalid: localized(
         'invalidTimeText',
@@ -73,7 +80,7 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
   );
 
   const slots = timeSlots(bounds, options.step);
-  const visible = open && !options.disabled && slots.length > 0;
+  const visible = open && !disabled && slots.length > 0;
   const presentation = usePickerPresentation(visible);
   const initialIndex = timeHighlight(slots, locale.parse(field.text), false);
   const selected = parseCanonicalTime(field.value);
@@ -86,7 +93,7 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
     setOpen(false);
   }
   function select(minutes: number) {
-    if (!presentation.active() || options.disabled) return;
+    if (!presentation.active() || disabled) return;
     dismiss();
     field.commit(committedTime(minutes));
   }
@@ -104,7 +111,8 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
         triggerLabel={localized('pickerLabel', options.pickerLabel)}
         help={fieldHint(options.helpText, options.timeZone)}
         error={field.error}
-        disabled={options.disabled}
+        disabled={disabled}
+        requiredInstruction={requiredInstruction}
         expanded={visible}
         text={field.text}
         glyph="clock"
@@ -119,7 +127,7 @@ export function KiTimeInput(props: KiTimeInputProps): ReactElement {
         })}
         onEdit={edit}
         onOpen={() => {
-          if (slots.length > 0) setOpen(true);
+          if (!disabled && slots.length > 0) setOpen(true);
         }}
         onBlur={() => {
           if (!visible) field.commitText();

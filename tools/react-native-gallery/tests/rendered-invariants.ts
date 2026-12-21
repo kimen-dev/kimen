@@ -154,9 +154,14 @@ function labelsDisabledControl(node: TestInstance) {
     node.parent?.children.some(
       (sibling) =>
         typeof sibling !== 'string' &&
-        control(sibling) &&
-        unavailable(sibling) &&
-        name(sibling).startsWith(label),
+        ((control(sibling) && unavailable(sibling) && name(sibling).startsWith(label)) ||
+          sibling.queryAll(
+            (field) =>
+              role(field) === 'combobox' &&
+              control(field) &&
+              unavailable(field) &&
+              name(field) === label,
+          ).length > 0),
     )
   );
 }
@@ -765,8 +770,25 @@ export async function inspectEdits(
   renders: string[],
   violations: string[],
 ) {
+  // An expanded select's text editor is a typeahead over existing options.
+  // Its transient query is not the committed value of the field.
+  const selectNames = new Set(
+    example
+      .queryAll(
+        (node) =>
+          visible(node) &&
+          role(node) === 'combobox' &&
+          !inputHost.test(node.type) &&
+          state(node).expanded === true,
+      )
+      .map(name),
+  );
   const inputs = example.queryAll(
-    (node) => visible(node) && editable(node) && !isHiddenFromAccessibility(node),
+    (node) =>
+      visible(node) &&
+      editable(node) &&
+      !isHiddenFromAccessibility(node) &&
+      (role(node) === 'combobox' || !selectNames.has(name(node))),
   );
   for (const input of inputs) {
     checked.edits += 1;

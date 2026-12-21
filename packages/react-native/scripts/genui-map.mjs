@@ -36,7 +36,8 @@ const deferredThemeGroups = {
   'ki-markdown': ['ki-button', 'ki-code-block', 'ki-copy-button', 'ki-note'],
   'ki-toolbar': ['ki-menu', 'ki-menu-group', 'ki-menu-item'],
   'ki-user-menu': ['ki-menu-group', 'ki-menu-item'],
-  'ki-wizard': ['ki-form', 'ki-wizard-step'],
+  'ki-time-slot-picker': ['ki-select', 'ki-option', 'ki-spinner'],
+  'ki-wizard': ['ki-form', 'ki-wizard-step', 'ki-stepper', 'ki-step', 'ki-icon'],
 };
 
 // Find theme hooks reachable through the native view and its runtime helpers.

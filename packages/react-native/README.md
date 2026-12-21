@@ -34,6 +34,13 @@ Import the selector from `theme/<brand>` and the groups your screen uses from
 Apps can supply their own selector and matching groups to `KimenThemeProvider`
 or pass token overrides to customize a reference theme.
 
+For authored composites, include the groups used by their native children.
+`KiTimeSlotPicker` uses `ki-button` and `ki-spinner` for confirmation,
+`ki-segmented-control` for days, and `ki-select` and `ki-option` when the
+picker offers multiple time zones. `KiWizard` uses `ki-stepper`, `ki-step`
+and `ki-icon` for its progress display in addition to its card and form
+groups. The generated GenUI registry includes these requirements.
+
 The native contrast guarantee covers registered themes whose tokens pass the
 build gate. The gate requires an opaque `ki-surface-base` in every scheme and
 contrast mode. Apps that override component tokens are responsible for checking
@@ -358,13 +365,17 @@ function IncidentEditor() {
   explicit `onAccessibilityTap` can provide an event-free accessibility action.
 - **Alert and progress** use the current theme and scale native text. Alerts
   accept authored icon and action slots plus a localized dismiss label.
-  Progress indicators use `label`, `value`, and `max`. Set `indeterminate`
-  to announce activity while the completed fraction is unknown.
+  Progress indicators use `label`, `value`, and `max`. Pair determinate progress
+  with visible value text that updates together with the accessible value.
+  Set `indeterminate` to announce activity while the completed fraction is unknown.
 - **Toast and toaster** use `heading`, message children, and an optional
   Pressable or `KiButton` action. Add keyed toast children to a toaster and
   set `max` to cap the visible stack. The visible toast announces its title
   and message. A queued toast gets its full time when it appears. Mount
-  the toaster inside the app's safe viewport on Android.
+  `KiToaster` as the last child of the app's full-window root View (outside
+  scrolling or clipped content) so its absolute, nonmodal outlet
+  spans the window. Forward the window safe-area insets to the theme provider.
+  The outlet passes touches through to the screen beside the notifications.
 
 The theme provider selects light, dark, density and accessibility settings.
 Reduced motion keeps overlays at their final positions. Modal surfaces

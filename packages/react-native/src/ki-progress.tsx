@@ -1,4 +1,9 @@
-import { clampValue, normalizeMax, resolveShape } from '#kimen-shared/ki-progress-math';
+import {
+  clampValue,
+  linearActivityFraction,
+  normalizeMax,
+  resolveShape,
+} from '#kimen-shared/ki-progress-math';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
@@ -9,8 +14,6 @@ import { resolveKiProgressProps } from './generated/ki-progress.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiProgressProps } from './generated/ki-progress.js';
-
-const activityFraction = 0.25;
 
 export function KiProgress(props: KiProgressProps) {
   const {
@@ -59,9 +62,9 @@ export function KiProgress(props: KiProgressProps) {
   const travel = trackWidth * (direction === 'rtl' ? -1 : 1);
   const translateX = phase.interpolate({
     inputRange: [0, 1],
-    outputRange: [-travel * activityFraction, travel],
+    outputRange: [-travel * linearActivityFraction, travel],
   });
-  const fraction = indeterminate ? activityFraction : ratio;
+  const fraction = indeterminate ? linearActivityFraction : ratio;
   const fillWidth = `${String(fraction * 100)}%` as const;
   const thickness = tokens['ki-progress-linear-thickness'];
   const borderRadius = tokens['ki-progress-linear-radius'];
@@ -88,6 +91,7 @@ export function KiProgress(props: KiProgressProps) {
             duration={duration}
             easing={easing}
             animated={!reducedMotion}
+            roundCaps
           />
         ) : (
           <Svg width={size} height={size} accessible={false}>
@@ -105,6 +109,7 @@ export function KiProgress(props: KiProgressProps) {
                 cy={center}
                 r={radius}
                 stroke={ink}
+                strokeLinecap="round"
                 strokeWidth={stroke}
                 fill="none"
                 strokeDasharray={[circumference * ratio, circumference]}

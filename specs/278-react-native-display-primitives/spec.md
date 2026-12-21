@@ -145,7 +145,7 @@ Rows refer to the web feature linked in each component's native manifest entry. 
 | S6 | Adapted | The icon button and avatar own the names and hide the counter. |
 | S7 | Adapted | A host may announce the count; the native counter exposes no announcement. |
 | S8 | Applies | Native theme overrides repaint the fill and digits. |
-| S9 | Adapted | The icon button uses its existing logical overlay slot. |
+| S9 | Adapted | The icon button reserves the count’s intrinsic width at its logical top/end corner, overlapping the control edge while keeping the glyph visible. |
 | S10 | Adapted | The native avatar places counts at block-start and inline-end. |
 | S11 | Applies | The separator uses its surface token, including host overrides, with an outer border on Android API 24–27. |
 | S12 | Applies | The outer separator leaves the dot diameter and host inset intact on Android API 24–27. |

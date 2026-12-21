@@ -1,4 +1,3 @@
-import '#kimen-glyph/check';
 import {
   appointmentFormats,
   appointmentLabels,
@@ -12,15 +11,16 @@ import {
   appointmentSelection,
   selectedAppointment,
 } from '#kimen-shared/ki-time-slot-picker-selection';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentRef, ReactElement } from 'react';
 import { Text, View } from 'react-native';
 import { useAnnouncement } from './activity.js';
-import { DecorativeGlyph } from './decorative-glyph.js';
 import { FieldMessage, fieldHint } from './field-ui.js';
-import { useKiFormField } from './form-controller.js';
+import { useFormDisabled, useKiFormField } from './form-controller.js';
 import { resolveKiTimeSlotPickerProps } from './generated/ki-time-slot-picker.js';
 import type { KiTimeSlotPickerProps } from './generated/ki-time-slot-picker.js';
+import { KiSegmentedControl } from './ki-segmented-control.js';
+import { KiSegment } from './ki-segment.js';
 import { markInteractive } from './interactive-mark.js';
 import { useLocalizer } from './locale-text.js';
 import { PickerChoice } from './picker-choice.js';
@@ -30,6 +30,14 @@ export type { KiTimeSlot, KiTimeSlotPickerProps } from './generated/ki-time-slot
 
 const { confirmLabel: defaultConfirmLabel, invalidLabel: defaultInvalidLabel } =
   resolveKiTimeSlotPickerProps({});
+
+const SlotZoneSelect = lazy(async () => ({
+  default: (await import('./slot-zone-select.js')).SlotZoneSelect,
+}));
+
+const SlotConfirmButton = lazy(async () => ({
+  default: (await import('./slot-confirm-button.js')).SlotConfirmButton,
+}));
 
 function supportedLocale(locale: string | undefined): string | undefined {
   try {
@@ -43,7 +51,12 @@ function supportedLocale(locale: string | undefined): string | undefined {
 export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
   const options = resolveKiTimeSlotPickerProps(props);
   const localized = useLocalizer('ki-time-slot-picker');
-  const { tokens, typography, direction } = useComponentTheme('ki-time-slot-picker', 'ki-button');
+  const { tokens, typography, direction } = useComponentTheme(
+    'ki-time-slot-picker',
+    'ki-button',
+    'ki-segmented-control',
+  );
+  const disabled = useFormDisabled(options.disabled);
   const target = useRef<ComponentRef<typeof View>>(null);
   const firstSlot = useRef<ComponentRef<typeof View>>(null);
   const controlled = options.provided.value ? options.value : undefined;
@@ -51,6 +64,7 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
   const [previous, setPrevious] = useState(controlled);
   const [local, setLocal] = useState(options.value);
   const [browsing, setBrowsing] = useState<string>();
+  const [slotGridWidth, setSlotGridWidth] = useState(0);
   const [zoneChoice, setZoneChoice] = useState<string>();
   const [previousZone, setPreviousZone] = useState(options.timeZone);
   const [pending, setPending] = useState<{ value: string }>();
@@ -100,7 +114,7 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
     name: options.name ?? '',
     label: localized('label', options.label),
     value: selected?.start,
-    disabled: options.disabled,
+    disabled,
     layoutTarget: target,
     target: first ? firstSlot : target,
     validate: () => invalid,
@@ -112,10 +126,9 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
   const summary =
     selected && selectedDay
       ? `${selectedDay.name} · ${formats.range(selected, selectedDay.slots)} ${timeZone}`
-      : first
-        ? undefined
-        : localized('emptyLabel', options.emptyLabel);
-  useAnnouncement(summary);
+      : undefined;
+  const availability = first ? undefined : localized('emptyLabel', options.emptyLabel);
+  useAnnouncement(fieldHint(summary, availability));
 
   useLayoutEffect(() => {
     if (!pending || pending !== lastChange.current) return;
@@ -126,22 +139,22 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
   const text = { ...typography['body-1'], color: tokens['ki-text-high-em'] };
   const zoneDescription = [localized('timeZoneLabel', options.timeZoneLabel), timeZone].join(': ');
   const gap = tokens['ki-time-slot-picker-gap'];
+  const minimumSlotWidth = Math.max(
+    tokens['ki-time-slot-picker-slot-width'],
+    tokens['ki-control-size-touch'],
+  );
+  const columns = Math.max(
+    1,
+    Math.min(slots.length, Math.floor((slotGridWidth + gap) / (minimumSlotWidth + gap))),
+  );
+  const slotWidth =
+    slotGridWidth > 0
+      ? Math.max(tokens['ki-control-size-touch'], (slotGridWidth - (columns - 1) * gap) / columns)
+      : minimumSlotWidth;
   const row = { direction, flexDirection: 'row', flexWrap: 'wrap', gap } as const;
-  const fill = tokens['ki-surface-primary-med-em'];
-  const ink = tokens['ki-text-primary-on-primary'];
-  const mark = (selected: boolean) =>
-    selected ? (
-      <DecorativeGlyph
-        name="check"
-        size={tokens['ki-glyph-size-sm']}
-        ink={ink}
-        strokeWidth={tokens['ki-glyph-stroke-width']}
-      />
-    ) : undefined;
-
   function select(start: string) {
     const next = appointmentSelection(days, start, value);
-    if (options.disabled || !next || lastChange.current?.value === start) return;
+    if (disabled || !next || lastChange.current?.value === start) return;
     if (controlled === undefined) setLocal(start);
     const detail = { value: start };
     lastChange.current = detail;
@@ -160,48 +173,43 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
         {localized('label', options.label)}
       </Text>
       {zones.length > 1 ? (
-        <View
-          role="group"
-          accessibilityLabel={localized('timeZoneLabel', options.timeZoneLabel)}
-          style={row}
-        >
-          {zones.map((item) => (
-            <PickerChoice
-              key={item}
-              label={item}
-              disabled={options.disabled}
-              selected={item === timeZone}
-              selectedFill={fill}
-              selectedInk={ink}
-              mark={mark(item === timeZone)}
-              onSelect={() => {
-                setZoneChoice(item);
-                setBrowsing(undefined);
-              }}
-            />
-          ))}
-        </View>
+        <Suspense fallback={<Text style={text}>{zoneDescription}</Text>}>
+          <SlotZoneSelect
+            label={localized('timeZoneLabel', options.timeZoneLabel)}
+            value={timeZone}
+            disabled={disabled}
+            zones={zones}
+            onChange={(value) => {
+              if (disabled) return;
+              setZoneChoice(value);
+              setBrowsing(undefined);
+            }}
+          />
+        </Suspense>
       ) : (
         <Text style={text}>{zoneDescription}</Text>
       )}
-      {days.length > 1 && (
-        <View role="group" accessibilityLabel={localized('dayLabel', options.dayLabel)} style={row}>
+      {days.length > 0 && (
+        <KiSegmentedControl
+          label={localized('dayLabel', options.dayLabel)}
+          size="sm"
+          fullWidth
+          value={day?.id ?? ''}
+          onKiChange={({ value }) => {
+            if (!disabled) setBrowsing(value);
+          }}
+        >
           {days.map((item) => (
-            <PickerChoice
+            <KiSegment
               key={item.id}
-              label={item.shortName}
-              name={item.name}
-              selected={item === day}
-              disabled={options.disabled}
-              selectedFill={fill}
-              selectedInk={ink}
-              mark={mark(item === day)}
-              onSelect={() => {
-                setBrowsing(item.id);
-              }}
-            />
+              value={item.id}
+              accessibleLabel={item.name}
+              disabled={disabled}
+            >
+              {item.shortName}
+            </KiSegment>
           ))}
-        </View>
+        </KiSegmentedControl>
       )}
       <View
         role="group"
@@ -211,6 +219,9 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
             : localized('emptyLabel', options.emptyLabel)
         }
         style={row}
+        onLayout={({ nativeEvent }) => {
+          setSlotGridWidth(nativeEvent.layout.width);
+        }}
       >
         {slots.map((slot, index) => {
           const label = labels[index] ?? '';
@@ -220,10 +231,11 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
               label={label}
               name={`${label}, ${day?.name ?? ''}`}
               selected={slot === selected}
-              disabled={options.disabled || !slot.available}
-              selectedFill={fill}
-              selectedInk={ink}
-              mark={mark(slot === selected)}
+              disabled={disabled || !slot.available}
+              appointmentWidth={slotWidth}
+              selectedFill={tokens['ki-button-outline-selected-bg']}
+              selectedInk={tokens['ki-button-outline-selected-fg']}
+              disabledInk={tokens['ki-button-secondary-neutral-disabled-fg']}
               target={slot === first ? firstSlot : null}
               onSelect={() => {
                 select(slot.start);
@@ -233,18 +245,20 @@ export function KiTimeSlotPicker(props: KiTimeSlotPickerProps): ReactElement {
         })}
       </View>
       {summary && <Text style={text}>{summary}</Text>}
-      <FieldMessage error={invalid && error !== undefined ? invalid : undefined} />
-      <PickerChoice
-        label={localized('confirmLabel', options.confirmLabel)}
-        fallbackName={localized('confirmLabel', defaultConfirmLabel)}
-        filled={!options.disabled && selected !== undefined}
-        disabled={options.disabled || selected === undefined}
-        selectedFill={tokens['ki-button-primary-neutral-rest-bg']}
-        selectedInk={tokens['ki-button-primary-neutral-rest-fg']}
-        onSelect={() => {
-          if (selected) options.onKiConfirm?.({ value: selected.start });
-        }}
-      />
+      {availability && <Text style={text}>{availability}</Text>}
+      <FieldMessage error={!disabled && invalid && error !== undefined ? invalid : undefined} />
+      <Suspense fallback={null}>
+        <SlotConfirmButton
+          label={
+            localized('confirmLabel', options.confirmLabel).trim() ||
+            localized('confirmLabel', defaultConfirmLabel)
+          }
+          disabled={disabled || selected === undefined}
+          onConfirm={() => {
+            if (!disabled && selected) options.onKiConfirm?.({ value: selected.start });
+          }}
+        />
+      </Suspense>
     </View>
   );
 }

@@ -6,8 +6,25 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { KiChip } from '@kimen/react-native/ki-chip';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-chip';
-import { Text } from 'react-native';
-import { renderThemed, state, styles, svgHost, themed } from './support.js';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { Text, View } from 'react-native';
+import { formContrast } from '../src/form-contrast.js';
+import {
+  first,
+  hosts,
+  renderThemed,
+  state,
+  styles,
+  svgHost,
+  svgStrokeColor,
+  themed,
+} from './support.js';
+
+const labelPaint = (label: string) => {
+  const pill = screen.getByText(label).parent;
+  if (!pill) throw new Error('Missing chip pill');
+  return pill;
+};
 
 it('[075 S1] [075 S4] [075 S11] [075 S18] toggles once through accessibility activation and paints the check', async () => {
   const change = jest.fn();
@@ -15,13 +32,14 @@ it('[075 S1] [075 S4] [075 S11] [075 S18] toggles once through accessibility act
     groups: [tokens],
   });
   const button = screen.getByRole('togglebutton', { name: 'Urgent' });
-  const base = styles(button);
+  const painted = () => styles(labelPaint('Urgent'));
+  const base = painted();
   await fireEvent(button, 'accessibilityTap');
   expect(change).toHaveBeenCalledTimes(1);
   expect(change).toHaveBeenCalledWith({ selected: true });
   const selected = screen.getByRole('togglebutton', { name: 'Urgent' });
   expect(state(selected).checked).toBe(true);
-  expect(styles(selected).backgroundColor).not.toBe(base.backgroundColor);
+  expect(painted().backgroundColor).not.toBe(base.backgroundColor);
   expect(svgHost()).toBeTruthy();
 
   await view.rerender(
@@ -153,3 +171,107 @@ it('[075 S1] lets a completion callback read the committed uncontrolled selectio
   expect(completion).toHaveBeenCalledTimes(1);
   expect(completion).toHaveReturnedWith(true);
 });
+
+it.each([
+  ['sm', 24],
+  ['md', 32],
+] as const)('[075 S18] paints %s at %i dp within a 44 dp target', async (size, height) => {
+  await renderThemed(
+    <View style={{ width: 320 }}>
+      <KiChip testID="standalone-chip" size={size}>
+        Marketing
+      </KiChip>
+    </View>,
+    { groups: [tokens], theme: (settings) => selectNativeTheme({ ...settings, fontScale: 1 }) },
+  );
+  const button = screen.getByRole('togglebutton', { name: 'Marketing' });
+  expect(screen.getByTestId('standalone-chip')).toHaveStyle({
+    alignSelf: 'flex-start',
+    minHeight: 44,
+  });
+  expect(button).toHaveStyle({ minWidth: 44, minHeight: 44, paddingVertical: (44 - height) / 2 });
+  expect(labelPaint('Marketing')).toHaveStyle({ minHeight: height, borderWidth: 1 });
+});
+
+it.each([
+  ['sm', 34, 44],
+  ['md', 50, 50],
+] as const)(
+  '[075 S18] expands the %s paint for 200%% text within the smallest accessible target',
+  async (size, paintHeight, targetHeight) => {
+    await renderThemed(
+      <KiChip testID="standalone-chip" size={size}>
+        Marketing
+      </KiChip>,
+      {
+        groups: [tokens],
+        theme: (settings) => selectNativeTheme({ ...settings, fontScale: 2 }),
+      },
+    );
+    expect(screen.getByTestId('standalone-chip')).toHaveStyle({ minHeight: targetHeight });
+    expect(screen.getByRole('togglebutton', { name: 'Marketing' })).toHaveStyle({
+      minHeight: targetHeight,
+      minWidth: 44,
+      paddingVertical: (targetHeight - paintHeight) / 2,
+    });
+    expect(labelPaint('Marketing')).toHaveStyle({ minHeight: paintHeight, borderWidth: 1 });
+  },
+);
+
+it.each(['light', 'dark'] as const)(
+  '[075 S11] [075 S18] paints the selected label and check inside a contrasting pill in %s',
+  async (scheme) => {
+    await renderThemed(<KiChip selected>Design</KiChip>, { groups: [tokens], scheme });
+    const button = screen.getByRole('togglebutton', { name: 'Design' });
+    const label = screen.getByText('Design');
+    const pill = labelPaint('Design');
+    const check = first(
+      pill.queryAll((node) => node.type.startsWith('RNSVGGroup') && node.props.stroke != null),
+    );
+    const fill = String(styles(pill).backgroundColor);
+    const card = scheme === 'light' ? '#ffffff' : '#181613';
+    expect(button.children).toContain(pill);
+    expect(formContrast(String(styles(label).color), fill, card)).toBeGreaterThanOrEqual(4.5);
+    expect(formContrast(svgStrokeColor(check), fill, card)).toBeGreaterThanOrEqual(3);
+  },
+);
+
+it('[075 S13] paints one borderless input chip around its remove action', async () => {
+  await renderThemed(
+    <KiChip type="input" removable>
+      Europe
+    </KiChip>,
+    { groups: [tokens] },
+  );
+  const remove = screen.getByRole('button', { name: 'Remove Europe' });
+  const pill = first(
+    hosts('View').filter(
+      (node) => styles(node).position === 'absolute' && styles(node).backgroundColor !== undefined,
+    ),
+  );
+  expect(styles(pill)).toMatchObject({ borderWidth: 0, backgroundColor: '#f3f0eb' });
+  expect(labelPaint('Europe')).toHaveStyle({ backgroundColor: '#f3f0eb' });
+  expect(styles(remove)).toMatchObject({ minHeight: 44, minWidth: 44 });
+  expect(styles(remove).backgroundColor).toBeUndefined();
+  expect(pill.parent).toBe(remove.parent);
+  await fireEvent(remove, 'pressIn');
+  expect(styles(pill).transform).toEqual([{ scale: 0.98 }]);
+  await fireEvent(remove, 'pressOut');
+  expect(styles(pill).transform).toBeUndefined();
+});
+
+it.each([false, true])(
+  '[075 S11] applies press feedback respecting reduced motion (%s)',
+  async (reducedMotion) => {
+    await renderThemed(<KiChip>Marketing</KiChip>, {
+      groups: [tokens],
+      theme: (options) => selectNativeTheme({ ...options, reducedMotion }),
+    });
+    const button = screen.getByRole('togglebutton', { name: 'Marketing' });
+    const painted = () => styles(labelPaint('Marketing'));
+    const base = painted().backgroundColor;
+    await fireEvent(button, 'pressIn');
+    expect(painted().backgroundColor).not.toBe(base);
+    expect(painted().transform).toEqual(reducedMotion ? undefined : [{ scale: 0.98 }]);
+  },
+);

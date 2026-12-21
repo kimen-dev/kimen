@@ -1,7 +1,7 @@
 // @native:ki-time-input
 // @spec:108-ki-time-input
 import { expect, it, jest } from '@jest/globals';
-import { KiForm } from '@kimen/react-native/ki-form';
+import { KiForm, KiFormFieldset } from '@kimen/react-native/ki-form';
 import type { KiNativeFormController, KiNativeFormEntry } from '@kimen/react-native/ki-form';
 import { KiTimeInput } from '@kimen/react-native/ki-time-input';
 import { tokens as form } from '@kimen/react-native/theme/onmars/ki-form';
@@ -351,4 +351,38 @@ it('S14 hides the label from view and keeps it as the field name', async () => {
   await renderData(<KiTimeInput label="Start time" labelHidden lang="en-US" />, groups);
   expect(screen.queryByText('Start time')).toBeNull();
   expect(editor()).toBeOnTheScreen();
+});
+
+it('S3 S6 S13 disables typing and picking within a disabled fieldset', async () => {
+  const change = jest.fn();
+  const controller = createRef<KiNativeFormController>();
+  const submit = jest.fn();
+  const example = (disabled: boolean) =>
+    dataView(
+      <KiForm formRef={controller} onKiSubmit={submit}>
+        <KiFormFieldset disabled={disabled}>
+          <KiTimeInput name="time" label="Start time" value="09:30" onKiChange={change} />
+        </KiFormFieldset>
+      </KiForm>,
+      groups,
+    );
+  const view = await render(example(false));
+  await fireEvent.press(picker());
+  expect(screen.getAllByRole('option').length).toBeGreaterThan(0);
+  await view.rerender(example(true));
+  expect(screen.queryByRole('option')).toBeNull();
+  expect(editor()).toHaveProp('editable', false);
+  expect(picker()).toBeDisabled();
+  await fireEvent.changeText(editor(), '10:00');
+  await fireEvent(editor(), 'blur');
+  await fireEvent.press(picker());
+  expect(change).not.toHaveBeenCalled();
+  await act(() => controller.current?.submit());
+  expect(submit).toHaveBeenLastCalledWith({ values: {} });
+});
+
+it('S2 announces that an empty required time is required before validation', async () => {
+  await renderData(<KiTimeInput label="Start time" required />, groups);
+  expect(editor().props.accessibilityHint).toContain('Required');
+  expect(screen.queryByText('Enter a valid time within the allowed range.')).toBeNull();
 });

@@ -3,7 +3,7 @@
     "combobox-picker": 4618
   },
   "./ki-confirmation": {
-    "confirmation-actions": 6328
+    "confirmation-actions": 6880
   },
   "./ki-conversation-list": {
     "conversation-delete-action": 385,
@@ -18,13 +18,13 @@
     "filter-quick": 579,
     "ki-segment": 177,
     "ki-segmented-control": 1037,
-    "shared:filter-applied+filter-quick": 1852,
+    "shared:filter-applied+filter-quick": 2202,
     "shared:filter-applied+filter-quick+ki-segment+ki-segmented-control": 364,
-    "shared:filter-applied+filter-quick+ki-segmented-control": 453,
-    "shared:ki-segment+ki-segmented-control": 1382
+    "shared:filter-applied+filter-quick+ki-segmented-control": 552,
+    "shared:ki-segment+ki-segmented-control": 1474
   },
   "./ki-form": {
-    "form-schema-field": 9684
+    "form-schema-field": 10436
   },
   "./ki-markdown": {
     "ki-note": 1492,
@@ -56,10 +56,18 @@
   },
   "./ki-wizard": {
     "form-schema-field": 9563,
-    "ki-wizard-step": 5613,
-    "shared:form-schema-field+ki-wizard-step": 1801
+    "ki-wizard-step": 6475,
+    "shared:form-schema-field+ki-wizard-step": 1801,
+    "wizard-progress": 4191,
+    "shared:form-schema-field+wizard-progress": 735,
+    "shared:form-schema-field+ki-wizard-step+wizard-progress": 241
   },
   "./ki-wizard-step": {
-    "form-schema-field": 9682
+    "form-schema-field": 10434
+  },
+  "./ki-time-slot-picker": {
+    "slot-zone-select": 9952,
+    "slot-confirm-button": 4871,
+    "shared:slot-confirm-button+slot-zone-select": 486
   }
 }

@@ -1542,6 +1542,16 @@ const RELEASE_014_SHARED_DELTAS = {
   mcpAppsData: { brotli: 179 },
 };
 
+// Native design review, first train (#913): the native README and contracts
+// embedded in kimen-mcp grow with the toaster host, the composite theme groups
+// and the visible progress value. The CI measures MCP startup at 806,182 B
+// Brotli and the Apps document at 2,212,839 B raw and 534,479 B gzip (the
+// Material 3 empty-state tokens). Keep 64 B above each exceeded measurement.
+const NATIVE_REVIEW_T1_SHARED_DELTAS = {
+  mcpApps: { raw: 760, gzip: 425 },
+  mcpServer: { brotli: 354 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1693,6 +1703,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     DESIGN_DECISIONS_SHARED_DELTAS,
     DEPENDENCIES_2026_12_18_SHARED_DELTAS,
     RELEASE_014_SHARED_DELTAS,
+    NATIVE_REVIEW_T1_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

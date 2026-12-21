@@ -657,8 +657,8 @@ test('Number Input uses its reviewed Brotli caps with the SSR runtime allowance'
     components: [{ tag: 'ki-number-input', budgetGroup: 'default' }],
     groups: [],
   });
-  assert.equal(marginal.limit, '6542 B');
-  assert.equal(standalone.limit, `${12_963 + SSR_CLIENT_BROTLI_ALLOWANCE} B`);
+  assert.equal(marginal.limit, '6796 B');
+  assert.equal(standalone.limit, `${13_203 + SSR_CLIENT_BROTLI_ALLOWANCE} B`);
 });
 
 test('calendar and form consumer caps reserve 64 bytes above their reviewed Brotli measurements', async () => {

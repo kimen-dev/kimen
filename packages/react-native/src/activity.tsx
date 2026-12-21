@@ -30,6 +30,7 @@ interface RingProps {
   readonly indicator: string;
   readonly duration: number;
   readonly animated?: boolean;
+  readonly roundCaps?: boolean;
   readonly easing: NativeBezier;
 }
 
@@ -41,6 +42,7 @@ export function ActivityRing({
   duration,
   easing,
   animated = true,
+  roundCaps = false,
 }: RingProps): ReactElement {
   const progress = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -88,6 +90,7 @@ export function ActivityRing({
           cy={center}
           r={radius}
           stroke={indicator}
+          strokeLinecap={roundCaps ? 'round' : 'butt'}
           strokeWidth={stroke}
           fill="none"
           strokeDasharray={[circumference / 4, circumference]}

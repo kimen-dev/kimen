@@ -19,6 +19,7 @@ interface PickerChoiceProps {
   readonly onSelect: () => void;
   readonly target?: Ref<OverlayFocusTarget>;
   readonly mark?: ReactNode;
+  readonly appointmentWidth?: number;
 }
 
 export function PickerChoice({
@@ -35,16 +36,20 @@ export function PickerChoice({
   onSelect,
   target,
   mark,
+  appointmentWidth,
 }: PickerChoiceProps): ReactElement {
   const { tokens, typography, direction, boldText } = useComponentTheme();
   const [focused, setFocused] = useState(false);
-  const radius = tokens['ki-control-radius-item'];
+  const appointment = appointmentWidth !== undefined;
+  const radius = appointment
+    ? tokens[selected ? 'ki-button-toggle-selected-radius' : 'ki-button-sm-radius']
+    : tokens['ki-control-radius-item'];
   const androidDisabled = disabled && Platform.OS === 'android';
   const ink = disabled
     ? (disabledInk ?? tokens['ki-text-base-em'])
     : filled
       ? (selectedInk ?? tokens['ki-text-primary-on-primary'])
-      : tokens['ki-text-high-em'];
+      : tokens[appointment ? 'ki-button-outline-rest-fg' : 'ki-text-high-em'];
   function activate() {
     if (!disabled) onSelect();
   }
@@ -71,10 +76,11 @@ export function PickerChoice({
       style={({ pressed }) => ({
         direction,
         flexDirection: 'row',
-        flexWrap: 'wrap',
+        flexWrap: appointment ? 'nowrap' : 'wrap',
+        width: appointmentWidth,
         alignItems: 'center',
         justifyContent: 'center',
-        flexShrink: 1,
+        flexShrink: appointment ? 0 : 1,
         gap: tokens['ki-layout-spacing-xs'],
         minHeight: tokens['ki-control-size-touch'],
         minWidth: tokens['ki-control-size-touch'],
@@ -84,8 +90,29 @@ export function PickerChoice({
         backgroundColor: filled
           ? (selectedFill ?? tokens['ki-surface-primary-med-em'])
           : tokens['ki-surface-transparent'],
+        ...(appointment && {
+          backgroundColor:
+            tokens[
+              disabled
+                ? 'ki-button-secondary-neutral-disabled-bg'
+                : filled
+                  ? 'ki-button-outline-selected-bg'
+                  : 'ki-button-outline-rest-bg'
+            ],
+        }),
         borderWidth: tokens['ki-control-border-width'],
-        borderColor: pressed && !disabled ? ink : tokens['ki-surface-transparent'],
+        borderColor:
+          pressed && !disabled
+            ? ink
+            : appointment
+              ? tokens[
+                  disabled
+                    ? 'ki-button-secondary-neutral-disabled-border'
+                    : filled
+                      ? 'ki-button-outline-selected-border'
+                      : 'ki-button-outline-rest-border'
+                ]
+              : tokens['ki-surface-transparent'],
       })}
     >
       {focused && !disabled && <FormFocusRing radius={radius} tokens={tokens} />}
@@ -94,6 +121,8 @@ export function PickerChoice({
           ...typography['body-1'],
           color: ink,
           flexShrink: 1,
+          textDecorationLine: appointment && disabled ? 'line-through' : undefined,
+          textAlign: appointment ? 'center' : undefined,
           fontWeight: boldText ? tokens['ki-typography-weight-body-bold'] : undefined,
         }}
       >

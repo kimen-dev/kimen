@@ -108,9 +108,11 @@ export function KiCounter(props: KiCounterProps): ReactElement | null {
       {count !== undefined && (
         <Text
           allowFontScaling
+          numberOfLines={1}
           style={{
             color: tokens[`ki-counter-${appearance}fg`],
             fontFamily: tokens['ki-counter-font-family'],
+            fontVariant: ['tabular-nums'],
             fontSize: tokens['ki-counter-font-size'],
             fontWeight: boldText
               ? tokens['ki-typography-weight-body-bold']

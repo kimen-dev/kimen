@@ -1,7 +1,9 @@
+import '#kimen-glyph/circle-alert';
+import { DecorativeGlyph } from './decorative-glyph.js';
 import { useState } from 'react';
 import type { ComponentRef, ReactElement, ReactNode, RefObject } from 'react';
 import { Platform, Text, View } from 'react-native';
-import type { TextStyle } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 import { useAnnouncement } from './activity.js';
 import { fieldPassiveFocus } from './passive-focus.js';
@@ -44,26 +46,62 @@ export function fieldName(
 export function FieldMessage({
   help,
   error,
+  count,
+  over = false,
 }: {
   readonly help?: string | undefined;
   readonly error?: string | undefined;
+  readonly count?: string | undefined;
+  readonly over?: boolean;
 }): ReactElement | null {
   const { tokens, boldText, typography } = useComponentTheme();
   const text = fieldHint(error) ?? fieldHint(help);
   useAnnouncement(error?.trim());
-  return text ? (
-    <Text
+  const ink = tokens[error ? 'ki-text-danger-high-em' : 'ki-text-supporting'];
+  return text || count ? (
+    <View
       style={{
-        ...typography['body-1'],
-        color: error ? tokens['ki-text-danger-high-em'] : tokens['ki-text-med-em'],
-        fontWeight: boldText
-          ? tokens['ki-typography-weight-body-bold']
-          : typography['body-1'].fontWeight,
-        flexShrink: 1,
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: tokens['ki-layout-spacing-xs'],
       }}
     >
-      {text}
-    </Text>
+      {error && text && (
+        <DecorativeGlyph
+          name="circle-alert"
+          size={tokens['ki-glyph-size-sm']}
+          ink={ink}
+          strokeWidth={tokens['ki-glyph-stroke-width']}
+        />
+      )}
+      {text && (
+        <Text
+          style={{
+            ...typography['body-1'],
+            color: ink,
+            fontWeight: boldText
+              ? tokens['ki-typography-weight-body-bold']
+              : typography['body-1'].fontWeight,
+            flexShrink: 1,
+            flexGrow: 1,
+          }}
+        >
+          {text}
+        </Text>
+      )}
+      {count && (
+        <Text
+          style={{
+            ...typography['caption-1'],
+            marginStart: 'auto',
+            flexShrink: 1,
+            color: tokens[over ? 'ki-text-danger-high-em' : 'ki-text-supporting'],
+          }}
+        >
+          {count}
+        </Text>
+      )}
+    </View>
   ) : null;
 }
 
@@ -114,11 +152,17 @@ export function FieldGroupLabel({
   );
 }
 
-export function FieldAffix({ children }: { readonly children: ReactNode }): ReactElement | null {
+export function FieldAffix({
+  children,
+  style,
+}: {
+  readonly children: ReactNode;
+  readonly style?: ViewStyle | undefined;
+}): ReactElement | null {
   const { tokens, typography } = useComponentTheme();
   if (children === null || children === undefined || children === false) return null;
   return (
-    <View style={{ flexShrink: 1 }}>
+    <View style={{ flexShrink: 1, ...style }}>
       {typeof children === 'string' || typeof children === 'number' ? (
         <Text style={{ ...typography['body-1'], color: tokens['ki-text-med-em'] }}>{children}</Text>
       ) : (

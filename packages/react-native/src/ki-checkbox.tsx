@@ -13,7 +13,7 @@ import { SvgXml } from 'react-native-svg';
 
 import { CheckboxOption } from './checkbox-option.js';
 import { FieldChoice } from './field-choice.js';
-import { fieldHint, FieldMessage, useFieldError } from './field-ui.js';
+import { fieldHint, fieldName, FieldMessage, useFieldError } from './field-ui.js';
 import { resolveKiCheckboxProps } from './generated/ki-checkbox.js';
 import type { KiCheckboxProps } from './generated/ki-checkbox.js';
 import { useComponentTheme } from './theme-context.js';
@@ -79,6 +79,7 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
         ? tokens['ki-checkbox-lg-min-target']
         : tokens['ki-checkbox-min-target'];
   const labelHint = fieldHint(options.labelHint);
+  const name = options.accessibilityLabel ?? plainSlotText(options.children);
   const state = mixed ? 'indeterminate' : checked ? 'checked' : 'unchecked';
 
   return (
@@ -88,14 +89,14 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
         onLayout={field.onLayout}
         copyAction={options.copyAction}
         role="checkbox"
-        label={options.accessibilityLabel}
-        hint={fieldHint(labelHint, error ?? options.helpText)}
+        label={labelHint && name ? fieldName(name, labelHint) : options.accessibilityLabel}
+        hint={fieldHint(error ?? options.helpText)}
         labelDetailGap={tokens['ki-checkbox-label-hint-gap']}
         labelDetail={
           labelHint ? (
             <Text
               accessible={false}
-              importantForAccessibility="no"
+              importantForAccessibility={name ? 'no' : 'auto'}
               style={{ ...typography['caption-1'], color: tokens['ki-checkbox-label-hint-fg'] }}
             >
               {labelHint}
@@ -108,7 +109,7 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
         gap={size === 'sm' ? tokens['ki-checkbox-sm-gap'] : tokens['ki-checkbox-gap']}
         labelStyle={{
           fontFamily: tokens['ki-typography-family-base'],
-          color: disabled ? tokens['ki-text-base-em'] : tokens['ki-text-high-em'],
+          color: tokens['ki-text-high-em'],
           fontSize:
             size === 'sm'
               ? tokens['ki-checkbox-sm-label-font-size']
@@ -170,12 +171,12 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
               {glyph && (
                 <SvgXml
                   xml={`<svg viewBox="0 0 24 24">${glyph}</svg>`}
-                  width={dimension}
-                  height={dimension}
+                  width={dimension - 2 * tokens['ki-checkbox-border-width']}
+                  height={dimension - 2 * tokens['ki-checkbox-border-width']}
                   color={ink}
                   stroke={ink}
                   fill="none"
-                  strokeWidth={tokens['ki-control-border-width']}
+                  strokeWidth={tokens['ki-checkbox-border-width']}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />

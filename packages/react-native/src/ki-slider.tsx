@@ -90,8 +90,8 @@ export function KiSlider(props: KiSliderProps): ReactElement {
     ? Math.max(0, Math.min(100, Math.floor(options.marks)))
     : 0;
 
-  const fill = tokens['ki-slider-fill-bg'];
   const track = tokens['ki-slider-track-bg'];
+  const fill = disabled ? track : tokens['ki-slider-fill-bg'];
   const pageSurface = tokens['ki-surface-s0'];
   const railSurfaces = [
     pageSurface,
@@ -99,10 +99,11 @@ export function KiSlider(props: KiSliderProps): ReactElement {
     tokens['ki-surface-s2'],
     tokens['ki-surface-raised'],
   ];
-  const trackEdge = railSurfaces.every((surface) => formContrast(track, surface, pageSurface) >= 3)
-    ? undefined
-    : formInk(tokens, tokens['ki-outline-control'], [track, ...railSurfaces]);
-  const fillEdge = formInk(tokens, fill, track);
+  const trackEdge =
+    disabled || railSurfaces.every((surface) => formContrast(track, surface, pageSurface) >= 3)
+      ? undefined
+      : formInk(tokens, tokens['ki-outline-control'], [track, ...railSurfaces]);
+  const fillEdge = disabled ? undefined : formInk(tokens, fill, track);
 
   function markInk(position: number): string {
     return formInk(
@@ -310,7 +311,7 @@ export function KiSlider(props: KiSliderProps): ReactElement {
             backgroundColor: grip,
             borderColor: border,
             boxShadow:
-              Platform.OS === 'android' && Platform.Version < 28
+              disabled || (Platform.OS === 'android' && Platform.Version < 28)
                 ? undefined
                 : [...tokens['ki-slider-thumb-shadow']],
           }}
@@ -325,12 +326,28 @@ export function KiSlider(props: KiSliderProps): ReactElement {
 
   return (
     <View testID={options.testID} style={{ direction, gap: tokens['ki-slider-gap'] }}>
-      <Text style={{ ...typography['body-1'], color: tokens['ki-slider-label-fg'] }}>{label}</Text>
-      <Text style={{ ...typography['body-1'], color: tokens['ki-slider-text-fg'] }}>
-        {options.range
-          ? `${formatter.format(selection[0])} – ${formatter.format(selection[1])}`
-          : formatter.format(selection[0])}
-      </Text>
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'baseline',
+          gap: tokens['ki-slider-gap'],
+        }}
+      >
+        <Text
+          style={{ ...typography['body-1'], color: tokens['ki-slider-label-fg'], flexShrink: 1 }}
+        >
+          {label}
+        </Text>
+        <Text
+          style={{ ...typography['body-1'], color: tokens['ki-slider-text-fg'], flexShrink: 1 }}
+        >
+          {options.range
+            ? `${formatter.format(selection[0])} – ${formatter.format(selection[1])}`
+            : formatter.format(selection[0])}
+        </Text>
+      </View>
       <View
         onLayout={({ nativeEvent }: LayoutChangeEvent) => {
           length.current = vertical ? nativeEvent.layout.height : nativeEvent.layout.width;
@@ -379,7 +396,7 @@ export function KiSlider(props: KiSliderProps): ReactElement {
                 backgroundColor: fill,
                 borderColor: fillEdge,
                 borderWidth:
-                  fillEdge === fill || span === zero
+                  !fillEdge || fillEdge === fill || span === zero
                     ? undefined
                     : tokens['ki-control-border-width'],
               }}
@@ -389,10 +406,13 @@ export function KiSlider(props: KiSliderProps): ReactElement {
                 key={index}
                 style={{
                   ...place(index / marks),
+                  ...(vertical
+                    ? { start: rail + tokens['ki-slider-mark-width'] * 2 }
+                    : { top: rail + tokens['ki-slider-mark-width'] * 2 }),
                   position: 'absolute',
                   width: vertical ? rail : tokens['ki-slider-mark-width'],
                   height: vertical ? tokens['ki-slider-mark-width'] : rail,
-                  backgroundColor: markInk(index / marks),
+                  backgroundColor: formInk(tokens, tokens['ki-slider-mark-bg'], railSurfaces),
                 }}
               />
             ))}

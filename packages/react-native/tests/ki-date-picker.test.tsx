@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { expect, it, jest } from '@jest/globals';
 import { KiDatePicker } from '@kimen/react-native/ki-date-picker';
-import { KiForm } from '@kimen/react-native/ki-form';
+import { KiForm, KiFormFieldset } from '@kimen/react-native/ki-form';
 import type { KiNativeFormController } from '@kimen/react-native/ki-form';
 import { KimenThemeProvider } from '@kimen/react-native/theme';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
@@ -15,6 +15,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { createRef, forwardRef, useImperativeHandle } from 'react';
 import { AccessibilityInfo, Dimensions, I18nManager, Platform, View } from 'react-native';
 import type { ScrollViewProps } from 'react-native';
+import { renderAuthoredForm } from './authored-form-support.js';
 import { formContrast } from '../src/form-contrast.js';
 import { dataView, renderData } from './data-support.js';
 import { modal, modalContainer } from './overlay-support.js';
@@ -197,6 +198,7 @@ it('S6 S7 S10 S11 S16 S19 S20 S21 exposes only enabled days for platform travers
       .accessibilityLabel,
   ).toBe('Sunday');
   expect(state(day(11)).disabled).toBe(true);
+  expect(styles(within(day(11)).getByText('11')).textDecorationLine).toBe('line-through');
   expect(day(11).props.focusable).toBe(false);
   expect(state(day(12)).selected).toBe(true);
   expect(day(13).props.focusable).toBe(true);
@@ -693,4 +695,50 @@ it('S31 hides the label from view and keeps it as the field name', async () => {
   await renderData(<KiDatePicker label="Departure" labelHidden />, groups);
   expect(screen.queryByText('Departure')).toBeNull();
   expect(screen.getByLabelText('Departure')).toBeOnTheScreen();
+});
+
+it('S12 S13 inherits the fieldset disabled state for both date entry and calendar activation', async () => {
+  const change = jest.fn();
+  const authored = await renderAuthoredForm(
+    <KiFormFieldset disabled>
+      <KiDatePicker
+        label="Departure"
+        name="departure"
+        value="2026-11-12"
+        onKiChange={change}
+        {...november}
+      />
+    </KiFormFieldset>,
+    [calendar, date, input],
+  );
+  expect(editor()).toHaveProp('editable', false);
+  expect(state(trigger()).disabled).toBe(true);
+  await fireEvent.changeText(editor(), '20/11/2026');
+  await fireEvent(editor(), 'blur');
+  await fireEvent.press(trigger());
+  expect(state(trigger()).expanded).toBe(false);
+  expect(change).not.toHaveBeenCalled();
+  expect(await authored.entries()).toEqual([]);
+});
+
+it('S15 paints the material3 date field with a complete outline and touch-sized editor', async () => {
+  const theme = themeSelector('material3');
+  await render(
+    <KimenThemeProvider
+      theme={theme}
+      scheme="light"
+      density="touch"
+      groups={themeGroups('material3', 'ki-calendar', 'ki-date-picker', 'ki-input')}
+    >
+      <KiDatePicker label="Departure" {...november} />
+    </KimenThemeProvider>,
+  );
+  const shell = styles(editor().parent ?? editor());
+  expect(shell).toMatchObject({
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderStartWidth: 1,
+    borderEndWidth: 1,
+  });
+  expect(styles(editor()).fontSize).toBeGreaterThanOrEqual(16);
 });

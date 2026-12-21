@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 /**
  * Place and queue React Native toasts.
  *
- * When to use: Render keyed KiToast children to raise a message.
+ * When to use: Mount at the full-window root as the last nonmodal overlay child, outside scrolling or clipped content. Render keyed KiToast children to raise a message.
  *
  * When NOT to use: Use a standalone KiToast if placement and stacking are handled by the app.
  */

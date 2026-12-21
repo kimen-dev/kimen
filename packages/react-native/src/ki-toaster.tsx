@@ -6,7 +6,7 @@ import type { KiToastProps } from './generated/ki-toast.js';
 import type { KiToasterProps } from './generated/ki-toaster.js';
 import { resolveKiToasterProps } from './generated/ki-toaster.js';
 import { KiToast } from './ki-toast.js';
-import { useOverlayInsets } from './overlay-insets.js';
+import { fullUsableExtent, useOverlayInsets } from './overlay-insets.js';
 import { focusOverlayTarget } from './overlay-focus.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { useLocalizer } from './locale-text.js';
@@ -21,7 +21,7 @@ export function KiToaster(props: KiToasterProps) {
   const text = useLocalizer('ki-toaster');
   const { direction, tokens } = useComponentTheme('ki-toaster');
   const {
-    window: { width },
+    window: { width, height },
     insets,
   } = useOverlayInsets();
   const [dismissed, setDismissed] = useState(new Map<string | number, boolean | undefined>());
@@ -74,13 +74,17 @@ export function KiToaster(props: KiToasterProps) {
   const center = narrow || placement === 'top-center' || placement === 'bottom-center';
   const zero = tokens['ki-layout-spacing-zero'];
   const inset = tokens['ki-toaster-inset-inline'];
+  const availableWidth = Math.max(
+    zero,
+    width - (insets?.start ?? zero) - (insets?.end ?? zero) - 2 * inset,
+  );
 
   return (
     <OverlaySafeArea
       testID={testID}
       insets={insets}
       pointerEvents="box-none"
-      style={{ position: 'absolute', top: zero, bottom: zero, start: zero, end: zero, direction }}
+      style={{ position: 'absolute', top: zero, start: zero, width, height, direction }}
     >
       <View
         pointerEvents="box-none"
@@ -96,7 +100,11 @@ export function KiToaster(props: KiToasterProps) {
           role={visible ? 'group' : undefined}
           accessibilityLabel={visible ? text('label', label) : undefined}
           pointerEvents="box-none"
-          style={{ gap: tokens['ki-toaster-gap'], maxWidth: Math.max(zero, width - 2 * inset) }}
+          style={{
+            gap: tokens['ki-toaster-gap'],
+            width: fullUsableExtent,
+            maxWidth: Math.min(availableWidth, tokens['ki-toast-width']),
+          }}
         >
           {items.map(({ node, key }, index) => (
             <ToastStack.Provider

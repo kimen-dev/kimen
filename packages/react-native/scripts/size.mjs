@@ -180,9 +180,9 @@ function verifySplits(splits, initialBudgets, deferredBudgets) {
   }
   for (const [entry, { initial, deferred }] of Object.entries(splits)) {
     const limit = initialBudgets[entry];
-    // The startup ceiling was 10,000 B; the 0.12 locale registry (#863) brings
-    // the largest entry, ki-user-menu, to 10,493 B.
-    if (!Number.isSafeInteger(limit) || initial > limit || initial >= 10_560) {
+    // The startup ceiling was 10,000 B, then 10,560 B after the 0.12 locale registry (#863).
+    // The 0.15 native design fixes bring the largest entry, ki-filter-bar, to 10,566 B.
+    if (!Number.isSafeInteger(limit) || initial > limit || initial >= 10_752) {
       console.error(`${entry}: initial ${initial} B gzip exceeds the ceiling (budget ${limit} B)`);
       process.exitCode = 1;
     } else {

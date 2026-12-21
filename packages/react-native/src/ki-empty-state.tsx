@@ -3,7 +3,8 @@ import type { ReactElement } from 'react';
 import { Platform, Text, View } from 'react-native';
 
 import { DecorativeGlyph } from './decorative-glyph.js';
-import { feedbackText, useFeedbackAnnouncement } from './feedback-announcement.js';
+import { useFeedbackAnnouncement } from './feedback-announcement.js';
+import { useFeedbackMessage } from './feedback-message.js';
 import { resolveKiEmptyStateProps } from './generated/ki-empty-state.js';
 import type { KiEmptyStateProps } from './generated/ki-empty-state.js';
 import { OverlayContent } from './overlay-content.js';
@@ -33,6 +34,7 @@ export function KiEmptyState(props: KiEmptyStateProps): ReactElement {
   const icon = iconName && getIcon(iconName) ? iconName : undefined;
   const hasMedia = overlayTextRuns(media).length > 0;
   const hasActions = overlayTextRuns(actions).length > 0;
+  const hasDescription = overlayTextRuns(children).length > 0;
   const android = Platform.OS === 'android';
   const descriptionStyle = {
     color: tokens['ki-empty-state-description-fg'],
@@ -45,11 +47,8 @@ export function KiEmptyState(props: KiEmptyStateProps): ReactElement {
       tokens[boldText ? 'ki-typography-weight-body-bold' : 'ki-typography-weight-body-normal'],
   };
 
-  useFeedbackAnnouncement(
-    [title, feedbackText(children)].filter(Boolean).join(' '),
-    false,
-    announce,
-  );
+  const { message, bodyProps } = useFeedbackMessage(title, children, announce);
+  useFeedbackAnnouncement(message ?? '', false, announce);
 
   return (
     <View
@@ -123,7 +122,11 @@ export function KiEmptyState(props: KiEmptyStateProps): ReactElement {
           {title}
         </Text>
       )}
-      <OverlayContent style={descriptionStyle}>{children}</OverlayContent>
+      {hasDescription && (
+        <View {...bodyProps} style={{ alignSelf: 'stretch', alignItems: 'center', gap }}>
+          <OverlayContent style={descriptionStyle}>{children}</OverlayContent>
+        </View>
+      )}
       {hasActions && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap }}>
           <OverlayContent style={descriptionStyle}>{actions}</OverlayContent>

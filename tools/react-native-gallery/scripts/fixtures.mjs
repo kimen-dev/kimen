@@ -27,6 +27,7 @@ const buttonSlotGlyphs = new Map([
 ]);
 const controlGlyphs = new Map([
   ['M9 3h2v6h6v2h-6v6H9v-6H3V9h6z', 'plus'],
+  ['M12 3v18M3 12h18', 'plus'],
   ['M6 3h12v18l-6-4-6 4z', 'bookmark'],
   ['M2 3h12v2H2zm0 4h12v2H2zm0 4h12v2H2z', 'list'],
   ['M2 2h4v12H2zm6 0h6v7H8z', 'layout-dashboard'],
@@ -222,6 +223,9 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
               tag: 'svg',
               props: {
                 viewBox: attributes.viewBox,
+                ...(attributes.slot === 'media'
+                  ? { width: attributes.width, height: attributes.height }
+                  : {}),
                 fill: attributes.fill,
                 stroke: attributes.stroke,
                 strokeWidth: attributes['stroke-width'],
@@ -359,6 +363,7 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       const controlIcon =
         tag === 'ki-icon-button' ||
         (tag === 'ki-fab' && slot === 'icon') ||
+        (['ki-alert', 'ki-note'].includes(tag) && slot === 'icon') ||
         (tag === 'ki-segment' && slot === 'start');
       if (controlIcon && entry.tag === 'svg' && entry.props.shapes.length === 1) {
         const glyph = controlGlyphs.get(entry.props.shapes[0].geometry.d);
@@ -371,6 +376,17 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
           (key) => contract.get(key)?.type?.getText() === 'ReactNode',
         );
         if (!prop) continue;
+        if (
+          entry.tag === 'trigger' &&
+          ((tag === 'ki-alert' && prop === 'actions') || (tag === 'ki-toast' && prop === 'action'))
+        ) {
+          entry = {
+            tag: 'ki-button',
+            props: { size: 'sm', variant: tag === 'ki-toast' ? 'ghost' : 'secondary' },
+            children: [entry.props.label],
+            slots: {},
+          };
+        }
         const glyph =
           tag === 'ki-button' && (prop === 'start' || prop === 'end')
             ? buttonSlotGlyphs.get(entry)

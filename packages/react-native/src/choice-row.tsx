@@ -55,12 +55,11 @@ export function ChoiceRow({
   const panel = surface ?? tokens['ki-surface-raised'];
   const rest = tokens['ki-surface-transparent'];
   const active = tokens['ki-surface-s2'];
-  const resting = highlighted
-    ? active
-    : ((selected && !disabled ? selectedFill : undefined) ?? rest);
+  const resting =
+    (selected && !disabled ? selectedFill : undefined) ?? (highlighted ? active : rest);
   const press = formPressed(tokens, resting, pressedFill ?? active, panel);
-  const marks = formInk(tokens, tokens['ki-text-high-em'], [panel, active, press]);
-  const indicator = formInk(tokens, tokens['ki-focus-ring-color'], [panel, active, press]);
+  const marks = formInk(tokens, tokens['ki-text-high-em'], [panel, resting, press]);
+  const indicator = formInk(tokens, tokens['ki-focus-ring-color'], [panel, resting, press]);
   const activate = () => {
     if (!disabled) onActivate();
   };

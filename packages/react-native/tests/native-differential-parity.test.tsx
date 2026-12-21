@@ -90,6 +90,8 @@ import { tokens as segmented_control } from '@kimen/react-native/theme/onmars/ki
 import { tokens as toolbar } from '@kimen/react-native/theme/onmars/ki-toolbar';
 import { tokens as transcript } from '@kimen/react-native/theme/onmars/ki-transcript';
 import { tokens as user_menu } from '@kimen/react-native/theme/onmars/ki-user-menu';
+import { tokens as stepper } from '@kimen/react-native/theme/onmars/ki-stepper';
+import { tokens as step } from '@kimen/react-native/theme/onmars/ki-step';
 import { tokens as wizard } from '@kimen/react-native/theme/onmars/ki-wizard';
 import { tokens as wizard_step } from '@kimen/react-native/theme/onmars/ki-wizard-step';
 
@@ -139,6 +141,8 @@ const groups = [
     transcript,
     user_menu,
     wizard,
+    stepper,
+    step,
     wizard_step,
   ]),
 ];
