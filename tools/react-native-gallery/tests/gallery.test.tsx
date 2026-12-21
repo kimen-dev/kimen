@@ -313,7 +313,6 @@ async function openComposer(label: string) {
 
 it('S4 accepts the CSV and rejects the PNG in the attachment composer', async () => {
   await openComposer('Draft with attachments');
-  await fireEvent.press(screen.getByRole('button', { name: 'Attach files' }));
   expect(screen.getByRole('button', { name: 'Remove incidents-q3.csv' })).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Remove photo.png' })).toBeNull();
   expect(screen.getByText('photo.png has an unsupported file type.')).toBeVisible();
@@ -2162,3 +2161,42 @@ it.each([
     });
   },
 );
+
+it('S4 supplies an intake control in the opening attachment-enabled composer', async () => {
+  await openComposer('Message Kimen Assistant');
+  await fireEvent.press(screen.getByRole('button', { name: 'Attach files' }));
+  expect(screen.getByRole('button', { name: 'Remove incidents-q3.csv' })).toBeVisible();
+});
+
+it('S4 projects numbered reasoning steps with matching supporting ink', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-reasoning');
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  const step = screen.getByText('1. Check the inputs.');
+  expect(step).toBeVisible();
+  expect(screen.getByText('2. Read the field rules.')).toBeVisible();
+  expect(StyleSheet.flatten(step.props['style']).color).toBe('#5e5953');
+});
+
+it('S4 exposes transcript playback, seek and copy in the populated fixture', async () => {
+  const write = jest
+    .fn<(text: string, options: Record<string, never>) => Promise<boolean>>()
+    .mockResolvedValue(true);
+  jest.mocked(requireNativeModule).mockReturnValueOnce({ setStringAsync: write });
+  await render(<Gallery />);
+  await openComponent('ki-transcript');
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy transcript' }));
+  expect(write).toHaveBeenCalledWith(
+    expect.stringContaining('0:04 Leo Gold is still weak on white.'),
+    {},
+  );
+  expect(
+    screen.getByText('Gold is still weak on white. We print the values next to it.').props[
+      'accessibilityState'
+    ],
+  ).toMatchObject({ selected: true });
+  await fireEvent.press(screen.getByRole('button', { name: 'Play from 0:00' }));
+  expect(
+    screen.getByText('Let’s look at the dark palette before Friday.').props['accessibilityState'],
+  ).toMatchObject({ selected: true });
+});

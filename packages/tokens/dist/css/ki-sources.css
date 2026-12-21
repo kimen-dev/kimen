@@ -58,4 +58,18 @@
 --ki-source-number-radius:var(--ki-source-reference-marker-radius);
 --ki-tooltip-radius:var(--ki-radius-component-sm);
 --ki-tooltip-shadow:var(--ki-elevation-e3);
+--ki-contrast-more-sources-summary-border:var(--ki-contrast-more-outline-control);
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  :where([data-ki-theme]) {
+--ki-sources-summary-border:var(--ki-contrast-more-sources-summary-border) !important;
+  }
+}
+
+:root:where([data-ki-contrast='more']),
+:where([data-ki-theme]:is([data-ki-contrast='more'])),
+:where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
+--ki-sources-summary-border:var(--ki-contrast-more-sources-summary-border) !important;
 }

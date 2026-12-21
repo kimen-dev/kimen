@@ -66,6 +66,7 @@ export function KiSources(props: KiSourcesProps): ReactElement | null {
           alignSelf: 'flex-start',
           flexDirection: 'row',
           flexWrap: 'wrap',
+          alignContent: 'center',
           gap: tokens['ki-sources-summary-gap'],
           paddingHorizontal: tokens['ki-sources-summary-padding-inline'],
           minHeight: Math.max(tokens['ki-control-size-touch'], tokens['ki-sources-summary-height']),

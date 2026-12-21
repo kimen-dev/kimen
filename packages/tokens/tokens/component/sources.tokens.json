@@ -213,6 +213,15 @@
         "$value": "{ki.source-reference.marker-radius}",
         "$description": "Corner radius of the number in a source card."
       }
+    },
+    "contrast-more": {
+      "sources": {
+        "summary-border": {
+          "$type": "color",
+          "$value": "{ki.contrast-more.outline.control}",
+          "$description": "Visible sources boundary in increased contrast."
+        }
+      }
     }
   }
 }

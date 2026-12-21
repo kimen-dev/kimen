@@ -8,6 +8,7 @@
 --ki-button-primary-neutral-hover-bg:var(--ki-surface-primary-med-em-hover);
 --ki-button-primary-neutral-hover-fg:var(--ki-text-primary-on-primary);
 --ki-button-primary-neutral-active-bg:var(--ki-surface-primary-med-em);
+--ki-button-primary-neutral-active-fg:var(--ki-text-primary-on-primary);
 --ki-button-primary-neutral-disabled-bg:var(--ki-surface-disabled-low-em);
 --ki-button-primary-neutral-disabled-fg:var(--ki-text-muted);
 --ki-button-primary-neutral-disabled-border:var(--ki-outline-none);
@@ -17,6 +18,10 @@
 --ki-button-secondary-neutral-hover-bg:var(--ki-surface-special-light-s2-dark-s3);
 --ki-button-secondary-neutral-hover-fg:var(--ki-text-high-em);
 --ki-button-secondary-neutral-active-bg:var(--ki-surface-special-secondary-alpha-base);
+--ki-button-secondary-neutral-active-fg:var(--ki-text-high-em);
+--ki-button-secondary-neutral-disabled-bg:var(--ki-surface-disabled-low-em);
+--ki-button-secondary-neutral-disabled-fg:var(--ki-text-muted);
+--ki-button-secondary-neutral-disabled-border:var(--ki-outline-none);
 --ki-button-quaternary-neutral-rest-bg:var(--ki-transparent-inverse);
 --ki-button-quaternary-neutral-rest-fg:var(--ki-text-supporting);
 --ki-button-quaternary-neutral-rest-border:var(--ki-outline-none);
@@ -110,6 +115,23 @@
 --ki-prompt-input-max-height:var(--ki-control-multiline-max-size);
 --ki-prompt-input-token-bg:var(--ki-surface-s2);
 --ki-prompt-input-token-outline:var(--ki-outline-control);
+--ki-prompt-input-send-rest-bg:var(--ki-button-primary-neutral-rest-bg);
+--ki-prompt-input-send-rest-fg:var(--ki-button-primary-neutral-rest-fg);
+--ki-prompt-input-send-rest-border:var(--ki-button-primary-neutral-rest-border);
+--ki-prompt-input-send-disabled-bg:var(--ki-button-primary-neutral-disabled-bg);
+--ki-prompt-input-send-disabled-fg:var(--ki-button-primary-neutral-disabled-fg);
+--ki-prompt-input-send-disabled-border:var(--ki-button-primary-neutral-disabled-border);
+--ki-prompt-input-send-active-bg:var(--ki-button-primary-neutral-active-bg);
+--ki-prompt-input-send-active-fg:var(--ki-button-primary-neutral-active-fg);
+--ki-prompt-input-stop-rest-bg:var(--ki-button-secondary-neutral-rest-bg);
+--ki-prompt-input-stop-rest-fg:var(--ki-button-secondary-neutral-rest-fg);
+--ki-prompt-input-stop-rest-border:var(--ki-button-secondary-neutral-rest-border);
+--ki-prompt-input-stop-disabled-bg:var(--ki-button-secondary-neutral-disabled-bg);
+--ki-prompt-input-stop-disabled-fg:var(--ki-button-secondary-neutral-disabled-fg);
+--ki-prompt-input-stop-disabled-border:var(--ki-button-secondary-neutral-disabled-border);
+--ki-prompt-input-stop-active-bg:var(--ki-button-secondary-neutral-active-bg);
+--ki-prompt-input-stop-active-fg:var(--ki-button-secondary-neutral-active-fg);
+--ki-prompt-input-action-radius:var(--ki-button-sm-radius);
 --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
 }
 

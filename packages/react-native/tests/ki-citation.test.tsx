@@ -111,3 +111,8 @@ it('S3 previews the source on hover without expanding, following the link or mov
   await fireEvent(trigger, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(screen.queryByText('example.org', { includeHiddenElements: true })).toBeNull();
 });
+
+it('S10 paints the marker in the compact semibold caption role', async () => {
+  await renderOverlay(<KiCitation citationRef="findings" citationSources={sources} />);
+  expect(screen.getByText('1')).toHaveStyle({ fontSize: 12, fontWeight: 700 });
+});

@@ -299,7 +299,10 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       if (headingTag.test(tag)) return { tag: 'heading', props: {}, slots: {}, children: nested };
       return {
         tag: 'group',
-        props: Object.hasOwn(attributes, 'data-grow') ? { grow: true } : {},
+        props: {
+          ...(Object.hasOwn(attributes, 'data-grow') ? { grow: true } : {}),
+          ...(tag === 'ol' ? { ordered: true } : {}),
+        },
         slots: {},
         children: nested,
       };

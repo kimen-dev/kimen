@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 615 semantic and 3060
+The value tables list 615 semantic and 3076
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1617,7 +1617,6 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-card-title-family` | `'Instrument Sans', system-ui, sans-serif` | Family used for a clickable card title. |
 | `--ki-contrast-more-card-border-color` | `rgba(0, 0, 0, 0.48)` | --ki-card-border-color under more contrast: an edge at 3:1 or more against the page. |
 | `--ki-contrast-more-card-border-width` | `1px` | --ki-card-border-width under more contrast: cards draw their edge. |
-| `--ki-contrast-more-card-outlined-border` | `rgba(0, 0, 0, 0.48)` | Outlined card boundary under more contrast: an edge at 3:1 or more against the page. |
 
 ### `ki-carousel`
 
@@ -2770,10 +2769,8 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-contrast-more-list-border-color` | `rgba(0, 0, 0, 0.48)` | List frame under more contrast follows the stronger card boundary. |
 | `--ki-contrast-more-list-item-divider-color` | `rgba(0, 0, 0, 0.48)` | --ki-list-item-divider-color under more contrast: row dividers at 3:1 or more. |
 | `--ki-list-bg` | `#ffffff` | color used by the list component for background. |
-| `--ki-list-border-color` | `rgba(24, 22, 19, 0.1)` | Frame colour derived from the card boundary. |
 | `--ki-list-gap` | `0.125rem` | Gap between list rows. |
 | `--ki-list-item-checkbox-radius` | `2px` | Corner radius of a multiple-selection indicator. |
 | `--ki-list-item-checkbox-selected-bg` | `#1d1a16` | Fill of the selected multiple-choice indicator. |
@@ -3180,6 +3177,7 @@ aliases is recomputed only on the root and on theme roots.
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
 | `--ki-prompt-input-action-gap` | `0.375rem` | Default spacing between attachments and toolbar controls. |
+| `--ki-prompt-input-action-radius` | `8px` | Corner of the composer primary and secondary actions. |
 | `--ki-prompt-input-backdrop-filter` | `none` | Optional whole backdrop filter behind the composer. |
 | `--ki-prompt-input-bg` | `#f9f7f4` | Raised surface behind the prompt composer. |
 | `--ki-prompt-input-bg-image` | `none` | Optional background image painted above the composer surface. |
@@ -3199,6 +3197,22 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-prompt-input-padding` | `0.5rem` | Inset and spacing between rows in the composer. |
 | `--ki-prompt-input-placeholder-fg` | `#5e5953` | Placeholder and writing status on the composer surface. |
 | `--ki-prompt-input-radius` | `12px` | Corner radius of the composer surface. |
+| `--ki-prompt-input-send-active-bg` | `#1d1a16` | Send action active bg. |
+| `--ki-prompt-input-send-active-fg` | `#ffffff` | Send action active fg. |
+| `--ki-prompt-input-send-disabled-bg` | `#ebe7e1` | Send action disabled bg. |
+| `--ki-prompt-input-send-disabled-border` | `rgba(255, 255, 255, 0)` | Send action disabled border. |
+| `--ki-prompt-input-send-disabled-fg` | `#5e5953` | Send action disabled fg. |
+| `--ki-prompt-input-send-rest-bg` | `#1d1a16` | Send action rest bg. |
+| `--ki-prompt-input-send-rest-border` | `rgba(0, 0, 0, 0)` | Send action rest border. |
+| `--ki-prompt-input-send-rest-fg` | `#ffffff` | Send action rest fg. |
+| `--ki-prompt-input-stop-active-bg` | `#ffffff` | Stop action active bg. |
+| `--ki-prompt-input-stop-active-fg` | `#181613` | Stop action active fg. |
+| `--ki-prompt-input-stop-disabled-bg` | `#ebe7e1` | Stop action disabled bg. |
+| `--ki-prompt-input-stop-disabled-border` | `rgba(255, 255, 255, 0)` | Stop action disabled border. |
+| `--ki-prompt-input-stop-disabled-fg` | `#5e5953` | Stop action disabled fg. |
+| `--ki-prompt-input-stop-rest-bg` | `#ffffff` | Stop action rest bg. |
+| `--ki-prompt-input-stop-rest-border` | `rgba(24, 22, 19, 0.14)` | Stop action rest border. |
+| `--ki-prompt-input-stop-rest-fg` | `#181613` | Stop action rest fg. |
 | `--ki-prompt-input-token-bg` | `#f3f0eb` | Fill behind an inserted mention. |
 | `--ki-prompt-input-token-outline` | `#86827b` | Outline of an inserted command. |
 
@@ -3736,6 +3750,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-citation-preview-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Elevation of the citation preview. |
 | `--ki-citation-radius` | `6px` | Corner radius of a citation marker. |
 | `--ki-citation-size` | `1.125rem` | Minimum painted edge of a citation marker. |
+| `--ki-contrast-more-sources-summary-border` | `rgba(0, 0, 0, 0.64)` | Visible sources boundary in increased contrast. |
 | `--ki-source-card-backdrop-filter` | `none` | Complete backdrop filter for a source card. |
 | `--ki-source-card-bg` | `#ffffff` | Resting background of a source card. |
 | `--ki-source-card-bg-image` | `none` | Optional decorative image over a source card. |
@@ -4385,6 +4400,7 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
+| `--ki-contrast-more-tool-call-border` | `rgba(0, 0, 0, 0.48)` | Visible tool-call boundary in increased contrast. |
 | `--ki-tool-call-backdrop-filter` | `none` | Whole filter behind the call. |
 | `--ki-tool-call-bg` | `#ffffff` | Solid background of the call disclosure. |
 | `--ki-tool-call-bg-image` | `none` | Optional image over the solid background. |
@@ -4733,7 +4749,6 @@ carrying, `[data-ki-contrast='more']`.
 | `--ki-calendar-line-color` | `--ki-contrast-more-calendar-line-color` | `var(--ki-outline-strong)` |
 | `--ki-card-border-color` | `--ki-contrast-more-card-border-color` | `var(--ki-outline-strong)` |
 | `--ki-card-border-width` | `--ki-contrast-more-card-border-width` | `var(--ki-size-border-hairline)` |
-| `--ki-card-outlined-border` | `--ki-contrast-more-card-outlined-border` | `var(--ki-outline-strong)` |
 | `--ki-chart-axis` | `--ki-contrast-more-chart-axis` | `var(--ki-outline-strong)` |
 | `--ki-chart-grid` | `--ki-contrast-more-chart-grid` | `var(--ki-outline-strong)` |
 | `--ki-description-list-row-divider-color` | `--ki-contrast-more-description-list-row-divider-color` | `var(--ki-outline-strong)` |
@@ -4746,7 +4761,6 @@ carrying, `[data-ki-contrast='more']`.
 | `--ki-focus-ring-width` | `--ki-contrast-more-focus-ring-width` | `var(--ki-shadow-ring)` |
 | `--ki-image-fallback-fg` | `--ki-contrast-more-image-fallback-fg` | `var(--ki-text-supporting)` |
 | `--ki-indicator-dot-color` | `--ki-contrast-more-indicator-dot-color` | `var(--ki-outline-strong)` |
-| `--ki-list-border-color` | `--ki-contrast-more-list-border-color` | `var(--ki-contrast-more-card-border-color)` |
 | `--ki-list-item-divider-color` | `--ki-contrast-more-list-item-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-outline-control` | `--ki-contrast-more-outline-control` | `var(--ki-inverse-white-alpha-64)` |
 | `--ki-outline-control-hover` | `--ki-contrast-more-outline-control-hover` | `var(--ki-inverse-white-alpha-72)` |
@@ -4755,11 +4769,13 @@ carrying, `[data-ki-contrast='more']`.
 | `--ki-scene-ink-subtle` | `--ki-contrast-more-scene-ink-subtle` | `var(--ki-text-high-em)` |
 | `--ki-select-placeholder-fg` | `--ki-contrast-more-select-placeholder-fg` | `light-dark(var(--ki-text-supporting), var(--ki-inverse-white-alpha-80))` |
 | `--ki-select-separator-color` | `--ki-contrast-more-select-separator-color` | `var(--ki-outline-strong)` |
+| `--ki-sources-summary-border` | `--ki-contrast-more-sources-summary-border` | `var(--ki-contrast-more-outline-control)` |
 | `--ki-tabs-divider-color` | `--ki-contrast-more-tabs-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-text-supporting` | `--ki-contrast-more-text-supporting` | `var(--ki-inverse-white-alpha-72)` |
 | `--ki-timeline-dot-fg` | `--ki-contrast-more-timeline-dot-fg` | `var(--ki-text-supporting)` |
 | `--ki-timeline-line` | `--ki-contrast-more-timeline-line` | `var(--ki-outline-strong)` |
 | `--ki-timeline-time-fg` | `--ki-contrast-more-timeline-time-fg` | `var(--ki-text-supporting)` |
+| `--ki-tool-call-border` | `--ki-contrast-more-tool-call-border` | `var(--ki-outline-strong)` |
 | `--ki-tooltip-border-color` | `--ki-contrast-more-tooltip-border-color` | `var(--ki-outline-strong)` |
 
 ## Deprecated tokens

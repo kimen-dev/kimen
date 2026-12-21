@@ -140,7 +140,8 @@ export function KiPromptInput(props: KiPromptInputProps) {
   const countMessage = localized('fileCountMessage', fileCountMessage);
   const closeText = localized('closeLabel', closeLabel);
   const disabled = useFormDisabled(ownDisabled);
-  const { direction, fontScale, tokens, typography } = useComponentTheme('ki-prompt-input');
+  const { direction, fontScale, tokens, typography, reducedMotion } =
+    useComponentTheme('ki-prompt-input');
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const enclosure = useRef<ComponentRef<typeof View>>(null);
   const initialText = useRef(defaultValue ?? '');
@@ -150,7 +151,9 @@ export function KiPromptInput(props: KiPromptInputProps) {
   }));
   const [fileBatch, setFileBatch] = useState(emptyAttachments);
   const [focused, setFocused] = useState(false);
-  const [contentHeight, setContentHeight] = useState(tokens['ki-prompt-input-min-height']);
+  const [contentSize, setContentSize] = useState<{ text: string; height: number }>();
+  const [naturalHeight, setNaturalHeight] = useState<number>();
+  const [scrollOffset, setScrollOffset] = useState(0);
   const [bodyHeight, setBodyHeight] = useState<number>();
   const [selection, setSelection] = useState<Selection>();
   const nativeSelection = useRef<DraftSelection | undefined>(undefined);
@@ -452,7 +455,29 @@ export function KiPromptInput(props: KiPromptInputProps) {
     textStyle.lineHeight * fontScale + 2 * editorPad,
   );
   const maximum = Math.max(minimum, tokens['ki-prompt-input-max-height']);
-  const editorHeight = Math.max(minimum, Math.min(maximum, contentHeight));
+  const measuredHeight =
+    naturalHeight ?? (contentSize?.text === text ? contentSize.height : minimum);
+  const editorHeight = Math.max(minimum, Math.min(maximum, measuredHeight));
+  const editorStyle = {
+    ...textStyle,
+    direction,
+    paddingHorizontal: tokens['ki-prompt-input-editor-padding-inline'],
+    paddingVertical: editorPad,
+    textAlignVertical: 'top' as const,
+    writingDirection: direction,
+  };
+  const action = stopping ? 'stop' : 'send';
+  const actionDisabled = stopping ? disabled : !canSend;
+  const actionState = actionDisabled ? 'disabled' : 'rest';
+  const actionFill = tokens[`ki-prompt-input-${action}-${actionState}-bg`];
+  const actionInk = tokens[`ki-prompt-input-${action}-${actionState}-fg`];
+  const sendPaint = {
+    fill: actionFill,
+    ink: actionInk,
+    pressedFill: tokens[`ki-prompt-input-${action}-active-bg`],
+    pressedInk: tokens[`ki-prompt-input-${action}-active-fg`],
+    ...(!reducedMotion && { pressedScale: tokens['ki-motion-scale-pressed'] }),
+  };
   const ring = focused
     ? separatorPaint(
         zero,
@@ -537,18 +562,67 @@ export function KiPromptInput(props: KiPromptInputProps) {
         </View>
       )}
       {/* Reserve the editor's height without letting draft text set the flex line's width. */}
-      <View style={{ height: editorHeight, display: busyBar ? 'none' : 'flex' }}>
+      <View
+        style={{ height: editorHeight, display: busyBar ? 'none' : 'flex', overflow: 'hidden' }}
+      >
+        {/* Measure unbounded native text at the same width, even before TextInput reports
+            content size. The mirror also supplies the placeholder and range decorations. */}
+        <Text
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          textBreakStrategy="simple"
+          lineBreakStrategyIOS="none"
+          onLayout={({ nativeEvent }) => {
+            setNaturalHeight(nativeEvent.layout.height);
+          }}
+          style={{
+            ...editorStyle,
+            color: text ? tokens['ki-text-none'] : tokens['ki-prompt-input-placeholder-fg'],
+            position: 'absolute',
+            top: zero,
+            start: zero,
+            end: zero,
+            transform: [{ translateY: measuredHeight > maximum ? -scrollOffset : zero }],
+          }}
+        >
+          {ranges.length
+            ? ranges.map((range, index) => (
+                <Text key={range.start}>
+                  {text.slice(ranges[index - 1]?.end ?? 0, range.start)}
+                  <Text
+                    style={{
+                      // Inline native text spans support a colored decoration but no box outline.
+                      backgroundColor:
+                        text[range.start] === '/' ? undefined : tokens['ki-prompt-input-token-bg'],
+                      textDecorationLine: text[range.start] === '/' ? 'underline' : undefined,
+                      textDecorationColor: tokens['ki-prompt-input-token-outline'],
+                    }}
+                  >
+                    {text.slice(range.start, range.end)}
+                  </Text>
+                  {index === ranges.length - 1 ? text.slice(range.end) : null}
+                </Text>
+              ))
+            : text || placeholder}
+          {text.endsWith('\n') ? String.fromCodePoint(0x200b) : null}
+        </Text>
         <TextInput
           ref={input}
           accessibilityLabel={label}
           accessibilityState={{ disabled, expanded: Boolean(results) }}
           placeholder={placeholder}
-          placeholderTextColor={tokens['ki-prompt-input-placeholder-fg']}
+          placeholderTextColor={tokens['ki-text-none']}
           multiline
+          textBreakStrategy="simple"
+          lineBreakStrategyIOS="none"
           editable={!disabled}
           value={text}
           selection={selection}
-          scrollEnabled={contentHeight > maximum}
+          scrollEnabled={measuredHeight > maximum}
+          onScroll={({ nativeEvent }) => {
+            setScrollOffset(Math.max(zero, nativeEvent.contentOffset.y));
+          }}
           submitBehavior={keyboardSend ? 'submit' : 'newline'}
           onChangeText={edit}
           onSelectionChange={({ nativeEvent }) => {
@@ -570,19 +644,16 @@ export function KiPromptInput(props: KiPromptInputProps) {
             if (keyboardSend && !results) send();
           }}
           onContentSizeChange={({ nativeEvent }) => {
-            setContentHeight(nativeEvent.contentSize.height);
+            setContentSize({ text, height: nativeEvent.contentSize.height });
           }}
           style={{
-            ...textStyle,
+            ...editorStyle,
             minWidth: zero,
             height: editorHeight,
             position: 'absolute',
             top: zero,
             start: zero,
             end: zero,
-            paddingHorizontal: tokens['ki-prompt-input-editor-padding-inline'],
-            paddingVertical: editorPad,
-            textAlignVertical: 'top',
           }}
         />
       </View>
@@ -650,8 +721,13 @@ export function KiPromptInput(props: KiPromptInputProps) {
         )}
         <CompositeAction
           label={stopping ? localized('stopLabel', stopLabel) : localized('sendLabel', sendLabel)}
-          paint={actionPaint}
-          disabled={stopping ? disabled : !canSend}
+          paint={sendPaint}
+          radius={tokens['ki-prompt-input-action-radius']}
+          style={{
+            borderWidth: tokens['ki-outline-hairline-width'],
+            borderColor: tokens[`ki-prompt-input-${action}-${actionState}-border`],
+          }}
+          disabled={actionDisabled}
           controlRef={stopControl}
           onFocus={() => {
             stopFocused.current = true;

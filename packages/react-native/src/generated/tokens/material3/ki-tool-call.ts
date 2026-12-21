@@ -2,6 +2,7 @@
 import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
+  "ki-contrast-more-tool-call-border": "#79747e",
   "ki-tool-call-bg": "#f7f2fa",
   "ki-tool-call-border": "#e7e0ec",
   "ki-tool-call-border-width": 1,
@@ -21,7 +22,8 @@ const data = { base: [{
   "ki-tool-call-radius": 12,
   "ki-tool-call-transition-duration": 100,
   "ki-tool-call-transition-easing": [0.2,0,0,1],
-}, {}], dark: [{"ki-tool-call-bg":"#1d1b20","ki-tool-call-border":"#36343b","ki-tool-call-code-bg":"#211f26","ki-tool-call-code-fg":"#e6e0e9","ki-tool-call-fg":"#e6e0e9","ki-tool-call-icon":"#cac4d0"},{}], profiles: {
-
+}, {}], dark: [{"ki-contrast-more-tool-call-border":"#938f99","ki-tool-call-bg":"#1d1b20","ki-tool-call-border":"#36343b","ki-tool-call-code-bg":"#211f26","ki-tool-call-code-fg":"#e6e0e9","ki-tool-call-fg":"#e6e0e9","ki-tool-call-icon":"#cac4d0"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-tool-call-border":"#79747e"},{}],
+  "dark/default/contrast-more": [{"ki-tool-call-border":"#938f99"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-tool-call", data);
