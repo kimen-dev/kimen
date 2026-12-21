@@ -15,7 +15,7 @@ import {
   useState,
 } from 'react';
 import type { ComponentType } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { announceNative } from './activity.js';
 import { submittedValues } from './form-controller.js';
@@ -24,7 +24,6 @@ import { resolveKiWizardProps } from './generated/ki-wizard.js';
 import type { KiWizardProps } from './generated/ki-wizard.js';
 import { CompositeAction } from './composite-action.js';
 import { useLocalizer } from './locale-text.js';
-import { NavigationName } from './navigation-accessibility.js';
 import { overlayTextRuns } from './overlay-text.js';
 import { formInk } from './form-contrast.js';
 import { useOverlayValue } from './overlay-value.js';
@@ -49,6 +48,10 @@ interface Transition {
 
 const AuthoredStep = lazy(async () => ({
   default: (await import('./ki-wizard-step.js')).KiWizardStep,
+}));
+
+const WizardProgress = lazy(async () => ({
+  default: (await import('./wizard-progress.js')).WizardProgress,
 }));
 
 export function KiWizard(props: KiWizardProps) {
@@ -215,21 +218,41 @@ export function KiWizard(props: KiWizardProps) {
   );
 
   function footerAction(label: string, activate: () => void, primary: boolean, disabled = false) {
-    const fill = primary ? tokens['ki-surface-primary-high-em'] : paint;
-    const pressedFill = primary ? tokens['ki-surface-primary-med-em'] : tokens['ki-surface-s2'];
-    const ink = formInk(
-      tokens,
-      tokens[primary ? 'ki-text-primary-on-primary' : 'ki-text-high-em'],
-      [fill, pressedFill],
-      4.5,
-    );
+    const fill =
+      tokens[
+        disabled
+          ? 'ki-surface-disabled-base-em'
+          : primary
+            ? 'ki-surface-primary-high-em'
+            : 'ki-surface-s0'
+      ];
+    const pressedFill = tokens[primary ? 'ki-surface-primary-med-em' : 'ki-surface-s2'];
+    const ink = disabled
+      ? tokens['ki-text-base-em']
+      : formInk(
+          tokens,
+          tokens[primary ? 'ki-text-primary-on-primary' : 'ki-text-high-em'],
+          [fill, pressedFill],
+          4.5,
+        );
     return (
       <CompositeAction
         label={label}
         disabled={disabled}
         onActivate={activate}
         paint={{ fill, ink, pressedFill }}
-        style={{ flexShrink: 1 }}
+        style={{
+          flexShrink: 1,
+          borderWidth: tokens['ki-control-border-width'],
+          borderColor:
+            tokens[
+              disabled
+                ? 'ki-outline-low-em'
+                : primary
+                  ? 'ki-surface-primary-high-em'
+                  : 'ki-outline-control'
+            ],
+        }}
       >
         {(color) => <Text style={{ ...typography['body-1'], color, flexShrink: 1 }}>{label}</Text>}
       </CompositeAction>
@@ -246,7 +269,11 @@ export function KiWizard(props: KiWizardProps) {
                 <View>
                   <Text
                     accessibilityRole="header"
-                    style={{ ...typography['heading-2'], color: tokens['ki-text-high-em'] }}
+                    style={{
+                      ...typography['title-2'],
+                      fontWeight: tokens['ki-typography-weight-body-semibold'],
+                      color: tokens['ki-text-high-em'],
+                    }}
                   >
                     {label}
                   </Text>
@@ -288,35 +315,45 @@ export function KiWizard(props: KiWizardProps) {
         direction,
         backgroundColor: paint,
         borderRadius: tokens['ki-card-radius'],
+        borderColor: tokens['ki-card-border-color'],
+        borderWidth: tokens['ki-card-border-width'],
         padding: tokens['ki-card-body-padding'],
         gap: tokens['ki-wizard-gap'],
       }}
     >
       {(active ?? preview) && (
-        <View
-          style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-md'] }}
+        <Suspense
+          fallback={
+            <Text
+              accessibilityRole="progressbar"
+              accessibilityLabel={localized('label', options.label)}
+              accessibilityValue={{
+                min: 0,
+                max: visibleSteps.length,
+                now: visibleIndex + 1,
+                text: count,
+              }}
+              style={{ ...typography['body-1'], color: tokens['ki-text-high-em'] }}
+            >
+              {count}
+            </Text>
+          }
         >
-          <NavigationName label={localized('label', options.label)} role="group" />
-          {visibleSteps.map((step, position) => {
-            const { id, label } = step;
-            return (
-              <Text
-                key={'identity' in step ? step.identity : id}
-                style={{ ...typography['body-1'], color: tokens['ki-text-high-em'] }}
-                accessible={Platform.OS !== 'android'}
-                importantForAccessibility="yes"
-              >
-                {[
-                  label,
-                  stateLabel[wizardStepState(id, position === visibleIndex, invalid, completed)],
-                  position === visibleIndex && invalid === id ? errorLabel : undefined,
-                ]
-                  .filter(Boolean)
-                  .join(', ')}
-              </Text>
-            );
-          })}
-        </View>
+          <WizardProgress
+            label={localized('label', options.label)}
+            currentLabel={stateLabel.current}
+            doneLabel={stateLabel.done}
+            errorLabel={stateLabel.error}
+            upcomingLabel={stateLabel.upcoming}
+            summaryLabel={localized('countLabel', options.countLabel)}
+            steps={visibleSteps.map((step, position) => ({
+              key: 'identity' in step ? step.identity : step.id,
+              label: step.label,
+              state: wizardStepState(step.id, position === visibleIndex, invalid, completed),
+              error: position === visibleIndex && invalid === step.id ? errorLabel : undefined,
+            }))}
+          />
+        </Suspense>
       )}
       {authored.map(({ key, node }, order) => (
         <WizardPosition.Provider
@@ -334,7 +371,11 @@ export function KiWizard(props: KiWizardProps) {
               formInk(tokens, tokens['ki-wizard-footer-border'], paint),
             )}
           />
-          <Text style={{ ...typography['body-1'], color: tokens['ki-text-med-em'] }}>{status}</Text>
+          {options.statusLabel && (
+            <Text style={{ ...typography['body-1'], color: tokens['ki-text-med-em'] }}>
+              {status}
+            </Text>
+          )}
           <View
             style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-layout-spacing-md'] }}
           >

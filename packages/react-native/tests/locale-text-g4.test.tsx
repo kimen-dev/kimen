@@ -1,3 +1,4 @@
+import { themeGroups } from './theme-support.js';
 // @native:ki-stepper
 // @native:ki-table
 // @native:ki-textarea
@@ -224,9 +225,9 @@ it('S11 S2 names the confirm button of a time slot picker in the page locale', a
       locale="es-ES"
       timeZone="Europe/Madrid"
     />,
-    [slotPicker, form],
+    [slotPicker, form, ...themeGroups('onmars', 'ki-select', 'ki-segmented-control')],
   );
-  expect(screen.getByRole('button', { name: 'Confirmar' })).toBeOnTheScreen();
+  expect(await screen.findByRole('button', { name: 'Confirmar' })).toBeOnTheScreen();
   expect(screen.getByText('Elige una hora')).toBeOnTheScreen();
 });
 
@@ -240,9 +241,9 @@ it('S11 S4 keeps an explicit confirm label of a time slot picker', async () => {
       timeZone="Europe/Madrid"
       confirmLabel="Reservar"
     />,
-    [slotPicker, form],
+    [slotPicker, form, ...themeGroups('onmars', 'ki-select', 'ki-segmented-control')],
   );
-  expect(screen.getByRole('button', { name: 'Reservar' })).toBeOnTheScreen();
+  expect(await screen.findByRole('button', { name: 'Reservar' })).toBeOnTheScreen();
 });
 
 it('S11 S2 names the details button of a timeline item in the page locale', async () => {

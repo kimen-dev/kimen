@@ -6,6 +6,8 @@ export const accounts = overlayTests('ki-menu', 'ki-avatar', 'ki-user-menu');
 export const wizards = overlayTests(
   'ki-wizard',
   'ki-wizard-step',
+  'ki-stepper',
+  'ki-step',
   'ki-card',
   'ki-form',
   'ki-input',

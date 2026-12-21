@@ -1,3 +1,4 @@
+import { themeGroups } from './theme-support.js';
 // @spec:289-react-native-date-time-composites
 import { expect, it, jest } from '@jest/globals';
 import { KiDatePicker } from '@kimen/react-native/ki-date-picker';
@@ -65,7 +66,7 @@ it('S3 exposes an Android slot as its own target and reports one change for a si
         { start: '2026-12-01T11:00:00+01:00', available: false },
       ]}
     />,
-    [slots],
+    [slots, ...themeGroups('onmars', 'ki-select', 'ki-segmented-control')],
   );
   const choice = screen.getByRole('button', { name: '10:00, Tuesday, 1 December 2026' });
   expect(choice.props.accessibilityLabel).toBe('10:00, Tuesday, 1 December 2026');

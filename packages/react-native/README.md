@@ -34,6 +34,13 @@ Import the selector from `theme/<brand>` and the groups your screen uses from
 Apps can supply their own selector and matching groups to `KimenThemeProvider`
 or pass token overrides to customize a reference theme.
 
+For authored composites, include the groups used by their native children.
+`KiTimeSlotPicker` uses `ki-button` and `ki-spinner` for confirmation,
+`ki-segmented-control` for days, and `ki-select` and `ki-option` when the
+picker offers multiple time zones. `KiWizard` uses `ki-stepper`, `ki-step`
+and `ki-icon` for its progress display in addition to its card and form
+groups. The generated GenUI registry includes these requirements.
+
 The native contrast guarantee covers registered themes whose tokens pass the
 build gate. The gate requires an opaque `ki-surface-base` in every scheme and
 contrast mode. Apps that override component tokens are responsible for checking
