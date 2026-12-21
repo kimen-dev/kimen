@@ -31,7 +31,7 @@ import {
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { action, mockScreenReaderTarget } from './overlay-support.js';
 import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
-import { announce, first, state, styles, svgStrokeColor } from './support.js';
+import { announce, first, paintOpacity, state, styles, svgStrokeColor } from './support.js';
 
 const label = 'Message Kimen Assistant';
 const field = () => screen.getByLabelText(label);
@@ -785,21 +785,31 @@ it.each(nativeThemeNames)(
     expect(
       screen.getByTestId('kimen-prompt-input-mirror', { includeHiddenElements: true }),
     ).toHaveStyle({ opacity: 0 });
-    expect(styles(field()).color).not.toBe('transparent');
+    expect(paintOpacity(styles(field()).color)).toBeGreaterThan(0);
     expect(styles(field()).height).toBeGreaterThanOrEqual(110);
     expect(field()).toHaveProp('scrollEnabled', false);
     await view.rerender(
       navigationThemed(
-        <KiPromptInput label={label} placeholder="Prepare your next message" status="streaming" />,
+        <KiPromptInput
+          label={label}
+          value=""
+          placeholder="Prepare your next message"
+          status="streaming"
+        />,
         themedGroups,
         options,
       ),
     );
     await measure('Prepare your next message', 85);
-    expect(styles(field()).height).toBeGreaterThanOrEqual(85);
-    expect(
-      screen.getByText('Prepare your next message', { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
+    expect(styles(field()).height).toBe(85);
+    expect(field()).toHaveDisplayValue('');
+    expect(field()).toHaveProp('scrollEnabled', false);
+    const placeholder = screen.getByText('Prepare your next message', {
+      includeHiddenElements: true,
+    });
+    expect(placeholder).toBeOnTheScreen();
+    expect(paintOpacity(styles(placeholder).color)).toBeGreaterThan(0);
+    expect(styles(placeholder).opacity ?? 1).toBe(1);
     await measure('Prepare your next message', 250);
     expect(styles(field()).height).toBe(192);
     expect(field()).toHaveProp('scrollEnabled', true);
@@ -818,6 +828,7 @@ it('S16 S18 paints Send differently when enabled, and Stop as a secondary action
 });
 
 it('S16 S18 uses independent composer action fills and glyph ink during a press', async () => {
+  jest.useFakeTimers();
   const input = (status: KiPromptInputProps['status']) => (
     <KiPromptInput label={label} value="Hello" status={status} />
   );
@@ -833,29 +844,41 @@ it('S16 S18 uses independent composer action fills and glyph ink during a press'
       'ki-prompt-input-stop-active-fg': '#eeeeee',
     },
   };
-  const view = await renderNavigation(input('idle'), groups, settings);
-  for (const [name, rest, pressed] of [
-    ['Send', ['#223344', '#ffffffff'], ['#eeeeee', '#111111ff']],
-    ['Stop generating', ['#dddddd', '#222222ff'], ['#334455', '#eeeeeeff']],
-  ] as const) {
-    if (name === 'Stop generating')
-      await view.rerender(navigationThemed(input('streaming'), groups, settings));
-    const control = () => action(name);
-    const paint = () => [
-      styles(control()).backgroundColor,
-      svgStrokeColor(
-        first(
-          control().queryAll(
-            (node) => node.type === 'RNSVGGroup' && node.props.stroke !== undefined,
+  const touch = {
+    currentTarget: { measure: jest.fn() },
+    persist: jest.fn(),
+    nativeEvent: { pageX: 1, pageY: 1 },
+  };
+  try {
+    const view = await renderNavigation(input('idle'), groups, settings);
+    for (const [name, rest, pressed] of [
+      ['Send', ['#223344', '#ffffffff'], ['#eeeeee', '#111111ff']],
+      ['Stop generating', ['#dddddd', '#222222ff'], ['#334455', '#eeeeeeff']],
+    ] as const) {
+      if (name === 'Stop generating')
+        await view.rerender(navigationThemed(input('streaming'), groups, settings));
+      const control = () => action(name);
+      const paint = () => [
+        styles(control()).backgroundColor,
+        svgStrokeColor(
+          first(
+            control().queryAll(
+              (node) => node.type === 'RNSVGGroup' && node.props.stroke !== undefined,
+            ),
           ),
         ),
-      ),
-    ];
-    expect(paint()).toEqual(rest);
-    await fireEvent(control(), 'pressIn');
-    expect(paint()).toEqual(pressed);
-    await fireEvent(control(), 'pressOut');
-    expect(paint()).toEqual(rest);
+      ];
+      expect(paint()).toEqual(rest);
+      expect(styles(control()).minWidth).toBeGreaterThanOrEqual(44);
+      expect(styles(control()).minHeight).toBeGreaterThanOrEqual(44);
+      await fireEvent(control(), 'responderGrant', touch);
+      expect(paint()).toEqual(pressed);
+      await fireEvent(control(), 'responderTerminate', touch);
+      await act(() => jest.runOnlyPendingTimersAsync());
+      expect(paint()).toEqual(rest);
+    }
+  } finally {
+    jest.useRealTimers();
   }
 });
 
