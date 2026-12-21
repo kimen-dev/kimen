@@ -314,3 +314,32 @@ it('[007 S36] includes the hint in the hidden group label', async () => {
   expect(screen.getByRole('radiogroup', { name: 'Plan (required)' })).toBeOnTheScreen();
   expect(screen.queryByText('(required)')).toBeNull();
 });
+
+it('[007 S16] paints the smaller radio ring, label line and gap within the touch target', async () => {
+  await renderFields(
+    <KiRadioGroup label="Plan" size="sm" value="eu">
+      <KiRadio value="eu">Europe</KiRadio>
+    </KiRadioGroup>,
+    groups,
+  );
+  expect(styles(option('Europe'))).toMatchObject({ minHeight: 44, gap: 8 });
+  expect(styles(screen.getByText('Europe'))).toMatchObject({ fontSize: 13, lineHeight: 20 });
+  expect(hosts('View').map(styles)).toEqual(
+    expect.arrayContaining([expect.objectContaining({ width: 18, height: 18 })]),
+  );
+});
+
+it('[007 S11] [007 S16] keeps the disabled option label in the same readable ink as enabled options', async () => {
+  await renderFields(
+    <KiRadioGroup label="Plan">
+      <KiRadio value="eu">Europe</KiRadio>
+      <KiRadio value="as" disabled>
+        Asia
+      </KiRadio>
+    </KiRadioGroup>,
+    groups,
+    { scheme: 'light' },
+  );
+  expect(styles(screen.getByText('Asia')).color).toBe(styles(screen.getByText('Europe')).color);
+  expect(state(option('Asia')).disabled).toBe(true);
+});
