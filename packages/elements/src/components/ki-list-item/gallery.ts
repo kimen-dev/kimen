@@ -1,3 +1,4 @@
+import '../../../icons/file-text.js';
 import type { VisualGallery } from '../../../browser-tests/visual/galleries';
 
 export default {
@@ -8,4 +9,9 @@ export default {
     '<ki-list-item>Annual summary</ki-list-item>',
     '</ki-list>',
   ].join(''),
+  prepare(wrapper) {
+    const icon = wrapper.querySelector('ki-icon[name="file-text"]');
+    if (!icon?.shadowRoot?.querySelector('svg')) throw new Error('Missing report file glyph');
+    return Promise.resolve();
+  },
 } satisfies VisualGallery;
