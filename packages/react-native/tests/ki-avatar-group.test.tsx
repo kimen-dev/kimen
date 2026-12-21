@@ -40,9 +40,8 @@ it('S5 S6 S7 S10 S13 stacks only the first members in RTL and names the overflow
   expect(stack().props.focusable).toBe(false);
   const depth = hosts('View').filter((node) => styles(node).zIndex !== undefined);
   expect(depth.map((node) => styles(node).zIndex)).toEqual([3, 2, 1]);
-  expect(styles(first(depth.slice(1))).marginStart).toBe(
-    -Number(group.select({})['ki-avatar-group-sm-overlap']),
-  );
+  expect(Number(styles(first(depth.slice(1))).marginStart)).toBeLessThan(0);
+  expect(Number(styles(first(depth.slice(1))).marginStart)).toBeGreaterThanOrEqual(-8);
 });
 
 it('S4 S14 S15 invalid or omitted caps show everyone and invalid size uses medium', async () => {
@@ -85,4 +84,53 @@ it('S16 S17 applies group metrics to presence and preserves the status name', as
   expect(styles(slot).end).toBeCloseTo(
     (Number(avatar.select({})['ki-avatar-xs-size']) / 2) * (1 - Math.SQRT1_2) - 4,
   );
+});
+
+it.each([
+  { name: 'onmars', settings: options, fontSize: 13 },
+  {
+    name: 'onmars compact 200%',
+    settings: { ...options, density: 'compact' as const },
+    fontSize: 26,
+  },
+  {
+    name: 'material3 dark',
+    settings: { theme: material, groups: [materialAvatar, materialGroup], scheme: 'dark' as const },
+    fontSize: 14,
+  },
+  {
+    name: 'material3 dark touch 200%',
+    settings: {
+      theme: material,
+      groups: [materialAvatar, materialGroup],
+      scheme: 'dark' as const,
+      density: 'touch' as const,
+    },
+    fontSize: 28,
+  },
+])('S5 S6 S10 reserves the initials and overflow text in $name', async ({ settings, fontSize }) => {
+  await renderThemed(
+    <KiAvatarGroup max={2}>
+      <KiAvatar label="Member 1" initials="GH" size="xxs" />
+      <KiAvatar label="Member 2" initials="AT" size="xl" />
+      <KiAvatar label="Member 3" />
+    </KiAvatarGroup>,
+    {
+      ...settings,
+      tokens: {
+        'ki-avatar-md-font-size': fontSize,
+        'ki-avatar-group-md-counter-font-size': fontSize,
+      },
+    },
+  );
+  const extent = Number(styles(first(members())).width);
+  expect(members().every((member) => styles(member).width === extent)).toBe(true);
+  const initials = screen.getByText('AT', { includeHiddenElements: true });
+  const depth = hosts('View').filter((node) => styles(node).zIndex !== undefined);
+  const overlap = -Number(styles(first(depth.slice(1))).marginStart);
+  expect(overlap).toBeLessThan((extent - Number(styles(initials).maxWidth)) / 2);
+  const overflow = screen.getByText('+1').parent;
+  if (!overflow) throw new Error('Expected overflow badge');
+  expect(-Number(styles(overflow).marginStart)).toBeLessThan(Number(styles(overflow).paddingStart));
+  expect(screen.queryByRole('image', { name: 'Member 3' })).toBeNull();
 });

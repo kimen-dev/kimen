@@ -7,26 +7,32 @@ import { Image, Text, View } from 'react-native';
 
 import { canonicalGenUiViews } from './genui-registry.js';
 import { accessibleGraphic } from './accessible-graphic.js';
-import { avatarSize } from './avatar-layout.js';
+import { avatarExtent, avatarSize } from './avatar-layout.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiAvatarProps } from './generated/ki-avatar.js';
 import type { KiAvatarProps } from './generated/ki-avatar.js';
 import { useComponentTheme } from './theme-context.js';
+import type { KimenTheme } from './theme-context.js';
 
 export type { KiAvatarProps } from './generated/ki-avatar.js';
 
+const hidden = {
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+} as const;
+
 function AvatarContent({
   src,
-  size,
   initials,
+  size,
+  extent,
 }: Pick<KiAvatarProps, 'src' | 'initials'> & {
-  readonly size: NonNullable<KiAvatarProps['size']>;
+  size: NonNullable<KiAvatarProps['size']>;
+  extent: number;
 }): ReactElement {
   const { tokens, boldText } = useComponentTheme('ki-avatar');
   const [failed, setFailed] = useState(false);
   const [portraitSrc, fallbackInitials] = avatarPresentation(src, initials, failed);
-  const extent = tokens[`ki-avatar-${size}-size`];
-  const ink = tokens['ki-avatar-fg'];
   return portraitSrc ? (
     <Image
       source={{ uri: portraitSrc }}
@@ -34,25 +40,21 @@ function AvatarContent({
         setFailed(true);
       }}
       accessible={false}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...hidden}
       resizeMode="cover"
-      style={{
-        width: extent,
-        height: extent,
-        position: 'absolute',
-        borderRadius: tokens['ki-avatar-radius'],
-        overflow: 'hidden',
-      }}
+      style={{ width: extent, height: extent }}
     />
   ) : fallbackInitials ? (
     <Text
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...hidden}
       allowFontScaling
+      adjustsFontSizeToFit
+      numberOfLines={1}
       style={{
-        position: 'absolute',
-        color: ink,
+        maxWidth: extent * Math.SQRT1_2,
+        maxHeight: extent * Math.SQRT1_2,
+        includeFontPadding: false,
+        color: tokens['ki-avatar-fg'],
         fontFamily: tokens['ki-avatar-font-family'],
         fontSize: tokens[`ki-avatar-${size}-font-size`],
         fontWeight: boldText
@@ -66,7 +68,7 @@ function AvatarContent({
     <DecorativeGlyph
       name="user"
       size={tokens[`ki-avatar-${size}-icon-size`]}
-      ink={ink}
+      ink={tokens['ki-avatar-fg']}
       strokeWidth={tokens['ki-glyph-stroke-width']}
     />
   );
@@ -75,9 +77,10 @@ function AvatarContent({
 /** Displays a portrait, supplied initials, or the generic person glyph. */
 export function KiAvatar(props: KiAvatarProps): ReactElement {
   const { src, initials, label, size, counter, status, testID } = resolveKiAvatarProps(props);
-  const { direction, tokens } = useComponentTheme('ki-avatar');
+  const theme = useComponentTheme('ki-avatar');
+  const { direction, tokens } = theme;
   const step = avatarSize(size);
-  const extent = tokens[`ki-avatar-${step}-size`];
+  const extent = avatarExtent(step, theme);
   const radius = tokens['ki-avatar-radius'];
   const zero = tokens['ki-layout-spacing-zero'];
   const dot = isValidElement<{ readonly dot?: boolean }>(counter) && counter.props.dot === true;
@@ -89,13 +92,17 @@ export function KiAvatar(props: KiAvatarProps): ReactElement {
   return (
     <View
       testID={testID}
-      style={{ direction, alignSelf: 'flex-start', position: 'relative' }}
+      style={{
+        direction,
+        alignSelf: 'flex-start',
+        alignItems: 'flex-end',
+        flexDirection: 'column-reverse',
+      }}
       focusable={false}
     >
       <View
         {...accessibleGraphic(label)}
         style={{
-          flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
           width: extent,
@@ -104,21 +111,26 @@ export function KiAvatar(props: KiAvatarProps): ReactElement {
           borderColor: tokens['ki-avatar-border-color'],
           borderWidth: tokens['ki-avatar-border-width'],
           backgroundColor: tokens['ki-avatar-bg'],
-          overflow: 'visible',
+          overflow: 'hidden',
         }}
       >
-        <AvatarContent key={src} src={src} initials={initials} size={step} />
+        <AvatarContent key={src} src={src} initials={initials} size={step} extent={extent} />
       </View>
       {counter != null && (
         <View
           pointerEvents="none"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
+          {...hidden}
           style={{
-            position: 'absolute',
-            top: dot ? undefined : zero,
+            position: dot ? 'absolute' : undefined,
             bottom: dot ? counterInset : undefined,
-            end: counterInset,
+            end: dot ? counterInset : undefined,
+            marginBottom: dot
+              ? undefined
+              : -Math.max(
+                  zero,
+                  (extent * (1 - Math.SQRT1_2)) / 2 -
+                    ((theme as KimenTheme).tokens['ki-counter-ring-width'] ?? zero),
+                ),
           }}
         >
           {counter}

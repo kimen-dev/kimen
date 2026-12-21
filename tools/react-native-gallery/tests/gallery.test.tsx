@@ -1716,3 +1716,35 @@ it('S19 preserves the selected bookmark SVG fill', async () => {
   ).toContainEqual({ type: 2 });
   expectSvgOutput(toggle, authoredSvgShapes(selected));
 });
+
+it('279 S8 supplies a visible link to the QR payload in the host example', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-qr');
+  expect(screen.getByRole('image', { name: 'Open onmars.dev on your phone' })).toBeOnTheScreen();
+  expect(screen.getByRole('link', { name: 'https://onmars.dev' })).toBeVisible();
+});
+
+it('123 S6 renders carousel slide titles and supporting text separately', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-carousel-item');
+  const title = screen.getByText('Publish your first surface');
+  const body = screen.getByText('Add components from the catalog and choose a theme.');
+  expect(title).toBeVisible();
+  expect(body).toBeVisible();
+  expect(Number(StyleSheet.flatten(title.props['style']).fontWeight)).toBeGreaterThan(
+    Number(StyleSheet.flatten(body.props['style']).fontWeight),
+  );
+});
+
+it('019 S1 uses a locally embedded portrait for the Ada Lovelace example', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-avatar');
+  expect(screen.getByRole('image', { name: 'Ada Lovelace' })).toBeVisible();
+  const portraits = screen.container.queryAll((node) => node.type.startsWith('Image'));
+  expect(
+    portraits.some((image) => {
+      const source = image.props['source'] as { uri?: string } | undefined;
+      return source?.uri?.startsWith('data:image/jpeg;base64,');
+    }),
+  ).toBe(true);
+});

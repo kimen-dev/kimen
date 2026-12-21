@@ -49,13 +49,15 @@ export function CarouselControl({
       style={({ pressed }) => {
         const border =
           tokens[
-            pressed
-              ? 'ki-carousel-control-active-border'
-              : hovered
-                ? theme === 'material3'
-                  ? 'ki-carousel-control-fg'
-                  : 'ki-outline-control'
-                : 'ki-carousel-control-border'
+            disabled
+              ? 'ki-surface-disabled-med-em'
+              : pressed
+                ? 'ki-carousel-control-active-border'
+                : hovered
+                  ? theme === 'material3'
+                    ? 'ki-carousel-control-fg'
+                    : 'ki-outline-control'
+                  : 'ki-carousel-control-border'
           ];
         return {
           minHeight: target,
@@ -65,24 +67,30 @@ export function CarouselControl({
           paddingInline: tokens['ki-layout-spacing-xs'],
           backgroundColor:
             tokens[
-              !pressed && hovered && theme !== 'material3'
-                ? 'ki-surface-s1'
-                : 'ki-carousel-control-bg'
+              disabled
+                ? 'ki-surface-disabled-low-em'
+                : !pressed && hovered && theme !== 'material3'
+                  ? 'ki-surface-s1'
+                  : 'ki-carousel-control-bg'
             ],
           borderRadius: tokens['ki-carousel-control-radius'],
           borderColor: border,
+          borderStyle: disabled ? 'dashed' : 'solid',
           borderWidth: tokens['ki-layout-border-width'],
           boxShadow: [
             ...tokens['ki-carousel-control-shadow'],
             ...(focused ? tokens['ki-focus-primary'] : []),
           ],
           transform:
-            pressed && !reducedMotion
+            !disabled && pressed && !reducedMotion
               ? [...tokens['ki-carousel-control-press-transform']]
               : undefined,
-          outlineColor: focused || pressed ? tokens['ki-focus-ring-color'] : undefined,
-          outlineWidth: focused || pressed ? tokens['ki-focus-ring-width'] : undefined,
-          outlineOffset: focused || pressed ? tokens['ki-focus-ring-offset'] : undefined,
+          outlineColor:
+            focused || (!disabled && pressed) ? tokens['ki-focus-ring-color'] : undefined,
+          outlineWidth:
+            focused || (!disabled && pressed) ? tokens['ki-focus-ring-width'] : undefined,
+          outlineOffset:
+            focused || (!disabled && pressed) ? tokens['ki-focus-ring-offset'] : undefined,
         };
       }}
     >
@@ -91,7 +99,7 @@ export function CarouselControl({
           <View
             style={{
               transform:
-                pressed && !reducedMotion
+                !disabled && pressed && !reducedMotion
                   ? [...tokens['ki-carousel-control-icon-press-transform']]
                   : undefined,
             }}
@@ -101,9 +109,11 @@ export function CarouselControl({
               size={tokens['ki-carousel-control-icon-size']}
               ink={
                 tokens[
-                  !pressed && hovered && theme !== 'material3'
-                    ? 'ki-text-high-em'
-                    : 'ki-carousel-control-fg'
+                  disabled
+                    ? 'ki-text-base-em'
+                    : !pressed && hovered && theme !== 'material3'
+                      ? 'ki-text-high-em'
+                      : 'ki-carousel-control-fg'
                 ]
               }
               strokeWidth={tokens['ki-glyph-stroke-width']}
@@ -112,7 +122,7 @@ export function CarouselControl({
         ) : (
           <Text
             style={{
-              color: tokens['ki-carousel-control-fg'],
+              color: tokens[disabled ? 'ki-text-base-em' : 'ki-carousel-control-fg'],
               fontSize: tokens['ki-typography-size-body'],
             }}
           >
