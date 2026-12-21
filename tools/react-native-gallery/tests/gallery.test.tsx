@@ -1430,7 +1430,7 @@ it('S6 names what sets a state apart and themes the search keyboard', async () =
   expect(screen.getByText(/variant secondary/u)).toBeOnTheScreen();
 });
 
-it('S1 S15 exposes both generated card actions and independent secondary buttons', async () => {
+it('S1 [009 S1] [009 S15] exposes both generated card actions and independent secondary buttons', async () => {
   const theme = themes.find(({ id }) => id === 'onmars');
   const page = pages.find(({ tag }) => tag === 'ki-card');
   if (!theme || !page) throw new Error('Missing card gallery');
@@ -1480,7 +1480,7 @@ it('S1 S15 exposes both generated card actions and independent secondary buttons
   expect(screen.getByText('Activated Preview report')).toBeVisible();
 });
 
-it('S1 styles card headings with emphasis and S20 matches rich disclosure typography', async () => {
+it('S1 [009 S1] [085 S20] styles card headings with emphasis and matches rich disclosure typography', async () => {
   const theme = themes.find(({ id }) => id === 'onmars');
   const cardPage = pages.find(({ tag }) => tag === 'ki-card');
   const detailsPage = pages.find(({ tag }) => tag === 'ki-details');
@@ -1508,7 +1508,7 @@ it('S1 styles card headings with emphasis and S20 matches rich disclosure typogr
   ).toMatchObject({ fontSize, fontWeight, lineHeight });
 });
 
-it('S2 shows both vertical dividers stretching between toolbar labels', async () => {
+it('S1 [020 S2] shows both vertical dividers stretching between toolbar labels', async () => {
   await render(<Gallery />);
   await openComponent('ki-divider');
   await advanceExamples(1);
@@ -1519,6 +1519,7 @@ it('S2 shows both vertical dividers stretching between toolbar labels', async ()
       alignSelf: 'stretch',
       width: expect.any(Number),
     });
+    expect(StyleSheet.flatten(rule.props['style']).width).toBeGreaterThan(0);
     const row = rule.parent;
     if (!row) throw new Error('Missing divider row');
     expect(StyleSheet.flatten(row.props['style']).flexDirection).toBe('row');
@@ -1561,7 +1562,7 @@ it.each(
   },
 );
 
-it('S2 uses real wrapping stack actions and realistic list-item content', async () => {
+it('S3 [074 S2] [016 S2] uses real wrapping stack actions and realistic list-item content', async () => {
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
   const theme = themes.find(({ id }) => id === 'onmars');
   const node = pages.find(({ tag }) => tag === 'ki-stack')?.examples[0];

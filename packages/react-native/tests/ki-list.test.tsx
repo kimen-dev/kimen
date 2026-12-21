@@ -112,7 +112,7 @@ it.each(accessories)(
   },
 );
 
-it('S7 S10 S17 composes compact padding with multiline typography and the touch floor', async () => {
+it('S7 S10 composes compact padding with multiline typography and the touch floor', async () => {
   const rows = (
     <KiList selection="multiple">
       <KiListItem secondary="Design">Ana Garcia</KiListItem>

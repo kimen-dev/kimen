@@ -1,4 +1,7 @@
-// @spec:279-react-native-display-content
+// @native:ki-card
+// @native:ki-list
+// @spec:009-ki-card
+// @spec:016-ki-list
 import { expect, it } from '@jest/globals';
 import { screen } from '@testing-library/react-native';
 import { processColor, View } from 'react-native';
@@ -42,7 +45,7 @@ function edgeContrast(edge: unknown, fill: unknown) {
 }
 
 it.each(['onmars', 'material3'] as const)(
-  'S6 S7 S14 keeps the outlined card and list boundaries legible in %s',
+  '[009 S6] [009 S7] [016 S14] keeps the outlined card and list boundaries legible in %s',
   async (name) => {
     const select = themeSelector(name);
     for (const scheme of ['light', 'dark'] as const) {
@@ -62,6 +65,9 @@ it.each(['onmars', 'material3'] as const)(
       expect(paint.borderWidth).toBeGreaterThan(0);
       expect(edgeContrast(paint.borderColor, paint.backgroundColor)).toBeGreaterThanOrEqual(3);
       expect(edgeContrast(paint.borderColor, surface)).toBeGreaterThanOrEqual(3);
+      expect(
+        edgeContrast(paint.borderColor, select({ scheme }).tokens['ki-surface-s1']),
+      ).toBeGreaterThanOrEqual(3);
       await card.unmount();
       const list = await renderThemed(
         <View style={{ backgroundColor: surface }}>

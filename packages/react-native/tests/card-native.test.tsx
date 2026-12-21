@@ -1,4 +1,6 @@
+// @native:ki-card
 // @spec:279-react-native-display-content
+// @spec:009-ki-card
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, userEvent } from '@testing-library/react-native';
 import type { PropsWithChildren } from 'react';
@@ -34,7 +36,7 @@ it.each([
     ),
     name: 'Releasenotes',
   },
-])('S1 names and activates a generated Card link as $name', async ({ title, name }) => {
+])('[279 S1] names and activates a generated Card link as $name', async ({ title, name }) => {
   const onNavigate = jest.fn();
   await renderThemed(<KiCard href="/release" header={title} />, { groups: [tokens], onNavigate });
   const card = screen.getByRole('link', { name });
@@ -42,7 +44,7 @@ it.each([
   expect(onNavigate.mock.calls).toEqual([['/release']]);
 });
 
-it('S1 isolates a tap in the glyph area of a disabled footer icon button', async () => {
+it('[279 S1] isolates a tap in the glyph area of a disabled footer icon button', async () => {
   const open = jest.fn();
   const archive = jest.fn();
   await renderThemed(
@@ -70,7 +72,7 @@ it('S1 isolates a tap in the glyph area of a disabled footer icon button', async
   expect(archive).not.toHaveBeenCalled();
 });
 
-it('S1 runs one card action and preserves the independent footer', async () => {
+it('[279 S1] runs one card action and preserves the independent footer', async () => {
   const activate = jest.fn();
   const archive = jest.fn();
   await renderThemed(
@@ -96,7 +98,7 @@ it('S1 runs one card action and preserves the independent footer', async () => {
 });
 
 it.each([2, 3])(
-  'S1 bubbles passive touches through an authored layout at depth %i',
+  '[279 S1] bubbles passive touches through an authored layout at depth %i',
   async (depth) => {
     function Layout({ children }: PropsWithChildren) {
       return (
@@ -129,7 +131,7 @@ it.each([2, 3])(
   },
 );
 
-it('S1 passes Android touch hits for title, media and body and keeps footer independent', async () => {
+it('[279 S1] passes Android touch hits for title, media and body and keeps footer independent', async () => {
   const activate = jest.fn();
   const archive = jest.fn();
   await renderThemed(
@@ -167,7 +169,7 @@ it('S1 passes Android touch hits for title, media and body and keeps footer inde
 });
 
 it.each(['string', 'native text'] as const)(
-  'S1 underlines a generated action title supplied as %s',
+  '[009 S1] underlines a generated action title supplied as %s',
   async (kind) => {
     const title = 'Read report';
     await renderThemed(
@@ -184,7 +186,7 @@ it.each(['string', 'native text'] as const)(
   },
 );
 
-it('S3 S6 draws only the default and outlined resting hairlines', async () => {
+it('[009 S3] [009 S6] draws only the default and outlined resting hairlines', async () => {
   await renderThemed(
     <>
       <KiCard testID="default" />
@@ -204,14 +206,14 @@ it('S3 S6 draws only the default and outlined resting hairlines', async () => {
   expect(styles(screen.getByTestId('tinted')).boxShadow).toBeUndefined();
 });
 
-it('S1 renders generated supporting copy as selectable reading text', async () => {
+it('[009 S1] renders generated supporting copy as selectable reading text', async () => {
   await renderThemed(<KiCard>Storage is almost full.</KiCard>, { groups: [tokens] });
   const body = screen.getByText('Storage is almost full.');
   expect(styles(body)).toMatchObject({ fontSize: 15, fontWeight: 500, lineHeight: 24 });
   expect(body).toHaveProp('selectable', true);
 });
 
-it('S1 S8 keeps a long press on selectable supporting text from activating the card', async () => {
+it('[009 S1] [009 S8] keeps a long press on selectable supporting text from activating the card', async () => {
   const activate = jest.fn();
   await renderThemed(
     <KiCard interactive header="Report" onKiActivate={activate}>
@@ -227,7 +229,7 @@ it('S1 S8 keeps a long press on selectable supporting text from activating the c
   expect(activate).toHaveBeenCalledTimes(1);
 });
 
-it('S1 fits authored image media to its inset and rounds the media corners', async () => {
+it('[009 S1] fits authored image media to its inset and rounds the media corners', async () => {
   await renderThemed(
     <KiCard
       media={
