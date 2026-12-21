@@ -31,6 +31,18 @@ function densityModeDeltas(variants, scheme) {
   return differences;
 }
 
+// The web chart consumes the button and link tokens directly. Project the
+// small disclosure and link subset into the chart group as well, so existing
+// standalone chart imports and compiled consumer themes keep working.
+export function chartControlToken(name) {
+  return (
+    name === 'ki-link-fg' ||
+    /^ki-button-(?:border-width|font-family|font-weight|padding-block|xs-(?:height|radius|font-size|line-height|padding-inline)|quaternary-neutral-(?:rest|hover|active)-(?:bg|fg|border))$/u.test(
+      name,
+    )
+  );
+}
+
 export function splitThemeData(variants, owners, sections) {
   return sections.map((owner) => {
     const filtered = Object.fromEntries(
@@ -38,7 +50,10 @@ export function splitThemeData(variants, owners, sections) {
         id,
         {
           tokens: Object.fromEntries(
-            Object.entries(value.tokens).filter(([name]) => owners[name] === owner),
+            Object.entries(value.tokens).filter(
+              ([name]) =>
+                owners[name] === owner || (owner === 'ki-chart' && chartControlToken(name)),
+            ),
           ),
           typography: owner === 'semantic' ? value.typography : {},
         },

@@ -86,3 +86,53 @@ it('S9 resolves SVG tick weight from the body weight token override', async () =
   const label = first(hosts('RNSVGText'));
   expect(label.props.font).toMatchObject({ fontWeight: 700 });
 });
+
+it('S9 reserves the complete localized horizontal end tick inside a scrollable plot', async () => {
+  await renderData(
+    <KiChart
+      {...input}
+      orientation="horizontal"
+      lang="de-DE"
+      y={{ field: 'revenue', type: 'quantitative', format: { notation: 'standard' } }}
+      data={{ rows: [{ month: 'April', revenue: 3000 }] }}
+    />,
+    [chart],
+  );
+  const tick = first(
+    hosts('RNSVGText').filter((node) =>
+      node.children.some((child) => typeof child !== 'string' && child.props.content === '3.000'),
+    ),
+  );
+  expect(
+    Number(svgHost().props.vbWidth) - Number((tick.props.x as readonly (string | number)[])[0]),
+  ).toBeGreaterThanOrEqual(17.5);
+});
+
+it('S9 gives typography overrides the same SVG geometry as system text scale', async () => {
+  const { selectNativeTheme } = await import('@kimen/react-native/theme/onmars');
+  const theme = selectNativeTheme();
+  const caption = theme.typography['caption-1'];
+  const heading = theme.typography['heading-1'];
+  const view = await renderData(<KiChart {...input} />, [chart]);
+  const normal = plotMeasurements();
+  await view.unmount();
+  await renderData(<KiChart {...input} />, [chart], {
+    typography: {
+      'caption-1': {
+        ...caption,
+        fontSize: caption.fontSize * 2,
+        lineHeight: caption.lineHeight * 2,
+      },
+      'heading-1': {
+        ...heading,
+        fontSize: heading.fontSize * 2,
+        lineHeight: heading.lineHeight * 2,
+      },
+    },
+  });
+  const enlarged = plotMeasurements();
+  expect(enlarged.fontSize).toBe(normal.fontSize * 2);
+  expect(Number(enlarged.bbWidth)).toBe(Number(normal.bbWidth) * 2);
+  expect(Number(enlarged.bbHeight)).toBe(Number(normal.bbHeight) * 2);
+  expect(enlarged.fontSize * enlarged.textTransform).toBe(normal.fontSize);
+});

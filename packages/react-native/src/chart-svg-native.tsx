@@ -38,6 +38,7 @@ interface ChartPaint {
   readonly activate: (index: number) => void;
   readonly direction: 'ltr' | 'rtl';
   readonly fontScale: number;
+  readonly plotScale: number;
   readonly showHorizontalGrid: boolean;
 }
 
@@ -54,7 +55,8 @@ export function paintChartSvg(
   dim = false,
   cellInk?: string,
 ): ReactNode {
-  const { tokens, typography, activate, direction, fontScale, showHorizontalGrid } = paint;
+  const { tokens, typography, activate, direction, fontScale, plotScale, showHorizontalGrid } =
+    paint;
   if (!isSvgNode(child)) {
     if (Array.isArray(child))
       return (child as readonly SvgChild[]).map((node, index) =>
@@ -86,6 +88,13 @@ export function paintChartSvg(
   const outline = tokens['ki-outline-strong'];
   const line = has('line');
   const filled = outlines.some(has);
+  const fillInk = chartInk(fill, tokens);
+  const ringMark = (has('marker') || has('slice')) && !dim && !has('point-active');
+  const needsOutline =
+    ringMark &&
+    typeof fillInk === 'string' &&
+    formContrast(fillInk, tokens['ki-chart-bg'], tokens['ki-chart-bg']) < 3;
+  const surfaceRing = ringMark && !needsOutline;
   const guide = has('crosshair');
   const axis = has('axis');
   const grid = has('grid');
@@ -93,7 +102,7 @@ export function paintChartSvg(
   const label = child.tag === 'text';
   const face = total ? typography['heading-1'] : typography['caption-1'];
   const scaleLength = (value: string | number | undefined) =>
-    value === undefined ? undefined : Number(value) * fontScale;
+    value === undefined ? undefined : Number(value) * plotScale;
   const props = {
     ...Object.fromEntries(Object.entries(geometry).filter(([name]) => name !== 'data-series')),
     key: `${String(key)}:${String(markKey ?? '')}`,
@@ -109,13 +118,13 @@ export function paintChartSvg(
           testID: 'ki-chart-label-ink',
           // Text uses physical dp. Cancel the viewport scale for this node
           // after expressing its origin and font size in the same units.
-          ...(fontScale === 1
+          ...(plotScale === 1
             ? {}
             : {
                 x: scaleLength(geometry['x']),
                 y: scaleLength(geometry['y']),
                 textLength: scaleLength(geometry['textLength']),
-                transform: `scale(${String(1 / fontScale)})`,
+                transform: `scale(${String(1 / plotScale)})`,
               }),
           fontSize: face.fontSize * fontScale,
           fontFamily: face.fontFamily,
@@ -125,9 +134,7 @@ export function paintChartSvg(
           fill: cellInk ?? tokens[total ? 'ki-chart-fg' : 'ki-chart-label'],
         }
       : {}),
-    ...(label || fill === undefined
-      ? {}
-      : { fill: dim && filled ? 'none' : chartInk(fill, tokens) }),
+    ...(label || fill === undefined ? {} : { fill: dim && filled ? 'none' : fillInk }),
     ...(has('fixed-dot') ? { r: tokens['ki-chart-dot-size'] / 2 } : {}),
     ...(line ? { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } : {}),
     ...(has('radar-ring') || has('cell-pattern') ? { fill: 'none' } : {}),
@@ -143,22 +150,32 @@ export function paintChartSvg(
     ...(has('flow-hit') ? { fill: 'none' } : {}),
     stroke: has('flow-hit')
       ? tokens['ki-surface-transparent']
-      : has('point-active') || has('flow-active') || filled || has('cell-pattern')
-        ? outline
-        : grid
-          ? tokens['ki-chart-grid']
-          : axis || guide
-            ? tokens['ki-chart-axis']
-            : has('reference')
-              ? tokens['ki-chart-fg']
-              : chartInk(stroke, tokens),
+      : surfaceRing
+        ? tokens['ki-chart-bg']
+        : has('point-active') || has('flow-active') || filled || has('cell-pattern')
+          ? outline
+          : grid
+            ? tokens['ki-chart-grid']
+            : axis || guide
+              ? tokens['ki-chart-axis']
+              : has('reference')
+                ? tokens['ki-chart-fg']
+                : chartInk(stroke, tokens),
     strokeWidth: has('flow-hit')
       ? tokens['ki-control-size-touch']
-      : line || has('point-active') || has('flow-active')
-        ? weight
-        : filled || grid || axis || guide || has('reference') || has('cell-pattern') || has('flow')
-          ? hairline
-          : strokeWidth,
+      : needsOutline
+        ? weight + 2 * hairline
+        : surfaceRing || line || has('point-active') || has('flow-active')
+          ? weight
+          : filled ||
+              grid ||
+              axis ||
+              guide ||
+              has('reference') ||
+              has('cell-pattern') ||
+              has('flow')
+            ? hairline
+            : strokeWidth,
     strokeDasharray: has('reference') || guide ? tokens['ki-chart-swatch-radius'] : strokeDasharray,
   };
   const Geometry = Component as ComponentType<typeof props>;
@@ -213,6 +230,25 @@ export function paintChartSvg(
           stroke: tokens['ki-surface-black'],
           strokeWidth: weight,
         })}
+      </G>
+    );
+  }
+  if (needsOutline) {
+    // Keep an edge on both sides of the two-unit surface separator when
+    // the series fill alone cannot reach the non-text contrast floor.
+    const separator = {
+      ...props,
+      key: 'separator',
+      fill: 'none',
+      stroke: tokens['ki-chart-bg'],
+      strokeWidth: weight,
+      pointerEvents: 'none',
+    };
+    delete separator.onPress;
+    return (
+      <G key={props.key}>
+        {createElement(Geometry, { ...props, key: 'outline' }, children)}
+        {createElement(Geometry, separator)}
       </G>
     );
   }

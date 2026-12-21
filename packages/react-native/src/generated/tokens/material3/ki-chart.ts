@@ -2,6 +2,24 @@
 import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
+  "ki-button-border-width": 1,
+  "ki-button-font-family": "Roboto",
+  "ki-button-font-weight": 500,
+  "ki-button-padding-block": 4,
+  "ki-button-quaternary-neutral-active-bg": "#eaddff",
+  "ki-button-quaternary-neutral-active-border": "#6750a4",
+  "ki-button-quaternary-neutral-active-fg": "#4f378b",
+  "ki-button-quaternary-neutral-hover-bg": "#6750a414",
+  "ki-button-quaternary-neutral-hover-border": "#6750a4",
+  "ki-button-quaternary-neutral-hover-fg": "#4f378b",
+  "ki-button-quaternary-neutral-rest-bg": "#ffffff00",
+  "ki-button-quaternary-neutral-rest-border": "#b69df8",
+  "ki-button-quaternary-neutral-rest-fg": "#4f378b",
+  "ki-button-xs-font-size": 12,
+  "ki-button-xs-height": 24,
+  "ki-button-xs-line-height": 16,
+  "ki-button-xs-padding-inline": 6,
+  "ki-button-xs-radius": 9999,
   "ki-chart-1": "#bc4c26",
   "ki-chart-2": "#1a9a8a",
   "ki-chart-3": "#4a63c7",
@@ -51,7 +69,8 @@ const data = { base: [{
   "ki-chart-tooltip-width": 288,
   "ki-contrast-more-chart-axis": "#79747e",
   "ki-contrast-more-chart-grid": "#79747e",
-}, {}], dark: [{"ki-chart-1":"#dd6f48","ki-chart-2":"#33b3a1","ki-chart-3":"#7088de","ki-chart-4":"#d46d92","ki-chart-5":"#bf8c2c","ki-chart-6":"#3d95c8","ki-chart-7":"#4caa6a","ki-chart-8":"#9b74c6","ki-chart-axis":"#49454f","ki-chart-bg":"#1d1b20","ki-chart-border-color":"#36343b","ki-chart-div-above":"#dd6f48","ki-chart-div-below":"#33b3a1","ki-chart-div-mid":"#808080","ki-chart-fg":"#e6e0e9","ki-chart-grid":"#36343b","ki-chart-label":"#cac4d0","ki-chart-neutral":"#7d776f","ki-chart-seq-1":"#3a221a","ki-chart-seq-2":"#5c2f20","ki-chart-seq-3":"#8a3d24","ki-chart-seq-4":"#b9522f","ki-chart-seq-5":"#dd6f48","ki-chart-seq-6":"#f0a184","ki-contrast-more-chart-axis":"#938f99","ki-contrast-more-chart-grid":"#938f99"},{}], profiles: {
+  "ki-link-fg": "#4f378b",
+}, {}], dark: [{"ki-button-quaternary-neutral-active-bg":"#4f378b","ki-button-quaternary-neutral-active-border":"#d0bcff","ki-button-quaternary-neutral-active-fg":"#eaddff","ki-button-quaternary-neutral-hover-bg":"#d0bcff1a","ki-button-quaternary-neutral-hover-border":"#d0bcff","ki-button-quaternary-neutral-hover-fg":"#eaddff","ki-button-quaternary-neutral-rest-bg":"#00000000","ki-button-quaternary-neutral-rest-border":"#6750a4","ki-button-quaternary-neutral-rest-fg":"#eaddff","ki-chart-1":"#dd6f48","ki-chart-2":"#33b3a1","ki-chart-3":"#7088de","ki-chart-4":"#d46d92","ki-chart-5":"#bf8c2c","ki-chart-6":"#3d95c8","ki-chart-7":"#4caa6a","ki-chart-8":"#9b74c6","ki-chart-axis":"#49454f","ki-chart-bg":"#1d1b20","ki-chart-border-color":"#36343b","ki-chart-div-above":"#dd6f48","ki-chart-div-below":"#33b3a1","ki-chart-div-mid":"#808080","ki-chart-fg":"#e6e0e9","ki-chart-grid":"#36343b","ki-chart-label":"#cac4d0","ki-chart-neutral":"#7d776f","ki-chart-seq-1":"#3a221a","ki-chart-seq-2":"#5c2f20","ki-chart-seq-3":"#8a3d24","ki-chart-seq-4":"#b9522f","ki-chart-seq-5":"#dd6f48","ki-chart-seq-6":"#f0a184","ki-contrast-more-chart-axis":"#938f99","ki-contrast-more-chart-grid":"#938f99","ki-link-fg":"#eaddff"},{}], profiles: {
   "light/default/contrast-more": [{"ki-chart-axis":"#79747e","ki-chart-grid":"#79747e"},{}],
   "dark/default/contrast-more": [{"ki-chart-axis":"#938f99","ki-chart-grid":"#938f99"},{}],
 } } as const;

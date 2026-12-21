@@ -2,8 +2,9 @@
 // @spec:180-ki-chart
 import { KiChart } from '@kimen/react-native/ki-chart';
 import type { KiChartProps } from '@kimen/react-native/ki-chart';
+import { KimenThemeProvider } from '@kimen/react-native/theme';
 import { tokens as nativeTokenGroup } from '@kimen/react-native/theme/onmars/ki-chart';
-import { fireEvent, screen, within } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { expect, it, jest } from '@jest/globals';
 import { Dimensions, I18nManager } from 'react-native';
 import { dataView, renderData } from './data-support.js';
@@ -449,13 +450,13 @@ it('S17 S18 retains long ranking labels and opens destinations using host routin
 
 it.each([
   ['onmars', '#a24120'],
-  ['material3', '#526074'],
+  ['material3', '#a24120'],
 ] as const)('S17 S21 uses the %s ranking ink without a highlight', async (theme, expected) => {
   await renderData(<KiChart {...props} type="bar-list" />, themeGroups(theme, 'ki-chart'), {
     theme: themeSelector(theme),
     tokens: { 'ki-chart-1': '#a24120', 'ki-chart-neutral': '#526074' },
   });
-  const marks = hosts('View').filter((view) => styles(view).opacity !== undefined);
+  const marks = hosts('View').filter((view) => styles(view).height === 2);
   const fills = marks.map((mark) => styles(mark).backgroundColor);
   expect(fills.filter((fill) => fill === '#a24120' || fill === '#526074')).toEqual([expected]);
 });
@@ -696,4 +697,141 @@ it('S34 retains the highlighted ranking and end-aligned disclosure in compact mo
   expect(readings).toHaveProp('role', 'list');
   expect(readings).not.toHaveProp('accessible', true);
   expect(within(readings).getByRole('button', { name: /April.*revenue.*52/i })).toBeVisible();
+});
+
+it('S8 paints the chart hairline and subdued description and empty text', async () => {
+  await renderData(<KiChart {...props} testID="chart" data={{ rows: [] }} />, [nativeTokenGroup]);
+  expect(styles(screen.getByTestId('chart'))).toMatchObject({
+    borderWidth: 1,
+    borderColor: 'rgba(24, 22, 19, 0.1)',
+  });
+  expect(styles(screen.getByText('Revenue by month')).color).toBe('#5e5953');
+  expect(styles(screen.getByText('No data to display')).color).toBe('#5e5953');
+});
+
+it('S6 S13 paints a Material 3 xs disclosure inside a touch target and preserves its expanded state', async () => {
+  const select = themeSelector('material3');
+  const groups = themeGroups('material3', 'ki-chart');
+  const view = await render(
+    <KimenThemeProvider theme={select} groups={groups} scheme="light">
+      <KiChart {...props} />
+    </KimenThemeProvider>,
+  );
+  const action = screen.getByRole('button', { name: 'View data' });
+  expect(styles(action).minHeight).toBeGreaterThanOrEqual(44);
+  const surface = first(action.children.filter((child) => typeof child !== 'string'));
+  expect(styles(surface)).toMatchObject({
+    borderColor: '#b69df8',
+    borderWidth: 1,
+    borderRadius: 9999,
+  });
+  expect(styles(screen.getByText('View data'))).toMatchObject({ color: '#4f378b', fontSize: 12 });
+  await fireEvent(action, 'pressIn');
+  expect(styles(first(action.children.filter((child) => typeof child !== 'string')))).toMatchObject(
+    { backgroundColor: '#eaddff', transform: [{ scale: 0.98 }] },
+  );
+  await fireEvent(action, 'pressOut');
+  await view.rerender(
+    <KimenThemeProvider
+      theme={(settings) => select({ ...settings, reducedMotion: true })}
+      groups={groups}
+      scheme="light"
+    >
+      <KiChart {...props} />
+    </KimenThemeProvider>,
+  );
+  const reduced = screen.getByRole('button', { name: 'View data' });
+  await fireEvent(reduced, 'pressIn');
+  expect(
+    styles(first(reduced.children.filter((child) => typeof child !== 'string'))),
+  ).toMatchObject({ backgroundColor: '#eaddff' });
+  expect(
+    styles(first(reduced.children.filter((child) => typeof child !== 'string'))).transform,
+  ).toBeUndefined();
+  await fireEvent(reduced, 'pressOut');
+  await fireEvent.press(reduced);
+  expect(screen.getByRole('button', { name: 'Hide data', expanded: true })).toBeVisible();
+});
+
+it('S17 S18 paints separate ranked readings and a thin uninterrupted track beneath the link', async () => {
+  await renderData(
+    <KiChart
+      {...props}
+      type="bar-list"
+      hrefField={{ field: 'href' }}
+      data={{
+        rows: [
+          { ...april, href: '/april' },
+          { month: 'May', revenue: 26 },
+        ],
+      }}
+    />,
+    [nativeTokenGroup],
+  );
+  const link = screen.getByRole('link', { name: /April.*52/ });
+  expect(styles(within(link).getByText('April')).textDecorationLine).toBe('underline');
+  expect(within(link).getByText('52')).toBeVisible();
+  const fills = hosts('View').filter(
+    (view) => styles(view).backgroundColor === '#bc4c26' && styles(view).height === 2,
+  );
+  expect(fills.map((view) => styles(view).width)).toEqual(['100%', '50%']);
+});
+
+it('S25 uses a line swatch for the combo line and a square swatch for the bars', async () => {
+  await renderData(
+    <KiChart
+      {...props}
+      type="combo"
+      line={{ field: 'moving', label: 'Moving average' }}
+      data={{ rows: [{ ...april, moving: 40 }] }}
+    />,
+    [nativeTokenGroup],
+  );
+  const legend = screen.getByRole('list', { name: 'Legend' });
+  const swatches = legend.queryAll((node) => node.type === 'View' && styles(node).minWidth === 10);
+  expect(swatches.map((node) => styles(node).minHeight)).toEqual([10, 2]);
+});
+
+it('S2 paints a contrasting scatter dot with a two-unit surface ring', async () => {
+  await renderData(<KiChart {...trend} type="scatter" />, [nativeTokenGroup]);
+  const dot = first(hosts('RNSVGCircle'));
+  expect(dot.props.strokeWidth).toBe(2);
+  expect(paint(dot.props.stroke)).toBe(paint('#ffffff'));
+});
+
+it('S3 paints a surface separator between contrasting donut slices', async () => {
+  await renderData(
+    <KiChart {...props} type="donut" data={{ rows: [april, { month: 'May', revenue: 30 }] }} />,
+    [nativeTokenGroup],
+  );
+  const slice = first(hosts('RNSVGPath'));
+  expect(slice.props.strokeWidth).toBe(2);
+  expect(paint(slice.props.stroke)).toBe(paint('#ffffff'));
+});
+
+it('S13 selects a scatter point when a touch lands 20 dp away from its center', async () => {
+  const select = jest.fn();
+  await renderData(<KiChart {...trend} type="scatter" onKiSelect={select} />, [nativeTokenGroup]);
+  const dot = first(hosts('RNSVGCircle'));
+  const surface = first(hosts('RNSVGRect').filter(({ props }) => props.responsible));
+  await fireEvent.press(surface, {
+    nativeEvent: { locationX: Number(dot.props.cx), locationY: Number(dot.props.cy) - 20 },
+  });
+  expect(select).toHaveBeenCalledWith(expect.objectContaining({ category: trendRows[0]?.month }));
+});
+
+it('S3 retains a contrast edge and a surface separator for a low-contrast custom slice', async () => {
+  await renderData(
+    <KiChart {...props} type="donut" data={{ rows: [april, { month: 'May', revenue: 30 }] }} />,
+    [nativeTokenGroup],
+    { tokens: { 'ki-chart-1': '#ffffff' } },
+  );
+  const marks = hosts('RNSVGPath');
+  const outline = first(marks);
+  const separator = first(marks.slice(1));
+  expect(outline.props.d).toBe(separator.props.d);
+  expect(outline.props.strokeWidth).toBe(4);
+  expect(paint(outline.props.stroke)).not.toBe(paint('#ffffff'));
+  expect(separator.props.strokeWidth).toBe(2);
+  expect(paint(separator.props.stroke)).toBe(paint('#ffffff'));
 });
