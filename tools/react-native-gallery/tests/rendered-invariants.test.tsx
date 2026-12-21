@@ -76,6 +76,30 @@ it('S1 rejects a dropped edit when the unselected choice is still visible', asyn
   expect(violations).toContain('edit: Assignee lost “Juan” on blur');
 });
 
+it('S1 audits persistent edits but leaves an expanded select typeahead to its choice contract', async () => {
+  await render(
+    <View testID="example">
+      <Pressable
+        accessibilityRole="combobox"
+        accessibilityLabel="Time zone"
+        accessibilityState={{ expanded: true }}
+      >
+        <Text>Europe/Madrid</Text>
+      </Pressable>
+      <TextInput accessibilityLabel="Time zone" value="" onChangeText={() => undefined} />
+      <TextInput accessibilityLabel="Notes" value="" onChangeText={() => undefined} />
+    </View>,
+  );
+  const violations: string[] = [];
+  await inspectEdits(
+    screen.getByTestId('example'),
+    { ...fixture, tag: 'ki-time-slot-picker' },
+    [],
+    violations,
+  );
+  expect(violations).toEqual(['edit: Notes lost “Gallery edit” on blur']);
+});
+
 it('S1 rejects mounted glyph geometry without visible paint', async () => {
   await render(
     <View testID="example">
@@ -244,5 +268,44 @@ it.each([false, true])(
       violations,
     );
     expect(violations).toEqual(disabled ? [] : [expect.stringContaining('text: Country')]);
+  },
+);
+
+it.each([false, true])(
+  'S1 applies the field label exemption to the nested combobox editor only when disabled: %s',
+  async (disabled) => {
+    await render(
+      <View testID="combobox">
+        <Text accessible={false} importantForAccessibility="no" style={{ color: '#dddddd' }}>
+          Country
+        </Text>
+        <View>
+          <TextInput
+            accessibilityRole="combobox"
+            accessibilityLabel="Country"
+            accessibilityState={{ disabled }}
+            editable={!disabled}
+          />
+        </View>
+        <Text accessible={false} importantForAccessibility="no" style={{ color: '#dddddd' }}>
+          Unrelated label
+        </Text>
+      </View>,
+    );
+    const violations: string[] = [];
+    inspectRenderedTree(
+      screen.getByTestId('combobox'),
+      { ...fixture, tag: 'ki-combobox' },
+      '#ffffff',
+      violations,
+    );
+    expect(violations).toEqual(
+      disabled
+        ? [expect.stringContaining('text: Unrelated label')]
+        : [
+            expect.stringContaining('text: Country'),
+            expect.stringContaining('text: Unrelated label'),
+          ],
+    );
   },
 );

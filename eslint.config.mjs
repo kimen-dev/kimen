@@ -405,6 +405,8 @@ export default tseslint.config(
             ...moduleBoundaries.allow,
             '^\\.\\./\\.\\./packages/react-native/(?:babel|jest)\\.config\\.cjs$',
             '^\\.\\./\\.\\./\\.\\./packages/react-native/(?:native-components\\.json|tests/(?:animation|screen-reader)-support)$',
+            // The value audit shares the DOM-free linear activity fraction.
+            '^\\.\\./\\.\\./\\.\\./packages/elements/src/components/ki-progress/ki-progress\\.math$',
           ],
         },
       ],

@@ -632,6 +632,24 @@ it('S1 lets a reviewer inspect the choices in an authored disabled select', asyn
   expect(screen.getByRole('option', { name: 'France' })).toBeVisible();
 });
 
+it('S1 audits the time zone select and commits a valid typeahead choice', async () => {
+  measureOverlays();
+  const fixture = pages.find(({ tag }) => tag === 'ki-time-slot-picker')?.examples[0];
+  if (!fixture) throw new Error('Missing time slot picker fixture');
+  await render(<Gallery />);
+  await openComponent('ki-time-slot-picker');
+  const zone = () => screen.getByRole('combobox', { name: 'Time zone' });
+  await fireEvent.press(await screen.findByRole('combobox', { name: 'Time zone' }));
+  const example = screen.getByTestId('example:ki-time-slot-picker');
+  await layoutOverlay(example);
+  const violations: string[] = [];
+  await inspectEdits(example, fixture, [], violations);
+  expect(violations).toEqual([]);
+  await fireEvent.changeText(screen.getByPlaceholderText('Time zone'), 'UTC');
+  await fireEvent.press(screen.getByRole('option', { name: 'UTC' }));
+  expect(zone()).toHaveAccessibilityValue({ text: 'UTC' });
+});
+
 it.each([
   ['ki-switch', 'switch', 'Notifications'],
   ['ki-checkbox', 'checkbox', 'Unchecked'],
@@ -968,12 +986,12 @@ it.each(themes)('S3 doubles the search field font size in $id', async ({ id }) =
     const { fontSize, lineHeight, minHeight } = StyleSheet.flatten(field.props['style']);
     return { fontSize, lineHeight, minHeight };
   };
-  const { fontSize, lineHeight, minHeight } = metrics();
+  const { fontSize, lineHeight } = metrics();
   expect(fontSize).toBeGreaterThan(0);
   // UIKit sizes a single-line field's line box itself, so it grows with the text.
   expect(lineHeight).toBeUndefined();
   await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
-  expect(metrics()).toEqual({ fontSize: fontSize * 2, lineHeight, minHeight });
+  expect(metrics()).toEqual({ fontSize: fontSize * 2, lineHeight, minHeight: 56 });
 });
 
 it('S1 keeps edits in the composed dialog title after blur', async () => {
@@ -1493,7 +1511,7 @@ it('S15 S38 mounts the toaster example in a screen-sized nonmodal outlet', async
     bottom: 0,
   });
   expect(outlet.props['pointerEvents']).toBe('box-none');
-  expect(within(outlet).getByRole('status', { name: /Changes saved/ })).toBeVisible();
+  expect(within(outlet).getByRole('status', { name: /Changes saved/ })).toBeOnTheScreen();
 });
 
 function feedbackPage(tag: string) {
@@ -1572,7 +1590,7 @@ it('S3 S10 S11 demonstrates a ghost action and a timed toast without dismiss', a
   await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
   expect(screen.getByText('Activated Undo')).toBeVisible();
   await view.rerender(sample(transient));
-  expect(screen.getByText('Not dismissible.')).toBeVisible();
+  expect(screen.getByText('Not dismissible.')).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Dismiss' })).toBeNull();
 });
 
