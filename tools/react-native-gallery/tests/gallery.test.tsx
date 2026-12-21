@@ -1923,14 +1923,18 @@ it('S1 S2 demonstrates compact disclosure at 200% preview text and scales an aut
   expect(StyleSheet.flatten(screen.getByText('Workspace').props['style']).fontSize).toBe(26);
 });
 
-it('S1 renders meaningful settings content for the selected tab panel', async () => {
+it.each([
+  ['ki-tab', 'Email delivery preferences.'],
+  ['ki-tabs', 'Email delivery preferences.'],
+  ['ki-tab-panel', 'Manage notification preferences.'],
+] as const)('S1 renders meaningful settings content in %s', async (tag, content) => {
   const theme = themes.find(({ id }) => id === 'onmars');
-  const node = pages.find(({ tag }) => tag === 'ki-tab-panel')?.examples[0];
+  const node = pages.find((page) => page.tag === tag)?.examples[0];
   if (!theme || !node) throw new Error('Expected gallery fixture');
   await render(
     <Presentation theme={theme} settings={initialAppearance(theme.id)}>
       <Example node={node} />
     </Presentation>,
   );
-  expect(screen.getByText('Manage notification preferences.')).toBeOnTheScreen();
+  expect(screen.getByText(content)).toBeOnTheScreen();
 });
