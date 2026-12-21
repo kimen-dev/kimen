@@ -153,13 +153,15 @@ export function KiSwitch(props: KiSwitchProps): ReactElement {
                   >
                     {glyph && (
                       <SvgXml
-                        xml={`<svg viewBox="0 0 24 24">${glyph}</svg>`}
+                        xml={`<svg viewBox="${checked ? '2 4 20 15' : '3 10 18 4'}">${glyph}</svg>`}
                         width={tokens['ki-switch-glyph-width']}
-                        height={tokens['ki-switch-glyph-height']}
+                        height={
+                          tokens[checked ? 'ki-switch-glyph-height' : 'ki-switch-glyph-dash-height']
+                        }
                         color={glyphColor}
                         stroke={glyphColor}
                         fill="none"
-                        strokeWidth={tokens['ki-control-border-width']}
+                        strokeWidth={tokens['ki-glyph-stroke-width']}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />

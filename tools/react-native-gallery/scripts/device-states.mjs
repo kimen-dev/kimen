@@ -78,6 +78,17 @@ export function declareDeviceStates(examples) {
       state: { id: 'disabled', title: 'Disabled' },
     };
 
+  const notes = examples['ki-textarea'].find(
+    ({ props }) => props.label === 'Notes' && props.rows === 3 && typeof props.value === 'string',
+  );
+  if (notes) {
+    notes.props = {
+      ...notes.props,
+      value:
+        'Leave the parcel at reception.\nCall the building manager if the entrance is locked and nobody answers the bell.',
+    };
+  }
+
   const [country] = examples['ki-select'];
   examples['ki-select'].push({
     ...country,

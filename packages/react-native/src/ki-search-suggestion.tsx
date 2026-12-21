@@ -67,7 +67,10 @@ export function KiSearchSuggestion(props: KiSearchSuggestionProps): ReactElement
           {owner.highlight && !options.recent
             ? highlightSegments(label, owner.query).map(({ text, match }, index) =>
                 match ? (
-                  <Text key={index} style={{ color: tokens['ki-text-primary-high-em'] }}>
+                  <Text
+                    key={index}
+                    style={{ fontWeight: tokens['ki-typography-weight-body-bold'] }}
+                  >
                     {text}
                   </Text>
                 ) : (

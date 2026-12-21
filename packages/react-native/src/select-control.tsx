@@ -28,7 +28,7 @@ import { PickerModal } from './picker-modal.js';
 import { usePickerPresentation } from './picker-presentation.js';
 import { useLocalizer } from './locale-text.js';
 import { usePointerHover } from './pointer-hover.js';
-import { useComponentTheme } from './theme-context.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
 import { singleLineInput } from './single-line-input.js';
 
 export interface OptionRow {
@@ -61,6 +61,7 @@ export function SelectControl({
   schemaOwned?: boolean;
 }): ReactElement {
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-select');
+  const optionTokens = useThemeContext().value.tokens;
   const localized = useLocalizer('ki-select');
   const disabled = useFormDisabled(options.disabled);
   const initial = useRef(options.defaultValue);
@@ -212,6 +213,8 @@ export function SelectControl({
       hideCaption: choice.hideCaption,
       surface: tokens['ki-select-listbox-bg'],
       selected: index === selectedIndex,
+      selectedFill: optionTokens['ki-option-selected-bg'] ?? tokens['ki-surface-primary-low-em'],
+      selectedInk: optionTokens['ki-option-selected-fg'] ?? tokens['ki-text-high-em'],
       // Opening highlights the current option; with nothing chosen, only a
       // typed match is active, so the first row does not look chosen.
       highlighted: index === highlight && (selectedIndex >= 0 || activeRow !== undefined),
@@ -331,7 +334,21 @@ export function SelectControl({
             borderColor: error
               ? tokens['ki-text-danger-high-em']
               : tokens[`ki-select-${state}-border`],
-            borderWidth: tokens['ki-select-border-width'],
+            borderTopWidth: tokens['ki-select-border-block-start-width'],
+            borderBottomWidth: tokens['ki-select-border-block-end-width'],
+            borderStartWidth: tokens['ki-select-border-inline-start-width'],
+            borderEndWidth: tokens['ki-select-border-inline-end-width'],
+            boxShadow:
+              Platform.OS === 'android' && Platform.Version < 28
+                ? undefined
+                : [
+                    ...tokens['ki-effect-component-secondary-default-shadow'],
+                    ...(error
+                      ? tokens['ki-focus-danger']
+                      : focused && !disabled
+                        ? tokens['ki-select-focus-ring-shadow']
+                        : []),
+                  ],
             outlineColor: focused && !disabled ? tokens['ki-select-focus-ring-color'] : undefined,
             outlineWidth: focused && !disabled ? tokens['ki-select-focus-ring-width'] : undefined,
             outlineOffset: focused && !disabled ? tokens['ki-select-focus-ring-offset'] : undefined,

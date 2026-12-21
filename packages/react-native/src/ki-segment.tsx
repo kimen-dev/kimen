@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
 import { canonicalGenUiViews } from './genui-registry.js';
-import { formInk, formPressed } from './form-contrast.js';
+import { formContrast, formInk, formPressed } from './form-contrast.js';
 import { FormFocusRing } from './form-focus-ring.js';
 import { resolveKiSegmentProps } from './generated/ki-segment.js';
 import type { KiSegmentProps } from './generated/ki-segment.js';
@@ -16,7 +16,8 @@ export type { KiSegmentProps } from './generated/ki-segment.js';
 
 export function KiSegment(props: KiSegmentProps): ReactElement {
   const options = resolveKiSegmentProps(props);
-  const { tokens, direction, boldText } = useComponentTheme('ki-segmented-control');
+  const { tokens, direction, boldText, increasedContrast } =
+    useComponentTheme('ki-segmented-control');
   const group = use(SegmentItemContext);
   const [focused, setFocused] = useState(false);
   const disabled = options.disabled || (group?.disabled ?? false);
@@ -38,7 +39,10 @@ export function KiSegment(props: KiSegmentProps): ReactElement {
   const track = tokens['ki-segmented-track-bg'];
   const idle = tokens[selected ? 'ki-segmented-selected-bg' : 'ki-segmented-item-bg'];
   const press = formPressed(tokens, idle, tokens['ki-surface-s2'], track);
-  const edge = formInk(tokens, tokens['ki-segmented-selected-border-color'], track);
+  const edge = increasedContrast
+    ? formInk(tokens, tokens['ki-segmented-selected-border-color'], track)
+    : tokens['ki-segmented-selected-border-color'];
+  const repairBoundary = increasedContrast && formContrast(idle, track, track) < 3;
   const band = Math.max(
     tokens['ki-segmented-selected-border-width'],
     tokens['ki-control-border-width'],
@@ -92,7 +96,7 @@ export function KiSegment(props: KiSegmentProps): ReactElement {
     >
       {({ pressed }) => (
         <>
-          {selected && (
+          {selected && repairBoundary && (
             <View
               pointerEvents="none"
               style={{

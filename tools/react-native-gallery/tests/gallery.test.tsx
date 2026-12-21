@@ -1179,6 +1179,13 @@ it('S1 the drawer Copy link action writes the demo destination', async () => {
   expect(screen.getByText('Incident link copied.')).toBeVisible();
 });
 
+it('S2 shows realistic multiline notes in the second textarea example', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-textarea');
+  await advanceExamples(1);
+  expect(screen.getByLabelText('Notes').props['value']).toMatch(/\n.{60,}/);
+});
+
 it('S3 previews textarea line height and row geometry at 200 percent once', async () => {
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
   await render(<Gallery />);

@@ -50,6 +50,7 @@ export function KiSegmentedControl(props: KiSegmentedControlProps): ReactElement
       <View
         style={{
           flexDirection: 'row',
+          flexWrap: options.fullWidth ? 'wrap' : undefined,
           backgroundColor: tokens['ki-segmented-track-bg'],
           borderRadius: tokens['ki-segmented-radius'],
           gap: tokens['ki-segmented-track-gap'],

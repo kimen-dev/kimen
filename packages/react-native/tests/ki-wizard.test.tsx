@@ -36,7 +36,7 @@ it('S1 S2 S3 advances, focuses Review after it is visible, and returns to a moun
     expect(target.focus).not.toHaveBeenCalled();
     await fireEvent(action('Next'), 'accessibilityTap');
     expect(screen.getByRole('header', { name: 'Review' })).toBeOnTheScreen();
-    expect(screen.getByText('Workspace, Completed')).toBeOnTheScreen();
+    expect(await screen.findByRole('listitem', { name: 'Workspace, Completed' })).toBeOnTheScreen();
     expect(target.focus).toHaveBeenCalledWith(target.nativeTag);
     expect(hardware).not.toHaveBeenCalled();
     expect(onKiStepChange).toHaveBeenNthCalledWith(1, { current: 'review' });
@@ -184,7 +184,7 @@ it('S7 makes the first late-arriving step current without moving focus', async (
       ),
     );
     expect(screen.getByRole('header', { name: 'Workspace' })).toBeOnTheScreen();
-    expect(screen.getByText('Workspace, Current')).toBeOnTheScreen();
+    expect(await screen.findByRole('listitem', { name: 'Workspace, Current' })).toBeOnTheScreen();
     expect(target.focus).not.toHaveBeenCalled();
   } finally {
     target.restore();
@@ -265,5 +265,29 @@ it('S4 keeps the current step and exposes its localized progress error', async (
   await screen.findByLabelText('Workspace name Required');
   await fireEvent.press(action('Next'));
   expect(screen.getByRole('header', { name: 'Workspace' })).toBeOnTheScreen();
-  expect(screen.getByText('Workspace, Current, Fix Workspace')).toBeOnTheScreen();
+  expect(screen.getByRole('listitem', { name: 'Workspace, Current' }).props.accessibilityHint).toBe(
+    'Fix Workspace',
+  );
+});
+
+it('S1 S5 presents a numbered progress list, a bounded card and a visibly disabled Back action', async () => {
+  await renderOverlay(
+    <KiWizard testID="wizard">
+      <KiWizardStep stepId="workspace" label="Workspace" />
+      <KiWizardStep stepId="review" label="Review" />
+    </KiWizard>,
+  );
+  expect(await screen.findByRole('listitem', { name: 'Workspace, Current' })).toBeVisible();
+  expect(screen.getByRole('listitem', { name: 'Review, Not started' })).toBeVisible();
+  const back = action('Back');
+  expect(back).toBeDisabled();
+  expect(styles(back).backgroundColor).toBe('#f3f0eb');
+  expect(styles(back).backgroundColor).not.toBe(styles(action('Next')).backgroundColor);
+  expect(styles(screen.getByTestId('wizard')).borderWidth).toBeGreaterThan(0);
+  expect(screen.getByText('1', { includeHiddenElements: true })).toBeOnTheScreen();
+  expect(screen.getByText('2', { includeHiddenElements: true })).toBeOnTheScreen();
+  const heading = screen.getByRole('header', { name: 'Workspace' });
+  expect(
+    heading.queryAll((node) => styles(node).fontSize === 18 && styles(node).fontWeight === 700),
+  ).not.toHaveLength(0);
 });

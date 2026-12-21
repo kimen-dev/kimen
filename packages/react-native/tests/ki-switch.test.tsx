@@ -322,3 +322,15 @@ it('[008 S36] keeps the dark off thumb at 3:1 against its track on the page and 
     ).toBeGreaterThanOrEqual(3);
   }
 });
+
+it('[008 S14] paints the compact check and dash at their own aspect ratios', async () => {
+  const view = await renderFields(<KiSwitch checked>Autosave</KiSwitch>, [tokens]);
+  const check = first(hosts('RNSVGSvgView'));
+  expect(check.props.bbWidth).toBe(8);
+  expect(check.props.bbHeight).toBe(6);
+  expect(check.props.vbWidth).toBeLessThan(24);
+  await view.rerender(fields(<KiSwitch disabled>Autosave</KiSwitch>, [tokens]));
+  const dash = first(hosts('RNSVGSvgView'));
+  expect(dash.props.bbWidth).toBe(8);
+  expect(dash.props.bbHeight).toBe(2);
+});

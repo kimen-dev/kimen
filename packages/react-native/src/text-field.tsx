@@ -83,6 +83,7 @@ interface TextFieldProps {
   readonly requiredInstruction: string | undefined;
   readonly disabled: boolean;
   readonly helpText?: string | undefined;
+  readonly errorMark?: ReactNode;
   readonly errorText?: string | undefined;
   readonly customError?: string | undefined;
   readonly maxlength?: number | undefined;
@@ -480,17 +481,29 @@ export function TextField(options: TextFieldProps): ReactElement {
         <FieldAffix>{options.end}</FieldAffix>
         <FieldAffix>{options.action}</FieldAffix>
       </View>
-      <FieldMessage help={options.helpText} error={error} />
-      {count && (
-        <Text
+      {count ? (
+        <View
           style={{
-            ...theme.typography['caption-1'],
-            alignSelf: 'flex-end',
-            color: tokens[over ? 'ki-text-danger-high-em' : 'ki-text-med-em'],
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: tokens['ki-layout-spacing-xs'],
           }}
         >
-          {count}
-        </Text>
+          <FieldMessage help={options.helpText} error={error} errorMark={options.errorMark} />
+          <Text
+            style={{
+              ...theme.typography['caption-1'],
+              marginStart: 'auto',
+              color: tokens[over ? 'ki-text-danger-high-em' : 'ki-text-med-em'],
+            }}
+          >
+            {count}
+          </Text>
+        </View>
+      ) : (
+        <FieldMessage help={options.helpText} error={error} errorMark={options.errorMark} />
       )}
     </View>
   );

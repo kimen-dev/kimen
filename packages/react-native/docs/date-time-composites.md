@@ -10,7 +10,7 @@ inside `KiForm`.
 | --- | --- |
 | `KiDatePicker` | `ki-date-picker`, `ki-input` |
 | `KiTimeInput` | `ki-time-input`, `ki-input` |
-| `KiTimeSlotPicker` | `ki-time-slot-picker`, `ki-button` |
+| `KiTimeSlotPicker` | `ki-time-slot-picker`, `ki-button`, `ki-spinner`, `ki-segmented-control`, plus `ki-select` and `ki-option` for multiple time zones |
 
 ```tsx
 import { KiDatePicker } from '@kimen/react-native/ki-date-picker';

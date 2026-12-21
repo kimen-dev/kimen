@@ -97,7 +97,11 @@ export function KiWizardStep(props: KiWizardStepProps) {
         <Text
           accessible={false}
           importantForAccessibility="no"
-          style={{ ...typography['heading-2'], color: tokens['ki-text-high-em'] }}
+          style={{
+            ...typography['title-2'],
+            fontWeight: tokens['ki-typography-weight-body-semibold'],
+            color: tokens['ki-text-high-em'],
+          }}
         >
           {label}
         </Text>

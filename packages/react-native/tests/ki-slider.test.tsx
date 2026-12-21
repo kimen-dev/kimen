@@ -105,6 +105,7 @@ it('[102 S7] [102 S14] [102 S15] tracks themed fill and keeps disabled adjustmen
     groups,
     tokens: {
       'ki-slider-fill-bg': '#123456',
+      'ki-slider-track-bg': '#e5e5e5',
       'ki-slider-thumb-radius': 3,
       'ki-slider-thumb-disabled-bg': '#789abc',
     },
@@ -112,10 +113,16 @@ it('[102 S7] [102 S14] [102 S15] tracks themed fill and keeps disabled adjustmen
   const paint = hosts('View').map(styles);
   expect(paint).toEqual(
     expect.arrayContaining([
-      expect.objectContaining({ backgroundColor: '#123456' }),
+      expect.objectContaining({ backgroundColor: '#e5e5e5' }),
       expect.objectContaining({ backgroundColor: '#789abc', borderRadius: 3 }),
     ]),
   );
+  expect(paint.filter((view) => view.backgroundColor === '#e5e5e5')).toEqual([
+    expect.objectContaining({ borderColor: undefined, borderWidth: undefined }),
+    expect.objectContaining({ borderColor: undefined, borderWidth: undefined }),
+  ]);
+  expect(paint.some((view) => view.backgroundColor === '#123456')).toBe(false);
+  expect(paint.find((view) => view.backgroundColor === '#789abc')?.boxShadow).toBeUndefined();
   await fireEvent(screen.getByRole('adjustable'), 'accessibilityAction', {
     nativeEvent: { actionName: 'increment' },
   });
@@ -204,4 +211,15 @@ it('[102 S5] submits the displayed slider position while a drag is active', asyn
   expect(thumb.props.accessibilityValue).toMatchObject({ now: 65 });
   await form.submit();
   expect(form.submitted).toHaveBeenCalledWith({ values: { amount: 65 } });
+});
+
+it('[102 S7] places the value beside its label and regular marks outside the rail', async () => {
+  await renderThemed(<KiSlider label="Volume" value={60} marks={5} />, { groups });
+  const label = screen.getByText('Volume');
+  const value = screen.getByText('60');
+  expect(label.parent).toBe(value.parent);
+  expect(styles(label.parent ?? label)).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap' });
+  expect(
+    hosts('View').filter((host) => styles(host).top === 6 && styles(host).width === 1),
+  ).toHaveLength(6);
 });

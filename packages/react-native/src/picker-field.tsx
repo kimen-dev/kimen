@@ -15,6 +15,7 @@ interface PickerFieldProps {
   readonly labelHidden?: boolean | undefined;
   readonly triggerLabel: string;
   readonly help?: string | undefined;
+  readonly requiredInstruction?: string | undefined;
   readonly error?: string | undefined;
   readonly disabled: boolean;
   readonly expanded: boolean;
@@ -37,6 +38,7 @@ export function PickerField({
   labelHidden,
   triggerLabel,
   help,
+  requiredInstruction,
   error,
   disabled,
   expanded,
@@ -104,7 +106,7 @@ export function PickerField({
         <TextInput
           ref={editor}
           accessibilityLabel={label}
-          accessibilityHint={fieldHint(error ?? help)}
+          accessibilityHint={fieldHint(requiredInstruction, error ?? help)}
           accessibilityState={{ disabled }}
           editable={!disabled}
           focusable={!disabled}
