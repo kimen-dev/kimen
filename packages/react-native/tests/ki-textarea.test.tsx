@@ -241,3 +241,15 @@ it('S30 hides the label from view and keeps it as the field name', async () => {
   expect(screen.queryByText('Instructions')).toBeNull();
   expect(editor()).toBeOnTheScreen();
 });
+
+it('S6 S18 places the decorative error glyph and character count in a wrapping message row', async () => {
+  await renderFields(<KiTextarea label="Instructions" value="four" maxlength={3} showCount />, [
+    tokens,
+  ]);
+  const message = screen.getByText('Shorten the text to fit the character limit.');
+  const count = screen.getByText('4 / 3');
+  expect(message.parent?.parent).toBe(count.parent);
+  expect(styles(count.parent ?? count)).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap' });
+  expect(hosts('RNSVGSvgView')).toHaveLength(1);
+  expect(editor()).toHaveProp('value', 'four');
+});

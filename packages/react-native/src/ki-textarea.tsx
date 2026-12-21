@@ -1,3 +1,6 @@
+import '#kimen-glyph/circle-alert';
+import { DecorativeGlyph } from './decorative-glyph.js';
+import { useComponentTheme } from './theme-context.js';
 import {
   localizedTextareaMessages,
   normalizeKiTextareaNewlines,
@@ -18,6 +21,7 @@ export type { KiTextareaProps } from './generated/ki-textarea.js';
 export function KiTextarea(props: KiTextareaProps): ReactElement {
   const options = resolveKiTextareaProps(props);
   const { rows, showCount, provided, maxlengthMode, ...field } = options;
+  const { tokens } = useComponentTheme('ki-textarea');
   const messages = localizedTextareaMessages(useLocalizer('ki-textarea'));
   return (
     <TextField
@@ -31,6 +35,14 @@ export function KiTextarea(props: KiTextareaProps): ReactElement {
           : undefined) ?? messages.tooLong
       }
       validationMessages={messages}
+      errorMark={
+        <DecorativeGlyph
+          name="circle-alert"
+          size={tokens['ki-glyph-size-sm']}
+          ink={tokens['ki-text-danger-high-em']}
+          strokeWidth={tokens['ki-glyph-stroke-width']}
+        />
+      }
       tag="ki-textarea"
       showCount={showCount === true}
       rows={normalizeKiTextareaRows(rows)}

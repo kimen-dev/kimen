@@ -44,14 +44,17 @@ export function fieldName(
 export function FieldMessage({
   help,
   error,
+  errorMark,
 }: {
+  readonly errorMark?: ReactNode;
   readonly help?: string | undefined;
   readonly error?: string | undefined;
 }): ReactElement | null {
   const { tokens, boldText, typography } = useComponentTheme();
   const text = fieldHint(error) ?? fieldHint(help);
   useAnnouncement(error?.trim());
-  return text ? (
+  if (!text) return null;
+  const message = (
     <Text
       style={{
         ...typography['body-1'],
@@ -64,7 +67,22 @@ export function FieldMessage({
     >
       {text}
     </Text>
-  ) : null;
+  );
+  return error && errorMark ? (
+    <View
+      style={{
+        flexDirection: 'row',
+        flexShrink: 1,
+        alignItems: 'center',
+        gap: tokens['ki-layout-spacing-xs'],
+      }}
+    >
+      {errorMark}
+      {message}
+    </View>
+  ) : (
+    message
+  );
 }
 
 export function FieldGroupLabel({
