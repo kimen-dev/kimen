@@ -1,4 +1,3 @@
-import { themeGroups } from './theme-support.js';
 // @native:ki-stepper
 // @native:ki-table
 // @native:ki-textarea
@@ -39,6 +38,7 @@ import { renderData } from './data-support.js';
 import { renderFields } from './fields-support.js';
 import { renderNavigation } from './navigation-support.js';
 import { renderThemed, themed } from './support.js';
+import { themeGroups } from './theme-support.js';
 
 // The Spanish pack registers when its module loads. These scenarios load it on
 // demand, after the English base the library registers at start-up.
