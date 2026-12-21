@@ -103,26 +103,36 @@ it.each(themeProfiles)(
     );
     const selectedSegment = screen.getByRole('radio', { name: 'One' });
     const unselected = screen.getByRole('radio', { name: 'Two' });
-    const segmentTrack = tokens['ki-segmented-track-bg'];
+    if (!selectedSegment.parent) throw new Error('Missing segment track');
+    const segmentTrack = String(styles(selectedSegment.parent).backgroundColor);
     const segmentRest = String(styles(unselected).backgroundColor);
     const innerSegment = () =>
       selectedSegment
         .queryAll((node) => node.props.pointerEvents === 'none')
         .map(styles)
-        .find((style) => style.borderColor)?.borderColor;
-    const selectedSegmentRest = String(styles(selectedSegment).backgroundColor);
-    const innerRest = String(innerSegment());
+        .find((style) => Number(style.borderWidth) > 0);
+    const selectionContrast = () => {
+      const { backgroundColor, borderColor, borderWidth } = styles(selectedSegment);
+      const fill = String(backgroundColor);
+      const fillRatio = formFillContrast(fill, segmentTrack, page);
+      const edgeRatio =
+        Number(borderWidth) > 0 ? formContrast(String(borderColor), segmentTrack, page) : 0;
+      const inside = innerSegment();
+      const insideRatio = formContrast(
+        String(inside?.borderColor ?? borderColor),
+        fill,
+        segmentTrack,
+      );
+      return Math.max(fillRatio, Math.min(edgeRatio, insideRatio));
+    };
+    const selectionRest = selectionContrast();
+    if (!profile.increasedContrast) expect(innerSegment()).toBeUndefined();
     await fireEvent(unselected, 'responderGrant', touch);
     await fireEvent(selectedSegment, 'responderGrant', touch);
     const segmentPressed = String(styles(unselected).backgroundColor);
-    const selectedSegmentPressed = String(styles(selectedSegment).backgroundColor);
-    const segmentEdge = String(styles(selectedSegment).borderColor);
     const segmentRatio = formFillContrast(segmentPressed, segmentRest, segmentTrack);
-    const segmentMark = Math.min(
-      formContrast(segmentEdge, segmentTrack, page),
-      formContrast(innerRest, selectedSegmentRest, segmentTrack),
-      formContrast(String(innerSegment()), selectedSegmentPressed, segmentTrack),
-    );
+    const segmentMark = Math.min(selectionRest, selectionContrast());
+    if (!profile.increasedContrast) expect(innerSegment()).toBeUndefined();
     await view.rerender(
       themed(
         <KiCombobox label="City" value="eu">
