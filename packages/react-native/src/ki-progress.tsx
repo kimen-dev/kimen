@@ -10,7 +10,7 @@ import { useComponentTheme } from './theme-context.js';
 
 export type { KiProgressProps } from './generated/ki-progress.js';
 
-const activityFraction = 0.25;
+const activityFraction = 0.4;
 
 export function KiProgress(props: KiProgressProps) {
   const {
@@ -88,6 +88,7 @@ export function KiProgress(props: KiProgressProps) {
             duration={duration}
             easing={easing}
             animated={!reducedMotion}
+            roundCaps
           />
         ) : (
           <Svg width={size} height={size} accessible={false}>
@@ -105,6 +106,7 @@ export function KiProgress(props: KiProgressProps) {
                 cy={center}
                 r={radius}
                 stroke={ink}
+                strokeLinecap="round"
                 strokeWidth={stroke}
                 fill="none"
                 strokeDasharray={[circumference * ratio, circumference]}

@@ -1,5 +1,6 @@
 import { h } from '@stencil/core';
 import type { Meta, StoryObj } from '@stencil/storybook-plugin';
+import { clampValue, normalizeMax } from './ki-progress.math';
 import type { JSX } from '../../components';
 
 const meta = {
@@ -28,10 +29,24 @@ const stackStyle = {
   inlineSize: '16rem',
 };
 
+function labeledProgress(args: JSX.KiProgress) {
+  const max = normalizeMax(args.max);
+  const value = clampValue(args.value, max);
+  return (
+    <div style={{ display: 'grid', gap: 'var(--ki-space-xs)' }}>
+      <span>
+        {args.label}
+        {!args.indeterminate && ` (${String(value)} of ${String(max)})`}
+      </span>
+      <ki-progress {...args} />
+    </div>
+  );
+}
+
 export const Playground: Story = {
   parameters: { layout: 'padded' },
   render: (args) => (
-    <ki-progress {...args} style={{ maxInlineSize: '20rem', marginInline: 'auto' }} />
+    <div style={{ maxInlineSize: '20rem', marginInline: 'auto' }}>{labeledProgress(args)}</div>
   ),
 };
 
@@ -39,14 +54,14 @@ export const ShapeModeMatrix: Story = {
   render: (args) => (
     <div style={stackStyle}>
       {(['linear', 'circular'] as const).map((shape) =>
-        ([false, true] as const).map((indeterminate) => (
-          <ki-progress
-            {...args}
-            shape={shape}
-            indeterminate={indeterminate}
-            label={`${shape} ${indeterminate ? 'loading' : 'uploading'}`}
-          />
-        )),
+        ([false, true] as const).map((indeterminate) =>
+          labeledProgress({
+            ...args,
+            shape,
+            indeterminate,
+            label: `${shape} ${indeterminate ? 'loading' : 'uploading'}`,
+          }),
+        ),
       )}
     </div>
   ),
@@ -56,8 +71,8 @@ export const ShapeModeMatrix: Story = {
 export const CircularBoundaries: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: 'var(--ki-space-3xl)', alignItems: 'center' }}>
-      <ki-progress {...args} shape="circular" value={0} label="Not started" />
-      <ki-progress {...args} shape="circular" value={100} label="Complete" />
+      {labeledProgress({ ...args, shape: 'circular', value: 0, label: 'Not started' })}
+      {labeledProgress({ ...args, shape: 'circular', value: 100, label: 'Complete' })}
     </div>
   ),
 };
@@ -66,7 +81,7 @@ export const CircularBoundaries: Story = {
 export const RTL: Story = {
   render: (args) => (
     <div dir="rtl" style={{ inlineSize: '16rem' }}>
-      <ki-progress {...args} />
+      {labeledProgress(args)}
     </div>
   ),
 };
@@ -82,14 +97,14 @@ export const MalformedValues: Story = {
           ['40', '-5'],
           ['40', 'abc'],
         ] as const
-      ).map(([value, max]) => (
-        <ki-progress
-          {...args}
-          value={Number(value)}
-          max={Number(max)}
-          label={`value ${value} max ${max}`}
-        />
-      ))}
+      ).map(([value, max]) =>
+        labeledProgress({
+          ...args,
+          value: Number(value),
+          max: Number(max),
+          label: `value ${value} max ${max}`,
+        }),
+      )}
     </div>
   ),
 };

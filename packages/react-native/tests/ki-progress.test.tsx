@@ -4,6 +4,7 @@ import { expect, it, jest } from '@jest/globals';
 import { screen } from '@testing-library/react-native';
 import { Animated, I18nManager, Platform } from 'react-native';
 
+import { formContrast } from '../src/form-contrast.js';
 import { KiProgress } from '@kimen/react-native/ki-progress';
 import { hosts, overlayTests, styles } from './overlay-support.js';
 import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
@@ -31,6 +32,7 @@ it('S2 uses the same fraction in the SVG ring', async () => {
   const dash = circles[1]?.props.strokeDasharray as readonly [string, string];
   expect(circles).toHaveLength(2);
   expect(Number(dash[0]) / Number(dash[1])).toBeCloseTo(0.4);
+  expect(circles[1]?.props.strokeLinecap).toBe(1);
 });
 
 it('S4 S5 S14 clamps numbers and falls back to the linear shape', async () => {
@@ -62,6 +64,7 @@ it('S3 S6 S9 S15 exposes indeterminate activity without a value and respects red
   await view.rerender(overlayTheme(<KiProgress label={label} indeterminate value={40} />));
   expect(animation).not.toHaveBeenCalled();
   expect(fill().transform).toBeUndefined();
+  expect(fill().width).toBe('40%');
 });
 
 it('S10 S11 S12 follows the changed scheme, theme and logical direction', async () => {
@@ -98,5 +101,36 @@ it.each(nativeThemeNames)(
     expect(fill().backgroundColor).toBe(
       tokens?.select({ scheme: 'light' })['ki-progress-indicator-color'],
     );
+  },
+);
+
+it('S2 S6 paints round indeterminate arc caps and no indicator dot at zero', async () => {
+  const view = await renderOverlay(<KiProgress label={label} shape="circular" indeterminate />);
+  expect(hosts('RNSVGCircle')[1]?.props.strokeLinecap).toBe(1);
+  await view.rerender(overlayTheme(<KiProgress label={label} shape="circular" value={0} />));
+  expect(hosts('RNSVGCircle')).toHaveLength(1);
+});
+
+it.each(
+  nativeThemeNames.flatMap((name) =>
+    (['light', 'dark'] as const).flatMap((scheme) =>
+      [false, true].map((increasedContrast) => ({ name, scheme, increasedContrast })),
+    ),
+  ),
+)(
+  'S10 S11 has a 3:1 fill/track boundary in $name $scheme contrast=$increasedContrast',
+  async ({ name, scheme, increasedContrast }) => {
+    const selector = themeSelector(name);
+    await renderOverlay(<KiProgress label={label} value={40} />, {
+      theme: (settings) => selector({ ...settings, increasedContrast }),
+      scheme,
+    });
+    const indicator = screen.getByTestId('kimen-progress-fill', { includeHiddenElements: true });
+    const track = indicator.parent ?? indicator;
+    const background = String(styles(track).backgroundColor);
+    expect(
+      formContrast(String(fill().backgroundColor), background, background),
+    ).toBeGreaterThanOrEqual(3);
+    expect(progress().props.accessibilityValue).toMatchObject({ now: 40, max: 100 });
   },
 );
