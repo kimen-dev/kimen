@@ -135,3 +135,16 @@ it('S13 uses the selected segment’s on-colour for its visible glyph', async ()
     paint(theme['ki-segmented-selected-fg']),
   );
 });
+
+it('S8 keeps the ordinary selected border the same colour as its fill without an inner stroke', async () => {
+  await renderThemed(
+    <KiSegmentedControl label="Range" value="week">
+      <KiSegment value="day">Day</KiSegment>
+      <KiSegment value="week">Week</KiSegment>
+    </KiSegmentedControl>,
+    { groups },
+  );
+  const week = screen.getByRole('radio', { name: 'Week' });
+  expect(styles(week).borderColor).toBe(styles(week).backgroundColor);
+  expect(week.queryAll((node) => Number(styles(node).borderWidth) > 0)).toHaveLength(0);
+});
