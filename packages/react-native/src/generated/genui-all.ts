@@ -243,7 +243,7 @@ export const nativeGenUiRegistry: GenUiRegistry = Object.freeze({
   "ki-tooltip": Object.freeze({ component: KiTooltip, themeGroups: Object.freeze(["ki-tooltip"] as const) }),
   "ki-transcript": Object.freeze({ component: KiTranscript, themeGroups: Object.freeze(["ki-button","ki-copy-button","ki-icon","ki-input","ki-spinner","ki-transcript"] as const) }),
   "ki-tree": Object.freeze({ component: KiTree, themeGroups: Object.freeze(["ki-tree"] as const) }),
-  "ki-tree-item": Object.freeze({ component: KiTreeItem, themeGroups: Object.freeze(["ki-tree","ki-tree-item"] as const) }),
+  "ki-tree-item": Object.freeze({ component: KiTreeItem, themeGroups: Object.freeze(["ki-spinner","ki-tree","ki-tree-item"] as const) }),
   "ki-user-menu": Object.freeze({ component: KiUserMenu, themeGroups: Object.freeze(["ki-avatar","ki-menu","ki-menu-group","ki-menu-item","ki-user-menu"] as const) }),
   "ki-wizard": Object.freeze({ component: KiWizard, themeGroups: Object.freeze(["ki-card","ki-form","ki-wizard","ki-wizard-step"] as const) }),
   "ki-wizard-step": Object.freeze({ component: KiWizardStep, themeGroups: Object.freeze(["ki-form","ki-wizard-step"] as const) }),

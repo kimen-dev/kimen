@@ -8552,11 +8552,11 @@
         "reason": "Describe the native rendering and callback contract."
       },
       "event:ki-expand": {
-        "text": "Called with the tree-wide itemKey after an activation expands the branch.",
+        "text": "Called with the tree-wide itemKey when an existing branch expands, including an authored expanded change.",
         "reason": "Describe the native rendering and callback contract."
       },
       "event:ki-collapse": {
-        "text": "Called with the tree-wide itemKey after an activation collapses the branch.",
+        "text": "Called with the tree-wide itemKey when an existing branch collapses, including an authored expanded change.",
         "reason": "Describe the native rendering and callback contract."
       },
       "slot:(default)": {
