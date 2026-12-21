@@ -97,7 +97,7 @@ export function DisclosureAction({
   return (
     <Pressable
       testID={testID}
-      {...(hoverOverlay === undefined ? undefined : pointer)}
+      {...(hoverOverlay === undefined && paint === undefined ? undefined : pointer)}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityHint={hint}

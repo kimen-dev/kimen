@@ -12,6 +12,8 @@ import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-bu
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
 import { tokens as KiIconButtonTokens } from '@kimen/react-native/theme/onmars/ki-icon-button';
 import { tokens as KiSpinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
+import { tokens as KiBadgeTokens } from '@kimen/react-native/theme/onmars/ki-badge';
+import { tokens as KiProgressTokens } from '@kimen/react-native/theme/onmars/ki-progress';
 import { tokens as KiPlanTokens } from '@kimen/react-native/theme/onmars/ki-plan';
 import { tokens as KiPlanStepTokens } from '@kimen/react-native/theme/onmars/ki-plan-step';
 
@@ -24,6 +26,8 @@ const options = {
     KiIconButtonTokens,
     KiSpinnerTokens,
     KiPlanTokens,
+    KiBadgeTokens,
+    KiProgressTokens,
     KiPlanStepTokens,
   ],
 };
@@ -44,6 +48,11 @@ it('S1 S3 S4 S5 carries ordered progress and announces a new running step', asyn
     },
   );
   expect(screen.getByText('1 of 2 done')).toBeOnTheScreen();
+  expect(screen.getByRole('progressbar', { name: 'Plan progress' })).toHaveStyle({
+    height: 4,
+    borderRadius: 1000,
+  });
+  expect(screen.getByRole('header', { name: 'Migration' })).toHaveStyle({ fontWeight: 700 });
   expect(
     screen.getByRole('progressbar', { name: 'Plan progress' }).props.accessibilityValue,
   ).toMatchObject({ now: 1, max: 2 });
@@ -131,6 +140,8 @@ it('derives approval elevation from the Material 3 rest and press shadows on API
         'ki-icon-button',
         'ki-spinner',
         'ki-plan',
+        'ki-badge',
+        'ki-progress',
         'ki-plan-step',
       ),
       tokens: {
@@ -143,4 +154,14 @@ it('derives approval elevation from the Material 3 rest and press shadows on API
   expect(controlPaint(approve)).toMatchObject({ elevation: 7, boxShadow: undefined });
   await fireEvent(approve, 'pressIn');
   expect(controlPaint(approve)).toMatchObject({ elevation: 9, boxShadow: undefined });
+});
+
+it('S2 contains the proposal status in the warning badge', async () => {
+  await renderThemed(<KiPlan state="proposed" heading="Migration" />, options);
+  const badge = screen.getByText('Needs approval').parent;
+  if (!badge) throw new Error('Expected the proposal badge');
+  expect(styles(badge)).toMatchObject({
+    backgroundColor: '#fcf0dc',
+    minHeight: 24,
+  });
 });

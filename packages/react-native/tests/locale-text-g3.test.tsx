@@ -40,6 +40,7 @@ import { tokens as mobileNavTokens } from '@kimen/react-native/theme/onmars/ki-m
 import { tokens as mobileNavItemTokens } from '@kimen/react-native/theme/onmars/ki-mobile-nav-item';
 import { tokens as numberTokens } from '@kimen/react-native/theme/onmars/ki-number-input';
 import { tokens as paginationTokens } from '@kimen/react-native/theme/onmars/ki-pagination';
+import { tokens as badgeTokens } from '@kimen/react-native/theme/onmars/ki-badge';
 import { tokens as planTokens } from '@kimen/react-native/theme/onmars/ki-plan';
 import { tokens as planStepTokens } from '@kimen/react-native/theme/onmars/ki-plan-step';
 import { tokens as promptTokens } from '@kimen/react-native/theme/onmars/ki-prompt-input';
@@ -79,7 +80,15 @@ const sourceGroups = themeGroups(
   'ki-source',
 );
 const planGroups = {
-  groups: [buttonTokens, iconTokens, iconButtonTokens, spinnerTokens, planTokens, planStepTokens],
+  groups: [
+    buttonTokens,
+    iconTokens,
+    iconButtonTokens,
+    spinnerTokens,
+    badgeTokens,
+    planTokens,
+    planStepTokens,
+  ],
 };
 const reasoningGroups = {
   groups: [buttonTokens, iconTokens, iconButtonTokens, spinnerTokens, reasoningTokens],

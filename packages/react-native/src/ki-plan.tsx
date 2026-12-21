@@ -1,3 +1,6 @@
+import '#kimen-glyph/list-ordered';
+import { KiBadge } from './ki-badge.js';
+import { DecorativeGlyph } from './decorative-glyph.js';
 import { arrayData } from '#kimen-shared/array-data';
 import { completedSteps, isStep, runningSteps } from '#kimen-shared/ki-plan-behavior';
 import { isValidElement, useEffect, useRef } from 'react';
@@ -13,7 +16,7 @@ import type { KiPlanProps } from './generated/ki-plan.js';
 import { KiButton } from './ki-button.js';
 import { KiPlanStep } from './ki-plan-step.js';
 import type { KiPlanStepProps } from './ki-plan-step.js';
-import { useComponentTheme } from './theme-context.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiPlanProps, KiPlanStepData, KiPlanStepState } from './generated/ki-plan.js';
 
@@ -21,6 +24,7 @@ export function KiPlan(props: KiPlanProps): ReactElement {
   const resolved = resolveKiPlanProps(props);
   const text = useLocalizer('ki-plan');
   const { tokens, typography, direction } = useComponentTheme('ki-plan');
+  const optionalTokens = useThemeContext().value.tokens;
   const authored = contentItems(resolved.children).filter(
     (child): child is ReactElement<KiPlanStepProps> =>
       isValidElement<KiPlanStepProps>(child) && child.type === KiPlanStep,
@@ -85,23 +89,48 @@ export function KiPlan(props: KiPlanProps): ReactElement {
       }}
     >
       <View
-        style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap }}
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap,
+        }}
       >
-        <Text
-          accessibilityRole="header"
-          style={{ ...typography['body-1'], color: ink, flexShrink: 1 }}
-        >
-          {heading}
-        </Text>
-        {(proposed || total > 0) && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap, flexShrink: 1 }}>
+          <DecorativeGlyph
+            name="list-ordered"
+            size={tokens['ki-glyph-size-md']}
+            ink={ink}
+            strokeWidth={tokens['ki-glyph-stroke-width']}
+          />
           <Text
+            accessibilityRole="header"
             style={{
-              ...typography['caption-1'],
-              color: proposed ? tokens['ki-text-warning-high-em'] : ink,
+              ...typography['body-1'],
+              color: ink,
+              flexShrink: 1,
+              fontWeight: tokens['ki-typography-weight-body-semibold'],
             }}
           >
-            {proposed ? text('approvalLabel', resolved.approvalLabel) : count}
+            {heading}
           </Text>
+        </View>
+        {proposed ? (
+          <KiBadge size="sm" tone="warning">
+            {text('approvalLabel', resolved.approvalLabel)}
+          </KiBadge>
+        ) : (
+          total > 0 && (
+            <Text
+              style={{
+                ...typography['caption-1'],
+                color: ink,
+              }}
+            >
+              {count}
+            </Text>
+          )
         )}
       </View>
       {!proposed && total > 0 && (
@@ -113,8 +142,10 @@ export function KiPlan(props: KiPlanProps): ReactElement {
           style={{
             flexDirection: 'row',
             backgroundColor: tokens['ki-surface-s2'],
-            height: tokens['ki-layout-spacing-xxs'],
-            borderRadius: gap,
+            height:
+              optionalTokens['ki-progress-linear-thickness'] ?? tokens['ki-layout-spacing-xs'],
+            borderRadius:
+              optionalTokens['ki-progress-linear-radius'] ?? tokens['ki-corner-activity-mark'],
             overflow: 'hidden',
           }}
         >
