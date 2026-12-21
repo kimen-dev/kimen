@@ -7,6 +7,7 @@ import { passiveAccessibility } from './passive-focus.js';
 import { BreadcrumbItemContext, breadcrumbItem } from './breadcrumb-item-context.js';
 import { resolveKiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';
 import type { KiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';
+import { resolveAccessibleName } from './inline-label.js';
 import { allowsNavigation, navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
 import { useLocalizer } from './locale-text.js';
@@ -40,6 +41,9 @@ export function KiBreadcrumbItem(props: KiBreadcrumbItemProps) {
           : 'ki-breadcrumb-fg'
     ];
   const unavailable = context?.inModal === true && href === undefined && !onClick;
+  const unavailableName = unavailable
+    ? resolveAccessibleName({ accessibilityLabel, children })
+    : undefined;
   const type: TextStyle = {
     color: ink,
     fontSize: tokens['ki-typography-size-body'],
@@ -63,13 +67,19 @@ export function KiBreadcrumbItem(props: KiBreadcrumbItemProps) {
       <View
         testID={testID}
         {...(here || unavailable || accessibilityLabel ? passiveAccessibility() : undefined)}
-        accessibilityLabel={accessibilityLabel}
+        accessibilityLabel={unavailableName ?? accessibilityLabel}
         accessibilityRole={unavailable ? 'text' : undefined}
         accessibilityState={unavailable ? { disabled: true } : undefined}
         accessibilityValue={here ? { text: currentPage } : undefined}
         style={{ ...style, backgroundColor: here ? tokens['ki-breadcrumb-current-bg'] : undefined }}
       >
-        {content}
+        {unavailableName ? (
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {content}
+          </View>
+        ) : (
+          content
+        )}
       </View>
     );
   }

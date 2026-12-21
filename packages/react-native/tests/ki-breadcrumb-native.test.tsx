@@ -46,19 +46,39 @@ it('S1 dismisses on accessibility escape and requests screen-reader focus on the
   expect(state(action('Show 2 more levels')).expanded).toBe(false);
 });
 
-it('S2 S12 exposes a destinationless overflow level as unavailable', async () => {
-  await renderNavigation(
-    <KiBreadcrumb maxItems={4}>
-      <KiBreadcrumbItem href="/workspace">Workspace</KiBreadcrumbItem>
-      <KiBreadcrumbItem>Unavailable project</KiBreadcrumbItem>
-      <KiBreadcrumbItem href="/packages">Packages</KiBreadcrumbItem>
-      <KiBreadcrumbItem href="/releases">Releases</KiBreadcrumbItem>
-      <KiBreadcrumbItem>Current</KiBreadcrumbItem>
-    </KiBreadcrumb>,
-    [trail],
-  );
-  await fireEvent.press(action('Show 2 more levels'));
-  const unavailable = screen.getByRole('text', { name: 'Unavailable project' });
-  expect(state(unavailable).disabled).toBe(true);
-  expect(unavailable.props.onPress).toBeUndefined();
-});
+it.each([
+  ['ios', undefined, 'Unavailable project'],
+  ['android', undefined, 'Unavailable project'],
+  ['ios', 'Unavailable project', 'Project'],
+  ['android', 'Unavailable project', 'Project'],
+] as const)(
+  'S2 S12 exposes a destinationless overflow level once as unavailable on %s (name=%s)',
+  async (platform, accessibilityLabel, text) => {
+    jest.replaceProperty(Platform, 'OS', platform);
+    await renderNavigation(
+      <KiBreadcrumb maxItems={4}>
+        <KiBreadcrumbItem href="/workspace">Workspace</KiBreadcrumbItem>
+        <KiBreadcrumbItem {...(accessibilityLabel && { accessibilityLabel })}>
+          {text}
+        </KiBreadcrumbItem>
+        <KiBreadcrumbItem href="/packages">Packages</KiBreadcrumbItem>
+        <KiBreadcrumbItem href="/releases">Releases</KiBreadcrumbItem>
+        <KiBreadcrumbItem>Current</KiBreadcrumbItem>
+      </KiBreadcrumb>,
+      [trail],
+    );
+    await fireEvent.press(action('Show 2 more levels'));
+    const unavailable =
+      platform === 'ios'
+        ? screen.getByRole('text', { name: 'Unavailable project' })
+        : screen.getByLabelText('Unavailable project');
+    expect(unavailable).toHaveProp('accessibilityRole', 'text');
+    if (platform === 'android') expect(unavailable).toHaveProp('screenReaderFocusable', true);
+    expect(state(unavailable).disabled).toBe(true);
+    expect(unavailable.props.onPress).toBeUndefined();
+    expect(unavailable.props.focusable).toBe(false);
+    expect(screen.queryByRole('link', { name: 'Unavailable project' })).toBeNull();
+    expect(screen.getByText(text, { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.queryByText(text)).toBeNull();
+  },
+);
