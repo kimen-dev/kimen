@@ -484,19 +484,35 @@ it('S3 updates the example when appearance controls change on its open page', as
   expect(paint().transform).toBeUndefined();
 });
 
+function expectBreadcrumbDirection(example: ReturnType<typeof screen.getByTestId>, rtl: boolean) {
+  const separators = example.queryAll((node) => node.type === 'RNSVGPath');
+  expect(separators).toHaveLength(2);
+  for (const separator of separators) {
+    const height = 6 * Math.SQRT2;
+    const edge = rtl ? 5 : 1;
+    const tip = 6 - edge;
+    const coordinates = String(separator.props['d']).slice(1).split(' ').map(Number);
+    expect(coordinates).toEqual([edge, 1, tip, height / 2, edge, height - 1]);
+    expect(Number(separator.props['strokeWidth'])).toBe(2);
+  }
+  expect(
+    StyleSheet.flatten(within(example).getByTestId('ki-breadcrumb').props['style']).direction,
+  ).toBe(rtl ? 'rtl' : 'ltr');
+}
+
 it.each([
-  ['ios', false, 'm9 18 6-6-6-6'],
-  ['ios', true, 'm15 18-6-6 6-6'],
-  ['android', false, 'm9 18 6-6-6-6'],
-  ['android', true, 'm15 18-6-6 6-6'],
-] as const)('S3 mirrors the breadcrumb on %s with RTL=%s', async (platform, rtl, glyph) => {
+  ['ios', false],
+  ['ios', true],
+  ['android', false],
+  ['android', true],
+] as const)('S3 mirrors the breadcrumb on %s with RTL=%s', async (platform, rtl) => {
   jest.replaceProperty(Platform, 'OS', platform);
   jest.replaceProperty(I18nManager, 'isRTL', rtl);
   await render(<Gallery />);
   await fireEvent.changeText(screen.getByLabelText(copy.search), 'ki-breadcrumb');
   await fireEvent.press(screen.getByRole('button', { name: 'ki-breadcrumb' }));
   const example = screen.getByTestId('example:ki-breadcrumb');
-  expect(example.queryAll((node) => node.props['d'] === glyph).length).toBeGreaterThan(0);
+  expectBreadcrumbDirection(example, rtl);
   await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
   expect(screen.getByText(copy.layoutDirection(rtl ? 'rtl' : 'ltr'))).toBeVisible();
 });
@@ -924,6 +940,7 @@ it('S1 copies the exact authored text and announces success or the missing sourc
   await next();
   await next();
   await next();
+  expect(screen.getByText('Press the copy action to preview the success glyph.')).toBeVisible();
   await fireEvent.press(screen.getByRole('button', { name: 'Copy token' }));
   expect(requireNativeModule).toHaveBeenCalledWith('ExpoClipboard');
   expect(nativeWrite).toHaveBeenCalledTimes(1);
@@ -932,6 +949,7 @@ it('S1 copies the exact authored text and announces success or the missing sourc
 
   await next();
   await next();
+  expect(screen.getByText('Press Copy code to preview the error glyph.')).toBeVisible();
   await fireEvent.press(screen.getByRole('button', { name: 'Copy code' }));
   expect(announce).toHaveBeenLastCalledWith("Couldn't copy", { queue: true });
   expect(nativeWrite).toHaveBeenCalledTimes(1);
@@ -956,42 +974,89 @@ it('S1 resolves citation buttons against the authored source roster', async () =
   ).toBeOnTheScreen();
 });
 
-it('S3 doubles the page header and description font sizes and line heights', async () => {
-  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
-  await render(<Gallery />);
-  await openComponent('ki-page-header');
-  const metrics = () =>
-    [
-      screen.getByRole('header', { name: 'Deployments' }),
-      screen.getByText('Every release of Billing API.'),
-    ].map((text) => {
-      const { fontSize, lineHeight } = StyleSheet.flatten(text.props['style']);
-      return [fontSize, lineHeight];
-    });
-  const original = metrics();
-  expect(original.flat().every((value) => typeof value === 'number' && value > 0)).toBe(true);
-  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
-  await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
-  expect(metrics()).toEqual(original.map((pair) => pair.map((value) => value * 2)));
-});
+it.each([
+  ['onmars', '#5e5953', 13],
+  ['material3', '#49454f', 14],
+] as const)(
+  'S3 doubles the page header, breadcrumb link and description font sizes in %s',
+  async (themeId, ink, size) => {
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+    const theme = themes.find(({ id }) => id === themeId);
+    const page = pages.find(({ tag }) => tag === 'ki-page-header');
+    if (!theme || !page) throw new Error('Expected the page header fixture and theme');
+    const settings = initialAppearance(theme.id);
+    const view = await render(
+      <Presentation theme={theme} settings={settings}>
+        <TestPage page={page} />
+      </Presentation>,
+    );
+    const metrics = () =>
+      [
+        screen.getByRole('header', { name: 'Deployments' }),
+        screen.getByText('Every release of Billing API.'),
+      ].map((text) => {
+        const { fontSize, lineHeight } = StyleSheet.flatten(text.props['style']);
+        return [fontSize, lineHeight];
+      });
+    const link = () => screen.getByText('Projects');
+    const linkStyle = () => StyleSheet.flatten(link().props['style']);
+    const initialLink = linkStyle();
+    expect(screen.getByRole('link', { name: 'Projects' })).toBeOnTheScreen();
+    expect(initialLink.color).toBe(ink);
+    expect(initialLink.textDecorationLine).toBeUndefined();
+    expect(initialLink.fontSize).toBe(size);
+    const original = metrics();
+    expect(original.flat().every((value) => typeof value === 'number' && value > 0)).toBe(true);
+    await view.rerender(
+      <Presentation theme={theme} settings={{ ...settings, largeText: true }}>
+        <TestPage page={page} />
+      </Presentation>,
+    );
+    expect(metrics()).toEqual(original.map((pair) => pair.map((value) => value * 2)));
+    expect(linkStyle().fontSize).toBe(size * 2);
+  },
+);
 
-it.each(themes)('S3 doubles the search field font size in $id', async ({ id }) => {
+it.each(themes)('S3 doubles the search field font size in $id', async (theme) => {
+  const settings = initialAppearance(theme.id);
+  const node = pages.find(({ tag }) => tag === 'ki-search')?.examples[0];
+  const searchGroup = theme.groups.find(({ component }) => component === 'ki-search');
+  if (!node || !searchGroup) throw new Error('Expected search fixture and theme group');
+  const { tokens, typography } = theme.select(settings);
+  const searchTokens = searchGroup.select(settings);
+  const barHeight = searchTokens['ki-search-bar-height'];
+  if (barHeight === undefined) throw new Error('Expected search bar height');
+  const lineBox = searchTokens['ki-search-input-line-height'] ?? typography['body-1'].lineHeight;
+  const padding = tokens['ki-layout-spacing-xs'];
+
+  jest.replaceProperty(Platform, 'OS', 'ios');
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
-  await render(<Gallery />);
-  await openComponent('ki-search');
-  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
-  await fireEvent.press(screen.getByRole('radio', { name: id }));
+  const view = await render(
+    <Presentation theme={theme} settings={settings}>
+      <Example node={node} />
+    </Presentation>,
+  );
   const metrics = () => {
-    const field = screen.getByPlaceholderText('Search Kimen');
+    const field = screen.getByRole('searchbox', { name: 'Search Kimen' });
     const { fontSize, lineHeight, minHeight } = StyleSheet.flatten(field.props['style']);
     return { fontSize, lineHeight, minHeight };
   };
-  const { fontSize, lineHeight } = metrics();
+  const { fontSize, lineHeight, minHeight } = metrics();
   expect(fontSize).toBeGreaterThan(0);
   // UIKit sizes a single-line field's line box itself, so it grows with the text.
   expect(lineHeight).toBeUndefined();
-  await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
-  expect(metrics()).toEqual({ fontSize: fontSize * 2, lineHeight, minHeight: 56 });
+  const minimum = Math.max(tokens['ki-control-size-touch'], barHeight);
+  expect(minHeight).toBe(Math.max(minimum, Math.max(lineBox, fontSize) + padding * 2));
+  await view.rerender(
+    <Presentation theme={theme} settings={{ ...settings, largeText: true }}>
+      <Example node={node} />
+    </Presentation>,
+  );
+  expect(metrics()).toEqual({
+    fontSize: fontSize * 2,
+    lineHeight,
+    minHeight: Math.max(minimum, Math.max(lineBox, fontSize) * 2 + padding * 2),
+  });
 });
 
 it('S1 keeps edits in the composed dialog title after blur', async () => {
@@ -1007,6 +1072,7 @@ it('S1 keeps edits in the composed dialog title after blur', async () => {
 });
 
 it('S1 keeps an edit in the initially empty Tickets field and lets it be cleared', async () => {
+  // Steps through six whole-gallery examples, like the other full-gallery checks.
   await render(<Gallery />);
   await openComponent('ki-number-input');
   await advanceExamples(6);
@@ -1020,7 +1086,7 @@ it('S1 keeps an edit in the initially empty Tickets field and lets it be cleared
   await fireEvent.changeText(field(), '');
   await fireEvent(field(), 'blur');
   expect(field()).toHaveDisplayValue('');
-});
+}, 20_000);
 
 it('S1 preserves the authored Discount percentage before and after editing', async () => {
   await render(<Gallery />);
@@ -1468,10 +1534,7 @@ it.each([false, true])(
     const launch = screen.queryByText(
       'Relaunch with KIMEN_GALLERY_DIRECTION=rtl to view this example as authored.',
     );
-    expect(
-      example.queryAll(({ props }) => props['d'] === (rtl ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'))
-        .length,
-    ).toBeGreaterThan(0);
+    expectBreadcrumbDirection(example, rtl);
     if (rtl) expect(launch).toBeNull();
     else expect(launch).toBeVisible();
   },
@@ -1647,4 +1710,241 @@ it('S8 displays a written determinate value alongside the accessible progressbar
     max: 100,
     now: 0,
   });
+});
+
+it('S25 projects an authored FAB menu item anchor as a single navigation action', async () => {
+  const page = pages.find(({ tag }) => tag === 'ki-fab-menu-item');
+  const example = page?.examples.find((node) => node.props['href'] === '/events/new');
+  const theme = themes.find((entry) => entry.id === 'onmars');
+  if (!example || !theme) throw new Error('Missing authored FAB menu item or theme');
+  expect(example.children).toEqual(['New event link']);
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={example} />
+    </Presentation>,
+  );
+  expect(screen.getAllByRole('link', { name: 'New event link' })).toHaveLength(1);
+  expect(screen.queryByRole('menuitem')).toBeNull();
+  await fireEvent.press(screen.getByRole('link', { name: 'New event link' }));
+  expect(screen.getByText(copy.openedRoute('/events/new'))).toBeVisible();
+});
+
+it('S17 projects the neutral authored link with its own styling', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+  const page = pages.find(({ tag }) => tag === 'ki-link');
+  const example = page?.examples.find(
+    (node) =>
+      node.props['variant'] === 'neutral' &&
+      node.children.some((child) => typeof child !== 'string' && child.tag === 'ki-link'),
+  );
+  const theme = themes.find((entry) => entry.id === 'onmars');
+  if (!example || !theme) throw new Error('Missing authored neutral link or theme');
+  expect(example.children).toEqual([
+    expect.objectContaining({
+      tag: 'ki-link',
+      props: expect.objectContaining({ variant: 'neutral', underline: 'hover' }),
+    }),
+  ]);
+  const view = await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={example} />
+    </Presentation>,
+  );
+  const linkStyle = () => StyleSheet.flatten(screen.getByText('Changelog').props['style']);
+  expect(linkStyle()).toMatchObject({
+    color: '#181613',
+    fontSize: 13,
+    textDecorationLine: 'underline',
+  });
+  expect(screen.getAllByRole('link', { name: 'Changelog' })).toHaveLength(1);
+  const link = () => screen.getByRole('link', { name: 'Changelog' });
+  await fireEvent(link(), 'hoverIn');
+  await fireEvent(link(), 'hoverOut');
+  expect(linkStyle().textDecorationLine).toBe('none');
+  await view.rerender(
+    <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), largeText: true }}>
+      <Example node={example} />
+    </Presentation>,
+  );
+  expect(linkStyle().fontSize).toBe(26);
+  await fireEvent.press(link());
+  expect(screen.getByText(copy.openedRoute('#changelog'))).toBeVisible();
+});
+
+it('S19 preserves the selected bookmark SVG fill', async () => {
+  const page = pages.find(({ tag }) => tag === 'ki-icon-button');
+  const selected = page?.examples.find(
+    (node) =>
+      node.props['label'] === 'Bookmark' &&
+      node.props['variant'] === 'outline' &&
+      node.props['selected'],
+  );
+  const theme = themes.find((entry) => entry.id === 'onmars');
+  if (!selected || !theme) throw new Error('Missing selected bookmark or theme');
+  expect(selected.slots['selectedSlot']).toEqual([
+    expect.objectContaining({
+      tag: 'svg',
+      props: expect.objectContaining({ fill: 'currentColor' }),
+    }),
+  ]);
+  expect(selected.slots['selectedSlot']?.[0]).not.toEqual(
+    expect.objectContaining({ props: expect.objectContaining({ nativeGlyph: 'bookmark' }) }),
+  );
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={selected} />
+    </Presentation>,
+  );
+  const toggle = screen.getByRole('togglebutton', { name: 'Bookmark' });
+  const [glyph] = toggle.queryAll((node) => String(node.type).startsWith('RNSVGSvg'));
+  expect(glyph?.props['color']).toBe('#ffffff');
+  expect(glyph?.props['bbWidth']).toBe(20);
+  expect(
+    toggle
+      .queryAll((node) => String(node.type).startsWith('RNSVGGroup'))
+      .map((node) => node.props['fill']),
+  ).toContainEqual({ type: 2 });
+  expectSvgOutput(toggle, authoredSvgShapes(selected));
+});
+
+it('279 S8 supplies a visible link to the QR payload in the host example', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-qr');
+  expect(screen.getByRole('image', { name: 'Open onmars.dev on your phone' })).toBeOnTheScreen();
+  expect(screen.getByRole('link', { name: 'https://onmars.dev' })).toBeVisible();
+});
+
+it('123 S6 renders carousel slide titles and supporting text separately', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-carousel-item');
+  const title = screen.getByText('Publish your first surface');
+  const body = screen.getByText('Add components from the catalog and choose a theme.');
+  expect(title).toBeVisible();
+  expect(body).toBeVisible();
+  expect(Number(StyleSheet.flatten(title.props['style']).fontWeight)).toBeGreaterThan(
+    Number(StyleSheet.flatten(body.props['style']).fontWeight),
+  );
+});
+
+it('019 S1 uses a locally embedded portrait for the Ada Lovelace example', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-avatar');
+  expect(screen.getByRole('image', { name: 'Ada Lovelace' })).toBeVisible();
+  const portraits = screen.container.queryAll((node) => node.type.startsWith('Image'));
+  expect(
+    portraits.some((image) => {
+      const source = image.props['source'] as { uri?: string } | undefined;
+      return source?.uri?.startsWith('data:image/jpeg;base64,');
+    }),
+  ).toBe(true);
+});
+
+it('S12 S24 presents authored navigation destinations as single native controls', async () => {
+  const theme = themes.find(({ id }) => id === 'onmars');
+  const mobile = pages.find(({ tag }) => tag === 'ki-mobile-nav-item')?.examples[0];
+  const tree = pages
+    .find(({ tag }) => tag === 'ki-tree-item')
+    ?.examples.find((node) => node.props['selection'] === 'none');
+  if (!theme || !mobile || !tree) throw new Error('Expected navigation fixtures');
+  const view = await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={mobile} />
+    </Presentation>,
+  );
+  expect(screen.queryAllByRole('link', { name: 'Inbox' })).toHaveLength(0);
+  const inbox = screen.getByRole('tab', { name: 'Inbox' });
+  expect(inbox.props['accessibilityState']).toMatchObject({ selected: true });
+  await fireEvent.press(screen.getByRole('tab', { name: 'Home' }));
+  expect(inbox.props['accessibilityState']).toMatchObject({ selected: false });
+  await fireEvent.press(inbox);
+  expect(inbox.props['accessibilityState']).toMatchObject({ selected: true });
+  expect(screen.getByText(copy.openedRoute('#inbox'))).toBeOnTheScreen();
+  await view.rerender(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={tree} />
+    </Presentation>,
+  );
+  expect(screen.getAllByRole('link', { name: 'Reference' })).toHaveLength(1);
+  await fireEvent.press(screen.getByRole('link', { name: 'Reference' }));
+  expect(screen.getByText(copy.openedRoute('#reference'))).toBeOnTheScreen();
+});
+
+it('S14 presents breadcrumb anchors with the same native treatment as href rows', async () => {
+  const theme = themes.find(({ id }) => id === 'onmars');
+  const node = pages.find(({ tag }) => tag === 'ki-breadcrumb-item')?.examples[0];
+  if (!theme || !node) throw new Error('Expected gallery fixture');
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={node} />
+    </Presentation>,
+  );
+  expect(screen.getAllByRole('link')).toHaveLength(2);
+  expect(StyleSheet.flatten(screen.getByText('Projects').props['style'])).toEqual(
+    StyleSheet.flatten(screen.getByText('Workspace').props['style']),
+  );
+});
+
+it('S8 paints decorative tab SVGs with the selected and unselected label ink', async () => {
+  const theme = themes.find(({ id }) => id === 'material3');
+  const node = pages
+    .find(({ tag }) => tag === 'ki-tabs')
+    ?.examples.find(({ props }) => props['label'] === 'Primary mail');
+  if (!theme || !node) throw new Error('Expected gallery fixture');
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={node} />
+    </Presentation>,
+  );
+  const ink = (name: string) => StyleSheet.flatten(screen.getByText(name).props['style']).color;
+  const image = (name: string) =>
+    screen
+      .getByRole('tab', { name })
+      .queryAll((item) => String(item.type).startsWith('RNSVGSvg'))[0];
+  expect(image('Inbox')?.props['color']).toBe(ink('Inbox'));
+  expect(image('Sent')?.props['color']).toBe(ink('Sent'));
+  await fireEvent.press(screen.getByRole('tab', { name: 'Sent' }));
+  expect(image('Sent')?.props['color']).toBe(ink('Sent'));
+});
+
+it('S1 S2 demonstrates compact disclosure at 200% preview text and scales an authored link caption', async () => {
+  const theme = themes.find(({ id }) => id === 'onmars');
+  const stepper = pages.find(({ tag }) => tag === 'ki-stepper')?.examples[0];
+  const step = pages.find(({ tag }) => tag === 'ki-step')?.examples[0];
+  if (!theme || !stepper || !step) throw new Error('Expected stepper fixtures');
+  const settings = { ...initialAppearance(theme.id), largeText: true };
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+  const view = await render(
+    <Presentation theme={theme} settings={settings}>
+      <Example node={stepper} />
+    </Presentation>,
+  );
+  await fireEvent(screen.getByTestId('ki-stepper'), 'layout', {
+    nativeEvent: { layout: { width: 360 } },
+  });
+  const summary = screen.getByRole('button', { name: 'Step 3 of 3, Checkout progress' });
+  expect(summary.props['accessibilityState']).toMatchObject({ expanded: false });
+  await fireEvent.press(summary);
+  expect(screen.getByRole('link', { name: 'Cart, Completed' })).toBeOnTheScreen();
+  await view.rerender(
+    <Presentation theme={theme} settings={settings}>
+      <Example node={step} />
+    </Presentation>,
+  );
+  expect(StyleSheet.flatten(screen.getByText('Workspace').props['style']).fontSize).toBe(26);
+});
+
+it.each([
+  ['ki-tab', 'Email delivery preferences.'],
+  ['ki-tabs', 'Email delivery preferences.'],
+  ['ki-tab-panel', 'Manage notification preferences.'],
+] as const)('S1 renders meaningful settings content in %s', async (tag, content) => {
+  const theme = themes.find(({ id }) => id === 'onmars');
+  const node = pages.find((page) => page.tag === tag)?.examples[0];
+  if (!theme || !node) throw new Error('Expected gallery fixture');
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={node} />
+    </Presentation>,
+  );
+  expect(screen.getByText(content)).toBeOnTheScreen();
 });

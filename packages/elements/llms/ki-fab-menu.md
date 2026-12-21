@@ -88,6 +88,7 @@ None.
 - `--ki-button-lg-radius`: Corner radius for lg buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-lg)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-xl-radius`: Corner radius for xl buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-round)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.
+- `--ki-elevation-none`: Flat surfaces carry no resting shadow. Default: `0 0 #0000`.
 - `--ki-fab-active-bg`: Fill when pressed. Default: `var(--ki-fab-bg)`.
 - `--ki-fab-active-overlay`: Layer when pressed. Default: `var(--ki-button-secondary-active-overlay)`.
 - `--ki-fab-backdrop-filter`: Complete optional filter behind the FAB. Default: `var(--ki-effect-component-no-backdrop-filter)`.
@@ -128,6 +129,8 @@ None.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
+- `--ki-surface-disabled-low-em`: semantic color for surface disabled low em. Default: onmars `light-dark(var(--ki-color-gray-200),var(--ki-color-white-12))`, material3 `light-dark(#e7e0ec,var(--ki-color-white-12))`.
+- `--ki-text-base-em`: semantic color for text base em. Default: onmars `light-dark(var(--ki-color-brand-base-em),var(--ki-color-white-32))`, material3 `light-dark(#938f99,#79747e)`.
 
 ## CSS custom properties by variant and state
 

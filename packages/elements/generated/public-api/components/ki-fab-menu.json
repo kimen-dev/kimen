@@ -83,6 +83,14 @@
         "required": false,
         "type": null
       },
+      "--ki-elevation-none": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Flat surfaces carry no resting shadow.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-fab-active-bg": {
         "default": null,
         "deprecatedSince": null,
@@ -463,6 +471,22 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Decelerating interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-disabled-low-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface disabled low em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-base-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text base em.",
         "replacement": null,
         "required": false,
         "type": null

@@ -5,14 +5,15 @@ import '#kimen-glyph/chevron-right';
 import '#kimen-glyph/minus';
 
 import { use, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type { AccessibilityActionEvent } from 'react-native';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { passiveAccessibility } from './passive-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
-import { feedbackText, useFeedbackAnnouncement } from './feedback-announcement.js';
+import { feedbackText } from './feedback-announcement.js';
 import { resolveKiTreeItemProps } from './generated/ki-tree-item.js';
 import type { KiTreeItemProps } from './generated/ki-tree-item.js';
+import { KiSpinner } from './ki-spinner.js';
 import { useLocalizer } from './locale-text.js';
 import { navigateNative } from './navigation.js';
 import { disabledAndroidFocus } from './navigation-accessibility.js';
@@ -48,7 +49,6 @@ export function KiTreeItem(props: KiTreeItemProps) {
   const { direction, tokens } = useComponentTheme('ki-tree');
   const [focused, setFocused] = useState(false);
   const [disclosureFocus, setDisclosureFocus] = useState(false);
-  useFeedbackAnnouncement(localized('loadingLabel', loadingLabel), false, row?.loading === true);
   const multiple = row?.mode === 'multiple';
   const selectable = row !== null && row.mode !== 'none';
   const selected = selectable && row.checked === 'true';
@@ -59,7 +59,8 @@ export function KiTreeItem(props: KiTreeItemProps) {
     ? localized('collapseLabel', collapseLabel)
     : localized('expandLabel', expandLabel);
   const role = multiple ? 'checkbox' : link ? 'link' : 'button';
-  const ink = tokens[selected ? 'ki-tree-selected-fg' : 'ki-tree-fg'];
+  const ink =
+    tokens[disabled ? 'ki-tree-icon-fg' : selected ? 'ki-tree-selected-fg' : 'ki-tree-fg'];
   const target = Math.max(
     tokens['ki-layout-touch-target'],
     tokens['ki-tree-item-target'],
@@ -111,11 +112,12 @@ export function KiTreeItem(props: KiTreeItemProps) {
   }
 
   return (
-    <View testID={testID} style={{ direction, marginStart: indentation }}>
+    <View testID={testID} style={{ direction }}>
       <View
         style={{
           direction,
           flexDirection: 'row',
+          paddingStart: indentation,
           backgroundColor: selected ? tokens['ki-tree-selected-bg'] : undefined,
           borderRadius: tokens['ki-tree-item-radius'],
         }}
@@ -194,6 +196,7 @@ export function KiTreeItem(props: KiTreeItemProps) {
             gap: tokens[multiple ? 'ki-tree-item-checkbox-gap' : 'ki-tree-item-gap'],
             paddingInline: tokens['ki-tree-item-padding'],
             alignItems: 'center',
+            alignContent: 'center',
             borderRadius: tokens['ki-tree-item-radius'],
             outlineColor: focused || pressed ? tokens['ki-focus-ring-color'] : undefined,
             outlineWidth: focused || pressed ? tokens['ki-focus-ring-width'] : undefined,
@@ -235,7 +238,7 @@ export function KiTreeItem(props: KiTreeItemProps) {
               style={{
                 color: ink,
                 fontSize: tokens['ki-typography-size-body'],
-                textDecorationLine: selected && !multiple ? 'underline' : undefined,
+                fontWeight: selected ? tokens['ki-typography-weight-body-medium'] : undefined,
               }}
             >
               {row ? row.label : children}
@@ -256,12 +259,9 @@ export function KiTreeItem(props: KiTreeItemProps) {
         {copyAction}
       </View>
       {row?.loading && (
-        <Text
-          accessibilityState={{ busy: true }}
-          style={{ marginStart: target, color: ink, fontSize: tokens['ki-typography-size-body'] }}
-        >
-          {localized('loadingLabel', loadingLabel)}
-        </Text>
+        <View style={{ marginStart: indentation + target }}>
+          <KiSpinner size="sm" showLabel label={localized('loadingLabel', loadingLabel)} />
+        </View>
       )}
     </View>
   );

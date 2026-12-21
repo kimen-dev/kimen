@@ -44,7 +44,18 @@ export function KiTree(props: KiTreeProps) {
   const delivered = useRef<readonly Notice[] | null>(null);
   const rows = readTreeRoster(children, state.inputs, selection);
   const inputs = treeInputs(rows);
-  if (!sameTreeInputs(state.inputs, inputs)) setState({ ...state, inputs });
+  if (!sameTreeInputs(state.inputs, inputs)) {
+    const notices = rows.flatMap((row) => {
+      const previous = state.inputs.get(row.key);
+      return previous &&
+        row.branch &&
+        previous.authoredExpanded !== row.authoredExpanded &&
+        previous.expanded !== row.expanded
+        ? [{ key: row.key, expanded: row.expanded }]
+        : [];
+    });
+    setState({ inputs, notices: [...state.notices, ...notices] });
+  }
 
   function select(key: string) {
     setState((prior) => {

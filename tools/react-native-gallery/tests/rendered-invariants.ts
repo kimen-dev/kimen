@@ -232,9 +232,10 @@ function svgSurface(lineage: readonly TestInstance[]) {
   if (!root) return {};
   const viewBoxWidth = root.props['vbWidth'];
   const parent = root.parent;
-  // An unscaled protrusion joined to the edge of a popup is surface paint.
+  // The overlay arrow continues the panel fill and its boundary, even when
+  // its SVG has a viewBox to accommodate the exposed stroke.
   const callout =
-    viewBoxWidth === undefined &&
+    root.props['testID'] === 'kimen-overlay-arrow' &&
     parent?.props['pointerEvents'] === 'none' &&
     style(parent).position === 'absolute';
   const [canvas] = root.queryAll(
@@ -692,7 +693,11 @@ export function inspectNamedGlyphs(
   for (const node of expected) {
     const label = String(node.props['label'] ?? '');
     const buttons = example.queryAll((host) => control(host) && name(host) === label);
-    const glyphs = [...fixtureNodes(node)]
+    const selected = node.props['selected'] === true || node.props['pressed'] === true;
+    const selectedSlot = node.slots['selectedSlot'];
+    const content = selected && selectedSlot?.length ? selectedSlot : node.children;
+    const glyphs = content
+      .flatMap((child) => [...fixtureNodes(child)])
       .filter(({ tag }) => tag === 'ki-icon' || tag === 'svg')
       .map(({ props }) => props['nativeGlyph'] ?? props['name']);
     for (const glyph of glyphs) {

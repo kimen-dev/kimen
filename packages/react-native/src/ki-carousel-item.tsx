@@ -24,6 +24,8 @@ export function KiCarouselItem(props: KiCarouselItemProps) {
       pointerEvents={hidden ? 'none' : undefined}
       style={{
         flexGrow: 1,
+        minWidth: tokens['ki-layout-spacing-zero'],
+        alignSelf: 'stretch',
         minHeight: tokens['ki-carousel-item-min-block-size'],
         padding: tokens['ki-carousel-item-padding'],
         backgroundColor: tokens['ki-carousel-item-bg'],

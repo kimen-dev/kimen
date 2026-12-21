@@ -11,8 +11,9 @@ import { textMetricNames } from '../generated/registry';
 import type { Appearance, ThemeEntry } from './model';
 
 // Native themes expose semantic sizes and line heights alongside component
-// typography. Relative em tokens are objects and retain their multiplier.
-const textMetrics = new Set(textMetricNames);
+// typography. Relative em tokens retain their multiplier. Scale the stepper
+// breakpoint by the same preview factor so it responds as it would at OS scale.
+const textMetrics = new Set([...textMetricNames, 'ki-stepper-compact-breakpoint']);
 
 function scaledTokens<T extends object>(tokens: T, factor: number): T {
   return Object.fromEntries(

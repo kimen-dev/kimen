@@ -50,11 +50,11 @@ export interface KiTreeItemProps {
    */
   selected?: boolean;
   /**
-   * Called with the tree-wide itemKey after an activation collapses the branch.
+   * Called with the tree-wide itemKey when an existing branch collapses, including an authored expanded change.
    */
   onKiCollapse?: (detail: { item: { key: string } }) => void;
   /**
-   * Called with the tree-wide itemKey after an activation expands the branch.
+   * Called with the tree-wide itemKey when an existing branch expands, including an authored expanded change.
    */
   onKiExpand?: (detail: { item: { key: string } }) => void;
   /**

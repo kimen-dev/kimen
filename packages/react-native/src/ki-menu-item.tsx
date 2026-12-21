@@ -12,6 +12,7 @@ import { resolveKiMenuItemProps } from './generated/ki-menu-item.js';
 import { inlineLabel } from './inline-label.js';
 import { menuItemPresentation, menuItemTextStyle } from './menu-item-presentation.js';
 import { MenuActions, MenuEntry, MenuHostChecked, MenuRadios, MenuRow } from './menu-selection.js';
+import { MenuTrailing } from './menu-trailing.js';
 import { OverlayContent } from './overlay-content.js';
 import { useOverlayValue } from './overlay-value.js';
 import { useComponentTheme } from './theme-context.js';
@@ -37,6 +38,7 @@ export function KiMenuItem(props: KiMenuItemProps) {
   const row = use(MenuRow);
   const hostChecked = use(MenuHostChecked);
   const entry = use(MenuEntry);
+  const trailing = use(MenuTrailing);
   const focusOrder = useActionFocusOrder(entry);
   const radios = use(MenuRadios);
   const id = useId();
@@ -73,11 +75,11 @@ export function KiMenuItem(props: KiMenuItemProps) {
       disabled={disabled}
       {...presentation}
       paint={{
-        fill: selected ? tokens['ki-surface-primary-low-em'] : presentation.paint.fill,
+        fill: selected ? tokens['ki-menu-item-selected-bg'] : presentation.paint.fill,
         ink: disabled
           ? tokens['ki-menu-item-disabled-fg']
           : selected
-            ? tokens['ki-text-primary-on-primary-light']
+            ? tokens['ki-menu-item-selected-fg']
             : presentation.paint.ink,
       }}
     >
@@ -100,13 +102,14 @@ export function KiMenuItem(props: KiMenuItemProps) {
               accessible={false}
               importantForAccessibility="no"
               style={{
-                color: ink,
+                color: disabled ? ink : tokens['ki-menu-meta-fg'],
                 fontSize: tokens['ki-menu-meta-font-size'],
               }}
             >
               {shortcut}
             </Text>
           )}
+          {trailing}
           {checkable && selected && (
             <DecorativeGlyph
               name="check"

@@ -3,7 +3,7 @@ import { Children, cloneElement, isValidElement } from 'react';
 import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 
-import { avatarSize } from './avatar-layout.js';
+import { avatarExtent, avatarSize } from './avatar-layout.js';
 import { resolveKiAvatarGroupProps } from './generated/ki-avatar-group.js';
 import type { KiAvatarGroupProps } from './generated/ki-avatar-group.js';
 import { KiAvatar } from './ki-avatar.js';
@@ -15,7 +15,8 @@ export type { KiAvatarGroupProps } from './generated/ki-avatar-group.js';
 /** Stacks a capped roster of avatars with an accessible count of the remainder. */
 export function KiAvatarGroup(props: KiAvatarGroupProps): ReactElement {
   const { children, max, size, testID } = resolveKiAvatarGroupProps(props);
-  const { boldText, direction, tokens } = useComponentTheme('ki-avatar-group', 'ki-avatar');
+  const theme = useComponentTheme('ki-avatar-group', 'ki-avatar');
+  const { boldText, direction, tokens } = theme;
   const members = Children.toArray(children).filter(
     (child): child is ReactElement<KiAvatarProps> =>
       isValidElement<KiAvatarProps>(child) && child.type === KiAvatar,
@@ -23,10 +24,19 @@ export function KiAvatarGroup(props: KiAvatarGroupProps): ReactElement {
   const visible = avatarVisibleCount(members.length, max);
   const remainder = members.length - visible;
   const step = avatarSize(size);
-  const extent = tokens[`ki-avatar-${step}-size`];
-  const overlap = tokens[`ki-avatar-group-${step}-overlap`];
+  const extent = avatarExtent(step, theme);
   const padding = tokens[`ki-avatar-group-${step}-counter-padding-inline`];
   const zero = tokens['ki-layout-spacing-zero'];
+  // Only the part of the face outside the initials' inscribed square may be covered.
+  const ring = tokens['ki-avatar-group-ring-width'];
+  const overlap = Math.max(
+    zero,
+    Math.min(tokens[`ki-avatar-group-${step}-overlap`], (extent * (1 - Math.SQRT1_2)) / 2 - ring),
+  );
+  const counterOverlap = Math.max(
+    zero,
+    Math.min(overlap, padding - ring - tokens['ki-avatar-group-counter-border-width']),
+  );
   const weight = boldText
     ? tokens['ki-typography-weight-body-bold']
     : tokens['ki-avatar-font-weight'];
@@ -61,7 +71,7 @@ export function KiAvatarGroup(props: KiAvatarGroupProps): ReactElement {
       {remainder > 0 && (
         <View
           style={{
-            marginStart: -overlap,
+            marginStart: -counterOverlap,
             justifyContent: 'center',
             alignItems: 'center',
             minWidth: extent,

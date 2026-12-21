@@ -241,3 +241,40 @@ it('S5 S6 keeps the active panel through forward and backward Android traversal 
   expect(alerts).toBeSelected();
   expect(change).toHaveBeenCalledTimes(1);
 });
+
+it('S9 uses medium tab metrics for unknown sizes and keeps the primary indicator at the target bottom', async () => {
+  await renderNavigation(
+    <KiTabs size={'unknown' as 'md'}>
+      <KiTab value="email">Email</KiTab>
+    </KiTabs>,
+    tabGroups,
+  );
+  const selected = screen.getByRole('tab', { name: 'Email' });
+  expect(styles(selected).minHeight).toBe(44);
+  expect(styles(screen.getByText('Email')).fontSize).toBe(13);
+  expect(
+    selected.queryAll(
+      (node) =>
+        styles(node).position === 'absolute' &&
+        styles(node).height === 3 &&
+        node.parent !== null &&
+        styles(node.parent).flexGrow === 1,
+    ),
+  ).toHaveLength(1);
+});
+
+it('S9 uses reading typography and compact spacing in a plain panel', async () => {
+  await renderNavigation(
+    <KiTabPanel value="email" testID="panel">
+      Email delivery preferences
+    </KiTabPanel>,
+    tabGroups,
+    { density: 'compact' },
+  );
+  expect(styles(screen.getByText('Email delivery preferences'))).toMatchObject({
+    fontSize: 15,
+    fontWeight: 500,
+    lineHeight: 24,
+  });
+  expect(styles(screen.getByTestId('panel')).paddingInline).toBe(7.5);
+});

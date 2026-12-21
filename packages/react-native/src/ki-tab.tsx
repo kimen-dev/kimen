@@ -106,6 +106,7 @@ export function KiTab(props: KiTabProps): ReactElement | null {
           <View
             style={{
               direction,
+              flexGrow: 1,
               flexDirection: stacked ? 'column' : 'row',
               alignItems: 'center',
               justifyContent: 'center',

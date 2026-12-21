@@ -12,6 +12,7 @@ const data = { base: [{
   "ki-drawer-radius": 16,
   "ki-drawer-shadow": [{"offsetX":0,"offsetY":4,"blurRadius":12,"spreadDistance":0,"color":"rgba(24, 22, 19, 0.07)","inset":false},{"offsetX":0,"offsetY":20,"blurRadius":44,"spreadDistance":0,"color":"rgba(24, 22, 19, 0.12)","inset":false},{"offsetX":0,"offsetY":18,"blurRadius":40,"spreadDistance":0,"color":"transparent","inset":false}],
   "ki-drawer-size": 288,
+  "ki-drawer-footer-divider-width": 1,
 }, {}], dark: [{"ki-drawer-bg":"#22201d","ki-drawer-fg":"#edebe7","ki-drawer-handle-color":"#7f7c77","ki-drawer-shadow":[{"offsetX":0,"offsetY":4,"blurRadius":12,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.45)","inset":false},{"offsetX":0,"offsetY":20,"blurRadius":44,"spreadDistance":0,"color":"transparent","inset":false},{"offsetX":0,"offsetY":18,"blurRadius":40,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.55)","inset":false}]},{}], profiles: {
   "light/default/contrast-more": [{"ki-drawer-handle-color":"#000000a3"},{}],
   "dark/default/contrast-more": [{"ki-drawer-handle-color":"#ffffffa3"},{}],

@@ -5,15 +5,19 @@ import { KiCarousel } from '@kimen/react-native/ki-carousel';
 import type { KiCarouselProps } from '@kimen/react-native/ki-carousel';
 import { KiCarouselItem } from '@kimen/react-native/ki-carousel-item';
 import { tokens as carousel } from '@kimen/react-native/theme/onmars/ki-carousel';
+import { tokens as indicator } from '@kimen/react-native/theme/onmars/ki-indicator';
 import { tokens as slide } from '@kimen/react-native/theme/onmars/ki-carousel-item';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { tokens as materialCarousel } from '@kimen/react-native/theme/material3/ki-carousel';
+import { tokens as materialSlide } from '@kimen/react-native/theme/material3/ki-carousel-item';
 import { afterEach, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { createRef } from 'react';
 import { AccessibilityInfo, I18nManager, Platform, Pressable, Text } from 'react-native';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { action, layout } from './overlay-support.js';
-import { announce, styles } from './support.js';
+import { announce, first, reducedMotionTheme, styles, svgStrokeColor } from './support.js';
 
 const groups = [carousel, slide];
 const highlights = (count = 3) =>
@@ -234,4 +238,140 @@ it('S13 S14 S15 S17 S29 S30 S31 keeps contrast outlines and token paint on large
   await fireEvent.press(next);
   expect(position(2, 3)).toBeOnTheScreen();
   expect(change).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+  { name: 'onmars', theme: selectNativeTheme, groups, scheme: 'light' as const },
+  {
+    name: 'material3',
+    theme: material,
+    groups: [materialCarousel, materialSlide],
+    scheme: 'dark' as const,
+  },
+])(
+  'S6 S27 S28 allocates identical large slides and substantial previews at both endpoints in $name',
+  async ({ theme, groups: activeGroups, scheme }) => {
+    const content = (current: number, layoutMode: 'multi-browse' | 'hero') => (
+      <KiCarousel label="Highlights" current={current} layout={layoutMode}>
+        {Array.from({ length: 3 }, (_, index) => (
+          <KiCarouselItem
+            key={index}
+            testID={`slide-${String(index)}`}
+            preview={`Preview ${String(index)}`}
+          >
+            {`Long title ${String(index)} with a description that wraps at large text.`}
+          </KiCarouselItem>
+        ))}
+      </KiCarousel>
+    );
+    const large = { theme, scheme, tokens: { 'ki-typography-size-body': 32 } };
+    const view = await renderNavigation(content(1, 'multi-browse'), activeGroups, large);
+    await fireEvent(viewport(), 'layout', layout(360, 240));
+    const widths = (index: number) => {
+      const item = screen.getByTestId(`slide-${String(index)}`);
+      const page = item.parent?.parent;
+      if (!page) throw new Error('Expected the slide page');
+      return page.children
+        .filter((child) => typeof child !== 'string')
+        .map((child) => Number(styles(child).width));
+    };
+    const firstWidths = widths(0);
+    expect(firstWidths).toHaveLength(3);
+    expect(firstWidths[0]).toBeGreaterThan(180);
+    expect(firstWidths[1]).toBeGreaterThan(80);
+    expect(firstWidths[2]).toBeGreaterThan(35);
+    expect(firstWidths.reduce((sum, width) => sum + width, 0)).toBeCloseTo(336);
+    expect(styles(screen.getByTestId('slide-0')).minWidth).toBe(0);
+    const firstPage = screen.getByTestId('slide-0').parent?.parent;
+    if (!firstPage) throw new Error('Expected the first carousel page');
+    await fireEvent(firstPage, 'layout', layout(360, 240));
+    expect(styles(viewport()).height).toBe(240);
+    await fireEvent(viewport(), 'layout', layout(340, 240));
+    expect(styles(viewport()).height).toBeUndefined();
+    await fireEvent(viewport(), 'layout', layout(360, 240));
+    await view.rerender(navigationThemed(content(3, 'multi-browse'), activeGroups, large));
+    expect(widths(2)).toEqual([...firstWidths].reverse());
+    expect(
+      screen.getByText('Long title 2 with a description that wraps at large text.'),
+    ).toBeOnTheScreen();
+    await view.rerender(navigationThemed(content(1, 'hero'), activeGroups, large));
+    expect(widths(0)[1]).toBeGreaterThan(40);
+    expect(widths(0)[0]).toBeLessThan(360);
+  },
+);
+
+it.each([
+  { name: 'onmars', theme: selectNativeTheme, groups, scheme: 'light' as const },
+  {
+    name: 'material3',
+    theme: material,
+    groups: [materialCarousel, materialSlide],
+    scheme: 'dark' as const,
+  },
+])(
+  'S13 S29 S30 S31 paints unavailable endpoint controls distinctly in $name even on hover',
+  async ({ theme, groups: activeGroups, scheme }) => {
+    const view = await renderNavigation(
+      <KiCarousel label="Highlights">{highlights()}</KiCarousel>,
+      activeGroups,
+      { theme, scheme },
+    );
+    const previous = action('Previous slide');
+    const next = action('Next slide');
+    expect(previous).toBeDisabled();
+    const disabled = styles(previous);
+    expect(disabled.borderStyle).toBe('dashed');
+    expect(disabled.borderColor).not.toBe(styles(next).borderColor);
+    expect(disabled.backgroundColor).not.toBe(styles(next).backgroundColor);
+    const glyph = (button: typeof next) =>
+      first(button.queryAll((node) => node.type.startsWith('RNSVGGroup')));
+    expect(svgStrokeColor(glyph(previous))).not.toBe(svgStrokeColor(glyph(next)));
+    await fireEvent(previous, 'hoverIn');
+    expect(styles(previous)).toEqual(disabled);
+    await view.rerender(
+      navigationThemed(
+        <KiCarousel label="Highlights" current={3}>
+          {highlights()}
+        </KiCarousel>,
+        activeGroups,
+        { theme, scheme },
+      ),
+    );
+    expect(action('Next slide')).toBeDisabled();
+    expect(styles(action('Next slide')).borderStyle).toBe('dashed');
+    expect(styles(action('Previous slide')).borderStyle).toBe('solid');
+  },
+);
+
+it('S18 S29 uses the supplied indicator theme and groups navigation at the trailing edge', async () => {
+  await renderNavigation(
+    <KiCarousel label="Highlights">{highlights()}</KiCarousel>,
+    [...groups, indicator],
+    { theme: reducedMotionTheme },
+  );
+  expect(position(1, 3)).toBeOnTheScreen();
+  expect(screen.queryByText('1 of 3')).toBeNull();
+  expect(
+    screen.getByLabelText('Slide position, 1 / 3', { includeHiddenElements: true }),
+  ).toBeOnTheScreen();
+  expect(action('Previous slide').parent).toBe(action('Next slide').parent);
+  await fireEvent.press(action('Next slide'));
+  expect(position(2, 3)).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText('Slide position, 2 / 3', { includeHiddenElements: true }),
+  ).toBeOnTheScreen();
+});
+
+it('S18 S26 bounds a long position indicator to the measured viewport', async () => {
+  await renderNavigation(
+    <KiCarousel label="Highlights">{highlights(20)}</KiCarousel>,
+    [...groups, indicator],
+    { theme: reducedMotionTheme },
+  );
+  await fireEvent(viewport(), 'layout', layout(180, 240));
+  expect(position(1, 20)).toBeOnTheScreen();
+  expect(screen.getByText('1 of 20', { includeHiddenElements: true })).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText('Slide position, 1 / 11', { includeHiddenElements: true }),
+  ).toBeOnTheScreen();
 });

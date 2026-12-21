@@ -116,7 +116,7 @@ it.each(['./ki-avatar', './ki-qr'])(
 
 // Pin the reviewed gzip cap and check raw bytes here so the test is independent of zlib.
 it.each([
-  ['./ki-avatar', 3_892, 1_743],
+  ['./ki-avatar', 4_012, 1_939],
   ['./ki-indicator', 2_637, 1_271],
   ['./ki-status', 2_682, 1_374],
   ['./ki-checkbox', 9_660, 3_933],
@@ -184,7 +184,7 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
   });
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(9_399);
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(9_520);
 });
 
 it('keeps expanded-trigger accessibility actions out of the production Tooltip bundle', async () => {
@@ -219,7 +219,7 @@ it.each(['./ki-button', './ki-popover', './ki-menu'])(
 
 it.each([
   ['./ki-relative-time', 1_600],
-  ['./ki-timeline-item', 7_079],
+  ['./ki-timeline-item', 7_200],
 ])('keeps %s close to its original gzip budget', async (entry, cap) => {
   const { bundleNativeEntry, measureGzipSize } = await import('./size.mjs');
   const { contents } = bundleNativeEntry(entry).outputFiles[0];

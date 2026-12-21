@@ -164,6 +164,33 @@ test('S1 S2 S3 S4 S5: the packed guide compiles and renders an app-owned theme',
     assert.equal(seen, 18);
   });
 
+  await t.test(
+    'S2: native overlay projections preserve authored action paint and stronger edges',
+    () => {
+      const input = cloneCompiled(compiled);
+      input.profiles['light/default/default']['ki-button-primary-neutral-rest-bg'].value =
+        '#123456';
+      input.profiles['light/default/default']['ki-popover-border'].value = '#654321';
+      input.profiles['light/default/contrast-more']['ki-outline-control'].value = '#333333';
+      const { groups } = api.createNativeTheme(input);
+      const select = (tag, options = {}) =>
+        groups.find(({ component }) => component === tag).select(options);
+      assert.equal(select('ki-dialog')['ki-dialog-confirm-primary-rest-bg'], '#123456');
+      assert.equal(
+        select('ki-notification-center')['ki-notification-center-panel-border'],
+        '#654321',
+      );
+      const contrast = { increasedContrast: true };
+      assert.equal(select('ki-menu', contrast)['ki-menu-border'], '#333333');
+      assert.equal(select('ki-popover', contrast)['ki-popover-border'], '#333333');
+      assert.equal(select('ki-tooltip', contrast)['ki-tooltip-rich-border-color'], '#333333');
+      assert.equal(
+        select('ki-notification-center', contrast)['ki-notification-center-panel-border'],
+        '#333333',
+      );
+    },
+  );
+
   await t.test('S2: a resolved DTCG color object projects to the same sRGB color as CSS', () => {
     const input = cloneCompiled(compiled);
     input.profiles['light/default/default']['ki-card-bg'] = {

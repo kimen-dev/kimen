@@ -108,7 +108,10 @@ on its first action. Set `open={false}` to cancel the pending request.
 
 ## Notification feed
 
-The `ki-notification-center` group themes the bell, filters and feed. Pass
+Supply the `ki-notification-center`, `ki-button`, `ki-icon-button`,
+`ki-counter`, `ki-segmented-control`, `ki-avatar`, `ki-feature-icon` and
+`ki-icon` groups for the feed. A standalone `KiNotification` uses the
+`ki-notification`, `ki-notification-center`, `ki-avatar`, `ki-feature-icon` and `ki-icon` groups. Pass
 `items` with stable IDs or author direct `KiNotification` children. Group names
 are supplied by the host. A row is one named accessibility element, with
 secondary actions in its accessibility action list. Sighted touch users get

@@ -2,7 +2,7 @@
 // @spec:022-ki-icon-button
 import { AuthoredField, renderPassiveForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { AccessibilityInfo, Platform, Text } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { KiIcon } from '@kimen/react-native/ki-icon';
 import { KiIconButton } from '@kimen/react-native/ki-icon-button';
@@ -264,7 +264,7 @@ it('S29 S30 uses active paint and shadow and disabled tone paint', async () => {
   expect(painted()).toMatchObject({
     backgroundColor: '#123456',
     borderColor: '#556677',
-    boxShadow: [expect.objectContaining({ offsetX: 2, offsetY: 3 })],
+    boxShadow: expect.arrayContaining([expect.objectContaining({ offsetX: 2, offsetY: 3 })]),
   });
   expect(painted().outlineWidth).toBeGreaterThan(0);
   expect(hosts('RNSVGGroup').some((node) => paint(node.props.stroke) === paint('#fedcba'))).toBe(
@@ -356,4 +356,47 @@ it('S9 runs the icon action without submitting an enclosing form', async () => {
   expect(clear).toHaveBeenCalledTimes(1);
   expect(onKiSubmit).not.toHaveBeenCalled();
   expect(await form.getFormData()).toEqual([['keyword', 'incident']]);
+});
+
+it('S6 keeps a large decorative counter beside the glyph face', async () => {
+  await renderThemed(
+    <KiIconButton label="Refresh" counter={<Text>999</Text>}>
+      <KiIcon name="x" />
+    </KiIconButton>,
+  );
+  const slot = first(
+    [screen.getByText('999', { includeHiddenElements: true }).parent].filter(
+      (node) => node !== null,
+    ),
+  );
+  // The count takes its own intrinsic width in the control's row, so it cannot cover the glyph.
+  expect(styles(slot)).toMatchObject({ flexShrink: 0, alignSelf: 'flex-start' });
+  expect(styles(slot).position).toBeUndefined();
+  expect(styles(button()).flexDirection).toBe('row');
+});
+
+it.each([
+  ['xs', 16],
+  ['sm', 18],
+  ['md', 20],
+  ['lg', 24],
+  ['xl', 28],
+] as const)('S26 keeps the %s onmars icon button glyph scale', async (size, width) => {
+  await renderThemed(
+    <KiIconButton label={label} size={size}>
+      <KiIcon name="x" />
+    </KiIconButton>,
+  );
+  expect(svgHost().props.bbWidth).toBe(width);
+});
+
+it('S19 preserves the onmars circular unselected and rounded-square selected icon toggle', async () => {
+  await renderThemed(
+    <KiIconButton toggle variant="outline" label={label}>
+      <KiIcon name="x" />
+    </KiIconButton>,
+  );
+  expect(painted('togglebutton').borderRadius).toBeGreaterThanOrEqual(20);
+  await fireEvent.press(screen.getByRole('togglebutton', { name: label }));
+  expect(painted('togglebutton').borderRadius).toBe(10);
 });

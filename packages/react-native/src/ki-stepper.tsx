@@ -28,10 +28,15 @@ function isStep(child: ReactNode): child is ReactElement<KiStepProps> {
 export function KiStepper(props: KiStepperProps): ReactElement {
   const resolved = resolveKiStepperProps(props);
   const { children, label, orientation } = resolved;
-  const { direction, fontScale, tokens } = useComponentTheme('ki-stepper', 'ki-step', 'ki-icon');
+  const { direction, fontScale, reducedMotion, tokens } = useComponentTheme(
+    'ki-stepper',
+    'ki-step',
+    'ki-icon',
+  );
   const focus = useFocusOutline();
   const [width, setWidth] = useState(0);
   const [expanded, setExpanded] = useState(false);
+  const [pressed, setPressed] = useState(false);
   const localized = useLocalizer('ki-stepper');
   const english = stepperLabels(resolved);
   const labels = {
@@ -52,7 +57,15 @@ export function KiStepper(props: KiStepperProps): ReactElement {
       return { child, state: resolved };
     });
   const total = steps.length;
-  const threshold = tokens['ki-stepper-compact-breakpoint'] * Math.max(fontScale, 1);
+  const scale = Math.max(fontScale, 1);
+  const gap = tokens['ki-layout-spacing-sm'];
+  const minimumStep =
+    tokens['ki-stepper-dot-size'] + gap + tokens['ki-layout-spacing-17xl'] * scale;
+  const minimumRow =
+    total * minimumStep +
+    Math.max(0, total - 1) *
+      (tokens['ki-layout-spacing-md'] + gap + tokens['ki-layout-spacing-xs']);
+  const threshold = Math.max(tokens['ki-stepper-compact-breakpoint'] * scale, minimumRow);
   const horizontal = orientation !== 'vertical' && width >= threshold;
   const compact = orientation !== 'vertical' && !horizontal;
   const visible = !compact || expanded;
@@ -88,28 +101,48 @@ export function KiStepper(props: KiStepperProps): ReactElement {
             {...disclosureActions(expanded, false, setExpanded)}
             onAccessibilityTap={activate}
             onPress={activate}
+            onPressIn={() => {
+              setPressed(true);
+            }}
+            onPressOut={() => {
+              setPressed(false);
+            }}
             style={{
               direction,
-              backgroundColor: tokens['ki-stepper-summary-bg'],
-              flexDirection: 'row',
-              alignItems: 'center',
               alignSelf: 'flex-start',
-              gap: tokens['ki-layout-spacing-sm'],
+              justifyContent: 'center',
               minHeight: tokens['ki-layout-touch-target'],
               minWidth: tokens['ki-layout-touch-target'],
               ...focus.outline,
             }}
           >
-            <Text style={[summaryStyle, { flexShrink: 1 }]}>{summary}</Text>
-            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <GlyphPresentationContext.Provider
-                value={{
-                  color: tokens['ki-stepper-summary-fg'],
-                  size: tokens['ki-stepper-glyph-size'],
-                }}
-              >
-                <KiIcon name={expanded ? 'chevron-up' : 'chevron-down'} />
-              </GlyphPresentationContext.Provider>
+            <View
+              style={{
+                direction,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: tokens['ki-layout-spacing-sm'],
+                minHeight: tokens['ki-layout-touch-target'],
+                minWidth: tokens['ki-layout-touch-target'],
+                backgroundColor:
+                  tokens[pressed ? 'ki-state-layer-pressed' : 'ki-stepper-summary-bg'],
+                transform:
+                  pressed && !reducedMotion
+                    ? [{ scale: tokens['ki-motion-scale-pressed'] }]
+                    : undefined,
+              }}
+            >
+              <Text style={[summaryStyle, { flexShrink: 1 }]}>{summary}</Text>
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <GlyphPresentationContext.Provider
+                  value={{
+                    color: tokens['ki-stepper-summary-fg'],
+                    size: tokens['ki-stepper-glyph-size'],
+                  }}
+                >
+                  <KiIcon name={expanded ? 'chevron-up' : 'chevron-down'} />
+                </GlyphPresentationContext.Provider>
+              </View>
             </View>
           </Pressable>
         ) : (
@@ -131,7 +164,7 @@ export function KiStepper(props: KiStepperProps): ReactElement {
           direction,
           display: visible ? 'flex' : 'none',
           flexDirection: horizontal ? 'row' : 'column',
-          flexWrap: horizontal ? 'wrap' : 'nowrap',
+          flexWrap: 'nowrap',
           gap: horizontal ? tokens['ki-layout-spacing-md'] : tokens['ki-layout-spacing-xl'],
         }}
       >
@@ -143,7 +176,6 @@ export function KiStepper(props: KiStepperProps): ReactElement {
               label: labels[state],
               index: index + 1,
               horizontal,
-              availableWidth: width,
               ends: index === total - 1,
             }}
           >

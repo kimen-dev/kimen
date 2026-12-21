@@ -16,7 +16,7 @@ import { KeyedOverlayModal } from './overlay-keyed-modal.js';
 import { useAuthoredOverlayEntry } from './overlay-authored-entry.js';
 import { focusOverlayField } from './overlay-focus.js';
 import { useOverlayMotion } from './overlay-motion.js';
-import { useComponentTheme } from './theme-context.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type {
   KiDrawerCloseDetail,
@@ -48,6 +48,7 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
     closeGuard.current = props.onKiClose;
   }, [props.onKiClose]);
   const { direction, increasedContrast, reducedMotion, tokens } = useComponentTheme('ki-drawer');
+  const available = useThemeContext().value.tokens;
   const { insets } = useOverlayInsets();
   const localized = useLocalizer('ki-drawer');
   const { close, open, modal, attempt, restoration, isCurrent, shown, settled } =
@@ -216,7 +217,8 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
               style={{
                 fontFamily: tokens['ki-drawer-heading-font-family'],
                 fontSize: tokens['ki-typography-size-title-2'],
-                fontWeight: tokens['ki-typography-weight-body-medium'],
+                fontWeight: tokens['ki-typography-weight-body-semibold'],
+                lineHeight: tokens['ki-typography-line-height-title-2'],
                 color: ink,
               }}
             >
@@ -249,6 +251,11 @@ function DrawerPresentation(props: ReturnType<typeof resolveKiDrawerProps>) {
           <View
             style={{
               padding,
+              borderTopColor: tokens['ki-outline-low-em'],
+              borderTopWidth:
+                tokens['ki-drawer-footer-divider-width'] ??
+                available['ki-dialog-divider-width'] ??
+                tokens['ki-outline-hairline-width'],
               flexDirection: 'row',
               flexWrap: 'wrap',
               justifyContent: 'flex-end',

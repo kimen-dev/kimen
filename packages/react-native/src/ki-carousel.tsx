@@ -26,6 +26,8 @@ import type { ComponentRef, ReactElement } from 'react';
 import { AccessibilityInfo, PixelRatio, Platform, ScrollView, Text, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
+import { normalizeIndicatorCount } from '#kimen-shared/ki-indicator-position';
+import { KiIndicator } from './ki-indicator.js';
 import { useLocalizer } from './locale-text.js';
 import { passiveAccessibility } from './passive-focus.js';
 import { CarouselControl } from './carousel-control.js';
@@ -36,7 +38,7 @@ import { resolveKiCarouselProps } from './generated/ki-carousel.js';
 import type { KiCarouselProps } from './generated/ki-carousel.js';
 import { NavigationName } from './navigation-accessibility.js';
 import { OverlayContent } from './overlay-content.js';
-import { useComponentTheme } from './theme-context.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { CarouselSlideChangeDetail, KiCarouselProps } from './generated/ki-carousel.js';
 
@@ -73,8 +75,12 @@ export function KiCarousel(props: KiCarouselProps) {
     slidesPerView,
     testID,
   } = resolveKiCarouselProps(props);
-  const { direction, reducedMotion, tokens } = useComponentTheme('ki-carousel', 'ki-carousel-item');
+  const { direction, reducedMotion, fontScale, tokens } = useComponentTheme(
+    'ki-carousel',
+    'ki-carousel-item',
+  );
   const zero = tokens['ki-layout-spacing-zero'];
+  const hasIndicator = useThemeContext().groups.has('ki-indicator');
   const localized = useLocalizer('ki-carousel');
   const carouselRoleDescription = localized('carouselRoleDescription', carouselRoleDescriptionProp);
   const nextLabel = localized('nextLabel', nextLabelProp);
@@ -85,7 +91,10 @@ export function KiCarousel(props: KiCarouselProps) {
   const slideLabel = localized('slideLabel', slideLabelProp);
   const slideRoleDescription = localized('slideRoleDescription', slideRoleDescriptionProp);
   const [width, setWidth] = useState(zero);
-  const [pageHeights, setPageHeights] = useState<ReadonlyMap<string, number>>(() => new Map());
+  const [pageHeights, setPageHeights] = useState<{
+    geometry: string;
+    values: ReadonlyMap<string, number>;
+  }>(() => ({ geometry: '', values: new Map() }));
   const [screenReader, setScreenReader] = useState<boolean | null>(null);
   const [stopped, setStopped] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -112,15 +121,62 @@ export function KiCarousel(props: KiCarouselProps) {
     setState({ authored, index, source: 'host' });
 
   const text = carouselPositionText(slideLabel, index, count);
+  const indicatorLimit = normalizeIndicatorCount(count);
+  const indicatorCapacity =
+    hasIndicator && width > zero
+      ? Math.max(
+          1,
+          Math.floor(
+            (width - tokens['ki-indicator-dot-current-inline-size']) /
+              (tokens['ki-indicator-dot-inline-size'] + tokens['ki-indicator-gap']),
+          ) + 1,
+        )
+      : indicatorLimit;
+  const indicatorCount = Math.min(indicatorLimit, indicatorCapacity);
+  const indicatorStart = indicatorCount
+    ? Math.floor((index - 1) / indicatorCount) * indicatorCount
+    : zero;
   const interval = rotationInterval(autoplay);
   const canRotate = interval > 0 && limit > 1;
   const wantsRotation = carouselWantsRotation(canRotate, stopped, loop, index, limit);
   const allowed = !reducedMotion && screenReader === false;
   const rotating = wantsRotation && allowed && !hovered;
   const fullScreen = layout === 'full-screen';
-  const height = pageHeights.get(String(items[index - 1]?.key));
   const gap = tokens['ki-carousel-gap'];
   const itemWidth = Math.max(zero, (width - (view - 1) * gap) / view);
+  const pageWidth = width ? itemWidth : tokens['ki-carousel-intrinsic-inline-size'];
+  // Match the web layout proportions within a measured page, independent of slide content.
+  const multi = layout === 'multi-browse';
+  const previewsPerPage = Math.min(count - 1, multi ? 2 : 1);
+  const available = Math.max(zero, pageWidth - Math.max(zero, previewsPerPage) * gap);
+  const minimum = Math.min(tokens['ki-carousel-preview-min-inline-size'], available / 3);
+  const smallWidth = multi
+    ? Math.max(minimum, available * 0.13)
+    : layout === 'hero'
+      ? Math.min(pageWidth * 0.35, Math.max(minimum, pageWidth * 0.18))
+      : Math.max(zero, available - pageWidth * 0.8);
+  const mediumWidth = multi
+    ? Math.max(minimum, available * (previewsPerPage === 2 ? 0.29 : 0.29 / 0.87))
+    : smallWidth;
+  const largeWidth = Math.max(
+    zero,
+    available -
+      (previewsPerPage > 0 ? mediumWidth : zero) -
+      (previewsPerPage > 1 ? smallWidth : zero),
+  );
+  const heightGeometry = [
+    pageWidth,
+    largeWidth,
+    layout,
+    fontScale,
+    tokens['ki-typography-size-body'],
+    tokens['ki-carousel-item-padding'],
+    tokens['ki-carousel-item-min-block-size'],
+  ].join('/');
+  const height =
+    pageHeights.geometry === heightGeometry
+      ? pageHeights.values.get(String(items[index - 1]?.key))
+      : undefined;
   const pitch = itemWidth + gap;
   const offsets = items.slice(0, limit).map((_, offset) => offset * pitch);
   const androidRTL = direction === 'rtl' && Platform.OS === 'android';
@@ -321,7 +377,7 @@ export function KiCarousel(props: KiCarouselProps) {
   const pause = () => {
     if (canRotate) setStopped(true);
   };
-  const previewLayout = layout !== 'single' && !fullScreen;
+  const previewLayout = layout !== 'single' && !fullScreen && count > 1;
   const controls = {
     previous: direction === 'rtl' ? 'chevron-right' : 'chevron-left',
     next: direction === 'rtl' ? 'chevron-left' : 'chevron-right',
@@ -409,7 +465,8 @@ export function KiCarousel(props: KiCarouselProps) {
                   importantForAccessibility="no-hide-descendants"
                   pointerEvents="none"
                   style={{
-                    flex: size === 'medium' ? 2 : 1,
+                    width: size === 'medium' ? mediumWidth : smallWidth,
+                    flexShrink: 0,
                     backgroundColor: tokens['ki-carousel-item-bg'],
                     borderRadius: tokens['ki-carousel-radius'],
                     overflow: 'hidden',
@@ -426,18 +483,29 @@ export function KiCarousel(props: KiCarouselProps) {
               key={key}
               onLayout={({ nativeEvent }) => {
                 const next = nativeEvent.layout.height;
-                setPageHeights((previous) =>
-                  previous.get(key) === next ? previous : new Map(previous).set(key, next),
-                );
+                setPageHeights((previous) => {
+                  const values =
+                    previous.geometry === heightGeometry
+                      ? previous.values
+                      : new Map<string, number>();
+                  return values.get(key) === next
+                    ? previous
+                    : { geometry: heightGeometry, values: new Map(values).set(key, next) };
+                });
               }}
               style={{
-                width: width ? itemWidth : undefined,
+                width: pageWidth,
                 flexDirection: previewLayout ? 'row' : 'column',
                 gap: previewLayout ? gap : undefined,
               }}
             >
               {finalMulti && previews}
-              <View style={{ flex: previewLayout ? 4 : undefined, flexGrow: 1 }}>
+              <View
+                style={{
+                  width: previewLayout && (multi || neighbors.length) ? largeWidth : pageWidth,
+                  flexShrink: 0,
+                }}
+              >
                 <CarouselItemContext.Provider
                   value={{
                     name: carouselPositionText(slideLabel, position, count),
@@ -465,35 +533,64 @@ export function KiCarousel(props: KiCarouselProps) {
             gap: tokens['ki-carousel-control-gap'],
           }}
         >
-          {navigation && (
-            <CarouselControl
-              label={previousLabel}
-              glyph={controls.previous}
-              disabled={limit === 1 || (!loop && index === 1)}
-              pause={pause}
-              onActivate={() => nextRequest.current?.move(-1, 'control')}
-            />
-          )}
           {pagination && (
-            <Text
+            <View
               {...passiveAccessibility()}
               accessibilityLabel={`${positionLabel}, ${text}`}
               style={{
-                color: tokens['ki-text-high-em'],
-                fontSize: tokens['ki-typography-size-body'],
+                flexShrink: 1,
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap: tokens['ki-carousel-control-gap'],
               }}
             >
-              {text}
-            </Text>
+              {hasIndicator && (
+                <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  <KiIndicator
+                    label={positionLabel}
+                    count={Math.min(indicatorCount, count - indicatorStart)}
+                    current={index - indicatorStart}
+                  />
+                </View>
+              )}
+              {(!hasIndicator || count > indicatorCount) && (
+                <Text
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  style={{
+                    color: tokens['ki-text-high-em'],
+                    fontSize: tokens['ki-typography-size-body'],
+                  }}
+                >
+                  {text}
+                </Text>
+              )}
+            </View>
           )}
           {navigation && (
-            <CarouselControl
-              label={nextLabel}
-              glyph={controls.next}
-              disabled={limit === 1 || (!loop && index === limit)}
-              pause={pause}
-              onActivate={() => nextRequest.current?.move(1, 'control')}
-            />
+            <View
+              style={{
+                flexDirection: 'row',
+                marginStart: 'auto',
+                gap: tokens['ki-carousel-control-gap'],
+              }}
+            >
+              <CarouselControl
+                label={previousLabel}
+                glyph={controls.previous}
+                disabled={limit === 1 || (!loop && index === 1)}
+                pause={pause}
+                onActivate={() => nextRequest.current?.move(-1, 'control')}
+              />
+              <CarouselControl
+                label={nextLabel}
+                glyph={controls.next}
+                disabled={limit === 1 || (!loop && index === limit)}
+                pause={pause}
+                onActivate={() => nextRequest.current?.move(1, 'control')}
+              />
+            </View>
           )}
         </View>
       )}

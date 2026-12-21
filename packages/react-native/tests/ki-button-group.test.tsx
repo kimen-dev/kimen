@@ -133,6 +133,9 @@ it('S4 joins the menu anchor to Save and activates only the requested action', a
   expect(primaryPaint.borderTopEndRadius).toBe(0);
   expect(triggerPaint.borderTopStartRadius).toBe(0);
   expect(triggerPaint.backgroundColor).toBe(primaryPaint.backgroundColor);
+  expect(primaryPaint.minHeight).toBe(48);
+  expect(triggerPaint.minHeight).toBe(48);
+  expect(styles(trigger())).toMatchObject({ flexDirection: 'row', alignSelf: 'stretch' });
 
   await fireEvent.press(trigger(), { nativeEvent: {} });
   expect(state(trigger()).expanded).toBe(true);
@@ -321,3 +324,23 @@ it.each(['disabled', 'loading'] as const)(
     expect(controlPaint(findTrigger()).outlineColor).toBe(outline);
   },
 );
+
+it('S2 keeps attached faces intrinsic with separate touch targets', async () => {
+  await renderNavigation(
+    <KiButtonGroup attached label="Editing">
+      <KiButton>Undo</KiButton>
+      <KiIconButton label="More" />
+    </KiButtonGroup>,
+    groups,
+  );
+  for (const name of ['Undo', 'More']) {
+    const action = screen.getByRole('button', { name });
+    expect(styles(action)).toMatchObject({
+      minHeight: 44,
+      flexDirection: 'row',
+      alignSelf: 'stretch',
+    });
+    expect(styles(action).paddingVertical).toBe(2);
+    expect(controlPaint(action).minHeight).toBe(40);
+  }
+});

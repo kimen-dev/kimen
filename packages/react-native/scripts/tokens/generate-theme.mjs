@@ -40,6 +40,9 @@ const displayImages = new Set([
 // These native surfaces keep a visible structural edge in increased contrast.
 const contrastBoundaries = [
   'ki-details-border',
+  'ki-menu-border',
+  'ki-popover-border',
+  'ki-tooltip-rich-border-color',
   'ki-reasoning-border',
   'ki-source-card-border',
   'ki-suggestion-border',
@@ -132,8 +135,35 @@ const textareaAppearance = components.includes('ki-textarea')
         .map((name) => [`ki-textarea-${name.slice('ki-input-'.length)}`, name]),
     )
   : new Map();
-const included = new Set([...owners.keys(), ...textareaAppearance.values()]);
+// Project the existing web section/action tokens into independently loaded native groups.
+// This keeps the original theme-specific source values without requiring unrelated groups.
+const overlayAliases = [
+  ...['primary', 'ghost'].flatMap((variant) =>
+    ['rest-bg', 'rest-fg', 'active-bg', 'active-fg'].map((state) => [
+      `ki-dialog-confirm-${variant}-${state}`,
+      `ki-button-${variant}-neutral-${state}`,
+      'ki-dialog',
+    ]),
+  ),
+  ['ki-dialog-confirm-primary-active-overlay', 'ki-button-primary-active-overlay', 'ki-dialog'],
+  ['ki-dialog-confirm-radius', 'ki-button-md-radius', 'ki-dialog'],
+  ['ki-dialog-confirm-padding-inline', 'ki-button-md-padding-inline', 'ki-dialog'],
+  ['ki-drawer-footer-divider-width', 'ki-dialog-divider-width', 'ki-drawer'],
+  ['ki-notification-center-panel-border', 'ki-popover-border', 'ki-notification-center'],
+  [
+    'ki-notification-center-panel-border-width',
+    'ki-popover-border-width',
+    'ki-notification-center',
+  ],
+  ['ki-notification-center-panel-shadow', 'ki-popover-shadow', 'ki-notification-center'],
+].filter(([, , group]) => components.includes(group));
+const included = new Set([
+  ...owners.keys(),
+  ...textareaAppearance.values(),
+  ...overlayAliases.map(([, source]) => source),
+]);
 for (const name of textareaAppearance.keys()) owners.set(name, 'ki-textarea');
+for (const [name, , group] of overlayAliases) owners.set(name, group);
 const datasets = {};
 for (const [theme, schemes] of Object.entries(themeRegistry)) {
   const variants = {};
@@ -156,6 +186,9 @@ for (const [theme, schemes] of Object.entries(themeRegistry)) {
           }
         }
         for (const [name, source] of textareaAppearance) {
+          composition.tokens[name] = composition.tokens[source];
+        }
+        for (const [name, source] of overlayAliases) {
           composition.tokens[name] = composition.tokens[source];
         }
         variants[[scheme, density, mode].join('/')] = composition;
@@ -218,7 +251,7 @@ ${keyTypes(
   })),
   'tokens',
   // New projected component keys are optional at the public boundary.
-  isQuaternaryHoverToken,
+  (name) => isQuaternaryHoverToken(name) || overlayAliases.some(([alias]) => alias === name),
 )}
 }
 export type NativeTokens = NativeSemanticTokens & NativeComponentTokens;
@@ -290,6 +323,8 @@ if (process.argv.includes('--consumer-schema')) {
         profileIds: Object.keys(Object.values(datasets)[0]),
         nativeOnly,
         textareaAppearance: Object.fromEntries(textareaAppearance),
+        overlayAliases: Object.fromEntries(overlayAliases.map(([name, source]) => [name, source])),
+        contrastBoundaries,
         nullable: Object.keys(projectedOwners).filter((name) =>
           all.some(({ tokens }) => tokens[name] === null),
         ),
