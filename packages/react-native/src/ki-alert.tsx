@@ -9,12 +9,15 @@ import type { KiAlertTone } from '#kimen-shared/ki-alert-tone';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 
-import { feedbackText, useFeedbackAnnouncement } from './feedback-announcement.js';
+import { authoredChildren } from './authored-children.js';
+import { useFeedbackAnnouncement } from './feedback-announcement.js';
+import { useFeedbackMessage } from './feedback-message.js';
 import { FeedbackGlyph } from './feedback-glyph.js';
 import type { KiAlertProps } from './generated/ki-alert.js';
 import { resolveKiAlertProps } from './generated/ki-alert.js';
 import { useLocalizer } from './locale-text.js';
 import { OverlayAction, OverlayContent } from './overlay-content.js';
+import { overlayTextRuns } from './overlay-text.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiAlertProps } from './generated/ki-alert.js';
@@ -35,7 +38,7 @@ export function KiAlert(props: KiAlertProps) {
     testID,
   } = resolveKiAlertProps(props);
   const text = useLocalizer('ki-alert');
-  const { direction, tokens } = useComponentTheme('ki-alert');
+  const { direction, increasedContrast, tokens } = useComponentTheme('ki-alert');
   const [dismissed, setDismissed] = useState(requested);
   const [previous, setPrevious] = useState(requested);
   const closePending = useRef(false);
@@ -55,11 +58,13 @@ export function KiAlert(props: KiAlertProps) {
     setPrevious(requested);
     setDismissed(requested);
   }
+  const hasActions = authoredChildren(actions).length > 0;
+  const hasBody = overlayTextRuns(children).length > 0;
   const name = defaultGlyphForTone(requestedTone);
   const tone = name ? (requestedTone as KiAlertTone) : 'neutral';
   const role = liveExposureForTone(tone);
-  const message = [heading?.trim(), feedbackText(children)].filter(Boolean).join(' ');
-  useFeedbackAnnouncement(message, role === 'alert', !dismissed && Platform.OS === 'ios');
+  const { message, bodyProps } = useFeedbackMessage(heading, children, !dismissed);
+  useFeedbackAnnouncement(message ?? '', role === 'alert', !dismissed && Platform.OS === 'ios');
   if (dismissed) return null;
   const hasIcon = icon != null || name !== undefined;
   const stacked = layout === 'stacked';
@@ -135,35 +140,52 @@ export function KiAlert(props: KiAlertProps) {
               alignItems: 'flex-start',
             }}
           >
-            <View
-              accessible
-              role={role}
-              accessibilityLabel={message || undefined}
-              accessibilityLiveRegion={role === 'alert' ? 'assertive' : 'polite'}
-              style={{ flex: 1, gap: tokens['ki-alert-text-gap'] }}
-            >
-              {heading && (
-                <Text
+            <View style={{ flex: 1, gap: tokens['ki-alert-gap'] }}>
+              <View
+                accessible
+                role={role}
+                accessibilityLabel={message === '' ? undefined : message}
+                accessibilityLiveRegion={role === 'alert' ? 'assertive' : 'polite'}
+                style={{ gap: tokens['ki-alert-text-gap'] }}
+              >
+                {heading && (
+                  <Text
+                    style={{
+                      fontFamily: tokens['ki-alert-heading-font-family'],
+                      fontSize: tokens['ki-alert-heading-font-size'],
+                      fontWeight: tokens['ki-alert-heading-font-weight'],
+                      color: ink,
+                    }}
+                  >
+                    {heading}
+                  </Text>
+                )}
+                {hasBody && (
+                  <View {...bodyProps} style={{ gap: tokens['ki-alert-text-gap'] }}>
+                    <OverlayContent
+                      style={{
+                        color: ink,
+                        fontSize: tokens['ki-alert-font-size'],
+                        fontWeight: tokens['ki-typography-weight-body-normal'],
+                        lineHeight: tokens['ki-alert-message-line-height'],
+                      }}
+                    >
+                      {children}
+                    </OverlayContent>
+                  </View>
+                )}
+              </View>
+              {hasActions && (
+                <View
                   style={{
-                    fontFamily: tokens['ki-alert-heading-font-family'],
-                    fontSize: tokens['ki-alert-heading-font-size'],
-                    fontWeight: tokens['ki-alert-heading-font-weight'],
-                    color: ink,
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    gap: tokens['ki-alert-actions-gap'],
                   }}
                 >
-                  {heading}
-                </Text>
+                  {actions}
+                </View>
               )}
-              <OverlayContent
-                style={{
-                  color: ink,
-                  fontSize: tokens['ki-alert-font-size'],
-                  fontWeight: tokens['ki-typography-weight-body-normal'],
-                  lineHeight: tokens['ki-alert-message-line-height'],
-                }}
-              >
-                {children}
-              </OverlayContent>
             </View>
             {dismissible && (
               <OverlayAction
@@ -176,22 +198,32 @@ export function KiAlert(props: KiAlertProps) {
                   setDismissed(true);
                 }}
               >
-                <FeedbackGlyph
-                  name="x"
-                  size={tokens['ki-alert-dismiss-icon-size']}
-                  color={tokens['ki-alert-dismiss-rest-fg']}
-                />
+                <View
+                  style={{
+                    width: tokens['ki-alert-dismiss-size'],
+                    height: tokens['ki-alert-dismiss-size'],
+                    borderRadius: tokens['ki-alert-dismiss-radius'],
+                    borderWidth: tokens['ki-alert-dismiss-border-width'],
+                    borderColor:
+                      tokens[
+                        increasedContrast ? 'ki-outline-control' : 'ki-outline-secondary-button-top'
+                      ],
+                    backgroundColor: tokens['ki-surface-special-light-s0-dark-s2'],
+                    boxShadow: [...tokens['ki-effect-component-secondary-default-shadow']],
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                >
+                  <FeedbackGlyph
+                    name="x"
+                    size={tokens['ki-alert-dismiss-icon-size']}
+                    color={tokens['ki-alert-dismiss-rest-fg']}
+                  />
+                </View>
               </OverlayAction>
             )}
           </View>
         </View>
-        {actions != null && (
-          <View
-            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens['ki-alert-actions-gap'] }}
-          >
-            {actions}
-          </View>
-        )}
       </View>
     </View>
   );

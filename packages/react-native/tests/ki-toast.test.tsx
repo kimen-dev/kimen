@@ -289,3 +289,17 @@ it('S42 keeps an info icon and a visible edge in increased contrast', async () =
     ),
   ).toBeGreaterThanOrEqual(3);
 });
+
+it('S22 retains the heading hierarchy and lets the action share or wrap its message row', async () => {
+  await renderOverlay(
+    toast({ action: <Pressable accessibilityRole="button" accessibilityLabel="Undo" /> }),
+  );
+  const live = status();
+  expect(action('Undo').parent).toBe(live.parent);
+  expect(styles(live.parent ?? live)).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap' });
+  expect(Number(styles(screen.getByText(title)).fontSize)).toBeGreaterThan(
+    Number(styles(screen.getByText(content)).fontSize),
+  );
+  expect(styles(screen.getByText(title)).lineHeight).toBe(24);
+  expect(styles(screen.getByText(content)).lineHeight).toBe(20);
+});

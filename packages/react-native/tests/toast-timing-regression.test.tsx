@@ -125,3 +125,29 @@ it('finding 7 a reset toast re-enters toaster queue accounting under its origina
   await fireEvent.press(action('Dismiss'));
   expect(screen.getByText('Earlier')).toBeOnTheScreen();
 });
+
+it.each([
+  { slot: false },
+  { slot: null },
+  { slot: '' },
+  { slot: <>{false}</> },
+  { slot: [false, null] },
+])('S3 S5 expires a non-dismissible toast with an empty action slot (%p)', async ({ slot }) => {
+  jest.useFakeTimers();
+  jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(false);
+  const close = jest.fn();
+  await renderOverlay(
+    <KiToast
+      heading={name}
+      dismissible={false}
+      duration={5000}
+      action={slot}
+      onKiDismiss={close}
+    />,
+  );
+  await advance(4999);
+  expect(screen.getByText(name)).toBeVisible();
+  await advance(1);
+  expect(screen.queryByText(name)).toBeNull();
+  expect(close).toHaveBeenCalledWith({ reason: 'timeout' });
+});
