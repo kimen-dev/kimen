@@ -180,16 +180,17 @@ export function KimenThemeProvider({
       selectedGroups.set(group.component, group);
     }
     const groupTokens = {};
-    for (const group of selectedGroups.values()) {
-      Object.assign(
-        groupTokens,
-        group.select({
-          scheme: resolved.scheme,
-          density: resolved.density,
-          increasedContrast: resolved.increasedContrast,
-          reducedTransparency: resolved.reducedTransparency,
-        }),
-      );
+    const profile = {
+      scheme: resolved.scheme,
+      density: resolved.density,
+      increasedContrast: resolved.increasedContrast,
+      reducedTransparency: resolved.reducedTransparency,
+    };
+    // The form group includes the default card and action paint. Explicit
+    // component groups can override those defaults regardless of input order.
+    Object.assign(groupTokens, selectedGroups.get('ki-form')?.select(profile));
+    for (const [component, group] of selectedGroups) {
+      if (component !== 'ki-form') Object.assign(groupTokens, group.select(profile));
     }
     const value: KimenTheme = {
       ...resolved,

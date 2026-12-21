@@ -12,11 +12,10 @@ import {
   useState,
 } from 'react';
 import type { ComponentRef, ReactElement, ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
 import { useAnnouncement } from './activity.js';
-import { formInk } from './form-contrast.js';
-import { FormFocusRing } from './form-focus-ring.js';
+import { FormAction } from './form-action.js';
 import {
   compareFormPosition,
   DisabledFormFieldset,
@@ -131,7 +130,8 @@ export function KiForm(props: KiFormProps): ReactElement {
   };
   const request = use(FormSubmitRequest);
   const submitRequest = request?.target === options.formRef ? request?.submit : undefined;
-  const { tokens, direction, typography } = useComponentTheme('ki-form');
+  const theme = useComponentTheme('ki-form');
+  const { tokens, direction, typography, boldText } = theme;
   const root = useRef<ComponentRef<typeof View>>(null);
   const disabled = useFormDisabled();
   const submitters = useRef(new Map<string, () => FormSubmitter>());
@@ -148,7 +148,6 @@ export function KiForm(props: KiFormProps): ReactElement {
   const [validation, setValidation] = useState<{ version: number; errors: FieldError[] }>();
   const errors = validation?.errors ?? [];
   const [status, setStatus] = useState<string>();
-  const [focused, setFocused] = useState<string>();
   const pendingFocus = useRef<{ version: number; field: KiNativeFormField }>(null);
   const previousSchema = useRef(options.schema);
   const [draft, setDraft] = useState<{ source: KiFormProps['value']; values: KiFormContent }>({
@@ -349,62 +348,8 @@ export function KiForm(props: KiFormProps): ReactElement {
   useImperativeHandle(options.formRef, () => controller, [controller]);
 
   function button(key: string, label: string, action: () => void, primary = false) {
-    const target = tokens['ki-control-size-touch'];
     return (
-      <Pressable
-        key={key}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        disabled={disabled}
-        onPress={disabled ? undefined : action}
-        onAccessibilityTap={disabled ? undefined : action}
-        onFocus={() => {
-          setFocused(key);
-        }}
-        onBlur={() => {
-          setFocused(undefined);
-        }}
-        style={({ pressed }) => ({
-          alignSelf: 'flex-start',
-          flexShrink: 1,
-          minHeight: target,
-          minWidth: target,
-          justifyContent: 'center',
-          paddingStart: tokens['ki-layout-spacing-sm'],
-          paddingEnd: tokens['ki-layout-spacing-sm'],
-          backgroundColor:
-            tokens[
-              primary
-                ? pressed
-                  ? 'ki-surface-primary-med-em'
-                  : 'ki-surface-primary-high-em'
-                : pressed
-                  ? 'ki-surface-s2'
-                  : 'ki-surface-s0'
-            ],
-          borderRadius: tokens['ki-control-radius-item'],
-          borderColor: tokens['ki-outline-control'],
-          borderWidth: tokens['ki-control-border-width'],
-          outlineColor: focused === key && !primary ? tokens['ki-focus-ring-color'] : undefined,
-          outlineWidth: focused === key && !primary ? tokens['ki-focus-ring-width'] : undefined,
-          outlineOffset: focused === key && !primary ? tokens['ki-focus-ring-offset'] : undefined,
-        })}
-      >
-        {({ pressed }) => {
-          const fill = tokens[pressed ? 'ki-surface-primary-med-em' : 'ki-surface-primary-high-em'];
-          const ink = primary
-            ? formInk(tokens, tokens['ki-text-primary-on-primary'], fill, 4.5)
-            : tokens['ki-text-high-em'];
-          return (
-            <>
-              <Text style={{ ...typography['body-1'], color: ink }}>{label}</Text>
-              {focused === key && primary && (
-                <FormFocusRing tokens={tokens} radius={tokens['ki-control-radius-item']} />
-              )}
-            </>
-          );
-        }}
-      </Pressable>
+      <FormAction key={key} label={label} primary={primary} disabled={disabled} activate={action} />
     );
   }
 
@@ -457,20 +402,42 @@ export function KiForm(props: KiFormProps): ReactElement {
         onLayout={refreshLayout}
         role={heading ? 'form' : undefined}
         accessibilityLabel={heading}
-        style={{ direction, gap: tokens['ki-form-gap'] }}
+        style={{
+          direction,
+          gap: tokens['ki-form-gap'],
+          padding: tokens['ki-card-body-padding'] * tokens['ki-density-space-scale'],
+          borderWidth: tokens['ki-card-border-width'],
+          borderColor: tokens['ki-card-border-color'],
+          borderRadius: tokens['ki-card-radius'],
+          backgroundColor: tokens['ki-card-bg'],
+        }}
       >
-        {heading && (
-          <Text
-            role="heading"
-            style={{ ...typography['heading-2'], color: tokens['ki-text-high-em'] }}
-          >
-            {heading}
-          </Text>
-        )}
-        {options.message && (
-          <Text style={{ ...typography['body-1'], color: tokens['ki-text-med-em'] }}>
-            {options.message}
-          </Text>
+        {(Boolean(heading) || Boolean(options.message)) && (
+          <View style={{ gap: tokens['ki-layout-spacing-xs'] }}>
+            {heading && (
+              <Text
+                role="heading"
+                style={{
+                  ...typography['title-2'],
+                  fontFamily: tokens['ki-typography-family-body'],
+                  fontWeight:
+                    tokens[
+                      boldText
+                        ? 'ki-typography-weight-body-bold'
+                        : 'ki-typography-weight-body-semibold'
+                    ],
+                  color: tokens['ki-text-high-em'],
+                }}
+              >
+                {heading}
+              </Text>
+            )}
+            {options.message && (
+              <Text style={{ ...typography['body-1'], color: tokens['ki-text-med-em'] }}>
+                {options.message}
+              </Text>
+            )}
+          </View>
         )}
         {errors.length > 0 && (
           <View role="alert" style={{ gap: tokens['ki-form-gap'] }}>
@@ -496,7 +463,14 @@ export function KiForm(props: KiFormProps): ReactElement {
           }}
         >
           {options.schema ? (
-            <Suspense fallback={null}>
+            <Suspense
+              fallback={
+                <ActivityIndicator
+                  color={tokens['ki-text-supporting']}
+                  accessibilityState={{ busy: true }}
+                />
+              }
+            >
               {Object.entries(options.schema.properties).map(([name, field]) => (
                 <View
                   key={name}

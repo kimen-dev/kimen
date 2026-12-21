@@ -1,4 +1,5 @@
 // @spec:295-react-native-expo-gallery
+import type { KiFormSchema } from '@kimen/react-native/ki-form';
 import { afterAll, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { requireNativeModule } from 'expo';
@@ -159,6 +160,17 @@ it.each(combinations)(
       await act(async () => {
         await jest.advanceTimersByTimeAsync(500);
       });
+      // Schema field editors can suspend on their first mount. A fully
+      // rendered schema fixture includes its visible field labels.
+      const schema =
+        fixture.tag === 'ki-form'
+          ? (fixture.props['schema'] as KiFormSchema | undefined)
+          : undefined;
+      if (schema) {
+        for (const [name, field] of Object.entries(schema.properties)) {
+          await within(example).findByText(field.title ?? name);
+        }
+      }
       checked.states += 1;
       const stateViolations: string[] = [];
       if (theme === themes[0] && scheme === 'light' && density === 'default')
@@ -1384,6 +1396,7 @@ it('S4 validates, focuses, submits and resets the authored shipping address', as
   await render(<Gallery />);
   await openComponent('ki-form');
   await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  await screen.findByLabelText('City Required');
   const city = () => screen.getByLabelText('City Required');
   const send = () => fireEvent.press(screen.getByRole('button', { name: 'Send' }));
   const error = () => screen.getByRole('button', { name: 'City: Required' });
