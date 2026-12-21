@@ -44,11 +44,12 @@ it('S3 S4 updates the named progress and announces a supplied failure on the mou
   expect(
     screen.getByRole('progressbar', { name: 'Uploading q3-runs.csv' }).props.accessibilityValue,
   ).toBeUndefined();
-  expect(styles(screen.getByTestId('kimen-progress-fill')).width).toBe('25%');
+  expect(styles(screen.getByTestId('kimen-progress-fill')).width).toBe('40%');
   await view.rerender(themed(<KiFileCard {...file} state="uploading" progress={64} />, options));
   expect(
     screen.getByRole('progressbar', { name: 'Uploading q3-runs.csv' }).props.accessibilityValue,
   ).toEqual({ min: 0, max: 100, now: 64 });
+  expect(styles(screen.getByTestId('kimen-progress-fill')).width).toBe('64%');
   expect(speak).toHaveBeenCalledWith('Uploading · 64%', { queue: true });
   await view.rerender(
     themed(<KiFileCard {...file} state="error" errorLabel="Network interrupted" />, options),

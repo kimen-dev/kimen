@@ -9,7 +9,7 @@ import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo, processColor, View } from 'react-native';
 import { dataView, renderData } from './data-support.js';
-import { first, hosts, state, styles } from './support.js';
+import { first, hosts, state, styles, svgStrokeColor } from './support.js';
 import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
 // Reuse Catalog's pinned property-test library in the workspace.
@@ -285,12 +285,13 @@ it('S5 keeps Calendar control ink legible over a solid inset shadow at rest and 
     }
     throw new Error('Expected the authored inset shadow');
   }
-  for (const name of ['Previous period', event]) {
+  for (const name of ['Previous period', 'Next period', event]) {
     const button = () => screen.getByRole('button', { name });
     for (const pressed of [false, true]) {
       if (pressed) await fireEvent(button(), 'pressIn');
-      const label = screen.getByText(name === event ? 'Review, All day, D' : name);
-      expect(contrast(styles(label).color, shadowBackdrop(label))).toBeGreaterThanOrEqual(4.5);
+      const label = name === event ? screen.getByText('Review, All day, D') : periodGlyph(button());
+      const ink = name === event ? styles(label).color : svgStrokeColor(label);
+      expect(contrast(ink, shadowBackdrop(label))).toBeGreaterThanOrEqual(4.5);
       if (pressed) {
         const cue = first(pressCues(button()));
         expect(contrast(styles(cue).borderColor, shadowBackdrop(cue))).toBeGreaterThanOrEqual(3);
@@ -678,6 +679,15 @@ const paletteSweep = calendarPalettes.flatMap((palette) =>
 type PaintNode = ReturnType<typeof screen.getByRole>;
 type ReadPaintStyle = (node: PaintNode) => ReturnType<typeof styles>;
 
+function periodGlyph(control: PaintNode) {
+  const glyph = first(
+    control.queryAll((node) => node.type === 'RNSVGGroup' && node.props.stroke !== undefined),
+  );
+  expect(glyph.queryAll((node) => node.type === 'RNSVGPath')).toHaveLength(1);
+  expect(Number(glyph.props.strokeWidth)).toBeGreaterThan(0);
+  return glyph;
+}
+
 function textHosts(root: PaintNode) {
   return root.type === 'Text' ? [root] : root.queryAll((node) => node.type === 'Text');
 }
@@ -989,10 +999,14 @@ async function verifyCalendarPalette(
         const control = controlPaint(name);
         const arrow = name === 'Previous period' || name === 'Next period';
         const label = arrow ? undefined : checkVisibleLabel(button(name), caption, phase);
-        if (arrow)
-          expect(button(name).queryAll((node) => node.type.startsWith('RNSVGPath'))).toHaveLength(
-            1,
+        if (arrow) {
+          const glyph = periodGlyph(button(name));
+          checkRatio(
+            `${name} ${phase} glyph`,
+            contrast(svgStrokeColor(glyph), paintedBackdrop(glyph)),
+            4.5,
           );
+        }
         checkOutline(`${name} ${phase} outline`, control);
         if (name === 'Today') checkBorder(`${name} ${phase} border`, control);
         else expect(paintColor(readStyle(control).borderColor).opacity).toBe(0);

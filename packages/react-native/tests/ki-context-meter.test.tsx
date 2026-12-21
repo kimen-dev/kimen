@@ -32,7 +32,11 @@ it('S1 S2 S3 exposes usage and reveals the inline breakdown on the same focusabl
   ).toEqual({ min: 0, max: 200000, now: 128000, text: '64% of 200K tokens' });
   const trigger = () => screen.getByRole('button', { name: 'Context used: 64%' });
   expect(trigger().props.focusable).toBe(true);
-  expect(hosts('RNSVGCircle').map(({ props }) => Number(props.strokeWidth))).toEqual([4, 4]);
+  const circles = hosts('RNSVGCircle');
+  expect(circles.map(({ props }) => Number(props.strokeWidth))).toEqual([4, 4]);
+  expect(circles[1]?.props.strokeLinecap).toBe(1);
+  const dash = circles[1]?.props.strokeDasharray as readonly [string, string];
+  expect(Number(dash[0]) / Number(dash[1])).toBeCloseTo(0.64);
   expect(
     hosts('RNSVGSvgView').some(
       ({ props }) => Number(props.bbWidth) === 18 && Number(props.bbHeight) === 18,

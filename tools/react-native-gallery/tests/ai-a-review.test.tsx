@@ -87,23 +87,29 @@ it('S4 S9 S10 changes the example reply and its saved feedback with the branch',
   await fireEvent.press(screen.getByRole('button', { name: 'Next response' }));
   expect(screen.getByText('Open the export guide and choose the CSV format.')).toBeOnTheScreen();
   expect(screen.getByRole('status', { name: 'Response 3 of 3' })).toBeOnTheScreen();
-  expect(
-    screen.getByRole('togglebutton', { name: 'Good response', checked: false }),
-  ).toBeOnTheScreen();
-  expect(
-    screen.getByRole('togglebutton', { name: 'Bad response', checked: false }),
-  ).toBeOnTheScreen();
+  // Testing Library supports checked role filters only for checkbox, radio and switch.
+  expect(screen.getByRole('togglebutton', { name: 'Good response' })).toHaveProp(
+    'accessibilityState',
+    expect.objectContaining({ checked: false }),
+  );
+  expect(screen.getByRole('togglebutton', { name: 'Bad response' })).toHaveProp(
+    'accessibilityState',
+    expect.objectContaining({ checked: false }),
+  );
   await fireEvent.press(screen.getByRole('togglebutton', { name: 'Bad response' }));
-  expect(
-    screen.getByRole('togglebutton', { name: 'Bad response', checked: true }),
-  ).toBeOnTheScreen();
+  expect(screen.getByRole('togglebutton', { name: 'Bad response' })).toHaveProp(
+    'accessibilityState',
+    expect.objectContaining({ checked: true }),
+  );
   await fireEvent.press(screen.getByRole('button', { name: 'Previous response' }));
   expect(screen.getByRole('status', { name: 'Response 2 of 3' })).toBeOnTheScreen();
-  expect(
-    screen.getByRole('togglebutton', { name: 'Good response', checked: true }),
-  ).toBeOnTheScreen();
+  expect(screen.getByRole('togglebutton', { name: 'Good response' })).toHaveProp(
+    'accessibilityState',
+    expect.objectContaining({ checked: true }),
+  );
   await fireEvent.press(screen.getByRole('button', { name: 'Next response' }));
-  expect(
-    screen.getByRole('togglebutton', { name: 'Bad response', checked: true }),
-  ).toBeOnTheScreen();
+  expect(screen.getByRole('togglebutton', { name: 'Bad response' })).toHaveProp(
+    'accessibilityState',
+    expect.objectContaining({ checked: true }),
+  );
 });
