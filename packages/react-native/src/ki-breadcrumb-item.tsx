@@ -7,6 +7,7 @@ import { passiveAccessibility } from './passive-focus.js';
 import { BreadcrumbItemContext, breadcrumbItem } from './breadcrumb-item-context.js';
 import { resolveKiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';
 import type { KiBreadcrumbItemProps } from './generated/ki-breadcrumb-item.js';
+import { resolveAccessibleName } from './inline-label.js';
 import { allowsNavigation, navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
 import { useLocalizer } from './locale-text.js';
@@ -39,7 +40,15 @@ export function KiBreadcrumbItem(props: KiBreadcrumbItemProps) {
           ? 'ki-breadcrumb-menu-fg'
           : 'ki-breadcrumb-fg'
     ];
-  const type: TextStyle = { color: ink, fontSize: tokens['ki-typography-size-body'] };
+  const unavailable = context?.inModal === true && href === undefined && !onClick;
+  const unavailableName = unavailable
+    ? resolveAccessibleName({ accessibilityLabel, children })
+    : undefined;
+  const type: TextStyle = {
+    color: ink,
+    fontSize: tokens['ki-typography-size-body'],
+    fontWeight: here ? tokens['ki-typography-weight-body-medium'] : undefined,
+  };
   const content = <OverlayContent style={type}>{children}</OverlayContent>;
   const currentPage = currentLabel
     .replaceAll('{label}', '')
@@ -57,12 +66,20 @@ export function KiBreadcrumbItem(props: KiBreadcrumbItemProps) {
     return (
       <View
         testID={testID}
-        {...(here || accessibilityLabel ? passiveAccessibility() : undefined)}
-        accessibilityLabel={accessibilityLabel}
+        {...(here || unavailable || accessibilityLabel ? passiveAccessibility() : undefined)}
+        accessibilityLabel={unavailableName ?? accessibilityLabel}
+        accessibilityRole={unavailable ? 'text' : undefined}
+        accessibilityState={unavailable ? { disabled: true } : undefined}
         accessibilityValue={here ? { text: currentPage } : undefined}
         style={{ ...style, backgroundColor: here ? tokens['ki-breadcrumb-current-bg'] : undefined }}
       >
-        {content}
+        {unavailableName ? (
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {content}
+          </View>
+        ) : (
+          content
+        )}
       </View>
     );
   }

@@ -46,8 +46,8 @@ export const tabsFixture = (value: string): string =>
     '<ki-tab value="email"><span slot="start">+</span>Email<span slot="end">3</span></ki-tab>',
     '<ki-tab value="notifications">Notifications</ki-tab>',
     '<ki-tab value="billing" disabled>Billing</ki-tab>',
-    '<ki-tab-panel value="email">Email panel content.</ki-tab-panel>',
-    '<ki-tab-panel value="notifications">Notification panel content.</ki-tab-panel>',
-    '<ki-tab-panel value="billing">Billing panel content.</ki-tab-panel>',
+    '<ki-tab-panel value="email">Email delivery preferences.</ki-tab-panel>',
+    '<ki-tab-panel value="notifications">Manage notification preferences.</ki-tab-panel>',
+    '<ki-tab-panel value="billing">Review invoices and payment methods.</ki-tab-panel>',
     '</ki-tabs>',
   ].join('');

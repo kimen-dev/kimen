@@ -16,7 +16,7 @@ export function KiMobileNav(props: KiMobileNavProps) {
   const { children, label, onDestinationSelect, safeAreaInsets, variant, testID } =
     resolveKiMobileNavProps(props);
   const text = useLocalizer('ki-mobile-nav');
-  const { direction, tokens } = useComponentTheme('ki-mobile-nav');
+  const { direction, increasedContrast, tokens } = useComponentTheme('ki-mobile-nav');
   const { route } = useThemeContext();
   const [keyboard, setKeyboard] = useState(() => Keyboard.isVisible());
   useEffect(() => {
@@ -57,7 +57,7 @@ export function KiMobileNav(props: KiMobileNavProps) {
           flexWrap: 'wrap',
           minHeight: tokens['ki-mobile-nav-height'],
           backgroundColor: tokens[floating ? 'ki-mobile-nav-floating-bg' : 'ki-mobile-nav-bg'],
-          borderColor: tokens['ki-outline-control'],
+          borderColor: tokens[increasedContrast ? 'ki-outline-control' : 'ki-mobile-nav-border'],
           borderTopWidth: tokens['ki-mobile-nav-border-width'],
           borderWidth: floating ? tokens['ki-mobile-nav-border-width'] : undefined,
           paddingInline: floating ? tokens['ki-mobile-nav-floating-padding'] : undefined,

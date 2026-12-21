@@ -5,6 +5,7 @@
 import { KiTree } from '@kimen/react-native/ki-tree';
 import { KiTreeItem } from '@kimen/react-native/ki-tree-item';
 import type { KiTreeItemProps } from '@kimen/react-native/ki-tree-item';
+import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { tokens as tree } from '@kimen/react-native/theme/onmars/ki-tree';
 import { tokens as materialTree } from '@kimen/react-native/theme/material3/ki-tree';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
@@ -48,7 +49,7 @@ it('[122 S1] [122 S2] [122 S4] [122 S8] [122 S9] [122 S10] [122 S12] [122 S13] k
       {branch('src')}
       {branch('test')}
     </KiTree>,
-    [tree],
+    [tree, spinner],
   );
   const src = screen.getByRole('button', { name: 'src index' });
   const test = screen.getByRole('button', { name: 'test index' });
@@ -87,7 +88,7 @@ it('[122 S1] [122 S2] [122 S4] [122 S8] [122 S9] [122 S10] [122 S12] [122 S13] k
         {branch('test')}
         {branch('src')}
       </KiTree>,
-      [tree],
+      [tree, spinner],
     ),
   );
   await actOn('test index', 'collapse');
@@ -154,19 +155,19 @@ it('[122 S5] [122 S18] [122 S22] reveals loaded children and clears completed em
       </KiTreeItem>
     </KiTree>
   );
-  const view = await renderNavigation(content(true, false), [tree], {
+  const view = await renderNavigation(content(true, false), [tree, spinner], {
     tokens: { 'ki-tree-row-gap': 11 },
   });
   await fireEvent.press(screen.getByLabelText('Expand', { includeHiddenElements: true }));
-  expect(screen.getByText('Loading')).toBeOnTheScreen();
+  expect(state(screen.getByRole('progressbar', { name: 'Loading' })).busy).toBe(true);
   expect(load).toHaveBeenCalledTimes(1);
   await view.rerender(
-    navigationThemed(content(true, true), [tree], { tokens: { 'ki-tree-row-gap': 11 } }),
+    navigationThemed(content(true, true), [tree, spinner], { tokens: { 'ki-tree-row-gap': 11 } }),
   );
   expect(screen.queryByText('Loading')).toBeNull();
   expect(screen.getByRole('button', { name: 'semantic.json' })).toBeOnTheScreen();
   expect(screen.container.queryAll((node) => styles(node).gap === 11).length).toBeGreaterThan(0);
-  await view.rerender(navigationThemed(content(false, false), [tree]));
+  await view.rerender(navigationThemed(content(false, false), [tree, spinner]));
   expect(screen.queryByText('Loading')).toBeNull();
   expect(state(screen.getByRole('button', { name: 'Tokens' })).expanded).toBeUndefined();
   expect(expand).toHaveBeenCalledTimes(1);
@@ -201,14 +202,15 @@ it('[122 S6] [122 S7] [122 S24] [122 S25] [122 S26] [122 S27] [122 S28] keeps on
   expect(change).not.toHaveBeenCalled();
 });
 
-it('[122 S16] [122 S17] [122 S19] restyles a selected RTL row and silently applies authored changes in place', async () => {
+it('[122 S16] [122 S17] [122 S19] restyles a selected RTL row and reports authored expansion changes in place', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   const change = jest.fn();
   const expanded = jest.fn();
+  const collapsed = jest.fn();
   function content(props: Pick<KiTreeItemProps, 'selected' | 'expanded'>) {
     return (
       <KiTree onKiSelectionChange={change}>
-        <KiTreeItem itemKey="src" onKiExpand={expanded} {...props}>
+        <KiTreeItem itemKey="src" onKiExpand={expanded} onKiCollapse={collapsed} {...props}>
           Source<KiTreeItem itemKey="src/a">a.ts</KiTreeItem>
         </KiTreeItem>
       </KiTree>
@@ -233,12 +235,14 @@ it('[122 S16] [122 S17] [122 S19] restyles a selected RTL row and silently appli
     text: 'Level 2',
   });
   expect(change).not.toHaveBeenCalled();
-  expect(expanded).not.toHaveBeenCalled();
+  expect(expanded.mock.calls).toEqual([[{ item: { key: 'src' } }]]);
   await view.rerender(
     navigationThemed(content({ selected: false, expanded: false }), [materialTree], options),
   );
   expect(state(source)).toMatchObject({ selected: false, expanded: false });
   expect(screen.queryByText('a.ts')).toBeNull();
+  expect(collapsed.mock.calls).toEqual([[{ item: { key: 'src' } }]]);
+  expect(expanded).toHaveBeenCalledTimes(1);
 });
 
 it('[122 S5] [122 S21] [285 S5] exposes a separate label Copy action and keeps activation on the row', async () => {
@@ -298,4 +302,49 @@ it('[122 S29] paints the native tree on the onmars card surface', async () => {
     [tree],
   );
   expect(hosts('View').map(styles)).toContainEqual(expect.objectContaining({ borderRadius: 14 }));
+});
+
+it('[122 S7] [122 S16] [122 S19] centers and indents row contents within a full-width selected surface and mutes disabled rows', async () => {
+  await renderNavigation(
+    <KiTree>
+      <KiTreeItem itemKey="docs" expanded>
+        Docs
+        <KiTreeItem itemKey="setup" selected>
+          Setup
+        </KiTreeItem>
+        <KiTreeItem itemKey="archive" disabled>
+          Archive
+        </KiTreeItem>
+      </KiTreeItem>
+    </KiTree>,
+    [tree],
+  );
+  const selected = screen.getByRole('button', { name: 'Setup' });
+  expect(styles(selected).alignContent).toBe('center');
+  const row = selected.parent;
+  if (!row?.parent) throw new Error('Expected the selected tree row');
+  expect(styles(row)).toMatchObject({ paddingStart: 20, backgroundColor: '#ffebe5' });
+  expect(styles(row.parent).marginStart).toBeUndefined();
+  expect(styles(screen.getByText('Setup')).fontWeight).toBe(600);
+  expect(styles(screen.getByText('Archive')).color).toBe('#5e5953');
+  expect(screen.getByRole('button', { name: 'Archive' })).toBeDisabled();
+});
+
+it('[122 S1] reports user and authored branch transitions once, even when the host mirrors activation', async () => {
+  const expand = jest.fn();
+  const collapse = jest.fn();
+  const content = (expanded: boolean) => (
+    <KiTree selection="none">
+      <KiTreeItem itemKey="docs" expanded={expanded} onKiExpand={expand} onKiCollapse={collapse}>
+        Docs<KiTreeItem itemKey="file">File</KiTreeItem>
+      </KiTreeItem>
+    </KiTree>
+  );
+  const view = await renderNavigation(content(false), [tree]);
+  expect(expand).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole('button', { name: 'Docs' }));
+  await view.rerender(navigationThemed(content(true), [tree]));
+  expect(expand.mock.calls).toEqual([[{ item: { key: 'docs' } }]]);
+  await view.rerender(navigationThemed(content(false), [tree]));
+  expect(collapse.mock.calls).toEqual([[{ item: { key: 'docs' } }]]);
 });

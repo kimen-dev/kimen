@@ -295,6 +295,7 @@ export function KiTooltip(props: KiTooltipProps) {
         direction,
         alignSelf: joined ? 'stretch' : 'flex-start',
         flexGrow: joined ? 1 : undefined,
+        flexDirection: joined ? 'row' : undefined,
       }}
     >
       {bridge && (

@@ -17,7 +17,7 @@ interface DialogScrollBodyProps {
   afterScroll?: (scrollingHeader: Animated.Value | undefined) => ReactNode;
 }
 
-/** Keep fullscreen actions in view unless the measured header crowds the body. */
+/** Keep the heading in view unless its measured height crowds the body. */
 export function DialogScrollBody({
   fullscreen = true,
   backgroundColor,
@@ -35,7 +35,7 @@ export function DialogScrollBody({
     outputRange: [0, 1],
     extrapolateLeft: 'clamp',
   });
-  const scrollHeader = fullscreen && headerHeight > fixedHeaderFraction * viewportHeight;
+  const scrollHeader = headerHeight > fixedHeaderFraction * viewportHeight;
   return (
     <>
       <Animated.ScrollView
@@ -74,7 +74,7 @@ export function DialogScrollBody({
           {children}
         </View>
       </Animated.ScrollView>
-      {afterScroll?.(scrollHeader ? scrollOffset : undefined)}
+      {afterScroll?.(fullscreen && scrollHeader ? scrollOffset : undefined)}
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import type { ReactNode, Ref } from 'react';
 import { Pressable, Text } from 'react-native';
-import type { AccessibilityRole, TextStyle, ViewStyle } from 'react-native';
+import type { AccessibilityRole, LayoutChangeEvent, TextStyle, ViewStyle } from 'react-native';
 import { useNativeFocus } from './native-focus.js';
 
 import type { OverlayFocusTarget } from './overlay-focus.js';
@@ -25,13 +25,16 @@ interface OverlayActionProps {
   role?: AccessibilityRole;
   controlRef?: Ref<OverlayFocusTarget> | undefined;
   onPress: () => void;
+  onLayout?: ((event: LayoutChangeEvent) => void) | undefined;
   color: string;
   size?: number | undefined;
   maxWidth?: number | undefined;
   style?: ViewStyle;
   pressOutline?: string;
   /** A filled appearance, such as a dialog's primary action. */
-  fill?: { rest: string; pressed: string; radius: number; padding: number } | undefined;
+  fill?:
+    | { rest: string; pressed: string; pressedInk?: string; radius: number; padding: number }
+    | undefined;
   children?: ReactNode;
 }
 
@@ -40,6 +43,7 @@ export function OverlayAction({
   role = 'button',
   controlRef,
   onPress,
+  onLayout,
   color,
   size,
   maxWidth,
@@ -57,6 +61,7 @@ export function OverlayAction({
       accessibilityRole={role}
       accessibilityLabel={label}
       onPress={onPress}
+      onLayout={onLayout}
       {...focusEvents}
       onAccessibilityTap={onPress}
       style={({ pressed }) => ({
@@ -82,17 +87,19 @@ export function OverlayAction({
         ...style,
       })}
     >
-      {children ?? (
-        <Text
-          style={{
-            color,
-            fontSize: tokens['ki-typography-size-body'],
-            textAlign: maxWidth === undefined ? undefined : 'center',
-          }}
-        >
-          {label}
-        </Text>
-      )}
+      {({ pressed }) =>
+        children ?? (
+          <Text
+            style={{
+              color: pressed ? (fill?.pressedInk ?? color) : color,
+              fontSize: tokens['ki-typography-size-body'],
+              textAlign: maxWidth === undefined ? undefined : 'center',
+            }}
+          >
+            {label}
+          </Text>
+        )
+      }
     </Pressable>
   );
 }

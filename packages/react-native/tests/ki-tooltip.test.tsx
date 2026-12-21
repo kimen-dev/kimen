@@ -1,5 +1,7 @@
 // @native:ki-tooltip
 // @spec:013-ki-tooltip
+import { formComposite, formContrast } from '../src/form-contrast.js';
+import { themeSelector } from './theme-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen, userEvent } from '@testing-library/react-native';
 import { BackHandler, I18nManager, Platform, Pressable, Text, View } from 'react-native';
@@ -427,3 +429,37 @@ it('S4 S6 shows supplementary text while the trigger has focus', async () => {
   await act(() => jest.runOnlyPendingTimersAsync());
   expect(hasPreview()).toBeNull();
 });
+
+// Rich tooltips use the raised surface even when the ordinary hint is inverse.
+it.each(['onmars', 'material3'] as const)(
+  'S9 S10 draws a 3:1 rich %s tooltip edge in increased contrast',
+  async (name) => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const selector = themeSelector(name);
+      const theme: typeof selector = (settings) =>
+        selector({ ...settings, increasedContrast: true });
+      const page = theme({ scheme }).tokens['ki-surface-s0'];
+      measureFrames([40, 100, 40, 20], [0, 0, 320, 600]);
+      const view = await renderOverlay(
+        <KiTooltip for={trigger()} heading="Time zone">
+          {hint}
+        </KiTooltip>,
+        { theme, scheme },
+      );
+      await fireEvent(action('Graph'), 'longPress', { defaultPrevented: false });
+      const viewport = screen.queryByTestId('kimen-inline-overlay-viewport', {
+        includeHiddenElements: true,
+      });
+      if (viewport) await fireEvent(viewport, 'layout', layout(320, 600));
+      await fireEvent(preview(), 'layout', layout(120, 60));
+      expect(styles(preview()).opacity).toBe(1);
+      const { borderColor, backgroundColor, borderWidth } = styles(preview());
+      const fill = String(backgroundColor);
+      const edge = formComposite(String(borderColor), fill);
+      expect(borderWidth).toBeGreaterThan(0);
+      expect(formContrast(edge, fill, page)).toBeGreaterThanOrEqual(3);
+      expect(formContrast(edge, page, page)).toBeGreaterThanOrEqual(3);
+      await view.unmount();
+    }
+  },
+);

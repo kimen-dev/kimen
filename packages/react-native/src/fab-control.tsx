@@ -1,3 +1,4 @@
+import { use, useId, useLayoutEffect } from 'react';
 import type { ComponentProps, ReactNode, Ref } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import type { PressableProps, ViewStyle } from 'react-native';
@@ -10,6 +11,7 @@ import { OverlayContent } from './overlay-content.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { useOverlayInsets } from './overlay-insets.js';
 import { OverlaySafeArea } from './overlay-safe-area.js';
+import { ToolbarCompanionFocus } from './toolbar-companion-focus.js';
 import { useComponentTheme } from './theme-context.js';
 
 interface FabControlProps {
@@ -49,7 +51,10 @@ export function FabControl({
   paintOverride,
   controlRef,
 }: FabControlProps) {
-  const { tokens, reducedMotion } = useComponentTheme('ki-fab');
+  const { tokens, reducedMotion, increasedContrast } = useComponentTheme('ki-fab');
+  const companion = use(ToolbarCompanionFocus);
+  const identity = useId();
+  useLayoutEffect(() => () => companion?.(identity, false), [companion, disabled, identity]);
   const prefix = variant === 'secondary' ? 'ki-fab' : (`ki-fab-${variant}` as const);
   const geometry = size === 'md' ? 'ki-fab' : (`ki-fab-${size}` as const);
   const type = size === 'md' ? 'ki-fab' : 'ki-fab-lg';
@@ -67,8 +72,14 @@ export function FabControl({
     paddingEnd: extended ? tokens['ki-fab-padding-inline-end'] : tokens['ki-layout-spacing-zero'],
     paddingVertical: tokens['ki-fab-padding-block'],
     gap: tokens['ki-fab-gap'],
-    borderWidth: outline || legacyAndroid ? tokens['ki-control-border-width'] : undefined,
-    borderColor: outline ?? (legacyAndroid ? tokens['ki-outline-control'] : undefined),
+    borderWidth:
+      !disabled && (outline || increasedContrast || legacyAndroid)
+        ? tokens['ki-control-border-width']
+        : undefined,
+    borderColor: disabled
+      ? undefined
+      : (outline ??
+        (increasedContrast || legacyAndroid ? tokens['ki-outline-control'] : undefined)),
   } satisfies ViewStyle;
 
   return (
@@ -78,6 +89,10 @@ export function FabControl({
       label={label}
       onActivate={onActivate}
       disabled={disabled ?? false}
+      onFocus={() => {
+        if (!disabled) companion?.(identity, true);
+      }}
+      onBlur={() => companion?.(identity, false)}
       screenReaderFocusable={disabledAndroidFocus(disabled === true).screenReaderFocusable}
       accessibilityRole={role ?? 'button'}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
@@ -93,6 +108,13 @@ export function FabControl({
         pressedFill: tokens[`${prefix}-active-bg`],
         pressedOverlay: tokens[`${prefix}-active-overlay`],
         ...paintOverride,
+        ...(disabled && {
+          fill: tokens['ki-surface-disabled-low-em'],
+          ink: tokens['ki-text-base-em'],
+          shadow: [],
+          hoverShadow: [],
+          pressedOverlay: null,
+        }),
       }}
       style={style}
     >

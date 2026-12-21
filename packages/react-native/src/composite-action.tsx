@@ -15,7 +15,7 @@ interface CompositePaint {
   ink: string;
   hoverFill?: string;
   hoverOverlay?: string | null;
-  shadow?: readonly NativeBoxShadow[];
+  shadow?: readonly NativeBoxShadow[] | undefined;
   hoverShadow?: readonly NativeBoxShadow[];
   pressedScale?: number;
   pressedFill?: string;
@@ -43,6 +43,7 @@ interface CompositeActionProps
   navigation?: DirectionalFocus | undefined;
   paint: CompositePaint;
   radius?: number;
+  focusStyle?: ViewStyle;
   style?: ViewStyle;
   children: (ink: string) => ReactNode;
 }
@@ -61,6 +62,7 @@ export function CompositeAction({
   navigation,
   paint,
   radius,
+  focusStyle,
   style,
   children,
   accessibilityRole = 'button',
@@ -134,7 +136,7 @@ export function CompositeAction({
       style={({ pressed }) => {
         const shadow = (hover && !pressed ? paint.hoverShadow : undefined) ?? paint.shadow;
         const surfaceShadow =
-          shadow === undefined
+          shadow === undefined || shadow.length === 0
             ? undefined
             : Platform.OS === 'android' && Platform.Version < 28
               ? { elevation: Math.max(zero, ...shadow.map(({ offsetY }) => offsetY)) }
@@ -155,14 +157,16 @@ export function CompositeAction({
             style?.width ??
             Math.max(tokens['ki-layout-touch-target'], Number(style?.minWidth ?? zero)),
           borderRadius: corner,
-          backgroundColor: pressed
-            ? (paint.pressedFill ?? paint.fill)
-            : hover
-              ? (paint.hoverFill ?? paint.fill)
-              : paint.fill,
+          backgroundColor:
+            pressed && !disabled
+              ? (paint.pressedFill ?? paint.fill)
+              : hover
+                ? (paint.hoverFill ?? paint.fill)
+                : paint.fill,
           ...surfaceShadow,
+          ...(focusVisible && focusStyle),
           transform:
-            pressed && paint.pressedScale !== undefined
+            pressed && !disabled && paint.pressedScale !== undefined
               ? [{ scale: paint.pressedScale }]
               : style?.transform,
         };
@@ -170,7 +174,7 @@ export function CompositeAction({
     >
       {({ pressed }) => (
         <>
-          {pressed && paint.pressedOverlay !== null && (
+          {pressed && !disabled && paint.pressedOverlay !== null && (
             <View
               pointerEvents="none"
               style={{
@@ -185,24 +189,24 @@ export function CompositeAction({
               style={{ ...overlayStyle, backgroundColor: paint.hoverOverlay }}
             />
           )}
-          {pressed && (
+          {pressed && !disabled && !focusStyle && (
             <View
               pointerEvents="none"
               style={innerStroke(2 * ringWidth, tokens['ki-control-border-width'], paint.ink)}
             />
           )}
           {children(paint.ink)}
-          {focusVisible && (
-            <View
-              pointerEvents="none"
-              style={innerStroke(zero, ringWidth, tokens['ki-surface-black'])}
-            />
-          )}
-          {focusVisible && (
-            <View
-              pointerEvents="none"
-              style={innerStroke(ringWidth, ringWidth, tokens['ki-surface-white'])}
-            />
+          {focusVisible && !focusStyle && (
+            <>
+              <View
+                pointerEvents="none"
+                style={innerStroke(zero, ringWidth, tokens['ki-surface-black'])}
+              />
+              <View
+                pointerEvents="none"
+                style={innerStroke(ringWidth, ringWidth, tokens['ki-surface-white'])}
+              />
+            </>
           )}
         </>
       )}

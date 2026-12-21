@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { Animated, Text, View, useWindowDimensions } from 'react-native';
 import type { ViewProps } from 'react-native';
 
+import { formComposite } from './form-contrast.js';
 import { DialogHeading } from './dialog-heading.js';
 import { DialogScrollBody } from './dialog-scroll-body.js';
 import type { KiDialogCloseReason, KiDialogProps } from './generated/ki-dialog.js';
@@ -35,7 +36,7 @@ export function KiDialog(props: KiDialogProps) {
 function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
   const requested = props.open;
   const { direction, reducedMotion, tokens } = useComponentTheme('ki-dialog');
-  const { groups } = useThemeContext();
+  const available = useThemeContext().value.tokens;
   const { width, fontScale } = useWindowDimensions();
   const [dismissed, setDismissed] = useState<(() => void) | undefined>();
   const lastOpeningId = useRef(0);
@@ -136,7 +137,11 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
   const border = tokens['ki-dialog-border'];
   const zero = tokens['ki-layout-spacing-zero'];
   const padding = full ? zero : tokens['ki-dialog-padding'];
-  const bodyText = { color: ink, fontSize: tokens['ki-typography-size-body'] };
+  const bodyText = {
+    color: ink,
+    fontSize: tokens['ki-typography-size-body'],
+    textAlign: full ? undefined : ('center' as const),
+  };
   const translateY = progress.interpolate({
     inputRange: [0, 1],
     outputRange: [tokens['ki-motion-distance-md'], zero],
@@ -156,6 +161,18 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
   // The slot reserves space in the current layout. The single native action
   // stays in a panel-level layer so changing layouts preserves focus.
   const touchTarget = tokens['ki-layout-touch-target'];
+  const [closeWidth, setCloseWidth] = useState(touchTarget);
+  const centeredHeaderWidth =
+    Math.min(tokens['ki-dialog-max-width'], width - 2 * padding) - 2 * headerPadding;
+  const closeMaxWidth = maxActionWidth ?? Math.max(touchTarget, centeredHeaderWidth / 3);
+  // Balance the named native close target on the other side of a centered title,
+  // while retaining a readable title column when the window is narrow.
+  const leadingBalance = full
+    ? undefined
+    : Math.min(
+        closeWidth + headerGap,
+        Math.max(zero, centeredHeaderWidth - closeWidth - headerGap - touchTarget),
+      );
   const [confirmSize, setConfirmSize] = useState({ width: touchTarget, height: touchTarget });
   const [confirmTop, setConfirmTop] = useState(tokens['ki-dialog-heading-padding-block-start']);
   const footerInset = tokens['ki-dialog-footer-padding-inline'];
@@ -178,15 +195,29 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
       key="close"
       label={closeLabel}
       color={ink}
-      maxWidth={maxActionWidth}
+      maxWidth={closeMaxWidth}
+      onLayout={({ nativeEvent: { layout } }) => {
+        setCloseWidth(layout.width);
+      }}
       onPress={() => {
         closeOpening('method');
       }}
     />
   );
-  // The footer's confirm is the dialog's primary action, as on the web, when the
-  // button group is there to paint it. Full screen it stays a bar action.
-  const primary = !full && groups.has('ki-button');
+  const confirmVariant = full ? 'ghost' : 'primary';
+  // Previously emitted consumer groups may predate the dialog-owned projections.
+  const confirmInk =
+    tokens[`ki-dialog-confirm-${confirmVariant}-rest-fg`] ??
+    available[`ki-button-${confirmVariant}-neutral-rest-fg`] ??
+    tokens[full ? 'ki-text-primary-high-em' : 'ki-text-primary-on-primary'];
+  const confirmFill =
+    tokens[`ki-dialog-confirm-${confirmVariant}-rest-bg`] ??
+    available[`ki-button-${confirmVariant}-neutral-rest-bg`] ??
+    tokens[full ? 'ki-transparent-inverse' : 'ki-surface-primary-med-em'];
+  const activeFill =
+    tokens[`ki-dialog-confirm-${confirmVariant}-active-bg`] ??
+    available[`ki-button-${confirmVariant}-neutral-active-bg`] ??
+    tokens[full ? 'ki-surface-primary-low-em' : 'ki-surface-primary-med-em'];
   function confirm() {
     if (!isCurrent() || attempt.openingId === undefined) return;
     if (announcing.current) pendingConfirm.current = true;
@@ -227,17 +258,30 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
           >
             <OverlayAction
               label={confirmLabel}
-              color={primary ? tokens['ki-button-primary-neutral-rest-fg'] : ink}
-              fill={
-                primary
-                  ? {
-                      rest: tokens['ki-button-primary-neutral-rest-bg'],
-                      pressed: tokens['ki-button-primary-neutral-active-bg'],
-                      radius: tokens['ki-button-md-radius'],
-                      padding: tokens['ki-button-md-padding-inline'],
-                    }
-                  : undefined
-              }
+              color={confirmInk}
+              fill={{
+                rest: confirmFill,
+                pressed: full
+                  ? activeFill
+                  : formComposite(
+                      tokens['ki-dialog-confirm-primary-active-overlay'] ??
+                        available['ki-button-primary-active-overlay'] ??
+                        tokens['ki-state-layer-pressed'],
+                      activeFill,
+                    ),
+                pressedInk:
+                  tokens[`ki-dialog-confirm-${confirmVariant}-active-fg`] ??
+                  available[`ki-button-${confirmVariant}-neutral-active-fg`] ??
+                  confirmInk,
+                radius:
+                  tokens['ki-dialog-confirm-radius'] ??
+                  available['ki-button-md-radius'] ??
+                  tokens['ki-corner-action-frame'],
+                padding:
+                  tokens['ki-dialog-confirm-padding-inline'] ??
+                  available['ki-button-md-padding-inline'] ??
+                  tokens['ki-layout-spacing-lg'],
+              }}
               maxWidth={
                 maxActionWidth ??
                 Math.max(
@@ -306,6 +350,11 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
               flexDirection: stackActions ? 'column' : 'row',
               alignItems: stackActions ? 'stretch' : 'center',
               gap: headerGap,
+              borderBottomColor:
+                tokens[full ? 'ki-dialog-fullscreen-header-border' : 'ki-dialog-divider-color'],
+              borderBottomWidth: full
+                ? tokens['ki-outline-hairline-width']
+                : tokens['ki-dialog-divider-width'],
               paddingHorizontal: headerPadding,
               paddingTop: tokens['ki-dialog-heading-padding-block-start'],
               paddingBottom: tokens['ki-dialog-heading-padding-block-end'],
@@ -318,6 +367,8 @@ function DialogPresentation(props: ReturnType<typeof resolveKiDialogProps>) {
               description={description}
               color={ink}
               grow={!stackActions}
+              centered={!full}
+              leadingBalance={leadingBalance}
             />
             {full ? confirmSpace : closeAction}
           </View>

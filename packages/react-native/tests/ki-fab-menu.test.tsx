@@ -11,7 +11,7 @@ import {
   screen,
   within,
 } from '@testing-library/react-native';
-import { Animated, Platform } from 'react-native';
+import { Animated, Dimensions, Platform } from 'react-native';
 
 import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
 import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
@@ -28,7 +28,7 @@ import {
   scrim,
   styles,
 } from './overlay-support.js';
-import { state } from './support.js';
+import { state, svgStrokeColor } from './support.js';
 
 const { overlayTheme, renderOverlay } = compositeTests('ki-fab', 'ki-fab-menu', 'ki-fab-menu-item');
 
@@ -537,4 +537,36 @@ it('[128 S18] [128 S19] [128 S21] [128 S22] paints the closed and open triggers 
   const comment = screen.getByRole('menuitem', { name: 'New comment' });
   await fireEvent(comment, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(comment).backgroundColor).toBe('#556677');
+});
+
+it('[128 S5] paints the unavailable opener with disabled colors and no elevation', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const view = await renderOverlay(<KiFabMenu label="Create">{items.slice(0, 2)}</KiFabMenu>);
+  const opener = () => screen.getByRole('button', { name: 'Create' });
+  const rest = styles(opener()).backgroundColor;
+  await view.rerender(overlayTheme(<KiFabMenu label="Create">{items.slice(0, 1)}</KiFabMenu>));
+  expect(opener()).toBeDisabled();
+  expect(styles(opener()).backgroundColor).not.toBe(rest);
+  expect(styles(opener()).backgroundColor).toBe('#ebe7e1');
+  const glyph = first(
+    opener().queryAll((node) => node.type.startsWith('RNSVGGroup') && node.props.stroke != null),
+  );
+  expect(svgStrokeColor(glyph)).toBe('#cbc7bfff');
+  expect(styles(opener()).boxShadow).toBeUndefined();
+  expect(styles(opener()).elevation).toBeUndefined();
+});
+
+it('[128 S13] bounds the intrinsic menu list within the available viewport', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const dimensions = Dimensions.get('window');
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...dimensions, width: 180 });
+  await renderOverlay(
+    <KiFabMenu open label="Create">
+      <KiFabMenuItem>Start a new quarterly report</KiFabMenuItem>
+      <KiFabMenuItem>New event</KiFabMenuItem>
+    </KiFabMenu>,
+  );
+  const menu = screen.getByRole('menu', { name: 'Create' });
+  expect(styles(menu).maxWidth).toBe(148);
+  expect(screen.getByRole('menuitem', { name: 'Start a new quarterly report' })).toBeVisible();
 });

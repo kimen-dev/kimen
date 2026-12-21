@@ -13,9 +13,9 @@
     "brotli": 357203
   },
   "serverCeilings": {
-    "raw": 1997320,
-    "gzip": 525430,
-    "brotli": 386863
+    "raw": 1997458,
+    "gzip": 525457,
+    "brotli": 386909
   },
   "clientWithoutHydrateBrotli": 38431,
   "html": {

@@ -1,6 +1,6 @@
 import { normalizePopoverPlacement } from '#kimen-shared/ki-popover-placement';
 import { isValidElement, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Platform, View } from 'react-native';
+import { AccessibilityInfo, Platform, View } from 'react-native';
 
 import { feedbackText } from './feedback-announcement.js';
 import type { KiPopoverProps } from './generated/ki-popover.js';
@@ -18,7 +18,6 @@ import { OverlayContent } from './overlay-content.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { insetWindow, useOverlayInsets } from './overlay-insets.js';
 import { AnchoredPopoverModal } from './anchored-popover-modal.js';
-import { useOverlayMotion } from './overlay-motion.js';
 import { InlineOverlayViewport } from './inline-overlay-viewport.js';
 import { OverlayTrigger } from './overlay-trigger.js';
 import { prepareOverlayDisclosure } from './overlay-disclosure.js';
@@ -51,7 +50,7 @@ export function usePopoverView(
   const label = authoredLabel === undefined ? undefined : localized('label', authoredLabel);
   const rich = appearance === 'rich';
   const plain = kind === 'toggletip' && !rich;
-  const { direction, reducedMotion, tokens } = useComponentTheme(
+  const { direction, tokens } = useComponentTheme(
     'ki-popover',
     ...(rich ? (['ki-tooltip'] as const) : []),
   );
@@ -65,12 +64,7 @@ export function usePopoverView(
   const open = visible && isValidElement(trigger);
   const announcedOpen = useRef(false);
   const message = plain ? feedbackText(children) : undefined;
-  const { opacity, present } = useOverlayMotion(
-    open,
-    reducedMotion,
-    tokens['ki-motion-duration-fast'],
-    tokens['ki-motion-easing-standard'],
-  );
+  const present = open;
   useEffect(() => {
     if (open && !announcedOpen.current) {
       announcedOpen.current = true;
@@ -135,7 +129,7 @@ export function usePopoverView(
     direction,
     start: position?.start,
     top: position?.y,
-    opacity: position ? opacity : zero,
+    opacity: Number(Boolean(position)),
     maxWidth: Math.min(maxWidth, bounds.width),
     maxHeight: bounds.height,
   };
@@ -162,13 +156,28 @@ export function usePopoverView(
       {namedTrigger}
     </OverlayTrigger>
   );
-  const arrowElement = arrow && position && (
+  const edgeLength =
+    position && panel
+      ? /^(top|bottom)/u.test(position.effectivePlacement)
+        ? panel.width
+        : panel.height
+      : zero;
+  const edgeRadius = Math.min(
+    surfaceStyle.borderRadius + surfaceStyle.borderWidth / 2,
+    edgeLength / 2,
+  );
+  const fittedArrow = Math.min(arrowSize, Math.max(zero, edgeLength / 2 - edgeRadius));
+  const arrowInset = edgeRadius + fittedArrow;
+  const arrowElement = arrow && position && fittedArrow > zero && (
     <OverlayArrow
       color={backgroundColor}
       direction={direction}
       placement={position.effectivePlacement}
-      size={arrowSize}
+      size={fittedArrow}
       zero={zero}
+      center={Math.min(edgeLength - arrowInset, Math.max(arrowInset, position.crossAxisCenter))}
+      borderColor={surfaceStyle.borderColor}
+      borderWidth={surfaceStyle.borderWidth}
     />
   );
 
@@ -192,7 +201,7 @@ export function usePopoverView(
           />
         )}
         {present && (
-          <Animated.View
+          <View
             collapsable={false}
             onLayout={onLayout}
             pointerEvents="none"
@@ -206,7 +215,7 @@ export function usePopoverView(
           >
             {arrowElement}
             <OverlayContent style={text}>{children}</OverlayContent>
-          </Animated.View>
+          </View>
         )}
       </View>
     );

@@ -6,7 +6,11 @@ const data = { base: [{
   "ki-notification-center-panel-fg": "#1d1b20",
   "ki-notification-center-panel-width": 384,
   "ki-notification-center-unread-mark": "#4f378b",
-}, {}], dark: [{"ki-notification-center-panel-bg":"#1d1b20","ki-notification-center-panel-fg":"#e6e0e9","ki-notification-center-unread-mark":"#eaddff"},{}], profiles: {
-
+  "ki-notification-center-panel-border": "#e7e0ec",
+  "ki-notification-center-panel-border-width": 1,
+  "ki-notification-center-panel-shadow": [{"offsetX":0,"offsetY":1,"blurRadius":3,"spreadDistance":0,"color":"#0000004d","inset":false},{"offsetX":0,"offsetY":4,"blurRadius":8,"spreadDistance":3,"color":"#00000026","inset":false}],
+}, {}], dark: [{"ki-notification-center-panel-bg":"#1d1b20","ki-notification-center-panel-fg":"#e6e0e9","ki-notification-center-unread-mark":"#eaddff","ki-notification-center-panel-border":"#36343b"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-notification-center-panel-border":"#000000a3"},{}],
+  "dark/default/contrast-more": [{"ki-notification-center-panel-border":"#ffffffa3"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-notification-center", data);

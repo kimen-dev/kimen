@@ -121,9 +121,11 @@ function PaginationMore({
   useAnnouncement(announcement);
   return (
     <View style={{ alignItems: 'center', gap: tokens['ki-pagination-more-gap'] }}>
-      <KiButton disabled={complete} onClick={() => onKiLoadMore?.()}>
-        {localized('loadMoreLabel', loadMoreLabel)}
-      </KiButton>
+      <View style={{ alignSelf: 'center' }}>
+        <KiButton disabled={complete} onClick={() => onKiLoadMore?.()}>
+          {localized('loadMoreLabel', loadMoreLabel)}
+        </KiButton>
+      </View>
       {status && (
         <Text style={{ ...typography['caption-2'], color: tokens['ki-pagination-item-fg'] }}>
           {status}

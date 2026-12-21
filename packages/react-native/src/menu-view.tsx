@@ -1,3 +1,5 @@
+import '#kimen-glyph/search';
+import { DecorativeGlyph } from './decorative-glyph.js';
 import { ActionFocusOrder, useDirectionalFocus } from './directional-focus.js';
 import { rovingFocusIndex } from '#kimen-shared/roving-focus';
 import { menuItemMatches } from '#kimen-shared/ki-menu-selection';
@@ -23,6 +25,7 @@ import type { KiMenuItemProps } from './generated/ki-menu-item.js';
 import type { MenuRowState, RegisterMenuRow } from './menu-row-owner.js';
 import { MenuRowOwner } from './menu-row-owner.js';
 import { focusOverlayField } from './overlay-focus.js';
+import { fullUsableExtent } from './overlay-insets.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { MenuEntry, MenuGroupedContent, MenuRow } from './menu-selection.js';
 import { MenuSurface } from './menu-surface.js';
@@ -186,6 +189,7 @@ export function useMenuView(
   const [open, setOpen] = useOverlayValue(requested, provided.open);
   const [query, setQuery] = useState('');
   const [filterFocused, setFilterFocused] = useState(false);
+  const [clearFocused, setClearFocused] = useState(false);
   const [rows, setRows] = useState<ReadonlyMap<number, MenuRowState>>(() => new Map());
   const register = useCallback<RegisterMenuRow>((position, row) => {
     setRows((previous) => new Map(previous).set(position, row));
@@ -202,6 +206,9 @@ export function useMenuView(
   const focusOrder = useDirectionalFocus();
   const actions = menuContent(children, query, undefined, register);
   const ink = tokens['ki-menu-fg'];
+  const supportingInk = tokens['ki-menu-meta-fg'];
+  const rowFocused = filterFocused || (clearFocused && Boolean(query));
+  const ringSpace = tokens['ki-menu-focus-width'] + tokens['ki-focus-ring-offset'];
   const text = {
     color: ink,
     fontSize: tokens['ki-menu-font-size'],
@@ -217,11 +224,13 @@ export function useMenuView(
     if (!open) {
       setQuery('');
       setFilterFocused(false);
+      setClearFocused(false);
     }
   }, [open]);
 
   function updateQuery(value: string) {
     setQuery(value);
+    if (!value) setClearFocused(false);
     const count = menuContent(children, value).count;
     AccessibilityInfo.announceForAccessibility(
       filterResultsLabel.replaceAll('{count}', String(count)),
@@ -254,52 +263,69 @@ export function useMenuView(
             <OverlayContent style={text}>{header}</OverlayContent>
             {!!filterLabel && (
               <View
-                style={{ flexDirection: 'row', alignItems: 'center', gap: tokens['ki-menu-gap'] }}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: tokens['ki-menu-gap'],
+                  margin: ringSpace,
+                  paddingHorizontal: tokens['ki-menu-inline-padding'],
+                  borderRadius: tokens['ki-menu-item-radius'],
+                  borderColor: tokens['ki-outline-control'],
+                  borderWidth: tokens['ki-menu-border-width'],
+                  outlineColor: rowFocused ? tokens['ki-menu-focus-color'] : undefined,
+                  outlineWidth: rowFocused ? tokens['ki-menu-focus-width'] : undefined,
+                  outlineOffset: rowFocused ? tokens['ki-focus-ring-offset'] : undefined,
+                  boxShadow: rowFocused ? [...tokens['ki-focus-primary']] : undefined,
+                }}
               >
-                <View
-                  style={{
-                    flex: 1,
-                    borderRadius: tokens['ki-menu-item-radius'],
-                    outlineColor: filterFocused ? tokens['ki-menu-focus-color'] : undefined,
-                    outlineWidth: filterFocused ? tokens['ki-menu-focus-width'] : undefined,
-                    outlineOffset: filterFocused ? tokens['ki-focus-ring-offset'] : undefined,
+                <DecorativeGlyph
+                  name="search"
+                  size={tokens['ki-menu-filter-icon-size']}
+                  ink={supportingInk}
+                  strokeWidth={tokens['ki-glyph-stroke-width']}
+                />
+                <TextInput
+                  ref={inputRef}
+                  nextFocusDown={focusOrder.targets.get(String(actions.first))}
+                  accessibilityLabel={filterLabel}
+                  placeholder={filterLabel}
+                  placeholderTextColor={supportingInk}
+                  value={query}
+                  onChangeText={(value) => {
+                    if (!closing.current) updateQuery(value);
                   }}
-                >
-                  <TextInput
-                    ref={inputRef}
-                    nextFocusDown={focusOrder.targets.get(String(actions.first))}
-                    accessibilityLabel={filterLabel}
-                    value={query}
-                    onChangeText={(value) => {
-                      if (!closing.current) updateQuery(value);
-                    }}
-                    onFocus={() => {
-                      if (!closing.current) setFilterFocused(true);
-                    }}
-                    onBlur={() => {
-                      if (!closing.current) setFilterFocused(false);
-                    }}
-                    style={{
-                      ...text,
-                      minHeight: tokens['ki-layout-touch-target'],
-                      minWidth: tokens['ki-layout-touch-target'],
-                      paddingHorizontal: tokens['ki-menu-inline-padding'],
-                      borderColor: tokens['ki-outline-control'],
-                      borderWidth: tokens['ki-menu-border-width'],
-                      borderRadius: tokens['ki-menu-item-radius'],
-                    }}
-                  />
-                </View>
+                  onFocus={() => {
+                    if (!closing.current) setFilterFocused(true);
+                  }}
+                  onBlur={() => {
+                    if (!closing.current) setFilterFocused(false);
+                  }}
+                  style={{
+                    ...text,
+                    minHeight: tokens['ki-layout-touch-target'],
+                    minWidth: tokens['ki-layout-touch-target'],
+                    flex: 1,
+                    paddingHorizontal: tokens['ki-menu-item-padding'],
+                  }}
+                />
                 {!!query && (
                   <CompositeAction
                     label={clearLabel}
+                    onFocus={() => {
+                      setClearFocused(true);
+                    }}
+                    onBlur={() => {
+                      setClearFocused(false);
+                    }}
                     paint={{ fill: tokens['ki-menu-bg'], ink }}
+                    style={{ maxWidth: fullUsableExtent }}
                     onActivate={() => {
                       updateQuery('');
                       focusFilter();
                     }}
                   >
-                    {(color) => <Text style={{ ...text, color }}>{clearLabel}</Text>}
+                    {(color) => <Text style={{ ...text, color, flexShrink: 1 }}>{clearLabel}</Text>}
                   </CompositeAction>
                 )}
               </View>

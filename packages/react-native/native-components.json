@@ -3114,6 +3114,7 @@
           "css:--ki-button-xl-radius",
           "css:--ki-focus-primary",
           "css:--ki-density-target-min",
+          "css:--ki-elevation-none",
           "css:--ki-fab-active-bg",
           "css:--ki-fab-active-overlay",
           "css:--ki-fab-backdrop-filter",
@@ -3160,7 +3161,9 @@
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
           "css:--ki-motion-duration-fast",
-          "css:--ki-motion-easing-out"
+          "css:--ki-motion-easing-out",
+          "css:--ki-surface-disabled-low-em",
+          "css:--ki-text-base-em"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       }
@@ -8552,11 +8555,11 @@
         "reason": "Describe the native rendering and callback contract."
       },
       "event:ki-expand": {
-        "text": "Called with the tree-wide itemKey after an activation expands the branch.",
+        "text": "Called with the tree-wide itemKey when an existing branch expands, including an authored expanded change.",
         "reason": "Describe the native rendering and callback contract."
       },
       "event:ki-collapse": {
-        "text": "Called with the tree-wide itemKey after an activation collapses the branch.",
+        "text": "Called with the tree-wide itemKey when an existing branch collapses, including an authored expanded change.",
         "reason": "Describe the native rendering and callback contract."
       },
       "slot:(default)": {

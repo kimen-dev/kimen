@@ -87,7 +87,17 @@ function nativeExample(
       ) {
         return ['iconName', icon.props['nativeGlyph']];
       }
-      const rendered = content.map((item, index) => paint(item, index));
+      const rendered = content.map((item, index) =>
+        node.tag === 'ki-icon-button' &&
+        name === 'selectedSlot' &&
+        typeof item !== 'string' &&
+        item.tag === 'svg' &&
+        item.props['fill'] === 'currentColor' ? (
+          <Media key={index} node={item} selectedIconButton={node} />
+        ) : (
+          paint(item, index)
+        ),
+      );
       return [name, rendered.length === 1 ? rendered[0] : rendered];
     }),
   );
@@ -165,6 +175,12 @@ function paint(node: Fixture, key: number): ReactNode {
       return <Media key={key} node={node} />;
     case 'trigger':
       return <FixtureTrigger key={key} label={String(node.props['label'])} />;
+    case 'strong':
+      return (
+        <GalleryText key={key} strong>
+          {node.children.map((child, index) => paint(child, index))}
+        </GalleryText>
+      );
     case 'heading':
       return (
         <GalleryText key={key} heading>
@@ -299,11 +315,37 @@ function TabsExample({ node }: { readonly node: FixtureNode }) {
   const isDisabledTab = (child: Fixture): child is FixtureNode =>
     typeof child !== 'string' && child.tag === 'ki-tab' && child.props['disabled'] === true;
   const hasDisabledTab = node.children.some(isDisabledTab);
-  const children = revealed
-    ? node.children.map((child) =>
-        isDisabledTab(child) ? { ...child, props: { ...child.props, disabled: false } } : child,
-      )
-    : node.children;
+  const available = node.children.map((child) =>
+    revealed && isDisabledTab(child)
+      ? { ...child, props: { ...child.props, disabled: false } }
+      : child,
+  );
+  const enabled = available.filter(
+    (child): child is FixtureNode =>
+      typeof child !== 'string' && child.tag === 'ki-tab' && child.props['disabled'] !== true,
+  );
+  const active = enabled.find((child) => child.props['value'] === value) ?? enabled[0];
+  const children = available.map((child) => {
+    if (typeof child === 'string' || child.tag !== 'ki-tab' || !child.slots['icon']) return child;
+    const selection = child === active ? 'selected' : 'unselected';
+    const inkToken =
+      child.props['disabled'] === true
+        ? `ki-tab-${selection}-disabled-fg`
+        : node.props['variant'] === 'secondary'
+          ? `ki-tabs-secondary-${selection}-rest-fg`
+          : `ki-tab-${selection}-rest-fg`;
+    return {
+      ...child,
+      slots: {
+        ...child.slots,
+        icon: child.slots['icon'].map((icon) =>
+          typeof icon === 'string' || icon.tag !== 'svg'
+            ? icon
+            : { ...icon, props: { ...icon.props, inkToken, sizeToken: 'ki-tab-icon-size' } },
+        ),
+      },
+    };
+  });
   return (
     <>
       {hasDisabledTab && (
@@ -562,9 +604,22 @@ function dialogFooter(node: FixtureNode, close: () => void): FixtureProps {
 
 const svgShapes = { circle: Circle, path: Path, rect: Rect };
 
-function Media({ node }: { readonly node: FixtureNode }) {
+function Media({
+  node,
+  selectedIconButton,
+}: {
+  readonly node: FixtureNode;
+  readonly selectedIconButton?: FixtureNode;
+}) {
   const { tokens } = useKimenTheme();
-  const size = tokens['ki-icon-size-md'] ?? tokens['ki-layout-spacing-lg'];
+  const controlSize = (selectedIconButton?.props['size'] ?? 'md') as NonNullable<
+    KiIconButtonProps['size']
+  >;
+  const size =
+    (selectedIconButton ? tokens[`ki-icon-button-${controlSize}-icon-size`] : undefined) ??
+    (node.props['sizeToken'] === 'ki-tab-icon-size' ? tokens['ki-tab-icon-size'] : undefined) ??
+    tokens['ki-icon-size-md'] ??
+    tokens['ki-layout-spacing-lg'];
   const nativeGlyph = node.props['nativeGlyph'];
   if (typeof nativeGlyph === 'string') return <KiIcon name={nativeGlyph} />;
   if (node.tag === 'image' && typeof node.props['uri'] === 'string') {
@@ -578,7 +633,16 @@ function Media({ node }: { readonly node: FixtureNode }) {
   }
   const shapes = node.props['shapes'] as readonly FixtureSvgShape[];
   const { stroke: rootStroke, strokeWidth: rootStrokeWidth } = node.props;
-  const ink = tokens['ki-text-high-em'];
+  const variant = (selectedIconButton?.props['variant'] ?? 'secondary') as NonNullable<
+    KiIconButtonProps['variant']
+  >;
+  const selectedVariant = variant === 'tertiary' ? 'secondary' : variant;
+  const requestedInk = tokens[node.props['inkToken'] as keyof typeof tokens];
+  const ink = selectedIconButton
+    ? (tokens[`ki-icon-button-${selectedVariant}-selected-fg`] ?? tokens['ki-text-high-em'])
+    : typeof requestedInk === 'string'
+      ? requestedInk
+      : tokens['ki-text-high-em'];
   function color(value: string) {
     const [, name] = /^var\(--(ki-[\w-]+)\)$/u.exec(value) ?? [];
     if (!name) return value;
@@ -1152,6 +1216,7 @@ function ComposerExample({ node }: { readonly node: FixtureNode }) {
 
 function ExampleContent({ node }: { readonly node: FixtureNode }) {
   const feedback = use(ActionFeedback);
+  const { tokens } = useKimenTheme();
   switch (node.state?.demo) {
     case 'alert-actions':
     case 'passive-alert':
@@ -1186,6 +1251,25 @@ function ExampleContent({ node }: { readonly node: FixtureNode }) {
     node.children.some((child) => typeof child !== 'string' && child.fieldName !== undefined)
   )
     return <AuthoredFormExample node={node} />;
+  if (node.tag === 'ki-qr' && typeof node.props['value'] === 'string') {
+    const payload = node.props['value'];
+    return (
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: tokens['ki-layout-spacing-md'],
+        }}
+      >
+        {nativeExample(node, 0)}
+        {nativeExample(
+          { tag: 'ki-link', props: { href: payload }, slots: {}, children: [payload] },
+          1,
+        )}
+      </View>
+    );
+  }
   if (node.tag === 'ki-card') return <CardExample node={node} />;
   if (node.tag === 'ki-skeleton') return <SkeletonExample node={node} />;
   if (node.tag === 'ki-status') return <StatusExample node={node} />;

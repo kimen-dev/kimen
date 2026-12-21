@@ -58,6 +58,10 @@
 }
 
 [part="trigger"]:disabled {
+  background-color: var(--ki-surface-disabled-low-em);
+  background-image: none;
+  color: var(--ki-text-base-em);
+  box-shadow: var(--ki-elevation-none);
   cursor: default;
 }
 

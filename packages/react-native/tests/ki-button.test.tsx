@@ -14,6 +14,8 @@ import '@kimen/react-native/icons/x';
 import type { NativeThemeOptions } from '@kimen/react-native/theme';
 import { tokens as buttonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as spinnerTokens } from '@kimen/react-native/theme/onmars/ki-spinner';
+import { formContrast } from '../src/form-contrast.js';
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { dispatchPointer, enablePressabilityPointerHover } from './pointer-support.js';
 import { controlPaint, renderThemed, styles, themed, svgHost, first, state } from './support.js';
@@ -637,3 +639,60 @@ it('S8 S24 runs a regular action and a destination link without submitting their
   expect(onKiSubmit).not.toHaveBeenCalled();
   expect(await form.getFormData()).toEqual([['invite', 'draft']]);
 });
+
+it('S3 adds a focus glow alongside the face shadow and clears it on blur', async () => {
+  const view = await renderThemed(<KiButton variant="primary">{name}</KiButton>);
+  const rest = (painted().boxShadow as readonly unknown[] | undefined) ?? [];
+  await fireEvent(button(), 'focus');
+  expect(painted().boxShadow).toEqual(
+    expect.arrayContaining([...rest, expect.objectContaining({ spreadDistance: 3 })]),
+  );
+  expect(painted().boxShadow).not.toEqual(rest);
+  await fireEvent(button(), 'blur');
+  expect(painted().boxShadow ?? []).toEqual(rest);
+  await view.rerender(themed(<KiButton disabled>{name}</KiButton>));
+  expect(painted().outlineWidth).toBeUndefined();
+});
+
+it.each(themeProfiles.filter((profile) => profile.increasedContrast))(
+  'S9 S10 S28 S36 gives secondary controls a 4.5:1 boundary in $name $scheme increased contrast',
+  async ({ name: themeName, scheme }) => {
+    const selector = themeSelector(themeName);
+    const base = selector({ scheme, increasedContrast: true });
+    const options = {
+      scheme,
+      theme: (settings) => selector({ ...settings, increasedContrast: true }),
+      groups: themeGroups(themeName, 'ki-button'),
+    } satisfies Parameters<typeof themed>[1];
+    const view = await renderThemed(<KiButton>{name}</KiButton>, options);
+    const surface = base.tokens['ki-surface-s0'];
+    const assertBoundary = () => {
+      const { borderColor, backgroundColor } = painted();
+      for (const backing of [
+        surface,
+        base.tokens['ki-surface-s1'],
+        base.tokens['ki-surface-s2'],
+        String(backgroundColor),
+      ]) {
+        expect(formContrast(String(borderColor), backing, surface)).toBeGreaterThanOrEqual(4.5);
+      }
+    };
+    for (const tone of ['neutral', 'danger', 'success'] as const) {
+      await view.rerender(
+        themed(
+          <KiButton variant="secondary" tone={tone}>
+            {name}
+          </KiButton>,
+          options,
+        ),
+      );
+      assertBoundary();
+      await fireEvent(button(), 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+      assertBoundary();
+      await fireEvent(button(), 'pressIn');
+      assertBoundary();
+      await fireEvent(button(), 'pressOut');
+      await fireEvent(button(), 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
+    }
+  },
+);

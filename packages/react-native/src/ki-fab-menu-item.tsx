@@ -77,7 +77,7 @@ export function KiFabMenuItem(props: KiFabMenuItemProps) {
               strokeWidth={tokens['ki-glyph-stroke-width']}
             />
           )}
-          <View style={{ flex: 1 }}>
+          <View style={{ flexShrink: 1 }}>
             <OverlayContent
               style={{
                 color: ink,

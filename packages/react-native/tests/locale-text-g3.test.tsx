@@ -38,6 +38,7 @@ import { tokens as formTokens } from '@kimen/react-native/theme/onmars/ki-form';
 import { tokens as meterTokens } from '@kimen/react-native/theme/onmars/ki-meter';
 import { tokens as mobileNavTokens } from '@kimen/react-native/theme/onmars/ki-mobile-nav';
 import { tokens as mobileNavItemTokens } from '@kimen/react-native/theme/onmars/ki-mobile-nav-item';
+import { tokens as counterTokens } from '@kimen/react-native/theme/onmars/ki-counter';
 import { tokens as numberTokens } from '@kimen/react-native/theme/onmars/ki-number-input';
 import { tokens as paginationTokens } from '@kimen/react-native/theme/onmars/ki-pagination';
 import { tokens as planTokens } from '@kimen/react-native/theme/onmars/ki-plan';
@@ -160,7 +161,7 @@ const scenes = [
             Avisos
           </KiMobileNavItem>
         </KiMobileNav>,
-        [mobileNavTokens, mobileNavItemTokens],
+        [mobileNavTokens, mobileNavItemTokens, counterTokens],
       ),
     spanish: () => {
       expect(screen.getByRole('tab').props.accessibilityValue).toEqual({

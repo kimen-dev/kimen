@@ -15,6 +15,7 @@ import { KiAvatar } from './ki-avatar.js';
 import { KiMenuGroup } from './ki-menu-group.js';
 import { KiMenuItem } from './ki-menu-item.js';
 import { MenuEntry } from './menu-selection.js';
+import { MenuTrailing } from './menu-trailing.js';
 import type { OverlayOpenerRef } from './overlay-focus.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -50,8 +51,14 @@ export function AccountMenuContent({
   plainItems,
   signOutLabel,
 }: AccountMenuContentProps) {
-  const { direction, tokens, typography } = useComponentTheme('ki-menu', 'ki-avatar');
+  const { direction, tokens, typography, boldText } = useComponentTheme('ki-menu', 'ki-avatar');
   const panelInk = tokens['ki-menu-fg'];
+  const rule = {
+    borderTopWidth: tokens['ki-menu-border-width'],
+    borderColor: tokens['ki-menu-border'],
+    marginBlockStart: tokens['ki-layout-spacing-xs'],
+    paddingBlockStart: tokens['ki-layout-spacing-xs'],
+  };
   function glyph(icon: string) {
     return (
       <DecorativeGlyph
@@ -66,7 +73,11 @@ export function AccountMenuContent({
   const actions: (ReactElement<KiMenuItemProps> | AccountMenuGroup)[] = [
     ...(workspace
       ? [
-          <KiMenuItem key="workspace" value="workspace" start={glyph('chevrons-up-down')}>
+          <KiMenuItem
+            key="workspace"
+            value="workspace"
+            start={<KiAvatar size="sm" initials={workspace.trim().charAt(0)} />}
+          >
             {workspace}
           </KiMenuItem>,
         ]
@@ -100,7 +111,9 @@ export function AccountMenuContent({
   function row(item: ReactElement<KiMenuItemProps>, index: number) {
     return (
       <MenuEntry.Provider key={item.key ?? index} value={item === first ? entry : undefined}>
-        {item}
+        <MenuTrailing.Provider value={item.key === 'workspace' ? glyph('chevrons-up-down') : null}>
+          {item}
+        </MenuTrailing.Provider>
       </MenuEntry.Provider>
     );
   }
@@ -117,9 +130,21 @@ export function AccountMenuContent({
       >
         <KiAvatar size="md" {...(src ? { src } : {})} initials={initials} />
         <View style={{ flex: 1 }}>
-          {!!name && <Text style={{ ...typography['body-1'], color: panelInk }}>{name}</Text>}
+          {!!name && (
+            <Text
+              style={{
+                ...typography['body-1'],
+                color: panelInk,
+                fontWeight: boldText
+                  ? tokens['ki-typography-weight-body-bold']
+                  : tokens['ki-typography-weight-body-semibold'],
+              }}
+            >
+              {name}
+            </Text>
+          )}
           {!!email && (
-            <Text style={{ ...typography['caption-1'], color: tokens['ki-text-med-em'] }}>
+            <Text style={{ ...typography['caption-1'], color: tokens['ki-menu-meta-fg'] }}>
               {email}
             </Text>
           )}
@@ -127,9 +152,21 @@ export function AccountMenuContent({
       </View>
       {actions.map((action, index) =>
         'items' in action ? (
-          <KiMenuGroup key="group" label={action.label}>
-            {action.items.map(row)}
-          </KiMenuGroup>
+          <View
+            key="group"
+            style={{
+              ...rule,
+              borderBottomWidth: tokens['ki-menu-border-width'],
+              marginBlockEnd: tokens['ki-layout-spacing-xs'],
+              paddingBlockEnd: tokens['ki-layout-spacing-xs'],
+            }}
+          >
+            <KiMenuGroup label={action.label}>{action.items.map(row)}</KiMenuGroup>
+          </View>
+        ) : action.key === 'sign-out' ? (
+          <View key="sign-out" style={rule}>
+            {row(action, index)}
+          </View>
         ) : (
           row(action, index)
         ),

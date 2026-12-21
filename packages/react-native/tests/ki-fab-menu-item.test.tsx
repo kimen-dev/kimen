@@ -6,7 +6,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { KiFabMenu } from '@kimen/react-native/ki-fab-menu';
 import { KiFabMenuItem } from '@kimen/react-native/ki-fab-menu-item';
 import { compositeTests } from './composite-support.js';
-import { material, styles } from './overlay-support.js';
+import { first, material, styles } from './overlay-support.js';
 import { themeGroups } from './theme-support.js';
 
 const { overlayTheme, renderOverlay } = compositeTests('ki-fab', 'ki-fab-menu', 'ki-fab-menu-item');
@@ -78,4 +78,20 @@ it('S19 S22 uses the hovered link variant before press and restores its paint on
   );
   await fireEvent(row, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
   expect(styles(row)).toEqual(rest);
+});
+
+it('S11 S16 keeps a shrinkable intrinsic label in the open action list', async () => {
+  await renderOverlay(
+    <KiFabMenu open label="Create">
+      <KiFabMenuItem iconName="plus">New message</KiFabMenuItem>
+      <KiFabMenuItem>New event</KiFabMenuItem>
+    </KiFabMenu>,
+  );
+  const row = screen.getByRole('menuitem', { name: 'New message' });
+  const caption = screen.getByText('New message', { includeHiddenElements: true });
+  expect(styles(first([caption.parent].filter((node) => node !== null)))).toMatchObject({
+    flexShrink: 1,
+  });
+  expect(styles(first([caption.parent].filter((node) => node !== null))).flex).toBeUndefined();
+  expect(styles(row).minHeight).toBeGreaterThanOrEqual(44);
 });

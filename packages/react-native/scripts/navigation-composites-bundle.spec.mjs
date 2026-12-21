@@ -48,12 +48,8 @@ function registrations(tag, beforeImport = '') {
   return glyphs.filter((_, index) => typeof module.exports.registered[index] === 'string');
 }
 
-it('keeps the breadcrumb separators and overflow glyph in a production consumer', () => {
-  expect(registrations('ki-breadcrumb')).toEqual([
-    'chevron-left',
-    'chevron-right',
-    'more-horizontal',
-  ]);
+it('keeps the breadcrumb overflow glyph in a production consumer', () => {
+  expect(registrations('ki-breadcrumb')).toEqual(['more-horizontal']);
 });
 
 it('keeps an app-registered destination glyph in a production tab consumer', () => {

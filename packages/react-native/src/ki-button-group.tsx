@@ -56,6 +56,7 @@ export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
         flexDirection: 'row',
         flexWrap: attached ? 'nowrap' : 'wrap',
         alignItems: attached ? 'stretch' : 'center',
+        alignSelf: attached ? 'flex-start' : undefined,
         ...(toolbar && {
           backgroundColor: tokens['ki-button-group-bg'],
           borderColor: tokens['ki-button-group-border-color'],
@@ -98,7 +99,8 @@ export function KiButtonGroup(props: KiButtonGroupProps): ReactElement {
           return (
             <View
               style={{
-                flexShrink: attached ? 0 : 1,
+                flexDirection: attached ? 'row' : undefined,
+                flexShrink: 1,
                 marginStart: start && gap !== 0 ? -gap : undefined,
               }}
             >

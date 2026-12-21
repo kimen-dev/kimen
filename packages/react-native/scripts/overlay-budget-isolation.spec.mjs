@@ -15,19 +15,19 @@ it.each(['menu', 'confirmation', 'notification-center', 'filter-bar', 'citation'
 
 // Production consumer caps. Increases use the measured pinned gzip size plus 64 B.
 it.each([
-  ['./ki-avatar', 1_743],
+  ['./ki-avatar', 1_939],
   ['./ki-badge', 875],
   ['./ki-button-group', 5_033],
   ['./ki-chip', 3_746],
-  ['./ki-code-block', 8_502],
-  ['./ki-copy-button', 6_240],
+  ['./ki-code-block', 8_696],
+  ['./ki-copy-button', 6_436],
   ['./ki-counter', 1_713],
   ['./ki-divider', 725],
   ['./ki-feature-icon', 975],
   ['./ki-icon', 800],
-  ['./ki-icon-button', 5_345],
+  ['./ki-icon-button', 5_460],
   ['./ki-indicator', 1_271],
-  ['./ki-link', 2_592],
+  ['./ki-link', 3_254],
   ['./ki-markdown', 13_916],
   ['./ki-skeleton', 1_625],
   // Rebase sources after merging shared hover controls.
@@ -42,8 +42,8 @@ it.each([
 
 // Representative increases use the same pinned compressor as the package size gate.
 it.each([
-  ['./ki-menu', 12_806],
-  ['./ki-notification-center', 12_733],
+  ['./ki-menu', 13_703],
+  ['./ki-notification-center', 17_850],
 ])('keeps exactly 64 B above the measured %s size', (entry, measured) => {
   expect(budgets[entry]).toBe(measured + 64);
 });

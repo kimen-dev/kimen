@@ -38,6 +38,8 @@ const svgGeometry = new Map([
   ['circle', ['cx', 'cy', 'r']],
   ['rect', ['x', 'y', 'width', 'height', 'rx', 'ry']],
 ]);
+// Keep the web pixel-test fixture intact while demonstrating a realistic offline portrait on native.
+const nativeAvatarPortrait = `data:image/jpeg;base64,${readFileSync(new URL('../assets/avatar-portrait.jpg', import.meta.url)).toString('base64')}`;
 const deprecatedVariants = new Set(['ki-button', 'ki-icon-button', 'ki-fab']);
 const normalize = (text) => text.replaceAll(/\s+/gu, ' ').trim();
 const attr = (node) =>
@@ -270,6 +272,13 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
         .map(project)
         .filter((child) => child !== null);
       if (!nested.length) return null;
+      if (node.parentNode?.tagName === 'ki-carousel-item' && (tag === 'strong' || tag === 'span'))
+        return {
+          tag: tag === 'strong' ? 'strong' : 'group',
+          props: {},
+          slots: {},
+          children: nested,
+        };
       if (textTags.has(tag) && nested.every((child) => typeof child === 'string'))
         return nested.join(' ');
       if (headingTag.test(tag)) return { tag: 'heading', props: {}, slots: {}, children: nested };
@@ -286,6 +295,8 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       const parsed = literal(contract.get(prop)?.type, value, chartData);
       if (parsed !== undefined) props[prop] = parsed;
     }
+    if (tag === 'ki-avatar' && props.src === chartData.avatarPortrait)
+      props.src = nativeAvatarPortrait;
     const conversationDayOffsets = {};
     if (tag === 'ki-conversation-list' && attributes.items !== undefined) {
       const items = JSON.parse(attributes.items);
@@ -352,8 +363,29 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       if (entry === null) continue;
       const slot = attr(child).slot;
       if (!slot && child.tagName === 'a' && entry.tag === 'ki-link') {
-        if (tag === 'ki-fab') {
+        if (tag === 'ki-link') {
+          entry = {
+            ...entry,
+            props: {
+              ...entry.props,
+              ...(props.variant === undefined ? {} : { variant: props.variant }),
+              ...(props.underline === undefined ? {} : { underline: props.underline }),
+            },
+          };
+        } else if (
+          [
+            'ki-fab',
+            'ki-fab-menu-item',
+            'ki-breadcrumb-item',
+            'ki-mobile-nav-item',
+            'ki-tree-item',
+          ].includes(tag)
+        ) {
           props.href ??= entry.props.href;
+          if (tag === 'ki-mobile-nav-item') {
+            const current = attr(child)['aria-current'];
+            props.current = current !== undefined && current !== 'false';
+          }
           entry = textOf(child);
         } else if (tag === 'ki-source') {
           props.href ??= entry.props.href;
@@ -365,7 +397,12 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
         (tag === 'ki-fab' && slot === 'icon') ||
         (['ki-alert', 'ki-note'].includes(tag) && slot === 'icon') ||
         (tag === 'ki-segment' && slot === 'start');
-      if (controlIcon && entry.tag === 'svg' && entry.props.shapes.length === 1) {
+      if (
+        controlIcon &&
+        entry.tag === 'svg' &&
+        entry.props.shapes.length === 1 &&
+        !(slot === 'selected' && entry.props.fill === 'currentColor')
+      ) {
         const glyph = controlGlyphs.get(entry.props.shapes[0].geometry.d);
         if (glyph) entry = { ...entry, props: { ...entry.props, nativeGlyph: glyph } };
       }
@@ -462,6 +499,7 @@ export async function collectFixtures(
           (file, index) => `import * as fixture${index} from ${JSON.stringify(file)};`,
         ),
         `export * from ${JSON.stringify(join(elements, 'src/components/ki-chart/chart-example.ts'))};`,
+        `export { avatarPortrait } from ${JSON.stringify(join(elements, 'browser-tests/visual/fixtures.ts'))};`,
         `export { readNumberAttribute, readNumberFormat } from ${JSON.stringify(join(elements, 'src/components/ki-number-input/ki-number-input.numeric.ts'))};`,
         `export { parseMarkdown, inlinePlainText } from ${JSON.stringify(join(elements, 'src/components/ki-markdown/ki-markdown.behavior.ts'))};`,
         `export const fixtures = [${sources.map((_, index) => `fixture${index}`).join(', ')}];`,
@@ -554,6 +592,26 @@ export { fixtureDateOffsets, fixtureDayOffsets };
       const examples = [...variants].flatMap((html) =>
         compileFragment(html, tag, contracts, manifest, module),
       );
+      if (tag === 'ki-tree-item') {
+        const selection = examples.find((example) => example.props.label === 'Documentation');
+        const branch = selection?.children.find((child) => child.tag === 'ki-tree-item');
+        const route = branch?.children.find(
+          (child) => child.tag === 'ki-tree-item' && child.props.href,
+        );
+        if (route) {
+          branch.children = branch.children.filter((child) => child !== route);
+          examples.push({
+            ...selection,
+            props: { ...selection.props, label: 'Documentation links', selection: 'none' },
+            children: [
+              {
+                ...branch,
+                children: [...branch.children.filter((child) => typeof child === 'string'), route],
+              },
+            ],
+          });
+        }
+      }
       if (!examples.length) throw new Error(`No portable fixture renders ${tag}`);
       return [
         tag,

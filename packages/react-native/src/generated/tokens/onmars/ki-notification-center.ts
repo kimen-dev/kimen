@@ -6,7 +6,11 @@ const data = { base: [{
   "ki-notification-center-panel-fg": "#181613",
   "ki-notification-center-panel-width": 384,
   "ki-notification-center-unread-mark": "#ad411c",
-}, {}], dark: [{"ki-notification-center-panel-bg":"#22201d","ki-notification-center-panel-fg":"#edebe7","ki-notification-center-unread-mark":"#dd9781"},{}], profiles: {
-
+  "ki-notification-center-panel-border": "rgba(24, 22, 19, 0.1)",
+  "ki-notification-center-panel-border-width": 1,
+  "ki-notification-center-panel-shadow": [{"offsetX":0,"offsetY":2,"blurRadius":6,"spreadDistance":0,"color":"rgba(24, 22, 19, 0.05)","inset":false},{"offsetX":0,"offsetY":12,"blurRadius":28,"spreadDistance":0,"color":"rgba(24, 22, 19, 0.09)","inset":false},{"offsetX":0,"offsetY":10,"blurRadius":24,"spreadDistance":0,"color":"transparent","inset":false}],
+}, {}], dark: [{"ki-notification-center-panel-bg":"#22201d","ki-notification-center-panel-fg":"#edebe7","ki-notification-center-unread-mark":"#dd9781","ki-notification-center-panel-border":"rgba(255, 250, 240, 0.10)","ki-notification-center-panel-shadow":[{"offsetX":0,"offsetY":2,"blurRadius":6,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.4)","inset":false},{"offsetX":0,"offsetY":12,"blurRadius":28,"spreadDistance":0,"color":"transparent","inset":false},{"offsetX":0,"offsetY":10,"blurRadius":24,"spreadDistance":0,"color":"rgba(0, 0, 0, 0.45)","inset":false}]},{}], profiles: {
+  "light/default/contrast-more": [{"ki-notification-center-panel-border":"#000000a3"},{}],
+  "dark/default/contrast-more": [{"ki-notification-center-panel-border":"#ffffffa3"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-notification-center", data);

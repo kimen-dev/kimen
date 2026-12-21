@@ -179,7 +179,7 @@ export function Control({
     : base.height;
   const targetSize = Math.max(controlSize, touchTarget);
   const hitWidth = iconOnly ? targetSize : touchTarget;
-  const paintedHeight = joined ? targetSize : controlSize;
+  const targetPadding = (targetSize - controlSize) / 2;
   const inlineSize = tokens['ki-button-inline-size'];
   const stretches = typeof inlineSize === 'string' && inlineSize.endsWith('%');
   const width = stretches ? (inlineSize as `${number}%`) : undefined;
@@ -190,7 +190,10 @@ export function Control({
       : base.hoverOverlay;
   const overlay = active ? base.activeOverlay : showHover ? hoverOverlay : undefined;
   const { shadow } = base;
-  const { boxShadow, elevation } = buttonShadow(tokens, shadow);
+  const { elevation } = buttonShadow(tokens, shadow);
+  const glow = focused && !disabled ? tokens['ki-button-focus-ring-shadow'] : undefined;
+  // Android 7–8 can draw elevation shadows but ignores outset box shadows.
+  const legacyShadow = Platform.OS === 'android' && Platform.Version < 28;
   let pressCue: ReactElement | undefined;
   let backing: string | undefined;
   if (group?.resolveInk) {
@@ -208,6 +211,9 @@ export function Control({
       insetShadow,
     );
   }
+
+  const faceShadow = backing === undefined ? shadow : undefined;
+  const focusedShadow = glow ? [...(faceShadow ?? []), ...glow] : faceShadow;
 
   function activate(): void {
     if (!blocked) onActivate();
@@ -291,11 +297,13 @@ export function Control({
         direction,
         minWidth: hitWidth,
         minHeight: touchTarget,
+        flexDirection: joined || counter != null ? 'row' : undefined,
         flexGrow: joined ? 1 : undefined,
-        alignSelf: width ? 'stretch' : 'flex-start',
+        flexShrink: joined ? 1 : undefined,
+        alignSelf: joined || width ? 'stretch' : 'flex-start',
         justifyContent: 'center',
-        alignItems: iconOnly ? 'center' : 'stretch',
-        flexDirection: counter != null ? 'row' : undefined,
+        alignItems: joined ? 'stretch' : iconOnly ? 'center' : 'stretch',
+        paddingVertical: joined ? targetPadding : undefined,
         width: iconOnly ? undefined : width,
       }}
     >
@@ -307,7 +315,7 @@ export function Control({
           ...group?.corners,
           borderWidth: tokens['ki-button-border-width'],
           borderStartWidth: group?.startBorder,
-          boxShadow: backing !== undefined ? undefined : boxShadow,
+          boxShadow: legacyShadow ? undefined : focusedShadow,
           elevation,
           ...(focused && !disabled
             ? {
@@ -316,8 +324,8 @@ export function Control({
                 outlineOffset: tokens['ki-button-focus-ring-offset'],
               }
             : {}),
-          minHeight: paintedHeight,
-          width: iconOnly ? paintedHeight : undefined,
+          minHeight: controlSize,
+          width: iconOnly ? (joined ? targetSize : controlSize) : undefined,
           flexGrow: joined ? 1 : undefined,
           position: 'relative',
           overflow: 'visible',
@@ -388,6 +396,20 @@ export function Control({
             />
           </View>
         )}
+        {legacyShadow &&
+          glow?.map((layer, index) => (
+            <View
+              key={index}
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                inset: -layer.spreadDistance,
+                borderRadius: radius + layer.spreadDistance,
+                borderWidth: layer.spreadDistance,
+                borderColor: layer.color,
+              }}
+            />
+          ))}
       </View>
       {counter != null && (
         <View

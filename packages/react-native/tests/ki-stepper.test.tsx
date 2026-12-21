@@ -5,9 +5,10 @@ import { increasedTheme } from './visual-contrast.fixture.js';
 import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, I18nManager, Pressable, Text } from 'react-native';
+import { AccessibilityInfo, Dimensions, I18nManager, Pressable, Text } from 'react-native';
 import { KiStep } from '@kimen/react-native/ki-step';
 import { KiStepper } from '@kimen/react-native/ki-stepper';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens as step } from '@kimen/react-native/theme/onmars/ki-step';
 import { tokens as stepper } from '@kimen/react-native/theme/onmars/ki-stepper';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
@@ -16,7 +17,7 @@ import { first, hosts, paint, state, styles } from './support.js';
 
 const groups = [stepper, step];
 const steps = [
-  <KiStep key="account" state="done" href="/account">
+  <KiStep key="account" state="done" href="/account" testID="account-step">
     Account
   </KiStep>,
   <KiStep key="invite" state="current" href="/invite">
@@ -25,7 +26,7 @@ const steps = [
   <KiStep key="review" description="Verify details">
     Review
   </KiStep>,
-  <KiStep key="publish" state="error">
+  <KiStep key="publish" state="error" testID="last-step">
     Publish
   </KiStep>,
 ];
@@ -42,6 +43,7 @@ async function layout(width: number) {
 }
 
 it('S1 S6 S7 reads authored steps, distinct state labels and native progress in order', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
   await renderNavigation(vertical(), groups, { tokens: { 'ki-stepper-done-bg': '#660055' } });
   expect(screen.getByText('Verify details', { includeHiddenElements: true })).toBeOnTheScreen();
   const items = hosts('View').filter((node) => node.props.role === 'listitem');
@@ -51,7 +53,15 @@ it('S1 S6 S7 reads authored steps, distinct state labels and native progress in 
     'Publish, Error',
   ]);
   expect(items.map((item) => state(item).selected)).toEqual([true, false, false]);
-  expect(screen.getByRole('link', { name: 'Account, Completed' })).toBeOnTheScreen();
+  const completed = screen.getByRole('link', { name: 'Account, Completed' });
+  expect(completed).toBeOnTheScreen();
+  expect(styles(completed).minHeight).toBe(44);
+  const marker = first(
+    screen.getByTestId('account-step').queryAll((node) => styles(node).paddingBlockStart === 10),
+  );
+  expect(
+    marker.queryAll((node) => styles(node).width === 24 && styles(node).height === 24),
+  ).toHaveLength(1);
   expect(hosts('View').some((node) => styles(node).backgroundColor === '#660055')).toBe(true);
   expect(
     screen.getByRole('progressbar', { name: 'Setup progress' }).props.accessibilityValue,
@@ -199,3 +209,62 @@ it('S6 S15 keeps native focus visible on the compact summary and completed links
   await fireEvent(link, 'blur');
   expect(styles(link).outlineWidth).toBeUndefined();
 });
+
+it('S1 S7 keeps interpolated labels in native Text and uses muted upcoming ink', async () => {
+  await renderNavigation(
+    <KiStepper label="Review progress" orientation="vertical">
+      <KiStep state="upcoming">Review {2}</KiStep>
+    </KiStepper>,
+    groups,
+  );
+  expect(styles(screen.getByText('Review 2', { includeHiddenElements: true })).color).toBe(
+    '#5e5953',
+  );
+});
+
+it('S1 S8 uses flexible horizontal connectors and reveals a compact list when steps cannot fit', async () => {
+  await renderNavigation(horizontal(), groups);
+  await layout(800);
+  const lines = hosts('View')
+    .map(styles)
+    .filter((style) => style.height === 2 && style.flexGrow === 1);
+  expect(lines).toHaveLength(3);
+  expect(styles(screen.getByTestId('last-step')).flexGrow).toBe(1);
+  await layout(360);
+  expect(screen.getByRole('button', { name: 'Step 2 of 4, Setup progress' })).toBeOnTheScreen();
+});
+
+it('S10 keeps scaled numeric markers square and S11 suppresses press scaling with reduced motion', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 2 });
+  await renderNavigation(horizontal(), groups, {
+    tokens: { 'ki-typography-line-height-caption-2': 32, 'ki-state-layer-pressed': '#112233' },
+    theme: (options) => increasedTheme({ ...options, reducedMotion: true }),
+  });
+  await layout(800);
+  const number = screen.getByText('2', { includeHiddenElements: true });
+  if (!number.parent) throw new Error('Expected the numeric marker');
+  expect(styles(number.parent)).toMatchObject({ height: 68, width: 68 });
+  const link = screen.getByRole('link', { name: 'Account, Completed' });
+  await fireEvent(link, 'pressIn');
+  const paint = first(link.queryAll((node) => styles(node).backgroundColor === '#112233'));
+  expect(styles(paint).transform).toBeUndefined();
+  expect(styles(link).minHeight).toBe(44);
+});
+
+it.each([false, true])(
+  'S11 paints the compact summary during a press and restores its resting state (reduced motion=%s)',
+  async (reducedMotion) => {
+    await renderNavigation(horizontal(), groups, {
+      tokens: { 'ki-state-layer-pressed': '#112233' },
+      theme: (settings) => selectNativeTheme({ ...settings, reducedMotion }),
+    });
+    await layout(240);
+    const summary = screen.getByRole('button', { name: 'Step 2 of 4, Setup progress' });
+    await fireEvent(summary, 'pressIn');
+    const paint = first(summary.queryAll((node) => styles(node).backgroundColor === '#112233'));
+    expect(styles(paint).transform).toEqual(reducedMotion ? undefined : [{ scale: 0.98 }]);
+    expect(styles(summary).minHeight).toBe(44);
+    await fireEvent(summary, 'pressOut');
+    expect(summary.queryAll((node) => styles(node).backgroundColor === '#112233')).toHaveLength(0);
+  },
+);
