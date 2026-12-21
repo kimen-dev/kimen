@@ -129,7 +129,11 @@ function DateChoice({
                 ? 'ki-typography-weight-body-bold'
                 : 'ki-typography-weight-body-normal'
             ],
-          textDecorationLine: today || selected || interior ? 'underline' : undefined,
+          textDecorationLine: disabled
+            ? 'line-through'
+            : today || selected || interior
+              ? 'underline'
+              : undefined,
         }}
       >
         {day}
