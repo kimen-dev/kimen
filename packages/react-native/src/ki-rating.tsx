@@ -64,18 +64,21 @@ export function KiRating(props: KiRatingProps): ReactElement {
   const score = ratingLabel(localized('scoreLabel', options.scoreLabel), value, max);
 
   const pending = useRef<{ value: number }>(null);
-  const field = useAuthoredField({
-    name: options.name,
-    label: options.label,
-    target: targetRef,
-    disabled,
-    value: value > 0 ? value : undefined,
-    invalid: options.required && !options.readonly && value === 0 ? requiredMessage : false,
-    reset: () => {
-      pending.current = null;
-      if (!options.controlled && !options.provided.value) setPicked(initial.current);
+  const field = useAuthoredField(
+    {
+      name: options.name,
+      label: options.label,
+      target: targetRef,
+      disabled,
+      value: value > 0 ? value : undefined,
+      invalid: options.required && !options.readonly && value === 0 ? requiredMessage : false,
+      reset: () => {
+        pending.current = null;
+        if (!options.controlled && !options.provided.value) setPicked(initial.current);
+      },
     },
-  });
+    !options.readonly,
+  );
   useLayoutEffect(() => {
     const detail = pending.current;
     pending.current = null;
@@ -145,7 +148,11 @@ export function KiRating(props: KiRatingProps): ReactElement {
   }
 
   const accessibility = options.readonly
-    ? accessibleGraphic(ratingLabel(localized('ratedLabel', options.ratedLabel), value, max))
+    ? accessibleGraphic(
+        [options.label, ratingLabel(localized('ratedLabel', options.ratedLabel), value, max)]
+          .filter(Boolean)
+          .join(', '),
+      )
     : {
         accessible: Platform.OS !== 'android' || !disabled,
         screenReaderFocusable: disabled && Platform.OS === 'android',

@@ -1,7 +1,7 @@
 // @native:ki-rating
 // @spec:120-ki-rating
 
-import { KiFormFieldset } from '@kimen/react-native/ki-form';
+import { KiForm, KiFormFieldset } from '@kimen/react-native/ki-form';
 import { renderAuthoredForm } from './authored-form-support.js';
 import { increasedTheme } from './visual-contrast.fixture.js';
 import { expect, it, jest } from '@jest/globals';
@@ -68,7 +68,9 @@ it('S1 S8 S20 shows read-only half-step artwork with a passive accessible image'
     />,
     { groups: [tokens] },
   );
-  expect(screen.getByRole('image', { name: 'Rated 1.5 out of 2' }).props.focusable).toBe(false);
+  expect(screen.getByRole('image', { name: 'Quality, Rated 1.5 out of 2' }).props.focusable).toBe(
+    false,
+  );
   expect(screen.queryByRole('adjustable')).toBeNull();
   expect(hosts('RNSVGSvgView')).toHaveLength(3);
 });
@@ -177,7 +179,7 @@ it('S28 localizes the unanswered hint, adjustable score and read-only name', asy
   await view.rerender(themed(example(1), theme));
   expect(rating().props.accessibilityValue).toMatchObject({ text: 'Nota 1 de 5' });
   await view.rerender(themed(example(3, true), theme));
-  expect(screen.getByRole('image', { name: 'Nota 3 de 5' })).toBeVisible();
+  expect(screen.getByRole('image', { name: 'Valoración, Nota 3 de 5' })).toBeVisible();
 });
 
 it.each([
@@ -248,4 +250,34 @@ it('S15 preserves three filled stars and two visible outlined stars in increased
     paint('transparent'),
   ]);
   expect(marks.slice(3).map(({ props }) => paint(props.stroke))).toEqual([paint(off), paint(off)]);
+});
+
+it('S8 S10 S11 excludes a named rating when switched to read-only and restores editable participation', async () => {
+  const submitted = jest.fn();
+  const theme = {
+    groups: themeGroups(
+      'onmars',
+      'ki-form',
+      'ki-rating',
+      'ki-button',
+      'ki-icon',
+      'ki-icon-button',
+      'ki-spinner',
+    ),
+  };
+  const example = (readonly: boolean) => (
+    <KiForm onKiSubmit={submitted}>
+      <KiRating name="quality" label="Quality" value={3} required readonly={readonly} />
+    </KiForm>
+  );
+  const view = await renderThemed(example(false), theme);
+  const submit = () => fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+  await submit();
+  expect(submitted).toHaveBeenLastCalledWith({ values: { quality: 3 } });
+  await view.rerender(themed(example(true), theme));
+  await submit();
+  expect(submitted).toHaveBeenLastCalledWith({ values: {} });
+  await view.rerender(themed(example(false), theme));
+  await submit();
+  expect(submitted).toHaveBeenLastCalledWith({ values: { quality: 3 } });
 });
