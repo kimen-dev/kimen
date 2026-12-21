@@ -323,6 +323,7 @@ export function Control({
         alignSelf: width ? 'stretch' : 'flex-start',
         justifyContent: 'center',
         alignItems: iconOnly ? 'center' : 'stretch',
+        flexDirection: counter != null ? 'row' : undefined,
         width: iconOnly ? undefined : width,
       }}
     >
@@ -415,19 +416,20 @@ export function Control({
             />
           </View>
         )}
-        {counter != null && (
-          <View
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              top: tokens['ki-layout-spacing-zero'],
-              end: tokens['ki-layout-spacing-zero'],
-            }}
-          >
-            {counter}
-          </View>
-        )}
       </View>
+      {counter != null && (
+        <View
+          pointerEvents="none"
+          style={{
+            alignSelf: 'flex-start',
+            flexShrink: 0,
+            // Native layout reserves the count's intrinsic width at its font scale.
+            marginStart: -tokens['ki-layout-spacing-xs'],
+          }}
+        >
+          {counter}
+        </View>
+      )}
       {/* Android hit-tests descendants of disabled views. Cover the entire touch surface. */}
       {blocked && <View collapsable={false} style={{ position: 'absolute', inset: 0 }} />}
     </Pressable>
