@@ -31,7 +31,7 @@ it('S19 budgets a level-15 row and both actions inside a measured 320 dp host', 
   if (!box?.parent || !root) throw new Error('Expected the tree and its branch');
   await fireEvent(root, 'layout', { nativeEvent: { layout: { width: 320, height: 900 } } });
   const disclosure = first(box.queryAll(({ props }) => props.accessibilityLabel === 'Expand'));
-  const indent = Number(styles(box.parent).marginStart);
+  const indent = Number(styles(box).paddingStart);
   expect(row.props.accessibilityValue).toEqual({ text: 'Level 15' });
   expect(styles(disclosure)).toMatchObject({ minWidth: 44, minHeight: 44 });
   expect(styles(row)).toMatchObject({ minWidth: 44, minHeight: 44 });

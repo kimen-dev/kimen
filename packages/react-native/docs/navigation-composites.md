@@ -16,7 +16,7 @@ Place `KiBreadcrumbItem` children in hierarchy order. The final level is current
 
 ## Mobile navigation
 
-Place the bar after the app’s content, inside its bottom layout. Pass the host window’s `safeAreaInsets` as `bottom`, `start` and `end`. Destination activation calls `onDestinationSelect`, or the provider’s `onNavigate` when the callback is omitted. The host sets each tab’s `current` prop as routes change. The bar disappears while the software keyboard is shown. Give each tab a visible label and use `countLabel` to localize unread counts.
+Place the bar after the app’s content, inside its bottom layout. Pass the host window’s `safeAreaInsets` as `bottom`, `start` and `end`. Destination activation calls `onDestinationSelect`, or the provider’s `onNavigate` when the callback is omitted. The host sets each tab’s `current` prop as routes change. The bar disappears while the software keyboard is shown. Give each tab a visible label and use `countLabel` to localize unread counts. Include the `ki-counter` token group when a tab has a count.
 
 ```tsx
 <KiMobileNav safeAreaInsets={{ bottom, start, end }} onDestinationSelect={setRoute}>
@@ -44,7 +44,7 @@ Supply the `ki-indicator` token group to show themed position dots. Numeric posi
 
 ## Tree
 
-Give every `KiTreeItem` a nonempty `itemKey` unique across the full tree. Use a persistent id or complete path. Keep it when rows move, collapse or lazily receive descendants. Each expansion, collapse or load detail supplies `{ item: { key } }`. Selection reports `{ selectedItems: [{ key }, …] }` in tree order. Use the same keys to reconcile those details with app state.
+Give every `KiTreeItem` a nonempty `itemKey` unique across the full tree. Use a persistent id or complete path. Keep it when rows move, collapse or lazily receive descendants. Each expansion, collapse or load detail supplies `{ item: { key } }`. Changes to an existing branch’s authored `expanded` value also report expansion or collapse when the branch changes state. Selection reports `{ selectedItems: [{ key }, …] }` in tree order. Use the same keys to reconcile those details with app state.
 
 ```tsx
 <KiTree label="Files" onKiSelectionChange={({ selectedItems }) => updateSelection(selectedItems)}>
@@ -59,7 +59,7 @@ Give every `KiTreeItem` a nonempty `itemKey` unique across the full tree. Use a 
 </KiTree>
 ```
 
-Use `selection="none"` for route-only rows, `single` for one selected row, and `multiple` for checked branches and their enabled descendants. The disclosure button handles touch and hardware activation. Screen readers can invoke the row’s separate expand, collapse and select actions. Each row exposes its level. An empty expanded lazy branch requests children once. Provide children or clear `lazy` to complete the request. The theme controls indentation, row gap and selection color.
+Use `selection="none"` for route-only rows, `single` for one selected row, and `multiple` for checked branches and their enabled descendants. The disclosure button handles touch and hardware activation. Screen readers can invoke the row’s separate expand, collapse and select actions. Each row exposes its level. An empty expanded lazy branch requests children once and shows the spinner. Include the `ki-spinner` token group for lazy branches. Provide children or clear `lazy` to complete the request. The theme controls indentation, row gap and selection color.
 
 ## Split actions and toggle tooltips
 

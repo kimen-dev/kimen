@@ -16,7 +16,7 @@ import { first, hosts, paint, state, styles } from './support.js';
 
 const groups = [stepper, step];
 const steps = [
-  <KiStep key="account" state="done" href="/account">
+  <KiStep key="account" state="done" href="/account" testID="account-step">
     Account
   </KiStep>,
   <KiStep key="invite" state="current" href="/invite">
@@ -25,7 +25,7 @@ const steps = [
   <KiStep key="review" description="Verify details">
     Review
   </KiStep>,
-  <KiStep key="publish" state="error">
+  <KiStep key="publish" state="error" testID="last-step">
     Publish
   </KiStep>,
 ];
@@ -51,7 +51,15 @@ it('S1 S6 S7 reads authored steps, distinct state labels and native progress in 
     'Publish, Error',
   ]);
   expect(items.map((item) => state(item).selected)).toEqual([true, false, false]);
-  expect(screen.getByRole('link', { name: 'Account, Completed' })).toBeOnTheScreen();
+  const completed = screen.getByRole('link', { name: 'Account, Completed' });
+  expect(completed).toBeOnTheScreen();
+  expect(styles(completed).minHeight).toBe(44);
+  const marker = first(
+    screen.getByTestId('account-step').queryAll((node) => styles(node).paddingBlockStart === 10),
+  );
+  expect(
+    marker.queryAll((node) => styles(node).width === 24 && styles(node).height === 24),
+  ).toHaveLength(1);
   expect(hosts('View').some((node) => styles(node).backgroundColor === '#660055')).toBe(true);
   expect(
     screen.getByRole('progressbar', { name: 'Setup progress' }).props.accessibilityValue,
@@ -198,4 +206,56 @@ it('S6 S15 keeps native focus visible on the compact summary and completed links
   expect(styles(link)).toMatchObject({ outlineColor: '#226699', outlineWidth: 2 });
   await fireEvent(link, 'blur');
   expect(styles(link).outlineWidth).toBeUndefined();
+});
+
+it('S1 S7 keeps interpolated labels in native Text and uses muted upcoming ink', async () => {
+  await renderNavigation(
+    <KiStepper label="Review progress" orientation="vertical">
+      <KiStep state="upcoming">Review {2}</KiStep>
+    </KiStepper>,
+    groups,
+  );
+  expect(styles(screen.getByText('Review 2', { includeHiddenElements: true })).color).toBe(
+    '#5e5953',
+  );
+});
+
+it('S1 S8 uses flexible horizontal connectors and reveals a compact list when steps cannot fit', async () => {
+  await renderNavigation(horizontal(), groups);
+  await layout(800);
+  const lines = hosts('View')
+    .map(styles)
+    .filter((style) => style.height === 2 && style.flexGrow === 1);
+  expect(lines).toHaveLength(3);
+  expect(styles(screen.getByTestId('last-step')).flexGrow).toBe(1);
+  await layout(360);
+  expect(screen.getByRole('button', { name: 'Step 2 of 4, Setup progress' })).toBeOnTheScreen();
+});
+
+it('S10 keeps scaled numeric markers square and S11 suppresses press scaling with reduced motion', async () => {
+  await renderNavigation(horizontal(), groups, {
+    tokens: { 'ki-typography-line-height-caption-2': 32, 'ki-state-layer-pressed': '#112233' },
+    theme: (options) => increasedTheme({ ...options, reducedMotion: true }),
+  });
+  await layout(800);
+  const number = screen.getByText('2', { includeHiddenElements: true });
+  if (!number.parent) throw new Error('Expected the numeric marker');
+  expect(styles(number.parent)).toMatchObject({ height: 36, width: 36 });
+  const link = screen.getByRole('link', { name: 'Account, Completed' });
+  await fireEvent(link, 'pressIn');
+  const paint = first(link.queryAll((node) => styles(node).backgroundColor === '#112233'));
+  expect(styles(paint).transform).toBeUndefined();
+  expect(styles(link).minHeight).toBe(44);
+});
+
+it('S11 paints the compact summary during a press and restores its resting state', async () => {
+  await renderNavigation(horizontal(), groups, { tokens: { 'ki-state-layer-pressed': '#112233' } });
+  await layout(240);
+  const summary = screen.getByRole('button', { name: 'Step 2 of 4, Setup progress' });
+  await fireEvent(summary, 'pressIn');
+  const paint = first(summary.queryAll((node) => styles(node).backgroundColor === '#112233'));
+  expect(styles(paint).transform).toEqual([{ scale: 0.98 }]);
+  expect(styles(summary).minHeight).toBe(44);
+  await fireEvent(summary, 'pressOut');
+  expect(summary.queryAll((node) => styles(node).backgroundColor === '#112233')).toHaveLength(0);
 });

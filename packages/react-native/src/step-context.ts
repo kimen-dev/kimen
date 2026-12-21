@@ -31,6 +31,5 @@ export const StepContext = createContext<{
   readonly label: string;
   readonly index: number;
   readonly horizontal: boolean;
-  readonly availableWidth: number;
   readonly ends: boolean;
 } | null>(null);

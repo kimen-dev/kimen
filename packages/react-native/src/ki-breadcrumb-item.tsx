@@ -39,7 +39,12 @@ export function KiBreadcrumbItem(props: KiBreadcrumbItemProps) {
           ? 'ki-breadcrumb-menu-fg'
           : 'ki-breadcrumb-fg'
     ];
-  const type: TextStyle = { color: ink, fontSize: tokens['ki-typography-size-body'] };
+  const unavailable = context?.inModal === true && href === undefined && !onClick;
+  const type: TextStyle = {
+    color: ink,
+    fontSize: tokens['ki-typography-size-body'],
+    fontWeight: here ? tokens['ki-typography-weight-body-medium'] : undefined,
+  };
   const content = <OverlayContent style={type}>{children}</OverlayContent>;
   const currentPage = currentLabel
     .replaceAll('{label}', '')
@@ -57,8 +62,10 @@ export function KiBreadcrumbItem(props: KiBreadcrumbItemProps) {
     return (
       <View
         testID={testID}
-        {...(here || accessibilityLabel ? passiveAccessibility() : undefined)}
+        {...(here || unavailable || accessibilityLabel ? passiveAccessibility() : undefined)}
         accessibilityLabel={accessibilityLabel}
+        accessibilityRole={unavailable ? 'text' : undefined}
+        accessibilityState={unavailable ? { disabled: true } : undefined}
         accessibilityValue={here ? { text: currentPage } : undefined}
         style={{ ...style, backgroundColor: here ? tokens['ki-breadcrumb-current-bg'] : undefined }}
       >

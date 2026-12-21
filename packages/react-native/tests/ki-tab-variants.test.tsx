@@ -65,6 +65,7 @@ it('S8 keeps the stacked icon tab taller than the inline icon tab', async () => 
   const stacked = height();
   await view.rerender(navigationThemed(roster('primary', 'inline'), groups));
   const inline = height();
+  expect(stacked).toBe(64);
   expect(stacked).toBeGreaterThan(inline);
   expect(screen.getByText('Inbox')).toBeOnTheScreen();
 });
