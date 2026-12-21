@@ -43,6 +43,7 @@ export function anchorPosition(
   y: number;
   x: number;
   crossAxisShift: number;
+  crossAxisCenter: number;
 } {
   const popupRect = relativeRect({ ...panel, x: viewport.x, y: viewport.y }, viewport);
   const position = resolveOverlayPosition({
@@ -53,9 +54,16 @@ export function anchorPosition(
     viewport,
     offset,
   });
+  const vertical = /^(top|bottom)/u.test(position.effectivePlacement);
+  const inlineCenter = trigger.x - viewport.x + trigger.width / 2 - position.x;
   return {
     ...position,
     start: direction === 'rtl' ? viewport.width - position.x - panel.width : position.x,
+    crossAxisCenter: vertical
+      ? direction === 'rtl'
+        ? panel.width - inlineCenter
+        : inlineCenter
+      : trigger.y - viewport.y + trigger.height / 2 - position.y,
   };
 }
 
@@ -67,12 +75,13 @@ export function inlineAnchorPosition(
   placement: OverlayPlacement,
   direction: 'ltr' | 'rtl',
   offset: number,
-): { effectivePlacement: OverlayPlacement; start: number; y: number } {
+): { effectivePlacement: OverlayPlacement; start: number; y: number; crossAxisCenter: number } {
   const position = anchorPosition(trigger, panel, viewport, placement, direction, offset);
   const triggerX = trigger.x - viewport.x;
   const triggerStart = direction === 'rtl' ? viewport.width - triggerX - trigger.width : triggerX;
   return {
     effectivePlacement: position.effectivePlacement,
+    crossAxisCenter: position.crossAxisCenter,
     start: position.start - triggerStart,
     y: position.y - (trigger.y - viewport.y),
   };
