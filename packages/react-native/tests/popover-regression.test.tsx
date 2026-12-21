@@ -174,8 +174,11 @@ it('S8 S10 points an unanimated bottom-start popover arrow at its measured trigg
   await fireEvent(inlineViewport(), 'layout', layout(400, 600));
   await fireEvent(tip(), 'layout', layout(240, 40));
   const arrow = first(
-    hosts('View').filter(
-      (node) => Number(styles(node).top) < 0 && styles(node).position === 'absolute',
+    tip().queryAll(
+      (node) =>
+        node.type === 'View' &&
+        Number(styles(node).top) < 0 &&
+        styles(node).position === 'absolute',
     ),
   );
   expect(styles(arrow).start).toBeCloseTo(28, 0);
@@ -233,6 +236,9 @@ it('S3 S4 S8 shows and dismisses an interactive popover immediately after native
   await fireEvent(panel, 'layout', layout(110, 80));
   expect(styles(panel).opacity).toBe(1);
   expect(timing).not.toHaveBeenCalled();
+  const dismiss = modal().props.onDismiss as () => void;
   await fireEvent(modal(), 'requestClose');
+  expect(hosts('Modal')).toHaveLength(0);
+  await act(dismiss);
   expect(screen.queryByText(hint)).toBeNull();
 });
