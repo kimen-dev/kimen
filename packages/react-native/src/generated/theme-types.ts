@@ -1333,6 +1333,7 @@ export interface NativeComponentTokens {
   readonly "ki-contrast-more-calendar-line-color": string;
   readonly "ki-contrast-more-card-border-color": string;
   readonly "ki-contrast-more-card-border-width": number;
+  readonly "ki-contrast-more-card-outlined-border": string;
   readonly "ki-contrast-more-chart-axis": string;
   readonly "ki-contrast-more-chart-grid": string;
   readonly "ki-contrast-more-description-list-row-divider-color": string;
@@ -1343,6 +1344,7 @@ export interface NativeComponentTokens {
   readonly "ki-contrast-more-filter-bar-fg": string;
   readonly "ki-contrast-more-image-fallback-fg": string;
   readonly "ki-contrast-more-indicator-dot-color": string;
+  readonly "ki-contrast-more-list-border-color": string;
   readonly "ki-contrast-more-list-item-divider-color": string;
   readonly "ki-contrast-more-select-placeholder-fg": string;
   readonly "ki-contrast-more-select-separator-color": string;
@@ -1846,6 +1848,7 @@ export interface NativeComponentTokens {
   readonly "ki-link-underline-offset": Readonly<{ em: number }>;
   readonly "ki-link-underline-thickness": number;
   readonly "ki-list-bg": string;
+  readonly "ki-list-border-color": string;
   readonly "ki-list-gap": number;
   readonly "ki-list-item-checkbox-radius": number;
   readonly "ki-list-item-checkbox-selected-bg": string;
