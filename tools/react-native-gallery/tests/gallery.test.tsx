@@ -95,6 +95,38 @@ const combinations = pages.flatMap((page) =>
   ),
 );
 
+const numberPage = pages.find(({ tag }) => tag === 'ki-number-input');
+if (!numberPage) throw new Error('Missing number input gallery');
+it.each(
+  appearances.flatMap(({ theme, scheme }) =>
+    numberPage.examples.map((example, state) => ({ theme, scheme, example, state })),
+  ),
+)(
+  'S1 renders number input state $state without formatToParts ($theme.id $scheme)',
+  async ({ theme, scheme, example }) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const descriptor = Object.getOwnPropertyDescriptor(
+      Intl.NumberFormat.prototype,
+      'formatToParts',
+    );
+    Object.defineProperty(Intl.NumberFormat.prototype, 'formatToParts', {
+      configurable: true,
+      value: undefined,
+    });
+    try {
+      await render(
+        <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), scheme }}>
+          <Example node={example} />
+        </Presentation>,
+      );
+      expect(screen.getAllByRole('adjustable').length).toBeGreaterThan(0);
+    } finally {
+      if (descriptor)
+        Object.defineProperty(Intl.NumberFormat.prototype, 'formatToParts', descriptor);
+    }
+  },
+);
+
 afterAll(() => {
   console.log(`Rendered fixture invariants ${JSON.stringify(checked)}`);
 });
