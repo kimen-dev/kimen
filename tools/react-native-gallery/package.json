@@ -22,7 +22,7 @@
     "@react-native/babel-preset": "0.88.2",
     "@react-native/jest-preset": "0.88.2",
     "@testing-library/react-native": "14.1.1",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "esbuild": "0.28.2",
     "jest": "30.5.2",
     "parse5": "8.1.1",
