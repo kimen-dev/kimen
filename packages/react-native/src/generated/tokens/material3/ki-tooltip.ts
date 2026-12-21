@@ -40,7 +40,7 @@ const data = { base: [{
   "ki-tooltip-shadow": [{"offsetX":0,"offsetY":0,"blurRadius":0,"spreadDistance":0,"color":"#00000000","inset":false}],
   "ki-tooltip-show-delay": 500,
 }, {}], dark: [{"ki-contrast-more-tooltip-border-color":"#938f99","ki-tooltip-bg":"#ffffff","ki-tooltip-bg-end":"#ffffff","ki-tooltip-bg-start":"#ffffff","ki-tooltip-border-color":"#ffffff14","ki-tooltip-fg":"#000000","ki-tooltip-rich-bg":"#1d1b20","ki-tooltip-rich-border-color":"#36343b","ki-tooltip-rich-fg":"#cac4d0","ki-tooltip-rich-heading-fg":"#e6e0e9"},{}], profiles: {
-  "light/default/contrast-more": [{"ki-tooltip-border-color":"#79747e","ki-tooltip-rich-fg":"#000000b8"},{}],
-  "dark/default/contrast-more": [{"ki-tooltip-border-color":"#938f99","ki-tooltip-rich-fg":"#ffffffb8"},{}],
+  "light/default/contrast-more": [{"ki-tooltip-border-color":"#79747e","ki-tooltip-rich-border-color":"#000000a3","ki-tooltip-rich-fg":"#000000b8"},{}],
+  "dark/default/contrast-more": [{"ki-tooltip-border-color":"#938f99","ki-tooltip-rich-border-color":"#ffffffa3","ki-tooltip-rich-fg":"#ffffffb8"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-tooltip", data);

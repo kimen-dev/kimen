@@ -84,6 +84,21 @@ it('generates and typechecks all 118 wave contracts without browser types', () =
   expect(sources.size).toBe(tags.length);
 }, 15_000);
 
+it('accepts a legacy NativeComponentTokens consumer without overlay projections', () => {
+  const sources = new Map([
+    [
+      join(nativeRoot, 'src/generated', '__overlay-token-compatibility.ts'),
+      `
+      import type { NativeComponentTokens } from './theme-types.js';
+      type OverlayKey = Extract<keyof NativeComponentTokens, \`ki-dialog-confirm-\${string}\` | 'ki-drawer-footer-divider-width' | 'ki-notification-center-panel-border' | 'ki-notification-center-panel-border-width' | 'ki-notification-center-panel-shadow'>;
+      declare const legacy: Omit<NativeComponentTokens, OverlayKey>;
+      export const tokens: NativeComponentTokens = legacy;
+      `,
+    ],
+  ]);
+  expect(checkTypes(sources)).toEqual([]);
+});
+
 it('accepts a legacy NativeComponentTokens consumer without the quaternary hover additions', () => {
   const sources = new Map([
     [
