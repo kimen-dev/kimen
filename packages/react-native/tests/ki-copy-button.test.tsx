@@ -215,3 +215,24 @@ it('S8 writes the invitation without triggering the form or adding a field', asy
   expect(onKiSubmit).not.toHaveBeenCalled();
   expect(await form.getFormData()).toEqual([['invitation', 'INV-42']]);
 });
+
+it.each(nativeThemeNames)('S11 uses the %s button label metrics at each size', async (name) => {
+  await renderThemed(
+    <>
+      <KiButton size="xs">Save</KiButton>
+      <KiCopyButton size="xs" value="token">
+        Copy token
+      </KiCopyButton>
+    </>,
+    {
+      theme: themeSelector(name),
+      groups: themeGroups(name, ...tags),
+    },
+  );
+  const expected = styles(screen.getByText('Save'));
+  expect(styles(screen.getByText('Copy token'))).toMatchObject({
+    fontSize: expected.fontSize,
+    lineHeight: expected.lineHeight,
+    fontWeight: expected.fontWeight,
+  });
+});
