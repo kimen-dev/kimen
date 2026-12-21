@@ -2,11 +2,23 @@
 import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
+  "ki-code-bg": "#ffffff",
+  "ki-code-border": "rgba(24, 22, 19, 0.1)",
+  "ki-code-border-width": 1,
+  "ki-code-fg": "#181613",
+  "ki-code-focus-color": "#bb4e2a",
+  "ki-code-focus-width": 2,
+  "ki-code-font-family": "JetBrains Mono",
+  "ki-code-font-size": 12,
+  "ki-code-line-height": 16,
+  "ki-code-padding": 12,
+  "ki-code-radius": 14,
   "ki-show-more-code-line-height": 24,
   "ki-show-more-content-fg": "#181613",
   "ki-show-more-content-line-height": 24,
   "ki-show-more-control-gap": 8,
-}, {}], dark: [{"ki-show-more-content-fg":"#edebe7"},{}], profiles: {
-
+}, {}], dark: [{"ki-code-bg":"#22201d","ki-code-border":"rgba(255, 250, 240, 0.10)","ki-code-fg":"#edebe7","ki-code-focus-color":"#c5735a","ki-show-more-content-fg":"#edebe7"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-code-focus-width":3},{}],
+  "dark/default/contrast-more": [{"ki-code-focus-width":3},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-show-more", data);

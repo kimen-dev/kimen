@@ -97,6 +97,15 @@
         "$value": "{ki.glyph.size.sm}",
         "$description": "Size of the rising or falling trend glyph."
       }
+    },
+    "contrast-more": {
+      "stat": {
+        "border": {
+          "$type": "color",
+          "$value": "{ki.outline.strong}",
+          "$description": "The stat edge is visible at 3:1 or more in increased contrast."
+        }
+      }
     }
   }
 }

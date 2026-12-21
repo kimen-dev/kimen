@@ -132,3 +132,27 @@ it('ships independently selectable semantic and component entries, including mea
     }
   }
 });
+
+it.each([
+  ['ki-calendar', 'ki-segmented-control', 'ki-segmented-track-bg'],
+  ['ki-description-list', 'ki-list', 'ki-list-item-primary-font-weight'],
+  ['ki-description-list', 'ki-description', 'ki-description-value-gap'],
+  ['ki-filter-bar', 'ki-input', 'ki-input-rest-placeholder-fg'],
+  ['ki-show-more', 'ki-code-block', 'ki-code-bg'],
+  ['ki-table', 'ki-checkbox', 'ki-checkbox-radius'],
+])(
+  'projects %s source-role paint from %s for independent theme imports',
+  async (owner, source, key) => {
+    for (const brand of Object.keys(themeRegistry)) {
+      const group = async (tag) =>
+        (await import(new URL(`../../dist/theme/${brand}/${tag}.js`, import.meta.url).href)).tokens;
+      const composite = await group(owner);
+      const origin = await group(source);
+      for (const scheme of ['light', 'dark']) {
+        const profile = { scheme, increasedContrast: true, density: 'touch' };
+        expect(composite.select(profile)[key]).toBeDefined();
+        expect(composite.select(profile)[key]).toEqual(origin.select(profile)[key]);
+      }
+    }
+  },
+);

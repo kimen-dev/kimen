@@ -177,6 +177,8 @@ function paint(node: Fixture, key: number): ReactNode {
       return <TableExample key={key} node={node} />;
     case 'table':
       return <KiTableContent key={key} {...(node.props as unknown as KiTableContentProps)} />;
+    case 'code':
+      return <InlineCode key={key} node={node} />;
     case 'svg':
     case 'image':
       return <Media key={key} node={node} />;
@@ -611,6 +613,21 @@ function dialogFooter(node: FixtureNode, close: () => void): FixtureProps {
 
 const svgShapes = { circle: Circle, path: Path, rect: Rect };
 
+function InlineCode({ node }: { readonly node: FixtureNode }) {
+  const { tokens, typography } = useKimenTheme();
+  return (
+    <Text
+      style={{
+        ...typography['body-1'],
+        fontFamily: tokens['ki-typography-family-mono'],
+        color: tokens['ki-text-high-em'],
+      }}
+    >
+      {node.children.map((child, index) => paint(child, index))}
+    </Text>
+  );
+}
+
 function Media({
   node,
   selectedIconButton,
@@ -660,8 +677,8 @@ function Media({
   return (
     <Svg
       accessible={false}
-      width={typeof node.props['width'] === 'string' ? node.props['width'] : size}
-      height={typeof node.props['height'] === 'string' ? node.props['height'] : size}
+      width={typeof node.props['width'] === 'number' || typeof node.props['width'] === 'string' ? node.props['width'] : size}
+      height={typeof node.props['height'] === 'number' || typeof node.props['height'] === 'string' ? node.props['height'] : size}
       color={ink}
       viewBox={String(node.props['viewBox'] ?? '')}
       fill={color(String(node.props['fill'] ?? 'currentColor'))}

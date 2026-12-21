@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 615 semantic and 3057
+The value tables list 615 semantic and 3059
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -3831,6 +3831,7 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
+| `--ki-contrast-more-stat-border` | `rgba(0, 0, 0, 0.48)` | The stat edge is visible at 3:1 or more in increased contrast. |
 | `--ki-stat-backdrop-filter` | `none` | Complete optional filter behind the metric surface. |
 | `--ki-stat-bg` | `#ffffff` | Raised surface of the metric card. |
 | `--ki-stat-bg-image` | `none` | Optional image layered over the metric surface. |
@@ -4116,6 +4117,7 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
+| `--ki-contrast-more-table-border` | `rgba(0, 0, 0, 0.48)` | The table edge is visible at 3:1 or more in increased contrast. |
 | `--ki-table-backdrop-filter` | `none` | Complete filter applied behind the frame. |
 | `--ki-table-bg` | `#ffffff` | Table frame and caption surface. |
 | `--ki-table-bg-image` | `none` | Optional image layered over the table frame. |
@@ -4750,6 +4752,8 @@ carrying, `[data-ki-contrast='more']`.
 | `--ki-scene-ink-subtle` | `--ki-contrast-more-scene-ink-subtle` | `var(--ki-text-high-em)` |
 | `--ki-select-placeholder-fg` | `--ki-contrast-more-select-placeholder-fg` | `light-dark(var(--ki-text-supporting), var(--ki-inverse-white-alpha-80))` |
 | `--ki-select-separator-color` | `--ki-contrast-more-select-separator-color` | `var(--ki-outline-strong)` |
+| `--ki-stat-border` | `--ki-contrast-more-stat-border` | `var(--ki-outline-strong)` |
+| `--ki-table-border` | `--ki-contrast-more-table-border` | `var(--ki-outline-strong)` |
 | `--ki-tabs-divider-color` | `--ki-contrast-more-tabs-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-text-supporting` | `--ki-contrast-more-text-supporting` | `var(--ki-inverse-white-alpha-72)` |
 | `--ki-timeline-dot-fg` | `--ki-contrast-more-timeline-dot-fg` | `var(--ki-text-supporting)` |

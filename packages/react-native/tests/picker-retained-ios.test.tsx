@@ -136,7 +136,7 @@ it.each(cases)(
     await open();
     // The host can replace Select's optional ref without replacing the mounted trigger.
     await view.rerender(themed(render(change, { current: null }), themeOptions));
-    const queued = screen.getByRole('option', { name: 'Asia' }).props
+    const queued = (await screen.findByRole('option', { name: 'Asia' })).props
       .onAccessibilityTap as () => void;
     const nativeHosts = () =>
       screen.container.queryAll(

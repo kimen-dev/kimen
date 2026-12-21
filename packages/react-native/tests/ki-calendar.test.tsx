@@ -6,7 +6,8 @@ import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { Dimensions, I18nManager } from 'react-native';
 import { dataView, renderData } from './data-support.js';
-import { first, hosts, state, styles } from './support.js';
+import { first, hosts, state, styles, paintContrast, paintOpacity } from './support.js';
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
 
 const groups = [calendar];
 const date = '2026-11-18';
@@ -216,3 +217,47 @@ it('S15 shows dots and a compact count in a narrow month with complete accessibl
   await fireEvent.press(more);
   expect(screen.getByRole('button', { name: /Planning, 16:00/ })).toBeOnTheScreen();
 });
+
+it('S2 S15 keeps weekday headings, blank slots and busy days on the same column tracks', async () => {
+  await renderData(<KiCalendar date={date} locale="en-GB" events={eventData} />, groups);
+  const grid = first(hosts('View').filter(({ props }) => props.accessibilityRole === 'grid'));
+  await fireEvent(grid, 'layout', { nativeEvent: { layout: { width: 320 } } });
+  const rows = hosts('View').filter(({ props }) => props.role === 'row');
+  const widths = rows.flatMap((row) =>
+    row.children.filter((child) => typeof child !== 'string').map((child) => styles(child).width),
+  );
+  expect(new Set(widths).size).toBe(1);
+  expect(widths[0]).toBeGreaterThanOrEqual(44);
+  expect(styles(first(rows)).borderTopWidth).toBeUndefined();
+  const secondWeek = first(rows.slice(2));
+  expect(styles(secondWeek).borderTopWidth).toBe(1);
+  expect(
+    styles(first(secondWeek.children.filter((child) => typeof child !== 'string'))).borderWidth,
+  ).toBeUndefined();
+});
+
+it.each(themeProfiles)(
+  'S2 S5 styles the aligned grid and toolbar in $name $scheme contrast=$increasedContrast',
+  async ({ name, scheme, increasedContrast }) => {
+    const select = themeSelector(name);
+    await renderData(
+      <KiCalendar testID="calendar" date={date} locale="en-GB" events={eventData} />,
+      themeGroups(name, 'ki-calendar'),
+      { theme: (input) => select({ ...input, increasedContrast }), scheme },
+    );
+    const frame = styles(screen.getByTestId('calendar'));
+    const ratio = paintContrast(frame.borderColor, frame.backgroundColor);
+    expect(frame.borderWidth).toBe(1);
+    if (increasedContrast) expect(ratio).toBeGreaterThanOrEqual(3);
+    else expect(ratio).toBeLessThan(3);
+    const header = screen.getByRole('header');
+    const weekday = screen.getByRole('columnheader', { name: 'Monday' });
+    expect(Number(styles(header).fontSize)).toBeGreaterThan(Number(styles(weekday).fontSize));
+    const previous = screen.getByRole('button', { name: 'Previous period' });
+    expect(previous.queryAll((node) => node.type.startsWith('RNSVGPath'))).toHaveLength(1);
+    expect(
+      paintOpacity(styles(first(previous.queryAll((node) => node.type === 'View'))).borderColor),
+    ).toBe(0);
+    expect(styles(screen.getByLabelText('View')).backgroundColor).toBeDefined();
+  },
+);

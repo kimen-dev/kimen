@@ -37,8 +37,11 @@ export function KiDescription(props: KiDescriptionProps): ReactElement {
     : undefined;
   const typography = {
     fontFamily: tokens['ki-typography-family-body'],
-    fontSize: tokens['ki-typography-size-body'],
-    fontWeight: boldText ? tokens['ki-typography-weight-body-bold'] : undefined,
+    fontSize: tokens['ki-list-item-primary-font-size'],
+    fontWeight: boldText
+      ? tokens['ki-typography-weight-body-bold']
+      : tokens['ki-list-item-primary-font-weight'],
+    lineHeight: tokens['ki-typography-line-height-body-1'],
   };
   const padding = compact
     ? tokens['ki-description-list-row-compact-padding']
@@ -57,7 +60,7 @@ export function KiDescription(props: KiDescriptionProps): ReactElement {
         gap: stacked ? tokens['ki-layout-spacing-xxs'] : tokens['ki-description-list-row-gap'],
         paddingBlock: columns ? undefined : padding,
         borderTopWidth: separator ? tokens['ki-outline-hairline-width'] : undefined,
-        borderColor: separator ? tokens['ki-outline-strong'] : undefined,
+        borderTopColor: separator ? tokens['ki-description-list-row-divider-color'] : undefined,
       }}
     >
       <Text
@@ -75,9 +78,17 @@ export function KiDescription(props: KiDescriptionProps): ReactElement {
       <View
         accessibilityElementsHidden={Boolean(summary)}
         importantForAccessibility={summary ? 'no-hide-descendants' : 'auto'}
-        style={{ flex: stacked ? undefined : 3 }}
+        style={{
+          flex: stacked ? undefined : 3,
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: tokens['ki-description-value-gap'],
+        }}
       >
-        <OverlayContent style={{ ...typography, color: tokens['ki-description-list-value-fg'] }}>
+        <OverlayContent
+          style={{ ...typography, color: tokens['ki-description-list-value-fg'], flexShrink: 1 }}
+        >
           {children}
         </OverlayContent>
       </View>
