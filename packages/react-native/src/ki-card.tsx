@@ -1,8 +1,8 @@
 import { getCardAction } from '#kimen-shared/card-interaction';
-import { useState } from 'react';
+import { cloneElement, isValidElement, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import type { TextStyle } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import type { ImageProps, TextProps, TextStyle } from 'react-native';
 
 import { readAccessibleContent } from './accessible-name.js';
 import { countAuthoredControls } from './authored-interaction.js';
@@ -59,19 +59,26 @@ export function KiCard(props: KiCardProps): ReactElement {
   const active = Boolean(action && pressed);
   const target = tokens['ki-layout-touch-target'];
   const restBorder = tokens[outlined ? 'ki-card-outlined-border' : 'ki-card-border-color'];
-  const restBorderWidth =
-    tokens[outlined ? 'ki-card-outlined-border-width' : 'ki-card-border-width'];
+  const restBorderWidth = outlined
+    ? tokens['ki-card-outlined-border-width']
+    : style
+      ? zero
+      : tokens['ki-card-border-width'];
   const bodyText = {
     color: tokens[`ki-card-${style}fg`],
     fontFamily: tokens['ki-typography-family-body'],
-    fontSize: tokens['ki-typography-size-body'],
-    fontWeight: boldText ? tokens['ki-typography-weight-body-bold'] : undefined,
+    fontSize: tokens['ki-typography-size-body-2'],
+    lineHeight: tokens['ki-typography-line-height-body-2'],
+    fontWeight: boldText
+      ? tokens['ki-typography-weight-body-bold']
+      : tokens['ki-typography-weight-body-normal'],
   };
-  const titleText = {
+  const titleText: TextStyle = {
     ...bodyText,
     fontFamily: tokens['ki-card-title-family'],
     fontSize: tokens['ki-typography-size-title-1'],
     lineHeight: tokens['ki-typography-line-height-title-1'],
+    ...(action && !authored ? { textDecorationLine: 'underline' } : {}),
   };
 
   function activate(): void {
@@ -84,6 +91,11 @@ export function KiCard(props: KiCardProps): ReactElement {
 
   const pressHandlers = {
     onPress: activate,
+    // Native selection owns a body text hold; a hold on the surface must not
+    // turn into an activation when the responder releases.
+    onLongPress: () => {
+      setPressed(false);
+    },
     onPressIn: () => {
       setPressed(true);
     },
@@ -95,18 +107,70 @@ export function KiCard(props: KiCardProps): ReactElement {
     content: ReactNode,
     padding: number,
     textStyle: TextStyle,
-    repeatedTitle = false,
+    kind?: 'media' | 'header' | 'body',
   ) {
     const runs = overlayTextRuns(content);
     if (!runs.some((entry) => typeof entry !== 'string' || entry.trim())) return undefined;
-    const hideTitle = repeatedTitle && countAuthoredControls(content) === 0;
+    const hideTitle = kind === 'header' && Boolean(action) && countAuthoredControls(content) === 0;
+    const rendered =
+      kind === 'media' || (kind === 'header' && action && !authored)
+        ? runs.map((entry) => {
+            if (typeof entry === 'string') return entry;
+            const { node, key } = entry;
+            if (
+              kind === 'header' &&
+              action &&
+              !authored &&
+              isValidElement<TextProps>(node) &&
+              node.type === Text
+            ) {
+              return cloneElement(node, {
+                key,
+                style: [node.props.style, { textDecorationLine: 'underline' }],
+              });
+            }
+            if (kind === 'media' && isValidElement<ImageProps>(node) && node.type === Image) {
+              const source =
+                node.props.source === undefined
+                  ? undefined
+                  : Image.resolveAssetSource(node.props.source);
+              const aspectRatio =
+                StyleSheet.flatten(node.props.style)?.aspectRatio ??
+                (source?.width && source.height ? source.width / source.height : undefined);
+              return cloneElement(node, {
+                key,
+                resizeMode: node.props.resizeMode ?? 'contain',
+                style: [
+                  node.props.style,
+                  {
+                    width: '100%',
+                    ...(aspectRatio ? { aspectRatio, height: undefined } : {}),
+                    borderRadius: tokens['ki-card-media-radius'],
+                  },
+                ],
+              });
+            }
+            return node;
+          })
+        : content;
+    const body = (
+      <OverlayContent style={textStyle} selectable={kind === 'body'}>
+        {rendered}
+      </OverlayContent>
+    );
     return (
       <View
         accessibilityElementsHidden={hideTitle}
         importantForAccessibility={hideTitle ? 'no-hide-descendants' : 'auto'}
         style={{ paddingInline: padding * density }}
       >
-        <OverlayContent style={textStyle}>{content}</OverlayContent>
+        {kind === 'media' ? (
+          <View style={{ borderRadius: tokens['ki-card-media-radius'], overflow: 'hidden' }}>
+            {body}
+          </View>
+        ) : (
+          body
+        )}
       </View>
     );
   }
@@ -176,9 +240,9 @@ export function KiCard(props: KiCardProps): ReactElement {
           }}
         />
       )}
-      {region(media, tokens['ki-card-media-padding'], bodyText)}
-      {region(header, tokens['ki-card-header-padding'], titleText, Boolean(action))}
-      {region(children, tokens['ki-card-body-padding'], bodyText)}
+      {region(media, tokens['ki-card-media-padding'], bodyText, 'media')}
+      {region(header, tokens['ki-card-header-padding'], titleText, 'header')}
+      {region(children, tokens['ki-card-body-padding'], bodyText, 'body')}
       {region(footer, tokens['ki-card-footer-padding'], bodyText)}
       {action && focused && <ContentFocus radius={radius} />}
     </Pressable>
