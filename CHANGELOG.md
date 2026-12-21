@@ -7,6 +7,15 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
+## [0.15.0] - 2026-12-21
+
+### Fixed
+
+- settle press transforms and run the gallery on expo go react native ([#909](https://github.com/kimen-dev/kimen/pull/909))
+- **react-native:** close the native design review for feedback and forms ([#913](https://github.com/kimen-dev/kimen/pull/913))
+- **react-native:** close the native design review for actions, overlays and navigation ([#914](https://github.com/kimen-dev/kimen/pull/914))
+- **react-native:** close the native design review for data, layout, charts and ai ([#915](https://github.com/kimen-dev/kimen/pull/915))
+
 ## [0.14.0] - 2026-12-19
 
 ### Fixed
