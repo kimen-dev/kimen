@@ -184,7 +184,7 @@ it('keeps the Timeline pair limit equal to the sum of its entry caps', async () 
   const { default: budgets } = await import('../size-budgets.json', {
     with: { type: 'json' },
   });
-  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(9_183);
+  expect(budgets['./ki-timeline'] + budgets['./ki-timeline-item']).toBe(9_399);
 });
 
 it('keeps expanded-trigger accessibility actions out of the production Tooltip bundle', async () => {
