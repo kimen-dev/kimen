@@ -97,12 +97,18 @@ export function DeferredSheetLayout({
       : bounds;
   const maxWidth = Math.min(surface.maxWidth, usable.width);
   const maxHeight = Math.min(surface.maxHeight ?? usable.height, usable.height);
+  // The account menu supplies equal min/max widths; keep its intended width
+  // while clamping the panel to the current safe viewport.
+  const preferredWidth = surface.minWidth === surface.maxWidth ? maxWidth : undefined;
   const effective =
     anchor &&
     panel &&
     anchorPosition(
       anchor,
-      { width: Math.min(panel.width, maxWidth), height: Math.min(panel.height, maxHeight) },
+      {
+        width: preferredWidth ?? Math.min(panel.width, maxWidth),
+        height: Math.min(panel.height, maxHeight),
+      },
       usable,
       placement,
       direction,
@@ -145,7 +151,7 @@ export function DeferredSheetLayout({
         alignSelf: sheet ? 'center' : (surface.alignSelf ?? 'stretch'),
         position: effective || sheet ? 'absolute' : undefined,
         bottom: sheet ? zero : undefined,
-        width: sheet ? (fillSheet ? fullUsableExtent : maxWidth) : undefined,
+        width: sheet ? (fillSheet ? fullUsableExtent : maxWidth) : preferredWidth,
         start: effective?.start,
         top: effective?.y,
         maxWidth,
@@ -156,7 +162,13 @@ export function DeferredSheetLayout({
         maxHeight,
       }}
     >
-      <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1 }}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        style={{
+          flexShrink: 1,
+          ...(preferredWidth !== undefined && { flexGrow: zero }),
+        }}
+      >
         {children(entry, close, closing)}
       </ScrollView>
       {closeAction}
