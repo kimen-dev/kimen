@@ -91,6 +91,74 @@
       "token-outline": {
         "$value": "{ki.outline.control}",
         "$description": "Outline of an inserted command."
+      },
+      "send-rest-bg": {
+        "$value": "{ki.button.primary.neutral.rest.bg}",
+        "$description": "Send action rest bg."
+      },
+      "send-rest-fg": {
+        "$value": "{ki.button.primary.neutral.rest.fg}",
+        "$description": "Send action rest fg."
+      },
+      "send-rest-border": {
+        "$value": "{ki.button.primary.neutral.rest.border}",
+        "$description": "Send action rest border."
+      },
+      "send-disabled-bg": {
+        "$value": "{ki.button.primary.neutral.disabled.bg}",
+        "$description": "Send action disabled bg."
+      },
+      "send-disabled-fg": {
+        "$value": "{ki.button.primary.neutral.disabled.fg}",
+        "$description": "Send action disabled fg."
+      },
+      "send-disabled-border": {
+        "$value": "{ki.button.primary.neutral.disabled.border}",
+        "$description": "Send action disabled border."
+      },
+      "send-active-bg": {
+        "$value": "{ki.button.primary.neutral.active.bg}",
+        "$description": "Send action active bg."
+      },
+      "send-active-fg": {
+        "$value": "{ki.button.primary.neutral.active.fg}",
+        "$description": "Send action active fg."
+      },
+      "stop-rest-bg": {
+        "$value": "{ki.button.secondary.neutral.rest.bg}",
+        "$description": "Stop action rest bg."
+      },
+      "stop-rest-fg": {
+        "$value": "{ki.button.secondary.neutral.rest.fg}",
+        "$description": "Stop action rest fg."
+      },
+      "stop-rest-border": {
+        "$value": "{ki.button.secondary.neutral.rest.border}",
+        "$description": "Stop action rest border."
+      },
+      "stop-disabled-bg": {
+        "$value": "{ki.button.secondary.neutral.disabled.bg}",
+        "$description": "Stop action disabled bg."
+      },
+      "stop-disabled-fg": {
+        "$value": "{ki.button.secondary.neutral.disabled.fg}",
+        "$description": "Stop action disabled fg."
+      },
+      "stop-disabled-border": {
+        "$value": "{ki.button.secondary.neutral.disabled.border}",
+        "$description": "Stop action disabled border."
+      },
+      "stop-active-bg": {
+        "$value": "{ki.button.secondary.neutral.active.bg}",
+        "$description": "Stop action active bg."
+      },
+      "stop-active-fg": {
+        "$value": "{ki.button.secondary.neutral.active.fg}",
+        "$description": "Stop action active fg."
+      },
+      "action-radius": {
+        "$value": "{ki.button.sm.radius}",
+        "$description": "Corner of the composer primary and secondary actions."
       }
     }
   }

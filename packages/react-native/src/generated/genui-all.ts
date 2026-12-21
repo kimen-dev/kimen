@@ -241,7 +241,7 @@ export const nativeGenUiRegistry: GenUiRegistry = Object.freeze({
   "ki-tool-call": Object.freeze({ component: KiToolCall, themeGroups: Object.freeze(["ki-badge","ki-button","ki-icon","ki-spinner","ki-tool-call"] as const) }),
   "ki-toolbar": Object.freeze({ component: KiToolbar, themeGroups: Object.freeze(["ki-menu","ki-menu-group","ki-menu-item","ki-toolbar"] as const) }),
   "ki-tooltip": Object.freeze({ component: KiTooltip, themeGroups: Object.freeze(["ki-tooltip"] as const) }),
-  "ki-transcript": Object.freeze({ component: KiTranscript, themeGroups: Object.freeze(["ki-button","ki-copy-button","ki-icon","ki-input","ki-spinner","ki-transcript"] as const) }),
+  "ki-transcript": Object.freeze({ component: KiTranscript, themeGroups: Object.freeze(["ki-avatar","ki-button","ki-copy-button","ki-icon","ki-input","ki-spinner","ki-transcript"] as const) }),
   "ki-tree": Object.freeze({ component: KiTree, themeGroups: Object.freeze(["ki-tree"] as const) }),
   "ki-tree-item": Object.freeze({ component: KiTreeItem, themeGroups: Object.freeze(["ki-tree","ki-tree-item"] as const) }),
   "ki-user-menu": Object.freeze({ component: KiUserMenu, themeGroups: Object.freeze(["ki-avatar","ki-menu","ki-menu-group","ki-menu-item","ki-user-menu"] as const) }),

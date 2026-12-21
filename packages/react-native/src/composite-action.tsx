@@ -19,6 +19,7 @@ interface CompositePaint {
   hoverShadow?: readonly NativeBoxShadow[];
   pressedScale?: number;
   pressedFill?: string;
+  pressedInk?: string;
   pressedOverlay?: string | null;
 }
 
@@ -188,10 +189,14 @@ export function CompositeAction({
           {pressed && (
             <View
               pointerEvents="none"
-              style={innerStroke(2 * ringWidth, tokens['ki-control-border-width'], paint.ink)}
+              style={innerStroke(
+                2 * ringWidth,
+                tokens['ki-control-border-width'],
+                paint.pressedInk ?? paint.ink,
+              )}
             />
           )}
-          {children(paint.ink)}
+          {children(pressed ? (paint.pressedInk ?? paint.ink) : paint.ink)}
           {focusVisible && (
             <View
               pointerEvents="none"

@@ -30,6 +30,7 @@ import {
 } from 'react-native';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { action, mockScreenReaderTarget } from './overlay-support.js';
+import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 import { announce, first, state, styles } from './support.js';
 
 const label = 'Message Kimen Assistant';
@@ -195,6 +196,9 @@ it('S26 S27 S28 S29 S30 inserts, deletes, dismisses and submits structured menti
   expect(screen.getByLabelText('Mention')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('option', { name: 'incidents.csv' }));
   expect(field()).toHaveDisplayValue('@incidents.csv');
+  expect(screen.getByText('@incidents.csv', { includeHiddenElements: true })).toHaveStyle({
+    backgroundColor: '#f3f0eb',
+  });
   await fireEvent.changeText(field(), '@incidents.cs');
   expect(field()).toHaveDisplayValue('');
   await fireEvent.changeText(field(), '/c');
@@ -760,4 +764,73 @@ it('S39 stops from the bar with the platform action and preserves the draft', as
   expect(stop).toHaveBeenCalledTimes(1);
   await view.rerender(navigationThemed(barOf('idle', { onKiStop: stop }), groups));
   expect(field()).toHaveDisplayValue('Next message');
+});
+
+it.each(nativeThemeNames)(
+  'S2 S23 grows for a naturally measured initial draft or placeholder at 200%% in %s',
+  async (name) => {
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 2 });
+    const themedGroups = themeGroups(name, 'ki-prompt-input', 'ki-form');
+    const options = { theme: themeSelector(name) };
+    const view = await renderNavigation(
+      <KiPromptInput label={label} value="Summarise the incidents and flag recurring ones." />,
+      themedGroups,
+      options,
+    );
+    const measure = async (value: string, height: number) =>
+      fireEvent(screen.getByText(value, { includeHiddenElements: true }), 'layout', {
+        nativeEvent: { layout: { width: 300, height } },
+      });
+    await measure('Summarise the incidents and flag recurring ones.', 110);
+    expect(styles(field()).height).toBeGreaterThanOrEqual(110);
+    expect(field()).toHaveProp('scrollEnabled', false);
+    await view.rerender(
+      navigationThemed(
+        <KiPromptInput label={label} placeholder="Prepare your next message" status="streaming" />,
+        themedGroups,
+        options,
+      ),
+    );
+    await measure('Prepare your next message', 85);
+    expect(styles(field()).height).toBeGreaterThanOrEqual(85);
+    expect(
+      screen.getByText('Prepare your next message', { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    await measure('Prepare your next message', 250);
+    expect(styles(field()).height).toBe(192);
+    expect(field()).toHaveProp('scrollEnabled', true);
+  },
+);
+
+it('S16 S18 paints Send differently when enabled, and Stop as a secondary action', async () => {
+  const view = await renderNavigation(<KiPromptInput label={label} />, groups);
+  const disabled = styles(action('Send')).backgroundColor;
+  await fireEvent.changeText(field(), 'Hello');
+  const enabled = styles(action('Send')).backgroundColor;
+  expect(enabled).toBe('#1d1a16');
+  expect(disabled).toBe('#ebe7e1');
+  await view.rerender(navigationThemed(<KiPromptInput label={label} status="streaming" />, groups));
+  expect(styles(action('Stop generating')).backgroundColor).toBe('#ffffff');
+});
+
+it('S27 S28 paints a committed command with a distinct outline-color decoration and removes it atomically', async () => {
+  await renderNavigation(
+    <KiPromptInput
+      label={label}
+      onKiSuggest={({ respond }) => {
+        respond([{ id: 'command', label: 'review', kind: 'command' }]);
+      }}
+    />,
+    groups,
+  );
+  await fireEvent.changeText(field(), '/re');
+  await fireEvent.press(screen.getByRole('option', { name: 'review' }));
+  expect(field()).toHaveDisplayValue('/review');
+  expect(screen.getByText('/review', { includeHiddenElements: true })).toHaveStyle({
+    textDecorationLine: 'underline',
+    textDecorationColor: '#86827b',
+  });
+  await fireEvent.changeText(field(), '/revie');
+  expect(field()).toHaveDisplayValue('');
+  expect(screen.queryByText('/review', { includeHiddenElements: true })).toBeNull();
 });

@@ -24,7 +24,7 @@ export function KiSource(props: KiSourceProps): ReactElement | null {
   const gap = tokens['ki-layout-spacing-xs'];
   const surface = {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'flex-start',
     direction,
     gap,
@@ -38,26 +38,41 @@ export function KiSource(props: KiSourceProps): ReactElement | null {
   const content = (
     <>
       {number !== undefined && (
-        <Text
+        <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           style={{
-            ...typography['caption-1'],
+            alignItems: 'center',
+            justifyContent: 'center',
             minWidth: tokens['ki-source-number-size'],
             minHeight: tokens['ki-source-number-size'],
             borderRadius: tokens['ki-source-number-radius'],
             backgroundColor: tokens['ki-source-number-bg'],
-            color: tokens['ki-source-number-fg'],
-            textAlign: 'center',
           }}
         >
-          {number}
-        </Text>
+          <Text
+            style={{
+              ...typography['caption-2'],
+              fontWeight: tokens['ki-typography-weight-body-semibold'],
+              color: tokens['ki-source-number-fg'],
+            }}
+          >
+            {number}
+          </Text>
+        </View>
       )}
       <View style={{ flexShrink: 1 }}>
-        <Text style={{ ...typography['body-1'], color: fg }}>{title}</Text>
-        {domain && <Text style={{ ...typography['caption-1'], color: fg }}>{domain}</Text>}
-        {snippet && <Text style={{ ...typography['body-2'], color: fg }}>{snippet}</Text>}
+        <Text
+          style={{
+            ...typography['body-1'],
+            fontWeight: tokens['ki-typography-weight-body-medium'],
+            color: fg,
+          }}
+        >
+          {title}
+        </Text>
+        {domain && <Text style={{ ...typography['caption-2'], color: fg }}>{domain}</Text>}
+        {snippet && <Text style={{ ...typography['caption-2'], color: fg }}>{snippet}</Text>}
       </View>
     </>
   );

@@ -106,6 +106,15 @@
         "$type": "cubicBezier",
         "$description": "Easing of the disclosure chevron rotation."
       }
+    },
+    "contrast-more": {
+      "tool-call": {
+        "border": {
+          "$type": "color",
+          "$value": "{ki.outline.strong}",
+          "$description": "Visible tool-call boundary in increased contrast."
+        }
+      }
     }
   }
 }

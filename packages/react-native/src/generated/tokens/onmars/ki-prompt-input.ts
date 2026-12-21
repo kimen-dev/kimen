@@ -3,6 +3,7 @@ import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
   "ki-prompt-input-action-gap": 6,
+  "ki-prompt-input-action-radius": 8,
   "ki-prompt-input-bg": "#f9f7f4",
   "ki-prompt-input-border": "#86827b",
   "ki-prompt-input-border-width": 1,
@@ -20,10 +21,28 @@ const data = { base: [{
   "ki-prompt-input-padding": 8,
   "ki-prompt-input-placeholder-fg": "#5e5953",
   "ki-prompt-input-radius": 12,
+  "ki-prompt-input-send-active-bg": "#1d1a16",
+  "ki-prompt-input-send-active-fg": "#ffffff",
+  "ki-prompt-input-send-disabled-bg": "#ebe7e1",
+  "ki-prompt-input-send-disabled-border": "#ffffff00",
+  "ki-prompt-input-send-disabled-fg": "#5e5953",
+  "ki-prompt-input-send-rest-bg": "#1d1a16",
+  "ki-prompt-input-send-rest-border": "#00000000",
+  "ki-prompt-input-send-rest-fg": "#ffffff",
+  "ki-prompt-input-stop-active-bg": "#ffffff",
+  "ki-prompt-input-stop-active-fg": "#181613",
+  "ki-prompt-input-stop-disabled-bg": "#ebe7e1",
+  "ki-prompt-input-stop-disabled-border": "#ffffff00",
+  "ki-prompt-input-stop-disabled-fg": "#5e5953",
+  "ki-prompt-input-stop-rest-bg": "#ffffff",
+  "ki-prompt-input-stop-rest-border": "rgba(24, 22, 19, 0.14)",
+  "ki-prompt-input-stop-rest-fg": "#181613",
   "ki-prompt-input-token-bg": "#f3f0eb",
   "ki-prompt-input-token-outline": "#86827b",
-}, {}], dark: [{"ki-prompt-input-bg":"#22201d","ki-prompt-input-border":"#7f7c77","ki-prompt-input-feedback-bg":"#22201d","ki-prompt-input-feedback-fg":"#f1989f","ki-prompt-input-fg":"#edebe7","ki-prompt-input-focus-ring-color":"#c5735a","ki-prompt-input-focus-ring-shadow":[{"offsetX":0,"offsetY":0,"blurRadius":0,"spreadDistance":3,"color":"rgba(188, 76, 38, 0.4)","inset":false}],"ki-prompt-input-placeholder-fg":"#bfbcb6","ki-prompt-input-token-bg":"#282623","ki-prompt-input-token-outline":"#7f7c77"},{}], profiles: {
-  "light/default/contrast-more": [{"ki-prompt-input-border":"#000000a3","ki-prompt-input-focus-ring-width":3,"ki-prompt-input-placeholder-fg":"#000000b8","ki-prompt-input-token-outline":"#000000a3"},{}],
-  "dark/default/contrast-more": [{"ki-prompt-input-border":"#ffffffa3","ki-prompt-input-focus-ring-width":3,"ki-prompt-input-placeholder-fg":"#ffffffb8","ki-prompt-input-token-outline":"#ffffffa3"},{}],
+}, {}], dark: [{"ki-prompt-input-bg":"#22201d","ki-prompt-input-border":"#7f7c77","ki-prompt-input-feedback-bg":"#22201d","ki-prompt-input-feedback-fg":"#f1989f","ki-prompt-input-fg":"#edebe7","ki-prompt-input-focus-ring-color":"#c5735a","ki-prompt-input-focus-ring-shadow":[{"offsetX":0,"offsetY":0,"blurRadius":0,"spreadDistance":3,"color":"rgba(188, 76, 38, 0.4)","inset":false}],"ki-prompt-input-placeholder-fg":"#bfbcb6","ki-prompt-input-send-active-bg":"#edebe7","ki-prompt-input-send-active-fg":"#1b1916","ki-prompt-input-send-disabled-bg":"#ffffff1f","ki-prompt-input-send-disabled-border":"#00000000","ki-prompt-input-send-disabled-fg":"#bfbcb6","ki-prompt-input-send-rest-bg":"#edebe7","ki-prompt-input-send-rest-fg":"#1b1916","ki-prompt-input-stop-active-bg":"#282623","ki-prompt-input-stop-active-fg":"#edebe7","ki-prompt-input-stop-disabled-bg":"#ffffff1f","ki-prompt-input-stop-disabled-border":"#00000000","ki-prompt-input-stop-disabled-fg":"#bfbcb6","ki-prompt-input-stop-rest-bg":"#282623","ki-prompt-input-stop-rest-border":"rgba(255, 250, 240, 0.14)","ki-prompt-input-stop-rest-fg":"#edebe7","ki-prompt-input-token-bg":"#282623","ki-prompt-input-token-outline":"#7f7c77"},{}], profiles: {
+  "light/default/reduced-transparency": [{"ki-prompt-input-stop-active-bg":"#f3f0eb","ki-prompt-input-stop-rest-bg":"#f3f0eb"},{}],
+  "light/default/contrast-more": [{"ki-prompt-input-border":"#000000a3","ki-prompt-input-focus-ring-width":3,"ki-prompt-input-placeholder-fg":"#000000b8","ki-prompt-input-stop-active-bg":"#f3f0eb","ki-prompt-input-stop-rest-bg":"#f3f0eb","ki-prompt-input-token-outline":"#000000a3"},{}],
+  "dark/default/reduced-transparency": [{"ki-prompt-input-stop-active-bg":"#312f2b","ki-prompt-input-stop-rest-bg":"#312f2b"},{}],
+  "dark/default/contrast-more": [{"ki-prompt-input-border":"#ffffffa3","ki-prompt-input-focus-ring-width":3,"ki-prompt-input-placeholder-fg":"#ffffffb8","ki-prompt-input-stop-active-bg":"#312f2b","ki-prompt-input-stop-rest-bg":"#312f2b","ki-prompt-input-token-outline":"#ffffffa3"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-prompt-input", data);

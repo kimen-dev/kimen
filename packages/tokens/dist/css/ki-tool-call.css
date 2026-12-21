@@ -86,4 +86,18 @@
 --ki-tool-call-icon-size:var(--ki-layout-spacing-lg);
 --ki-tool-call-transition-duration:var(--ki-motion-duration-fast);
 --ki-tool-call-transition-easing:var(--ki-motion-easing-standard);
+--ki-contrast-more-tool-call-border:var(--ki-outline-strong);
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  :where([data-ki-theme]) {
+--ki-tool-call-border:var(--ki-contrast-more-tool-call-border) !important;
+  }
+}
+
+:root:where([data-ki-contrast='more']),
+:where([data-ki-theme]:is([data-ki-contrast='more'])),
+:where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
+--ki-tool-call-border:var(--ki-contrast-more-tool-call-border) !important;
 }

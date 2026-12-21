@@ -126,7 +126,8 @@ export function KiCitation(props: KiCitationProps) {
           >
             <Text
               style={{
-                ...typography['caption-1'],
+                ...typography['caption-2'],
+                fontWeight: tokens['ki-typography-weight-body-semibold'],
                 color,
                 borderRadius: radius,
                 minWidth: tokens['ki-citation-size'],
