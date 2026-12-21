@@ -179,8 +179,9 @@ export const packageContentRules = Object.freeze({
     // The founder approved 64 B above the 5,636,664 B CI unpacked measurement on 2026-12-06.
     // The design windows train (#904) packs to 1,436,782 B on main with the
     // decisions train, and 1,437,668 B with the shared upgrade hook (#903,
-    // npm pack); 64 B above it.
-    budget: Object.freeze({ packed: 1_437_732, unpacked: 5_636_728 }),
+    // npm pack); 64 B above it. The native design review trains embed their
+    // contracts and README and pack to 1,437,747 B in CI; 64 B above it.
+    budget: Object.freeze({ packed: 1_437_811, unpacked: 5_636_728 }),
   }),
   '@kimen/catalog': Object.freeze({
     assets: Object.freeze([]),
