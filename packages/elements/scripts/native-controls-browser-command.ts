@@ -134,12 +134,7 @@ async function readAutofillPaint(page: Page) {
 }
 
 export type NativeControlProbe =
-  | 'edit'
-  | 'keyboard'
-  | 'zoomed-keyboard'
-  | 'validation'
-  | 'link'
-  | 'autofill';
+  'edit' | 'keyboard' | 'zoomed-keyboard' | 'validation' | 'link' | 'autofill';
 
 export async function nativeControlsWithoutJavaScript(
   runner: Page,

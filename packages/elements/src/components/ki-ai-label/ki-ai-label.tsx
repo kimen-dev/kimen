@@ -8,12 +8,7 @@ import { localizer, watchLocale } from '../../utils/locale';
 export type KiAiLabelSize = 'sm' | 'md';
 
 type AiLabelText =
-  | 'generatedAtLabel'
-  | 'label'
-  | 'modelLabel'
-  | 'popoverLabel'
-  | 'revertLabel'
-  | 'triggerLabel';
+  'generatedAtLabel' | 'label' | 'modelLabel' | 'popoverLabel' | 'revertLabel' | 'triggerLabel';
 
 /**
  * A compact provenance mark for AI-generated content, with optional details

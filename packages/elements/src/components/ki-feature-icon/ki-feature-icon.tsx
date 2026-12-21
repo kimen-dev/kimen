@@ -1,13 +1,7 @@
 import { Component, Prop, h } from '@stencil/core';
 
 export type KiFeatureIconTone =
-  | 'neutral'
-  | 'primary'
-  | 'primary-light'
-  | 'info'
-  | 'success'
-  | 'warning'
-  | 'danger';
+  'neutral' | 'primary' | 'primary-light' | 'info' | 'success' | 'warning' | 'danger';
 
 export type KiFeatureIconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type KiFeatureIconShape = 'square' | 'circle';

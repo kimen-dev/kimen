@@ -45,12 +45,7 @@ export interface A2uiFunctionCall {
  * `DynamicStringList`).
  */
 export type A2uiDynamicValue =
-  | string
-  | number
-  | boolean
-  | readonly unknown[]
-  | A2uiDataBinding
-  | A2uiFunctionCall;
+  string | number | boolean | readonly unknown[] | A2uiDataBinding | A2uiFunctionCall;
 
 /**
  * A container's children (`common_types.json#/$defs/ChildList`): a static
@@ -58,8 +53,7 @@ export type A2uiDynamicValue =
  * data-model list at `path`.
  */
 export type A2uiChildList =
-  | readonly string[]
-  | { readonly componentId: string; readonly path: string };
+  readonly string[] | { readonly componentId: string; readonly path: string };
 
 /**
  * An interaction handler (`common_types.json#/$defs/Action`): a server event
@@ -128,10 +122,7 @@ export interface A2uiDeleteSurface {
 
 /** A server-to-client A2UI message the adapter consumes (transport is caller-owned). */
 export type A2uiServerMessage =
-  | A2uiCreateSurface
-  | A2uiUpdateComponents
-  | A2uiUpdateDataModel
-  | A2uiDeleteSurface;
+  A2uiCreateSurface | A2uiUpdateComponents | A2uiUpdateDataModel | A2uiDeleteSurface;
 
 /**
  * The `version` the adapter writes on client-to-server messages: `v0.9.1` on

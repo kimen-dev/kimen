@@ -147,11 +147,7 @@ export interface A2uiForbiddenEntry {
 }
 
 export type A2uiCoverageEntry =
-  | A2uiMappedEntry
-  | A2uiInlineEntry
-  | A2uiLayoutEntry
-  | A2uiUnmappedEntry
-  | A2uiForbiddenEntry;
+  A2uiMappedEntry | A2uiInlineEntry | A2uiLayoutEntry | A2uiUnmappedEntry | A2uiForbiddenEntry;
 
 /** `Checkable` components additionally accept `checks` (`common_types.json`). */
 const CHECKS = 'checks';

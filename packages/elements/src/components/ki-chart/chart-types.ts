@@ -9,8 +9,7 @@ export type ChartType = keyof typeof chartContracts;
 export type ChartValue = string | number | boolean | null;
 export type ChartDatum = Readonly<Record<string, ChartValue>>;
 export type ChartData =
-  | { rows: readonly ChartDatum[]; source?: never }
-  | { source: string; rows?: never };
+  { rows: readonly ChartDatum[]; source?: never } | { source: string; rows?: never };
 export type ChartAggregate = 'sum' | 'mean' | 'count' | 'min' | 'max';
 
 interface ChartNumberFormatOptions {

@@ -25,8 +25,7 @@ import {
 import { focusInvalidFormField, invalidFormFields } from './ki-form.validation';
 
 export type KiFormResponse =
-  | { action: 'accept'; content: KiFormContent }
-  | { action: 'decline' | 'cancel' };
+  { action: 'accept'; content: KiFormContent } | { action: 'decline' | 'cancel' };
 
 export interface KiFormSubmission {
   formData: FormData;

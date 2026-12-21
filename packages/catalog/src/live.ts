@@ -167,12 +167,7 @@ export interface LiveResetOp {
 }
 
 export type LiveOp =
-  | LiveInsertOp
-  | LiveSetOp
-  | LiveTextOp
-  | LiveRemoveOp
-  | LiveReplaceOp
-  | LiveResetOp;
+  LiveInsertOp | LiveSetOp | LiveTextOp | LiveRemoveOp | LiveReplaceOp | LiveResetOp;
 
 /**
  * One atomic change of a live surface. `apply` still takes it as
