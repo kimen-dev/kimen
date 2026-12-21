@@ -93,7 +93,7 @@ overrides:
   # GHSA-2v37-7h3g-55p8. Same regeneration story as js-yaml above.
   nanoid: 6.0.2
   # GHSA-r28c-9q8g-f849.
-  postcss: 8.5.34
+  postcss: 8.5.35
   # Transitive advisories closed in the security batch of 2026-11. Each pin is
   # inside the range its dependents declare (checked with `npm view`), so
   # these move a patch/minor within the same major; none changes a public
@@ -121,7 +121,7 @@ overrides:
   svgo: 4.1.0
   # GHSA-587h-7wmj-h5pm (High) and five Medium/Low, via astro (^8.0.13),
   # vitest, storybook and unplugin-stencil (all accept 8.x), 8.2.0 → 8.2.4.
-  vite: 8.4.2
+  vite: 8.4.3
   # GHSA-2wm5-q62r-hmrv, via stylelint (^2.9.3), 2.9.3 → 2.9.4.
   colord: 2.14.1
   # GHSA-rj75-hqrm-r3gf on both majors in the tree: postcss-nested wants
