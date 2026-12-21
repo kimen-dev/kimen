@@ -2,6 +2,7 @@ import type { KiChartProps } from '@kimen/react-native/ki-chart';
 import { Platform, StyleSheet, processColor } from 'react-native';
 import type { ColorValue, ViewStyle } from 'react-native';
 import type { TestInstance } from 'test-renderer';
+import { linearActivityFraction } from '../../../packages/elements/src/components/ki-progress/ki-progress.math';
 import type { FixtureNode } from '../src/model';
 import { fixtureNodes } from '../src/model';
 import { inspectChart } from './chart-output';
@@ -172,8 +173,9 @@ function verifyProgress(host: TestInstance, node: FixtureNode, report: Report) {
     pending ? host.props['accessibilityValue'] !== undefined : !accessibilityRange(host, expected)
   )
     report(`accessible value should be ${pending ? 'indeterminate' : expected.now}`);
-  const fraction = pending ? 0.25 : expected.fraction;
-  if (node.props['shape'] === 'circular') {
+  const circular = node.props['shape'] === 'circular';
+  const fraction = pending ? (circular ? 0.25 : linearActivityFraction) : expected.fraction;
+  if (circular) {
     const arc = host
       .queryAll(
         (child) =>
@@ -315,12 +317,13 @@ function verifyRating(host: TestInstance, node: FixtureNode, report: Report) {
     now: integerSteps ? Math.round(value / precision) : value,
     max: integerSteps ? Math.ceil(expected.max / precision) : expected.max,
   };
+  const imageName = [node.props['label'], score].filter(Boolean).join(', ');
   if (
     readonly
-      ? host.props['accessibilityLabel'] !== score
+      ? host.props['accessibilityLabel'] !== imageName
       : !accessibilityRange(host, nativeRange) || host.props['accessibilityValue']?.text !== score
   )
-    report(`accessible rating should be ${score}`);
+    report(`accessible rating should be ${readonly ? imageName : score}`);
   if (!renderedText(host).includes(readonly ? String(value) : score))
     report(`visible score should show ${value}`);
   // A filled half-mark is a painted SVG presented through the native clipped overlay.

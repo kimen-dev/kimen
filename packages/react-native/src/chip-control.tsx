@@ -144,51 +144,67 @@ export function ChipControl({
     flexShrink: 1,
     minHeight: Math.max(target, height),
   };
-  const contentStyle = {
+  const paint = {
+    borderWidth: border,
+    borderRadius: radius,
+    borderColor:
+      tokens[
+        disabled
+          ? 'ki-chip-disabled-border'
+          : selected
+            ? 'ki-chip-selected-border'
+            : 'ki-chip-border'
+      ],
+    backgroundColor:
+      tokens[
+        pressed && !disabled
+          ? 'ki-chip-pressed-bg'
+          : input
+            ? 'ki-chip-input-bg'
+            : selected
+              ? 'ki-chip-selected-bg'
+              : 'ki-chip-bg'
+      ],
+    transform:
+      pressed && !disabled && !reducedMotion
+        ? [{ scale: tokens['ki-motion-scale-pressed'] }]
+        : undefined,
+  };
+  // Grip and remove actions share the compact surface but each keeps its own target.
+  const joined = Grip !== undefined || removable;
+  const targetStyle = {
     ...layout,
     minWidth: input ? undefined : target,
     minHeight: Math.max(target, lineHeight * fontScale + 2 * (inset + border)),
-    gap: tokens['ki-chip-gap'],
-    paddingStart: Grip ? border : inline + border,
-    paddingEnd: removable ? border : inline + border,
-    paddingVertical: inset + border,
+    paddingVertical: inset,
+    paddingStart: joined ? (Grip ? border : inline + border) : undefined,
+    paddingEnd: joined ? (removable ? border : inline + border) : undefined,
   };
+  const pillStyle = {
+    ...layout,
+    minHeight: joined ? undefined : Math.max(height, lineHeight * fontScale + 2 * border),
+    minWidth: joined || input ? undefined : target,
+    gap: tokens['ki-chip-gap'],
+    paddingStart: joined ? undefined : inline,
+    paddingEnd: joined ? undefined : inline,
+    ...(joined ? { backgroundColor: paint.backgroundColor } : paint),
+  };
+  const pill = <View style={pillStyle}>{content(ink)}</View>;
   return (
-    <View testID={options.testID} style={{ direction, ...layout }}>
-      <View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          top: inset,
-          bottom: inset,
-          start: zero,
-          end: zero,
-          borderWidth: border,
-          borderRadius: radius,
-          borderColor:
-            tokens[
-              disabled
-                ? 'ki-chip-disabled-border'
-                : selected
-                  ? 'ki-chip-selected-border'
-                  : 'ki-chip-border'
-            ],
-          backgroundColor:
-            tokens[
-              pressed && !disabled
-                ? 'ki-chip-pressed-bg'
-                : input
-                  ? 'ki-chip-input-bg'
-                  : selected
-                    ? 'ki-chip-selected-bg'
-                    : 'ki-chip-bg'
-            ],
-          transform:
-            pressed && !disabled && !reducedMotion
-              ? [{ scale: tokens['ki-motion-scale-pressed'] }]
-              : undefined,
-        }}
-      />
+    <View testID={options.testID} style={{ direction, ...layout, alignSelf: 'flex-start' }}>
+      {joined && (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: inset,
+            bottom: inset,
+            start: zero,
+            end: zero,
+            ...paint,
+          }}
+        />
+      )}
       {Grip && (
         <Grip
           label={label}
@@ -199,7 +215,7 @@ export function ChipControl({
         />
       )}
       {input ? (
-        <View style={contentStyle}>{content(ink)}</View>
+        <View style={targetStyle}>{pill}</View>
       ) : (
         <Pressable
           ref={group?.actionRef}
@@ -220,9 +236,9 @@ export function ChipControl({
           onBlur={() => {
             setFocused(undefined);
           }}
-          style={contentStyle}
+          style={targetStyle}
         >
-          {content(ink)}
+          {pill}
           {focusRing('pill', radius)}
         </Pressable>
       )}
