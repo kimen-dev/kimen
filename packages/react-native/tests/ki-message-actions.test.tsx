@@ -95,7 +95,11 @@ it('S4 S5 S10 S11 requests a branch before display changes and announces the hos
   const previous = action('Previous response');
   expect(styles(next).backgroundColor).not.toBe(styles(previous).backgroundColor);
   const stroke = (control: typeof next) =>
-    svgStrokeColor(first(control.queryAll((node) => node.type === 'RNSVGPath')));
+    svgStrokeColor(
+      first(
+        control.queryAll((node) => node.type === 'RNSVGGroup' && node.props.stroke !== undefined),
+      ),
+    );
   expect(stroke(next)).not.toBe(stroke(previous));
   expect(focus).not.toHaveBeenCalled();
   await fireEvent(action('Next response'), 'accessibilityTap');
