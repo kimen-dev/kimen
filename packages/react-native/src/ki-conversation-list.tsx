@@ -1,3 +1,5 @@
+import '#kimen-glyph/search';
+import { KiSpinner } from './ki-spinner.js';
 import '#kimen-glyph/square-pen';
 
 import { arrayData } from '#kimen-shared/array-data';
@@ -8,13 +10,16 @@ import { ScrollView, Text, TextInput, View } from 'react-native';
 import { passiveAccessibility } from './passive-focus.js';
 import { CompositeAction } from './composite-action.js';
 import { ConversationGroups } from './conversation-groups.js';
-import { useFocusOutline } from './content-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import type { KiConversationListProps } from './generated/ki-conversation-list.js';
 import { resolveKiConversationListProps } from './generated/ki-conversation-list.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { useLocalizer } from './locale-text.js';
 import { useComponentTheme } from './theme-context.js';
+import { useNativeFocus } from './native-focus.js';
+import { usePointerHover } from './pointer-hover.js';
+import { singleLineInput } from './single-line-input.js';
+import { textFieldAppearance } from './text-field-appearance.js';
 
 export type {
   KiConversationHistoryItem,
@@ -24,6 +29,91 @@ export type {
 const HistoryBody = lazy(async () => ({
   default: (await import('./conversation-history-body.js')).ConversationHistoryBody,
 }));
+
+// A history filter is a controlled, unnamed search field. Use the same
+// native field paint as KiInput without enrolling it in an ambient KiForm.
+function HistorySearch({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { direction, tokens, density, typography, boldText } = useComponentTheme('ki-input');
+  const { focused, focusEvents } = useNativeFocus();
+  const { hovered, pointer } = usePointerHover();
+  const paint = textFieldAppearance(
+    tokens,
+    'ki-input',
+    'ki-input',
+    'default',
+    focused ? 'focus' : 'rest',
+    focused,
+  );
+  const hover = hovered && !focused;
+  const height = Math.max(
+    tokens['ki-input-height'],
+    tokens['ki-input-min-target'],
+    tokens['ki-control-size-touch'],
+  );
+  const placeholder = hover ? tokens['ki-input-hover-placeholder-fg'] : paint.placeholder;
+  return (
+    <View
+      {...pointer}
+      style={{
+        direction,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: tokens['ki-input-gap'],
+        paddingStart: tokens['ki-input-padding-inline'],
+        minHeight: height,
+        ...paint.shell,
+        ...(hover && {
+          backgroundColor: tokens['ki-input-hover-bg'],
+          borderColor: tokens['ki-input-hover-border'],
+        }),
+      }}
+    >
+      <DecorativeGlyph
+        name="search"
+        size={tokens['ki-glyph-size-sm']}
+        ink={placeholder}
+        strokeWidth={tokens['ki-glyph-stroke-width']}
+      />
+      <TextInput
+        accessibilityRole="search"
+        accessibilityLabel={label}
+        value={value}
+        onChangeText={onChange}
+        placeholder={label}
+        placeholderTextColor={placeholder}
+        {...focusEvents}
+        style={{
+          ...typography['body-1'],
+          direction,
+          writingDirection: direction,
+          color: hover ? tokens['ki-input-hover-fg'] : paint.ink,
+          fontWeight: boldText
+            ? tokens['ki-typography-weight-body-bold']
+            : tokens['ki-input-font-weight'],
+          fontSize:
+            density === 'touch'
+              ? Math.max(tokens['ki-input-font-size'], tokens['ki-input-font-size-touch'])
+              : tokens['ki-input-font-size'],
+          lineHeight: tokens['ki-input-line-height'],
+          ...singleLineInput(),
+          flex: 1,
+          minHeight: height,
+          textAlignVertical: 'center',
+          paddingBlock: tokens['ki-layout-spacing-xxs'],
+          paddingEnd: tokens['ki-input-padding-inline'],
+        }}
+      />
+    </View>
+  );
+}
 
 export function KiConversationList(props: KiConversationListProps) {
   const resolved = resolveKiConversationListProps(props);
@@ -63,7 +153,6 @@ export function KiConversationList(props: KiConversationListProps) {
   } = options;
   const { direction, tokens } = useComponentTheme('ki-conversation-list', 'ki-menu');
   const [query, setQuery] = useState('');
-  const searchFocus = useFocusOutline();
   const newChat = useRef<OverlayFocusTarget>(null);
   const groups = groupConversations(
     arrayData(items, itemsJson),
@@ -74,17 +163,6 @@ export function KiConversationList(props: KiConversationListProps) {
   const fill = tokens['ki-conversation-list-bg'];
   const ink = tokens['ki-conversation-list-fg'];
   const gap = tokens['ki-layout-spacing-sm'];
-  const field = {
-    flex: 1,
-    minWidth: tokens['ki-layout-touch-target'],
-    minHeight: tokens['ki-layout-touch-target'],
-    paddingHorizontal: gap,
-    borderWidth: tokens['ki-control-border-width'],
-    borderRadius: tokens['ki-control-radius-item'],
-    borderColor: ink,
-    color: ink,
-    fontSize: tokens['ki-typography-size-body'],
-  };
 
   return (
     <View
@@ -107,14 +185,31 @@ export function KiConversationList(props: KiConversationListProps) {
         <Text
           {...passiveAccessibility()}
           accessibilityRole="header"
-          style={{ color: ink, fontSize: tokens['ki-typography-size-body'], flexShrink: 1 }}
+          style={{
+            color: ink,
+            fontSize: tokens['ki-typography-size-body'],
+            flexShrink: 1,
+            fontWeight: tokens['ki-typography-weight-body-bold'],
+          }}
         >
           {label}
         </Text>
         <CompositeAction
           label={newLabel}
           controlRef={newChat}
-          paint={{ fill, ink }}
+          paint={{
+            fill: tokens['ki-button-quaternary-neutral-rest-bg'],
+            ink: tokens['ki-button-quaternary-neutral-rest-fg'],
+            hoverFill: tokens['ki-button-quaternary-neutral-hover-bg'] ?? fill,
+            pressedFill: tokens['ki-button-quaternary-neutral-active-bg'],
+          }}
+          radius={tokens['ki-button-xs-radius']}
+          style={{
+            borderWidth: tokens['ki-control-border-width'],
+            borderColor: tokens['ki-button-quaternary-neutral-rest-border'],
+            paddingInline: tokens['ki-layout-spacing-xs'],
+            paddingBlock: tokens['ki-layout-spacing-xs'],
+          }}
           onActivate={() => onKiNewConversation?.()}
         >
           {(color) => (
@@ -127,16 +222,7 @@ export function KiConversationList(props: KiConversationListProps) {
           )}
         </CompositeAction>
       </View>
-      {searchable && (
-        <TextInput
-          accessibilityLabel={searchLabel}
-          placeholder={searchLabel}
-          value={query}
-          onChangeText={setQuery}
-          {...searchFocus.events}
-          style={{ ...field, flex: undefined, ...searchFocus.outline }}
-        />
-      )}
+      {searchable && <HistorySearch label={searchLabel} value={query} onChange={setQuery} />}
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap }}>
         {groups.length === 0 && <Text style={{ color: ink }}>{emptyLabel}</Text>}
         <Suspense
@@ -153,7 +239,7 @@ export function KiConversationList(props: KiConversationListProps) {
                       {item.title}
                     </Text>
                     {metadata && <Text style={caption}>{metadata}</Text>}
-                    {item.running && <Text style={caption}>{runningLabel}</Text>}
+                    {item.running && <KiSpinner size="sm" label={runningLabel} />}
                   </View>
                 );
               }}

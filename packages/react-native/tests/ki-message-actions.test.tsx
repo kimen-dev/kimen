@@ -9,7 +9,7 @@ import { AccessibilityInfo, I18nManager, Text } from 'react-native';
 import { messageGroups } from './message-support.js';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
 import { action } from './overlay-support.js';
-import { announce, state } from './support.js';
+import { announce, state, styles, first, svgStrokeColor } from './support.js';
 
 const ratingActions = [
   { kind: 'good', label: 'Good response' },
@@ -92,6 +92,11 @@ it('S4 S5 S10 S11 requests a branch before display changes and announces the hos
   expect(action('Next response')).toBe(next);
   expect(next).toHaveProp('screenReaderFocusable', true);
   expect(state(next).disabled).toBe(true);
+  const previous = action('Previous response');
+  expect(styles(next).backgroundColor).not.toBe(styles(previous).backgroundColor);
+  const stroke = (control: typeof next) =>
+    svgStrokeColor(first(control.queryAll((node) => node.type === 'RNSVGPath')));
+  expect(stroke(next)).not.toBe(stroke(previous));
   expect(focus).not.toHaveBeenCalled();
   await fireEvent(action('Next response'), 'accessibilityTap');
   expect(branch).toHaveBeenCalledTimes(1);

@@ -154,7 +154,11 @@ export function KiMessage(props: KiMessageProps) {
         label={label}
         disabled={target === undefined}
         screenReaderFocusable
-        paint={{ fill: surface, ink: pressedInk }}
+        paint={
+          target === undefined
+            ? { fill: tokens['ki-surface-disabled-low-em'], ink: tokens['ki-text-base-em'] }
+            : { fill: surface, ink: pressedInk }
+        }
         onActivate={() => {
           if (target !== undefined) onKiBranchChange?.({ index: target });
         }}
@@ -164,10 +168,7 @@ export function KiMessage(props: KiMessageProps) {
     );
   }
 
-  const rule = separatorBoundary(
-    tokens['ki-control-border-width'],
-    formInk(tokens, tokens['ki-outline-high-em'], surface),
-  );
+  const rule = separatorBoundary(tokens['ki-control-border-width'], tokens['ki-outline-low-em']);
   return (
     <View
       testID={
@@ -200,7 +201,7 @@ export function KiMessage(props: KiMessageProps) {
                   ? 'flex-start'
                   : eventAlign > 0.75
                     ? 'flex-end'
-                    : 'center'
+                    : 'stretch'
                 : 'stretch',
               flexDirection: 'row',
               alignItems: event ? 'center' : 'flex-start',
@@ -225,8 +226,15 @@ export function KiMessage(props: KiMessageProps) {
         ) : (
           nativeContent(avatar, text)
         ))}
-      {event && <View style={{ ...rule, flex: eventAlign * 2 }} />}
-      <View style={{ flex: user ? undefined : 1, minWidth: zero, gap }}>
+      {event && eventAlign > 0 && <View style={{ ...rule, flex: eventAlign * 2 }} />}
+      <View
+        style={{
+          flex: user || event ? undefined : 1,
+          flexShrink: event ? 1 : undefined,
+          minWidth: zero,
+          gap,
+        }}
+      >
         <View
           {...passiveAccessibility()}
           role="heading"
@@ -238,7 +246,7 @@ export function KiMessage(props: KiMessageProps) {
         <View
           style={{
             flexDirection: 'row',
-            flexWrap: 'wrap',
+            flexWrap: event ? 'nowrap' : 'wrap',
             alignItems: 'center',
             justifyContent:
               !event || eventTowardStart ? 'flex-start' : eventTowardEnd ? 'flex-end' : 'center',
@@ -343,7 +351,7 @@ export function KiMessage(props: KiMessageProps) {
           )}
         </View>
       </View>
-      {event && <View style={{ ...rule, flex: (1 - eventAlign) * 2 }} />}
+      {event && eventAlign < 1 && <View style={{ ...rule, flex: (1 - eventAlign) * 2 }} />}
     </View>
   );
 }

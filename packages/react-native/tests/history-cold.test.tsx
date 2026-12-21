@@ -39,7 +39,7 @@ it('S6 dismisses both cold history surfaces before their content resolves', asyn
   );
   expect(screen.getByText('Release notes')).toBeOnTheScreen();
   expect(screen.getByText('4 December')).toBeOnTheScreen();
-  expect(screen.getByText('In progress')).toBeOnTheScreen();
+  expect(screen.getByRole('progressbar', { name: 'In progress' })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Release notes, 4 December' })).toBeNull();
   await act(releaseRows);
   const options = 'Options for Release notes, 4 December';
