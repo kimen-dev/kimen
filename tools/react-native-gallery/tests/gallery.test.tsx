@@ -1429,3 +1429,109 @@ it('S6 names what sets a state apart and themes the search keyboard', async () =
   await fireEvent.press(screen.getByRole('button', { name: copy.next }));
   expect(screen.getByText(/variant secondary/u)).toBeOnTheScreen();
 });
+
+it('S12 S24 presents authored navigation destinations as single native controls', async () => {
+  const theme = themes.find(({ id }) => id === 'onmars');
+  const mobile = pages.find(({ tag }) => tag === 'ki-mobile-nav-item')?.examples[0];
+  const tree = pages
+    .find(({ tag }) => tag === 'ki-tree-item')
+    ?.examples.find((node) => node.props['selection'] === 'none');
+  if (!theme || !mobile || !tree) throw new Error('Expected navigation fixtures');
+  const view = await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={mobile} />
+    </Presentation>,
+  );
+  expect(screen.queryAllByRole('link', { name: 'Inbox' })).toHaveLength(0);
+  const inbox = screen.getByRole('tab', { name: 'Inbox' });
+  expect(inbox.props['accessibilityState']).toMatchObject({ selected: true });
+  await fireEvent.press(screen.getByRole('tab', { name: 'Home' }));
+  expect(inbox.props['accessibilityState']).toMatchObject({ selected: false });
+  await fireEvent.press(inbox);
+  expect(inbox.props['accessibilityState']).toMatchObject({ selected: true });
+  expect(screen.getByText(copy.openedRoute('#inbox'))).toBeOnTheScreen();
+  await view.rerender(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={tree} />
+    </Presentation>,
+  );
+  expect(screen.getAllByRole('link', { name: 'Reference' })).toHaveLength(1);
+  await fireEvent.press(screen.getByRole('link', { name: 'Reference' }));
+  expect(screen.getByText(copy.openedRoute('#reference'))).toBeOnTheScreen();
+});
+
+it('S14 presents breadcrumb anchors with the same native treatment as href rows', async () => {
+  const theme = themes.find(({ id }) => id === 'onmars');
+  const node = pages.find(({ tag }) => tag === 'ki-breadcrumb-item')?.examples[0];
+  if (!theme || !node) throw new Error('Expected gallery fixture');
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={node} />
+    </Presentation>,
+  );
+  expect(screen.getAllByRole('link')).toHaveLength(2);
+  expect(StyleSheet.flatten(screen.getByText('Projects').props['style'])).toEqual(
+    StyleSheet.flatten(screen.getByText('Workspace').props['style']),
+  );
+});
+
+it('S8 paints decorative tab SVGs with the selected and unselected label ink', async () => {
+  const theme = themes.find(({ id }) => id === 'material3');
+  const node = pages
+    .find(({ tag }) => tag === 'ki-tabs')
+    ?.examples.find(({ props }) => props['label'] === 'Primary mail');
+  if (!theme || !node) throw new Error('Expected gallery fixture');
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={node} />
+    </Presentation>,
+  );
+  const ink = (name: string) => StyleSheet.flatten(screen.getByText(name).props['style']).color;
+  const image = (name: string) =>
+    screen
+      .getByRole('tab', { name })
+      .queryAll((item) => String(item.type).startsWith('RNSVGSvg'))[0];
+  expect(image('Inbox')?.props['color']).toBe(ink('Inbox'));
+  expect(image('Sent')?.props['color']).toBe(ink('Sent'));
+  await fireEvent.press(screen.getByRole('tab', { name: 'Sent' }));
+  expect(image('Sent')?.props['color']).toBe(ink('Sent'));
+});
+
+it('S1 S2 demonstrates compact disclosure at 200% preview text and scales an authored link caption', async () => {
+  const theme = themes.find(({ id }) => id === 'onmars');
+  const stepper = pages.find(({ tag }) => tag === 'ki-stepper')?.examples[0];
+  const step = pages.find(({ tag }) => tag === 'ki-step')?.examples[0];
+  if (!theme || !stepper || !step) throw new Error('Expected stepper fixtures');
+  const settings = { ...initialAppearance(theme.id), largeText: true };
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+  const view = await render(
+    <Presentation theme={theme} settings={settings}>
+      <Example node={stepper} />
+    </Presentation>,
+  );
+  await fireEvent(screen.getByTestId('ki-stepper'), 'layout', {
+    nativeEvent: { layout: { width: 360 } },
+  });
+  const summary = screen.getByRole('button', { name: 'Step 3 of 3, Checkout progress' });
+  expect(summary.props['accessibilityState']).toMatchObject({ expanded: false });
+  await fireEvent.press(summary);
+  expect(screen.getByRole('link', { name: 'Cart, Completed' })).toBeOnTheScreen();
+  await view.rerender(
+    <Presentation theme={theme} settings={settings}>
+      <Example node={step} />
+    </Presentation>,
+  );
+  expect(StyleSheet.flatten(screen.getByText('Workspace').props['style']).fontSize).toBe(26);
+});
+
+it('S1 renders meaningful settings content for the selected tab panel', async () => {
+  const theme = themes.find(({ id }) => id === 'onmars');
+  const node = pages.find(({ tag }) => tag === 'ki-tab-panel')?.examples[0];
+  if (!theme || !node) throw new Error('Expected gallery fixture');
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={node} />
+    </Presentation>,
+  );
+  expect(screen.getByText('Manage notification preferences.')).toBeOnTheScreen();
+});

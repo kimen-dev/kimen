@@ -348,8 +348,12 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       if (entry === null) continue;
       const slot = attr(child).slot;
       if (!slot && child.tagName === 'a' && entry.tag === 'ki-link') {
-        if (tag === 'ki-fab') {
+        if (['ki-fab', 'ki-breadcrumb-item', 'ki-mobile-nav-item', 'ki-tree-item'].includes(tag)) {
           props.href ??= entry.props.href;
+          if (tag === 'ki-mobile-nav-item') {
+            const current = attr(child)['aria-current'];
+            props.current = current !== undefined && current !== 'false';
+          }
           entry = textOf(child);
         } else if (tag === 'ki-source') {
           props.href ??= entry.props.href;
@@ -538,6 +542,26 @@ export { fixtureDateOffsets, fixtureDayOffsets };
       const examples = [...variants].flatMap((html) =>
         compileFragment(html, tag, contracts, manifest, module),
       );
+      if (tag === 'ki-tree-item') {
+        const selection = examples.find((example) => example.props.label === 'Documentation');
+        const branch = selection?.children.find((child) => child.tag === 'ki-tree-item');
+        const route = branch?.children.find(
+          (child) => child.tag === 'ki-tree-item' && child.props.href,
+        );
+        if (route) {
+          branch.children = branch.children.filter((child) => child !== route);
+          examples.push({
+            ...selection,
+            props: { ...selection.props, label: 'Documentation links', selection: 'none' },
+            children: [
+              {
+                ...branch,
+                children: [...branch.children.filter((child) => typeof child === 'string'), route],
+              },
+            ],
+          });
+        }
+      }
       if (!examples.length) throw new Error(`No portable fixture renders ${tag}`);
       return [
         tag,

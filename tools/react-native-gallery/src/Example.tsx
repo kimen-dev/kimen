@@ -46,7 +46,7 @@ import {
   useState,
 } from 'react';
 import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref } from 'react';
-import { AccessibilityInfo, Image, Pressable, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Image, Pressable, Text, TextInput, View } from 'react-native';
 import type { PressableProps } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import hills from '../assets/hills.png';
@@ -64,6 +64,11 @@ const ActionFeedback = createContext<((label: string) => void) | null>(null);
 function metroImageUri() {
   const uri = Image.resolveAssetSource(hills)?.uri;
   return uri && /^https?:\/\//u.test(uri) ? uri : '';
+}
+
+function LinkCaption({ children }: { readonly children: string }) {
+  const { tokens } = useKimenTheme();
+  return <Text style={{ fontSize: tokens['ki-typography-size-body'] }}>{children}</Text>;
 }
 
 function nativeExample(
@@ -105,6 +110,8 @@ function nativeExample(
     Component,
     { key, ...props, ...slots, ...clipboard, ...toggle, ...overrides },
     ...node.children.map((child, index) => {
+      if (node.tag === 'ki-link' && typeof child === 'string')
+        return <LinkCaption key={index}>{child}</LinkCaption>;
       if (node.tag === 'ki-wizard-step' && typeof child === 'string') {
         return <GalleryText key={index}>{child}</GalleryText>;
       }
@@ -298,11 +305,37 @@ function TabsExample({ node }: { readonly node: FixtureNode }) {
   const isDisabledTab = (child: Fixture): child is FixtureNode =>
     typeof child !== 'string' && child.tag === 'ki-tab' && child.props['disabled'] === true;
   const hasDisabledTab = node.children.some(isDisabledTab);
-  const children = revealed
-    ? node.children.map((child) =>
-        isDisabledTab(child) ? { ...child, props: { ...child.props, disabled: false } } : child,
-      )
-    : node.children;
+  const available = node.children.map((child) =>
+    revealed && isDisabledTab(child)
+      ? { ...child, props: { ...child.props, disabled: false } }
+      : child,
+  );
+  const enabled = available.filter(
+    (child): child is FixtureNode =>
+      typeof child !== 'string' && child.tag === 'ki-tab' && child.props['disabled'] !== true,
+  );
+  const active = enabled.find((child) => child.props['value'] === value) ?? enabled[0];
+  const children = available.map((child) => {
+    if (typeof child === 'string' || child.tag !== 'ki-tab' || !child.slots['icon']) return child;
+    const selection = child === active ? 'selected' : 'unselected';
+    const inkToken =
+      child.props['disabled'] === true
+        ? `ki-tab-${selection}-disabled-fg`
+        : node.props['variant'] === 'secondary'
+          ? `ki-tabs-secondary-${selection}-rest-fg`
+          : `ki-tab-${selection}-rest-fg`;
+    return {
+      ...child,
+      slots: {
+        ...child.slots,
+        icon: child.slots['icon'].map((icon) =>
+          typeof icon === 'string' || icon.tag !== 'svg'
+            ? icon
+            : { ...icon, props: { ...icon.props, inkToken, sizeToken: 'ki-tab-icon-size' } },
+        ),
+      },
+    };
+  });
   return (
     <>
       {hasDisabledTab && (
@@ -563,7 +596,10 @@ const svgShapes = { circle: Circle, path: Path, rect: Rect };
 
 function Media({ node }: { readonly node: FixtureNode }) {
   const { tokens } = useKimenTheme();
-  const size = tokens['ki-icon-size-md'] ?? tokens['ki-layout-spacing-lg'];
+  const size =
+    (node.props['sizeToken'] === 'ki-tab-icon-size'
+      ? tokens['ki-tab-icon-size']
+      : tokens['ki-icon-size-md']) ?? tokens['ki-layout-spacing-lg'];
   const nativeGlyph = node.props['nativeGlyph'];
   if (typeof nativeGlyph === 'string') return <KiIcon name={nativeGlyph} />;
   if (node.tag === 'image' && typeof node.props['uri'] === 'string') {
@@ -577,7 +613,8 @@ function Media({ node }: { readonly node: FixtureNode }) {
   }
   const shapes = node.props['shapes'] as readonly FixtureSvgShape[];
   const { stroke: rootStroke, strokeWidth: rootStrokeWidth } = node.props;
-  const ink = tokens['ki-text-high-em'];
+  const requestedInk = tokens[node.props['inkToken'] as keyof typeof tokens];
+  const ink = typeof requestedInk === 'string' ? requestedInk : tokens['ki-text-high-em'];
   function color(value: string) {
     const [, name] = /^var\(--(ki-[\w-]+)\)$/u.exec(value) ?? [];
     if (!name) return value;
