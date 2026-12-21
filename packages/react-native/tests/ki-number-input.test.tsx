@@ -14,6 +14,7 @@ import { I18nManager } from 'react-native';
 import { KiNumberInput } from '@kimen/react-native/ki-number-input';
 import type { KiNumberInputProps } from '@kimen/react-native/ki-number-input';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-number-input';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { fields, renderFields } from './fields-support.js';
 import { first, announce, hosts, state, styles } from './support.js';
 
@@ -52,7 +53,7 @@ it('S1 S3 S4 steps once, in callback order, and disables the reached bound', asy
     [tokens],
   );
   expect(editor()).toHaveProp('accessibilityValue', { min: 1, max: 4, now: 3, text: '3 seats' });
-  expect(editor()).toHaveProp('accessibilityHint', 'Team size');
+  expect(editor()).toHaveProp('accessibilityHint', 'Team size · seats');
   expect(screen.getAllByRole('button')).toEqual([decrement(), increment()]);
   await fireEvent.press(increment());
   expect(events).toEqual([
@@ -100,6 +101,9 @@ it.each([
     ['change', value],
   ]);
   expect(spoken).toHaveBeenCalledWith(message, { queue: true });
+  expect(screen.getByText(message)).toBeOnTheScreen();
+  await fireEvent.changeText(editor(), '4');
+  expect(screen.queryByText(message)).toBeNull();
 });
 
 it('S2 S6 S15 keeps an invalid draft and commits a locale-aware percent as a plain number', async () => {
@@ -122,7 +126,7 @@ it('S2 S6 S15 keeps an invalid draft and commits a locale-aware percent as a pla
   await fireEvent.changeText(editor(), 'oops');
   await fireEvent(editor(), 'blur');
   expect(editor()).toHaveProp('value', 'oops');
-  expect(editor()).toHaveProp('accessibilityHint', 'Enter a number.');
+  expect(editor()).toHaveProp('accessibilityHint', 'Enter a number. · seats');
   await fireEvent(editor(), 'focus');
   await fireEvent.changeText(editor(), '12,5');
   await fireEvent(editor(), 'blur');
@@ -283,4 +287,40 @@ it('S17 hides the label from view and keeps it as the field name', async () => {
   await renderFields(<KiNumberInput label="Seats" labelHidden value={3} />, [tokens]);
   expect(screen.queryByText('Seats')).toBeNull();
   expect(editor()).toBeOnTheScreen();
+});
+
+it('S2 S4 describes the unit before a value is entered', async () => {
+  await renderFields(<KiNumberInput label="Seats" unit="seats" />, [tokens]);
+  expect(editor()).toHaveProp('accessibilityHint', 'seats');
+});
+
+it.each([false, true])(
+  'S3 S14 gives the stepper press feedback with reduced motion=%s',
+  async (reducedMotion) => {
+    await renderFields(<KiNumberInput label="Seats" value={3} steppers />, [tokens], {
+      theme: (options) => selectNativeTheme({ ...options, reducedMotion }),
+    });
+    const base = styles(increment()).backgroundColor;
+    await fireEvent(increment(), 'pressIn');
+    expect(styles(increment()).backgroundColor).not.toBe(base);
+    expect(styles(increment()).transform).toEqual(reducedMotion ? undefined : [{ scale: 0.98 }]);
+    await fireEvent(increment(), 'pressOut');
+    expect(styles(increment()).backgroundColor).toBe(base);
+  },
+);
+
+it('S5 S7 commits the clamped draft before implicit form submission on Enter', async () => {
+  const change = jest.fn();
+  const authored = await renderAuthoredForm(
+    <KiNumberInput label="Seats" name="seats" min={1} max={10} onChange={change} />,
+    [tokens],
+  );
+  await fireEvent.changeText(editor(), '15');
+  await fireEvent(editor(), 'submitEditing');
+  expect(editor()).toHaveProp('value', '10');
+  expect(change.mock.calls).toEqual([[{ value: 10 }]]);
+  expect(authored.submitted).toHaveBeenCalledWith({ values: { seats: 10 } });
+  await fireEvent(editor(), 'blur');
+  expect(change).toHaveBeenCalledTimes(1);
+  expect(authored.submitted).toHaveBeenCalledTimes(1);
 });

@@ -10,7 +10,7 @@ import {
   numberBounds,
   stepNumber,
 } from '#kimen-shared/number-input-numeric';
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 import type { AccessibilityActionInfo } from 'react-native';
@@ -52,6 +52,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
   const [editStart, setEditStart] = useState<{ value: number | undefined }>();
   const [touched, setTouched] = useState(false);
   const [adjustment, setAdjustment] = useState<string>();
+  const [submitPending, setSubmitPending] = useState(false);
   const custom = useFieldError(options.customError);
   const candidate = draft === undefined ? value : codec.parse(draft);
   if (value !== external) {
@@ -96,6 +97,11 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
       custom.withdraw();
     },
   });
+  useLayoutEffect(() => {
+    if (!submitPending) return;
+    setSubmitPending(false);
+    if (!disabled) void field.submitOnEditing?.();
+  }, [submitPending, disabled, field.submitOnEditing]);
   const error = disabled ? undefined : (custom.error ?? field.error ?? message);
   const display = candidate === undefined ? undefined : codec.display(candidate);
   const text =
@@ -111,6 +117,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
     increase !== candidate &&
     (max === undefined || candidate === undefined || candidate < max);
   const [focusedStepper, setFocusedStepper] = useState<boolean>();
+  const [pressedStepper, setPressedStepper] = useState<boolean>();
   const target = tokens['ki-control-size-touch'];
   const actions: AccessibilityActionInfo[] = [];
   if (canDecrease) actions.push({ name: 'decrement' });
@@ -126,8 +133,8 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
     options.onInput?.({ value: codec.parse(next) });
   }
 
-  function commit(): void {
-    setFocused(false);
+  function commit(blur = true): void {
+    if (blur) setFocused(false);
     if (disabled) return;
     setTouched(true);
     if (!editStart) return;
@@ -165,8 +172,15 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
       : ([localized('decreaseLabel', options.decreaseLabel), decrease, canDecrease] as const);
     const label = buttonLabel.replaceAll('{label}', () => options.label.trim()).trim();
     const glyph = getIcon(up ? 'plus' : 'minus');
+    const pressed = available && pressedStepper === up;
     const ink =
-      tokens[available ? 'ki-number-input-stepper-fg' : 'ki-number-input-stepper-disabled-fg'];
+      tokens[
+        available
+          ? pressed
+            ? 'ki-number-input-stepper-hover-fg'
+            : 'ki-number-input-stepper-fg'
+          : 'ki-number-input-stepper-disabled-fg'
+      ];
     const glyphSize = tokens['ki-typography-size-body'];
     const activate = () => {
       step(next, available);
@@ -185,6 +199,12 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
           setFocusedStepper(undefined);
         }}
         onPress={activate}
+        onPressIn={() => {
+          if (available) setPressedStepper(up);
+        }}
+        onPressOut={() => {
+          setPressedStepper(undefined);
+        }}
         onAccessibilityTap={activate}
         style={{
           minWidth: target,
@@ -193,7 +213,12 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
           alignItems: 'center',
           paddingStart: tokens['ki-number-input-stepper-padding-inline'],
           paddingEnd: tokens['ki-number-input-stepper-padding-inline'],
-          backgroundColor: tokens['ki-number-input-stepper-bg'],
+          backgroundColor:
+            tokens[pressed ? 'ki-number-input-stepper-hover-bg' : 'ki-number-input-stepper-bg'],
+          transform:
+            pressed && !theme.reducedMotion
+              ? [{ scale: tokens['ki-motion-scale-pressed'] }]
+              : undefined,
           ...focusOutline(tokens, available && focusedStepper === up),
         }}
       >
@@ -282,7 +307,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
           onLayout={field.onLayout}
           accessibilityLabel={options.label}
           accessibilityRole="adjustable"
-          accessibilityHint={fieldHint(error ?? options.helpText)}
+          accessibilityHint={fieldHint(error ?? options.helpText, unit)}
           accessibilityState={{ disabled }}
           accessibilityValue={{
             ...(min === undefined ? {} : { min }),
@@ -298,12 +323,22 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
           editable={!disabled}
           focusable={!disabled}
           keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'numeric'}
-          submitBehavior="blurAndSubmit"
+          submitBehavior={field.submitOnEditing ? 'submit' : 'blurAndSubmit'}
           onChangeText={edit}
           onFocus={() => {
             setFocused(true);
           }}
-          onBlur={commit}
+          onBlur={() => {
+            commit();
+          }}
+          onSubmitEditing={
+            field.submitOnEditing && !disabled
+              ? () => {
+                  commit(false);
+                  setSubmitPending(true);
+                }
+              : undefined
+          }
           value={text}
           style={{
             ...theme.typography['body-1'],
@@ -322,7 +357,11 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
             color: fieldInk,
             paddingStart: tokens['ki-number-input-padding-inline'],
             paddingEnd: tokens['ki-number-input-padding-inline'],
-            minHeight: target,
+            minHeight: Math.max(
+              target,
+              tokens['ki-number-input-line-height'] * theme.fontScale +
+                2 * tokens['ki-layout-spacing-xxs'],
+            ),
             minWidth: target,
             flex: 1,
             ...singleLineInput(),
@@ -343,6 +382,11 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
         )}
         {options.steppers && stepper(true)}
       </View>
+      {adjustment && (
+        <Text style={{ ...theme.typography['caption-2'], color: tokens['ki-text-supporting'] }}>
+          {adjustment}
+        </Text>
+      )}
       <FieldMessage help={options.helpText} error={error} />
     </View>
   );
