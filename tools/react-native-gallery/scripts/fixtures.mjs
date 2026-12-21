@@ -351,6 +351,9 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
         if (tag === 'ki-fab') {
           props.href ??= entry.props.href;
           entry = textOf(child);
+        } else if (tag === 'ki-breadcrumb-item') {
+          props.href ??= entry.props.href;
+          entry = textOf(child);
         } else if (tag === 'ki-source') {
           props.href ??= entry.props.href;
           props.sourceTitle ??= textOf(child);

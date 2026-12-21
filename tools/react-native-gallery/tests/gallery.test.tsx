@@ -893,7 +893,7 @@ it('S1 resolves citation buttons against the authored source roster', async () =
   ).toBeOnTheScreen();
 });
 
-it('S3 doubles the page header and description font sizes and line heights', async () => {
+it('S3 doubles the page header, breadcrumb link and description font sizes', async () => {
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
   await render(<Gallery />);
   await openComponent('ki-page-header');
@@ -905,11 +905,19 @@ it('S3 doubles the page header and description font sizes and line heights', asy
       const { fontSize, lineHeight } = StyleSheet.flatten(text.props['style']);
       return [fontSize, lineHeight];
     });
+  const link = () => screen.getByText('Projects');
+  const linkStyle = () => StyleSheet.flatten(link().props['style']);
+  const initialLink = linkStyle();
+  expect(screen.getByRole('link', { name: 'Projects' })).toBeOnTheScreen();
+  expect(initialLink.color).toBe('#5e5953');
+  expect(initialLink.textDecorationLine).toBeUndefined();
+  expect(initialLink.fontSize).toBe(13);
   const original = metrics();
   expect(original.flat().every((value) => typeof value === 'number' && value > 0)).toBe(true);
   await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
   await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
   expect(metrics()).toEqual(original.map((pair) => pair.map((value) => value * 2)));
+  expect(linkStyle().fontSize).toBe(26);
 });
 
 it.each(themes)('S3 doubles the search field font size in $id', async ({ id }) => {
