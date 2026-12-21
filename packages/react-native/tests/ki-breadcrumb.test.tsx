@@ -166,3 +166,16 @@ it('S15 keeps the overflow trigger corner on the extra-small step', async () => 
   await renderNavigation(<KiBreadcrumb maxItems={4}>{items(names)}</KiBreadcrumb>, [trail]);
   expect(styles(action('Show 3 more levels')).borderRadius).toBe(6);
 });
+
+it('S8 S13 keeps separators with their levels and emphasizes the current label', async () => {
+  await renderNavigation(<KiBreadcrumb>{items(names.slice(0, 3))}</KiBreadcrumb>, [trail]);
+  const project = screen.getByRole('link', { name: 'Projects' });
+  expect(project.parent?.children).toHaveLength(2);
+  expect(
+    project.parent?.queryAll(
+      (node) => styles(node).width === 6 && styles(node).height === 6 * Math.SQRT2,
+    ),
+  ).toHaveLength(1);
+  expect(styles(screen.getByText('Kimen')).fontWeight).toBe(600);
+  expect(styles(screen.getByText('Workspace')).fontWeight).not.toBe(600);
+});

@@ -1,5 +1,3 @@
-import '#kimen-glyph/chevron-left';
-import '#kimen-glyph/chevron-right';
 import '#kimen-glyph/more-horizontal';
 
 import {
@@ -8,9 +6,10 @@ import {
   selectBreadcrumbOverflow,
 } from '#kimen-shared/ki-breadcrumb-layout';
 import { findFocusableIndex } from '#kimen-shared/roving-focus';
-import { Children, Fragment, isValidElement, useRef, useState } from 'react';
+import { Children, isValidElement, useRef, useState } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import Svg, { Polyline } from 'react-native-svg';
 
 import { BreadcrumbItemContext, breadcrumbItem } from './breadcrumb-item-context.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
@@ -108,14 +107,33 @@ export function KiBreadcrumb(props: KiBreadcrumbProps) {
     1,
     (item) => item.props.href !== undefined || item.props.onClick !== undefined,
   );
-  const glyph = direction === 'rtl' ? 'chevron-left' : 'chevron-right';
+  const levelStyle = {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 1,
+    gap: tokens['ki-breadcrumb-gap'],
+  } as const;
+  const separatorSize = tokens['ki-breadcrumb-separator-size'];
+  const stroke = tokens['ki-breadcrumb-separator-stroke'];
+  const separatorHeight = separatorSize * Math.SQRT2;
+  const inset = stroke / 2;
+  const start = direction === 'rtl' ? separatorSize - inset : inset;
+  const end = separatorSize - start;
   const separator = (
-    <DecorativeGlyph
-      name={glyph}
-      size={tokens['ki-breadcrumb-separator-size']}
-      ink={tokens['ki-breadcrumb-separator']}
-      strokeWidth={tokens['ki-breadcrumb-separator-stroke']}
-    />
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ width: separatorSize, height: separatorHeight }}
+    >
+      <Svg width={separatorSize} height={separatorHeight}>
+        <Polyline
+          points={`${String(start)},${String(inset)} ${String(end)},${String(separatorHeight / 2)} ${String(start)},${String(separatorHeight - inset)}`}
+          stroke={tokens['ki-breadcrumb-separator']}
+          strokeWidth={stroke}
+          fill="none"
+        />
+      </Svg>
+    </View>
   );
   const dismiss = () => {
     setOpen(false);
@@ -123,12 +141,12 @@ export function KiBreadcrumb(props: KiBreadcrumbProps) {
 
   function level(item: ReactElement<KiBreadcrumbItemProps>, index: number) {
     return (
-      <Fragment key={item.key ?? index}>
+      <View key={item.key ?? index} style={levelStyle}>
         {index > 0 && separator}
         <BreadcrumbItemContext.Provider value={{ current: index === items.length - 1 }}>
           {item}
         </BreadcrumbItemContext.Provider>
-      </Fragment>
+      </View>
     );
   }
 
@@ -147,7 +165,7 @@ export function KiBreadcrumb(props: KiBreadcrumbProps) {
       >
         {(range ? items.slice(0, range.start) : items).map(level)}
         {overflow && (
-          <>
+          <View style={levelStyle}>
             {separator}
             <BreadcrumbAction
               label={name}
@@ -164,7 +182,7 @@ export function KiBreadcrumb(props: KiBreadcrumbProps) {
                 strokeWidth={tokens['ki-glyph-stroke-width']}
               />
             </BreadcrumbAction>
-          </>
+          </View>
         )}
         {range && items.slice(range.end).map((item, index) => level(item, index + range.end))}
       </View>
