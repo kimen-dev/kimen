@@ -140,6 +140,9 @@ it('S8 announces the completed count and disables further loading on the same in
     groups,
   );
   const control = () => screen.getByRole('button', { name: 'Load more' });
+  const wrapper = control().parent;
+  if (!wrapper) throw new Error('Expected the centered action wrapper');
+  expect(styles(wrapper).alignSelf).toBe('center');
   expect(spoken).not.toHaveBeenCalled();
   await fireEvent.press(control());
   expect(load).toHaveBeenCalledTimes(1);
