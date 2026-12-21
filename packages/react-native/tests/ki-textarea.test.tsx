@@ -117,7 +117,10 @@ it('S3 S6 S17 S18 S24 S28 applies sized rows, scheme and error styling in RTL', 
     ),
   );
   expect(screen.getByText('4 / 3')).toBeOnTheScreen();
-  expect(editor()).toHaveProp('accessibilityHint', 'Shorten the text to fit the character limit.');
+  expect(editor()).toHaveProp(
+    'accessibilityHint',
+    'Shorten the text to fit the character limit. · 4 / 3',
+  );
   expect(styles(shell()).borderBottomWidth).toBeGreaterThan(
     Number(styles(shell()).borderStartWidth),
   );

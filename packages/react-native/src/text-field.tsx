@@ -6,7 +6,7 @@ import {
 } from '#kimen-shared/field-count';
 import { useInsertionEffect, useRef, useState } from 'react';
 import type { ComponentRef, ReactElement, ReactNode } from 'react';
-import { Platform, Text, TextInput, View } from 'react-native';
+import { Platform, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useNativeFocus } from './native-focus.js';
 import type { AccessibilityProps, TextInputProps, TextStyle } from 'react-native';
 
@@ -280,14 +280,29 @@ export function TextField(options: TextFieldProps): ReactElement {
     : Math.max(minControl, tokens[size ? (`ki-input-${size}-height` as const) : 'ki-input-height']);
   const paint = textFieldAppearance(tokens, tag, metric, options.appearance, state, focused);
   const showHover = tag === 'ki-input' && state === 'rest' && hovered;
+  const { width } = useWindowDimensions();
+  const [fieldWidth, setFieldWidth] = useState<number>();
+  const fontSize =
+    theme.density === 'touch'
+      ? Math.max(tokens[`${metric}-font-size`], tokens[`${tag}-font-size-touch`])
+      : tokens[`${metric}-font-size`];
+  const editorHeight = Math.max(
+    minHeight,
+    Math.max(fontSize, lineHeight) * theme.fontScale + 2 * paddingBlock,
+  );
+  const inputInset = tokens[`${metric}-padding-inline`];
+  const stackedAction =
+    tag === 'ki-input' &&
+    options.action != null &&
+    (lineHeight * theme.fontScale > minControl || (fieldWidth ?? width) < 6 * minControl);
   const count = options.showCount && max !== undefined ? countText(length, max) : undefined;
 
   const accessibility = {
-    accessibilityLabel: fieldName(options.label, options.requiredInstruction),
-    accessibilityHint: fieldHint(
-      options.requiredInstruction ? undefined : options.labelHint,
-      error ?? options.helpText,
+    accessibilityLabel: fieldName(
+      options.label,
+      options.requiredInstruction ?? fieldHint(options.labelHint),
     ),
+    accessibilityHint: fieldHint(error ?? options.helpText, count),
     accessibilityState: { disabled },
   };
   const editorStyle: TextStyle = {
@@ -295,24 +310,21 @@ export function TextField(options: TextFieldProps): ReactElement {
     direction,
     writingDirection: direction,
     fontWeight: boldText ? tokens['ki-typography-weight-body-bold'] : tokens[`${tag}-font-weight`],
-    fontSize:
-      theme.density === 'touch'
-        ? Math.max(tokens[`${metric}-font-size`], tokens[`${tag}-font-size-touch`])
-        : tokens[`${metric}-font-size`],
+    fontSize,
     lineHeight,
     ...(multiline ? undefined : singleLineInput()),
     color: showHover ? tokens['ki-input-hover-fg'] : paint.ink,
     minHeight:
       options.rows === undefined
-        ? minHeight
+        ? editorHeight
         : Math.max(
-            minHeight,
+            editorHeight,
             options.rows * lineHeight * theme.fontScale + paddingBlock + paddingBlock,
           ),
     textAlignVertical: multiline ? 'top' : 'center',
     paddingVertical: paddingBlock,
-    paddingStart: tokens[`${metric}-padding-inline`],
-    paddingEnd: tokens[`${metric}-padding-inline`],
+    paddingStart: tag === 'ki-input' ? tokens['ki-layout-spacing-zero'] : inputInset,
+    paddingEnd: tag === 'ki-input' ? tokens['ki-layout-spacing-zero'] : inputInset,
     minWidth: tokens['ki-control-size-touch'],
     flex: 1,
   };
@@ -392,6 +404,43 @@ export function TextField(options: TextFieldProps): ReactElement {
     />
   );
 
+  const entry = (
+    <>
+      <FieldAffix>{options.start}</FieldAffix>
+      {androidReadonly ? (
+        <ReadOnlyAndroidText
+          accessibility={accessibility}
+          value={readOnlyValue}
+          selectable={!disabled && !options.secureTextEntry && draft.length > 0}
+          multiline={multiline}
+          style={editorStyle}
+          placeholder={options.placeholder}
+          placeholderColor={paint.placeholder}
+          focusEvents={focusEvents}
+        />
+      ) : iosReadonly ? (
+        // A noneditable UITextField is disabled by React Native. A native
+        // View offers a reading and system-focus target for its value.
+        <View
+          {...accessibility}
+          {...focusEvents}
+          accessible
+          accessibilityRole="text"
+          accessibilityValue={
+            draft ? { text: options.secureTextEntry ? '•'.repeat(draft.length) : draft } : undefined
+          }
+          focusable={!disabled}
+          style={{ flex: 1 }}
+        >
+          {editor}
+        </View>
+      ) : (
+        editor
+      )}
+      <FieldAffix>{options.end}</FieldAffix>
+    </>
+  );
+
   return (
     <View
       ref={layoutTarget}
@@ -431,10 +480,25 @@ export function TextField(options: TextFieldProps): ReactElement {
       )}
       <View
         {...(tag === 'ki-input' ? pointer : undefined)}
+        onLayout={
+          tag === 'ki-input' && options.action != null
+            ? ({ nativeEvent }) => {
+                setFieldWidth(nativeEvent.layout.width);
+              }
+            : undefined
+        }
         style={{
           direction,
-          flexDirection: 'row',
-          alignItems: 'center',
+          flexDirection: stackedAction ? 'column' : 'row',
+          alignItems: stackedAction ? 'stretch' : 'center',
+          paddingStart: tag === 'ki-input' ? inputInset : undefined,
+          paddingEnd:
+            tag === 'ki-input'
+              ? options.action != null
+                ? tokens['ki-input-action-padding-end']
+                : inputInset
+              : undefined,
+          paddingVertical: stackedAction ? paddingBlock : undefined,
           gap: tag === 'ki-input' ? tokens['ki-input-gap'] : undefined,
           minHeight,
           ...paint.shell,
@@ -444,54 +508,26 @@ export function TextField(options: TextFieldProps): ReactElement {
           }),
         }}
       >
-        <FieldAffix>{options.start}</FieldAffix>
-        {androidReadonly ? (
-          <ReadOnlyAndroidText
-            accessibility={accessibility}
-            value={readOnlyValue}
-            selectable={!disabled && !options.secureTextEntry && draft.length > 0}
-            multiline={multiline}
-            style={editorStyle}
-            placeholder={options.placeholder}
-            placeholderColor={paint.placeholder}
-            focusEvents={focusEvents}
-          />
-        ) : iosReadonly ? (
-          // A noneditable UITextField is disabled by React Native. A native
-          // View offers a reading and system-focus target for its value.
+        {tag === 'ki-input' && options.action != null ? (
           <View
-            {...accessibility}
-            {...focusEvents}
-            accessible
-            accessibilityRole="text"
-            accessibilityValue={
-              draft
-                ? { text: options.secureTextEntry ? '•'.repeat(draft.length) : draft }
-                : undefined
-            }
-            focusable={!disabled}
-            style={{ flex: 1 }}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: tokens['ki-input-gap'],
+              flex: stackedAction ? undefined : 1,
+              minWidth: minControl,
+            }}
           >
-            {editor}
+            {entry}
           </View>
         ) : (
-          editor
+          entry
         )}
-        <FieldAffix>{options.end}</FieldAffix>
-        <FieldAffix>{options.action}</FieldAffix>
+        <FieldAffix style={stackedAction ? { alignSelf: 'flex-end' } : undefined}>
+          {options.action}
+        </FieldAffix>
       </View>
-      <FieldMessage help={options.helpText} error={error} />
-      {count && (
-        <Text
-          style={{
-            ...theme.typography['caption-1'],
-            alignSelf: 'flex-end',
-            color: tokens[over ? 'ki-text-danger-high-em' : 'ki-text-med-em'],
-          }}
-        >
-          {count}
-        </Text>
-      )}
+      <FieldMessage help={options.helpText} error={error} count={count} over={over} />
     </View>
   );
 }

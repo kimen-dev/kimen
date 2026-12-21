@@ -10,7 +10,7 @@ import { renderAuthoredForm } from './authored-form-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { I18nManager, Platform, Text } from 'react-native';
+import { Dimensions, I18nManager, Platform, Text } from 'react-native';
 
 import { KiInput } from '@kimen/react-native/ki-input';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-input';
@@ -394,3 +394,58 @@ it.each([false, true])(
     );
   },
 );
+
+it('S10 includes an optional label hint in the editor name and count in its description', async () => {
+  await renderFields(
+    <KiInput
+      label="Workspace name"
+      labelHint="(optional)"
+      value="Design space"
+      maxlength={30}
+      showCount
+      helpText="Shown to members"
+    />,
+    [tokens],
+  );
+  const input = screen.getByLabelText('Workspace name (optional)');
+  expect(input.props.accessibilityHint).toBe('Shown to members · 12 / 30');
+  expect(screen.getByText('Shown to members').parent).toBe(screen.getByText('12 / 30').parent);
+  expect(
+    styles(screen.getByText('12 / 30').parent ?? screen.getByText('12 / 30')).flexDirection,
+  ).toBe('row');
+});
+
+it('S18 insets affixes and reflows the in-field action at 200% text', async () => {
+  const window = Dimensions.get('window');
+  Dimensions.set({ window: { ...window, fontScale: 2 }, screen: { ...window, fontScale: 2 } });
+  try {
+    await renderFields(
+      <KiInput
+        label="Search docs"
+        placeholder="Components, tokens…"
+        start={<Text>Search icon</Text>}
+        action={<Text>Search</Text>}
+      />,
+      [tokens],
+      { density: 'touch' },
+    );
+    const shell = first(hosts('View').filter((node) => styles(node).borderRadius !== undefined));
+    expect(styles(shell).flexDirection).toBe('column');
+    expect(styles(shell).paddingStart).toBeGreaterThan(0);
+    expect(styles(shell).paddingEnd).toBeGreaterThan(0);
+    expect(screen.getByLabelText('Search docs')).toHaveProp('placeholder', 'Components, tokens…');
+    expect(screen.getByText('Search')).toBeOnTheScreen();
+  } finally {
+    Dimensions.set({ window, screen: window });
+  }
+});
+
+it('S18 S29 pads the Amount field around its prefix and suffix in logical reading order', async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', true);
+  await renderFields(<KiInput label="Amount" value="49" start="EUR" end=".00" />, [tokens]);
+  const shell = first(hosts('View').filter((node) => styles(node).borderRadius !== undefined));
+  expect(styles(shell)).toMatchObject({ paddingStart: 10, paddingEnd: 10, direction: 'rtl' });
+  expect(screen.getByText('EUR')).toBeOnTheScreen();
+  expect(screen.getByText('.00')).toBeOnTheScreen();
+  expect(styles(screen.getByLabelText('Amount'))).toMatchObject({ paddingStart: 0, paddingEnd: 0 });
+});
