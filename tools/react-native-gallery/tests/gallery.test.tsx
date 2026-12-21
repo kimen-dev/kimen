@@ -1697,6 +1697,7 @@ it('S25 projects an authored FAB menu item anchor as a single navigation action'
 });
 
 it('S17 projects the neutral authored link with its own styling', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
   const page = pages.find(({ tag }) => tag === 'ki-link');
   const example = page?.examples.find(
     (node) =>
@@ -1711,13 +1712,30 @@ it('S17 projects the neutral authored link with its own styling', async () => {
       props: expect.objectContaining({ variant: 'neutral', underline: 'hover' }),
     }),
   ]);
-  await render(
+  const view = await render(
     <Presentation theme={theme} settings={initialAppearance(theme.id)}>
       <Example node={example} />
     </Presentation>,
   );
-  expect(StyleSheet.flatten(screen.getByText('Changelog').props['style']).color).toBe('#181613');
+  const linkStyle = () => StyleSheet.flatten(screen.getByText('Changelog').props['style']);
+  expect(linkStyle()).toMatchObject({
+    color: '#181613',
+    fontSize: 13,
+    textDecorationLine: 'underline',
+  });
   expect(screen.getAllByRole('link', { name: 'Changelog' })).toHaveLength(1);
+  const link = () => screen.getByRole('link', { name: 'Changelog' });
+  await fireEvent(link(), 'hoverIn');
+  await fireEvent(link(), 'hoverOut');
+  expect(linkStyle().textDecorationLine).toBe('none');
+  await view.rerender(
+    <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), largeText: true }}>
+      <Example node={example} />
+    </Presentation>,
+  );
+  expect(linkStyle().fontSize).toBe(26);
+  await fireEvent.press(link());
+  expect(screen.getByText(copy.openedRoute('#changelog'))).toBeVisible();
 });
 
 it('S19 preserves the selected bookmark SVG fill', async () => {
