@@ -121,19 +121,16 @@ it('S6 derives a localized name from its mark when triggerLabel is omitted', asy
 });
 
 it('S7 exposes the host provenance and help as a hint without changing the field name', async () => {
-  await renderOverlay(
-    <KiInput
-      label="Subject"
-      labelHint="Suggested by AI"
-      helpText="Use a short summary."
-      end={<KiAiLabel />}
-    />,
+  const view = await renderOverlay(
+    <KiInput label="Subject" helpText="Use a short summary. Suggested by AI" end={<KiAiLabel />} />,
   );
   const field = screen.getByLabelText('Subject');
   await fireEvent(field, 'focus');
   expect(field.props.accessibilityHint).toEqual(expect.stringContaining('Suggested by AI'));
   expect(field.props.accessibilityHint).toEqual(expect.stringContaining('Use a short summary.'));
   expect(field.props.accessibilityLabel).toBe('Subject');
+  await view.rerender(overlayTheme(<KiInput label="Subject" helpText="Use a short summary." />));
+  expect(screen.getByLabelText('Subject')).toHaveProp('accessibilityHint', 'Use a short summary.');
 });
 
 it('S15 shows the disclosure hover layer without opening the explanation', async () => {

@@ -979,12 +979,17 @@ it.each([
   ['material3', '#49454f', 14],
 ] as const)(
   'S3 doubles the page header, breadcrumb link and description font sizes in %s',
-  async (theme, ink, size) => {
+  async (themeId, ink, size) => {
     jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
-    await render(<Gallery />);
-    await openComponent('ki-page-header');
-    await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
-    await fireEvent.press(screen.getByRole('radio', { name: theme }));
+    const theme = themes.find(({ id }) => id === themeId);
+    const page = pages.find(({ tag }) => tag === 'ki-page-header');
+    if (!theme || !page) throw new Error('Expected the page header fixture and theme');
+    const settings = initialAppearance(theme.id);
+    const view = await render(
+      <Presentation theme={theme} settings={settings}>
+        <TestPage page={page} />
+      </Presentation>,
+    );
     const metrics = () =>
       [
         screen.getByRole('header', { name: 'Deployments' }),
@@ -1002,7 +1007,11 @@ it.each([
     expect(initialLink.fontSize).toBe(size);
     const original = metrics();
     expect(original.flat().every((value) => typeof value === 'number' && value > 0)).toBe(true);
-    await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
+    await view.rerender(
+      <Presentation theme={theme} settings={{ ...settings, largeText: true }}>
+        <TestPage page={page} />
+      </Presentation>,
+    );
     expect(metrics()).toEqual(original.map((pair) => pair.map((value) => value * 2)));
     expect(linkStyle().fontSize).toBe(size * 2);
   },
