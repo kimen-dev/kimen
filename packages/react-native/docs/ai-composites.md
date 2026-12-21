@@ -6,8 +6,8 @@ Import each view from its package subpath. Supply the matching token groups for 
 | --- | --- |
 | `KiAiLabel` | `ki-ai-label`, `ki-popover` |
 | `KiCitation` | `ki-sources`, `ki-popover` |
-| `KiFileCard` | `ki-file-card`, `ki-button`, `ki-progress`. File actions use the button group for their glyph and pressed paint. |
-| `KiMarkdown` | `ki-markdown`, `ki-checkbox`. Include `ki-link`, `ki-code-block`, `ki-note` and `ki-divider` when their content appears. Copy actions use `ki-copy-button` and `ki-button`. |
+| `KiFileCard` | `ki-file-card`, `ki-button`, `ki-progress`. File actions use the quaternary button group for their glyph and pressed paint. |
+| `KiMarkdown` | `ki-markdown`, `ki-checkbox`. Include `ki-link`, `ki-code-block`, `ki-note` and `ki-divider` when their content appears. Copy actions use `ki-copy-button` and `ki-button`. Absolute links expose a localized system handoff hint. Register a custom `ki-markdown.externalLinkHint` locale message to supply the app’s wording. |
 | `KiTranscript` | `ki-transcript`, `ki-button`. Search adds `ki-input`. Copy adds `ki-copy-button`, `ki-icon-button`, `ki-icon` and `ki-spinner`. |
 
 For provenance and citations, place the trigger in a `View` beside the text it describes. A label with a blank explanation is a static mark. The stock disclosure keeps its generated name. An explicit trigger name takes precedence, and a localized mark supplies its visible text when the trigger name is omitted. A mark with no readable text uses the generated fallback. Add the field's provenance to its accessible hint when the label describes a suggested form value.

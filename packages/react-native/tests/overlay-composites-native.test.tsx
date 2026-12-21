@@ -20,6 +20,7 @@ const { renderOverlay } = compositeTests(
   'ki-fab-menu',
   'ki-fab-menu-item',
   'ki-confirmation',
+  'ki-note',
   'ki-checkbox',
   'ki-dialog',
   'ki-notification-center',

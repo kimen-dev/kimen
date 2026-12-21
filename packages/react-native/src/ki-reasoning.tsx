@@ -1,7 +1,7 @@
 import { formatElapsedTime } from '#kimen-shared/ki-reasoning-duration';
 import { useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
-import { Text, View } from 'react-native';
+import { Animated, Easing, Text, View } from 'react-native';
 
 import '#kimen-glyph/chevron-down';
 import '#kimen-glyph/chevron-up';
@@ -22,7 +22,10 @@ export type { KiReasoningProps, KiReasoningToggleDetail } from './generated/ki-r
 export function KiReasoning(props: KiReasoningProps): ReactElement {
   const resolved = resolveKiReasoningProps(props);
   const text = useLocalizer('ki-reasoning');
-  const { tokens, typography, direction } = useComponentTheme('ki-reasoning', 'ki-icon');
+  const { tokens, typography, direction, reducedMotion, theme } = useComponentTheme(
+    'ki-reasoning',
+    'ki-icon',
+  );
   const [open, toggle, setOpen] = useDisclosure(props.open, resolved.open, (next) => {
     resolved.onKiToggle?.({ open: next });
   });
@@ -41,6 +44,36 @@ export function KiReasoning(props: KiReasoningProps): ReactElement {
   }, [done, label]);
 
   const ink = tokens['ki-reasoning-fg'];
+  const highlight = tokens['ki-reasoning-shimmer-fg'];
+  const duration = tokens['ki-reasoning-shimmer-duration'];
+  const easing = tokens['ki-reasoning-shimmer-easing'];
+  const progress = useRef(new Animated.Value(0)).current;
+  const animate = !done && !reducedMotion;
+  useEffect(() => {
+    progress.setValue(0);
+    if (!animate) return;
+    const animation = Animated.loop(
+      Animated.timing(progress, {
+        toValue: 1,
+        duration,
+        easing: Easing.bezier(...easing),
+        useNativeDriver: true,
+        isInteraction: false,
+      }),
+    );
+    animation.start();
+    return () => {
+      animation.stop();
+    };
+  }, [animate, duration, easing, progress]);
+  const shine = progress.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [ink, highlight, ink],
+  });
+  const summaryFill =
+    theme === 'onmars'
+      ? (tokens['ki-button-quaternary-neutral-hover-bg'] ?? tokens['ki-surface-s2'])
+      : tokens['ki-state-layer-pressed'];
   return (
     <View
       testID={resolved.testID}
@@ -57,11 +90,27 @@ export function KiReasoning(props: KiReasoningProps): ReactElement {
           gap: tokens['ki-reasoning-summary-gap'],
           paddingHorizontal: tokens['ki-layout-spacing-xs'],
           backgroundColor: tokens['ki-reasoning-bg'],
+          borderRadius: tokens['ki-control-radius-item'],
         }}
+        hoverOverlay={null}
+        paint={(pressed, hovered) => ({
+          backgroundColor:
+            pressed || (hovered && theme === 'onmars') ? summaryFill : tokens['ki-reasoning-bg'],
+          transform:
+            pressed && !reducedMotion && theme === 'onmars'
+              ? [{ scale: tokens['ki-motion-scale-pressed'] }]
+              : undefined,
+        })}
       >
         <GlyphPresentationContext.Provider value={{ color: ink, size: tokens['ki-icon-size-sm'] }}>
           {done && <KiIcon name="sparkles" size="sm" />}
-          <Text style={{ ...typography['body-1'], color: ink, flexShrink: 1 }}>{label}</Text>
+          {animate ? (
+            <Animated.Text style={{ ...typography['body-1'], color: shine, flexShrink: 1 }}>
+              {label}
+            </Animated.Text>
+          ) : (
+            <Text style={{ ...typography['body-1'], color: ink, flexShrink: 1 }}>{label}</Text>
+          )}
           <KiIcon name={open ? 'chevron-up' : 'chevron-down'} size="sm" />
         </GlyphPresentationContext.Provider>
       </DisclosureAction>

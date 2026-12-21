@@ -116,6 +116,7 @@
 --ki-tooltip-line-height:var(--ki-font-line-height-para);
 --ki-contrast-more-chart-grid:var(--ki-outline-strong);
 --ki-contrast-more-chart-axis:var(--ki-outline-strong);
+--ki-contrast-more-table-border:var(--ki-outline-strong);
 --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
 }
 
@@ -137,6 +138,7 @@
   :where([data-ki-theme]) {
 --ki-chart-grid:var(--ki-contrast-more-chart-grid) !important;
 --ki-chart-axis:var(--ki-contrast-more-chart-axis) !important;
+--ki-table-border:var(--ki-contrast-more-table-border) !important;
   }
 }
 
@@ -145,4 +147,5 @@
 :where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
 --ki-chart-grid:var(--ki-contrast-more-chart-grid) !important;
 --ki-chart-axis:var(--ki-contrast-more-chart-axis) !important;
+--ki-table-border:var(--ki-contrast-more-table-border) !important;
 }

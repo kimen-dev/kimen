@@ -1,3 +1,4 @@
+import { KiSpinner } from './ki-spinner.js';
 import '#kimen-glyph/ellipsis';
 
 import {
@@ -15,20 +16,18 @@ import type { resolveKiConversationListProps } from './generated/ki-conversation
 import type { KiMenuSelectDetail } from './generated/ki-menu.js';
 import { dispatchNativeLink } from './navigation.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
-import { passiveAccessibility } from './passive-focus.js';
 import { SimpleActionMenu } from './simple-action-menu.js';
 import type { SimpleMenuAction } from './simple-action-menu.js';
 import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 interface HistoryOptionsProps {
   name: string;
-  ink: string;
   items: readonly SimpleMenuAction[];
   closeLabel: string;
   onSelect: (detail: KiMenuSelectDetail) => void;
 }
 
-function HistoryOptions({ name, ink, items, closeLabel, onSelect }: HistoryOptionsProps) {
+function HistoryOptions({ name, items, closeLabel, onSelect }: HistoryOptionsProps) {
   const { tokens } = useComponentTheme();
   const focus = useFocusOutline();
   const target = tokens['ki-layout-touch-target'];
@@ -46,15 +45,20 @@ function HistoryOptions({ name, ink, items, closeLabel, onSelect }: HistoryOptio
             minHeight: target,
             alignItems: 'center',
             justifyContent: 'center',
-            borderRadius: tokens['ki-control-radius-item'],
-            borderWidth: tokens['ki-focus-ring-width'],
-            borderColor: pressed ? ink : tokens['ki-surface-transparent'],
+            borderRadius: tokens['ki-button-xs-radius'],
+            borderWidth: tokens['ki-control-border-width'],
+            borderColor: pressed
+              ? tokens['ki-button-quaternary-neutral-active-border']
+              : tokens['ki-button-quaternary-neutral-rest-border'],
+            backgroundColor: pressed
+              ? tokens['ki-button-quaternary-neutral-active-bg']
+              : tokens['ki-button-quaternary-neutral-rest-bg'],
             ...focus.outline,
           })}
         >
           <DecorativeGlyph
             name="ellipsis"
-            ink={ink}
+            ink={tokens['ki-button-quaternary-neutral-rest-fg']}
             size={tokens['ki-glyph-size-sm']}
             strokeWidth={tokens['ki-glyph-stroke-width']}
           />
@@ -137,7 +141,7 @@ export function HistoryRow({
         alignItems: 'center',
         gap,
         backgroundColor: rowFill,
-        borderRadius: tokens['ki-control-radius-item'],
+        borderRadius: tokens['ki-button-sm-radius'],
       }}
     >
       {!readOnly && editing !== undefined ? (
@@ -185,11 +189,10 @@ export function HistoryRow({
             accessibilityRole={destination ? 'link' : 'button'}
             accessibilityState={{ selected }}
             paint={{ fill: rowFill, ink: rowInk, pressedFill: rowFill }}
+            radius={tokens['ki-button-sm-radius']}
             style={{
               flex: 1,
               justifyContent: 'flex-start',
-              borderStartWidth: tokens['ki-control-border-width'],
-              borderStartColor: selected ? rowInk : tokens['ki-surface-transparent'],
             }}
             onActivate={() => {
               if (!destination) {
@@ -217,21 +220,10 @@ export function HistoryRow({
               </View>
             )}
           </CompositeAction>
-          {item.running && (
-            <Text
-              {...passiveAccessibility()}
-              style={{
-                color: rowInk,
-                fontSize: tokens['ki-typography-size-caption-2'],
-              }}
-            >
-              {runningLabel}
-            </Text>
-          )}
+          {item.running && <KiSpinner size="sm" label={runningLabel} />}
           {!readOnly && (
             <HistoryOptions
               name={`${optionsLabel} ${rowName}`}
-              ink={rowInk}
               closeLabel={cancelLabel}
               items={[
                 { value: 'rename', label: renameLabel },

@@ -6,6 +6,7 @@ import {
   transcriptCopyText,
   transcriptCueAction,
   transcriptMatches,
+  transcriptSpeakerInitials,
 } from '#kimen-shared/ki-transcript-playback';
 import { offendingScheme } from '#kimen-shared/url-scheme';
 import { useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
@@ -17,9 +18,10 @@ import { announceFeedback, useFeedbackAnnouncement } from './feedback-announceme
 import { resolveKiTranscriptProps } from './generated/ki-transcript.js';
 import type { KiTranscriptProps } from './generated/ki-transcript.js';
 import { NamedCopyButton } from './copy-control.js';
+import { KiAvatar } from './ki-avatar.js';
 import { KiInput } from './ki-input.js';
 import { useLocalizer } from './locale-text.js';
-import { useComponentTheme } from './theme-context.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiTranscriptProps, KiTranscriptSegment } from './generated/ki-transcript.js';
 
@@ -76,7 +78,11 @@ function useCaptions(
 export function KiTranscript(props: KiTranscriptProps) {
   const resolved = resolveKiTranscriptProps(props);
   const localized = useLocalizer('ki-transcript');
-  const { direction, typography, tokens } = useComponentTheme('ki-transcript', 'ki-button');
+  const { direction, typography, tokens, increasedContrast } = useComponentTheme(
+    'ki-transcript',
+    'ki-button',
+  );
+  const { groups } = useThemeContext();
   const { cues, state } = useCaptions(resolved.segments, resolved.src, resolved.loadCaptions);
   const [query, setQuery] = useState('');
   if (!resolved.searchable && query) setQuery('');
@@ -112,8 +118,13 @@ export function KiTranscript(props: KiTranscriptProps) {
   const outline = tokens['ki-focus-ring-width'];
   const zero = tokens['ki-layout-spacing-zero'];
   const heading = { ...typography['title-1'], color: panelInk };
-  const timeFont = { ...typography['caption-1'], writingDirection: 'ltr' as const };
   const seek = resolved.onKiSeek;
+  const timeFont = {
+    ...typography['caption-2'],
+    fontWeight: tokens['ki-typography-weight-body-medium'],
+    fontFamily: seek ? typography['caption-2'].fontFamily : tokens['ki-typography-family-mono'],
+    writingDirection: 'ltr' as const,
+  };
 
   return (
     <View
@@ -122,6 +133,8 @@ export function KiTranscript(props: KiTranscriptProps) {
         direction,
         backgroundColor: tokens['ki-transcript-panel-bg'],
         borderRadius: tokens['ki-transcript-panel-radius'],
+        borderWidth: tokens['ki-layout-rule-width'],
+        borderColor: tokens[increasedContrast ? 'ki-outline-strong' : 'ki-outline-low-em'],
         padding: tokens['ki-layout-spacing-lg'],
         gap,
         flexShrink: 1,
@@ -163,12 +176,14 @@ export function KiTranscript(props: KiTranscriptProps) {
           }
         />
       )}
-      <Text
-        accessibilityLiveRegion={Platform.OS === 'android' ? 'polite' : undefined}
-        style={{ ...typography['body-1'], color: panelInk }}
-      >
-        {status}
-      </Text>
+      {!!status && (
+        <Text
+          accessibilityLiveRegion={Platform.OS === 'android' ? 'polite' : undefined}
+          style={{ ...typography['body-1'], color: panelInk }}
+        >
+          {status}
+        </Text>
+      )}
       {matches.size > 0 && (
         <ScrollView keyboardShouldPersistTaps="handled" style={{ flexShrink: 1 }}>
           <View role="list" accessibilityLabel={localized('heading', resolved.heading)}>
@@ -181,11 +196,12 @@ export function KiTranscript(props: KiTranscriptProps) {
                 seek: request,
               } = transcriptCueAction(cue, localized('seekLabel', resolved.seekLabel));
               const ink = active ? tokens['ki-transcript-current-fg'] : panelInk;
+              const initials = transcriptSpeakerInitials(cue.speaker);
               const timestamp = (
                 <Text
                   style={{
                     ...timeFont,
-                    color: seek ? tokens['ki-transcript-time-link-color'] : ink,
+                    color: active ? ink : tokens['ki-transcript-time-link-color'],
                   }}
                 >
                   {time}
@@ -199,7 +215,7 @@ export function KiTranscript(props: KiTranscriptProps) {
                   style={{
                     flexDirection: 'row',
                     flexWrap: 'wrap',
-                    alignItems: 'center',
+                    alignItems: 'flex-start',
                     gap,
                     padding: gap,
                     backgroundColor: active ? tokens['ki-transcript-current-bg'] : undefined,
@@ -212,6 +228,7 @@ export function KiTranscript(props: KiTranscriptProps) {
                   {seek ? (
                     <DisclosureAction
                       label={label}
+                      style={{ justifyContent: 'flex-start' }}
                       onActivate={() => {
                         seek(request);
                       }}
@@ -226,9 +243,25 @@ export function KiTranscript(props: KiTranscriptProps) {
                   ) : (
                     timestamp
                   )}
+                  {initials && groups.has('ki-avatar') && (
+                    <View
+                      accessibilityElementsHidden
+                      importantForAccessibility="no-hide-descendants"
+                    >
+                      <KiAvatar size="xs" initials={initials} />
+                    </View>
+                  )}
                   <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: zero }}>
                     {cue.speaker ? (
-                      <Text style={{ ...typography['title-1'], color: ink }}>{cue.speaker}</Text>
+                      <Text
+                        style={{
+                          ...typography['caption-2'],
+                          fontWeight: tokens['ki-typography-weight-body-semibold'],
+                          color: ink,
+                        }}
+                      >
+                        {cue.speaker}
+                      </Text>
                     ) : null}
                     <Text
                       accessibilityState={active ? { selected: true } : undefined}

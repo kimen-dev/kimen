@@ -24,7 +24,7 @@ import { KiBadge } from './ki-badge.js';
 import { KiButton } from './ki-button.js';
 import { KiIcon } from './ki-icon.js';
 import { useLocalizer } from './locale-text.js';
-import { useComponentTheme, useThemeContext } from './theme-context.js';
+import { Theme, useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiToolCallProps } from './generated/ki-tool-call.js';
 
@@ -79,7 +79,8 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
   const tone = toolStatusTones[status];
   const stateInk = tone === 'neutral' ? fg : tokens[`ki-text-${tone}-high-em`];
   // The web shows the status as a small badge; it needs the badge group.
-  const { groups } = useThemeContext();
+  const context = useThemeContext();
+  const { groups } = context;
   const badge = groups.has('ki-badge');
 
   function hasPayload(value: ReactNode[] | null | undefined): boolean {
@@ -117,16 +118,33 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
               : undefined
           }
         >
-          {renderTextContent(
-            value,
-            framed
-              ? {
-                  ...typography['body-1'],
-                  color: tokens['ki-tool-call-code-fg'],
-                  fontFamily: tokens['ki-tool-call-mono-family'],
-                }
-              : { ...typography['body-1'], color: fg },
-          )}
+          <Theme.Provider
+            value={
+              coded
+                ? {
+                    ...context,
+                    value: {
+                      ...context.value,
+                      tokens: {
+                        ...context.value.tokens,
+                        'ki-code-bg': tokens['ki-tool-call-code-bg'],
+                      },
+                    },
+                  }
+                : context
+            }
+          >
+            {renderTextContent(
+              value,
+              framed
+                ? {
+                    ...typography['body-1'],
+                    color: tokens['ki-tool-call-code-fg'],
+                    fontFamily: tokens['ki-tool-call-mono-family'],
+                  }
+                : { ...typography['body-1'], color: fg },
+            )}
+          </Theme.Provider>
         </View>
       </View>
     );

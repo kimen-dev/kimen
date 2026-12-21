@@ -9,7 +9,7 @@ import { compositeTests } from './composite-support.js';
 import { Platform } from 'react-native';
 import { first, hosts } from './overlay-support.js';
 
-const { renderOverlay } = compositeTests('ki-confirmation', 'ki-checkbox', 'ki-dialog');
+const { renderOverlay } = compositeTests('ki-confirmation', 'ki-note', 'ki-checkbox', 'ki-dialog');
 
 const request = {
   heading: 'Delete this report?',

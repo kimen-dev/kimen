@@ -4,20 +4,20 @@ export default {
   html: [
     // Stacked sections separated by horizontal rules (onmars resolves
     // --ki-divider-radius to the round cap).
-    '<div style="display:flex;flex-direction:column;">' +
+    '<ki-stack gap="zero">' +
       '<div>Profile</div>' +
       '<ki-divider></ki-divider>' +
       '<div>Notifications</div>' +
       '<ki-divider></ki-divider>' +
       '<div>Billing</div>' +
-      '</div>',
+      '</ki-stack>',
     // Toolbar: vertical rules stretch to the explicit row cross size.
-    '<div style="display:flex;align-items:stretch;gap:12px;block-size:24px;">' +
-      '<span>Edit</span>' +
+    '<ki-stack direction="row" align="stretch" gap="xl" style="min-block-size:24px;">' +
+      '<div>Edit</div>' +
       '<ki-divider orientation="vertical"></ki-divider>' +
-      '<span>Share</span>' +
+      '<div>Share</div>' +
       '<ki-divider orientation="vertical"></ki-divider>' +
-      '<span>Delete</span>' +
-      '</div>',
+      '<div>Delete</div>' +
+      '</ki-stack>',
   ].join(''),
 } satisfies VisualGallery;

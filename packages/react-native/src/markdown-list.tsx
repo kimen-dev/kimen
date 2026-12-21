@@ -21,7 +21,6 @@ interface MarkdownListProps {
 export function MarkdownList({ block, body, renderBlocks }: MarkdownListProps) {
   const { tokens } = useComponentTheme('ki-markdown', 'ki-checkbox');
   const listGap = tokens['ki-layout-spacing-xs'];
-  const strongEdge = tokens['ki-text-high-em'];
   const checkSize = tokens['ki-checkbox-control-size'];
   const checkBorder = tokens['ki-checkbox-border-width'];
   function taskMark(checked: boolean, label: string) {
@@ -39,7 +38,9 @@ export function MarkdownList({ block, body, renderBlocks }: MarkdownListProps) {
           width: checkSize,
           height: checkSize,
           backgroundColor: rest,
-          borderColor: checked ? tokens['ki-checkbox-checked-rest-border'] : strongEdge,
+          borderColor: checked
+            ? tokens['ki-checkbox-checked-rest-border']
+            : tokens['ki-checkbox-unchecked-rest-border'],
           borderWidth: checkBorder,
           borderRadius: tokens['ki-checkbox-radius'],
         }}

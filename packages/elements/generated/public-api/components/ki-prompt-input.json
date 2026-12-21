@@ -699,6 +699,14 @@
         "required": false,
         "type": null
       },
+      "--ki-prompt-input-action-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner of the composer primary and secondary actions.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-prompt-input-backdrop-filter": {
         "default": null,
         "deprecatedSince": null,
@@ -847,6 +855,134 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Corner radius of the composer surface.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-send-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Send action active bg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-send-active-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Send action active fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-send-disabled-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Send action disabled bg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-send-disabled-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Send action disabled border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-send-disabled-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Send action disabled fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-send-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Send action rest bg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-send-rest-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Send action rest border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-send-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Send action rest fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-stop-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stop action active bg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-stop-active-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stop action active fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-stop-disabled-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stop action disabled bg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-stop-disabled-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stop action disabled border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-stop-disabled-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stop action disabled fg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-stop-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stop action rest bg.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-stop-rest-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stop action rest border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-stop-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stop action rest fg.",
         "replacement": null,
         "required": false,
         "type": null

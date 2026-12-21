@@ -5,12 +5,12 @@ import {
   resolveShape,
 } from '#kimen-shared/ki-progress-math';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import { Animated, Easing, View } from 'react-native';
 
-import { ActivityRing } from './activity.js';
+import { ActivityRing, DeterminateRing } from './activity.js';
 import type { KiProgressProps } from './generated/ki-progress.js';
 import { resolveKiProgressProps } from './generated/ki-progress.js';
+import { passiveAccessibility } from './passive-focus.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type { KiProgressProps } from './generated/ki-progress.js';
@@ -35,9 +35,6 @@ export function KiProgress(props: KiProgressProps) {
   const easing = tokens['ki-motion-easing-standard'];
   const track = tokens['ki-progress-track-color'];
   const ink = tokens['ki-progress-indicator-color'];
-  const center = size / 2;
-  const radius = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * radius;
   const [trackWidth, setTrackWidth] = useState(0);
   const phase = useRef(new Animated.Value(0)).current;
 
@@ -72,12 +69,10 @@ export function KiProgress(props: KiProgressProps) {
   return (
     <View
       testID={testID}
-      accessible={Platform.OS === 'ios'}
-      importantForAccessibility="yes"
+      {...passiveAccessibility()}
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={indeterminate ? undefined : { min: 0, max, now: value }}
-      focusable={false}
       pointerEvents="none"
       style={{ direction, alignSelf: circular ? 'flex-start' : 'stretch' }}
     >
@@ -94,29 +89,13 @@ export function KiProgress(props: KiProgressProps) {
             roundCaps
           />
         ) : (
-          <Svg width={size} height={size} accessible={false}>
-            <Circle
-              cx={center}
-              cy={center}
-              r={radius}
-              stroke={track}
-              strokeWidth={stroke}
-              fill="none"
-            />
-            {ratio > 0 && (
-              <Circle
-                cx={center}
-                cy={center}
-                r={radius}
-                stroke={ink}
-                strokeLinecap="round"
-                strokeWidth={stroke}
-                fill="none"
-                strokeDasharray={[circumference * ratio, circumference]}
-                transform={`rotate(-90 ${String(center)} ${String(center)})`}
-              />
-            )}
-          </Svg>
+          <DeterminateRing
+            size={size}
+            stroke={stroke}
+            track={track}
+            indicator={ink}
+            ratio={ratio}
+          />
         )
       ) : (
         <View

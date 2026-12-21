@@ -56,9 +56,10 @@ export function hitTest(
   x: number,
   y: number,
   trend: boolean,
+  minTargetSize = 0,
 ): number {
   let nearest = -1;
-  let distance = trend ? Infinity : 18;
+  let distance = trend ? Infinity : Math.max(18, minTargetSize / 2);
   for (const [index, { box, arc, point }] of targets.entries()) {
     if (box) {
       if (x >= box[0] && y >= box[1] && x <= box[0] + box[2] && y <= box[1] + box[3]) return index;
@@ -67,9 +68,10 @@ export function hitTest(
       const dy = y - arc.center[1];
       const radius = Math.hypot(dx, dy);
       const angle = (Math.atan2(dx, -dy) + 2 * Math.PI) % (2 * Math.PI);
+      const margin = Math.max(4, (minTargetSize - (arc.outer - arc.inner)) / 2);
       if (
-        radius >= arc.inner - 4 &&
-        radius <= arc.outer + 4 &&
+        radius >= arc.inner - margin &&
+        radius <= arc.outer + margin &&
         angle >= arc.start &&
         angle <= arc.end
       )

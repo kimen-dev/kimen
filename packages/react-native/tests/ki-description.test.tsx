@@ -10,7 +10,7 @@ import { KiDescriptionList } from '@kimen/react-native/ki-description-list';
 import { tokens as description } from '@kimen/react-native/theme/onmars/ki-description';
 import { tokens as list } from '@kimen/react-native/theme/onmars/ki-description-list';
 
-import { first, hosts, renderThemed, styles, themed } from './support.js';
+import { first, hosts, renderThemed, styles, themed, paintContrast } from './support.js';
 
 const theme = { groups: [description, list] };
 
@@ -97,4 +97,27 @@ it('S3 keeps actionable drag Text out of passive term and value grouping', async
   expect(screen.queryByLabelText('Region: North')).toBeNull();
   expect(screen.getByText('North')).toBeOnTheScreen();
   expect(claim).not.toHaveBeenCalled();
+});
+
+it('S1 S2 S4 uses list typography, the row hairline and a wrapping rich value', async () => {
+  await renderThemed(
+    <KiDescriptionList label="Deployment">
+      <KiDescription name="Service">Billing API</KiDescription>
+      <KiDescription name="Commit" testID="commit">
+        <Text>9f3c2e1</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Copy SHA" />
+      </KiDescription>
+    </KiDescriptionList>,
+    { groups: [description, list] },
+  );
+  expect(styles(screen.getByText('Service', { includeHiddenElements: true })).fontWeight).toBe(600);
+  expect(styles(screen.getByText('Billing API', { includeHiddenElements: true })).fontWeight).toBe(
+    600,
+  );
+  const row = styles(screen.getByTestId('commit'));
+  expect(row.borderTopWidth).toBe(1);
+  expect(paintContrast(row.borderTopColor ?? row.borderColor, '#ffffff')).toBeLessThan(3);
+  const value = screen.getByRole('button', { name: 'Copy SHA' }).parent;
+  if (!value) throw new Error('Expected the value row');
+  expect(styles(value)).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap', gap: 4 });
 });

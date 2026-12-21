@@ -520,3 +520,27 @@ it('S14 uses the onmars card surface', async () => {
   expect(styles.borderTopColor).toBe(paint.borderTopColor);
   expect(styles.borderTopWidth).toBe('1px');
 });
+
+it('S1 allows the list frame to be themed independently from cards', async () => {
+  const list = await mountList('<ki-list><ki-list-item>Report</ki-list-item></ki-list>');
+  list.style.setProperty('--ki-list-border-color', 'rgb(85, 90, 95)');
+  list.style.setProperty('--ki-card-border-color', 'rgb(25, 30, 35)');
+  const frame = required(list.shadowRoot?.querySelector('[part="list"]'));
+  expect(getComputedStyle(frame).borderBlockStartColor).toBe('rgb(85, 90, 95)');
+});
+
+it('S14 draws the Material 3 list frame in increased contrast', async () => {
+  ensureMaterial3Tokens();
+  const list = await mountList('<ki-list><ki-list-item>Report</ki-list-item></ki-list>');
+  const root = document.documentElement;
+  try {
+    root.setAttribute('data-ki-theme', 'material3');
+    const frame = required(list.shadowRoot?.querySelector('[part="list"]'));
+    expect(getComputedStyle(frame).borderBlockStartWidth).toBe('0px');
+    root.setAttribute('data-ki-contrast', 'more');
+    expect(getComputedStyle(frame).borderBlockStartWidth).toBe('1px');
+  } finally {
+    root.removeAttribute('data-ki-contrast');
+    root.removeAttribute('data-ki-theme');
+  }
+});

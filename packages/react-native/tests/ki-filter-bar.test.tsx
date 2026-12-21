@@ -11,7 +11,18 @@ import { tokens as chipGroup } from '@kimen/react-native/theme/onmars/ki-chip-gr
 import { tokens as filterBar } from '@kimen/react-native/theme/onmars/ki-filter-bar';
 import { tokens as segmented } from '@kimen/react-native/theme/onmars/ki-segmented-control';
 import { tokens as select } from '@kimen/react-native/theme/onmars/ki-select';
-import { announce, hosts, renderThemed, state, styles, themed } from './support.js';
+import {
+  announce,
+  first,
+  hosts,
+  renderThemed,
+  state,
+  styles,
+  themed,
+  paintContrast,
+  paintOpacity,
+} from './support.js';
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
 
 const groups = [chip, chipGroup, filterBar, segmented, select];
 const filters = [
@@ -40,7 +51,7 @@ it('S1 S2 S4 S5 S8 S9 combines search, time range and multiselect updates', asyn
   expect(change).toHaveBeenLastCalledWith({ value: { search: 'Walk', timeRange: 'all' } });
   await fireEvent.press(await screen.findByRole('radio', { name: 'Week' }));
   await fireEvent.press(screen.getByRole('button', { name: 'City' }));
-  await fireEvent.press(screen.getByRole('option', { name: 'Rome' }));
+  await fireEvent.press(await screen.findByRole('option', { name: 'Rome' }));
   await fireEvent.press(screen.getByRole('option', { name: 'Paris' }));
   expect(change).toHaveBeenLastCalledWith({
     value: { search: 'Walk', timeRange: 'week', city: ['rome', 'paris'] },
@@ -97,8 +108,11 @@ it('S2 opens a modal for longer time-range lists', async () => {
     label: `Period ${String(index)}`,
   }));
   await renderThemed(<KiFilterBar timeRanges={ranges} onKiFilterChange={change} />, { groups });
-  await fireEvent.press(screen.getByRole('button', { name: 'Time range' }));
-  await fireEvent.press(screen.getByRole('option', { name: 'Period 5' }));
+  const trigger = () => screen.getByRole('button', { name: 'Time range' });
+  expect(trigger()).toHaveAccessibilityValue({ text: 'Period 0' });
+  await fireEvent.press(trigger());
+  await fireEvent.press(await screen.findByRole('option', { name: 'Period 5' }));
+  expect(trigger()).toHaveAccessibilityValue({ text: 'Period 5' });
   expect(change).toHaveBeenLastCalledWith({ value: { search: '', timeRange: '5' } });
   expect(screen.queryByRole('option')).toBeNull();
 });
@@ -110,7 +124,7 @@ it('S1 ignores a queued filter row and remove action once close begins', async (
     { groups },
   );
   await fireEvent.press(screen.getByRole('button', { name: 'City' }));
-  const activate = screen.getByRole('option', { name: 'Paris' }).props
+  const activate = (await screen.findByRole('option', { name: 'Paris' })).props
     .onAccessibilityTap as () => void;
   const remove = (await screen.findByRole('button', { name: 'Remove City: Rome' })).props
     .onAccessibilityTap as () => void;
@@ -137,14 +151,14 @@ it('S10 retires a removed menu and ignores its detached opener at dismissal', as
     const sample = (show: boolean) => <KiFilterBar filters={show ? filters : []} />;
     const view = await renderThemed(sample(true), { groups });
     await fireEvent.press(screen.getByRole('button', { name: 'City' }));
-    expect(screen.getByRole('option', { name: 'Paris' })).toBeTruthy();
+    expect(await screen.findByRole('option', { name: 'Paris' })).toBeTruthy();
     await view.rerender(themed(sample(false), { groups }));
     await act(() => jest.advanceTimersByTimeAsync(17));
     expect(focus).not.toHaveBeenCalled();
     await view.rerender(themed(sample(true), { groups }));
     expect(screen.queryByRole('option')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'City' }));
-    expect(screen.getByRole('option', { name: 'Paris' })).toBeTruthy();
+    expect(await screen.findByRole('option', { name: 'Paris' })).toBeTruthy();
   } finally {
     if (previous) Object.defineProperty(prototype, 'canonical', previous);
     else Reflect.deleteProperty(prototype, 'canonical');
@@ -205,4 +219,46 @@ it('S12 toggles quick options directly and renders the toolbar action', async ()
   });
   expect(state(await screen.findByRole('togglebutton', { name: 'Rome' })).checked).toBe(false);
   expect(screen.getByText('New ticket')).toBeTruthy();
+});
+
+it.each(themeProfiles)(
+  'S6 S8 paints an accessible search field in $name $scheme contrast=$increasedContrast',
+  async ({ name, scheme, increasedContrast }) => {
+    const selectTheme = themeSelector(name);
+    await renderThemed(<KiFilterBar searchLabel="Search runs" />, {
+      theme: (input) => selectTheme({ ...input, increasedContrast }),
+      groups: themeGroups(name, 'ki-filter-bar'),
+      scheme,
+      density: 'touch',
+    });
+    const input = screen.getByRole('searchbox', { name: 'Search runs' });
+    const parent = input.parent;
+    if (!parent) throw new Error('Expected the input shell');
+    const shell = styles(parent);
+    expect(styles(input).fontSize).toBeGreaterThanOrEqual(16);
+    expect(shell.borderBottomWidth).toBeGreaterThan(0);
+    expect(shell.borderStartWidth).toBe(name === 'onmars' ? 1 : 0);
+    expect(
+      paintContrast(input.props.placeholderTextColor, shell.backgroundColor),
+    ).toBeGreaterThanOrEqual(increasedContrast ? 7 : 4.5);
+  },
+);
+
+it('S5 S6 paints the panel and applied divider as hairlines and clears through a neutral tool action', async () => {
+  await renderThemed(<KiFilterBar testID="filter" valueJson='{"search":"runs"}' />, {
+    groups,
+    scheme: 'light',
+  });
+  const frame = styles(screen.getByTestId('filter'));
+  expect(frame.borderWidth).toBe(1);
+  expect(paintContrast(frame.borderColor, frame.backgroundColor)).toBeLessThan(3);
+  const applied = first(
+    hosts('View').filter(
+      (node) =>
+        styles(node).borderTopWidth === 1 && styles(node).borderTopColor === frame.borderColor,
+    ),
+  );
+  expect(styles(applied).borderTopWidth).toBe(1);
+  const clear = screen.getByRole('button', { name: 'Clear all' });
+  expect(paintOpacity(styles(clear).borderColor)).toBe(0);
 });

@@ -1,3 +1,7 @@
+import '#kimen-glyph/external-link';
+import { useLocalizer } from './locale-text.js';
+import { externalLinkHint } from './native-locale-defaults.js';
+import { DecorativeGlyph } from './decorative-glyph.js';
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import type { TextProps, TextStyle } from 'react-native';
@@ -7,7 +11,7 @@ import { passiveAccessibility } from './passive-focus.js';
 import { withColumn } from './markdown-block-text.js';
 import { markdownNativeUrl } from './markdown-url.js';
 import { navigateNative } from './navigation.js';
-import { useThemeContext } from './theme-context.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export interface InlineRun {
   node: ReactNode;
@@ -33,10 +37,9 @@ export function MarkdownLinkFlow({
   column,
   headingText,
 }: MarkdownLinkFlowProps) {
-  const {
-    route,
-    value: { tokens },
-  } = useThemeContext();
+  const { route } = useThemeContext();
+  const { tokens, fontScale } = useComponentTheme();
+  const text = useLocalizer('ki-markdown');
   const heading = headingText !== undefined;
   const runs = parts.map(({ node, link }) => ({
     node,
@@ -74,19 +77,46 @@ export function MarkdownLinkFlow({
       continue;
     }
     flushText();
+    const external = /^https?:/u.test(href);
     children.push(
       <DisclosureAction
         key={children.length}
         role="link"
         label={withColumn(column, label)}
+        hint={external ? text('externalLinkHint', externalLinkHint) : undefined}
         onActivate={() => {
           navigateNative(href, route);
         }}
-        style={{ flexShrink: 1, borderRadius: tokens['ki-link-radius'] }}
+        style={{
+          flexShrink: 1,
+          flexDirection: 'row',
+          gap:
+            (style.fontSize ?? tokens['ki-typography-size-body']) * tokens['ki-link-icon-gap'].em,
+          borderRadius: tokens['ki-link-radius'],
+        }}
       >
-        <Text style={{ ...style, color: tokens['ki-link-fg'], textDecorationLine: 'underline' }}>
+        <Text
+          style={{
+            ...style,
+            color: tokens['ki-link-fg'],
+            textDecorationLine: 'underline',
+            flexShrink: 1,
+          }}
+        >
           {node}
         </Text>
+        {external && (
+          <DecorativeGlyph
+            name="external-link"
+            size={
+              (style.fontSize ?? tokens['ki-typography-size-body']) *
+              fontScale *
+              tokens['ki-link-icon-size'].em
+            }
+            ink={tokens['ki-link-fg']}
+            strokeWidth={tokens['ki-glyph-stroke-width']}
+          />
+        )}
       </DisclosureAction>,
     );
   }

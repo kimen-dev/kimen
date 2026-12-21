@@ -14,7 +14,7 @@ export type { KiSuggestionProps } from './generated/ki-suggestion.js';
 
 export function KiSuggestion(props: KiSuggestionProps): ReactElement | null {
   const resolved = resolveKiSuggestionProps(props);
-  const { variant, select } = use(SuggestionContext);
+  const { variant, select, cardWidth } = use(SuggestionContext);
   const { tokens, reducedMotion } = useComponentTheme('ki-suggestion');
   const title = normalizeSuggestionTitle(plainText(resolved.children));
   if (!title) return null;
@@ -39,11 +39,12 @@ export function KiSuggestion(props: KiSuggestionProps): ReactElement | null {
         borderRadius: card ? tokens['ki-suggestion-card-radius'] : tokens['ki-suggestion-radius'],
         borderWidth: tokens['ki-suggestion-border-width'],
         gap: card ? tokens['ki-suggestion-card-gap'] : undefined,
-        flexBasis: card ? tokens['ki-suggestions-card-width'] : undefined,
+        width: card ? cardWidth : undefined,
+        alignSelf: card ? 'stretch' : undefined,
         flexShrink: 1,
         minHeight: Math.max(touch, tokens['ki-suggestion-height']),
         paddingHorizontal: inset,
-        paddingVertical: tokens['ki-layout-spacing-xxs'],
+        paddingVertical: card ? inset : tokens['ki-layout-spacing-xxs'],
       }}
       hoverOverlay={card ? null : tokens['ki-suggestion-hover-overlay']}
       paint={(pressed, hovered) => ({

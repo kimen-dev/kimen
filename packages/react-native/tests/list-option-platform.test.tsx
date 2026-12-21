@@ -8,7 +8,8 @@ import { Platform } from 'react-native';
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-list';
-import { renderThemed } from './support.js';
+import { first, renderThemed, styles } from './support.js';
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
 
 it.each([
   ['ios', 'single', 'radio'],
@@ -54,5 +55,47 @@ it.each([
     });
     await fireEvent(south, 'focus');
     expect(change).not.toHaveBeenCalled();
+  },
+);
+
+it.each(themeProfiles)(
+  'S4 S13 paints disabled choices distinctly in $name $scheme contrast=$increasedContrast',
+  async ({ name, scheme, increasedContrast }) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const select = themeSelector(name);
+    for (const selection of ['single', 'multiple'] as const) {
+      const view = await renderThemed(
+        <KiList selection={selection}>
+          <KiListItem secondary="Available">Luis</KiListItem>
+          <KiListItem disabled secondary="Unavailable">
+            Sara
+          </KiListItem>
+        </KiList>,
+        {
+          theme: (options) => select({ ...options, increasedContrast }),
+          groups: themeGroups(name, 'ki-list'),
+          scheme,
+        },
+      );
+      const enabled = screen.getByLabelText('Luis');
+      const disabled = screen.getByLabelText('Sara');
+      expect(styles(disabled).backgroundColor).not.toBe(styles(enabled).backgroundColor);
+      expect(styles(screen.getByText('Sara', { includeHiddenElements: true })).color).not.toBe(
+        styles(screen.getByText('Luis', { includeHiddenElements: true })).color,
+      );
+      expect(
+        styles(screen.getByText('Unavailable', { includeHiddenElements: true })).color,
+      ).not.toBe(styles(screen.getByText('Available', { includeHiddenElements: true })).color);
+      const mark = (row: typeof enabled) =>
+        first(
+          row.queryAll(
+            (node) => Number(styles(node).borderWidth) > 0 && Number(styles(node).width) > 0,
+          ),
+        );
+      expect(mark(disabled)).toBeDefined();
+      expect(mark(enabled)).toBeDefined();
+      expect(styles(mark(disabled)).borderColor).not.toBe(styles(mark(enabled)).borderColor);
+      await view.unmount();
+    }
   },
 );

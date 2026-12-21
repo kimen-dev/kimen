@@ -113,6 +113,7 @@ function tableData(table) {
   const section = (name) => children(table).find((node) => node.tagName === name);
   const caption = section('caption');
   const header = children(section('thead') ?? {}).find((node) => node.tagName === 'tr');
+  const rowHeaderColumns = new Set();
   const columns = children(header ?? {})
     .filter((node) => node.tagName === 'th')
     .map((node) => {
@@ -127,17 +128,26 @@ function tableData(table) {
   const rows = (name) =>
     children(section(name) ?? {})
       .filter((node) => node.tagName === 'tr')
-      .map((node) => ({
-        dataKey: attr(node)['data-key'],
-        cells: children(node)
-          .filter((cell) => ['th', 'td'].includes(cell.tagName))
-          .map(textOf),
-        selected: attr(node)['aria-selected'] === 'true',
-      }));
+      .map((node) => {
+        const cells = children(node).filter((cell) => ['th', 'td'].includes(cell.tagName));
+        const rowHeader = cells.findIndex(
+          (cell) => cell.tagName === 'th' && attr(cell).scope === 'row',
+        );
+        if (name === 'tbody' && rowHeader >= 0) rowHeaderColumns.add(rowHeader);
+        return {
+          dataKey: attr(node)['data-key'],
+          cells: cells.map(textOf),
+          rowHeaderLabel: rowHeader < 0 ? undefined : textOf(cells[rowHeader]),
+          selected: attr(node)['aria-selected'] === 'true',
+        };
+      });
+  const body = rows('tbody');
   return {
     caption: caption ? textOf(caption) : undefined,
-    columns,
-    rows: rows('tbody'),
+    columns: columns.map((column, index) =>
+      rowHeaderColumns.has(index) ? { ...column, rowHeader: true } : column,
+    ),
+    rows: body,
     footer: rows('tfoot'),
   };
 }
@@ -225,9 +235,12 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
               tag: 'svg',
               props: {
                 viewBox: attributes.viewBox,
-                ...(attributes.slot === 'media'
-                  ? { width: attributes.width, height: attributes.height }
-                  : {}),
+                width: /^\d+(?:\.\d+)?$/u.test(attributes.width ?? '')
+                  ? Number(attributes.width)
+                  : undefined,
+                height: /^\d+(?:\.\d+)?$/u.test(attributes.height ?? '')
+                  ? Number(attributes.height)
+                  : undefined,
                 fill: attributes.fill,
                 stroke: attributes.stroke,
                 strokeWidth: attributes['stroke-width'],
@@ -279,10 +292,20 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
           slots: {},
           children: nested,
         };
+      if (tag === 'code' && ['ki-description', 'ki-description-list'].includes(subject))
+        return { tag: 'code', props: {}, slots: {}, children: nested };
       if (textTags.has(tag) && nested.every((child) => typeof child === 'string'))
         return nested.join(' ');
       if (headingTag.test(tag)) return { tag: 'heading', props: {}, slots: {}, children: nested };
-      return { tag: 'group', props: {}, slots: {}, children: nested };
+      return {
+        tag: 'group',
+        props: {
+          ...(Object.hasOwn(attributes, 'data-grow') ? { grow: true } : {}),
+          ...(tag === 'ol' ? { ordered: true } : {}),
+        },
+        slots: {},
+        children: nested,
+      };
     }
 
     const contract = contracts[tag];
@@ -297,6 +320,18 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
     }
     if (tag === 'ki-avatar' && props.src === chartData.avatarPortrait)
       props.src = nativeAvatarPortrait;
+    // The meter's flat-bar gallery uses these four DTCG dimensions. Carry
+    // their authored dp equivalents separately from portable component props.
+    const tokenOverrides =
+      tag === 'ki-meter'
+        ? Object.fromEntries(
+            [
+              ...String(attributes.style ?? '').matchAll(
+                /(?:^|;)\s*--(ki-meter-(?:track-radius|indicator-radius|track-edge-width|track-size)):\s*(\d+(?:\.\d+)?)px(?=\s*(?:;|$))/gu,
+              ),
+            ].map(([, name, value]) => [name, Number(value)]),
+          )
+        : {};
     const conversationDayOffsets = {};
     if (tag === 'ki-conversation-list' && attributes.items !== undefined) {
       const items = JSON.parse(attributes.items);
@@ -359,7 +394,12 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
     const content = [];
     for (const child of children(node)) {
       let entry =
-        tag === 'ki-code-block' && child.nodeName === '#text' ? child.value : project(child);
+        child.nodeName === '#text' &&
+        (tag === 'ki-code-block' || (tag === 'ki-show-more' && props.variant === 'code'))
+          ? child.value
+          : tag === 'ki-timeline-item' && child.nodeName === '#text'
+            ? child.value.replaceAll(/\s+/gu, ' ')
+            : project(child);
       if (entry === null) continue;
       const slot = attr(child).slot;
       if (!slot && child.tagName === 'a' && entry.tag === 'ki-link') {
@@ -433,6 +473,21 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
         );
       }
     }
+    if (tag === 'ki-timeline-item') {
+      // Adjacent inline nodes share a text run; indentation at the edges is not content.
+      for (let index = content.length - 1; index > 0; index--) {
+        if (typeof content[index] === 'string' && typeof content[index - 1] === 'string') {
+          content[index - 1] += content[index];
+          content.splice(index, 1);
+        }
+      }
+      const first = content[0];
+      const last = content.at(-1);
+      if (typeof first === 'string') content[0] = first.trimStart();
+      if (typeof last === 'string') content[content.length - 1] = content.at(-1).trimEnd();
+      if (content[0] === '') content.shift();
+      if (content.at(-1) === '') content.pop();
+    }
     if (tag === 'ki-list-item' && slots.end?.length === 1) {
       const [action] = slots.end;
       if (action.tag === 'ki-switch' && !action.props.accessibilityLabel) {
@@ -460,9 +515,13 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       children: contract.has('children') ? content : [],
       ...(['rtl', 'ltr'].includes(attributes.dir) ? { direction: attributes.dir } : {}),
       ...(tag === 'ki-input' && attributes.name ? { fieldName: attributes.name } : {}),
+      ...(tag === 'ki-icon-button' && ['good', 'bad'].includes(attributes['data-message-action'])
+        ? { messageAction: attributes['data-message-action'] }
+        : {}),
       ...(clockOffset === undefined ? {} : { clockOffset }),
       ...(Object.keys(conversationDayOffsets).length ? { conversationDayOffsets } : {}),
       ...(expectedText === undefined ? {} : { expectedText }),
+      ...(Object.keys(tokenOverrides).length ? { tokenOverrides } : {}),
     };
   }
 

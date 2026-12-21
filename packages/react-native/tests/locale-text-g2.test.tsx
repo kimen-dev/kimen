@@ -78,7 +78,7 @@ const copyGroups = themeGroups(
 const meterGroups = [button, icon, iconButton, spinner, contextMeter];
 const cardGroups = [fileCard, progress, button, iconButton, spinner];
 const pickerGroups = [calendar, date, form, input];
-const historyGroups = [conversationList, menu, menuItem];
+const historyGroups = [conversationList, menu, menuItem, input];
 
 it('S11 S2 ki-context-meter names the meter in the page locale', async () => {
   await inSpanish();

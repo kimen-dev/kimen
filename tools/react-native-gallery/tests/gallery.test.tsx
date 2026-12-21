@@ -43,6 +43,7 @@ import {
   inspectRenderedTree,
   inspectTouchTargets,
   renderedText,
+  visible,
 } from './rendered-invariants';
 
 jest.mock('expo', () => ({ requireNativeModule: jest.fn() }));
@@ -313,7 +314,6 @@ async function openComposer(label: string) {
 
 it('S4 accepts the CSV and rejects the PNG in the attachment composer', async () => {
   await openComposer('Draft with attachments');
-  await fireEvent.press(screen.getByRole('button', { name: 'Attach files' }));
   expect(screen.getByRole('button', { name: 'Remove incidents-q3.csv' })).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Remove photo.png' })).toBeNull();
   expect(screen.getByText('photo.png has an unsupported file type.')).toBeVisible();
@@ -1947,4 +1947,349 @@ it.each([
     </Presentation>,
   );
   expect(screen.getByText(content)).toBeOnTheScreen();
+});
+
+it('S1 preserves the six-line ShowMore preview and expands to all eight lines', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-show-more');
+  await advanceExamples(3);
+  const preview = screen.getByLabelText('Code preview');
+  expect(preview).toBeOnTheScreen();
+  expect(screen.getByText(/Checking services\s+Billing API: ready/u)).toBeOnTheScreen();
+  expect(screen.queryByText(/Deployment complete$/u)).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Show all 8 lines' }));
+  expect(screen.getByText(/Deployment complete$/u)).toBeOnTheScreen();
+});
+
+it('S1 renders the authored sparkline at its 80 by 20 aspect', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-stat');
+  await advanceExamples(5);
+  const [chart] = screen
+    .getByTestId('example:ki-stat')
+    .queryAll((node) => String(node.type).startsWith('RNSVGSvgView'));
+  expect(chart).toBeOnTheScreen();
+  expect(chart?.props).toMatchObject({ bbWidth: 80, bbHeight: 20 });
+});
+
+it('S1 preserves the authored table row heading and its cell context', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-table');
+  expect(screen.getByLabelText('Billing, Status, Ready')).toBeOnTheScreen();
+  expect(screen.getByRole('checkbox', { name: 'Select Billing' })).toBeOnTheScreen();
+});
+
+it.each([
+  ['onmars', 'JetBrains Mono'],
+  ['material3', 'Roboto Mono'],
+])(
+  'S1 renders the description commit using the %s code font beside its copy action',
+  async (theme, font) => {
+    await render(<Gallery />);
+    await openComponent('ki-description');
+    await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+    await fireEvent.press(screen.getByRole('radio', { name: theme }));
+    const sha = screen.getByText('9f3c2e1');
+    expect(StyleSheet.flatten(sha.props['style']).fontFamily).toBe(font);
+    expect(screen.getByRole('button', { name: 'Copy commit' })).toBeOnTheScreen();
+  },
+);
+
+it('S1 keeps the authored inline timeline summary together', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-timeline');
+  expect(screen.getByText('Luis Perez merged a fix')).toBeOnTheScreen();
+});
+
+it('S1 [009 S1] [009 S15] exposes both generated card actions and independent secondary buttons', async () => {
+  const theme = themes.find(({ id }) => id === 'onmars');
+  const page = pages.find(({ tag }) => tag === 'ki-card');
+  if (!theme || !page) throw new Error('Missing card gallery');
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <TestPage page={page} />
+    </Presentation>,
+  );
+  for (const [advance, label] of [
+    [0, 'Download'],
+    [2, 'Close'],
+    [3, 'Bookmark'],
+  ] as const) {
+    await advanceExamples(advance);
+    const control = screen.getByRole('button', { name: label });
+    const paint = () => {
+      const surface = control.queryAll(
+        (node) => StyleSheet.flatten(node.props['style'])?.borderWidth > 0,
+      )[0];
+      if (!surface) throw new Error('Missing secondary button paint');
+      return StyleSheet.flatten(surface.props['style']);
+    };
+    const rest = paint();
+    expect(rest.borderWidth).toBeGreaterThan(0);
+    await fireEvent(control, 'pressIn');
+    expect(paint()).not.toEqual(rest);
+    await fireEvent(control, 'pressOut');
+    await fireEvent.press(control);
+    expect(screen.getByText(`Activated ${label}`)).toBeVisible();
+  }
+  const link = screen.getByRole('link', { name: 'Search index rebuild' });
+  expect(
+    StyleSheet.flatten(
+      screen.getByText('Search index rebuild', { includeHiddenElements: true }).props['style'],
+    ).textDecorationLine,
+  ).toBe('underline');
+  await fireEvent.press(link);
+  expect(screen.getByText('Opened #incident-42')).toBeVisible();
+  await advanceExamples(1);
+  const button = screen.getByRole('button', { name: 'Preview report' });
+  expect(
+    StyleSheet.flatten(
+      screen.getByText('Preview report', { includeHiddenElements: true }).props['style'],
+    ).textDecorationLine,
+  ).toBe('underline');
+  await fireEvent.press(button);
+  expect(screen.getByText('Activated Preview report')).toBeVisible();
+});
+
+it('S1 [009 S1] [085 S20] styles card headings with emphasis and matches rich disclosure typography', async () => {
+  const theme = themes.find(({ id }) => id === 'onmars');
+  const cardPage = pages.find(({ tag }) => tag === 'ki-card');
+  const detailsPage = pages.find(({ tag }) => tag === 'ki-details');
+  if (!theme || !cardPage || !detailsPage) throw new Error('Missing layout gallery');
+  const show = (page: Page) => (
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <TestPage page={page} />
+    </Presentation>
+  );
+  const card = await render(show(cardPage));
+  const heading = screen.getByRole('header', { name: 'Monthly report' });
+  expect(StyleSheet.flatten(heading.props['style'])).toMatchObject({
+    fontSize: 18,
+    fontWeight: 700,
+  });
+  expect(screen.getByRole('image', { name: 'Low green hills under a pale sky' })).toBeVisible();
+  await card.unmount();
+  await render(show(detailsPage));
+  const plain = screen.getByText('Who can see my workspace?');
+  const { fontSize, fontWeight, lineHeight } = StyleSheet.flatten(plain.props['style']);
+  await advanceExamples(1);
+  const summary = screen.getByRole('button', { name: 'Workspace settings' });
+  expect(
+    StyleSheet.flatten(within(summary).getByText('Workspace settings').props['style']),
+  ).toMatchObject({ fontSize, fontWeight, lineHeight });
+});
+
+it('S1 [020 S2] shows both vertical dividers stretching between toolbar labels', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-divider');
+  await advanceExamples(1);
+  const rules = screen.getAllByTestId('ki-divider', { includeHiddenElements: true });
+  expect(rules).toHaveLength(2);
+  for (const rule of rules) {
+    expect(StyleSheet.flatten(rule.props['style'])).toMatchObject({
+      alignSelf: 'stretch',
+      width: expect.any(Number),
+    });
+    expect(StyleSheet.flatten(rule.props['style']).width).toBeGreaterThan(0);
+    const row = rule.parent;
+    if (!row) throw new Error('Missing divider row');
+    expect(StyleSheet.flatten(row.props['style']).flexDirection).toBe('row');
+    for (const caption of ['Edit', 'Share', 'Delete'])
+      expect(within(row).getByText(caption)).toBeVisible();
+  }
+});
+
+it.each(
+  themes.flatMap((theme) =>
+    (
+      [
+        ['ki-card', 7, 'Projects'],
+        ['ki-list-item', 0, 'Reports'],
+      ] as const
+    ).map(([tag, index, label]) => ({ theme, tag, index, label })),
+  ),
+)(
+  'S3 doubles standalone $tag link text in the $theme.id large preview',
+  async ({ theme, tag, index, label }) => {
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+    const node = pages.find((page) => page.tag === tag)?.examples[index];
+    if (!node) throw new Error('Missing link fixture');
+    const appearance = initialAppearance(theme.id);
+    const show = (largeText: boolean) => (
+      <Presentation theme={theme} settings={{ ...appearance, largeText }}>
+        <Example node={node} />
+      </Presentation>
+    );
+    const view = await render(show(false));
+    const text = () => within(screen.getByRole('link', { name: label })).getByText(label);
+    const before = StyleSheet.flatten(text().props['style']);
+    expect(before.fontSize).toBeGreaterThan(0);
+    expect(before.lineHeight).toBeGreaterThan(0);
+    await view.rerender(show(true));
+    expect(StyleSheet.flatten(text().props['style'])).toMatchObject({
+      fontSize: before.fontSize * 2,
+      lineHeight: before.lineHeight * 2,
+    });
+  },
+);
+
+it('S3 [074 S2] [016 S2] uses real wrapping stack actions and realistic list-item content', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+  const theme = themes.find(({ id }) => id === 'onmars');
+  const node = pages.find(({ tag }) => tag === 'ki-stack')?.examples[0];
+  if (!theme || !node) throw new Error('Missing stack fixture');
+  const stack = await render(
+    <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), largeText: true }}>
+      <View style={{ width: 320 }}>
+        <Example node={node} />
+      </View>
+    </Presentation>,
+  );
+  const toolbar = screen
+    .getAllByTestId('ki-stack')
+    .find(
+      (node) =>
+        within(node).queryByText('Order summary') &&
+        StyleSheet.flatten(node.props['style']).justifyContent === 'space-between',
+    );
+  expect(toolbar).toBeDefined();
+  if (!toolbar) throw new Error('Missing toolbar');
+  expect(StyleSheet.flatten(toolbar.props['style']).flexWrap).toBe('wrap');
+  const title = within(toolbar).getByText('Order summary');
+  expect(StyleSheet.flatten(title.props['style']).fontSize).toBe(30);
+  expect(StyleSheet.flatten(title.parent?.props['style'])).toMatchObject({
+    flexGrow: 1,
+    flexShrink: 1,
+    maxWidth: '100%',
+  });
+  for (const label of ['Cancel', 'Save'])
+    await fireEvent.press(within(toolbar).getByRole('button', { name: label }));
+  expect(screen.getByText('Activated Save')).toBeVisible();
+  await stack.unmount();
+  await render(<Gallery />);
+  await openComponent('ki-list-item');
+  for (const label of ['Quarterly report', 'Updated 2 days ago', '1.2 MB'])
+    expect(screen.getByText(label)).toBeVisible();
+  const icon = screen.getByTestId('ki-icon', { includeHiddenElements: true });
+  expect(icon).toBeOnTheScreen();
+  expect(visible(icon)).toBe(true);
+  expect(icon.props['accessibilityElementsHidden']).toBe(true);
+  expect(icon.queryAll((host) => host.type === 'RNSVGPath').length).toBeGreaterThan(0);
+});
+
+it('S1 preserves the authored S9 flat meter bar overrides in the rendered fixture', async () => {
+  const theme = themes.find(({ id }) => id === 'onmars');
+  const flat = pages
+    .find(({ tag }) => tag === 'ki-meter')
+    ?.examples.find(({ props }) => props['label'] === 'Flat bar');
+  if (!flat || !theme) throw new Error('Missing flat meter fixture');
+  await render(
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <Example node={flat} />
+    </Presentation>,
+  );
+  expect(flat.tokenOverrides).toMatchObject({
+    'ki-meter-track-radius': 2,
+    'ki-meter-track-edge-width': 0,
+    'ki-meter-track-size': 6,
+  });
+  const root = screen.getByTestId('ki-meter', { includeHiddenElements: true });
+  const edge = root.queryAll(
+    (node) => node.type === 'View' && StyleSheet.flatten(node.props['style'])?.borderRadius === 2,
+  );
+  expect(edge.some((node) => StyleSheet.flatten(node.props['style'])?.borderWidth === 0)).toBe(
+    true,
+  );
+  expect(
+    root
+      .queryAll((node) => node.type.startsWith('RNSVGSvgView'))
+      .some((node) => node.props['vbHeight'] === 6),
+  ).toBe(true);
+});
+
+it.each([
+  'Runs per day',
+  'Runs by weekday',
+  'Runs by team and day',
+  'Workspace activation',
+  'Model evaluation',
+  'Team share',
+])(
+  'S3 previews %s SVG geometry and text at the same effective 200 percent scale',
+  async (heading) => {
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+    const theme = themes.find(({ id }) => id === 'onmars');
+    const example = pages
+      .find(({ tag }) => tag === 'ki-chart')
+      ?.examples.find(({ props }) => props['heading'] === heading);
+    if (!theme || !example) throw new Error('Missing authored chart fixture');
+    const preview = (largeText: boolean) => (
+      <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), largeText }}>
+        <Example node={example} />
+      </Presentation>
+    );
+    const view = await render(preview(false));
+    const geometry = () => {
+      const root = screen.getByTestId('ki-chart');
+      const svg = root.queryAll((node) => node.type.startsWith('RNSVGSvgView'))[0];
+      const label = root.queryAll((node) => node.type === 'RNSVGText')[0];
+      if (!svg || !label) throw new Error('Expected plot and labels');
+      return {
+        width: Number(svg.props['bbWidth']),
+        height: Number(svg.props['bbHeight']),
+        size: Number((label.props['font'] as { fontSize: number | string }).fontSize),
+      };
+    };
+    const normal = geometry();
+    await view.rerender(preview(true));
+    expect(geometry()).toEqual({
+      width: normal.width * 2,
+      height: normal.height * 2,
+      size: normal.size * 2,
+    });
+  },
+);
+
+it('S4 supplies an intake control in the opening attachment-enabled composer', async () => {
+  await openComposer('Message Kimen Assistant');
+  await fireEvent.press(screen.getByRole('button', { name: 'Attach files' }));
+  expect(screen.getByRole('button', { name: 'Remove incidents-q3.csv' })).toBeVisible();
+});
+
+it.each([
+  ['onmars', '#5e5953'],
+  ['material3', '#49454f'],
+])('S4 projects numbered reasoning steps with matching %s supporting ink', async (theme, ink) => {
+  await render(<Gallery />);
+  await openComponent('ki-reasoning');
+  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+  await fireEvent.press(screen.getByRole('radio', { name: theme }));
+  await fireEvent.press(screen.getByRole('button', { name: copy.next }));
+  const step = screen.getByText('1. Check the inputs.');
+  expect(step).toBeVisible();
+  expect(screen.getByText('2. Read the field rules.')).toBeVisible();
+  expect(StyleSheet.flatten(step.props['style']).color).toBe(ink);
+});
+
+it('S4 exposes transcript playback, seek and copy in the populated fixture', async () => {
+  const write = jest
+    .fn<(text: string, options: Record<string, never>) => Promise<boolean>>()
+    .mockResolvedValue(true);
+  jest.mocked(requireNativeModule).mockReturnValueOnce({ setStringAsync: write });
+  await render(<Gallery />);
+  await openComponent('ki-transcript');
+  await fireEvent.press(screen.getByRole('button', { name: 'Copy transcript' }));
+  expect(write).toHaveBeenCalledWith(
+    expect.stringContaining('0:04 Leo Gold is still weak on white.'),
+    {},
+  );
+  expect(
+    screen.getByText('Gold is still weak on white. We print the values next to it.').props[
+      'accessibilityState'
+    ],
+  ).toMatchObject({ selected: true });
+  await fireEvent.press(screen.getByRole('button', { name: 'Play from 0:00' }));
+  expect(
+    screen.getByText('Let’s look at the dark palette before Friday.').props['accessibilityState'],
+  ).toMatchObject({ selected: true });
 });

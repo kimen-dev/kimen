@@ -1,3 +1,4 @@
+import '#kimen-glyph/check';
 import '#kimen-glyph/chevron-down';
 import '#kimen-glyph/search';
 import {
@@ -11,9 +12,8 @@ import type { ComponentRef, ReactElement, ReactNode } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { useAnnouncement } from './activity.js';
-import { ChoiceRow } from './choice-row.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
-import { formInk } from './form-contrast.js';
+import { defaultTextFieldAppearance } from './text-field-appearance.js';
 import type { AppliedFilter } from './filter-applied.js';
 import { resolveKiFilterBarProps } from './generated/ki-filter-bar.js';
 import type { KiFilterBarProps, KiFilterState, KiFilterValue } from './generated/ki-filter-bar.js';
@@ -40,6 +40,9 @@ interface RangeProps {
 }
 
 const SEGMENT_LIMIT = 5;
+const ChoiceRow = lazy(async () => ({
+  default: (await import('./choice-row.js')).ChoiceRow,
+}));
 const Applied = lazy(async () => ({
   default: (await import('./filter-applied.js')).FilterApplied,
 }));
@@ -70,7 +73,8 @@ const QuickChips = lazy(async () => ({
 export function KiFilterBar(props: KiFilterBarProps): ReactElement {
   const options = resolveKiFilterBarProps(props);
   const text = useLocalizer('ki-filter-bar');
-  const { tokens, typography, direction } = useComponentTheme('ki-filter-bar');
+  const { tokens, typography, direction, density, boldText, theme } =
+    useComponentTheme('ki-filter-bar');
   const [picked, setPicked] = useState<{ source: string | undefined; value: KiFilterValue }>();
   const [menuKey, setMenuKey] = useState<string>();
   const [focused, setFocused] = useState<string>();
@@ -160,6 +164,14 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
   if (selectedRange && selectedRange !== ranges[0])
     applied.push({ key: 'timeRange', ...selectedRange });
   const target = tokens['ki-control-size-touch'];
+  const searchFocused = focused === 'search';
+  const field = defaultTextFieldAppearance(
+    tokens,
+    'ki-input',
+    'ki-input',
+    searchFocused ? 'focus' : 'rest',
+    searchFocused,
+  );
 
   useLayoutEffect(() => {
     const request = removed.current;
@@ -205,6 +217,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
     onActivate: () => void,
     end?: ReactNode,
     accessibleLabel = label,
+    accessibleValue?: string,
   ) {
     return (
       <Pressable
@@ -215,6 +228,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
         }}
         accessibilityRole="button"
         accessibilityLabel={accessibleLabel}
+        accessibilityValue={accessibleValue === undefined ? undefined : { text: accessibleValue }}
         accessibilityState={end ? { expanded: menuKey === key } : undefined}
         onFocus={() => {
           setFocused(key);
@@ -237,7 +251,10 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
           gap: tokens['ki-filter-bar-gap'],
           borderWidth: tokens['ki-control-border-width'],
           borderRadius: tokens['ki-control-radius-item'],
-          borderColor: tokens['ki-outline-control'],
+          borderColor:
+            key === 'clear' && theme === 'onmars'
+              ? tokens['ki-surface-transparent']
+              : tokens['ki-outline-control'],
           backgroundColor: pressed ? tokens['ki-surface-s2'] : undefined,
           outlineColor: focused === key ? tokens['ki-focus-ring-color'] : undefined,
           outlineWidth: focused === key ? tokens['ki-focus-ring-width'] : undefined,
@@ -276,6 +293,8 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
         paddingTop: tokens['ki-filter-bar-padding-block'],
         paddingBottom: tokens['ki-filter-bar-padding-block'],
         borderRadius: tokens['ki-filter-bar-radius'],
+        borderColor: tokens['ki-filter-bar-divider-color'],
+        borderWidth: tokens['ki-outline-hairline-width'],
         gap: tokens['ki-filter-bar-gap'],
       }}
     >
@@ -292,7 +311,10 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
             flexDirection: 'row',
             alignItems: 'center',
             flexGrow: 1,
+            flexShrink: 1,
+            paddingStart: tokens['ki-input-padding-inline'],
             gap: tokens['ki-filter-bar-gap'],
+            ...field.shell,
           }}
         >
           {icon('search')}
@@ -301,6 +323,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
             role="searchbox"
             accessibilityLabel={text('searchLabel', options.searchLabel)}
             placeholder={text('searchLabel', options.searchLabel)}
+            placeholderTextColor={field.placeholder}
             value={state.search}
             onFocus={() => {
               setFocused('search');
@@ -317,10 +340,16 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
               minHeight: target,
               flexGrow: 1,
               flexShrink: 1,
-              color: tokens['ki-filter-bar-fg'],
-              outlineColor: focused === 'search' ? tokens['ki-focus-ring-color'] : undefined,
-              outlineWidth: focused === 'search' ? tokens['ki-focus-ring-width'] : undefined,
-              outlineOffset: focused === 'search' ? tokens['ki-focus-ring-offset'] : undefined,
+              color: field.ink,
+              fontWeight: boldText
+                ? tokens['ki-typography-weight-body-bold']
+                : tokens['ki-input-font-weight'],
+              fontSize:
+                density === 'touch'
+                  ? Math.max(tokens['ki-input-font-size'], tokens['ki-input-font-size-touch'])
+                  : tokens['ki-input-font-size'],
+              paddingEnd: tokens['ki-input-padding-inline'],
+              lineHeight: tokens['ki-input-line-height'],
               ...singleLineInput(),
             }}
           />
@@ -356,6 +385,7 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
             },
             icon('chevron-down'),
             text('timeRangeLabel', options.timeRangeLabel),
+            selectedRange?.label,
           )}
         {!largeRangeList && ranges.length > 0 && (
           <Suspense fallback={null}>
@@ -374,12 +404,8 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
       {applied.length > 0 && (
         <View
           style={{
-            borderTopColor: formInk(
-              tokens,
-              tokens['ki-filter-bar-divider-color'],
-              tokens['ki-filter-bar-bg'],
-            ),
-            borderTopWidth: tokens['ki-control-border-width'],
+            borderTopColor: tokens['ki-filter-bar-divider-color'],
+            borderTopWidth: tokens['ki-outline-hairline-width'],
             paddingTop: tokens['ki-filter-bar-gap'],
             gap: tokens['ki-filter-bar-gap'],
           }}
@@ -413,21 +439,23 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
         }}
         onClose={dismiss}
       >
-        {menu?.options.map(({ value, label }) => {
-          const selected = isSelected(current(menu.key), value);
-          return (
-            <ChoiceRow
-              key={value}
-              label={label}
-              selected={selected}
-              onActivate={() => {
-                if (!presentation.active()) return;
-                if (!menu.multiple) dismiss();
-                choose(menu, value, !menu.multiple || !selected);
-              }}
-            />
-          );
-        })}
+        <Suspense fallback={null}>
+          {menu?.options.map(({ value, label }) => {
+            const selected = isSelected(current(menu.key), value);
+            return (
+              <ChoiceRow
+                key={value}
+                label={label}
+                selected={selected}
+                onActivate={() => {
+                  if (!presentation.active()) return;
+                  if (!menu.multiple) dismiss();
+                  choose(menu, value, !menu.multiple || !selected);
+                }}
+              />
+            );
+          })}
+        </Suspense>
       </PickerModal>
     </View>
   );

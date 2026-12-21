@@ -7,9 +7,9 @@ import { KiTimelineItem } from '@kimen/react-native/ki-timeline-item';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens as timeline } from '@kimen/react-native/theme/onmars/ki-timeline';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { Dimensions, I18nManager } from 'react-native';
+import { Dimensions, I18nManager, Text, View } from 'react-native';
 import { dataView, renderData } from './data-support.js';
-import { hosts, state, styles } from './support.js';
+import { first, hosts, state, styles } from './support.js';
 
 afterEach(() => {
   jest.useRealTimers();
@@ -211,4 +211,31 @@ it('S14 two activations of the disclosure close the details and leave the label 
   expect(screen.queryByText('Deploy finished')).toBeNull();
   expect(state(details()).expanded).toBe(false);
   expect(label().props.selectable).not.toBe(true);
+});
+
+it('S5 S12 presents the details action as a secondary disclosure with a changing chevron', async () => {
+  await renderData(<KiTimelineItem details="Output">Deploy failed</KiTimelineItem>, [timeline]);
+  const button = () => screen.getByRole('button', { name: 'Details' });
+  const path = () => hosts('RNSVGPath')[0]?.props.d;
+  const closed = path();
+  expect(closed).toBeDefined();
+  const paint = first(button().queryAll((node) => node.type.startsWith('View')));
+  expect(styles(paint).borderWidth).toBeGreaterThan(0);
+  await fireEvent.press(button());
+  expect(path()).not.toBe(closed);
+  expect(state(button()).expanded).toBe(true);
+});
+
+it('S6 renders adjacent summary fragments together without merging independent blocks', async () => {
+  await renderData(
+    <KiTimelineItem>
+      {['Luis Perez', ' merged a fix']}
+      <View>
+        <Text>Follow up</Text>
+      </View>
+    </KiTimelineItem>,
+    [timeline],
+  );
+  expect(screen.getByText('Luis Perez merged a fix')).toBeOnTheScreen();
+  expect(screen.getByText('Follow up')).toBeOnTheScreen();
 });

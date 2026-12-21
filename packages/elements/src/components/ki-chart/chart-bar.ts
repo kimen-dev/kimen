@@ -77,17 +77,41 @@ export function drawBar(
   const height = horizontal ? Math.max(context.height, 39 + bands.length * row) : context.height;
   const initialFrame = plotFrame({ ...context, height, yTick: tick }, domain);
   const minPlotWidth = bands.length * minTargetSize;
-  const width =
-    !horizontal && Math.abs(initialFrame.end - initialFrame.start) < minPlotWidth
-      ? minPlotWidth + initialFrame.labelSpace + 12
-      : context.width;
+  const ticks = numericAxis(domain, [0, 1]);
+  // Centered localized ticks need room for their text on both sides.
+  const tickWidth = Math.max(
+    ...ticks.values.map((value) => tick(value, ticks.interval).length * 7),
+  );
+  const highlightValue =
+    horizontal && highlight !== undefined
+      ? placed.flatMap((segments, index) =>
+          String(bands[index]?.category) === highlight && segments.length === 1
+            ? [yText(segments[0]?.datum.value ?? 0)]
+            : [],
+        )
+      : [];
+  const endSpace = Math.max(
+    12,
+    tickWidth / 2 + 4,
+    ...highlightValue.map((label) => label.length * 7 + 6),
+  );
+  const width = horizontal
+    ? Math.max(
+        context.width,
+        labelSpace + endSpace + Math.max(1, ticks.values.length - 1) * (tickWidth + 8),
+      )
+    : Math.max(
+        context.width,
+        minPlotWidth + initialFrame.labelSpace + 12,
+        initialFrame.labelSpace / 0.33,
+      );
   const frame =
     width === context.width
       ? initialFrame
       : plotFrame({ ...context, width, height, yTick: tick }, domain);
   const horizontalAxis = numericAxis(
     domain,
-    rtl ? [width - labelSpace, 12] : [labelSpace, width - 12],
+    rtl ? [width - labelSpace, endSpace] : [labelSpace, width - endSpace],
   );
   const measure = horizontal ? horizontalAxis.at : frame.y.at;
   const strip = horizontal
@@ -120,7 +144,7 @@ export function drawBar(
         ? [
             Math.min(...horizontalAxis.values.map(measure)),
             center - strip / 2,
-            Math.abs(width - labelSpace - 12),
+            Math.abs(width - labelSpace - endSpace),
             strip,
           ]
         : [center - Math.abs(strip) / 2, frame.top, Math.abs(strip), frame.lower - frame.top],

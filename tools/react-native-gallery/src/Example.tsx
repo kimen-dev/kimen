@@ -23,6 +23,7 @@ import type { KiMessageProps } from '@kimen/react-native/ki-message';
 import type { KiPaginationProps } from '@kimen/react-native/ki-pagination';
 import type { KiPopoverProps } from '@kimen/react-native/ki-popover';
 import type {
+  KiPromptInputAttachmentController,
   KiPromptInputProps,
   KiPromptInputSubmitDetail,
 } from '@kimen/react-native/ki-prompt-input';
@@ -47,13 +48,13 @@ import {
   useState,
 } from 'react';
 import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref } from 'react';
-import { AccessibilityInfo, Image, Pressable, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Image, Pressable, Text, TextInput, View } from 'react-native';
 import type { PressableProps } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import hills from '../assets/hills.png';
 import { components } from '../generated/registry';
 import { writeClipboard } from './clipboard';
-import { Action, GalleryText, useGalleryFocus } from './controls';
+import { Action, GalleryLinkText, GalleryText, useGalleryFocus } from './controls';
 import { copy } from './copy';
 import type { Fixture, FixtureNode, FixtureSvgShape } from './model';
 import { fixtureNodes } from './model';
@@ -72,6 +73,7 @@ function nativeExample(
   key: number,
   overrides?: FixtureProps,
   registrations: readonly ReactNode[] = [],
+  linkCaption?: 'body-1' | 'title-1',
 ): ReactNode {
   // The generator projects only values and slots admitted by this tag's contract.
   const Component = components[node.tag as NativeComponentTag] as ComponentType<FixtureProps>;
@@ -87,17 +89,38 @@ function nativeExample(
       ) {
         return ['iconName', icon.props['nativeGlyph']];
       }
-      const rendered = content.map((item, index) =>
-        node.tag === 'ki-icon-button' &&
-        name === 'selectedSlot' &&
-        typeof item !== 'string' &&
-        item.tag === 'svg' &&
-        item.props['fill'] === 'currentColor' ? (
-          <Media key={index} node={item} selectedIconButton={node} />
-        ) : (
-          paint(item, index)
-        ),
-      );
+      const rendered = content.map((item, index) => {
+        if (
+          node.tag === 'ki-icon-button' &&
+          name === 'selectedSlot' &&
+          typeof item !== 'string' &&
+          item.tag === 'svg' &&
+          item.props['fill'] === 'currentColor'
+        ) {
+          return <Media key={index} node={item} selectedIconButton={node} />;
+        }
+        if (
+          node.tag === 'ki-details' &&
+          name === 'summarySlot' &&
+          typeof item !== 'string' &&
+          item.tag === 'heading'
+        ) {
+          return (
+            <GalleryText key={index} heading summary>
+              {item.children.filter((child) => typeof child === 'string').join(' ')}
+            </GalleryText>
+          );
+        }
+        if (
+          node.tag === 'ki-card' &&
+          name === 'header' &&
+          typeof item !== 'string' &&
+          item.tag === 'ki-link'
+        ) {
+          return nativeExample(item, index, undefined, [], 'title-1');
+        }
+        return paint(item, index);
+      });
       return [name, rendered.length === 1 ? rendered[0] : rendered];
     }),
   );
@@ -116,6 +139,22 @@ function nativeExample(
     Component,
     { key, ...props, ...slots, ...clipboard, ...toggle, ...overrides },
     ...node.children.map((child, index) => {
+      if (linkCaption && node.props['inline'] !== true && typeof child === 'string') {
+        return (
+          <GalleryLinkText key={index} role={linkCaption}>
+            {child}
+          </GalleryLinkText>
+        );
+      }
+      if (node.tag === 'ki-list-item' && typeof child !== 'string' && child.tag === 'ki-link') {
+        return nativeExample(child, index, undefined, [], 'body-1');
+      }
+      if (
+        node.tag === 'ki-reasoning' &&
+        typeof child !== 'string' &&
+        child.props['ordered'] === true
+      )
+        return <ReasoningSteps key={index} node={child} />;
       if (node.tag === 'ki-wizard-step' && typeof child === 'string') {
         return <GalleryText key={index}>{child}</GalleryText>;
       }
@@ -134,6 +173,25 @@ function nativeExample(
     ...registrations,
   );
   return inlineTextViews.has(node.tag) ? <GalleryText key={key}>{example}</GalleryText> : example;
+}
+
+function ReasoningSteps({ node }: { readonly node: FixtureNode }) {
+  const { tokens, typography } = useKimenTheme();
+  return (
+    <View style={{ gap: tokens['ki-reasoning-summary-gap'] }}>
+      {node.children.map((step, index) => {
+        const value =
+          typeof step === 'string'
+            ? step
+            : step.children.filter((child) => typeof child === 'string').join(' ');
+        return (
+          <Text key={index} style={{ ...typography['body-1'], color: tokens['ki-reasoning-fg'] }}>
+            {index + 1}. {value}
+          </Text>
+        );
+      })}
+    </View>
+  );
 }
 
 function paint(node: Fixture, key: number): ReactNode {
@@ -170,6 +228,8 @@ function paint(node: Fixture, key: number): ReactNode {
       return <TableExample key={key} node={node} />;
     case 'table':
       return <KiTableContent key={key} {...(node.props as unknown as KiTableContentProps)} />;
+    case 'code':
+      return <InlineCode key={key} node={node} />;
     case 'svg':
     case 'image':
       return <Media key={key} node={node} />;
@@ -189,7 +249,14 @@ function paint(node: Fixture, key: number): ReactNode {
       );
     case 'group':
       return (
-        <View key={key}>
+        <View
+          key={key}
+          style={
+            node.props['grow'] === true
+              ? { flexGrow: 1, flexShrink: 1, maxWidth: '100%' }
+              : undefined
+          }
+        >
           {node.children.map((child, index) =>
             typeof child === 'string' ? (
               <GalleryText key={index}>{child}</GalleryText>
@@ -278,11 +345,44 @@ function MessageExample({ node }: { readonly node: FixtureNode }) {
   const [branchIndex, setBranchIndex] = useState(
     typeof authoredIndex === 'number' ? authoredIndex : undefined,
   );
+  const [ratings, setRatings] = useState<Record<number, KiMessageProps['feedback']>>(() => ({
+    1: 'bad',
+    ...(typeof authoredIndex === 'number'
+      ? { [authoredIndex]: node.props['feedback'] as KiMessageProps['feedback'] }
+      : {}),
+  }));
   const control: Pick<KiMessageProps, 'branchIndex' | 'onKiBranchChange'> = {
     branchIndex,
     onKiBranchChange: (detail) => setBranchIndex(detail.index),
   };
-  return nativeExample(node, 0, control);
+  if (branchIndex === undefined || node.state?.id !== 'reply-branches')
+    return nativeExample(node, 0, control);
+  const replies = [
+    ['Start by checking the export settings.'],
+    node.children,
+    ['Open the export guide and choose the CSV format.'],
+  ];
+  const actions = (node.slots['actions'] ?? []).map((action) => {
+    if (typeof action === 'string' || !action.messageAction) return action;
+    const kind = action.messageAction;
+    return {
+      ...action,
+      props: {
+        ...action.props,
+        pressed: ratings[branchIndex] === kind,
+        onClick: () => setRatings((previous) => ({ ...previous, [branchIndex]: kind })),
+      },
+    };
+  });
+  return nativeExample(
+    {
+      ...node,
+      children: replies[branchIndex - 1] ?? node.children,
+      slots: { ...node.slots, actions },
+    },
+    0,
+    { ...control, feedback: ratings[branchIndex] },
+  );
 }
 
 function SearchExample({ node }: { readonly node: FixtureNode }) {
@@ -604,6 +704,21 @@ function dialogFooter(node: FixtureNode, close: () => void): FixtureProps {
 
 const svgShapes = { circle: Circle, path: Path, rect: Rect };
 
+function InlineCode({ node }: { readonly node: FixtureNode }) {
+  const { tokens, typography } = useKimenTheme();
+  return (
+    <Text
+      style={{
+        ...typography['body-1'],
+        fontFamily: tokens['ki-typography-family-mono'],
+        color: tokens['ki-text-high-em'],
+      }}
+    >
+      {node.children.map((child, index) => paint(child, index))}
+    </Text>
+  );
+}
+
 function Media({
   node,
   selectedIconButton,
@@ -653,8 +768,16 @@ function Media({
   return (
     <Svg
       accessible={false}
-      width={typeof node.props['width'] === 'string' ? node.props['width'] : size}
-      height={typeof node.props['height'] === 'string' ? node.props['height'] : size}
+      width={
+        typeof node.props['width'] === 'number' || typeof node.props['width'] === 'string'
+          ? node.props['width']
+          : size
+      }
+      height={
+        typeof node.props['height'] === 'number' || typeof node.props['height'] === 'string'
+          ? node.props['height']
+          : size
+      }
       color={ink}
       viewBox={String(node.props['viewBox'] ?? '')}
       fill={color(String(node.props['fill'] ?? 'currentColor'))}
@@ -1135,7 +1258,9 @@ function ChipRemovalExample({ node }: { readonly node: FixtureNode }) {
 function ScrollbackExample({ node }: { readonly node: FixtureNode }) {
   const { tokens } = useKimenTheme();
   return (
-    <View style={{ maxHeight: tokens['ki-layout-spacing-21xl'] }}>{nativeExample(node, 0)}</View>
+    <View style={{ flex: 1, maxHeight: 2 * tokens['ki-layout-spacing-20xl'] }}>
+      {nativeExample(node, 0)}
+    </View>
   );
 }
 
@@ -1182,20 +1307,33 @@ function ComposerExample({ node }: { readonly node: FixtureNode }) {
   const [submission, setSubmission] = useState<KiPromptInputSubmitDetail>();
   const [stopped, setStopped] = useState(false);
   const report = { id: 'report', kind: 'file', label: 'report.csv' };
+  const attachmentRef = useRef<KiPromptInputAttachmentController>(null);
+  const initialAttachments = useMemo(
+    () => [
+      { uri: 'file:///incidents-q3.csv', name: 'incidents-q3.csv', type: 'text/csv', size: 16 },
+      { uri: 'file:///photo.png', name: 'photo.png', type: 'image/png', size: 5 },
+    ],
+    [],
+  );
+  const seeded = useRef(false);
+  useLayoutEffect(() => {
+    if (node.props['label'] === 'Draft with attachments' && !seeded.current) {
+      seeded.current = true;
+      attachmentRef.current?.addAttachments(initialAttachments);
+    }
+  }, [node, initialAttachments]);
   const control: Pick<
     KiPromptInputProps,
-    'onKiSubmit' | 'pickAttachments' | 'onKiSuggest' | 'status' | 'onKiStop'
+    'onKiSubmit' | 'pickAttachments' | 'onKiSuggest' | 'status' | 'onKiStop' | 'attachmentRef'
   > = {
     onKiSubmit: (detail) => {
       feedback?.(detail.text);
       setSubmission(detail.files.length || detail.tokens?.length ? detail : undefined);
     },
   };
-  if (node.props['label'] === 'Draft with attachments') {
-    control.pickAttachments = () => [
-      { uri: 'file:///incidents-q3.csv', name: 'incidents-q3.csv', type: 'text/csv', size: 16 },
-      { uri: 'file:///photo.png', name: 'photo.png', type: 'image/png', size: 5 },
-    ];
+  if (node.props['accept']) {
+    control.pickAttachments = () => initialAttachments;
+    control.attachmentRef = attachmentRef;
   }
   if (node.props['label'] === 'Draft with a file mention') {
     control.onKiSuggest = ({ trigger, query, respond }) => {
@@ -1212,6 +1350,15 @@ function ComposerExample({ node }: { readonly node: FixtureNode }) {
       {submission && <GalleryText>{copy.submitted(submission)}</GalleryText>}
     </>
   );
+}
+
+function TranscriptExample({ node }: { readonly node: FixtureNode }) {
+  const [currentTime, setCurrentTime] = useState(4);
+  return nativeExample(node, 0, {
+    currentTime,
+    onKiSeek: ({ time }: { time: number }) => setCurrentTime(time),
+    writeClipboard,
+  });
 }
 
 function ExampleContent({ node }: { readonly node: FixtureNode }) {
@@ -1275,6 +1422,8 @@ function ExampleContent({ node }: { readonly node: FixtureNode }) {
   if (node.tag === 'ki-status') return <StatusExample node={node} />;
   if (node.tag === 'ki-progress') return <ProgressExample node={node} />;
   if (node.tag === 'ki-prompt-input') return <ComposerExample node={node} />;
+  if (node.tag === 'ki-transcript' && node.props['segments'])
+    return <TranscriptExample node={node} />;
   if (node.tag === 'ki-plan') {
     const heading = String(node.props['heading'] ?? '');
     return nativeExample(node, 0, {
@@ -1325,6 +1474,7 @@ function ProgressExample({ node }: { readonly node: FixtureNode }) {
 
 function CardExample({ node }: { readonly node: FixtureNode }) {
   const feedback = use(ActionFeedback);
+  const { tokens, typography, boldText } = useKimenTheme();
   const label = node.slots['header']
     ?.flatMap((item) =>
       typeof item === 'string'
@@ -1332,7 +1482,47 @@ function CardExample({ node }: { readonly node: FixtureNode }) {
         : item.children.filter((child) => typeof child === 'string'),
     )
     .join(' ');
+  const heading = node.slots['header']?.[0];
+  const generated = node.props['href'] !== undefined || node.props['interactive'] === true;
+  const headingStyle = typography[generated ? 'title-1' : 'title-2'];
+  const media = node.slots['media']?.[0];
   return nativeExample(node, 0, {
+    ...(generated && label ? { accessibilityLabel: label } : {}),
+    ...(typeof heading !== 'string' && heading?.tag === 'heading' && label
+      ? {
+          header: (
+            <Text
+              accessibilityRole="header"
+              allowFontScaling
+              style={{
+                ...headingStyle,
+                color: tokens['ki-text-high-em'],
+                fontWeight: boldText
+                  ? tokens['ki-typography-weight-body-bold']
+                  : tokens['ki-typography-weight-body-semibold'],
+              }}
+            >
+              {label}
+            </Text>
+          ),
+        }
+      : {}),
+    ...(typeof media !== 'string' &&
+    media?.tag === 'image' &&
+    media.props['uri'] === 'metro-asset:hills'
+      ? {
+          media: (
+            <Image
+              source={hills}
+              resizeMode="cover"
+              style={{ maxHeight: tokens['ki-layout-spacing-22xl'] }}
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={String(media.props['label'])}
+            />
+          ),
+        }
+      : {}),
     onKiActivate: () => feedback?.(label ?? node.tag),
   });
 }
@@ -1387,16 +1577,15 @@ export function Example({ node }: { readonly node: FixtureNode }) {
     () => bindFixtureActions(node, (label) => setFeedback(copy.activated(label))),
     [node],
   );
+  const counterRing = [...fixtureNodes(node)].some((item) => item.tag === 'ki-counter')
+    ? { 'ki-counter-ring': theme.tokens['ki-card-bg'] ?? theme.tokens['ki-surface-base'] }
+    : undefined;
+  const themeOverrides =
+    counterRing || node.tokenOverrides ? { ...counterRing, ...node.tokenOverrides } : undefined;
   return (
     <KimenThemeProvider
       theme={() => theme}
-      {...([...fixtureNodes(node)].some((item) => item.tag === 'ki-counter')
-        ? {
-            tokens: {
-              'ki-counter-ring': theme.tokens['ki-card-bg'] ?? theme.tokens['ki-surface-base'],
-            },
-          }
-        : {})}
+      {...(themeOverrides === undefined ? {} : { tokens: themeOverrides })}
       onNavigate={(href) => setFeedback(copy.openedRoute(href))}
     >
       <ActionFeedback value={(label) => setFeedback(copy.activated(label))}>

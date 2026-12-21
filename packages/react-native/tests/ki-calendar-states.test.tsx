@@ -9,7 +9,7 @@ import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo, processColor, View } from 'react-native';
 import { dataView, renderData } from './data-support.js';
-import { first, hosts, state, styles } from './support.js';
+import { first, hosts, state, styles, svgStrokeColor } from './support.js';
 import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
 
 // Reuse Catalog's pinned property-test library in the workspace.
@@ -75,7 +75,7 @@ it('S5 distinguishes today from the selected date before and after selection', a
     expect(state(selected).selected).toBe(true);
     expect(styles(today()).backgroundColor).not.toBe(styles(selected).backgroundColor);
     expect(styles(screen.getByText('18')).textDecorationLine).toBe('underline');
-    expect(styles(screen.getByText('19')).textDecorationLine).toBeUndefined();
+    expect(styles(screen.getByText('19')).textDecorationLine).toBe('underline');
     expect(todayMarks(today())).toHaveLength(1);
     await fireEvent.press(today());
     expect(state(today()).selected).toBe(true);
@@ -285,12 +285,13 @@ it('S5 keeps Calendar control ink legible over a solid inset shadow at rest and 
     }
     throw new Error('Expected the authored inset shadow');
   }
-  for (const name of ['Previous period', event]) {
+  for (const name of ['Previous period', 'Next period', event]) {
     const button = () => screen.getByRole('button', { name });
     for (const pressed of [false, true]) {
       if (pressed) await fireEvent(button(), 'pressIn');
-      const label = screen.getByText(name === event ? 'Review, All day, D' : name);
-      expect(contrast(styles(label).color, shadowBackdrop(label))).toBeGreaterThanOrEqual(4.5);
+      const label = name === event ? screen.getByText('Review, All day, D') : periodGlyph(button());
+      const ink = name === event ? styles(label).color : svgStrokeColor(label);
+      expect(contrast(ink, shadowBackdrop(label))).toBeGreaterThanOrEqual(4.5);
       if (pressed) {
         const cue = first(pressCues(button()));
         expect(contrast(styles(cue).borderColor, shadowBackdrop(cue))).toBeGreaterThanOrEqual(3);
@@ -516,7 +517,9 @@ it.each(profiles)(
           const label = () => screen.getByText(String(date));
           const numeral = () => styles(label());
           const checkCues = () => {
-            expect(numeral().textDecorationLine).toBe(selected ? 'underline' : undefined);
+            expect(numeral().textDecorationLine).toBe(
+              selected || date === 18 ? 'underline' : undefined,
+            );
             const marks = todayMarks(day());
             expect(marks).toHaveLength(date === 18 ? 1 : 0);
             for (const mark of marks) {
@@ -676,6 +679,15 @@ const paletteSweep = calendarPalettes.flatMap((palette) =>
 type PaintNode = ReturnType<typeof screen.getByRole>;
 type ReadPaintStyle = (node: PaintNode) => ReturnType<typeof styles>;
 
+function periodGlyph(control: PaintNode) {
+  const glyph = first(
+    control.queryAll((node) => node.type === 'RNSVGGroup' && node.props.stroke !== undefined),
+  );
+  expect(glyph.queryAll((node) => node.type === 'RNSVGPath')).toHaveLength(1);
+  expect(Number(glyph.props.strokeWidth)).toBeGreaterThan(0);
+  return glyph;
+}
+
 function textHosts(root: PaintNode) {
   return root.type === 'Text' ? [root] : root.queryAll((node) => node.type === 'Text');
 }
@@ -739,7 +751,7 @@ function checkLayoutArea(
   }
   add(root, -1);
   const cell = root.props.role === 'cell' ? root : root.parent;
-  const width = cell?.props.role === 'cell' ? Number(readStyle(cell).minWidth) : 360;
+  const width = cell?.props.role === 'cell' ? Number(readStyle(cell).width) : 360;
   const args = [textContent(label), width, font.fontSize, font.lineHeight].map(String);
   const measureLabel = target === label;
   if (!measureLabel) args.push('all');
@@ -829,10 +841,12 @@ async function verifyCalendarPalette(
       [calendar],
       {
         scheme,
+        theme: (input) => themeSelector('onmars')({ ...input, increasedContrast: true }),
         tokens: {
           'ki-calendar-bg': background,
           'ki-calendar-fg': ink,
           'ki-calendar-line-color': ink,
+          'ki-segmented-track-bg': 'transparent',
           'ki-calendar-today-bg': ink,
           'ki-calendar-today-fg': ink,
           'ki-calendar-series-1': mark,
@@ -946,10 +960,14 @@ async function verifyCalendarPalette(
     expect(weeks).toHaveLength(5);
     let unavailable = 0;
     for (const week of weeks) {
+      expect(styles(week).borderTopWidth).toBeGreaterThan(0);
+      checkRatio('week divider', contrast(styles(week).borderTopColor, paintedBackdrop(week)), 3);
       const slots = week.children.filter((node) => typeof node !== 'string');
       expect(slots).toHaveLength(7);
-      for (const slot of slots) {
-        checkBorder('day slot border', slot);
+      for (const [index, slot] of slots.entries()) {
+        expect(styles(slot).borderStartWidth ?? 0).toBe(index === 0 ? 0 : 1);
+        if (index > 0)
+          checkRatio('day slot border', contrast(styles(slot).borderStartColor, backing), 3);
         if (slot.props.role !== 'cell') {
           expect(slot.children).toHaveLength(0);
           expect(slot.props.onPress).toBeUndefined();
@@ -979,9 +997,19 @@ async function verifyCalendarPalette(
         if (phase === 'pressed') await fireEvent(button(name), 'pressIn');
         if (phase === 'released') await fireEvent(button(name), 'pressOut');
         const control = controlPaint(name);
-        const label = checkVisibleLabel(button(name), caption, phase);
+        const arrow = name === 'Previous period' || name === 'Next period';
+        const label = arrow ? undefined : checkVisibleLabel(button(name), caption, phase);
+        if (arrow) {
+          const glyph = periodGlyph(button(name));
+          checkRatio(
+            `${name} ${phase} glyph`,
+            contrast(svgStrokeColor(glyph), paintedBackdrop(glyph)),
+            4.5,
+          );
+        }
         checkOutline(`${name} ${phase} outline`, control);
-        checkBorder(`${name} ${phase} border`, control);
+        if (name === 'Today') checkBorder(`${name} ${phase} border`, control);
+        else expect(paintColor(readStyle(control).borderColor).opacity).toBe(0);
         expect(readStyle(control).transform).toBeUndefined();
         const cues = pressCues(control);
         if (phase === 'pressed' && contrastRatio(restingFill, paintedFill(control)) < 3) {
@@ -1004,7 +1032,7 @@ async function verifyCalendarPalette(
         if ((name === 'Week' || name === 'Day') && phase === 'rest') {
           expect(readStyle(control).backgroundColor).toBe(unselectedViewFill);
         }
-        if (name.includes('Review')) {
+        if (name.includes('Review') && label) {
           const paint = eventMarkPaint(button(name), size, markBand, readMarkParts, readStyle);
           checkLayoutArea(
             button(name),
@@ -1028,7 +1056,9 @@ async function verifyCalendarPalette(
       const restPaint = paintedBackdrop(label());
       const checkCues = (phase: string) => {
         expect(state(button(name)).selected).toBe(selected);
-        expect(readStyle(label()).textDecorationLine).toBe(selected ? 'underline' : undefined);
+        expect(readStyle(label()).textDecorationLine).toBe(
+          selected || today ? 'underline' : undefined,
+        );
         const numeral = checkVisibleLabel(button(name), String(number), phase);
         const marks = todayMarks(button(name));
         expect(marks).toHaveLength(today ? 1 : 0);

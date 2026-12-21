@@ -8,6 +8,7 @@ import { I18nManager } from 'react-native';
 import { KiList } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
 import { KiSwitch } from '@kimen/react-native/ki-switch';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-list';
 import { tokens as itemTokens } from '@kimen/react-native/theme/onmars/ki-list-item';
 import { tokens as switchTokens } from '@kimen/react-native/theme/onmars/ki-switch';
@@ -16,6 +17,7 @@ import { tokens as materialList } from '@kimen/react-native/theme/material3/ki-l
 import { tokens as materialItem } from '@kimen/react-native/theme/material3/ki-list-item';
 
 import { first, hosts, renderThemed, styles, themed } from './support.js';
+import { formContrast } from '../src/form-contrast.js';
 import { accessories, accessoryTheme, activationPaths } from './list-accessory-cases.js';
 
 const theme = { groups: [tokens, itemTokens] };
@@ -107,6 +109,57 @@ it.each(accessories)(
       change.mockClear();
       await press(screen.getByRole(role, { name }));
       expect(change.mock.calls).toEqual([args]);
+    }
+  },
+);
+
+it('S7 S10 composes compact padding with multiline typography and the touch floor', async () => {
+  const rows = (
+    <KiList selection="multiple">
+      <KiListItem secondary="Design">Ana Garcia</KiListItem>
+      <KiListItem>Luis Perez</KiListItem>
+    </KiList>
+  );
+  const view = await renderThemed(rows, theme);
+  const ana = () => screen.getByRole('checkbox', { name: 'Ana Garcia' });
+  const detail = () => screen.getByText('Design', { includeHiddenElements: true });
+  expect(styles(detail()).fontWeight).toBe(500);
+  expect(styles(ana()).paddingBlock).toBe(10);
+  await view.rerender(themed(rows, { ...theme, density: 'compact' }));
+  expect(styles(ana()).paddingBlock).toBe(7.5);
+  expect(styles(ana()).minHeight).toBeLessThan(56);
+  expect(
+    styles(screen.getByRole('checkbox', { name: 'Luis Perez' })).minHeight,
+  ).toBeGreaterThanOrEqual(44);
+  await view.rerender(
+    themed(rows, {
+      ...theme,
+      theme: (options) => selectNativeTheme({ ...options, boldText: true }),
+    }),
+  );
+  expect(styles(detail()).fontWeight).toBe(800);
+});
+
+it.each(['light', 'dark'] as const)(
+  'S14 draws a contrasting Material 3 list frame in %s increased contrast',
+  async (scheme) => {
+    const select = (settings: Parameters<typeof material>[0]) =>
+      material({ ...settings, increasedContrast: true });
+    await renderThemed(
+      <KiList label="Results">
+        <KiListItem>Report</KiListItem>
+      </KiList>,
+      {
+        scheme,
+        theme: select,
+        groups: [materialList, materialItem],
+      },
+    );
+    const frame = styles(screen.getByLabelText('Results'));
+    const base = select({ scheme }).tokens['ki-surface-base'];
+    expect(frame.borderWidth).toBe(1);
+    for (const surface of [base, String(frame.backgroundColor)]) {
+      expect(formContrast(String(frame.borderColor), surface, base)).toBeGreaterThanOrEqual(3);
     }
   },
 );

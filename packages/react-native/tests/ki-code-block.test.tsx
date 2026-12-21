@@ -79,6 +79,7 @@ it('S1 S8 S18 paints TypeScript runs with a hidden header and keeps the original
   ] as const) {
     expect(styles(screen.getByText(run, hidden)).color).toBe(color);
   }
+  expect(styles(screen.getByText('// notes', hidden)).fontStyle).toBe('italic');
   const keyword = screen.getByText('const', hidden);
   expect(keyword.parent?.children).toContain(keyword);
   expect(styles(keyword.parent ?? keyword).color).toBe(KiCodeBlockTokens.select({})['ki-code-fg']);
@@ -147,6 +148,12 @@ it('S1 S2 S7 S8 S9 S10 S15 shows literal, named source with a decorative gutter 
   );
   const area = screen.getByLabelText('main.txt, txt');
   expect(area.props.accessibilityHint).toBe('Highlighted lines: 2');
+  expect(styles(area).flexGrow).toBe(1);
+  const viewport = hosts('RCTScrollView').find(
+    (node) => node.props.horizontal === true || node.props.alwaysBounceHorizontal === true,
+  );
+  expect(viewport?.queryAll((node) => styles(node).flexGrow === 1).length).toBeGreaterThan(0);
+  expect(hosts('View').some((node) => styles(node).borderBottomWidth === 1)).toBe(true);
   expect(screen.getByText('literal <tag>')).toBeOnTheScreen();
   expect(screen.getByText('second')).toBeOnTheScreen();
   expect(screen.queryByText('2')).toBeNull();

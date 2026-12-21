@@ -5,7 +5,7 @@ import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Fragment, useState } from 'react';
-import { Dimensions, I18nManager, Pressable, Text } from 'react-native';
+import { Animated, Dimensions, I18nManager, Pressable, Text } from 'react-native';
 import { first, announce, hosts, renderThemed, styles, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { KiReasoning } from '@kimen/react-native/ki-reasoning';
@@ -196,4 +196,25 @@ it('S10 keeps the open reasoning summary and rule visible in increased contrast'
     ),
   ).toBeGreaterThanOrEqual(4.5);
   expect(formContrast(String(styles(rule).borderStartColor), page, page)).toBeGreaterThanOrEqual(3);
+});
+
+it('S9 S12 distinguishes a held summary and stops the thinking animation under reduced motion', async () => {
+  const view = await renderThemed(<KiReasoning />, options);
+  const summary = () => screen.getByRole('button', { name: 'Thinking…' });
+  const rest = styles(summary()).backgroundColor;
+  expect(Animated.loop).toHaveBeenCalled();
+  await fireEvent(summary(), 'pressIn');
+  expect(styles(summary()).backgroundColor).not.toBe(rest);
+  expect(styles(summary()).transform).toEqual([{ scale: 0.98 }]);
+  await fireEvent(summary(), 'pressOut');
+  expect(styles(summary()).backgroundColor).toBe(rest);
+  jest.mocked(Animated.loop).mockClear();
+  await view.rerender(
+    themed(<KiReasoning />, {
+      ...options,
+      theme: (input) => selectNativeTheme({ ...input, reducedMotion: true }),
+    }),
+  );
+  expect(styles(screen.getByText('Thinking…')).color).toBe('#5e5953');
+  expect(Animated.loop).not.toHaveBeenCalled();
 });

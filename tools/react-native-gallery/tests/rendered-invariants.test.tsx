@@ -3,7 +3,7 @@ import { expect, it } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import Svg, { Path, Polygon, Polyline } from 'react-native-svg';
+import Svg, { Circle, Line, Path, Polygon, Polyline } from 'react-native-svg';
 import type { FixtureNode } from '../src/model';
 import {
   inspectAuthored,
@@ -328,5 +328,84 @@ it.each([false, true])(
             expect.stringContaining('text: Unrelated label'),
           ],
     );
+  },
+);
+
+it.each([
+  [
+    'ki-checkpoint',
+    'kimen-checkpoint-rule',
+    <Line x1={0} x2={20} y1={1} y2={1} stroke="#eeeeee" />,
+  ],
+  [
+    'ki-context-meter',
+    'kimen-context-capacity-ring',
+    <Circle cx={10} cy={10} r={8} fill="none" stroke="#eeeeee" />,
+  ],
+] as const)(
+  'S1 audits %s text and other glyphs alongside supplementary graphics',
+  async (tag, id, shape) => {
+    await render(
+      <View testID="example">
+        <View
+          testID={id}
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <Svg width={20} height={20}>
+            {shape}
+          </Svg>
+        </View>
+        <Text style={{ color: '#ffffff' }}>Meaningful text</Text>
+        <Svg width={20} height={20}>
+          <Path d="M4 20L20 4" fill="none" stroke="#ffffff" />
+        </Svg>
+      </View>,
+    );
+    const violations: string[] = [];
+    inspectRenderedTree(screen.getByTestId('example'), { ...fixture, tag }, '#ffffff', violations);
+    expect(violations).toEqual([
+      'text: Meaningful text 1.00:1 below 4.5:1',
+      'glyph: M4 20L20 4 1.00:1 below 3:1',
+    ]);
+  },
+);
+
+it.each(['#222222', '#ffffff', 'transparent'])(
+  'S1 audits the prompt placeholder actually painted by its mirror (%s)',
+  async (color) => {
+    await render(
+      <View testID="example">
+        <Text
+          testID="kimen-prompt-input-mirror"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          style={{ color, position: 'absolute' }}
+        >
+          Ask a question
+        </Text>
+        <TextInput
+          accessibilityLabel="Composer"
+          placeholder="Ask a question"
+          placeholderTextColor="transparent"
+          value=""
+          onChangeText={() => undefined}
+        />
+      </View>,
+    );
+    const violations: string[] = [];
+    inspectRenderedTree(
+      screen.getByTestId('example'),
+      { ...fixture, tag: 'ki-prompt-input' },
+      '#ffffff',
+      violations,
+    );
+    if (color === '#222222') expect(violations).toEqual([]);
+    else
+      expect(violations).toContainEqual(
+        expect.stringMatching(/^text: .* (?:has no visible paint|1\.00:1 below 4\.5:1)$/u),
+      );
   },
 );

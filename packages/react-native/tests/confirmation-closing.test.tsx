@@ -9,7 +9,7 @@ import { action, first, hosts, modal, modalContainer, styles } from './overlay-s
 
 import { Animated, Platform } from 'react-native';
 
-const { renderOverlay } = compositeTests('ki-confirmation', 'ki-checkbox', 'ki-dialog');
+const { renderOverlay } = compositeTests('ki-confirmation', 'ki-note', 'ki-checkbox', 'ki-dialog');
 
 it.each(['android', 'ios'] as const)(
   'S8 plays the exit and rejects a queued decision on %s',

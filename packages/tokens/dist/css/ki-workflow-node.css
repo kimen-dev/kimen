@@ -57,4 +57,18 @@
 --ki-workflow-node-port-ring:var(--ki-status-ring-width);
 --ki-workflow-node-port-size:var(--ki-space-lg);
 --ki-workflow-node-size-unit:var(--ki-button-md-height);
+--ki-contrast-more-card-outlined-border:var(--ki-outline-strong);
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  :where([data-ki-theme]) {
+--ki-card-outlined-border:var(--ki-contrast-more-card-outlined-border) !important;
+  }
+}
+
+:root:where([data-ki-contrast='more']),
+:where([data-ki-theme]:is([data-ki-contrast='more'])),
+:where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
+--ki-card-outlined-border:var(--ki-contrast-more-card-outlined-border) !important;
 }

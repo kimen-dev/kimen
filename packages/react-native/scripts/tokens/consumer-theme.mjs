@@ -7,7 +7,7 @@ import { cssColorString, resolvedColorMix } from '../../../tokens/theme-checker/
 import schema from '../../src/generated/consumer-theme-schema.json' with { type: 'json' };
 import { createGroup, createTheme } from './consumer-theme-runtime.mjs';
 import { markdownHeadings, projectNativeProfile } from './project-native-profile.mjs';
-import { splitThemeData } from './profile-data.mjs';
+import { isSharedPresentationToken, splitThemeData } from './profile-data.mjs';
 
 const {
   referenceTheme,
@@ -34,14 +34,13 @@ function tokenInventory() {
     ['semantic', semantic],
     ...components.map((tag) => [tag, load(`${reference}/${tag}.js`).tokens.select({})]),
   ];
-  // A composite's group can carry tokens it composes (ki-form carries the card and
-  // button paint); each token still belongs to the group its name starts with.
-  const owners = {};
-  for (const [owner, tokens] of entries) {
-    for (const name of Object.keys(tokens)) {
-      if (!Object.hasOwn(owners, name) || name.startsWith(`${owner}-`)) owners[name] = owner;
-    }
-  }
+  const owners = Object.fromEntries(
+    entries.flatMap(([owner, tokens]) =>
+      Object.keys(tokens)
+        .filter((name) => !isSharedPresentationToken(owner, name))
+        .map((name) => [name, owner]),
+    ),
+  );
   const relative = {
     ratios: new Set(),
     percentages: new Set(['ki-button-inline-size']),

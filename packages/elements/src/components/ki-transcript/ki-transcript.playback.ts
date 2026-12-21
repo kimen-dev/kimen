@@ -33,3 +33,12 @@ export function transcriptCopyText(cues: readonly KiTranscriptSegment[]): string
     )
     .join('\n');
 }
+
+export function transcriptSpeakerInitials(speaker: string | undefined): string | undefined {
+  return speaker
+    ?.trim()
+    .split(/\s+/u)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0])
+    .join('');
+}

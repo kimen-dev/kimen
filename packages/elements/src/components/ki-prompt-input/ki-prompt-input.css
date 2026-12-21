@@ -152,10 +152,24 @@ button ki-icon {
   color: var(--ki-button-quaternary-neutral-rest-fg, var(--ki-button-ghost-neutral-rest-fg));
 }
 
+[part="send"],
+[part="stop"] {
+  border-radius: var(--ki-prompt-input-action-radius);
+}
+
 [part="send"] {
-  border-color: var(--ki-button-primary-neutral-rest-border);
-  background-color: var(--ki-button-primary-neutral-rest-bg);
-  color: var(--ki-button-primary-neutral-rest-fg);
+  border-color: var(
+    --ki-prompt-input-send-rest-border,
+    var(--ki-button-primary-neutral-rest-border)
+  );
+  background-color: var(--ki-prompt-input-send-rest-bg, var(--ki-button-primary-neutral-rest-bg));
+  color: var(--ki-prompt-input-send-rest-fg, var(--ki-button-primary-neutral-rest-fg));
+}
+
+[part="stop"] {
+  border-color: var(--ki-prompt-input-stop-rest-border);
+  background-color: var(--ki-prompt-input-stop-rest-bg);
+  color: var(--ki-prompt-input-stop-rest-fg);
 }
 
 button:disabled {
@@ -163,6 +177,18 @@ button:disabled {
   background-color: var(--ki-button-primary-neutral-disabled-bg);
   color: var(--ki-button-primary-neutral-disabled-fg);
   cursor: default;
+}
+
+[part="send"]:disabled {
+  border-color: var(--ki-prompt-input-send-disabled-border);
+  background-color: var(--ki-prompt-input-send-disabled-bg);
+  color: var(--ki-prompt-input-send-disabled-fg);
+}
+
+[part="stop"]:disabled {
+  border-color: var(--ki-prompt-input-stop-disabled-border);
+  background-color: var(--ki-prompt-input-stop-disabled-bg);
+  color: var(--ki-prompt-input-stop-disabled-fg);
 }
 
 @media (hover: hover) {
@@ -198,7 +224,16 @@ button:not(:disabled):is(:active, [data-ki-pressed]) {
 }
 
 [part="send"]:not(:disabled):is(:active, [data-ki-pressed]) {
-  background-color: var(--ki-button-primary-neutral-active-bg);
+  background-color: var(
+    --ki-prompt-input-send-active-bg,
+    var(--ki-button-primary-neutral-active-bg)
+  );
+  color: var(--ki-prompt-input-send-active-fg);
+}
+
+[part="stop"]:not(:disabled):is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-prompt-input-stop-active-bg);
+  color: var(--ki-prompt-input-stop-active-fg);
 }
 
 @media (prefers-reduced-motion: no-preference) {

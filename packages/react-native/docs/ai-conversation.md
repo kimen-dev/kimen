@@ -20,7 +20,7 @@ Its label, bottom offset and shadow can be provided by the host and theme.
 
 ## History
 
-`KiConversationList` uses the conversation-list, menu and menu-item groups.
+`KiConversationList` uses the conversation-list, menu, menu-item, button and spinner groups. Add the input group when search is enabled.
 Supply items with a stable `id`, a title and an update timestamp. Use
 `current` to identify the open conversation. The row announces that state in
 words through the localized `currentLabel` template.

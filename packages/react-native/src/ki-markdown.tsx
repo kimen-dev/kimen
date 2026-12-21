@@ -271,8 +271,8 @@ export function KiMarkdown(props: KiMarkdownProps) {
       case 'table': {
         const columns = block.header.map(inlinePlainText);
         return (
-          <ScrollView horizontal>
-            <View role="table">
+          <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
+            <View role="table" style={{ flexGrow: 1, minWidth: cellWidth * block.header.length }}>
               {[block.header, ...block.rows].map((row, rowIndex) => (
                 <View key={rowIndex}>
                   <View
@@ -303,7 +303,8 @@ export function KiMarkdown(props: KiMarkdownProps) {
                         <View
                           key={column}
                           style={{
-                            width: cellWidth,
+                            minWidth: cellWidth,
+                            flex: 1,
                             paddingHorizontal: gap,
                             paddingVertical: listGap,
                           }}
@@ -323,7 +324,7 @@ export function KiMarkdown(props: KiMarkdownProps) {
                       );
                     })}
                   </View>
-                  <View style={separatorBoundary(borderWidth, strongEdge)} />
+                  <View style={separatorBoundary(borderWidth, tokens['ki-outline-low-em'])} />
                 </View>
               ))}
             </View>

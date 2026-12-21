@@ -1,6 +1,7 @@
 // @native:ki-transcript
 // @spec:228-ki-transcript
 import { KiTranscript } from '@kimen/react-native/ki-transcript';
+import { tokens as avatar } from '@kimen/react-native/theme/onmars/ki-avatar';
 import { tokens as transcript } from '@kimen/react-native/theme/onmars/ki-transcript';
 import { tokens as input } from '@kimen/react-native/theme/onmars/ki-input';
 import { tokens as copy } from '@kimen/react-native/theme/onmars/ki-copy-button';
@@ -11,9 +12,11 @@ import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { AccessibilityInfo, Platform } from 'react-native';
+import { formContrast } from '../src/form-contrast.js';
+import { increasedTheme } from './visual-contrast.fixture.js';
 import { announce, first, hosts, renderThemed, styles, themed } from './support.js';
 
-const transcriptGroups = [transcript, input, copy, icon, button, iconButton, spinner];
+const transcriptGroups = [avatar, transcript, input, copy, icon, button, iconButton, spinner];
 const options = { groups: transcriptGroups };
 const segments = [
   { start: 0, end: 4, speaker: 'Ana', text: 'Start here.' },
@@ -59,7 +62,10 @@ it('S4 searches by speaker and resets a hidden search while keeping the copy sou
   const view = await renderThemed(transcriptWithSearch(true), options);
   await fireEvent.changeText(screen.getByLabelText('Search the transcript'), 'leo');
   expect(screen.queryByText('Ana')).toBeNull();
+  expect(screen.queryByText('A', { includeHiddenElements: true })).toBeNull();
   expect(screen.getByText('Leo')).toBeOnTheScreen();
+  expect(screen.getByText('L', { includeHiddenElements: true })).toBeOnTheScreen();
+  expect(screen.queryByText('L')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Copy transcript' }));
   expect(writeClipboard).toHaveBeenCalledWith('0:00 Ana Start here.\n0:04 Leo Continue.');
   await view.rerender(themed(transcriptWithSearch(false), options));
@@ -93,4 +99,29 @@ it('S5 reads WebVTT as literal captions and skips blocked or superseded requests
   );
   expect(screen.getByText('No transcript available')).toBeOnTheScreen();
   expect(read).toHaveBeenCalledTimes(1);
+});
+
+it('S1 S3 S6 paints the panel edge and compact cue hierarchy without an empty status row', async () => {
+  await renderThemed(<KiTranscript segments={segments} testID="transcript" />, options);
+  expect(styles(screen.getByTestId('transcript')).borderWidth).toBeGreaterThan(0);
+  expect(screen.getByText('Ana')).toHaveStyle({ fontWeight: 700 });
+  expect(screen.getByText('A', { includeHiddenElements: true })).toBeOnTheScreen();
+  expect(screen.queryByText('A')).toBeNull();
+  expect(screen.getByText('0:00')).toHaveStyle({ color: '#ad411c' });
+  expect(
+    styles(first(hosts('View').filter((node) => node.props.role === 'listitem'))).alignItems,
+  ).toBe('flex-start');
+  expect(hosts('Text').filter((node) => node.props.children === '')).toHaveLength(0);
+});
+
+it('S3 strengthens the panel enclosure in dark increased contrast', async () => {
+  await renderThemed(<KiTranscript segments={segments} testID="transcript" />, {
+    ...options,
+    scheme: 'dark',
+    theme: increasedTheme,
+  });
+  const style = styles(screen.getByTestId('transcript'));
+  expect(
+    formContrast(String(style.borderColor), String(style.backgroundColor), '#22201d'),
+  ).toBeGreaterThanOrEqual(3);
 });

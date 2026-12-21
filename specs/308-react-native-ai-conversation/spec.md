@@ -184,7 +184,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S20 | Applies | Stop and writing status appear without animation. |
 | S21 | Adapted | Native editor focus paints the composer ring. |
 | S22 | Adapted | The composer fills available row width and retains its content height in a bounded column. Draft growth preserves the allocated width. |
-| S23 | Adapted | Native content height grows until the themed maximum before enabling internal scroll. |
+| S23 | Adapted | **Device check.** At 200% text in onmars and Material 3, the initial wrapping draft and streaming placeholder remain fully visible below the themed maximum. Longer drafts scroll only after reaching it. |
 | S24 | Adapted | Native attachment, send and stop controls paint their own focus rings. |
 | S25 | Adapted | The onmars composer uses the shared large corner and minimum control height tokens. |
 | S26 | Adapted | Typing the trigger emits the shared request and exposes the results as separately accessible options. |

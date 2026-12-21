@@ -171,14 +171,17 @@ export function KiTable(props: KiTableProps): ReactElement | null {
   } = content;
   const touch = tokens['ki-control-size-touch'];
   const padding = tokens['ki-table-cell-padding-inline'];
-  const baseWidth = tokens['ki-layout-spacing-22xl'];
+  const baseWidth = tokens['ki-layout-spacing-22xl'] * Math.max(1, window.fontScale);
   const checkWidth = options.selectable ? touch : tokens['ki-layout-spacing-zero'];
-  const frameWidth = Math.max(available ?? window.width, columns.length * baseWidth + checkWidth);
+  const frameWidth = Math.max(
+    (available ?? window.width) - 2 * tokens['ki-table-border-width'],
+    columns.length * baseWidth + checkWidth,
+  );
   const columnWidth = (frameWidth - checkWidth) / Math.max(1, columns.length);
   const rowHeight =
     tokens[options.density === 'compact' ? 'ki-table-row-height-compact' : 'ki-table-row-height'];
   const header = { ...typography['caption-2'], color: tokens['ki-table-header-fg'], flexShrink: 1 };
-  const border = tokens['ki-text-high-em'];
+  const border = tokens['ki-table-border'];
   const separator = separatorBoundary(tokens['ki-table-border-width'], border);
   const bg = tokens['ki-table-bg'];
   const useGradient = !increasedContrast && !reducedTransparency;
@@ -211,11 +214,15 @@ export function KiTable(props: KiTableProps): ReactElement | null {
   }
 
   function checkbox(key: string | null, checked: boolean | 'mixed', label: string) {
+    const disabled = key === null && records.size === 0;
+    const state = checked === 'mixed' ? 'indeterminate' : checked ? 'checked' : 'unchecked';
+    const palette = `ki-checkbox-${state}-${disabled ? 'disabled' : 'rest'}` as const;
+    const dimension = tokens['ki-checkbox-control-size'];
     return (
       <DataAction
         role="checkbox"
         label={label}
-        state={{ checked, disabled: key === null && records.size === 0 }}
+        state={{ checked, disabled }}
         onActivate={() => {
           select(key, checked !== true);
         }}
@@ -225,17 +232,24 @@ export function KiTable(props: KiTableProps): ReactElement | null {
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           style={{
-            width: tokens['ki-table-sort-glyph-size'] + tokens['ki-layout-spacing-xs'],
-            height: tokens['ki-table-sort-glyph-size'] + tokens['ki-layout-spacing-xs'],
+            width: dimension,
+            height: dimension,
             alignItems: 'center',
             justifyContent: 'center',
-            borderWidth: tokens['ki-control-border-width'],
-            borderRadius: tokens['ki-control-radius-item'],
-            borderColor: border,
-            backgroundColor: checked ? border : bg,
+            borderWidth: tokens['ki-checkbox-border-width'],
+            borderRadius: tokens['ki-checkbox-radius'],
+            borderColor: tokens[`${palette}-border`],
+            backgroundColor: tokens[`${palette}-bg`],
           }}
         >
-          {checked && glyph(checked === 'mixed' ? 'minus' : 'check', bg)}
+          {checked && (
+            <DecorativeGlyph
+              name={checked === 'mixed' ? 'minus' : 'check'}
+              size={dimension}
+              ink={tokens[`${palette}-fg`]}
+              strokeWidth={tokens['ki-control-border-width']}
+            />
+          )}
         </View>
       </DataAction>
     );
@@ -253,6 +267,7 @@ export function KiTable(props: KiTableProps): ReactElement | null {
         role="row"
         accessibilityState={selectableKey === undefined ? undefined : { selected: checked }}
       >
+        <View style={separator} />
         <View
           style={{
             flexDirection: 'row',
@@ -320,7 +335,6 @@ export function KiTable(props: KiTableProps): ReactElement | null {
             );
           })}
         </View>
-        <View style={separator} />
       </View>
     );
   }
@@ -335,6 +349,7 @@ export function KiTable(props: KiTableProps): ReactElement | null {
           : undefined,
       }}
     >
+      {caption && <View style={separator} />}
       <View role="row" style={{ flexDirection: 'row', direction }}>
         {options.selectable &&
           checkbox(null, selectionStatus, localized('selectAllLabel', options.selectAllLabel))}
@@ -363,7 +378,7 @@ export function KiTable(props: KiTableProps): ReactElement | null {
               style={{ ...style, justifyContent: numeric ? 'flex-end' : 'flex-start' }}
             >
               <Text style={header}>{label}</Text>
-              {glyph(sortGlyph(sortDirection), border)}
+              {glyph(sortGlyph(sortDirection), tokens['ki-table-header-fg'])}
             </DataAction>
           ) : (
             <View key={index} style={style}>
@@ -374,7 +389,6 @@ export function KiTable(props: KiTableProps): ReactElement | null {
           );
         })}
       </View>
-      <View style={separator} />
     </View>
   );
 
@@ -397,6 +411,8 @@ export function KiTable(props: KiTableProps): ReactElement | null {
           ? gradientPaint(tokens['ki-table-bg-image'], tokens['ki-table-fg'])
           : undefined,
         borderRadius: tokens['ki-table-radius'],
+        borderColor: border,
+        borderWidth: tokens['ki-table-border-width'],
       }}
     >
       {caption && (

@@ -863,6 +863,7 @@
 --ki-tooltip-rich-heading-gap:var(--ki-layout-spacing-xxs);
 --ki-contrast-more-card-border-width:var(--ki-size-border-hairline);
 --ki-contrast-more-card-border-color:var(--ki-outline-strong);
+--ki-contrast-more-table-border:var(--ki-outline-strong);
 --ki-contrast-more-tooltip-border-color:var(--ki-outline-strong);
 --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
 }
@@ -885,6 +886,7 @@
   :where([data-ki-theme]) {
 --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
 --ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
+--ki-table-border:var(--ki-contrast-more-table-border) !important;
 --ki-tooltip-border-color:var(--ki-contrast-more-tooltip-border-color) !important;
   }
 }
@@ -894,5 +896,6 @@
 :where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
 --ki-card-border-color:var(--ki-contrast-more-card-border-color) !important;
 --ki-card-border-width:var(--ki-contrast-more-card-border-width) !important;
+--ki-table-border:var(--ki-contrast-more-table-border) !important;
 --ki-tooltip-border-color:var(--ki-contrast-more-tooltip-border-color) !important;
 }

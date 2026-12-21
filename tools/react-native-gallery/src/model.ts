@@ -4,6 +4,7 @@ import type {
   NativeScheme,
   NativeThemeSource,
   NativeTokenGroup,
+  NativeTokens,
 } from '@kimen/react-native/theme';
 import type { AccessibilityRole, Role } from 'react-native';
 
@@ -117,10 +118,12 @@ export interface FixtureNode {
   readonly tag: string;
   readonly state?: FixtureState;
   readonly fieldName?: string;
+  readonly messageAction?: 'good' | 'bad';
   readonly direction?: 'ltr' | 'rtl';
   readonly clockOffset?: number;
   readonly conversationDayOffsets?: Readonly<Record<string, number>>;
   readonly expectedText?: readonly string[];
+  readonly tokenOverrides?: Partial<NativeTokens>;
   readonly props: Readonly<Record<string, unknown>>;
   readonly children: readonly Fixture[];
   readonly slots: Readonly<Record<string, readonly Fixture[]>>;

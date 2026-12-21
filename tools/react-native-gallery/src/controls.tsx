@@ -26,24 +26,51 @@ export function GalleryText({
   children,
   heading = false,
   strong = false,
+  summary = false,
 }: {
   readonly children: ReactNode;
   readonly heading?: boolean;
   readonly strong?: boolean;
+  readonly summary?: boolean;
 }) {
-  const { tokens, typography } = useKimenTheme();
-  const { fontSize, fontWeight, lineHeight } = typography[heading ? 'title-2' : 'body-2'];
+  const { tokens, typography, boldText } = useKimenTheme();
+  const { fontFamily, fontSize, fontWeight, lineHeight } =
+    typography[summary ? 'body-1' : heading ? 'title-2' : 'body-2'];
   return (
     <Text
       allowFontScaling
       {...(heading ? { accessibilityRole: 'header' as const } : {})}
       style={{
         color: tokens['ki-text-high-em'],
+        ...(summary ? { fontFamily } : {}),
         fontSize,
-        fontWeight: strong ? tokens['ki-typography-weight-body-bold'] : fontWeight,
+        fontWeight: summary
+          ? boldText
+            ? tokens['ki-typography-weight-body-bold']
+            : tokens['ki-typography-weight-body-medium']
+          : strong
+            ? tokens['ki-typography-weight-body-bold']
+            : fontWeight,
         lineHeight,
       }}
     >
+      {children}
+    </Text>
+  );
+}
+
+/** An authored standalone link inherits its ink, decoration and weight from KiLink. */
+export function GalleryLinkText({
+  children,
+  role,
+}: {
+  readonly children: string;
+  readonly role: 'body-1' | 'title-1';
+}) {
+  const { typography } = useKimenTheme();
+  const { fontSize, lineHeight } = typography[role];
+  return (
+    <Text allowFontScaling style={{ fontSize, lineHeight }}>
       {children}
     </Text>
   );

@@ -116,3 +116,80 @@ describe('advanced chart review regressions', () => {
     expect(plot.targets.map(({ title }) => title)).toEqual(axes);
   });
 });
+
+describe('native chart target geometry S13', () => {
+  it('extends the point radius to a 44-unit target and still chooses the nearest point', () => {
+    const targets = [
+      { point: [50, 50] as [number, number], title: 'First', values: [] },
+      { point: [60, 50] as [number, number], title: 'Second', values: [] },
+    ];
+    expect(hitTest(targets, 50, 70, false)).toBe(-1);
+    expect(hitTest(targets, 50, 70, false, 44)).toBe(0);
+    expect(hitTest(targets, 80, 50, false, 44)).toBe(1);
+  });
+
+  it('extends donut annulus activation to 44 units while retaining angular order', () => {
+    const targets = [
+      {
+        point: [120, 100] as [number, number],
+        title: 'First',
+        values: [],
+        arc: {
+          center: [100, 100] as [number, number],
+          inner: 32,
+          outer: 50,
+          start: 0,
+          end: Math.PI,
+        },
+      },
+      {
+        point: [80, 100] as [number, number],
+        title: 'Second',
+        values: [],
+        arc: {
+          center: [100, 100] as [number, number],
+          inner: 32,
+          outer: 50,
+          start: Math.PI,
+          end: 2 * Math.PI,
+        },
+      },
+    ];
+    expect(hitTest(targets, 160, 100, false)).toBe(-1);
+    expect(hitTest(targets, 160, 100, false, 44)).toBe(0);
+    expect(hitTest(targets, 40, 100, false, 44)).toBe(1);
+  });
+});
+
+describe('S9 localized horizontal bar ticks', () => {
+  it.each([false, true])(
+    'widens narrow plots and reserves the end tick in direction RTL=%s',
+    (rtl) => {
+      const input = {
+        type: 'bar',
+        x: { field: 'period', type: 'nominal' },
+        y: { field: 'value', type: 'quantitative', format: { notation: 'standard' } },
+      } as const;
+      const model = prepareChart([{ period: 'Monday', value: 3000 }], input, new Map(), 'Other');
+      if (!model) throw new Error('Expected chart data');
+      const context = plotContext(model, 128, 200, rtl, model.x, model.y, 'de-DE');
+      const plot = drawPlot(
+        context,
+        { type: 'bar', orientation: 'horizontal' },
+        model.x,
+        model.y,
+        -1,
+        undefined,
+        model,
+      );
+      if (!plot?.width) throw new Error('Expected widened plot');
+      expect(plot.width).toBeGreaterThan(128);
+      const end = descendants(plot.grid).find(
+        (node) => node.tag === 'text' && node.children.includes('3.000'),
+      );
+      expect(end).toBeDefined();
+      const coordinate = Number(end?.attributes.x);
+      expect(rtl ? coordinate : plot.width - coordinate).toBeGreaterThanOrEqual(17.5);
+    },
+  );
+});

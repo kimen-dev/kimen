@@ -28,6 +28,53 @@ function mixColor(from: string, to: string, weight: number): string {
   return `rgba(${rgba.join(', ')})`;
 }
 
+interface DefaultFieldPaint {
+  shell: ViewStyle & {
+    backgroundColor: string;
+    borderColor: string;
+    borderStartWidth: number;
+    borderEndWidth: number;
+    borderTopWidth: number;
+    borderBottomWidth: number;
+  };
+  ink: string;
+  placeholder: string;
+}
+
+/** The shared default field treatment, also used by composite search fields. */
+export function defaultTextFieldAppearance(
+  tokens: NativeTokens,
+  tag: FieldTag,
+  metric: FieldMetric,
+  state: FieldState,
+  focused: boolean,
+): DefaultFieldPaint {
+  const activeFocus = focused && state !== 'disabled';
+  const borderState = state === 'focus' ? 'rest' : state;
+  return {
+    shell: {
+      borderRadius: tokens[`${metric}-radius`],
+      backgroundColor: tokens[`${tag}-${state}-bg`],
+      borderColor: tokens[`${tag}-${borderState}-border`],
+      borderStartWidth: tokens[`${tag}-border-inline-start-width`],
+      borderEndWidth: tokens[`${tag}-border-inline-end-width`],
+      borderTopWidth: tokens[`${tag}-border-block-start-width`],
+      borderBottomWidth: tokens[`${tag}-border-block-end-width`],
+      boxShadow:
+        state === 'invalid'
+          ? tokens[`${tag}-invalid-ring`]
+          : activeFocus
+            ? tokens[`${tag}-focus-ring-shadow`]
+            : undefined,
+      outlineColor: activeFocus ? tokens[`${tag}-focus-ring-color`] : undefined,
+      outlineWidth: activeFocus ? tokens[`${tag}-focus-ring-width`] : undefined,
+      outlineOffset: activeFocus ? tokens[`${tag}-focus-ring-offset`] : undefined,
+    },
+    ink: tokens[`${tag}-${state}-fg`],
+    placeholder: tokens[`${tag}-${state}-placeholder-fg`],
+  };
+}
+
 export function textFieldAppearance(
   tokens: NativeTokens,
   tag: FieldTag,
@@ -36,67 +83,54 @@ export function textFieldAppearance(
   state: FieldState,
   focused: boolean,
 ): { shell: ViewStyle; ink: string; placeholder: string } {
-  const variant = appearance === 'filled' || appearance === 'outlined' ? appearance : undefined;
-  const filled = variant === 'filled';
-  const outlinedWidth =
-    variant === 'outlined' ? tokens[`${tag}-appearance-border-width`] : undefined;
-  const restBorderState = state === 'focus' ? 'rest' : state;
-  const activeFocus = focused && state !== 'disabled';
-  const ringColor = tokens[`${tag}-focus-ring-color`];
-  const explicit = state === 'disabled' || state === 'invalid' ? undefined : variant;
+  const base = defaultTextFieldAppearance(tokens, tag, metric, state, focused);
+  if (appearance !== 'filled' && appearance !== 'outlined') return base;
+  const filled = appearance === 'filled';
+  const outlinedWidth = filled ? undefined : tokens[`${tag}-appearance-border-width`];
+  const explicit = state === 'disabled' || state === 'invalid' ? undefined : appearance;
   const stateMix = state === 'readonly' ? tokens[`${tag}-appearance-state-mix`] : 0;
-  const border = tokens[`${tag}-${restBorderState}-border`];
-  const background = tokens[`${tag}-${state}-bg`];
-  const ink = tokens[`${tag}-${state}-fg`];
-  const placeholder = tokens[`${tag}-${state}-placeholder-fg`];
   const borderColor = explicit
     ? mixColor(
         explicit === 'filled'
           ? tokens[`${tag}-filled-indicator`]
           : tokens[`${tag}-outlined-border`],
-        border,
+        base.shell.borderColor,
         stateMix,
       )
-    : border;
-  const radius = variant ? tokens[`${metric}-${variant}-radius`] : tokens[`${metric}-radius`];
+    : base.shell.borderColor;
+  const radius = tokens[`${metric}-${appearance}-radius`];
   const endRadius = filled ? radius * tokens[`${tag}-filled-end-radius-scale`] : undefined;
   const inlineWidth = filled ? tokens[`${tag}-filled-border-inline-width`] : outlinedWidth;
   const topWidth = filled ? tokens[`${tag}-filled-border-block-start-width`] : outlinedWidth;
   const bottomWidth = filled
     ? tokens[`${tag}-filled-border-block-end-width`]
-    : (outlinedWidth ?? tokens[`${tag}-border-block-end-width`]);
+    : (outlinedWidth ?? base.shell.borderBottomWidth);
   const strength = tokens[`${tag}-filled-focus-indicator-strength`];
-  const withIndicator = filled && activeFocus;
+  const withIndicator = filled && focused && state !== 'disabled';
   const focusedWidth =
     bottomWidth * (1 - strength) + tokens[`${tag}-filled-focus-width`] * strength;
 
   return {
     shell: {
+      ...base.shell,
       borderRadius: radius,
       borderBottomStartRadius: endRadius,
       borderBottomEndRadius: endRadius,
       backgroundColor: explicit
-        ? mixColor(tokens[`${tag}-${explicit}-bg`], background, stateMix)
-        : background,
+        ? mixColor(tokens[`${tag}-${explicit}-bg`], base.shell.backgroundColor, stateMix)
+        : base.shell.backgroundColor,
       borderColor,
-      borderStartWidth: inlineWidth ?? tokens[`${tag}-border-inline-start-width`],
-      borderEndWidth: inlineWidth ?? tokens[`${tag}-border-inline-end-width`],
-      borderTopWidth: topWidth ?? tokens[`${tag}-border-block-start-width`],
+      borderStartWidth: inlineWidth ?? base.shell.borderStartWidth,
+      borderEndWidth: inlineWidth ?? base.shell.borderEndWidth,
+      borderTopWidth: topWidth ?? base.shell.borderTopWidth,
       borderBottomWidth: withIndicator ? focusedWidth : bottomWidth,
-      borderBottomColor: withIndicator ? mixColor(borderColor, ringColor, strength) : undefined,
-      boxShadow:
-        state === 'invalid'
-          ? tokens[`${tag}-invalid-ring`]
-          : activeFocus
-            ? tokens[`${tag}-focus-ring-shadow`]
-            : undefined,
-      outlineColor: activeFocus ? ringColor : undefined,
-      outlineWidth: activeFocus ? tokens[`${tag}-focus-ring-width`] : undefined,
-      outlineOffset: activeFocus ? tokens[`${tag}-focus-ring-offset`] : undefined,
+      borderBottomColor: withIndicator
+        ? mixColor(borderColor, tokens[`${tag}-focus-ring-color`], strength)
+        : undefined,
     },
-    ink: explicit ? mixColor(tokens[`${tag}-${explicit}-fg`], ink, stateMix) : ink,
+    ink: explicit ? mixColor(tokens[`${tag}-${explicit}-fg`], base.ink, stateMix) : base.ink,
     placeholder: explicit
-      ? mixColor(tokens[`${tag}-${explicit}-placeholder-fg`], placeholder, stateMix)
-      : placeholder,
+      ? mixColor(tokens[`${tag}-${explicit}-placeholder-fg`], base.placeholder, stateMix)
+      : base.placeholder,
   };
 }
