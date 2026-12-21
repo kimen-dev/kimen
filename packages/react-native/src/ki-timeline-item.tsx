@@ -1,3 +1,5 @@
+import '#kimen-glyph/chevron-down';
+import '#kimen-glyph/chevron-up';
 import {
   formatTimelineDate,
   nextTimelineRefresh,
@@ -24,6 +26,7 @@ import type { HostInstance, StyleProp, TextStyle, ViewStyle } from 'react-native
 
 import { composeRefs } from './compose-refs.js';
 import { Control } from './control.js';
+import { DecorativeGlyph } from './decorative-glyph.js';
 import { useDisclosurePresentation } from './disclosure-presentation.js';
 import { committedFeedbackText } from './feedback-announcement.js';
 import { useForegroundClock } from './foreground-clock.js';
@@ -110,7 +113,16 @@ function wrapSummaryThenables(value: ReactNode, style: TextStyle): ReactNode {
 function SummaryContent({ children, style }: { children: ReactNode; style: TextStyle }): ReactNode {
   // React tracks suspension inside each branch before Children.map visits the arrays.
   const content = isSummaryThenable(children) ? use(children) : children;
-  return Children.map(wrapSummaryThenables(content, style), (child) => {
+  const inline: ReactNode[] = [];
+  for (const child of Children.toArray(wrapSummaryThenables(content, style))) {
+    const previous = inline.at(-1);
+    if ((typeof child === 'number' || typeof child === 'string') && typeof previous === 'string') {
+      inline[inline.length - 1] = previous + String(child);
+    } else {
+      inline.push(typeof child === 'number' ? String(child) : child);
+    }
+  }
+  return Children.map(inline, (child) => {
     if (!isValidElement<ComponentProps<typeof View> & { fallback?: ReactNode }>(child)) {
       return nativeContent(child, style);
     }
@@ -147,7 +159,7 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
   const { datetime, tone, iconName, start, children, details, detailsLabel, testID } =
     resolveKiTimelineItemProps(props);
   const localized = useLocalizer('ki-timeline-item');
-  const { tokens, direction, typography, increasedContrast, boldText } =
+  const { tokens, direction, typography, increasedContrast, boldText, theme } =
     useComponentTheme('ki-timeline');
   const timeline = use(TimelineContext);
   const register = timeline?.register;
@@ -284,7 +296,8 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
             <Control
               label={detailName}
               role="button"
-              variant="quaternary"
+              variant={theme === 'onmars' ? 'secondary' : 'quaternary'}
+              borderless={theme !== 'onmars'}
               tone="neutral"
               size="sm"
               state={{ expanded }}
@@ -293,7 +306,15 @@ export function KiTimelineItem(props: KiTimelineItemProps): ReactElement {
               }}
             >
               {(color) => (
-                <Text style={{ ...contentStyle, color, flexShrink: 1 }}>{detailName}</Text>
+                <>
+                  <Text style={{ ...contentStyle, color, flexShrink: 1 }}>{detailName}</Text>
+                  <DecorativeGlyph
+                    name={expanded ? 'chevron-up' : 'chevron-down'}
+                    size={tokens['ki-button-sm-icon-size']}
+                    ink={color}
+                    strokeWidth={tokens['ki-glyph-stroke-width']}
+                  />
+                </>
               )}
             </Control>
           </GroupedControl.Provider>
