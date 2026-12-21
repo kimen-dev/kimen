@@ -528,6 +528,14 @@ const exercises = {
       event(label('Message Kimen Assistant'), 'submitEditing'),
       activated('A useful draft'),
     ],
+    'state-2': [
+      visible(displayValue('Summarise the incidents and flag recurring ones.')),
+      prop(label('Draft with attachments'), 'scrollEnabled', false),
+    ],
+    'state-4': [
+      prop(label('Next message'), 'placeholder', 'Prepare your next message'),
+      prop(label('Next message'), 'scrollEnabled', false),
+    ],
     'dismiss-mentions': [
       type(label('Draft with a file mention'), '@re'),
       visible(role('option', 'report.csv')),

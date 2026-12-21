@@ -269,7 +269,12 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
       if (textTags.has(tag) && nested.every((child) => typeof child === 'string'))
         return nested.join(' ');
       if (headingTag.test(tag)) return { tag: 'heading', props: {}, slots: {}, children: nested };
-      return { tag: 'group', props: {}, slots: {}, children: nested };
+      return {
+        tag: 'group',
+        props: tag === 'ol' ? { ordered: true } : {},
+        slots: {},
+        children: nested,
+      };
     }
 
     const contract = contracts[tag];
