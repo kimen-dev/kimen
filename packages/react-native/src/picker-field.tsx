@@ -5,7 +5,7 @@ import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { FormFocusRing } from './form-focus-ring.js';
 import { FieldAffix, FieldMessage, fieldHint } from './field-ui.js';
-import { textFieldAppearance } from './text-field-appearance.js';
+import { defaultTextFieldAppearance } from './text-field-appearance.js';
 import { useComponentTheme } from './theme-context.js';
 import { singleLineInput } from './single-line-input.js';
 
@@ -57,7 +57,7 @@ export function PickerField({
   const [focused, setFocused] = useState(false);
   const [editing, setEditing] = useState(false);
   const state = disabled ? 'disabled' : error ? 'invalid' : editing ? 'focus' : 'rest';
-  const paint = textFieldAppearance(tokens, 'ki-input', 'ki-input', undefined, state, editing);
+  const paint = defaultTextFieldAppearance(tokens, 'ki-input', 'ki-input', state, editing);
   const targetSize = tokens['ki-control-size-touch'];
   const radius = tokens['ki-control-radius-item'];
   const ink = tokens[disabled ? 'ki-input-disabled-fg' : 'ki-input-rest-fg'];
