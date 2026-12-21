@@ -6,6 +6,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 
 import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
 import { state } from './support.js';
+import { themeSelector } from './theme-support.js';
 import { compositeTests } from './composite-support.js';
 import { first, hosts, material, styles } from './overlay-support.js';
 
@@ -73,3 +74,46 @@ it('S13 leaves disabled Android actions in the accessibility tree without a hard
     platform.restore();
   }
 });
+
+it.each(['onmars', 'material3'] as const)(
+  'S18 uses %s selected paint in light and dark and keeps inline insets',
+  async (name) => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const view = await renderOverlay(
+        <>
+          <KiMenuItem type="checkbox" checked>
+            Pin
+          </KiMenuItem>
+          <KiMenuItem type="checkbox">Other</KiMenuItem>
+          <KiMenuItem type="checkbox" checked disabled>
+            Blocked
+          </KiMenuItem>
+          <KiMenuItem type="checkbox" disabled>
+            Unavailable
+          </KiMenuItem>
+        </>,
+        { theme: themeSelector(name), scheme },
+      );
+      const selected = screen.getByRole('checkbox', { name: 'Pin' });
+      const ordinary = screen.getByRole('checkbox', { name: 'Other' });
+      expect(styles(selected)).toMatchObject({
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+        minHeight: 44,
+      });
+      expect(styles(screen.getByText('Blocked')).color).toBe(
+        styles(screen.getByText('Unavailable')).color,
+      );
+      if (name === 'material3') {
+        expect(styles(selected).backgroundColor).toBe(styles(ordinary).backgroundColor);
+        expect(styles(screen.getByText('Pin')).color).toBe(styles(screen.getByText('Other')).color);
+      } else {
+        expect(styles(selected).backgroundColor).toBe(scheme === 'light' ? '#ffebe5' : '#452319');
+        expect(styles(screen.getByText('Pin')).color).toBe(
+          scheme === 'light' ? '#9a3715' : '#dca594',
+        );
+      }
+      await view.unmount();
+    }
+  },
+);

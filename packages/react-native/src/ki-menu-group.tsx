@@ -19,6 +19,7 @@ export function KiMenuGroup(props: KiMenuGroupProps) {
     color: tokens['ki-menu-group-fg'],
     fontFamily: tokens['ki-menu-font-family'],
     fontSize: tokens['ki-menu-font-size'],
+    lineHeight: tokens['ki-menu-line-height'],
     fontWeight: tokens['ki-menu-group-label-weight'],
   };
   return (
@@ -34,7 +35,14 @@ export function KiMenuGroup(props: KiMenuGroupProps) {
             style={{
               paddingHorizontal: tokens['ki-menu-inline-padding'],
               paddingTop: tokens['ki-menu-group-label-padding-block-start'],
-              paddingBottom: tokens['ki-menu-group-label-padding-block-end'],
+              // Match the spacing between centered action line boxes at the native touch height.
+              paddingBottom: Math.max(
+                tokens['ki-menu-group-label-padding-block-end'],
+                (Math.max(tokens['ki-menu-touch-target'], tokens['ki-layout-touch-target']) -
+                  tokens['ki-menu-line-height']) /
+                  2,
+                tokens['ki-menu-item-padding'],
+              ),
             }}
           >
             <Text style={text}>{label}</Text>

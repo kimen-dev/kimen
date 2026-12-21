@@ -73,11 +73,11 @@ export function KiMenuItem(props: KiMenuItemProps) {
       disabled={disabled}
       {...presentation}
       paint={{
-        fill: selected ? tokens['ki-surface-primary-low-em'] : presentation.paint.fill,
+        fill: selected ? tokens['ki-menu-item-selected-bg'] : presentation.paint.fill,
         ink: disabled
           ? tokens['ki-menu-item-disabled-fg']
           : selected
-            ? tokens['ki-text-primary-on-primary-light']
+            ? tokens['ki-menu-item-selected-fg']
             : presentation.paint.ink,
       }}
     >
