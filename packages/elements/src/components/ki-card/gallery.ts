@@ -2,12 +2,13 @@ import type { VisualGallery } from '../../../browser-tests/visual/galleries';
 
 const hills = new URL('../ki-image/fixtures/hills.svg?no-inline', import.meta.url).href;
 
-// Eight cards: two columns in the 640px capture keep the clickable modes
-// inside its 700px height. The contract audit's 414px viewport gets one
-// column, so no card sits outside the viewport axe measures.
+// Eight cards: three columns in the 640px capture keep the clickable modes
+// inside its 700px height now that the cards carry real media and buttons.
+// The contract audit's 414px viewport gets one column, so no card sits
+// outside the viewport axe measures.
 export default {
   html: [
-    '<style>.card-gallery{display:grid;align-items:start;gap:16px}@media (min-width:600px){.card-gallery{grid-template-columns:1fr 1fr}}</style>',
+    '<style>.card-gallery{display:grid;align-items:start;gap:16px}@media (min-width:600px){.card-gallery{grid-template-columns:1fr 1fr 1fr}}</style>',
     '<div class="card-gallery">',
     '<ki-card>',
     `<img slot="media" src="${hills}" alt="Low green hills under a pale sky" style="max-block-size:var(--ki-space-22xl);object-fit:cover;" />`,
