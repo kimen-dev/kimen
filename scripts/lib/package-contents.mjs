@@ -74,8 +74,10 @@ export const packageContentRules = Object.freeze({
     // 11,281,029 B unpacked in CI; both caps keep their headroom.
     // The design windows train (#904) unpacks to 11,300,278 B in CI, and
     // 11,313,194 B with the shared upgrade hook (#903, npm pack); the unpacked
-    // cap keeps its headroom.
-    budget: Object.freeze({ packed: 2_401_000, unpacked: 11_330_000 }),
+    // cap keeps its headroom. The native design review's first train (shared
+    // numeric fallback and the Material 3 empty state) packs to 2,401,365 B in
+    // CI; the cap keeps the same headroom.
+    budget: Object.freeze({ packed: 2_406_100, unpacked: 11_330_000 }),
   }),
   '@kimen/tokens': Object.freeze({
     assets: Object.freeze(['fonts/InstrumentSans-OFL.txt', 'fonts/Newsreader-OFL.txt']),
