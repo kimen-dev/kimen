@@ -188,7 +188,7 @@ export const nativeGenUiRegistry: GenUiRegistry = Object.freeze({
   "ki-message": Object.freeze({ component: KiMessage, themeGroups: Object.freeze(["ki-conversation","ki-message"] as const) }),
   "ki-meter": Object.freeze({ component: KiMeter, themeGroups: Object.freeze(["ki-icon","ki-meter"] as const) }),
   "ki-mobile-nav": Object.freeze({ component: KiMobileNav, themeGroups: Object.freeze(["ki-mobile-nav"] as const) }),
-  "ki-mobile-nav-item": Object.freeze({ component: KiMobileNavItem, themeGroups: Object.freeze(["ki-mobile-nav","ki-mobile-nav-item"] as const) }),
+  "ki-mobile-nav-item": Object.freeze({ component: KiMobileNavItem, themeGroups: Object.freeze(["ki-counter","ki-mobile-nav","ki-mobile-nav-item"] as const) }),
   "ki-note": Object.freeze({ component: KiNote, themeGroups: Object.freeze(["ki-note"] as const) }),
   "ki-notification": Object.freeze({ component: KiNotification, themeGroups: Object.freeze(["ki-notification","ki-notification-center"] as const) }),
   "ki-notification-center": Object.freeze({ component: KiNotificationCenter, themeGroups: Object.freeze(["ki-notification-center"] as const) }),

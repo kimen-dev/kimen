@@ -1,7 +1,7 @@
 import { formatCount } from '#kimen-shared/ki-counter-count';
 import { currentDestination } from '#kimen-shared/ki-mobile-nav-current';
 import { use, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 
 import { accessibleIconName } from './accessible-icon-name.js';
@@ -10,6 +10,7 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { resolveKiMobileNavItemProps } from './generated/ki-mobile-nav-item.js';
 import { useLocalizer } from './locale-text.js';
 import type { KiMobileNavItemProps } from './generated/ki-mobile-nav-item.js';
+import { KiCounter } from './ki-counter.js';
 import { MobileNavRoute } from './mobile-nav-context.js';
 import { navigateNative } from './navigation.js';
 import { OverlayContent } from './overlay-content.js';
@@ -33,7 +34,7 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
   const localized = useLocalizer('ki-mobile-nav-item');
   const { route } = useThemeContext();
   const onSelect = use(MobileNavRoute) ?? onDestinationSelect ?? route;
-  const { fontScale, theme, tokens } = useComponentTheme('ki-mobile-nav', 'ki-mobile-nav-item');
+  const { theme, tokens } = useComponentTheme('ki-mobile-nav', 'ki-mobile-nav-item');
   const [focused, setFocused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const active = currentDestination(current);
@@ -43,6 +44,7 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
   const target = Math.max(
     tokens['ki-layout-touch-target'],
     tokens['ki-mobile-nav-item-target-min'] + (material ? 0 : tokens['ki-density-control-offset']),
+    material ? tokens['ki-mobile-nav-indicator-inline-size'] : tokens['ki-layout-spacing-zero'],
   );
   const ink = tokens[active ? 'ki-mobile-nav-item-current-fg' : 'ki-mobile-nav-item-fg'];
   const captionSource = { opaque: false };
@@ -115,8 +117,6 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
           flexGrow: 1,
           minWidth: target,
           minHeight: target,
-          paddingTop:
-            badge === undefined ? undefined : tokens['ki-mobile-nav-item-line-height'] * fontScale,
           borderRadius: tokens['ki-mobile-nav-item-radius'],
           alignItems: 'center',
           justifyContent: 'center',
@@ -142,6 +142,7 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
             justifyContent: 'center',
             alignItems: 'center',
             minHeight: tokens['ki-mobile-nav-indicator-block-size'],
+            minWidth: material ? tokens['ki-mobile-nav-indicator-inline-size'] : undefined,
             flexShrink: 1,
             paddingInline: tokens['ki-layout-spacing-xs'],
             gap,
@@ -151,35 +152,29 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
             borderColor: indicator ? tokens['ki-mobile-nav-indicator-fg'] : undefined,
           }}
         >
-          <DecorativeGlyph
-            name={iconName}
-            size={tokens['ki-mobile-nav-item-icon-size']}
-            ink={active ? tokens['ki-mobile-nav-indicator-fg'] : ink}
-            strokeWidth={tokens['ki-glyph-stroke-width']}
-          />
+          <View>
+            <DecorativeGlyph
+              name={iconName}
+              size={tokens['ki-mobile-nav-item-icon-size']}
+              ink={active ? tokens['ki-mobile-nav-indicator-fg'] : ink}
+              strokeWidth={tokens['ki-glyph-stroke-width']}
+            />
+            {badge !== undefined && (
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  end: -tokens['ki-layout-spacing-lg'],
+                  top: -tokens['ki-layout-spacing-xs'],
+                }}
+              >
+                <KiCounter value={count} />
+              </View>
+            )}
+          </View>
         </View>
         <OverlayContent style={caption}>{children}</OverlayContent>
       </Pressable>
-      {badge !== undefined && (
-        <Text
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          pointerEvents="none"
-          style={{
-            ...caption,
-            position: 'absolute',
-            end: tokens['ki-layout-spacing-xs'],
-            top: tokens['ki-layout-spacing-zero'],
-            textDecorationLine: undefined,
-            color: tokens['ki-text-primary-on-primary'],
-            backgroundColor: tokens['ki-surface-primary-med-em'],
-            borderRadius: tokens['ki-control-radius-item'],
-            paddingInline: tokens['ki-layout-spacing-xs'],
-          }}
-        >
-          {badge}
-        </Text>
-      )}
     </View>
   );
 }
