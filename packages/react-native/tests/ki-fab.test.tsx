@@ -204,7 +204,7 @@ it.each(themeProfiles.filter((profile) => profile.increasedContrast))(
   'S16 gives the tinted FAB a visible boundary in $name $scheme',
   async ({ name, scheme }) => {
     const theme = themeSelector(name);
-    const settings = { theme, scheme };
+    const settings = { theme, scheme, increasedContrast: false };
     const example = <KiFab label="Compose" variant="secondary" />;
     const view = await renderOverlay(example, settings);
     expect(styles(action('Compose')).borderColor).toBeUndefined();
@@ -219,5 +219,7 @@ it.each(themeProfiles.filter((profile) => profile.increasedContrast))(
       formContrast(String(borderColor), String(backgroundColor), surface),
     ).toBeGreaterThanOrEqual(4.5);
     expect(borderWidth).toBeGreaterThan(0);
+    await view.rerender(overlayTheme(example, settings));
+    expect(styles(action('Compose')).borderColor).toBeUndefined();
   },
 );
