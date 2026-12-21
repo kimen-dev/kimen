@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 615 semantic and 3081
+The value tables list 615 semantic and 3082
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -2770,7 +2770,7 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-contrast-more-list-border-color` | `rgba(0, 0, 0, 0.48)` | List frame under more contrast follows the stronger card boundary. |
+| `--ki-contrast-more-list-border-color` | `rgba(24, 22, 19, 0.1)` | List frame under more contrast follows the stronger card boundary. |
 | `--ki-contrast-more-list-item-divider-color` | `rgba(0, 0, 0, 0.48)` | --ki-list-item-divider-color under more contrast: row dividers at 3:1 or more. |
 | `--ki-list-bg` | `#ffffff` | color used by the list component for background. |
 | `--ki-list-border-color` | `rgba(24, 22, 19, 0.1)` | Frame colour derived from the card boundary. |
@@ -3753,7 +3753,8 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-citation-preview-shadow` | `0 2px 6px 0 rgba(24, 22, 19, 0.05), 0 12px 28px 0 rgba(24, 22, 19, 0.09), 0 10px 24px 0 transparent` | Elevation of the citation preview. |
 | `--ki-citation-radius` | `6px` | Corner radius of a citation marker. |
 | `--ki-citation-size` | `1.125rem` | Minimum painted edge of a citation marker. |
-| `--ki-contrast-more-sources-summary-border` | `rgba(0, 0, 0, 0.64)` | Visible sources boundary in increased contrast. |
+| `--ki-contrast-more-sources-summary-border` | `#86827b` | Visible sources boundary in increased contrast at 4.5:1 or more. |
+| `--ki-contrast-more-sources-summary-border-width` | `1px` | Draw the source-count control boundary in increased contrast in every theme. |
 | `--ki-source-card-backdrop-filter` | `none` | Complete backdrop filter for a source card. |
 | `--ki-source-card-bg` | `#ffffff` | Resting background of a source card. |
 | `--ki-source-card-bg-image` | `none` | Optional decorative image over a source card. |
@@ -4767,7 +4768,7 @@ carrying, `[data-ki-contrast='more']`.
 | `--ki-focus-ring-width` | `--ki-contrast-more-focus-ring-width` | `var(--ki-shadow-ring)` |
 | `--ki-image-fallback-fg` | `--ki-contrast-more-image-fallback-fg` | `var(--ki-text-supporting)` |
 | `--ki-indicator-dot-color` | `--ki-contrast-more-indicator-dot-color` | `var(--ki-outline-strong)` |
-| `--ki-list-border-color` | `--ki-contrast-more-list-border-color` | `var(--ki-contrast-more-card-border-color)` |
+| `--ki-list-border-color` | `--ki-contrast-more-list-border-color` | `var(--ki-card-border-color)` |
 | `--ki-list-item-divider-color` | `--ki-contrast-more-list-item-divider-color` | `var(--ki-outline-strong)` |
 | `--ki-outline-control` | `--ki-contrast-more-outline-control` | `var(--ki-inverse-white-alpha-64)` |
 | `--ki-outline-control-hover` | `--ki-contrast-more-outline-control-hover` | `var(--ki-inverse-white-alpha-72)` |
@@ -4776,7 +4777,8 @@ carrying, `[data-ki-contrast='more']`.
 | `--ki-scene-ink-subtle` | `--ki-contrast-more-scene-ink-subtle` | `var(--ki-text-high-em)` |
 | `--ki-select-placeholder-fg` | `--ki-contrast-more-select-placeholder-fg` | `light-dark(var(--ki-text-supporting), var(--ki-inverse-white-alpha-80))` |
 | `--ki-select-separator-color` | `--ki-contrast-more-select-separator-color` | `var(--ki-outline-strong)` |
-| `--ki-sources-summary-border` | `--ki-contrast-more-sources-summary-border` | `var(--ki-contrast-more-outline-control)` |
+| `--ki-sources-summary-border` | `--ki-contrast-more-sources-summary-border` | `var(--ki-outline-control)` |
+| `--ki-sources-summary-border-width` | `--ki-contrast-more-sources-summary-border-width` | `var(--ki-size-border-hairline)` |
 | `--ki-stat-border` | `--ki-contrast-more-stat-border` | `var(--ki-outline-strong)` |
 | `--ki-table-border` | `--ki-contrast-more-table-border` | `var(--ki-outline-strong)` |
 | `--ki-tabs-divider-color` | `--ki-contrast-more-tabs-divider-color` | `var(--ki-outline-strong)` |

@@ -329,6 +329,14 @@ export function placeholderCells(declarations) {
     .filter((name) => name.endsWith(PLACEHOLDER_ROLE) && !/-disabled-/u.test(name))
     .map((name) => {
       const stem = name.slice(0, name.length - PLACEHOLDER_ROLE.length);
-      return { placeholder: name, fills: textFills.filter((fill) => fill.startsWith(`${stem}-`)) };
+      // The composer placeholder and writing status are drawn on the field.
+      // Its sibling Send/Stop buttons and feedback have their own foreground
+      // pairs, already swept independently by componentPairs().
+      const fills = textFills.filter((fill) =>
+        name === '--ki-prompt-input-placeholder-fg'
+          ? fill === '--ki-prompt-input-bg'
+          : fill.startsWith(`${stem}-`),
+      );
+      return { placeholder: name, fills };
     });
 }

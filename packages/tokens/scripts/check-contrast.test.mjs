@@ -349,6 +349,16 @@ test('placeholder sweep reads each placeholder against the fills its field can s
     ['--ki-select-hover-bg', '#ececf0'],
     ['--ki-select-hover-fg', '#0a0c11'],
     ['--ki-select-placeholder-fg', '#5b616d'],
+    // A composite has its own field, plus independently painted actions and feedback.
+    ['--ki-prompt-input-bg', '#ffffff'],
+    ['--ki-prompt-input-fg', '#111111'],
+    ['--ki-prompt-input-placeholder-fg', '#555555'],
+    ['--ki-prompt-input-send-rest-bg', '#111111'],
+    ['--ki-prompt-input-send-rest-fg', '#ffffff'],
+    ['--ki-prompt-input-stop-active-bg', '#eeeeee'],
+    ['--ki-prompt-input-stop-active-fg', '#111111'],
+    ['--ki-prompt-input-feedback-bg', '#eeeeee'],
+    ['--ki-prompt-input-feedback-fg', '#111111'],
     // a floating surface carries no value text, so no placeholder either
     ['--ki-select-listbox-bg', '#f9f9fa'],
     // disabled → exempt, exactly like the text sweep
@@ -365,6 +375,7 @@ test('placeholder sweep reads each placeholder against the fills its field can s
       ['--ki-input-rest-placeholder-fg', ['--ki-input-rest-bg']],
       ['--ki-input-focus-placeholder-fg', ['--ki-input-focus-bg']],
       ['--ki-select-placeholder-fg', ['--ki-select-rest-bg', '--ki-select-hover-bg']],
+      ['--ki-prompt-input-placeholder-fg', ['--ki-prompt-input-bg']],
     ],
   );
 });
@@ -1073,6 +1084,35 @@ test('a theme that sets a token a mode reassigns does not weaken the mode', () =
     [...light.keys()].every((name) => !/^--ki-(?:contrast-more|reduced-transparency)-/u.test(name)),
     'mode tokens are folded into the tokens they feed',
   );
+});
+
+test('more contrast resolves the container and source summary edges against their actual surfaces', () => {
+  const edges = [
+    ['card-border-color', 'card-bg', 3],
+    ['card-outlined-border', 'card-outlined-bg', 3],
+    ['list-border-color', 'list-bg', 3],
+    ['stat-border', 'stat-bg', 3],
+    ['table-border', 'table-bg', 3],
+    ['tool-call-border', 'tool-call-bg', 3],
+    ['sources-summary-border', 'sources-summary-bg', 4.5],
+  ];
+  for (const [theme, css] of [
+    ['onmars', built('tokens.css')],
+    ['material3', `${built('tokens.css')}\n${built('tokens.material3.css')}`],
+  ]) {
+    const schemes = collectSchemeDeclarations(css, "[data-ki-contrast='more']");
+    for (const [scheme, declarations] of Object.entries(schemes)) {
+      const color = (name) => resolveColour(`--ki-${name}`, declarations);
+      const page = color('surface-s0');
+      for (const [edge, fill, minimum] of edges) {
+        const inside = compositeOver(color(fill), page);
+        for (const surface of [page, inside]) {
+          const ratio = contrastRatio(compositeOver(color(edge), surface), surface);
+          assert.ok(ratio >= minimum, `${theme}/${scheme} ${edge}: ${ratio} < ${minimum}`);
+        }
+      }
+    }
+  }
 });
 
 test('more contrast keeps a brand or tone boundary at the standard 3:1', () => {

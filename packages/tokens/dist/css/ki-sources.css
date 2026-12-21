@@ -58,13 +58,15 @@
 --ki-source-number-radius:var(--ki-source-reference-marker-radius);
 --ki-tooltip-radius:var(--ki-radius-component-sm);
 --ki-tooltip-shadow:var(--ki-elevation-e3);
---ki-contrast-more-sources-summary-border:var(--ki-contrast-more-outline-control);
+--ki-contrast-more-sources-summary-border:var(--ki-outline-control);
+--ki-contrast-more-sources-summary-border-width:var(--ki-size-border-hairline);
 }
 
 @media (prefers-contrast: more) {
   :root,
   :where([data-ki-theme]) {
 --ki-sources-summary-border:var(--ki-contrast-more-sources-summary-border) !important;
+--ki-sources-summary-border-width:var(--ki-contrast-more-sources-summary-border-width) !important;
   }
 }
 
@@ -72,4 +74,5 @@
 :where([data-ki-theme]:is([data-ki-contrast='more'])),
 :where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
 --ki-sources-summary-border:var(--ki-contrast-more-sources-summary-border) !important;
+--ki-sources-summary-border-width:var(--ki-contrast-more-sources-summary-border-width) !important;
 }

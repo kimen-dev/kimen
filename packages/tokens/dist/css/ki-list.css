@@ -67,7 +67,7 @@
 --ki-list-item-radio-radius:var(--ki-corner-activity-mark);
 --ki-contrast-more-card-border-width:var(--ki-size-border-hairline);
 --ki-contrast-more-card-border-color:var(--ki-outline-strong);
---ki-contrast-more-list-border-color:var(--ki-contrast-more-card-border-color);
+--ki-contrast-more-list-border-color:var(--ki-card-border-color);
 --ki-contrast-more-list-item-divider-color:var(--ki-outline-strong);
 }
 

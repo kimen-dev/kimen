@@ -2,7 +2,7 @@
 import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
-  "ki-contrast-more-list-border-color": "#79747e",
+  "ki-contrast-more-list-border-color": "#ffffff00",
   "ki-contrast-more-list-item-divider-color": "#79747e",
   "ki-list-bg": "#fef7ff",
   "ki-list-border-color": "#ffffff00",
@@ -62,8 +62,8 @@ const data = { base: [{
   "ki-list-item-xl-secondary-line-height": 20,
   "ki-list-padding": 0,
   "ki-list-radius": 0,
-}, {}], dark: [{"ki-contrast-more-list-border-color":"#938f99","ki-contrast-more-list-item-divider-color":"#938f99","ki-list-bg":"#141218","ki-list-border-color":"#00000000","ki-list-item-checkbox-selected-bg":"#d0bcff","ki-list-item-checkbox-selected-fg":"#381e72","ki-list-item-divider-color":"#49454f","ki-list-item-primary-fg":"#e6e0e9","ki-list-item-secondary-fg":"#cac4d0","ki-list-item-selected-bg":"#4f378b","ki-list-item-selected-fg":"#eaddff"},{}], profiles: {
-  "light/default/contrast-more": [{"ki-list-border-color":"#79747e","ki-list-item-divider-color":"#79747e","ki-list-item-secondary-fg":"#000000b8"},{}],
-  "dark/default/contrast-more": [{"ki-list-border-color":"#938f99","ki-list-item-divider-color":"#938f99","ki-list-item-secondary-fg":"#ffffffb8"},{}],
+}, {}], dark: [{"ki-contrast-more-list-border-color":"#00000000","ki-contrast-more-list-item-divider-color":"#938f99","ki-list-bg":"#141218","ki-list-border-color":"#00000000","ki-list-item-checkbox-selected-bg":"#d0bcff","ki-list-item-checkbox-selected-fg":"#381e72","ki-list-item-divider-color":"#49454f","ki-list-item-primary-fg":"#e6e0e9","ki-list-item-secondary-fg":"#cac4d0","ki-list-item-selected-bg":"#4f378b","ki-list-item-selected-fg":"#eaddff"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-contrast-more-list-border-color":"#79747e","ki-list-border-color":"#79747e","ki-list-item-divider-color":"#79747e","ki-list-item-secondary-fg":"#000000b8"},{}],
+  "dark/default/contrast-more": [{"ki-contrast-more-list-border-color":"#938f99","ki-list-border-color":"#938f99","ki-list-item-divider-color":"#938f99","ki-list-item-secondary-fg":"#ffffffb8"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-list", data);

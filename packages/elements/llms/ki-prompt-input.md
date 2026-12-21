@@ -215,6 +215,7 @@ None.
 - `--ki-outline-hairline-width`: Width of a hairline component surface edge. Default: `var(--ki-size-border-hairline)`.
 - `--ki-popover-max-width`: Maximum inline size of a small anchored surface. Default: `var(--ki-anchored-surface-max-width)`.
 - `--ki-prompt-input-action-gap`: Default spacing between attachments and toolbar controls. Default: `var(--ki-space-sm)`.
+- `--ki-prompt-input-action-radius`: Corner of the composer primary and secondary actions. Default: `var(--ki-button-sm-radius)`.
 - `--ki-prompt-input-backdrop-filter`: Optional whole backdrop filter behind the composer. Default: `var(--ki-effect-component-no-backdrop-filter)`.
 - `--ki-prompt-input-bg`: Raised surface behind the prompt composer. Default: `var(--ki-surface-s1)`.
 - `--ki-prompt-input-bg-image`: Optional background image painted above the composer surface. Default: `var(--ki-surface-image-none)`.
@@ -234,6 +235,22 @@ None.
 - `--ki-prompt-input-padding`: Inset and spacing between rows in the composer. Default: `var(--ki-space-md)`.
 - `--ki-prompt-input-placeholder-fg`: Placeholder and writing status on the composer surface. Default: `var(--ki-text-supporting)`.
 - `--ki-prompt-input-radius`: Corner radius of the composer surface. Default: onmars `var(--ki-corner-panel)`, material3 `var(--ki-radius-big-component-xs)`.
+- `--ki-prompt-input-send-active-bg`: Send action active bg. Default: `var(--ki-button-primary-neutral-active-bg)`.
+- `--ki-prompt-input-send-active-fg`: Send action active fg. Default: `var(--ki-button-primary-neutral-active-fg)`.
+- `--ki-prompt-input-send-disabled-bg`: Send action disabled bg. Default: `var(--ki-button-primary-neutral-disabled-bg)`.
+- `--ki-prompt-input-send-disabled-border`: Send action disabled border. Default: `var(--ki-button-primary-neutral-disabled-border)`.
+- `--ki-prompt-input-send-disabled-fg`: Send action disabled fg. Default: `var(--ki-button-primary-neutral-disabled-fg)`.
+- `--ki-prompt-input-send-rest-bg`: Send action rest bg. Default: `var(--ki-button-primary-neutral-rest-bg)`.
+- `--ki-prompt-input-send-rest-border`: Send action rest border. Default: `var(--ki-button-primary-neutral-rest-border)`.
+- `--ki-prompt-input-send-rest-fg`: Send action rest fg. Default: `var(--ki-button-primary-neutral-rest-fg)`.
+- `--ki-prompt-input-stop-active-bg`: Stop action active bg. Default: `var(--ki-button-secondary-neutral-active-bg)`.
+- `--ki-prompt-input-stop-active-fg`: Stop action active fg. Default: `var(--ki-button-secondary-neutral-active-fg)`.
+- `--ki-prompt-input-stop-disabled-bg`: Stop action disabled bg. Default: `var(--ki-button-secondary-neutral-disabled-bg)`.
+- `--ki-prompt-input-stop-disabled-border`: Stop action disabled border. Default: `var(--ki-button-secondary-neutral-disabled-border)`.
+- `--ki-prompt-input-stop-disabled-fg`: Stop action disabled fg. Default: `var(--ki-button-secondary-neutral-disabled-fg)`.
+- `--ki-prompt-input-stop-rest-bg`: Stop action rest bg. Default: `var(--ki-button-secondary-neutral-rest-bg)`.
+- `--ki-prompt-input-stop-rest-border`: Stop action rest border. Default: `var(--ki-button-secondary-neutral-rest-border)`.
+- `--ki-prompt-input-stop-rest-fg`: Stop action rest fg. Default: `var(--ki-button-secondary-neutral-rest-fg)`.
 - `--ki-prompt-input-token-bg`: Fill behind an inserted mention. Default: `var(--ki-surface-s2)`.
 - `--ki-prompt-input-token-outline`: Outline of an inserted command. Default: `var(--ki-outline-control)`.
 - `--ki-spacing-action-gap`: Gap between distinct actions in a horizontal group. Default: `var(--ki-space-md)`.
