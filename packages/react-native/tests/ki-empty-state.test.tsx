@@ -81,3 +81,19 @@ it('S5 announces a changed result politely', async () => {
   await view.rerender(themed(<KiEmptyState heading="No archived projects" announce />, theme));
   expect(speak).toHaveBeenLastCalledWith('No archived projects', { queue: true });
 });
+
+it.each(['light', 'dark'] as const)(
+  'S12 leaves the material3 surrounding surface visible with a 24dp inset in %s',
+  async (scheme) => {
+    await renderThemed(<KiEmptyState heading="No projects" testID="empty" />, {
+      theme: material,
+      scheme,
+      groups: [materialEmpty],
+    });
+    expect(styles(screen.getByTestId('empty'))).toMatchObject({
+      backgroundColor: '#00000000',
+      paddingInline: 24,
+      paddingBlock: 24,
+    });
+  },
+);
