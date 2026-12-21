@@ -82,7 +82,8 @@ it('S5 S11 S21 highlights a label and exposes a separate touch-sized recent remo
     </KiSearch>,
     { groups: [tokens] },
   );
-  expect(screen.getByText('Par')).toBeTruthy();
+  expect(styles(screen.getByText('Par'))).toMatchObject({ fontWeight: 800 });
+  expect(styles(screen.getByText('Par')).color).toBeUndefined();
   expect(screen.getAllByRole('option', { name: 'Paris' })).toHaveLength(2);
   const action = screen.getByRole('button', { name: 'Remove Paris' });
   expect(styles(action)).toMatchObject({ minWidth: 44, minHeight: 44 });

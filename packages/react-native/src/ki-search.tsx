@@ -28,6 +28,7 @@ import { DecorativeGlyph } from './decorative-glyph.js';
 import { formPressed } from './form-contrast.js';
 import { FieldAffix, FieldGroupLabel } from './field-ui.js';
 import { resolveKiSearchSuggestionProps } from './generated/ki-search-suggestion.js';
+import { legacyElevation } from './legacy-elevation.js';
 import { useLocalizer } from './locale-text.js';
 import type { KiSearchSuggestionProps } from './generated/ki-search-suggestion.js';
 import { resolveKiSearchProps } from './generated/ki-search.js';
@@ -54,7 +55,10 @@ export function KiSearch(props: KiSearchProps): ReactElement {
   const options = resolveKiSearchProps(props);
   const localized = useLocalizer('ki-search');
   const fieldLabel = localized('label', options.label);
-  const { tokens, typography, direction, boldText } = useComponentTheme('ki-search');
+  const { tokens, typography, direction, boldText, fontScale, increasedContrast } =
+    useComponentTheme('ki-search');
+  const panelShadow = tokens['ki-search-view-shadow'];
+  const panelElevation = legacyElevation(panelShadow);
   const { hovered, pointer } = usePointerHover();
   const { width } = useWindowDimensions();
   const fullscreen =
@@ -301,6 +305,13 @@ export function KiSearch(props: KiSearchProps): ReactElement {
     );
   }
 
+  const editorLineHeight = tokens['ki-search-input-line-height'] ?? typography['body-1'].lineHeight;
+  const editorFontSize = Math.max(
+    tokens['ki-search-input-size'],
+    tokens['ki-search-input-touch-size'],
+  );
+  const editorPadding = tokens['ki-layout-spacing-xs'];
+
   function bar(modal: boolean) {
     const showHover = hovered && !focused;
     return (
@@ -373,14 +384,13 @@ export function KiSearch(props: KiSearchProps): ReactElement {
             minHeight: Math.max(
               tokens['ki-control-size-touch'],
               tokens[modal ? 'ki-search-modal-bar-height' : 'ki-search-bar-height'],
+              Math.max(editorLineHeight, editorFontSize) * fontScale + editorPadding * 2,
             ),
+            paddingVertical: editorPadding,
             paddingStart: tokens['ki-search-input-padding-inline'],
             paddingEnd: tokens['ki-search-input-padding-inline'],
-            fontSize: Math.max(
-              tokens['ki-search-input-size'],
-              tokens['ki-search-input-touch-size'],
-            ),
-            lineHeight: tokens['ki-search-input-line-height'] ?? typography['body-1'].lineHeight,
+            fontSize: editorFontSize,
+            lineHeight: editorLineHeight,
             fontWeight: boldText
               ? tokens['ki-typography-weight-body-bold']
               : (tokens['ki-search-input-weight'] ?? typography['body-1'].fontWeight),
@@ -443,9 +453,16 @@ export function KiSearch(props: KiSearchProps): ReactElement {
               hidden={false}
               disabled={false}
               style={{
-                ...typography['body-1'],
+                ...typography['caption-2'],
                 fontFamily: tokens['ki-search-group-heading-family'],
-                color: tokens['ki-search-view-fg'],
+                fontWeight:
+                  tokens[
+                    boldText ? 'ki-typography-weight-body-bold' : 'ki-typography-weight-body-medium'
+                  ],
+                color: tokens['ki-search-view-supporting-fg'],
+                paddingTop: tokens['ki-layout-spacing-md'],
+                paddingStart: tokens['ki-layout-spacing-3xl'],
+                paddingEnd: tokens['ki-layout-spacing-3xl'],
               }}
             />
             {recent}
@@ -472,7 +489,10 @@ export function KiSearch(props: KiSearchProps): ReactElement {
             paddingEnd: tokens['ki-search-view-padding-inline'],
             backgroundColor: tokens['ki-search-view-bg'],
             borderRadius: tokens['ki-search-view-radius'],
-            borderColor: tokens['ki-search-view-border'],
+            borderColor: tokens[increasedContrast ? 'ki-outline-control' : 'ki-search-view-border'],
+            elevation: panelElevation,
+            boxShadow:
+              Platform.OS === 'android' && Platform.Version < 28 ? undefined : [...panelShadow],
             borderWidth: tokens['ki-search-view-border-width'],
           }}
         >

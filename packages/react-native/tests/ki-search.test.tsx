@@ -556,3 +556,61 @@ it('S19 paints the increased-contrast focus outline around the search field', as
     ]),
   );
 });
+
+it('S24 elevates the docked suggestions and strengthens their boundary in increased contrast', async () => {
+  await renderThemed(
+    <KiSearch mode="docked" open>
+      {suggestions}
+    </KiSearch>,
+    {
+      groups,
+      theme: increasedTheme,
+    },
+  );
+  const panel = screen.getByRole('list').parent;
+  if (!panel) throw new Error('Missing docked panel');
+  expect(styles(panel).boxShadow).toEqual(
+    expect.arrayContaining([expect.objectContaining({ blurRadius: expect.any(Number) })]),
+  );
+  expect(styles(panel).borderColor).toBe('#000000a3');
+});
+
+it('S25 S30 grows the single line editor for large text and preserves its typed value', async () => {
+  await renderThemed(<KiSearch mode="docked" placeholder="Search Kimen" />, {
+    groups,
+    tokens: { 'ki-search-input-size': 32, 'ki-search-input-line-height': 48 },
+  });
+  const editor = screen.getByRole('searchbox');
+  expect(styles(editor).minHeight).toBeGreaterThan(48);
+  await fireEvent.changeText(editor, 'Kimen');
+  expect(editor).toHaveDisplayValue('Kimen');
+});
+
+it('S11 paints the recent heading as smaller supporting text', async () => {
+  await renderThemed(
+    <KiSearch mode="docked" open>
+      <KiSearchSuggestion recent>Paris</KiSearchSuggestion>
+    </KiSearch>,
+    { groups },
+  );
+  const heading = styles(screen.getByText('Recent searches'));
+  const label = styles(screen.getByText('Paris'));
+  expect(Number(heading.fontSize)).toBeLessThan(Number(label.fontSize));
+  expect(heading.color).not.toBe(label.color);
+  expect(heading.paddingTop).toBeGreaterThan(0);
+});
+
+it('S24 projects the docked panel shadow to Android 24 elevation', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.replaceProperty(Platform, 'Version', 24);
+  await renderThemed(
+    <KiSearch mode="docked" open>
+      {suggestions}
+    </KiSearch>,
+    { groups },
+  );
+  const panel = screen.getByRole('list').parent;
+  if (!panel) throw new Error('Missing docked panel');
+  expect(Number(styles(panel).elevation)).toBeGreaterThan(0);
+  expect(styles(panel).boxShadow).toBeUndefined();
+});
