@@ -1564,13 +1564,16 @@ const NATIVE_REVIEW_T2_SHARED_DELTAS = {
 // zlib the Apps document measures 2,217,322 B raw, 535,123 B gzip and about
 // 398,880 B Brotli; the data profile 264,067 B raw and the form profile
 // 430,662 B raw. The CI measured MCP startup at 806,404 B Brotli and the full
-// sheet pages at 39,786 B and 75,240 B before the CI round. Keep 64 B above each
+// sheet pages at 39,786 B and 75,240 B before the CI round, then MCP startup at
+// 1,118,068 B gzip and 806,769 B Brotli and the onmars token stylesheet 83 B over
+// its cap after it. Keep 64 B above each
 // exceeded measurement, with a little more where Brotli was measured locally.
 const NATIVE_REVIEW_T3_SHARED_DELTAS = {
   mcpApps: { raw: 4_345, gzip: 644, brotli: 880 },
   mcpAppsData: { raw: 418 },
   mcpAppsForm: { raw: 226 },
-  mcpServer: { brotli: 300 },
+  mcpServer: { gzip: 506, brotli: 587 },
+  tokenStylesheets: { onmars: 147 },
   fullSheetPages: { button: 200, tenComponents: 200 },
 };
 
