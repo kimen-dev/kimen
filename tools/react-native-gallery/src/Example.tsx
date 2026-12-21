@@ -1,4 +1,5 @@
 import type { KiAlertProps } from '@kimen/react-native/ki-alert';
+import { KiAvatar } from '@kimen/react-native/ki-avatar';
 import { KiButton } from '@kimen/react-native/ki-button';
 import type { KiChipProps } from '@kimen/react-native/ki-chip';
 import type {
@@ -588,8 +589,8 @@ function Media({ node }: { readonly node: FixtureNode }) {
   return (
     <Svg
       accessible={false}
-      width={size}
-      height={size}
+      width={typeof node.props['width'] === 'string' ? node.props['width'] : size}
+      height={typeof node.props['height'] === 'string' ? node.props['height'] : size}
       color={ink}
       viewBox={String(node.props['viewBox'] ?? '')}
       fill={color(String(node.props['fill'] ?? 'currentColor'))}
@@ -1081,12 +1082,10 @@ function AlertDeviceExample({ node }: { readonly node: FixtureNode }) {
     setAction((previous) => ({ label, count: (previous?.count ?? 0) + 1 }));
   const passive = node.state?.demo === 'passive-alert';
   const actions = node.slots['actions']?.map((item, index) => {
-    if (!isTrigger(item)) return paint(item, index);
-    const label = String(item.props['label']);
-    const review = () => activate(label);
-    return (
-      <FixtureTrigger key={index} label={label} onPress={review} onAccessibilityTap={review} />
-    );
+    if (typeof item !== 'string' && item.tag === 'ki-button') {
+      return nativeExample(item, index, { onClick: () => activate(fixtureLabel(item)) });
+    }
+    return paint(item, index);
   });
   const control: Pick<KiAlertProps, 'actions' | 'onKiDismiss'> = {
     actions,
@@ -1188,6 +1187,9 @@ function ExampleContent({ node }: { readonly node: FixtureNode }) {
   )
     return <AuthoredFormExample node={node} />;
   if (node.tag === 'ki-card') return <CardExample node={node} />;
+  if (node.tag === 'ki-skeleton') return <SkeletonExample node={node} />;
+  if (node.tag === 'ki-status') return <StatusExample node={node} />;
+  if (node.tag === 'ki-progress') return <ProgressExample node={node} />;
   if (node.tag === 'ki-prompt-input') return <ComposerExample node={node} />;
   if (node.tag === 'ki-plan') {
     const heading = String(node.props['heading'] ?? '');
@@ -1198,6 +1200,43 @@ function ExampleContent({ node }: { readonly node: FixtureNode }) {
     });
   }
   return <>{paint(node, 0)}</>;
+}
+
+function SkeletonExample({ node }: { readonly node: FixtureNode }) {
+  return (
+    <View accessible accessibilityLabel={copy.loadingRegion} accessibilityState={{ busy: true }}>
+      {nativeExample(node, 0)}
+    </View>
+  );
+}
+
+function StatusExample({ node }: { readonly node: FixtureNode }) {
+  const { tokens } = useKimenTheme();
+  const state = node.state?.title ?? String(node.props['label'] ?? 'Offline');
+  const dot = nativeExample(node, 0);
+  return (
+    <View
+      style={{ flexDirection: 'row', alignItems: 'center', gap: tokens['ki-layout-spacing-md'] }}
+    >
+      {node.props['ring'] ? <KiAvatar initials="S" label={copy.service} status={dot} /> : dot}
+      {!node.props['label'] && <GalleryText>{state}</GalleryText>}
+    </View>
+  );
+}
+
+function ProgressExample({ node }: { readonly node: FixtureNode }) {
+  const { tokens } = useKimenTheme();
+  const label = String(node.props['label']);
+  const max = Number(node.props['max'] ?? 100);
+  const value = Number(node.props['value'] ?? 0);
+  return (
+    <View style={{ gap: tokens['ki-layout-spacing-sm'] }}>
+      <GalleryText>
+        {node.props['indeterminate'] ? label : copy.progressValue(label, value, max)}
+      </GalleryText>
+      {nativeExample(node, 0)}
+    </View>
+  );
 }
 
 function CardExample({ node }: { readonly node: FixtureNode }) {
@@ -1267,6 +1306,13 @@ export function Example({ node }: { readonly node: FixtureNode }) {
   return (
     <KimenThemeProvider
       theme={() => theme}
+      {...([...fixtureNodes(node)].some((item) => item.tag === 'ki-counter')
+        ? {
+            tokens: {
+              'ki-counter-ring': theme.tokens['ki-card-bg'] ?? theme.tokens['ki-surface-base'],
+            },
+          }
+        : {})}
       onNavigate={(href) => setFeedback(copy.openedRoute(href))}
     >
       <ActionFeedback value={(label) => setFeedback(copy.activated(label))}>
