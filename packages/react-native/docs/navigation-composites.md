@@ -40,7 +40,7 @@ Use `KiCarouselItem` children and a meaningful `label`. `current`, `slidesPerVie
 </KiCarousel>
 ```
 
-Use `preview` for decorative content. Slides expose the configured position name while visible and retain authored actions. All layouts page horizontally and take the current slide’s measured height. Place the carousel inside the host screen’s vertical scroll when slides can be taller than the screen. Autorotation respects the five-second floor, system reduced motion and active screen readers. Pause and Play are available when rotation is configured. Manual navigation announces the new position. The theme controls the navigation surface and card corners.
+Supply the `ki-indicator` token group to show themed position dots. Numeric position feedback is available when the group is omitted or the sequence exceeds the visible indicator window. Use `preview` for decorative content. Slides expose the configured position name while visible and retain authored actions. All layouts page horizontally and take the current slide’s measured height. Place the carousel inside the host screen’s vertical scroll when slides can be taller than the screen. Autorotation respects the five-second floor, system reduced motion and active screen readers. Pause and Play are available when rotation is configured. Manual navigation announces the new position. The theme controls the navigation surface and card corners.
 
 ## Tree
 
