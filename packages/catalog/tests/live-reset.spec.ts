@@ -289,8 +289,7 @@ describe('155 — what counts as delivered', () => {
 
 describe('155 — SC-003: no reset loses text typed after the last delivery', () => {
   type Step =
-    | { readonly kind: 'type'; readonly text: string }
-    | { readonly kind: 'deliver' | 'reset' };
+    { readonly kind: 'type'; readonly text: string } | { readonly kind: 'deliver' | 'reset' };
   const step: fc.Arbitrary<Step> = fc.oneof(
     fc.record({
       kind: fc.constant('type' as const),

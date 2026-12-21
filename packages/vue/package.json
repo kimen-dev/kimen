@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "@kimen/elements": "workspace:*",
-    "@stencil/vue-output-target": "0.15.0"
+    "@stencil/vue-output-target": "0.15.2"
   },
   "peerDependencies": {
     "vue": ">=3.4.38",
@@ -46,7 +46,7 @@
     "playwright": "1.65.2",
     "vitest": "5.1.2",
     "vue": "3.5.47",
-    "vue-router": "5.7.0"
+    "vue-router": "5.7.1"
   },
   "nx": {
     "tags": [

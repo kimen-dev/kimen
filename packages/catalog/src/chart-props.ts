@@ -395,12 +395,7 @@ const chartOptions = {
 } satisfies Record<string, ChartPropShape>;
 
 export type ChartPlotProfile =
-  | ChartPropKind
-  | 'string'
-  | 'boolean'
-  | 'orientation'
-  | 'bin-count'
-  | 'positive-number';
+  ChartPropKind | 'string' | 'boolean' | 'orientation' | 'bin-count' | 'positive-number';
 
 function plotShape(profile: ChartPlotProfile): ChartPropShape {
   switch (profile) {

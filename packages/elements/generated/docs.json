@@ -98956,7 +98956,7 @@
       "path": "src/components/ki-button/ki-button.tsx"
     },
     "src/components/ki-button/ki-button.tsx::KiButtonVariant": {
-      "declaration": "export type KiButtonVariant =\n  | 'primary'\n  | 'secondary'\n  | 'tertiary'\n  | 'quaternary'\n  | 'ghost'\n  | 'outline';",
+      "declaration": "export type KiButtonVariant =\n  'primary' | 'secondary' | 'tertiary' | 'quaternary' | 'ghost' | 'outline';",
       "docstring": "",
       "path": "src/components/ki-button/ki-button.tsx"
     },
@@ -98991,7 +98991,7 @@
       "path": "src/components/ki-chart/chart-types.ts"
     },
     "src/components/ki-chart/chart-types.ts::ChartData": {
-      "declaration": "export type ChartData =\n  | { rows: readonly ChartDatum[]; source?: never }\n  | { source: string; rows?: never };",
+      "declaration": "export type ChartData =\n  { rows: readonly ChartDatum[]; source?: never } | { source: string; rows?: never };",
       "docstring": "",
       "path": "src/components/ki-chart/chart-types.ts"
     },
@@ -99271,7 +99271,7 @@
       "path": "src/components/ki-feature-icon/ki-feature-icon.tsx"
     },
     "src/components/ki-feature-icon/ki-feature-icon.tsx::KiFeatureIconTone": {
-      "declaration": "export type KiFeatureIconTone =\n  | 'neutral'\n  | 'primary'\n  | 'primary-light'\n  | 'info'\n  | 'success'\n  | 'warning'\n  | 'danger';",
+      "declaration": "export type KiFeatureIconTone =\n  'neutral' | 'primary' | 'primary-light' | 'info' | 'success' | 'warning' | 'danger';",
       "docstring": "",
       "path": "src/components/ki-feature-icon/ki-feature-icon.tsx"
     },
@@ -99341,7 +99341,7 @@
       "path": "src/components/ki-form/ki-form.schema.tsx"
     },
     "src/components/ki-form/ki-form.tsx::KiFormResponse": {
-      "declaration": "export type KiFormResponse =\n  | { action: 'accept'; content: KiFormContent }\n  | { action: 'decline' | 'cancel' };",
+      "declaration": "export type KiFormResponse =\n  { action: 'accept'; content: KiFormContent } | { action: 'decline' | 'cancel' };",
       "docstring": "",
       "path": "src/components/ki-form/ki-form.tsx"
     },
@@ -99361,7 +99361,7 @@
       "path": "src/components/ki-icon-button/ki-icon-button.tsx"
     },
     "src/components/ki-icon-button/ki-icon-button.tsx::KiIconButtonVariant": {
-      "declaration": "export type KiIconButtonVariant =\n  | 'primary'\n  | 'secondary'\n  | 'tertiary'\n  | 'quaternary'\n  | 'ghost'\n  | 'outline';",
+      "declaration": "export type KiIconButtonVariant =\n  'primary' | 'secondary' | 'tertiary' | 'quaternary' | 'ghost' | 'outline';",
       "docstring": "",
       "path": "src/components/ki-icon-button/ki-icon-button.tsx"
     },

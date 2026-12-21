@@ -27,12 +27,7 @@ import {
 import { localizer, watchLocale } from '../../utils/locale';
 
 export type KiButtonVariant =
-  | 'primary'
-  | 'secondary'
-  | 'tertiary'
-  | 'quaternary'
-  | 'ghost'
-  | 'outline';
+  'primary' | 'secondary' | 'tertiary' | 'quaternary' | 'ghost' | 'outline';
 export type KiButtonTone = 'neutral' | 'success' | 'danger';
 export type KiButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type KiButtonType = 'submit' | 'reset' | 'button';

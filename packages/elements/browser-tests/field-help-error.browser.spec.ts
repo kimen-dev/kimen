@@ -43,12 +43,7 @@ type Field = HTMLElement & {
 };
 
 type Control =
-  | 'ki-checkbox'
-  | 'ki-input'
-  | 'ki-radio-group'
-  | 'ki-select'
-  | 'ki-switch'
-  | 'ki-textarea';
+  'ki-checkbox' | 'ki-input' | 'ki-radio-group' | 'ki-select' | 'ki-switch' | 'ki-textarea';
 
 // The role each control exposes, so its node can be found in the tree.
 const roleOf: Record<Control, string> = {

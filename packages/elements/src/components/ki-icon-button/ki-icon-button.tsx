@@ -9,12 +9,7 @@ import {
 } from '../../utils/keyboard-press';
 
 export type KiIconButtonVariant =
-  | 'primary'
-  | 'secondary'
-  | 'tertiary'
-  | 'quaternary'
-  | 'ghost'
-  | 'outline';
+  'primary' | 'secondary' | 'tertiary' | 'quaternary' | 'ghost' | 'outline';
 export type KiIconButtonTone = 'neutral' | 'success' | 'danger';
 export type KiIconButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
