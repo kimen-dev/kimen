@@ -568,6 +568,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
         {/* Measure unbounded native text at the same width, even before TextInput reports
             content size. The mirror also supplies the placeholder and range decorations. */}
         <Text
+          testID="kimen-prompt-input-mirror"
           pointerEvents="none"
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
@@ -579,6 +580,7 @@ export function KiPromptInput(props: KiPromptInputProps) {
           style={{
             ...editorStyle,
             color: text ? tokens['ki-text-none'] : tokens['ki-prompt-input-placeholder-fg'],
+            opacity: text && !ranges.length ? zero : undefined,
             position: 'absolute',
             top: zero,
             start: zero,

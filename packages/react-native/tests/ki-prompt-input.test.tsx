@@ -782,6 +782,10 @@ it.each(nativeThemeNames)(
         nativeEvent: { layout: { width: 300, height } },
       });
     await measure('Summarise the incidents and flag recurring ones.', 110);
+    expect(
+      screen.getByTestId('kimen-prompt-input-mirror', { includeHiddenElements: true }),
+    ).toHaveStyle({ opacity: 0 });
+    expect(styles(field()).color).not.toBe('transparent');
     expect(styles(field()).height).toBeGreaterThanOrEqual(110);
     expect(field()).toHaveProp('scrollEnabled', false);
     await view.rerender(

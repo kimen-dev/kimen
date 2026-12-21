@@ -46,6 +46,8 @@ export function KiCheckpoint(props: KiCheckpointProps): ReactElement {
   const width = tokens['ki-outline-hairline-width'];
   const rule = (
     <View
+      testID="kimen-checkpoint-rule"
+      pointerEvents="none"
       style={{ flexGrow: 1, minWidth: gap }}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
