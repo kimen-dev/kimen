@@ -40,7 +40,7 @@ import {
   styles,
 } from './overlay-support.js';
 import { measureYoga, yogaNode } from './yoga-bounds.js';
-import { themeGroups } from './theme-support.js';
+import { themeGroups, themeSelector } from './theme-support.js';
 
 const modalContent = () =>
   first(
@@ -49,7 +49,7 @@ const modalContent = () =>
     ),
   );
 
-const { renderOverlay } = overlayTests(
+const { renderOverlay, overlayTheme } = overlayTests(
   'ki-dialog',
   'ki-drawer',
   'ki-popover',
@@ -116,8 +116,18 @@ it('S4 flips and clamps a rendered popup inside the measured safe-area coordinat
   const usable = { x: 10, y: 20, width: 190, height: 202 };
   const rtl = anchorPosition(trigger, panel, usable, 'bottom-start', 'rtl', 5);
   const ltr = anchorPosition(trigger, panel, usable, 'bottom-start', 'ltr', 5);
-  expect(rtl).toMatchObject({ effectivePlacement: 'top-start', start: 17, y: 113 });
-  expect(ltr).toMatchObject({ effectivePlacement: 'top-start', start: 90, y: 113 });
+  expect(rtl).toMatchObject({
+    effectivePlacement: 'top-start',
+    start: 17,
+    y: 113,
+    crossAxisCenter: 14,
+  });
+  expect(ltr).toMatchObject({
+    effectivePlacement: 'top-start',
+    start: 90,
+    y: 113,
+    crossAxisCenter: 69,
+  });
   jest.replaceProperty(I18nManager, 'isRTL', true);
   measureFrames([155, 198, 28, 20], [10, 20, 190, 202]);
   await renderOverlay(
@@ -907,4 +917,100 @@ it('S19 puts close, title and confirm in one bar on a phone-width screen', async
   const header = screen.getByRole('header', { name: 'New event' }).parent;
   if (!header) throw new Error('Missing dialog header');
   expect(styles(header).flexDirection).toBe('row');
+});
+
+it.each(['onmars', 'material3'] as const)(
+  'S15 paints both dialog confirm variants with only the %s dialog theme',
+  async (theme) => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const settings = {
+        theme: themeSelector(theme),
+        groups: themeGroups(theme, 'ki-dialog'),
+        scheme,
+      };
+      const view = await renderOverlay(
+        <KiDialog heading="Edit" open confirmLabel="Save" fullscreen="never" />,
+        settings,
+      );
+      const button = () => screen.getByRole('button', { name: 'Save' });
+      const primary = styles(button()).backgroundColor;
+      expect(primary).toBe(
+        theme === 'onmars'
+          ? scheme === 'light'
+            ? '#1d1a16'
+            : '#edebe7'
+          : scheme === 'light'
+            ? '#6750a4'
+            : '#d0bcff',
+      );
+      expect(styles(screen.getByText('Save')).color).toBe(
+        scheme === 'light' ? '#ffffff' : theme === 'onmars' ? '#1b1916' : '#381e72',
+      );
+      await view.rerender(
+        overlayTheme(
+          <KiDialog heading="Edit" open confirmLabel="Save" fullscreen="always" />,
+          settings,
+        ),
+      );
+      expect(styles(button()).backgroundColor).toBe(scheme === 'light' ? '#ffffff00' : '#00000000');
+      expect(styles(screen.getByText('Save')).color).toBe(
+        theme === 'onmars'
+          ? scheme === 'light'
+            ? '#ad411c'
+            : '#dd9781'
+          : scheme === 'light'
+            ? '#4f378b'
+            : '#eaddff',
+      );
+      await fireEvent(button(), 'responderGrant', {
+        persist: jest.fn(),
+        currentTarget: { measure: jest.fn() },
+        nativeEvent: {},
+      });
+      expect(styles(button()).backgroundColor).toBe(
+        theme === 'onmars'
+          ? scheme === 'light'
+            ? '#ffebe5'
+            : '#452319'
+          : scheme === 'light'
+            ? '#eaddff'
+            : '#4f378b',
+      );
+      await fireEvent(button(), 'responderTerminate', { persist: jest.fn(), nativeEvent: {} });
+      expect(styles(button()).minHeight).toBeGreaterThanOrEqual(44);
+      await view.unmount();
+    }
+  },
+);
+
+it('S26 centers the centered dialog heading and direct prose and keeps authored editors start-aligned', async () => {
+  await renderOverlay(
+    <KiDialog
+      open
+      heading="Review"
+      description="Description"
+      fullscreen="never"
+      confirmLabel="Save"
+    >
+      Direct prose
+      <TextInput accessibilityLabel="Editor" style={{ textAlign: 'left' }} />
+    </KiDialog>,
+  );
+  for (const text of ['Review', 'Description', 'Direct prose'])
+    expect(styles(screen.getByText(text)).textAlign).toBe('center');
+  expect(styles(screen.getByLabelText('Editor')).textAlign).toBe('left');
+  const title = screen.getByRole('header', { name: 'Review' });
+  const close = screen.getByRole('button', { name: 'Close' });
+  await fireEvent(close, 'layout', layout(44, 44));
+  expect(styles(title).paddingStart).toBeGreaterThanOrEqual(44);
+  const header = title.parent;
+  if (!header) throw new Error('Expected centered dialog header');
+  expect(styles(header).borderBottomWidth).toBeGreaterThan(0);
+  const pinned = header.parent;
+  const confirm = screen.getByRole('button', { name: 'Save' }).parent;
+  if (!pinned || !confirm) throw new Error('Expected dialog header and confirm layers');
+  await fireEvent(header, 'layout', layout(240, 160));
+  await fireEvent(first(hosts('RCTScrollView')), 'layout', layout(240, 220));
+  expect(styles(pinned).transform).toBeUndefined();
+  expect(styles(confirm).transform).toBeUndefined();
 });
