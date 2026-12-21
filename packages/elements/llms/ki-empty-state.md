@@ -104,7 +104,7 @@ None.
 - `--ki-card-radius`: 16px card corner radius. Increase it for larger cards. Default: onmars `var(--ki-radius-component-xl)`, material3 `var(--ki-radius-component-lg)`.
 - `--ki-density-space-scale`: Multiplies every scaled container padding and gap (card, dialog, alert, list, list item, select listbox, tab panel, tooltip). Default: `var(--ki-scale-unit)`.
 - `--ki-empty-state-backdrop-filter`: Complete filter applied behind the empty view. Default: `var(--ki-effect-component-no-backdrop-filter)`.
-- `--ki-empty-state-bg`: Background behind the empty view. Default: onmars `var(--ki-surface-transparent)`, material3 `var(--ki-surface-s0)`.
+- `--ki-empty-state-bg`: Background behind the empty view. Default: `var(--ki-surface-transparent)`.
 - `--ki-empty-state-bg-image`: Optional image above the background color. Default: `var(--ki-surface-image-none)`.
 - `--ki-empty-state-description-bg`: Background layer behind the supporting copy. Default: `var(--ki-surface-transparent)`.
 - `--ki-empty-state-description-fg`: Supporting text ink, strengthened in contrast-more mode. Default: `var(--ki-text-supporting)`.
@@ -120,7 +120,7 @@ None.
 - `--ki-empty-state-heading-size-sm`: Heading font size in a compact empty view. Default: `var(--ki-typography-size-title-1)`.
 - `--ki-empty-state-heading-weight`: Weight of the heading. Default: onmars `var(--ki-typography-weight-body-semibold)`, material3 `var(--ki-typography-weight-body-medium)`.
 - `--ki-empty-state-max-width`: Maximum inline size of the centered content. Default: `var(--ki-empty-layout-max-width)`.
-- `--ki-empty-state-padding`: Inset around the empty view without a card surface, in both sizes. Default: onmars `var(--ki-space-7xl)`, material3 `var(--ki-space-zero)`.
+- `--ki-empty-state-padding`: Inset around the empty view without a card surface, in both sizes. Default: `var(--ki-space-7xl)`.
 - `--ki-empty-state-tile-danger-bg`: Background of the danger decorative tile. Default: `var(--ki-surface-danger-tint)`.
 - `--ki-empty-state-tile-danger-fg`: Glyph ink on the danger decorative tile. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-empty-state-tile-info-bg`: Background of the info decorative tile. Default: `var(--ki-surface-info-tint)`.

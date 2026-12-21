@@ -5,6 +5,7 @@ import { requireNativeModule } from 'expo';
 import { useState } from 'react';
 import {
   AccessibilityInfo,
+  Animated,
   Dimensions,
   I18nManager,
   Image,
@@ -1428,4 +1429,152 @@ it('S6 names what sets a state apart and themes the search keyboard', async () =
   await openComponent('ki-button');
   await fireEvent.press(screen.getByRole('button', { name: copy.next }));
   expect(screen.getByText(/variant secondary/u)).toBeOnTheScreen();
+});
+
+it('S15 S38 mounts the toaster example in a screen-sized nonmodal outlet', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-toaster');
+  const outlet = screen.getByTestId('example:ki-toaster');
+  expect(StyleSheet.flatten(outlet.props['style'])).toMatchObject({
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+  });
+  expect(outlet.props['pointerEvents']).toBe('box-none');
+  expect(within(outlet).getByRole('status', { name: /Changes saved/ })).toBeVisible();
+});
+
+function feedbackPage(tag: string) {
+  const page = pages.find((candidate) => candidate.tag === tag);
+  if (!page) throw new Error(`Missing page ${tag}`);
+  return page;
+}
+
+function feedbackTheme(id: string) {
+  const theme = themes.find((candidate) => candidate.id === id);
+  if (!theme) throw new Error(`Missing theme ${id}`);
+  return theme;
+}
+
+function feedbackExample(page: Page, active: number, theme = feedbackTheme('onmars')) {
+  return (
+    <Presentation theme={theme} settings={initialAppearance(theme.id)}>
+      <ComponentPage page={page} active={active} setActive={jest.fn()} />
+    </Presentation>
+  );
+}
+
+it('S5 shows a named busy skeleton region including the default animated example', async () => {
+  const animate = jest.spyOn(Animated, 'loop').mockClear();
+  const page = feedbackPage('ki-skeleton');
+  const animated = page.examples.findIndex(({ state }) => state?.id === 'animated');
+  expect(animated).toBeGreaterThanOrEqual(0);
+  expect(page.examples[animated]?.props['animated']).toBeUndefined();
+  await render(feedbackExample(page, animated));
+  expect(screen.getByLabelText(copy.loadingRegion).props['accessibilityState']).toMatchObject({
+    busy: true,
+  });
+  expect(animate).toHaveBeenCalled();
+});
+
+it('S6 S7 pairs decorative status dots with visible names and labels ring states on avatars', async () => {
+  const page = feedbackPage('ki-status');
+  const decorative = page.examples.findIndex(
+    ({ props }) => props['tone'] === 'success' && !props['label'] && !props['ring'],
+  );
+  const ring = page.examples.findIndex(
+    ({ props }) => props['tone'] === 'warning' && props['label'] && props['ring'],
+  );
+  const sample = (active: number) => feedbackExample(page, active);
+  const view = await render(sample(decorative));
+  expect(within(screen.getByTestId('example:ki-status')).getByText('Online')).toBeVisible();
+  await view.rerender(sample(ring));
+  expect(screen.getByRole('image', { name: 'Degraded' })).toBeVisible();
+  expect(screen.getByRole('image', { name: copy.service })).toBeVisible();
+});
+
+it('S6 S7 demonstrates actual small alert buttons and retains their activation', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-alert');
+  const review = screen.getByRole('button', { name: 'Review' });
+  expect(
+    review.queryAll(
+      (node) => StyleSheet.flatten(node.props['style'])?.backgroundColor !== undefined,
+    ).length,
+  ).toBeGreaterThan(0);
+  await fireEvent.press(review);
+  expect(screen.getByText('Activated Review')).toBeVisible();
+});
+
+it('S3 S10 S11 demonstrates a ghost action and a timed toast without dismiss', async () => {
+  const page = feedbackPage('ki-toast');
+  const actionFixture = page.examples[0]?.slots['action']?.[0];
+  expect(actionFixture).toMatchObject({
+    tag: 'ki-button',
+    props: { size: 'sm', variant: 'ghost' },
+  });
+  const transient = page.examples.findIndex(({ props }) => props['dismissible'] === false);
+  expect(Number(page.examples[transient]?.props['duration'])).toBeGreaterThan(0);
+  const sample = (active: number) => feedbackExample(page, active);
+  const view = await render(sample(0));
+  await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+  expect(screen.getByText('Activated Undo')).toBeVisible();
+  await view.rerender(sample(transient));
+  expect(screen.getByText('Not dismissible.')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Dismiss' })).toBeNull();
+});
+
+it('S11 paints the counter separator with the example card surface', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const page = feedbackPage('ki-counter');
+  const theme = feedbackTheme('material3');
+  await render(feedbackExample(page, 0, theme));
+  const card = screen.getByTestId('example:ki-counter');
+  const badge = screen.getByTestId('ki-counter', { includeHiddenElements: true });
+  const background = StyleSheet.flatten(card.props['style']).backgroundColor;
+  expect(StyleSheet.flatten(badge.props['style']).boxShadow).toEqual([
+    expect.objectContaining({ color: background }),
+  ]);
+});
+
+it('S4 keeps the authored empty-state illustration at 64 by 40 dp', async () => {
+  const page = feedbackPage('ki-empty-state');
+  const active = page.examples.findIndex(({ props }) => props['heading'] === 'Your inbox is clear');
+  await render(feedbackExample(page, active));
+  const illustration = screen
+    .getByTestId('example:ki-empty-state')
+    .queryAll((node) => node.type.startsWith('RNSVGSvgView'))[0];
+  expect(Number(illustration?.props['bbWidth'])).toBe(64);
+  expect(Number(illustration?.props['bbHeight'])).toBe(40);
+});
+
+it.each([
+  { tag: 'ki-note', title: 'Adding a billing contact', extent: 16, ink: '#085268' },
+  { tag: 'ki-alert', title: 'Warning message body.', extent: 16, ink: '#945b05' },
+])(
+  'S21 uses the inherited tone and size for the $tag custom plus glyph',
+  async ({ tag, title, extent, ink }) => {
+    const page = feedbackPage(tag);
+    const active = page.examples.findIndex((example) =>
+      example.children.some((child) => typeof child === 'string' && child.includes(title)),
+    );
+    const theme = feedbackTheme('onmars');
+    await render(feedbackExample(page, active, theme));
+    const glyph = screen
+      .getByTestId(`example:${tag}`)
+      .queryAll((node) => node.type.startsWith('RNSVGSvgView'))[0];
+    expect(Number(glyph?.props['bbWidth'])).toBe(extent);
+    expect(processColor(glyph?.props['color'])).toBe(processColor(ink));
+  },
+);
+
+it('S8 displays a written determinate value alongside the accessible progressbar', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-progress');
+  expect(screen.getByText('Starting (0 of 100)')).toBeVisible();
+  expect(screen.getByRole('progressbar', { name: 'Starting' })).toHaveAccessibilityValue({
+    min: 0,
+    max: 100,
+    now: 0,
+  });
 });

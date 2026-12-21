@@ -31,6 +31,35 @@ export const deviceStates = {
 };
 
 export function declareDeviceStates(examples) {
+  const statusLabels = {
+    neutral: 'Offline',
+    info: 'Connecting',
+    success: 'Online',
+    warning: 'Degraded',
+    danger: 'Unavailable',
+  };
+  examples['ki-status'] = examples['ki-status'].map((node, index) => {
+    const title = statusLabels[node.props.tone ?? 'neutral'];
+    return {
+      ...node,
+      props: { ...node.props, ...(node.props.label ? { label: title } : {}) },
+      state: { id: `state-${index + 1}`, title },
+    };
+  });
+  const [skeleton] = examples['ki-skeleton'];
+  const animatedSkeleton = { ...skeleton.props };
+  delete animatedSkeleton.animated;
+  examples['ki-skeleton'].push({
+    ...skeleton,
+    props: animatedSkeleton,
+    state: { id: 'animated', title: 'Loading with animation' },
+  });
+  examples['ki-toast'] = examples['ki-toast'].map((node) =>
+    node.props.dismissible === false
+      ? { ...node, props: { ...node.props, duration: 10000 } }
+      : node,
+  );
+
   for (const tag of ['ki-button', 'ki-icon-button', 'ki-icon', 'ki-spinner', 'ki-checkbox']) {
     const [first] = examples[tag];
     examples[tag][0] = { ...first, state: { id: 'default', title: 'Default example' } };

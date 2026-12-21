@@ -6,11 +6,11 @@
         "$description": "Material 3 heading weight for the empty view."
       },
       "bg": {
-        "$value": "{ki.surface.s0}",
+        "$value": "{ki.surface.transparent}",
         "$description": "Background behind the empty view."
       },
       "padding": {
-        "$value": "{ki.space.zero}",
+        "$value": "{ki.space.7xl}",
         "$description": "Inset around the empty view without a card surface, in both sizes."
       }
     }

@@ -230,3 +230,25 @@ it('S33 keeps both the info edge and its icon visible in increased contrast', as
     ),
   ).toBeGreaterThanOrEqual(3);
 });
+
+it('S6 S11 S23 aligns response actions with the message column and retains a circular dismiss surface', async () => {
+  await renderOverlay(
+    <KiAlert
+      tone="warning"
+      dismissible
+      actions={<Pressable accessibilityRole="button" accessibilityLabel="Review" />}
+    >
+      {message}
+    </KiAlert>,
+  );
+  const live = screen.getByRole('alert');
+  const response = action('Review');
+  expect(response.parent?.parent).toBe(live.parent);
+  expect(styles(response.parent ?? response).flexWrap).toBe('wrap');
+  expect(styles(live.parent ?? live).flex).toBe(1);
+  const dismiss = action('Dismiss');
+  expect(styles(dismiss).minWidth).toBeGreaterThanOrEqual(44);
+  const circle = first(dismiss.queryAll((node) => styles(node).width === 24));
+  expect(styles(circle)).toMatchObject({ height: 24, borderWidth: 1, backgroundColor: '#ffffff' });
+  expect(Number(styles(circle).borderRadius)).toBeGreaterThanOrEqual(12);
+});

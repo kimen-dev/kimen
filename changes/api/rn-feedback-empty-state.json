@@ -1,0 +1,94 @@
+{
+  "baselineSha256": "18f044975de6ccaeced9eecadb9bf96d2278c742dc342359a6d6d152c0f91792",
+  "baselineVersions": {
+    "@kimen/tokens": "0.14.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-empty-state-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "fd7ef88dd5fb7fd4894bfe739cd4736e9c1b80053ae0b37a315adcce4d1b964c"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-empty-state-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "d283171f7c0a934558f5d87cfe680df0712b45bae33db46677e035f730124a86"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-empty-state-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "ed9f441a07aa62e25455d99b220a0a4623523b040cc6b7b2a463b01c07819f5d"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-empty-state-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "d283171f7c0a934558f5d87cfe680df0712b45bae33db46677e035f730124a86"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-empty-state-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "fd7ef88dd5fb7fd4894bfe739cd4736e9c1b80053ae0b37a315adcce4d1b964c"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-empty-state-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "d283171f7c0a934558f5d87cfe680df0712b45bae33db46677e035f730124a86"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-empty-state-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "ed9f441a07aa62e25455d99b220a0a4623523b040cc6b7b2a463b01c07819f5d"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-empty-state-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "d283171f7c0a934558f5d87cfe680df0712b45bae33db46677e035f730124a86"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-empty-state-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "fd7ef88dd5fb7fd4894bfe739cd4736e9c1b80053ae0b37a315adcce4d1b964c"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-empty-state-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "d283171f7c0a934558f5d87cfe680df0712b45bae33db46677e035f730124a86"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-empty-state-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "ed9f441a07aa62e25455d99b220a0a4623523b040cc6b7b2a463b01c07819f5d"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-empty-state-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "d283171f7c0a934558f5d87cfe680df0712b45bae33db46677e035f730124a86"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-empty-state-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "fd7ef88dd5fb7fd4894bfe739cd4736e9c1b80053ae0b37a315adcce4d1b964c"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-empty-state-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "d283171f7c0a934558f5d87cfe680df0712b45bae33db46677e035f730124a86"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-empty-state-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "ed9f441a07aa62e25455d99b220a0a4623523b040cc6b7b2a463b01c07819f5d"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-empty-state-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "d283171f7c0a934558f5d87cfe680df0712b45bae33db46677e035f730124a86"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-empty-state-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "fd7ef88dd5fb7fd4894bfe739cd4736e9c1b80053ae0b37a315adcce4d1b964c"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-empty-state-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "d283171f7c0a934558f5d87cfe680df0712b45bae33db46677e035f730124a86"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-empty-state-bg": {
+      "after": "caa4dd8315ecdd1c94150bc31efe862f2d1c171e26b2e1c62258baf81032bfa9",
+      "before": "ed9f441a07aa62e25455d99b220a0a4623523b040cc6b7b2a463b01c07819f5d"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-empty-state-padding": {
+      "after": "826b71781bdc2ac5438815d71a36ed8e0f791f1a7a227f9d7913c4e5ac18859d",
+      "before": "d283171f7c0a934558f5d87cfe680df0712b45bae33db46677e035f730124a86"
+    }
+  },
+  "packages": [
+    "@kimen/tokens"
+  ],
+  "reason": "Founder-approved Material 3 empty-state default surface and inset correction for embedded content.",
+  "release": "major",
+  "schemaVersion": 3
+}

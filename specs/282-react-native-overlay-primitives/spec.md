@@ -416,11 +416,11 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S14 | Applies | The toaster stacks toasts in arrival order in its corner. |
 | S15 | Applies | The placement chooses the edge and the side of the stack. |
 | S16 | Applies | Unknown placement values fall back to the bottom end. |
-| S17 | Adapted | Use measured screen width and pass through touches outside the native stack. |
+| S17 | Adapted | Mount at the full-window root, size against the window and safe area, and pass through touches outside the native stack. |
 | S18 | Applies | The toaster shows its newest toasts and queues the older ones. |
 | S19 | Applies | A queued toast comes back when a place frees, with its full time. |
 | S20 | Adapted | The host raises a toast by adding a keyed React child. |
-| S21 | Adapted | Use measured screen width and pass through touches outside the native stack. |
+| S21 | Adapted | Mount at the full-window root, size against the window and safe area, and pass through touches outside the native stack. |
 | S46 | Not applicable | The individual toast owns this behavior. See its matrix. |
 | S22 | Not applicable | The individual toast owns this behavior. See its matrix. |
 | S23 | Not applicable | The individual toast owns this behavior. See its matrix. |

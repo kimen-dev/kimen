@@ -3,11 +3,9 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { Pressable, Text } from 'react-native';
 
-import { KiAlert } from '@kimen/react-native/ki-alert';
 import { KiDialog } from '@kimen/react-native/ki-dialog';
 import { KiDrawer } from '@kimen/react-native/ki-drawer';
 import { KiPopover } from '@kimen/react-native/ki-popover';
-import { KiToast } from '@kimen/react-native/ki-toast';
 import {
   first as firstHost,
   hosts,
@@ -17,13 +15,7 @@ import {
   styles,
 } from './overlay-support.js';
 
-const { renderOverlay } = overlayTests(
-  'ki-alert',
-  'ki-dialog',
-  'ki-drawer',
-  'ki-popover',
-  'ki-toast',
-);
+const { renderOverlay } = overlayTests('ki-dialog', 'ki-drawer', 'ki-popover');
 const slot = (name: string) => (
   <>
     Archive {name} now?
@@ -35,7 +27,6 @@ const slot = (name: string) => (
 );
 
 const components = [
-  ['alert', (body: ReactNode) => <KiAlert>{body}</KiAlert>],
   [
     'dialog',
     (body: ReactNode) => (
@@ -60,7 +51,6 @@ const components = [
       </KiPopover>
     ),
   ],
-  ['toast', (body: ReactNode) => <KiToast duration={0}>{body}</KiToast>],
 ] as const;
 
 it.each(components)(

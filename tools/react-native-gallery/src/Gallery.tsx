@@ -19,10 +19,12 @@ export function ComponentPage({
   page,
   active,
   setActive,
+  renderExample = true,
 }: {
   readonly page: Page;
   readonly active: number;
   readonly setActive: (index: number) => void;
+  readonly renderExample?: boolean;
 }) {
   const { direction, tokens } = useKimenTheme();
   const gap = tokens['ki-layout-spacing-md'];
@@ -54,16 +56,18 @@ export function ComponentPage({
       {example.direction && example.direction !== direction && (
         <GalleryText>{copy.fixtureDirection(example.direction)}</GalleryText>
       )}
-      <View
-        testID={`example:${page.tag}`}
-        style={{
-          backgroundColor: tokens['ki-card-bg'],
-          borderRadius: tokens['ki-card-radius'],
-          padding: gap,
-        }}
-      >
-        <Example key={active} node={example} />
-      </View>
+      {renderExample && (
+        <View
+          testID={`example:${page.tag}`}
+          style={{
+            backgroundColor: tokens['ki-card-bg'],
+            borderRadius: tokens['ki-card-radius'],
+            padding: gap,
+          }}
+        >
+          <Example key={active} node={example} />
+        </View>
+      )}
     </View>
   );
 }
@@ -144,6 +148,10 @@ function GalleryRoutes({
   const [route, setRoute] = useState<{ page: Page; active: number }>();
   const page = route?.page;
   const [checklist, setChecklist] = useState(false);
+  const windowExample =
+    route && !checklist && route.page.tag === 'ki-toaster'
+      ? route.page.examples[route.active]
+      : undefined;
   const [showSettings, setShowSettings] = useState(false);
   const [completion, setCompletion] = useState<ReadonlyMap<Page['tag'], ReadonlySet<string>>>(
     () => new Map(),
@@ -249,6 +257,7 @@ function GalleryRoutes({
               <ComponentPage
                 page={item}
                 active={route.active}
+                renderExample={!windowExample}
                 setActive={(active) => setRoute({ page: item, active })}
               />
             )
@@ -305,6 +314,15 @@ function GalleryRoutes({
             <Action label={item.tag} onPress={() => setRoute({ page: item, active: 0 })} />
           )}
         />
+      )}
+      {windowExample && route && (
+        <View
+          testID="example:ki-toaster"
+          pointerEvents="box-none"
+          style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 }}
+        >
+          <Example key={route.active} node={windowExample} />
+        </View>
       )}
     </View>
   );

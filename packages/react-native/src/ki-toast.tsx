@@ -4,13 +4,14 @@ import { isToastTone, TONE_GLYPHS } from '#kimen-shared/ki-toast-glyphs';
 import { effectiveDuration, liveRoleForTone } from '#kimen-shared/ki-toast-timing';
 import { cloneElement, isValidElement, use, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
-import { Animated, Platform, Text, View } from 'react-native';
+import { Animated, Platform, Text, View, useWindowDimensions } from 'react-native';
 import { useNativeFocus } from './native-focus.js';
 import Svg, { Path } from 'react-native-svg';
 
+import { authoredChildren } from './authored-children.js';
 import { canonicalGenUiViews } from './genui-registry.js';
 import { Control } from './control.js';
-import { feedbackText } from './feedback-announcement.js';
+import { useFeedbackMessage } from './feedback-message.js';
 import { FeedbackGlyph } from './feedback-glyph.js';
 import type { KiToastDismissDetail, KiToastProps } from './generated/ki-toast.js';
 import { legacyElevation } from './legacy-elevation.js';
@@ -21,6 +22,7 @@ import { KiButton } from './ki-button.js';
 import { isOverlayPressDisabled, overlayActivation } from './overlay-activation.js';
 import type { OverlayPressProps } from './overlay-activation.js';
 import { OverlayContent } from './overlay-content.js';
+import { fullUsableExtent } from './overlay-insets.js';
 import { useOverlayEscape } from './overlay-escape.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { useOverlayMotion } from './overlay-motion.js';
@@ -109,7 +111,11 @@ export function KiToast(props: KiToastProps) {
   const restoreFocus = useRef(false);
   const role = liveRoleForTone(requestedTone);
   const foreground = useAppForeground();
-  const hasAction = action != null;
+  const actionNodes = authoredChildren(action).filter(
+    (node) => typeof node !== 'string' || node.trim() !== '',
+  );
+  const hasAction = actionNodes.length > 0;
+  const { fontScale } = useWindowDimensions();
   const tone = isToastTone(requestedTone) ? requestedTone : 'neutral';
   const timing = effectiveDuration(duration, tone, hasAction);
   const { opacity, present } = useOverlayMotion(
@@ -118,7 +124,7 @@ export function KiToast(props: KiToastProps) {
     tokens['ki-motion-duration-fast'],
     tokens['ki-motion-easing-standard'],
   );
-  const message = [heading?.trim(), feedbackText(children)].filter(Boolean).join(' ');
+  const { message, bodyProps } = useFeedbackMessage(heading, children, active);
 
   useLayoutEffect(() => {
     if ((present && !queued) || leaving.current === null) return;
@@ -131,7 +137,12 @@ export function KiToast(props: KiToastProps) {
     onKiDismiss?.({ reason });
   }, [present, queued, onDismissFocus, onKiDismiss]);
 
-  const { timeout, pending } = useToastAccessibility(active, message, role === 'alert', timing);
+  const { timeout, pending } = useToastAccessibility(
+    active && message !== undefined,
+    message ?? '',
+    role === 'alert',
+    timing,
+  );
 
   function leave(reason: KiToastDismissDetail['reason']) {
     if (!active || leaving.current) return;
@@ -153,7 +164,12 @@ export function KiToast(props: KiToastProps) {
   useToastCountdown(
     timeout,
     active,
-    pending || !foreground || focused || hovering || (stack?.held ?? false),
+    message === undefined ||
+      pending ||
+      !foreground ||
+      focused ||
+      hovering ||
+      (stack?.held ?? false),
     tone,
     () => {
       leave('timeout');
@@ -193,6 +209,7 @@ export function KiToast(props: KiToastProps) {
         flexDirection: 'row',
         alignItems: 'flex-start',
         gap,
+        alignSelf: 'stretch',
         maxWidth: tokens['ki-toast-width'],
         padding,
         borderRadius: tokens['ki-toast-radius'],
@@ -216,38 +233,55 @@ export function KiToast(props: KiToastProps) {
           />
         </Svg>
       </View>
-      <View style={{ flex: 1, gap }}>
-        <View accessible role={role} accessibilityLabel={message || undefined}>
+      <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap }}>
+        <View
+          accessible
+          role={role}
+          accessibilityLabel={message === '' ? undefined : message}
+          style={{
+            flexGrow: 1,
+            flexShrink: 1,
+            flexBasis: hasAction
+              ? tokens['ki-typography-size-body-1'] * fontScale * 10
+              : fullUsableExtent,
+            maxWidth: fullUsableExtent,
+          }}
+        >
           {heading && (
             <Text
               style={{
                 color: ink,
                 fontFamily: tokens['ki-toast-heading-font-family'],
-                fontSize: tokens['ki-typography-size-body'],
+                fontSize: tokens['ki-typography-size-body-2'],
+                lineHeight: tokens['ki-typography-line-height-body-2'],
                 fontWeight: tokens['ki-typography-weight-body-semibold'],
               }}
             >
               {heading}
             </Text>
           )}
-          <OverlayContent
-            style={{
-              color: tokens['ki-toast-message-fg'],
-              fontWeight: tokens['ki-typography-weight-body-normal'],
-              fontSize: tokens['ki-typography-size-body'],
-            }}
-          >
-            {children}
-          </OverlayContent>
+          <View {...bodyProps}>
+            <OverlayContent
+              style={{
+                color: tokens['ki-toast-message-fg'],
+                fontWeight: tokens['ki-typography-weight-body-normal'],
+                fontSize: tokens['ki-typography-size-body-1'],
+                lineHeight: tokens['ki-typography-line-height-para'],
+              }}
+            >
+              {children}
+            </OverlayContent>
+          </View>
         </View>
-        {hasAction && (
+        {actionNodes.map((node, index) => (
           <ToastAction
-            action={action}
+            key={index}
+            action={node}
             dismiss={() => {
               leave('action');
             }}
           />
-        )}
+        ))}
       </View>
       {dismissible && (
         <ToastDismiss
