@@ -18,7 +18,7 @@ export type { KiTabPanelProps } from './generated/ki-tab-panel.js';
 export function KiTabPanel(props: KiTabPanelProps): ReactElement {
   const { children, testID } = resolveKiTabPanelProps(props);
   const panel = use(TabPanelContext);
-  const { tokens, direction } = useComponentTheme('ki-tab-panel');
+  const { tokens, direction, typography } = useComponentTheme('ki-tab-panel');
   const visible = panel?.visible ?? true;
   const focusProxy = visible && Platform.OS === 'android' && countAuthoredControls(children) === 0;
   const { focused, focusEvents } = useNativeFocus(focusProxy);
@@ -31,8 +31,8 @@ export function KiTabPanel(props: KiTabPanelProps): ReactElement {
         direction,
         display: visible ? 'flex' : 'none',
         backgroundColor: tokens['ki-tab-panel-bg'],
-        paddingBlock: tokens['ki-tab-panel-padding-block'],
-        paddingInline: tokens['ki-tab-panel-padding-inline'],
+        paddingBlock: tokens['ki-tab-panel-padding-block'] * tokens['ki-density-space-scale'],
+        paddingInline: tokens['ki-tab-panel-padding-inline'] * tokens['ki-density-space-scale'],
       }}
     >
       {visible &&
@@ -55,9 +55,7 @@ export function KiTabPanel(props: KiTabPanelProps): ReactElement {
       <TabPanelContext.Provider value={null}>
         {textSegments(children, {
           color: tokens['ki-tab-panel-fg'],
-          fontFamily: tokens['ki-typography-family-body'],
-          fontSize: tokens['ki-typography-size-body-1'],
-          lineHeight: tokens['ki-typography-line-height-body-1'],
+          ...typography['body-2'],
         })}
       </TabPanelContext.Provider>
     </View>
