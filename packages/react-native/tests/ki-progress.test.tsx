@@ -76,7 +76,7 @@ it('S10 S11 S12 follows the changed scheme, theme and logical direction', async 
   expect(fill().width).toBe('40%');
 });
 
-it('S7 exposes the Android progress reading without opting into hardware focus', async () => {
+it('S7 S8 exposes the Android progress reading without opting into hardware focus', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   await renderOverlay(<KiProgress label={label} value={40} />);
   const host = screen.getByLabelText(label);
@@ -84,6 +84,7 @@ it('S7 exposes the Android progress reading without opting into hardware focus',
     accessibilityRole: 'progressbar',
     accessibilityValue: { min: 0, max: 100, now: 40 },
     focusable: false,
+    screenReaderFocusable: true,
     importantForAccessibility: 'yes',
   });
   expect(host.props.accessible).not.toBe(true);

@@ -62,7 +62,10 @@ it('S4 searches by speaker and resets a hidden search while keeping the copy sou
   const view = await renderThemed(transcriptWithSearch(true), options);
   await fireEvent.changeText(screen.getByLabelText('Search the transcript'), 'leo');
   expect(screen.queryByText('Ana')).toBeNull();
+  expect(screen.queryByText('A', { includeHiddenElements: true })).toBeNull();
   expect(screen.getByText('Leo')).toBeOnTheScreen();
+  expect(screen.getByText('L', { includeHiddenElements: true })).toBeOnTheScreen();
+  expect(screen.queryByText('L')).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Copy transcript' }));
   expect(writeClipboard).toHaveBeenCalledWith('0:00 Ana Start here.\n0:04 Leo Continue.');
   await view.rerender(themed(transcriptWithSearch(false), options));
@@ -103,6 +106,7 @@ it('S1 S3 S6 paints the panel edge and compact cue hierarchy without an empty st
   expect(styles(screen.getByTestId('transcript')).borderWidth).toBeGreaterThan(0);
   expect(screen.getByText('Ana')).toHaveStyle({ fontWeight: 700 });
   expect(screen.getByText('A', { includeHiddenElements: true })).toBeOnTheScreen();
+  expect(screen.queryByText('A')).toBeNull();
   expect(screen.getByText('0:00')).toHaveStyle({ color: '#ad411c' });
   expect(
     styles(first(hosts('View').filter((node) => node.props.role === 'listitem'))).alignItems,
