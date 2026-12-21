@@ -358,13 +358,17 @@ function IncidentEditor() {
   explicit `onAccessibilityTap` can provide an event-free accessibility action.
 - **Alert and progress** use the current theme and scale native text. Alerts
   accept authored icon and action slots plus a localized dismiss label.
-  Progress indicators use `label`, `value`, and `max`. Set `indeterminate`
-  to announce activity while the completed fraction is unknown.
+  Progress indicators use `label`, `value`, and `max`. Pair determinate progress
+  with visible value text that updates together with the accessible value.
+  Set `indeterminate` to announce activity while the completed fraction is unknown.
 - **Toast and toaster** use `heading`, message children, and an optional
   Pressable or `KiButton` action. Add keyed toast children to a toaster and
   set `max` to cap the visible stack. The visible toast announces its title
   and message. A queued toast gets its full time when it appears. Mount
-  the toaster inside the app's safe viewport on Android.
+  `KiToaster` as the last child of the app's full-window root View (outside
+  scrolling or clipped content) so its absolute, nonmodal outlet
+  spans the window. Forward the window safe-area insets to the theme provider.
+  The outlet passes touches through to the screen beside the notifications.
 
 The theme provider selects light, dark, density and accessibility settings.
 Reduced motion keeps overlays at their final positions. Modal surfaces

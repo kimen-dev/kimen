@@ -8182,7 +8182,7 @@
         "reason": "Describe native views, slots and platform interaction."
       },
       "whenToUse": {
-        "text": "Render keyed KiToast children to raise a message.",
+        "text": "Mount at the full-window root as the last nonmodal overlay child, outside scrolling or clipped content. Render keyed KiToast children to raise a message.",
         "reason": "Describe native views, slots and platform interaction."
       },
       "whenNotToUse": {

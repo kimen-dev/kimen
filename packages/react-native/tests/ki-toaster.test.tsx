@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 
+import { KiButton } from '@kimen/react-native/ki-button';
 import { KiToast } from '@kimen/react-native/ki-toast';
 import { KiToaster } from '@kimen/react-native/ki-toaster';
 import type { KiToasterProps } from '@kimen/react-native/ki-toaster';
@@ -24,6 +25,8 @@ import {
   overlayTests,
   styles,
 } from './overlay-support.js';
+
+import { themeGroups, themeSelector } from './theme-support.js';
 
 const { overlayTheme, renderOverlay } = overlayTests('ki-toaster', 'ki-toast');
 
@@ -225,4 +228,50 @@ it('S37 S38 offsets the fixed outlet at Android system bars and keeps the inline
     paddingBottom: 48,
   });
   expect(Number(styles(outlet).paddingTop)).toBeGreaterThanOrEqual(24);
+});
+
+it.each(['onmars', 'material3'] as const)(
+  'S15 S17 S38 uses the safe window width in %s at 200%% text',
+  async (theme) => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest
+      .spyOn(Dimensions, 'get')
+      .mockReturnValue({ width: 320, height: 640, scale: 3, fontScale: 2 });
+    await renderOverlay(
+      <View style={{ flex: 1 }}>
+        <View style={{ height: 40 }} />
+        <KiToaster placement="top-end" testID="outlet">
+          {notice('Changes saved')}
+          <KiToast
+            key="sync"
+            duration={0}
+            heading="Sync complete"
+            action={
+              <KiButton size="sm" variant="ghost">
+                View
+              </KiButton>
+            }
+          />
+        </KiToaster>
+      </View>,
+      { theme: themeSelector(theme), safeAreaInsets: { top: 24, bottom: 20, start: 10, end: 10 } },
+    );
+    const stack = screen.getByLabelText('Notifications');
+    expect(styles(screen.getByTestId('outlet'))).toMatchObject({
+      width: 320,
+      height: 640,
+      position: 'absolute',
+    });
+    expect(styles(stack)).toMatchObject({ width: '100%', maxWidth: 268 });
+    expect(styles(box())).toMatchObject({ justifyContent: 'flex-end', alignItems: 'center' });
+    expect(stack.props.pointerEvents).toBe('box-none');
+    expect(screen.getByRole('status', { name: 'Changes saved' })).toBeVisible();
+    expect(screen.getByRole('status', { name: 'Sync complete' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'View' })).toBeVisible();
+  },
+);
+
+it('S33 an empty outlet needs only its own token group', async () => {
+  await renderOverlay(<KiToaster />, { groups: themeGroups('onmars', 'ki-toaster') });
+  expect(screen.queryByLabelText('Notifications')).toBeNull();
 });
