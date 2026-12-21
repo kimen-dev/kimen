@@ -3,7 +3,7 @@ import { expect, it } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Path, Polygon, Polyline } from 'react-native-svg';
 import type { FixtureNode } from '../src/model';
 import {
   inspectAuthored,
@@ -113,6 +113,27 @@ it('S1 rejects mounted glyph geometry without visible paint', async () => {
   const violations: string[] = [];
   inspectRenderedTree(screen.getByTestId('example'), fixture, '#ffffff', violations);
   expect(violations).toContain('glyph: M4 20L20 4 has no visible paint');
+});
+
+it('S1 treats the overlay arrow as panel paint and still audits decorative glyphs', async () => {
+  await render(
+    <View testID="example" style={{ backgroundColor: '#ffffff' }}>
+      <View pointerEvents="none" style={{ position: 'absolute' }}>
+        <Svg testID="kimen-overlay-arrow" width={22} height={12} viewBox="-1 -1 22 12">
+          <Polygon points="0,10 10,0 20,10" fill="#ffffff" />
+          <Polyline points="0,10 10,0 20,10" fill="none" stroke="#eeeeee" />
+        </Svg>
+      </View>
+      <View pointerEvents="none" style={{ position: 'absolute' }}>
+        <Svg width={24} height={24} viewBox="0 0 24 24">
+          <Path d="M4 20L20 4" fill="none" stroke="#ffffff" />
+        </Svg>
+      </View>
+    </View>,
+  );
+  const violations: string[] = [];
+  inspectRenderedTree(screen.getByTestId('example'), fixture, '#ffffff', violations);
+  expect(violations).toEqual(['glyph: M4 20L20 4 1.00:1 below 3:1']);
 });
 
 it('S1 exempts a disabled control’s paint and still audits its name and enabled siblings', async () => {

@@ -232,9 +232,10 @@ function svgSurface(lineage: readonly TestInstance[]) {
   if (!root) return {};
   const viewBoxWidth = root.props['vbWidth'];
   const parent = root.parent;
-  // An unscaled protrusion joined to the edge of a popup is surface paint.
+  // The overlay arrow continues the panel fill and its boundary, even when
+  // its SVG has a viewBox to accommodate the exposed stroke.
   const callout =
-    viewBoxWidth === undefined &&
+    root.props['testID'] === 'kimen-overlay-arrow' &&
     parent?.props['pointerEvents'] === 'none' &&
     style(parent).position === 'absolute';
   const [canvas] = root.queryAll(

@@ -182,11 +182,14 @@ it('S8 S10 points an unanimated bottom-start popover arrow at its measured trigg
     ),
   );
   expect(styles(arrow).start).toBeCloseTo(28, 0);
+  const surfaceArrow = screen.getByTestId('kimen-overlay-arrow');
   expect(
-    hosts('RNSVGPath').some(
-      (node) =>
-        paint(node.props.stroke) === paint('#112233') && Number(node.props.strokeWidth) === 1,
-    ),
+    surfaceArrow
+      .queryAll((node) => node.type === 'RNSVGPath')
+      .some(
+        (node) =>
+          paint(node.props.stroke) === paint('#112233') && Number(node.props.strokeWidth) === 1,
+      ),
   ).toBe(true);
   expect(styles(tip()).opacity).toBe(1);
   expect(timing).not.toHaveBeenCalled();

@@ -483,19 +483,35 @@ it('S3 updates the example when appearance controls change on its open page', as
   expect(paint().transform).toBeUndefined();
 });
 
+function expectBreadcrumbDirection(example: ReturnType<typeof screen.getByTestId>, rtl: boolean) {
+  const separators = example.queryAll((node) => node.type === 'RNSVGPath');
+  expect(separators).toHaveLength(2);
+  for (const separator of separators) {
+    const height = 6 * Math.SQRT2;
+    const edge = rtl ? 5 : 1;
+    const tip = 6 - edge;
+    const coordinates = String(separator.props['d']).slice(1).split(' ').map(Number);
+    expect(coordinates).toEqual([edge, 1, tip, height / 2, edge, height - 1]);
+    expect(Number(separator.props['strokeWidth'])).toBe(2);
+  }
+  expect(
+    StyleSheet.flatten(within(example).getByTestId('ki-breadcrumb').props['style']).direction,
+  ).toBe(rtl ? 'rtl' : 'ltr');
+}
+
 it.each([
-  ['ios', false, 'm9 18 6-6-6-6'],
-  ['ios', true, 'm15 18-6-6 6-6'],
-  ['android', false, 'm9 18 6-6-6-6'],
-  ['android', true, 'm15 18-6-6 6-6'],
-] as const)('S3 mirrors the breadcrumb on %s with RTL=%s', async (platform, rtl, glyph) => {
+  ['ios', false],
+  ['ios', true],
+  ['android', false],
+  ['android', true],
+] as const)('S3 mirrors the breadcrumb on %s with RTL=%s', async (platform, rtl) => {
   jest.replaceProperty(Platform, 'OS', platform);
   jest.replaceProperty(I18nManager, 'isRTL', rtl);
   await render(<Gallery />);
   await fireEvent.changeText(screen.getByLabelText(copy.search), 'ki-breadcrumb');
   await fireEvent.press(screen.getByRole('button', { name: 'ki-breadcrumb' }));
   const example = screen.getByTestId('example:ki-breadcrumb');
-  expect(example.queryAll((node) => node.props['d'] === glyph).length).toBeGreaterThan(0);
+  expectBreadcrumbDirection(example, rtl);
   await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
   expect(screen.getByText(copy.layoutDirection(rtl ? 'rtl' : 'ltr'))).toBeVisible();
 });
@@ -957,32 +973,39 @@ it('S1 resolves citation buttons against the authored source roster', async () =
   ).toBeOnTheScreen();
 });
 
-it('S3 doubles the page header, breadcrumb link and description font sizes', async () => {
-  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
-  await render(<Gallery />);
-  await openComponent('ki-page-header');
-  const metrics = () =>
-    [
-      screen.getByRole('header', { name: 'Deployments' }),
-      screen.getByText('Every release of Billing API.'),
-    ].map((text) => {
-      const { fontSize, lineHeight } = StyleSheet.flatten(text.props['style']);
-      return [fontSize, lineHeight];
-    });
-  const link = () => screen.getByText('Projects');
-  const linkStyle = () => StyleSheet.flatten(link().props['style']);
-  const initialLink = linkStyle();
-  expect(screen.getByRole('link', { name: 'Projects' })).toBeOnTheScreen();
-  expect(initialLink.color).toBe('#5e5953');
-  expect(initialLink.textDecorationLine).toBeUndefined();
-  expect(initialLink.fontSize).toBe(13);
-  const original = metrics();
-  expect(original.flat().every((value) => typeof value === 'number' && value > 0)).toBe(true);
-  await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
-  await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
-  expect(metrics()).toEqual(original.map((pair) => pair.map((value) => value * 2)));
-  expect(linkStyle().fontSize).toBe(26);
-});
+it.each([
+  ['onmars', '#5e5953', 13],
+  ['material3', '#49454f', 14],
+] as const)(
+  'S3 doubles the page header, breadcrumb link and description font sizes in %s',
+  async (theme, ink, size) => {
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
+    await render(<Gallery />);
+    await openComponent('ki-page-header');
+    await fireEvent.press(screen.getByRole('button', { name: copy.settings }));
+    await fireEvent.press(screen.getByRole('radio', { name: theme }));
+    const metrics = () =>
+      [
+        screen.getByRole('header', { name: 'Deployments' }),
+        screen.getByText('Every release of Billing API.'),
+      ].map((text) => {
+        const { fontSize, lineHeight } = StyleSheet.flatten(text.props['style']);
+        return [fontSize, lineHeight];
+      });
+    const link = () => screen.getByText('Projects');
+    const linkStyle = () => StyleSheet.flatten(link().props['style']);
+    const initialLink = linkStyle();
+    expect(screen.getByRole('link', { name: 'Projects' })).toBeOnTheScreen();
+    expect(initialLink.color).toBe(ink);
+    expect(initialLink.textDecorationLine).toBeUndefined();
+    expect(initialLink.fontSize).toBe(size);
+    const original = metrics();
+    expect(original.flat().every((value) => typeof value === 'number' && value > 0)).toBe(true);
+    await fireEvent.press(screen.getByRole('checkbox', { name: copy.largeText }));
+    expect(metrics()).toEqual(original.map((pair) => pair.map((value) => value * 2)));
+    expect(linkStyle().fontSize).toBe(size * 2);
+  },
+);
 
 it.each(themes)('S3 doubles the search field font size in $id', async ({ id }) => {
   jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
@@ -1477,10 +1500,7 @@ it.each([false, true])(
     const launch = screen.queryByText(
       'Relaunch with KIMEN_GALLERY_DIRECTION=rtl to view this example as authored.',
     );
-    expect(
-      example.queryAll(({ props }) => props['d'] === (rtl ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'))
-        .length,
-    ).toBeGreaterThan(0);
+    expectBreadcrumbDirection(example, rtl);
     if (rtl) expect(launch).toBeNull();
     else expect(launch).toBeVisible();
   },
@@ -1676,6 +1696,7 @@ it('S25 projects an authored FAB menu item anchor as a single navigation action'
 });
 
 it('S17 projects the neutral authored link with its own styling', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
   const page = pages.find(({ tag }) => tag === 'ki-link');
   const example = page?.examples.find(
     (node) =>
@@ -1690,13 +1711,30 @@ it('S17 projects the neutral authored link with its own styling', async () => {
       props: expect.objectContaining({ variant: 'neutral', underline: 'hover' }),
     }),
   ]);
-  await render(
+  const view = await render(
     <Presentation theme={theme} settings={initialAppearance(theme.id)}>
       <Example node={example} />
     </Presentation>,
   );
-  expect(StyleSheet.flatten(screen.getByText('Changelog').props['style']).color).toBe('#181613');
+  const linkStyle = () => StyleSheet.flatten(screen.getByText('Changelog').props['style']);
+  expect(linkStyle()).toMatchObject({
+    color: '#181613',
+    fontSize: 13,
+    textDecorationLine: 'underline',
+  });
   expect(screen.getAllByRole('link', { name: 'Changelog' })).toHaveLength(1);
+  const link = () => screen.getByRole('link', { name: 'Changelog' });
+  await fireEvent(link(), 'hoverIn');
+  await fireEvent(link(), 'hoverOut');
+  expect(linkStyle().textDecorationLine).toBe('none');
+  await view.rerender(
+    <Presentation theme={theme} settings={{ ...initialAppearance(theme.id), largeText: true }}>
+      <Example node={example} />
+    </Presentation>,
+  );
+  expect(linkStyle().fontSize).toBe(26);
+  await fireEvent.press(link());
+  expect(screen.getByText(copy.openedRoute('#changelog'))).toBeVisible();
 });
 
 it('S19 preserves the selected bookmark SVG fill', async () => {
