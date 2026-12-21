@@ -6,7 +6,9 @@ import { KiCalendarEvent } from '@kimen/react-native/ki-calendar-event';
 import { tokens as calendar } from '@kimen/react-native/theme/onmars/ki-calendar';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { dataView, renderData } from './data-support.js';
-import { first, hosts, state } from './support.js';
+import { Dimensions } from 'react-native';
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
+import { first, hosts, state, styles, paintOpacity } from './support.js';
 
 const date = '2026-11-18';
 const event = (
@@ -122,3 +124,29 @@ it('S15 retains the accessible event name when the narrow month displays only a 
   expect(screen.queryByText('14:30 Release review')).toBeNull();
   expect(screen.getByRole('button', { name: /14:30 Release review/ })).toBeOnTheScreen();
 });
+
+it.each(themeProfiles)(
+  'S3 bounds and wraps the borderless day actions at large text in $name $scheme contrast=$increasedContrast',
+  async ({ name, scheme, increasedContrast }) => {
+    const size = Dimensions.get('window');
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ ...size, fontScale: 2 });
+    const select = themeSelector(name);
+    await renderData(
+      <KiCalendar date={date} view="day" locale="en-GB">
+        {event}
+      </KiCalendar>,
+      themeGroups(name, 'ki-calendar'),
+      { theme: (input) => select({ ...input, increasedContrast }), scheme },
+    );
+    const grid = first(hosts('View').filter(({ props }) => props.accessibilityRole === 'grid'));
+    await fireEvent(grid, 'layout', { nativeEvent: { layout: { width: 280 } } });
+    const day = first(hosts('View').filter(({ props }) => props.role === 'cell'));
+    expect(styles(day).width).toBeLessThanOrEqual(280);
+    const action = screen.getByRole('button', { name: /Release review/u });
+    expect(styles(action).alignSelf).toBe('stretch');
+    expect(styles(action).minHeight).toBeGreaterThanOrEqual(44);
+    const paint = first(action.queryAll((node) => node.type.startsWith('View')));
+    expect(paintOpacity(styles(paint).borderColor)).toBe(0);
+    expect(screen.getByText(/Release review, 14:30/u).props.numberOfLines).toBeUndefined();
+  },
+);

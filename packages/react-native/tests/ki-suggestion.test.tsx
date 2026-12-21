@@ -145,3 +145,15 @@ it('S7 keeps the focused card boundary and indicator visible in increased contra
     );
   }
 });
+
+it('S14 gives cards breathing room on both block edges', async () => {
+  await renderThemed(
+    <KiSuggestions variant="cards" label="Starters">
+      <KiSuggestion description="Details">Draft</KiSuggestion>
+    </KiSuggestions>,
+    options,
+  );
+  const style = styles(screen.getByRole('button', { name: 'Draft' }));
+  expect(style.paddingVertical).toBe(style.paddingHorizontal);
+  expect(Number(style.paddingVertical)).toBeGreaterThan(2);
+});

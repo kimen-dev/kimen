@@ -9,7 +9,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, I18nManager, Text, View } from 'react-native';
 import { markdownGroups, messageGroups } from './message-support.js';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
-import { announce, state } from './support.js';
+import { announce, state, styles } from './support.js';
 import { backgroundImage, gradient } from './surface-gradient.fixture.js';
 
 jest.unmock('react-native/Libraries/Components/View/View');
@@ -39,7 +39,10 @@ it('S1 S2 S9 S11 S12 S14 renders role-specific content, author and custom action
     alignSelf: 'flex-end',
     backgroundColor: '#143642',
   });
-  expect(screen.getByTestId('kimen-message-event')).toHaveStyle({ alignSelf: 'center' });
+  expect(screen.getByTestId('kimen-message-event')).toHaveStyle({ alignSelf: 'stretch' });
+  const eventText = screen.getByText('Searched').parent;
+  if (!eventText) throw new Error('Expected event content');
+  expect(styles(eventText).flexWrap).toBe('nowrap');
   expect(screen.getByText('Avatar')).toBeOnTheScreen();
   expect(screen.getByText('Ready')).toBeOnTheScreen();
   expect(screen.getByText('Copy')).toBeOnTheScreen();

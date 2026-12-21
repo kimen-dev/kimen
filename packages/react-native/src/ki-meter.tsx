@@ -1,7 +1,7 @@
 import { formatExactNumber } from '#kimen-shared/format-exact-number';
 import { gaugeTarget, meterBands, meterLevel, thresholdStatus } from '#kimen-shared/ki-meter-math';
 import type { ReactElement } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { G, Line, Path, Rect } from 'react-native-svg';
 
 import '#kimen-glyph/circle-check';
@@ -11,6 +11,7 @@ import '#kimen-glyph/triangle-alert';
 import { resolveKiMeterProps } from './generated/ki-meter.js';
 import { useLocalizer } from './locale-text.js';
 import type { KiMeterProps } from './generated/ki-meter.js';
+import { GlyphPresentationContext } from './glyph-presentation.js';
 import { KiIcon } from './ki-icon.js';
 import { useComponentTheme } from './theme-context.js';
 
@@ -46,6 +47,7 @@ export function KiMeter(props: KiMeterProps): ReactElement {
   } = resolveKiMeterProps(props);
   const localized = useLocalizer('ki-meter');
   const { tokens, typography, direction, boldText } = useComponentTheme('ki-meter', 'ki-icon');
+  const { fontScale } = useWindowDimensions();
   const level = meterLevel(min, max, value);
   const gauge = variant === 'gauge';
   const bullet = variant === 'bullet';
@@ -91,20 +93,39 @@ export function KiMeter(props: KiMeterProps): ReactElement {
   const edgeInk = tokens['ki-text-med-em'];
   const hairline = tokens['ki-control-border-width'];
   const targetWidth = tokens['ki-meter-target-width'];
-  const gaugeWidth = tokens['ki-meter-gauge-size'] * 3;
+  // Reserve the complete reading within the 108-unit arc opening and its
+  // line box above the baseline. Typography overrides and device text size
+  // use the same physical measurements. A narrow parent can scroll the ring.
+  const face = typography['heading-1'];
+  const opening = Math.max(1, 108 - lineWidth - 2 * edgeWidth);
+  // The text box must fit inside the semicircle, including its upper
+  // corners. Numerals use tabular advances; allow a full em for other glyphs.
+  const readingWidth = Array.from(valueText).reduce(
+    (width, character) =>
+      width + (/\p{Nd}/u.test(character) ? 0.75 : 1) * face.fontSize * fontScale,
+    0,
+  );
+  const gaugeWidth = Math.max(
+    tokens['ki-meter-gauge-size'] * 3,
+    (Math.hypot(readingWidth / 2, face.lineHeight * fontScale) * 136) / (opening / 2),
+  );
   const gaugeHeight = (gaugeWidth * 78) / 136;
   const rtl = direction === 'rtl';
   const trackStart = (start: number, end: number) => (rtl ? 1 - end : start) * trackUnits;
   const bandPath = (start: number, end: number, top: number, bottom: number) =>
     `M${String(trackStart(start, end))} ${String(top)}h${String((end - start) * trackUnits)}V${String(bottom)}H${String(trackStart(start, end))}Z`;
   const zero = tokens['ki-layout-spacing-zero'];
-  const gaugeMaxWidth = `${String(trackUnits)}%` as `${number}%`;
   const text = {
     ...typography['body-1'],
     fontWeight:
       tokens[boldText ? 'ki-typography-weight-body-bold' : 'ki-typography-weight-body-medium'],
     color: tokens['ki-text-high-em'],
   };
+  const caption = { ...typography['caption-2'], color: tokens['ki-text-med-em'] };
+  const statusInk =
+    stateTone === 'success' || stateTone === 'warning' || stateTone === 'danger'
+      ? tokens[`ki-text-${stateTone}-high-em`]
+      : caption.color;
   return (
     <View
       testID={testID}
@@ -121,77 +142,83 @@ export function KiMeter(props: KiMeterProps): ReactElement {
         style={{ gap: tokens['ki-meter-label-gap'], alignItems: gauge ? 'center' : 'stretch' }}
       >
         {gauge && (
-          <View
-            style={{
-              width: gaugeWidth,
-              maxWidth: gaugeMaxWidth,
-              minHeight: gaugeHeight,
-              justifyContent: 'flex-end',
-            }}
+          <ScrollView
+            horizontal
+            style={{ alignSelf: 'stretch' }}
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
           >
             <View
               style={{
-                position: 'absolute',
-                top: zero,
-                start: zero,
-                end: zero,
+                width: gaugeWidth,
+                height: gaugeHeight,
+                justifyContent: 'flex-end',
+                paddingBottom: (gaugeWidth * (78 - 68)) / 136,
               }}
             >
-              <Svg height={gaugeHeight} viewBox="0 0 136 78">
-                <G {...(rtl ? { transform: 'translate(136 0) scale(-1 1)' } : {})}>
-                  <Path
-                    d={gaugeArc}
-                    fill="none"
-                    stroke={edgeInk}
-                    strokeWidth={lineWidth + 2 * edgeWidth}
-                    strokeLinecap="round"
-                  />
-                  <Path
-                    d={gaugeArc}
-                    fill="none"
-                    stroke={trackColor}
-                    strokeWidth={lineWidth}
-                    strokeLinecap="round"
-                  />
-                  {level.ratio > 0 && (
+              <View
+                style={{
+                  position: 'absolute',
+                  top: zero,
+                  start: zero,
+                  end: zero,
+                }}
+              >
+                <Svg width={gaugeWidth} height={gaugeHeight} viewBox="0 0 136 78">
+                  <G {...(rtl ? { transform: 'translate(136 0) scale(-1 1)' } : {})}>
                     <Path
                       d={gaugeArc}
                       fill="none"
-                      stroke={ink}
-                      strokeWidth={lineWidth}
-                      strokeDasharray={[arcLength * level.ratio, arcLength]}
+                      stroke={edgeInk}
+                      strokeWidth={lineWidth + 2 * edgeWidth}
                       strokeLinecap="round"
                     />
-                  )}
-                  {reference && (
-                    <>
-                      <Line
-                        {...gaugeTarget(reference.ratio)}
-                        stroke={tokens['ki-surface-s0']}
-                        strokeWidth={targetWidth + 2 * hairline}
+                    <Path
+                      d={gaugeArc}
+                      fill="none"
+                      stroke={trackColor}
+                      strokeWidth={lineWidth}
+                      strokeLinecap="round"
+                    />
+                    {level.ratio > 0 && (
+                      <Path
+                        d={gaugeArc}
+                        fill="none"
+                        stroke={ink}
+                        strokeWidth={lineWidth}
+                        strokeDasharray={[arcLength * level.ratio, arcLength]}
+                        strokeLinecap="round"
                       />
-                      <Line
-                        {...gaugeTarget(reference.ratio)}
-                        stroke={tokens['ki-meter-target-color']}
-                        strokeWidth={targetWidth}
-                      />
-                    </>
-                  )}
-                </G>
-              </Svg>
+                    )}
+                    {reference && (
+                      <>
+                        <Line
+                          {...gaugeTarget(reference.ratio)}
+                          stroke={tokens['ki-surface-s0']}
+                          strokeWidth={targetWidth + 2 * hairline}
+                        />
+                        <Line
+                          {...gaugeTarget(reference.ratio)}
+                          stroke={tokens['ki-meter-target-color']}
+                          strokeWidth={targetWidth}
+                        />
+                      </>
+                    )}
+                  </G>
+                </Svg>
+              </View>
+              <Text
+                style={{
+                  ...typography['heading-1'],
+                  color: text.color,
+                  textAlign: 'center',
+                  fontVariant: ['tabular-nums'],
+                  includeFontPadding: false,
+                }}
+              >
+                {valueText}
+              </Text>
             </View>
-            <Text
-              style={{
-                ...typography['heading-1'],
-                color: text.color,
-                textAlign: 'center',
-                fontVariant: ['tabular-nums'],
-                marginTop: gaugeHeight / 2,
-              }}
-            >
-              {valueText}
-            </Text>
-          </View>
+          </ScrollView>
         )}
         <View
           style={{
@@ -251,7 +278,7 @@ export function KiMeter(props: KiMeterProps): ReactElement {
             </Svg>
           </View>
         )}
-        {targetText && <Text style={text}>{targetText}</Text>}
+        {targetText && <Text style={caption}>{targetText}</Text>}
         {message && (
           <View
             style={{
@@ -260,8 +287,14 @@ export function KiMeter(props: KiMeterProps): ReactElement {
               gap: tokens['ki-meter-status-gap'],
             }}
           >
-            <KiIcon name={icon} size="sm" />
-            <Text style={{ ...text, flexShrink: 1 }}>{message.status}</Text>
+            <GlyphPresentationContext value={{ size: tokens['ki-icon-size-sm'], color: statusInk }}>
+              <KiIcon name={icon} size="sm" />
+            </GlyphPresentationContext>
+            <Text
+              style={{ ...caption, color: statusInk, fontWeight: text.fontWeight, flexShrink: 1 }}
+            >
+              {message.status}
+            </Text>
           </View>
         )}
       </View>

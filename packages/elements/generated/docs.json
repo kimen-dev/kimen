@@ -50863,6 +50863,11 @@
           "material3Default": "var(--ki-surface-s0)"
         },
         {
+          "name": "--ki-list-border-color",
+          "description": "Frame colour derived from the card boundary.",
+          "default": "var(--ki-card-border-color)"
+        },
+        {
           "name": "--ki-list-gap",
           "description": "Gap between list rows.",
           "default": "var(--ki-space-xxs)",
@@ -62462,6 +62467,11 @@
           "default": "var(--ki-space-sm)"
         },
         {
+          "name": "--ki-prompt-input-action-radius",
+          "description": "Corner of the composer primary and secondary actions.",
+          "default": "var(--ki-button-sm-radius)"
+        },
+        {
           "name": "--ki-prompt-input-backdrop-filter",
           "description": "Optional whole backdrop filter behind the composer.",
           "default": "var(--ki-effect-component-no-backdrop-filter)"
@@ -62556,6 +62566,86 @@
           "description": "Corner radius of the composer surface.",
           "default": "var(--ki-corner-panel)",
           "material3Default": "var(--ki-radius-big-component-xs)"
+        },
+        {
+          "name": "--ki-prompt-input-send-active-bg",
+          "description": "Send action active bg.",
+          "default": "var(--ki-button-primary-neutral-active-bg)"
+        },
+        {
+          "name": "--ki-prompt-input-send-active-fg",
+          "description": "Send action active fg.",
+          "default": "var(--ki-button-primary-neutral-active-fg)"
+        },
+        {
+          "name": "--ki-prompt-input-send-disabled-bg",
+          "description": "Send action disabled bg.",
+          "default": "var(--ki-button-primary-neutral-disabled-bg)"
+        },
+        {
+          "name": "--ki-prompt-input-send-disabled-border",
+          "description": "Send action disabled border.",
+          "default": "var(--ki-button-primary-neutral-disabled-border)"
+        },
+        {
+          "name": "--ki-prompt-input-send-disabled-fg",
+          "description": "Send action disabled fg.",
+          "default": "var(--ki-button-primary-neutral-disabled-fg)"
+        },
+        {
+          "name": "--ki-prompt-input-send-rest-bg",
+          "description": "Send action rest bg.",
+          "default": "var(--ki-button-primary-neutral-rest-bg)"
+        },
+        {
+          "name": "--ki-prompt-input-send-rest-border",
+          "description": "Send action rest border.",
+          "default": "var(--ki-button-primary-neutral-rest-border)"
+        },
+        {
+          "name": "--ki-prompt-input-send-rest-fg",
+          "description": "Send action rest fg.",
+          "default": "var(--ki-button-primary-neutral-rest-fg)"
+        },
+        {
+          "name": "--ki-prompt-input-stop-active-bg",
+          "description": "Stop action active bg.",
+          "default": "var(--ki-button-secondary-neutral-active-bg)"
+        },
+        {
+          "name": "--ki-prompt-input-stop-active-fg",
+          "description": "Stop action active fg.",
+          "default": "var(--ki-button-secondary-neutral-active-fg)"
+        },
+        {
+          "name": "--ki-prompt-input-stop-disabled-bg",
+          "description": "Stop action disabled bg.",
+          "default": "var(--ki-button-secondary-neutral-disabled-bg)"
+        },
+        {
+          "name": "--ki-prompt-input-stop-disabled-border",
+          "description": "Stop action disabled border.",
+          "default": "var(--ki-button-secondary-neutral-disabled-border)"
+        },
+        {
+          "name": "--ki-prompt-input-stop-disabled-fg",
+          "description": "Stop action disabled fg.",
+          "default": "var(--ki-button-secondary-neutral-disabled-fg)"
+        },
+        {
+          "name": "--ki-prompt-input-stop-rest-bg",
+          "description": "Stop action rest bg.",
+          "default": "var(--ki-button-secondary-neutral-rest-bg)"
+        },
+        {
+          "name": "--ki-prompt-input-stop-rest-border",
+          "description": "Stop action rest border.",
+          "default": "var(--ki-button-secondary-neutral-rest-border)"
+        },
+        {
+          "name": "--ki-prompt-input-stop-rest-fg",
+          "description": "Stop action rest fg.",
+          "default": "var(--ki-button-secondary-neutral-rest-fg)"
         },
         {
           "name": "--ki-prompt-input-token-bg",
@@ -98866,7 +98956,7 @@
       "path": "src/components/ki-button/ki-button.tsx"
     },
     "src/components/ki-button/ki-button.tsx::KiButtonVariant": {
-      "declaration": "export type KiButtonVariant =\n  'primary' | 'secondary' | 'tertiary' | 'quaternary' | 'ghost' | 'outline';",
+      "declaration": "export type KiButtonVariant =\n  | 'primary'\n  | 'secondary'\n  | 'tertiary'\n  | 'quaternary'\n  | 'ghost'\n  | 'outline';",
       "docstring": "",
       "path": "src/components/ki-button/ki-button.tsx"
     },
@@ -98901,7 +98991,7 @@
       "path": "src/components/ki-chart/chart-types.ts"
     },
     "src/components/ki-chart/chart-types.ts::ChartData": {
-      "declaration": "export type ChartData =\n  { rows: readonly ChartDatum[]; source?: never } | { source: string; rows?: never };",
+      "declaration": "export type ChartData =\n  | { rows: readonly ChartDatum[]; source?: never }\n  | { source: string; rows?: never };",
       "docstring": "",
       "path": "src/components/ki-chart/chart-types.ts"
     },
@@ -99181,7 +99271,7 @@
       "path": "src/components/ki-feature-icon/ki-feature-icon.tsx"
     },
     "src/components/ki-feature-icon/ki-feature-icon.tsx::KiFeatureIconTone": {
-      "declaration": "export type KiFeatureIconTone =\n  'neutral' | 'primary' | 'primary-light' | 'info' | 'success' | 'warning' | 'danger';",
+      "declaration": "export type KiFeatureIconTone =\n  | 'neutral'\n  | 'primary'\n  | 'primary-light'\n  | 'info'\n  | 'success'\n  | 'warning'\n  | 'danger';",
       "docstring": "",
       "path": "src/components/ki-feature-icon/ki-feature-icon.tsx"
     },
@@ -99251,7 +99341,7 @@
       "path": "src/components/ki-form/ki-form.schema.tsx"
     },
     "src/components/ki-form/ki-form.tsx::KiFormResponse": {
-      "declaration": "export type KiFormResponse =\n  { action: 'accept'; content: KiFormContent } | { action: 'decline' | 'cancel' };",
+      "declaration": "export type KiFormResponse =\n  | { action: 'accept'; content: KiFormContent }\n  | { action: 'decline' | 'cancel' };",
       "docstring": "",
       "path": "src/components/ki-form/ki-form.tsx"
     },
@@ -99271,7 +99361,7 @@
       "path": "src/components/ki-icon-button/ki-icon-button.tsx"
     },
     "src/components/ki-icon-button/ki-icon-button.tsx::KiIconButtonVariant": {
-      "declaration": "export type KiIconButtonVariant =\n  'primary' | 'secondary' | 'tertiary' | 'quaternary' | 'ghost' | 'outline';",
+      "declaration": "export type KiIconButtonVariant =\n  | 'primary'\n  | 'secondary'\n  | 'tertiary'\n  | 'quaternary'\n  | 'ghost'\n  | 'outline';",
       "docstring": "",
       "path": "src/components/ki-icon-button/ki-icon-button.tsx"
     },

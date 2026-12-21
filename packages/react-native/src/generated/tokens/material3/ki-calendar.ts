@@ -16,7 +16,11 @@ const data = { base: [{
   "ki-calendar-today-bg": "#eaddff",
   "ki-calendar-today-fg": "#4f378b",
   "ki-contrast-more-calendar-line-color": "#79747e",
-}, {}], dark: [{"ki-calendar-bg":"#1d1b20","ki-calendar-fg":"#e6e0e9","ki-calendar-line-color":"#36343b","ki-calendar-series-1":"#e6e0e9","ki-calendar-series-2":"#eaddff","ki-calendar-series-3":"#cac4d0","ki-calendar-series-4":"#938f99","ki-calendar-today-bg":"#4f378b","ki-calendar-today-fg":"#eaddff","ki-contrast-more-calendar-line-color":"#938f99"},{}], profiles: {
+  "ki-segmented-radius": 8,
+  "ki-segmented-track-bg": "#f3edf7",
+  "ki-segmented-track-gap": 2,
+  "ki-segmented-track-padding": 2,
+}, {}], dark: [{"ki-calendar-bg":"#1d1b20","ki-calendar-fg":"#e6e0e9","ki-calendar-line-color":"#36343b","ki-calendar-series-1":"#e6e0e9","ki-calendar-series-2":"#eaddff","ki-calendar-series-3":"#cac4d0","ki-calendar-series-4":"#938f99","ki-calendar-today-bg":"#4f378b","ki-calendar-today-fg":"#eaddff","ki-contrast-more-calendar-line-color":"#938f99","ki-segmented-track-bg":"#211f26"},{}], profiles: {
   "light/default/contrast-more": [{"ki-calendar-line-color":"#79747e","ki-calendar-series-4":"#000000a3"},{}],
   "dark/default/contrast-more": [{"ki-calendar-line-color":"#938f99","ki-calendar-series-4":"#ffffffa3"},{}],
 } } as const;

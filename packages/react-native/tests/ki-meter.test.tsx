@@ -3,8 +3,8 @@
 import { expect, it, jest } from '@jest/globals';
 import { KiMeter } from '@kimen/react-native/ki-meter';
 import { tokens as meter } from '@kimen/react-native/theme/onmars/ki-meter';
-import { screen } from '@testing-library/react-native';
-import { I18nManager, Platform } from 'react-native';
+import { act, screen } from '@testing-library/react-native';
+import { Dimensions, I18nManager, Platform } from 'react-native';
 import { renderData } from './data-support.js';
 import { first, hosts, paint, styles } from './support.js';
 
@@ -169,4 +169,76 @@ it('S9 draws a flat bar through the track radius, edge and size tokens', async (
   expect(styles(trackView())).toMatchObject({ borderWidth: 0, borderRadius: 2 });
   expect(first(hosts('RNSVGSvgView')).props.vbHeight).toBe(6);
   expect(paint(first(hosts('RNSVGRect')).props.fill)).toBe(paint('#345678'));
+});
+
+it.each([
+  ['success', '#2c6a2b'],
+  ['warning', '#945b05'],
+  ['danger', '#c21a45'],
+] as const)(
+  'S4 paints the %s status and glyph in tone ink with smaller target text',
+  async (tone, color) => {
+    await renderData(
+      <KiMeter label="Quota" variant="bullet" value={90} target={85} status="Status" tone={tone} />,
+      [meter],
+    );
+    const hidden = { includeHiddenElements: true };
+    const label = screen.getByText('Quota', hidden);
+    const target = screen.getByText('Target: 85', hidden);
+    const status = screen.getByText('Status', hidden);
+    expect(styles(target)).toMatchObject({ fontSize: 12, color: '#5e5953' });
+    expect(styles(target).fontSize).toBeLessThan(Number(styles(label).fontSize));
+    expect(styles(status)).toMatchObject({ fontSize: 12, color });
+    expect(hosts('RNSVGGroup').some((node) => paint(node.props.stroke) === paint(color))).toBe(
+      true,
+    );
+  },
+);
+
+it('S3 increases the gauge for doubled reading typography without splitting 100%', async () => {
+  const { selectNativeTheme } = await import('@kimen/react-native/theme/onmars');
+  const heading = selectNativeTheme().typography['heading-1'];
+  await renderData(<KiMeter label="Quota" variant="gauge" value={100} unit="%" />, [meter], {
+    typography: {
+      'heading-1': {
+        ...heading,
+        fontSize: heading.fontSize * 2,
+        lineHeight: heading.lineHeight * 2,
+      },
+    },
+  });
+  const reading = screen.getByText('100%', { includeHiddenElements: true });
+  const gauge = first(hosts('RNSVGSvgView'));
+  expect(Number(gauge.props.bbWidth)).toBeGreaterThanOrEqual(240);
+  expect(Number(gauge.props.bbHeight)).toBeGreaterThanOrEqual(137);
+  expect(styles(reading).fontSize).toBe(44);
+  expect(styles(reading).textAlign).toBe('center');
+});
+
+it('S3 gives the same gauge geometry to the OS text scale and a doubled theme reading', async () => {
+  const { selectNativeTheme } = await import('@kimen/react-native/theme/onmars');
+  const heading = selectNativeTheme().typography['heading-1'];
+  const previous = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  const normal = { ...previous.window, fontScale: 1 };
+  const enlarged = { ...normal, fontScale: 2 };
+  const input = <KiMeter label="Quota" variant="gauge" value={100} unit="%" />;
+  Dimensions.set({ window: enlarged, screen: enlarged });
+  const view = await renderData(input, [meter]);
+  const systemWidth = first(hosts('RNSVGSvgView')).props.bbWidth;
+  await view.unmount();
+  await act(() => {
+    Dimensions.set({ window: normal, screen: normal });
+  });
+  const preview = await renderData(input, [meter], {
+    typography: {
+      'heading-1': {
+        ...heading,
+        fontSize: heading.fontSize * 2,
+        lineHeight: heading.lineHeight * 2,
+      },
+    },
+  });
+  expect(first(hosts('RNSVGSvgView')).props.bbWidth).toBe(systemWidth);
+  await preview.unmount();
+  Dimensions.set(previous);
 });

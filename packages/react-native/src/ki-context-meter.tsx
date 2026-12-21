@@ -1,3 +1,4 @@
+import { DeterminateRing } from './activity.js';
 import { arrayData } from '#kimen-shared/array-data';
 import { normalizeContext, normalizeSegments } from '#kimen-shared/ki-context-meter-data';
 import type { ReactElement } from 'react';
@@ -9,7 +10,7 @@ import { resolveKiContextMeterProps } from './generated/ki-context-meter.js';
 import type { KiContextMeterProps } from './generated/ki-context-meter.js';
 import { KiButton } from './ki-button.js';
 import { useLocalizer } from './locale-text.js';
-import { useComponentTheme } from './theme-context.js';
+import { useComponentTheme, useThemeContext } from './theme-context.js';
 
 export type { KiContextMeterProps, KiContextSegment } from './generated/ki-context-meter.js';
 
@@ -28,7 +29,8 @@ const series = [
 export function KiContextMeter(props: KiContextMeterProps): ReactElement {
   const resolved = resolveKiContextMeterProps(props);
   const text = useLocalizer('ki-context-meter');
-  const { direction, tokens, typography } = useComponentTheme('ki-context-meter');
+  const { direction, reducedMotion, tokens, typography } = useComponentTheme('ki-context-meter');
+  const buttonTokens = useThemeContext().value.tokens;
   const [open, toggle, setOpen] = useDisclosure(undefined);
   const { capacity, value, share } = normalizeContext(resolved.used, resolved.max);
   const percent = percentage.format(share);
@@ -57,36 +59,54 @@ export function KiContextMeter(props: KiContextMeterProps): ReactElement {
         accessibilityLabel={text('label', resolved.label)}
         accessibilityValue={{ min: 0, max: capacity || 1, now: value, text: summary }}
         style={{
-          flexDirection: 'row',
-          backgroundColor: track,
-          minHeight: tokens['ki-layout-spacing-xxs'],
-          borderRadius: gap,
-          overflow: 'hidden',
+          position: 'absolute',
+          width: tokens['ki-typography-visually-hidden-size'],
+          height: tokens['ki-typography-visually-hidden-size'],
         }}
-      >
-        {value > 0 && (
-          <View
-            style={{
-              flexGrow: value,
-              flexBasis: tokens['ki-layout-spacing-zero'],
-              backgroundColor: warning
-                ? tokens['ki-context-meter-warning-mark']
-                : tokens['ki-context-meter-mark-color'],
-            }}
-          />
-        )}
-        {free > 0 && (
-          <View style={{ flexGrow: free, flexBasis: tokens['ki-layout-spacing-zero'] }} />
-        )}
-      </View>
+      />
       <DisclosureAction
         label={`${text('label', resolved.label)}: ${percent}${warning ? ` ${text('warningLabel', resolved.warningLabel)}` : ''}`}
         hint={summary}
         expanded={open}
         onExpandedChange={setOpen}
         onActivate={toggle}
-        style={{ alignSelf: 'flex-start', flexDirection: 'row', flexWrap: 'wrap', gap }}
+        style={{
+          alignSelf: 'flex-start',
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap,
+          paddingInline: tokens['ki-layout-spacing-sm'],
+          borderRadius: buttonTokens['ki-button-sm-radius'] ?? tokens['ki-control-radius-item'],
+        }}
+        paint={(pressed, hovered) => ({
+          backgroundColor: pressed
+            ? (buttonTokens['ki-button-quaternary-neutral-active-bg'] ??
+              tokens['ki-state-layer-pressed'])
+            : hovered || open
+              ? (buttonTokens['ki-button-quaternary-neutral-hover-bg'] ?? tokens['ki-surface-s1'])
+              : undefined,
+          transform:
+            pressed && !reducedMotion ? [{ scale: tokens['ki-motion-scale-pressed'] }] : undefined,
+        })}
       >
+        <View
+          testID="kimen-context-capacity-ring"
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <DeterminateRing
+            size={buttonTokens['ki-button-md-icon-size'] ?? tokens['ki-glyph-size-md']}
+            stroke={
+              buttonTokens['ki-progress-circular-track-width'] ?? tokens['ki-layout-spacing-xs']
+            }
+            track={track}
+            indicator={
+              tokens[warning ? 'ki-context-meter-warning-mark' : 'ki-context-meter-mark-color']
+            }
+            ratio={share}
+          />
+        </View>
         <Text style={{ ...typography['body-1'], color: ink }}>{percent}</Text>
         {warning && (
           <Text

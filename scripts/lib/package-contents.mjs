@@ -76,8 +76,9 @@ export const packageContentRules = Object.freeze({
     // 11,313,194 B with the shared upgrade hook (#903, npm pack); the unpacked
     // cap keeps its headroom. The native design review trains measure
     // 2,401,714 B packed in CI (shared numeric fallback, chart bars, contrast
-    // tokens and the fab menu disabled paint); the cap keeps the same headroom.
-    budget: Object.freeze({ packed: 2_406_500, unpacked: 11_330_000 }),
+    // tokens and the fab menu disabled paint), and 2,402,066 B with the third
+    // train before its contrast and composer styles; the cap keeps the headroom.
+    budget: Object.freeze({ packed: 2_408_000, unpacked: 11_330_000 }),
   }),
   '@kimen/tokens': Object.freeze({
     assets: Object.freeze(['fonts/InstrumentSans-OFL.txt', 'fonts/Newsreader-OFL.txt']),
@@ -182,8 +183,8 @@ export const packageContentRules = Object.freeze({
     // The design windows train (#904) packs to 1,436,782 B on main with the
     // decisions train, and 1,437,668 B with the shared upgrade hook (#903,
     // npm pack); 64 B above it. The native design review trains embed their
-    // contracts and README and pack to 1,437,747 B in CI; 64 B above it.
-    budget: Object.freeze({ packed: 1_437_811, unpacked: 5_636_728 }),
+    // contracts and README and pack to 1,439,319 B in CI; 64 B above it.
+    budget: Object.freeze({ packed: 1_439_383, unpacked: 5_636_728 }),
   }),
   '@kimen/catalog': Object.freeze({
     assets: Object.freeze([]),

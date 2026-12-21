@@ -103,29 +103,32 @@ it('S6 exposes a plan step’s detail only after native disclosure', async () =>
   expect(screen.getByText('Check the inputs')).toBeOnTheScreen();
 });
 
-it('S9 frames a code block payload once and shows the status as a badge', async () => {
+it('S9 gives each payload one matching code surface and shows the status as a badge', async () => {
   await renderThemed(
     <KiToolCall
       name="search_docs"
       status="done"
       open
       input={
-        <KiCodeBlock language="json" copyable={false}>
+        <KiCodeBlock language="json" copyable={false} testID="input-code">
           {'{"query": "Validation"}'}
         </KiCodeBlock>
       }
       output="[]"
     />,
-    { groups: [button, icon, iconButton, spinner, toolCall, badge, code] },
+    {
+      groups: [button, icon, iconButton, spinner, toolCall, badge, code],
+      tokens: { 'ki-tool-call-code-bg': '#e5e9f0' },
+    },
   );
-  const tool = toolCall.select({});
   const badgeTheme = badge.select({});
-  const frames = hosts('View').filter(
-    (node) => styles(node).backgroundColor === tool['ki-tool-call-code-bg'],
-  );
-  // Only the plain-text output gets the tool call's code frame.
-  expect(frames).toHaveLength(1);
-  expect(within(first(frames)).getByText('[]')).toBeOnTheScreen();
+  const frames = hosts('View').filter((node) => styles(node).backgroundColor === '#e5e9f0');
+  const input = screen.getByTestId('input-code');
+  expect(frames).toHaveLength(2);
+  expect(frames).toContain(input);
+  const output = first(frames.filter((node) => node !== input));
+  expect(within(output).getByText('[]')).toBeOnTheScreen();
+  expect(input.queryAll((node) => node !== input && frames.includes(node))).toHaveLength(0);
   const pill = hosts('View').filter(
     (node) => styles(node).backgroundColor === badgeTheme['ki-badge-success-bg'],
   );

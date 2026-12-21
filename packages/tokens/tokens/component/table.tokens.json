@@ -156,6 +156,15 @@
         "$value": "{ki.typography.family.heading}",
         "$description": "Typeface of the native table caption."
       }
+    },
+    "contrast-more": {
+      "table": {
+        "border": {
+          "$type": "color",
+          "$value": "{ki.outline.strong}",
+          "$description": "The table edge is visible at 3:1 or more in increased contrast."
+        }
+      }
     }
   }
 }

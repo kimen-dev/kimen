@@ -67,6 +67,14 @@
         "required": false,
         "type": null
       },
+      "--ki-list-border-color": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Frame colour derived from the card boundary.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-list-gap": {
         "default": null,
         "deprecatedSince": null,

@@ -30,4 +30,18 @@
 --ki-stat-delta-success-fg:var(--ki-text-success-high-em);
 --ki-stat-delta-danger-fg:var(--ki-text-danger-high-em);
 --ki-stat-trend-size:var(--ki-glyph-size-sm);
+--ki-contrast-more-stat-border:var(--ki-outline-strong);
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  :where([data-ki-theme]) {
+--ki-stat-border:var(--ki-contrast-more-stat-border) !important;
+  }
+}
+
+:root:where([data-ki-contrast='more']),
+:where([data-ki-theme]:is([data-ki-contrast='more'])),
+:where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
+--ki-stat-border:var(--ki-contrast-more-stat-border) !important;
 }

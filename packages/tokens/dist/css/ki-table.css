@@ -98,6 +98,7 @@
 --ki-table-focus-ring-width:var(--ki-focus-ring-width);
 --ki-table-focus-ring-offset:var(--ki-focus-ring-offset);
 --ki-table-caption-font-family:var(--ki-typography-family-heading);
+--ki-contrast-more-table-border:var(--ki-outline-strong);
 --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);
 }
 
@@ -112,4 +113,17 @@
 :where([data-ki-theme]:is([data-ki-transparency='reduce'], [data-ki-contrast='more'])),
 :where(:is(:root, [data-ki-theme]):is([data-ki-transparency='reduce'], [data-ki-contrast='more']) [data-ki-theme]) {
 --ki-button-quaternary-neutral-active-bg:var(--ki-reduced-transparency-button-quaternary-neutral-active-bg) !important;
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  :where([data-ki-theme]) {
+--ki-table-border:var(--ki-contrast-more-table-border) !important;
+  }
+}
+
+:root:where([data-ki-contrast='more']),
+:where([data-ki-theme]:is([data-ki-contrast='more'])),
+:where(:is(:root, [data-ki-theme]):is([data-ki-contrast='more']) [data-ki-theme]) {
+--ki-table-border:var(--ki-contrast-more-table-border) !important;
 }

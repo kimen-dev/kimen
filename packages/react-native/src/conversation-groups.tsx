@@ -35,6 +35,11 @@ export function ConversationGroups({
         style={{
           color: tokens['ki-text-med-em'],
           fontSize: tokens['ki-typography-size-caption-2'],
+          fontWeight: tokens['ki-typography-weight-body-semibold'],
+          textTransform: 'uppercase',
+          letterSpacing:
+            tokens['ki-typography-letter-spacing-spaced-out'].em *
+            tokens['ki-typography-size-caption-2'],
         }}
       >
         {group.month ?? headings[group.key]}

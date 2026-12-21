@@ -6,8 +6,8 @@ import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
 import { tokens as markdown } from '@kimen/react-native/theme/onmars/ki-markdown';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen, within } from '@testing-library/react-native';
-import { Platform } from 'react-native';
-import { first, hosts, renderThemed, themed } from './support.js';
+import { Dimensions, Platform } from 'react-native';
+import { first, hosts, renderThemed, styles, themed } from './support.js';
 
 const groups = [markdown, checkbox, link];
 const header = '| Name | Value |\n| --- | --- |';
@@ -86,3 +86,38 @@ it.each(platforms)('S8 includes column context in a cell link name on %s', async
   expect(onNavigate).toHaveBeenCalledTimes(1);
   expect(onNavigate).toHaveBeenCalledWith('/guide');
 });
+
+it.each([
+  [1, 88],
+  [2, 176],
+])(
+  'S8 fills a narrow table viewport and allows wide tables to scroll at font scale %s',
+  async (fontScale, minimumColumnWidth) => {
+    jest.spyOn(Dimensions, 'get').mockReturnValue({
+      ...Dimensions.get('window'),
+      width: 320,
+      fontScale,
+    });
+    await renderThemed(<KiMarkdown srcText={`${header}\n| First | Second |`} />, { groups });
+    const scroll = first(hosts('RCTScrollView'));
+    expect(scroll).toHaveProp('horizontal', true);
+    expect(scroll.props.scrollEnabled).not.toBe(false);
+    expect(styles({ props: { style: scroll.props.contentContainerStyle } }).flexGrow).toBe(1);
+    const table = first(scroll.queryAll((node) => node.props.role === 'table'));
+    expect(styles(table)).toMatchObject({ flexGrow: 1, minWidth: 2 * minimumColumnWidth });
+    for (const cell of [
+      screen.getByRole('heading', { name: 'Name' }),
+      screen.getByRole('heading', { name: 'Value' }),
+      screen.getByRole('cell', { name: 'Name: First' }),
+      screen.getByRole('cell', { name: 'Value: Second' }),
+    ]) {
+      const column = cell.parent;
+      if (!column) throw new Error('Expected the column container');
+      expect(styles(column)).toMatchObject({ flex: 1, minWidth: minimumColumnWidth });
+      expect(styles(column).width).toBeUndefined();
+    }
+    expect(
+      table.queryAll((node) => styles(node).borderBottomColor === 'rgba(24, 22, 19, 0.1)').length,
+    ).toBeGreaterThan(0);
+  },
+);

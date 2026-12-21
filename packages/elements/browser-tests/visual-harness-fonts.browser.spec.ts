@@ -98,3 +98,11 @@ it('matches the full Newsreader face for dialog headings at different text sizes
     document.fonts.delete(reference);
   }
 });
+
+// Regression: unresolved slotted custom elements must give a registration
+// diagnostic instead of hanging until the screenshot test's deadline.
+it('reports an undefined gallery tag before attempting its capture', async () => {
+  await expect(
+    mountGallery({ html: '<ki-missing-visual-fixture></ki-missing-visual-fixture>' }, 'onmars'),
+  ).rejects.toThrow('Missing visual gallery registrations: ki-missing-visual-fixture');
+});

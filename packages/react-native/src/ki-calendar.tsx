@@ -1,3 +1,5 @@
+import '#kimen-glyph/chevron-left';
+import '#kimen-glyph/chevron-right';
 import {
   calendarAnchor,
   calendarEventSeries,
@@ -21,9 +23,18 @@ import {
 import { firstWeekday } from '#kimen-shared/ki-date-picker-week-data';
 import { Children, createContext, isValidElement, use, useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  processColor,
+  useWindowDimensions,
+} from 'react-native';
 
 import { Control } from './control.js';
+import { DecorativeGlyph } from './decorative-glyph.js';
 import { useDisclosurePresentation } from './disclosure-presentation.js';
 import {
   formComposite,
@@ -154,7 +165,8 @@ interface DayProps {
   narrow: boolean;
   /** A month cell too narrow for the time and a readable title. */
   titleOnly: boolean;
-  minimumWidth: number;
+  width: number;
+  separated: boolean;
   events: ParsedEvent[];
   formats: FormattedDates;
   time: Intl.DateTimeFormat;
@@ -174,7 +186,8 @@ function CalendarDay({
   month,
   narrow,
   titleOnly,
-  minimumWidth,
+  width,
+  separated,
   events,
   formats,
   time,
@@ -236,6 +249,8 @@ function CalendarDay({
     return (
       <Control
         {...calendarAction}
+        borderless
+        stretch
         key={event.id}
         testID={testIds.get(event.id)}
         label={label}
@@ -274,12 +289,10 @@ function CalendarDay({
     <View
       role="cell"
       style={{
-        flexGrow: 1,
-        flexBasis: minimumWidth,
-        minWidth: minimumWidth,
+        width,
         minHeight: minimumDaySize,
-        borderWidth: hairline,
-        borderColor,
+        borderStartWidth: separated ? hairline : undefined,
+        borderStartColor: borderColor,
         gap: tokens['ki-layout-spacing-xs'],
       }}
     >
@@ -351,7 +364,7 @@ function CalendarDay({
                 style={{
                   ...text,
                   color,
-                  textDecorationLine: selected ? 'underline' : undefined,
+                  textDecorationLine: selected || today ? 'underline' : undefined,
                 }}
               >
                 {formats.day.format(date)}
@@ -379,6 +392,8 @@ function CalendarDay({
         <GroupedControl.Provider value={{ ...disclosure, resolveInk }}>
           <Control
             {...calendarAction}
+            borderless
+            stretch
             label={more}
             state={{ expanded }}
             onActivate={() => {
@@ -423,11 +438,12 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
     weekLabel: localized('weekLabel', resolved.weekLabel),
   };
   const { date, view, locale, firstDayOfWeek, events, children, onKiRangeChange } = calendar;
-  const { tokens, typography, direction, scheme } = useComponentTheme(
+  const { tokens, typography, direction, scheme, increasedContrast } = useComponentTheme(
     'ki-calendar',
     'ki-button',
     'ki-spinner',
   );
+  const window = useWindowDimensions();
   const input = {
     fromDate: date,
     fromView: view,
@@ -481,63 +497,76 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
   const gap = tokens['ki-layout-spacing-xs'];
   const borderWidth = tokens['ki-control-border-width'];
   const dayInset = borderWidth + tokens['ki-focus-ring-width'] + tokens['ki-focus-ring-offset'];
-  const dayWidth =
-    mode === 'month'
-      ? tokens['ki-layout-touch-target'] + 2 * dayInset
-      : tokens['ki-calendar-cell-min-block'];
+  const minimumDayWidth = Math.max(
+    tokens['ki-layout-touch-target'] + 2 * dayInset,
+    mode === 'month' ? tokens['ki-layout-spacing-zero'] : tokens['ki-calendar-cell-min-block'],
+  );
   const columns = mode === 'day' ? 1 : 7;
-  const gridWidth = columns * dayWidth;
+  const viewportWidth =
+    measuredGridWidth ?? window.width - 2 * (tokens['ki-calendar-padding'] + borderWidth);
+  const dayWidth = Math.max(minimumDayWidth, (viewportWidth - 2 * borderWidth) / columns);
+  const gridWidth = columns * dayWidth + 2 * borderWidth;
   const narrowMonth =
     mode === 'month' &&
     measuredGridWidth !== undefined &&
-    measuredGridWidth / columns < tokens['ki-calendar-cell-min-block'];
+    dayWidth < tokens['ki-calendar-cell-min-block'];
   // Below 12rem the time cut the title to a few letters, as on the web.
-  const titleOnlyMonth =
-    mode === 'month' && measuredGridWidth !== undefined && measuredGridWidth / columns < 192;
+  const titleOnlyMonth = mode === 'month' && measuredGridWidth !== undefined && dayWidth < 192;
   // The title, weekday headers, and calendar rows share an opaque backing.
   const base = formOpaqueBase(tokens['ki-surface-base'], scheme);
   const surface = formComposite(tokens['ki-calendar-bg'], base);
   const contrastInk: ContrastInk = (preferred, minimum, ...fills) =>
     formReadableInk(tokens, preferred, surface, minimum, ...fills);
-  const resolveInk: ResolveControlInk = (
-    [ink, fill, border, outline],
-    overlay,
-    press,
-    insetShadow,
-  ) => {
-    // Keep an opaque native layer above the shadow and below the ink and press cue.
-    const baseFill = insetShadow ? formComposite(fill, surface) : undefined;
-    const backing = baseFill && overlay ? formComposite(overlay, baseFill) : baseFill;
-    const contentFill = backing ?? fill;
-    const wash = backing === undefined ? overlay : undefined;
-    const inset = tokens['ki-focus-ring-width'];
-    const pressCue =
-      press && formFillContrast(contentFill, press[0], surface, wash) < 3 ? (
-        <View
-          pointerEvents="none"
-          style={{
-            position: 'absolute',
-            inset,
-            borderRadius: Math.max(0, press[1] - inset),
-            borderWidth,
-            borderColor: contrastInk(tokens['ki-outline-control'], 3, contentFill, wash),
-          }}
-        />
-      ) : undefined;
-    return [
-      contrastInk(ink, 4.5, contentFill, wash),
-      contrastInk(border, 3, fill),
-      contrastInk(outline, 3),
-      pressCue,
-      backing,
-    ];
-  };
+  const resolveInkFor =
+    (backdrop: string): ResolveControlInk =>
+    ([ink, fill, border, outline], overlay, press, insetShadow) => {
+      // Keep an opaque native layer above the shadow and below the ink and press cue.
+      const baseFill = insetShadow ? formComposite(fill, backdrop) : undefined;
+      const backing = baseFill && overlay ? formComposite(overlay, baseFill) : baseFill;
+      const contentFill = backing ?? fill;
+      const wash = backing === undefined ? overlay : undefined;
+      const inset = tokens['ki-focus-ring-width'];
+      const pressCue =
+        press && formFillContrast(contentFill, press[0], backdrop, wash) < 3 ? (
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              inset,
+              borderRadius: Math.max(0, press[1] - inset),
+              borderWidth,
+              borderColor: formReadableInk(
+                tokens,
+                tokens['ki-outline-control'],
+                backdrop,
+                3,
+                contentFill,
+                wash,
+              ),
+            }}
+          />
+        ) : undefined;
+      return [
+        formReadableInk(tokens, ink, backdrop, 4.5, contentFill, wash),
+        Number(processColor(border)) >>> 24 === 0
+          ? border
+          : formReadableInk(tokens, border, backdrop, 3, fill),
+        formReadableInk(tokens, outline, backdrop, 3),
+        pressCue,
+        backing,
+      ];
+    };
+  const resolveInk = resolveInkFor(surface);
+  const track = formComposite(tokens['ki-segmented-track-bg'], surface);
+  const resolveViewInk = resolveInkFor(track);
   const unselectedViewFills = [
     tokens['ki-button-quaternary-neutral-rest-bg'],
     tokens['ki-button-quaternary-neutral-active-bg'],
   ];
   const color = contrastInk(tokens['ki-calendar-fg'], 4.5);
-  const borderColor = contrastInk(tokens['ki-calendar-line-color'], 3);
+  const borderColor = increasedContrast
+    ? contrastInk(tokens['ki-calendar-line-color'], 3)
+    : tokens['ki-calendar-line-color'];
   const text = { ...typography['body-1'], color };
 
   const content = (
@@ -553,7 +582,15 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
         borderWidth,
       }}
     >
-      <Text accessibilityRole="header" style={{ ...typography['title-1'], color }}>
+      <Text
+        accessibilityRole="header"
+        style={{
+          ...typography['title-2'],
+          fontFamily: tokens['ki-typography-family-display'],
+          fontWeight: tokens['ki-typography-weight-display-normal'],
+          color,
+        }}
+      >
         {title}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
@@ -574,112 +611,168 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
             key={key}
             label={label}
             variant={variant}
+            borderless={key !== 'today'}
             onActivate={() => {
               select(day);
             }}
           >
-            {(ink) => <Text style={{ ...text, color: ink, flexShrink: 1 }}>{label}</Text>}
+            {(ink) =>
+              key === 'today' ? (
+                <Text style={{ ...text, color: ink, flexShrink: 1 }}>{label}</Text>
+              ) : (
+                <DecorativeGlyph
+                  name={
+                    (key === 'previous') === (direction === 'ltr')
+                      ? 'chevron-left'
+                      : 'chevron-right'
+                  }
+                  size={tokens['ki-button-sm-icon-size']}
+                  ink={ink}
+                  strokeWidth={tokens['ki-glyph-stroke-width']}
+                />
+              )
+            }
           </Control>
         ))}
       </View>
       <View
         role="group"
         accessibilityLabel={calendar.viewLabel}
-        style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignSelf: 'flex-start',
+          backgroundColor: track,
+          borderRadius: tokens['ki-segmented-radius'],
+          padding: tokens['ki-segmented-track-padding'],
+          gap: tokens['ki-segmented-track-gap'],
+        }}
       >
-        {calendarViews.map((option) => {
-          const selected = option === mode;
-          return (
-            <Control
-              {...calendarAction}
-              key={option}
-              label={viewLabels[option]}
-              state={{ selected }}
-              selected={selected}
-              onActivate={() => {
-                select(anchor, option);
-              }}
-            >
-              {(ink, fill) => (
-                <Text
-                  style={{
-                    ...text,
-                    color: ink,
-                    flexShrink: 1,
-                    textDecorationLine:
-                      selected &&
-                      unselectedViewFills.some(
-                        (other) => formFillContrast(fill, other, surface) < 3,
-                      )
-                        ? 'underline'
-                        : undefined,
-                  }}
-                >
-                  {viewLabels[option]}
-                </Text>
-              )}
-            </Control>
-          );
-        })}
+        <GroupedControl.Provider value={{ resolveInk: resolveViewInk }}>
+          {calendarViews.map((option) => {
+            const selected = option === mode;
+            return (
+              <Control
+                {...calendarAction}
+                key={option}
+                label={viewLabels[option]}
+                state={{ selected }}
+                selected={selected}
+                borderless
+                onActivate={() => {
+                  select(anchor, option);
+                }}
+              >
+                {(ink, fill) => (
+                  <Text
+                    style={{
+                      ...text,
+                      color: ink,
+                      flexShrink: 1,
+                      textDecorationLine:
+                        selected &&
+                        unselectedViewFills.some(
+                          (other) => formFillContrast(fill, other, track) < 3,
+                        )
+                          ? 'underline'
+                          : undefined,
+                    }}
+                  >
+                    {viewLabels[option]}
+                  </Text>
+                )}
+              </Control>
+            );
+          })}
+        </GroupedControl.Provider>
       </View>
-      <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
-        <View
-          accessibilityRole="grid"
-          accessibilityLabel={title}
-          onLayout={(event) => {
-            setMeasuredGridWidth(event.nativeEvent.layout.width);
-          }}
-          style={{ direction, minWidth: gridWidth, flexGrow: 1 }}
-        >
-          {mode !== 'day' && (
-            <View role="row" style={{ flexDirection: 'row' }}>
-              {weekdayDates(first).map((weekday) => (
-                <Text
-                  key={weekday.getUTCDay()}
-                  role="columnheader"
-                  accessibilityLabel={formats.weekday.format(weekday)}
-                  style={{ ...text, flexBasis: dayWidth, flexGrow: 1, textAlign: 'center' }}
-                >
-                  {formats.weekdayShort.format(weekday)}
-                </Text>
-              ))}
-            </View>
-          )}
-          {rows.map((row) => (
-            <View key={row.find(Boolean) ?? anchor} role="row" style={{ flexDirection: 'row' }}>
-              {row.map((day, column) =>
-                day === undefined ? (
-                  <View
-                    key={column}
-                    style={{ flexBasis: dayWidth, flexGrow: 1, borderWidth, borderColor }}
-                  />
-                ) : (
-                  <CalendarDay
-                    key={day}
-                    day={day}
-                    today={day === today}
-                    selected={day === anchor}
-                    month={mode === 'month'}
-                    narrow={narrowMonth}
-                    titleOnly={titleOnlyMonth}
-                    minimumWidth={dayWidth}
-                    events={eventsInDay(parsed, day)}
-                    formats={formats}
-                    time={time}
-                    number={number}
-                    calendar={calendar}
-                    surface={surface}
-                    borderColor={borderColor}
-                    contrastInk={contrastInk}
-                    resolveInk={resolveInk}
-                    select={select}
-                  />
-                ),
-              )}
-            </View>
-          ))}
-        </View>
-      </ScrollView>
+      <View
+        accessibilityRole="grid"
+        accessibilityLabel={title}
+        onLayout={(event) => {
+          setMeasuredGridWidth(event.nativeEvent.layout.width);
+        }}
+      >
+        <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
+          <View
+            style={{
+              direction,
+              width: gridWidth,
+              borderWidth,
+              borderColor,
+              borderRadius: tokens['ki-calendar-radius'],
+            }}
+          >
+            {mode !== 'day' && (
+              <View role="row" style={{ flexDirection: 'row' }}>
+                {weekdayDates(first).map((weekday) => (
+                  <Text
+                    key={weekday.getUTCDay()}
+                    role="columnheader"
+                    accessibilityLabel={formats.weekday.format(weekday)}
+                    style={{
+                      ...typography['caption-1'],
+                      color: contrastInk(tokens['ki-text-supporting'], 4.5),
+                      fontWeight: tokens['ki-typography-weight-body-semibold'],
+                      width: dayWidth,
+                      textAlign: 'center',
+                    }}
+                  >
+                    {formats.weekdayShort.format(weekday)}
+                  </Text>
+                ))}
+              </View>
+            )}
+            {rows.map((row, rowIndex) => (
+              <View
+                key={row.find(Boolean) ?? anchor}
+                role="row"
+                style={{
+                  flexDirection: 'row',
+                  borderTopWidth: mode !== 'day' || rowIndex > 0 ? borderWidth : undefined,
+                  borderTopColor: borderColor,
+                }}
+              >
+                {row.map((day, column) =>
+                  day === undefined ? (
+                    <View
+                      key={column}
+                      style={{
+                        width: dayWidth,
+                        backgroundColor: tokens['ki-surface-s1'],
+                        borderStartWidth: column > 0 ? borderWidth : undefined,
+                        borderStartColor: borderColor,
+                      }}
+                    />
+                  ) : (
+                    <CalendarDay
+                      key={day}
+                      day={day}
+                      today={day === today}
+                      selected={day === anchor}
+                      month={mode === 'month'}
+                      narrow={narrowMonth}
+                      titleOnly={titleOnlyMonth}
+                      width={dayWidth}
+                      separated={column > 0}
+                      events={eventsInDay(parsed, day)}
+                      formats={formats}
+                      time={time}
+                      number={number}
+                      calendar={calendar}
+                      surface={surface}
+                      borderColor={borderColor}
+                      contrastInk={contrastInk}
+                      resolveInk={resolveInk}
+                      select={select}
+                    />
+                  ),
+                )}
+              </View>
+            ))}
+          </View>
+        </ScrollView>
+      </View>
     </View>
   );
   return (

@@ -1832,6 +1832,40 @@
       "after": ["Step 2 of 2", "Project", "2", "Review", "Review", "Confirm", "Back", "Finish"],
       "scenario": "218/S1",
       "reason": "The wizard shows its numbered stepper markers and connectors, as its card draws, instead of bare status text (native design review, forms-b-23)."
+    },
+    {
+      "example": "Progress Android reading target",
+      "field": "readingTargets",
+      "before": { "accessible": false, "focusable": false, "screenReaderFocusable": null },
+      "after": { "accessible": null, "focusable": false, "screenReaderFocusable": true },
+      "scenario": "015/S8",
+      "reason": "Nominate the passive progress reading for TalkBack independently of hardware focus."
+    },
+    {
+      "example": "Transcript filters captions and copies the original source",
+      "field": "displayedClosed",
+      "before": ["Transcript", "0:00", "Taylor", "Start here.", "0:04", "Anders", "Continue."],
+      "after": [
+        "Transcript",
+        "0:00",
+        "T",
+        "Taylor",
+        "Start here.",
+        "0:04",
+        "A",
+        "Anders",
+        "Continue."
+      ],
+      "scenario": "228/S5",
+      "reason": "Decorative speaker initials accompany the visible names without adding speech or copy text."
+    },
+    {
+      "example": "Transcript filters captions and copies the original source",
+      "field": "displayedOpen",
+      "before": ["Transcript", "0:04", "Anders", "Continue."],
+      "after": ["Transcript", "0:04", "A", "Anders", "Continue."],
+      "scenario": "228/S4",
+      "reason": "The filtered cue retains its decorative speaker initials and original name."
     }
   ]
 }

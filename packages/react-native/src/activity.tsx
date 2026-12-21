@@ -99,3 +99,34 @@ export function ActivityRing({
     </Animated.View>
   );
 }
+
+/** A determinate capacity mark using the same geometry as circular progress. */
+export function DeterminateRing({
+  size,
+  stroke,
+  track,
+  indicator,
+  ratio,
+}: Pick<RingProps, 'size' | 'stroke' | 'track' | 'indicator'> & { ratio: number }) {
+  const center = size / 2;
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  return (
+    <Svg width={size} height={size} accessible={false}>
+      <Circle cx={center} cy={center} r={radius} stroke={track} strokeWidth={stroke} fill="none" />
+      {ratio > 0 && (
+        <Circle
+          cx={center}
+          cy={center}
+          r={radius}
+          stroke={indicator}
+          strokeWidth={stroke}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={[circumference * ratio, circumference]}
+          transform={`rotate(-90 ${String(center)} ${String(center)})`}
+        />
+      )}
+    </Svg>
+  );
+}

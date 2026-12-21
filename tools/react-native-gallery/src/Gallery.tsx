@@ -30,8 +30,9 @@ export function ComponentPage({
   const gap = tokens['ki-layout-spacing-md'];
   const example = page.examples[active];
   if (!example) throw new Error(`Missing example ${active} for ${page.tag}`);
+  const bounded = page.tag === 'ki-conversation';
   return (
-    <View style={{ gap }}>
+    <View testID={`page:${page.tag}`} style={{ gap, flex: bounded ? 1 : undefined }}>
       <GalleryText heading>{page.tag}</GalleryText>
       {page.examples.length > 1 && (
         <View style={{ gap }}>
@@ -60,6 +61,7 @@ export function ComponentPage({
         <View
           testID={`example:${page.tag}`}
           style={{
+            flex: bounded ? 1 : undefined,
             backgroundColor: tokens['ki-card-bg'],
             borderRadius: tokens['ki-card-radius'],
             padding: gap,

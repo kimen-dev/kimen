@@ -89,6 +89,7 @@ export const matrixStateLinks = {
   'ki-progress': rows('015-ki-progress', [3, 6, 7, 9, 15], 'indeterminate'),
   'ki-prompt-input': {
     ...rows('116-ki-prompt-input', [8], 'state-1'),
+    ...rows('116-ki-prompt-input', [23], 'state-2', 'state-4'),
     ...rows('116-ki-prompt-input', [30], 'dismiss-mentions'),
     ...rows('116-ki-prompt-input', [35, 36], 'busy-bar'),
   },

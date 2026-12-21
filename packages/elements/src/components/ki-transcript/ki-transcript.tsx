@@ -30,6 +30,7 @@ import {
   transcriptCopyText,
   transcriptCueAction,
   transcriptMatches,
+  transcriptSpeakerInitials,
 } from './ki-transcript.playback';
 
 const timelineEvents = ['timeupdate', 'seeking', 'loadedmetadata', 'emptied'];
@@ -309,12 +310,7 @@ export class KiTranscript {
                 cue,
                 text('seekLabel', this.seekLabel),
               );
-              const initials = cue.speaker
-                ?.trim()
-                .split(/\s+/u)
-                .slice(0, 2)
-                .map((word) => Array.from(word)[0])
-                .join('');
+              const initials = transcriptSpeakerInitials(cue.speaker);
               return (
                 <li
                   part="cue"

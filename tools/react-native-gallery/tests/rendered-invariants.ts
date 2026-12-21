@@ -365,6 +365,58 @@ export const checked = {
   presentations: 0,
 };
 
+// These shapes communicate no additional information: the checkpoint label
+// already names the event and the context meter announces and prints its value.
+// Keep auditing other glyphs in both components, including their control icons.
+function supplementaryShape(host: TestInstance, lineage: readonly TestInstance[], tag: string) {
+  const within = (id: string) => lineage.some((node) => node.props['testID'] === id);
+  return (
+    (tag === 'ki-checkpoint' && host.type === 'RNSVGLine' && within('kimen-checkpoint-rule')) ||
+    (tag === 'ki-context-meter' &&
+      host.type === 'RNSVGCircle' &&
+      within('kimen-context-capacity-ring'))
+  );
+}
+
+// The composer measures the draft in an absolutely positioned, accessibility-
+// hidden mirror. Only the placeholder is painted by the mirror; the editable
+// field paints the actual draft. A transparent layer is legitimate only when
+// its visible counterpart paints the same content and is also audited.
+function composerMirrorPaint(host: TestInstance, lineage: readonly TestInstance[]) {
+  const mirrorId = 'kimen-prompt-input-mirror';
+  const mirror = lineage.find((node) => node.props['testID'] === mirrorId);
+  const field = inputHost.test(host.type);
+  const editor = field
+    ? host
+    : mirror?.parent?.children.find(
+        (child): child is TestInstance => typeof child !== 'string' && inputHost.test(child.type),
+      );
+  const measure =
+    mirror ??
+    editor?.parent?.children.find(
+      (child): child is TestInstance =>
+        typeof child !== 'string' && child.props['testID'] === mirrorId,
+    );
+  if (!editor || !measure || !visible(editor) || !visible(measure)) return false;
+  if (!isHiddenFromAccessibility(measure) || measure.props['pointerEvents'] !== 'none')
+    return false;
+  const fullText = (node: TestInstance): string =>
+    node.children.map((child) => (typeof child === 'string' ? child : fullText(child))).join('');
+  const value = editor.props['value'];
+  if (field && !value) {
+    return (
+      fullText(measure) === editor.props['placeholder'] &&
+      Boolean(nativeTextPaint(ancestry(measure), false)?.[3])
+    );
+  }
+  return Boolean(
+    mirror &&
+      value &&
+      fullText(measure).replace(/\u200b$/u, '') === value &&
+      nativeTextPaint(ancestry(editor), true)?.[3],
+  );
+}
+
 export function inspectRenderedTree(
   example: TestInstance,
   fixture: FixtureNode,
@@ -392,6 +444,7 @@ export function inspectRenderedTree(
       vector &&
       !vectorText &&
       !dataGraphic.has(fixture.tag) &&
+      !supplementaryShape(host, lineage, fixture.tag) &&
       !surface.callout &&
       host !== surface.canvas;
     const field = inputHost.test(host.type);
@@ -415,6 +468,8 @@ export function inspectRenderedTree(
         : [nativeTextPaint(lineage, field)];
     const threshold = glyph ? 3 : 4.5;
     if (inks.every((ink) => !ink || ink[3] === 0)) {
+      if (fixture.tag === 'ki-prompt-input' && !glyph && composerMirrorPaint(host, lineage))
+        continue;
       if (glyph) checked.glyphs += 1;
       else checked.text += 1;
       violations.push(`${glyph ? 'glyph' : 'text'}: ${elementName(host)} has no visible paint`);

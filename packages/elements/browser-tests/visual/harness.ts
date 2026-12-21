@@ -134,7 +134,12 @@ async function waitForShadowRender(wrapper: HTMLElement): Promise<void> {
     element.tagName.toLowerCase().startsWith('ki-'),
   );
   const tags = [...new Set(kiElements.map((element) => element.tagName.toLowerCase()))];
-  await Promise.all(tags.map((tag) => customElements.whenDefined(tag)));
+  // All fixture definitions run before mounting. A missing registration cannot
+  // settle on its own and would otherwise consume the entire screenshot timeout.
+  const undefinedTags = tags.filter((tag) => !customElements.get(tag));
+  if (undefinedTags.length) {
+    throw new Error(`Missing visual gallery registrations: ${undefinedTags.join(', ')}`);
+  }
   const pending = (): boolean => kiElements.some(isShadowRenderPending);
   const deadline = Date.now() + SHADOW_RENDER_DEADLINE_MS;
   while (pending() && Date.now() < deadline) {
@@ -183,6 +188,7 @@ export async function mountGallery(gallery: Gallery, theme: Theme): Promise<HTML
     document.documentElement.setAttribute('data-ki-theme', 'material3');
   }
   const wrapper = document.createElement('div');
+  wrapper.setAttribute('data-testid', 'kimen-visual-gallery');
   wrapper.style.cssText = [
     'display:flex',
     'flex-direction:column',
@@ -291,8 +297,11 @@ export function runVisualSuite(options: VisualSuiteOptions): void {
         }
         try {
           await browserCommands.resetPointer();
-          const wrapper = await mountGallery(gallery, theme);
-          await expect(wrapper).toMatchScreenshot(screenshotName, {
+          await mountGallery(gallery, theme);
+          // Use a browser locator as the assertion subject. On a red capture
+          // the reporter can serialize locator diagnostics without traversing
+          // the live DOM's native accessors.
+          await expect(page.getByTestId('kimen-visual-gallery')).toMatchScreenshot(screenshotName, {
             timeout: CAPTURE_TIMEOUT_MS,
           });
         } catch (error) {

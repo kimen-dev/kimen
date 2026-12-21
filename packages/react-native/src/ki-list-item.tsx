@@ -221,14 +221,18 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const shape =
     option || link ? tokens['ki-list-item-interactive-radius'] : tokens['ki-list-item-radius'];
   const touch = tokens['ki-layout-touch-target'];
-  const background =
-    checked || active
+  const background = unavailable
+    ? tokens['ki-surface-disabled-low-em']
+    : checked || active
       ? tokens['ki-list-item-selected-bg']
       : target || link
         ? tokens['ki-list-item-interactive-bg']
         : undefined;
-  const ink =
-    checked || active ? tokens['ki-list-item-selected-fg'] : tokens['ki-list-item-primary-fg'];
+  const ink = unavailable
+    ? tokens['ki-text-base-em']
+    : checked || active
+      ? tokens['ki-list-item-selected-fg']
+      : tokens['ki-list-item-primary-fg'];
   const color = boldText
     ? tokens['ki-typography-weight-body-bold']
     : tokens['ki-list-item-primary-font-weight'];
@@ -241,7 +245,10 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   };
   const secondaryStyle = {
     ...primaryStyle,
-    color: checked || active ? ink : tokens['ki-list-item-secondary-fg'],
+    color: unavailable || checked || active ? ink : tokens['ki-list-item-secondary-fg'],
+    fontWeight: boldText
+      ? tokens['ki-typography-weight-body-bold']
+      : tokens['ki-list-item-secondary-font-weight'],
     fontSize: tokens[`ki-list-item-${step}secondary-font-size`],
     lineHeight: tokens[`ki-list-item-${step}secondary-line-height`],
   };
@@ -249,7 +256,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
   const choiceRadius =
     tokens[mode === 'single' ? 'ki-list-item-radio-radius' : 'ki-list-item-checkbox-radius'];
   const optionWidth = tokens['ki-list-item-indicator-border-width'];
-  const checkBackground = tokens['ki-list-item-checkbox-selected-bg'];
+  const checkBackground = unavailable ? ink : tokens['ki-list-item-checkbox-selected-bg'];
   const glyphStroke = tokens['ki-glyph-stroke-width'];
   const preferredHeight = multiLine
     ? tokens[`ki-list-item-${step}min-height-multiline`]
@@ -266,7 +273,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     ),
     minWidth: target ? touch : undefined,
     paddingInline: tokens[`ki-list-item-${step}padding-inline`],
-    paddingBlock: tokens[`ki-list-item-${step}padding-block`],
+    paddingBlock: tokens[`ki-list-item-${step}padding-block`] * tokens['ki-density-space-scale'],
     borderRadius: shape,
     backgroundColor: background,
   };
@@ -402,7 +409,11 @@ export function KiListItem(props: KiListItemProps): ReactElement {
             <DecorativeGlyph
               name="check"
               size={markSize - 2 * optionWidth}
-              ink={tokens['ki-list-item-checkbox-selected-fg']}
+              ink={
+                unavailable
+                  ? tokens['ki-surface-disabled-low-em']
+                  : tokens['ki-list-item-checkbox-selected-fg']
+              }
               strokeWidth={glyphStroke}
             />
           )}

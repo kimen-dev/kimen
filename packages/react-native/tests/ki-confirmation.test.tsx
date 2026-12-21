@@ -26,6 +26,7 @@ const dialogBase = first(themeGroups('onmars', 'ki-dialog'));
 
 const { overlayTheme, renderOverlay } = compositeTests(
   'ki-confirmation',
+  'ki-note',
   'ki-checkbox',
   'ki-dialog',
 );
@@ -52,9 +53,16 @@ it('S1 S2 S4 S7 S17 S22 S23 shows context and reports an explicit preference exa
       <Text>Weekly report</Text>
     </KiConfirmation>,
   );
-  expect(screen.getByText('delete_report')).toBeOnTheScreen();
+  expect(screen.getByText('delete_report')).toHaveStyle({
+    fontFamily: 'JetBrains Mono',
+    fontSize: 12,
+    backgroundColor: '#f3f0eb',
+  });
   expect(screen.getByText('Weekly report')).toBeOnTheScreen();
-  expect(screen.getByText('This deletion is permanent.')).toBeOnTheScreen();
+  expect(screen.getByText('This deletion is permanent.')).toHaveStyle({ color: '#181613' });
+  const note = first(hosts('View').filter((node) => styles(node).backgroundColor === '#fcf0dc'));
+  expect(within(note).getByText('This deletion is permanent.')).toBeOnTheScreen();
+  expect(note.queryAll((node) => node.type === 'RNSVGPath')).toHaveLength(1);
   expect(
     screen
       .getAllByRole('button')
@@ -203,7 +211,7 @@ it.each([1, 1.9, 2])(
     }
     const focusedHeading = screen.getByRole('header', { name: request.heading });
     const close = action('Close');
-    const head = focusedHeading.parent;
+    const head = close.parent;
     const pinnedHeader = head?.parent;
     const scroll = () => first(hosts('RCTScrollView'));
     const viewport = scroll();

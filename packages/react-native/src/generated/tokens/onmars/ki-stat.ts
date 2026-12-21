@@ -2,6 +2,7 @@
 import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
+  "ki-contrast-more-stat-border": "#0000007a",
   "ki-stat-bg": "#ffffff",
   "ki-stat-border": "rgba(24, 22, 19, 0.1)",
   "ki-stat-border-width": 1,
@@ -24,8 +25,8 @@ const data = { base: [{
   "ki-stat-value-letter-spacing": -0.32999999999999996,
   "ki-stat-value-line-height": 28,
   "ki-stat-value-size": 22,
-}, {}], dark: [{"ki-stat-bg":"#22201d","ki-stat-border":"rgba(255, 250, 240, 0.10)","ki-stat-delta-danger-fg":"#f1989f","ki-stat-delta-neutral-fg":"#bfbcb6","ki-stat-delta-success-fg":"#9cda9b","ki-stat-label-fg":"#bfbcb6","ki-stat-value-fg":"#edebe7"},{}], profiles: {
-  "light/default/contrast-more": [{"ki-stat-delta-neutral-fg":"#000000b8","ki-stat-label-fg":"#000000b8"},{}],
-  "dark/default/contrast-more": [{"ki-stat-delta-neutral-fg":"#ffffffb8","ki-stat-label-fg":"#ffffffb8"},{}],
+}, {}], dark: [{"ki-contrast-more-stat-border":"#ffffff7a","ki-stat-bg":"#22201d","ki-stat-border":"rgba(255, 250, 240, 0.10)","ki-stat-delta-danger-fg":"#f1989f","ki-stat-delta-neutral-fg":"#bfbcb6","ki-stat-delta-success-fg":"#9cda9b","ki-stat-label-fg":"#bfbcb6","ki-stat-value-fg":"#edebe7"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-stat-border":"#0000007a","ki-stat-delta-neutral-fg":"#000000b8","ki-stat-label-fg":"#000000b8"},{}],
+  "dark/default/contrast-more": [{"ki-stat-border":"#ffffff7a","ki-stat-delta-neutral-fg":"#ffffffb8","ki-stat-label-fg":"#ffffffb8"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("onmars", "ki-stat", data);

@@ -5,9 +5,10 @@ import type { KiTableColumn, KiTableProps, KiTableRow } from '@kimen/react-nativ
 import { tokens as table } from '@kimen/react-native/theme/onmars/ki-table';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { expect, it, jest } from '@jest/globals';
-import { I18nManager, Platform, Pressable, Text, View } from 'react-native';
+import { Dimensions, I18nManager, Platform, Pressable, Text, View } from 'react-native';
 import type { ViewProps } from 'react-native';
-import { first, hosts, state, styles } from './support.js';
+import { first, hosts, state, styles, paintContrast } from './support.js';
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
 import { dataView, renderData } from './data-support.js';
 import { backgroundImage, gradient } from './surface-gradient.fixture.js';
 
@@ -316,4 +317,50 @@ it('S15 exposes the frame gradient through ordinary body rows and keeps the sele
   }
   expect(fillsBetweenCellAndFrame('Billing API')).toEqual([]);
   expect(fillsBetweenCellAndFrame('Search index')).toEqual([selectedFill]);
+});
+
+it.each(themeProfiles)(
+  'S10 S16 paints rounded-square checkbox marks and a table hairline in $name $scheme contrast=$increasedContrast',
+  async ({ name, scheme, increasedContrast }) => {
+    const select = themeSelector(name);
+    await renderData(
+      services({ selectable: true }, [billing, { ...search, selected: true }]),
+      themeGroups(name, 'ki-table'),
+      {
+        theme: (input) => select({ ...input, increasedContrast }),
+        scheme,
+      },
+    );
+    const marks = screen
+      .getAllByRole('checkbox')
+      .map((action) =>
+        first(
+          action.queryAll(
+            (node) =>
+              node.props.accessibilityElementsHidden === true &&
+              styles(node).width === styles(node).height &&
+              Number(styles(node).width) > 0,
+          ),
+        ),
+      );
+    expect(marks.map((mark) => styles(mark).borderRadius)).toEqual(
+      Array(3).fill(name === 'onmars' ? 6 : 4),
+    );
+    const frame = styles(screen.getByLabelText('Services'));
+    expect(frame.borderWidth).toBe(1);
+    const ratio = paintContrast(frame.borderColor, frame.backgroundColor);
+    if (increasedContrast) expect(ratio).toBeGreaterThanOrEqual(3);
+    else expect(ratio).toBeLessThan(3);
+    const rowEdge = hosts('View').find((node) => styles(node).borderBottomWidth === 1);
+    if (!rowEdge) throw new Error('Expected the row divider');
+    expect(styles(rowEdge).borderBottomColor).toBe(frame.borderColor);
+  },
+);
+
+it('S14 gives scaled text wider columns in the horizontal frame', async () => {
+  const window = Dimensions.get('window');
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...window, width: 320, fontScale: 2 });
+  await renderData(services(), [table]);
+  const name = screen.getByRole('columnheader', { name: 'Name' });
+  expect(styles(name).width).toBeGreaterThanOrEqual(192);
 });

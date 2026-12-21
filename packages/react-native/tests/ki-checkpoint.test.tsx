@@ -5,7 +5,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 import { themeGroups } from './theme-support.js';
 import { activateWithAndroidKeyboard } from './keyboard-support.js';
-import { controlPaint, renderThemed, styles } from './support.js';
+import { controlPaint, hosts, renderThemed, styles } from './support.js';
 import { KiCheckpoint } from '@kimen/react-native/ki-checkpoint';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
@@ -31,6 +31,11 @@ it('S1 S4 S5 exposes checkpoint name, time and themed text independently of Rest
   expect(screen.getByText('14:02')).toBeOnTheScreen();
   expect(styles(screen.getByText('Before edits')).color).toBe('#223344');
   expect(screen.getByRole('button', { name: 'Restore' })).toBeOnTheScreen();
+  expect(styles(screen.getByText('Before edits'))).toMatchObject({ fontWeight: 700, fontSize: 11 });
+  expect(styles(screen.getByText('14:02')).fontWeight).toBe(700);
+  expect(hosts('RNSVGLine')).toHaveLength(2);
+  expect(hosts('RNSVGLine').every((line) => line.props.strokeDasharray !== undefined)).toBe(true);
+  expect(hosts('RNSVGSvgView')).toHaveLength(4);
 });
 
 it('S3 confirms once or cancels an inline decision without changing the host', async () => {

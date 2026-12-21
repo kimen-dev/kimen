@@ -1,0 +1,86 @@
+{
+  "baselineSha256": "18f044975de6ccaeced9eecadb9bf96d2278c742dc342359a6d6d152c0f91792",
+  "baselineVersions": {
+    "@kimen/elements": "0.14.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-list/cssProperties/--ki-list-border-color": {
+      "after": "525dcc0d7affec0d9f87921f759f55c9696aff1cc0cffded625b921445a87151",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-action-radius": {
+      "after": "93975f5cd72e0844cf0beed8407ede147a14d2edaa5eb03b67236f9946bb8cee",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-send-active-bg": {
+      "after": "e4f1c99d87717ffde63d9708a66c1717b743cf89c1e6a8a0a35eb0c3b52d5027",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-send-active-fg": {
+      "after": "2b856b5dc1cb7140417a57329f9712ab1155241aae3b726603dcee8fd5c0b974",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-send-disabled-bg": {
+      "after": "dac91f45dc059702575d5a1c114b65e81b15c4aba43a601d47d259b0b4d0608f",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-send-disabled-border": {
+      "after": "34428962f544f688bf43fd76751aea65eca0a9e620fd8bafe02b94e94723293e",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-send-disabled-fg": {
+      "after": "a3713aa3105093187edae0b6304084c6f8d965e0ee387ca7f4a3bf355c133c17",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-send-rest-bg": {
+      "after": "7261ed9aea2013210d3de0117998e45818f5df347cbe888ab6393e33ffecc0aa",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-send-rest-border": {
+      "after": "336ebb1e2ef23c8fa3e5d8ab01df5461ed94945e3fce4347fe127daef50da6a3",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-send-rest-fg": {
+      "after": "1c0a7b4ec5c6dd14bc3e8f49131aa7b3e319806ef8918790f463ca97209fe607",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-stop-active-bg": {
+      "after": "896b71b6ba1107e2a9e0d3e0a277bbf1be80f9519211269f5b069d382bde1d9d",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-stop-active-fg": {
+      "after": "51a87b665fbd271adf585ea87853a9ef14d90711ddb5eb75245ba67a992e0ee9",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-stop-disabled-bg": {
+      "after": "62bdf8d9783787e81571952235621817d5d060b861fbc2738ca3a3f61671462a",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-stop-disabled-border": {
+      "after": "95136cb9116c98f09219d6f82a5a0b560809eeea5be5fcdfad43da5123a0a981",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-stop-disabled-fg": {
+      "after": "21f06f761065908e54a56552bad76197ba3df70746c5efc978e60509483ab473",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-stop-rest-bg": {
+      "after": "a0a79dee9915a677bff0ce5dece2763a36315b3f442a2ce560fd8d3e25eda6ca",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-stop-rest-border": {
+      "after": "fe3c47464a99ae6226a8142ff018e9dec366c61787dbc466ea583947028273d0",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-prompt-input/cssProperties/--ki-prompt-input-stop-rest-fg": {
+      "after": "d9cde3c16900d022ec59f13096576d8f3ea5351a74222d5d30b1c9a64e91db61",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  },
+  "packages": [
+    "@kimen/elements"
+  ],
+  "reason": "Expose composer action and list frame token overrides on the web and document native theme ownership.",
+  "release": "minor",
+  "schemaVersion": 3
+}

@@ -1,3 +1,4 @@
+import { KiProgress } from './ki-progress.js';
 import '#kimen-glyph/download';
 import '#kimen-glyph/file-text';
 import '#kimen-glyph/file';
@@ -19,7 +20,6 @@ import { useEffect, useState } from 'react';
 import { Image, Platform, Text, View } from 'react-native';
 
 import { DisclosureAction } from './ai-disclosure.js';
-import { passiveAccessibility } from './passive-focus.js';
 import { DecorativeGlyph } from './decorative-glyph.js';
 import { useFeedbackAnnouncement } from './feedback-announcement.js';
 import { resolveKiFileCardProps } from './generated/ki-file-card.js';
@@ -107,10 +107,6 @@ export function KiFileCard(props: KiFileCardProps) {
   const radius = tokens['ki-button-sm-radius'];
   const zero = tokens['ki-layout-spacing-zero'];
   const outline = tokens['ki-outline-hairline-width'];
-  const indicator = tokens['ki-progress-indicator-color'];
-  const trackHeight = tokens['ki-progress-linear-thickness'];
-  const trackRadius = tokens['ki-progress-linear-radius'];
-  const fillWidth = `${String(progress)}%` as const;
   const title = (
     <Text
       style={{
@@ -204,22 +200,11 @@ export function KiFileCard(props: KiFileCardProps) {
           {status}
         </Text>
         {uploading && (
-          <View
-            {...passiveAccessibility()}
-            accessibilityRole="progressbar"
-            accessibilityLabel={`${uploadingLabel} ${name}`}
-            accessibilityValue={determinate ? { min: 0, max: 100, now: progress } : undefined}
-            style={{
-              minHeight: trackHeight,
-              backgroundColor: determinate ? tokens['ki-progress-track-color'] : indicator,
-              borderRadius: trackRadius,
-              overflow: 'hidden',
-            }}
-          >
-            {determinate && (
-              <View style={{ width: fillWidth, height: trackHeight, backgroundColor: indicator }} />
-            )}
-          </View>
+          <KiProgress
+            label={`${uploadingLabel} ${name}`}
+            value={progress}
+            indeterminate={!determinate}
+          />
         )}
       </View>
       {(action === 'remove' || action === 'download') && (
@@ -228,38 +213,42 @@ export function KiFileCard(props: KiFileCardProps) {
           onActivate={() => {
             onKiFileAction?.({ action, name });
           }}
+          hoverOverlay={null}
           style={{ borderRadius: tokens['ki-button-xs-radius'] }}
         >
-          {(pressed) => (
-            <View
-              style={{
-                width: tokens['ki-button-xs-height'],
-                height: tokens['ki-button-xs-height'],
-                borderRadius: tokens['ki-button-xs-radius'],
-                backgroundColor:
-                  tokens[
-                    pressed
-                      ? 'ki-button-quaternary-neutral-active-bg'
-                      : 'ki-button-quaternary-neutral-rest-bg'
-                  ],
-                outlineColor: pressed ? ink : undefined,
-                outlineWidth: pressed ? outline : undefined,
-                alignItems: 'center',
-                justifyContent: 'center',
-                transform:
-                  pressed && !reducedMotion
-                    ? [{ scale: tokens['ki-motion-scale-pressed'] }]
-                    : undefined,
-              }}
-            >
-              <DecorativeGlyph
-                name={action === 'remove' ? 'x' : 'download'}
-                size={glyph}
-                ink={ink}
-                strokeWidth={strokeWidth}
-              />
-            </View>
-          )}
+          {(pressed, hovered) => {
+            const state = pressed ? 'active' : hovered ? 'hover' : 'rest';
+            const color =
+              tokens[`ki-button-quaternary-neutral-${state}-fg`] ??
+              tokens['ki-button-quaternary-neutral-rest-fg'];
+            return (
+              <View
+                style={{
+                  width: tokens['ki-button-xs-height'],
+                  height: tokens['ki-button-xs-height'],
+                  borderRadius: tokens['ki-button-xs-radius'],
+                  backgroundColor: tokens[`ki-button-quaternary-neutral-${state}-bg`],
+                  borderColor: tokens[`ki-button-quaternary-neutral-${state}-border`],
+                  borderWidth: tokens['ki-button-border-width'],
+                  outlineColor: pressed ? ink : undefined,
+                  outlineWidth: pressed ? outline : undefined,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  transform:
+                    pressed && !reducedMotion
+                      ? [{ scale: tokens['ki-motion-scale-pressed'] }]
+                      : undefined,
+                }}
+              >
+                <DecorativeGlyph
+                  name={action === 'remove' ? 'x' : 'download'}
+                  size={glyph}
+                  ink={color}
+                  strokeWidth={strokeWidth}
+                />
+              </View>
+            );
+          }}
         </DisclosureAction>
       )}
     </View>

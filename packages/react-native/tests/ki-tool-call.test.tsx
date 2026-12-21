@@ -1,5 +1,7 @@
 // @native:ki-tool-call
 // @spec:129-ki-tool-call
+import { KiCodeBlock } from '@kimen/react-native/ki-code-block';
+import { tokens as codeGroup } from '@kimen/react-native/theme/onmars/ki-code-block';
 import { increasedTheme } from './visual-contrast.fixture.js';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
@@ -462,4 +464,48 @@ it('S9 keeps the focused call outline and running status legible in increased co
       page,
     ),
   ).toBeGreaterThanOrEqual(4.5);
+});
+
+it('S8 scopes the payload surface to authored code blocks', async () => {
+  await renderThemed(
+    <>
+      <KiToolCall
+        name="search"
+        open
+        input={
+          <KiCodeBlock testID="input-code" copyable={false}>
+            query
+          </KiCodeBlock>
+        }
+        output={
+          <KiCodeBlock testID="output-code" copyable={false}>
+            result
+          </KiCodeBlock>
+        }
+      />
+      <KiCodeBlock testID="standalone" copyable={false}>
+        other
+      </KiCodeBlock>
+    </>,
+    {
+      ...options,
+      groups: [...options.groups, codeGroup],
+      tokens: { 'ki-tool-call-code-bg': '#f3f0eb' },
+    },
+  );
+  expect(screen.getByTestId('input-code')).toHaveStyle({ backgroundColor: '#f3f0eb' });
+  expect(screen.getByTestId('output-code')).toHaveStyle({ backgroundColor: '#f3f0eb' });
+  expect(styles(screen.getByTestId('standalone')).backgroundColor).not.toBe('#f3f0eb');
+});
+
+it('S9 strengthens the dark disclosure enclosure in increased contrast', async () => {
+  await renderThemed(<KiToolCall name="search" testID="call" />, {
+    ...options,
+    scheme: 'dark',
+    theme: (input) => selectNativeTheme({ ...input, increasedContrast: true }),
+  });
+  const style = styles(screen.getByTestId('call'));
+  expect(
+    formContrast(String(style.borderColor), String(style.backgroundColor), '#22201d'),
+  ).toBeGreaterThanOrEqual(3);
 });

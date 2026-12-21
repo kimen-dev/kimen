@@ -29,7 +29,7 @@ it('S1 S7 S9 S10 S14 exposes static text and paints the scaled mark in reading o
   await renderOverlay(<KiAiLabel explanation=" " />, {
     tokens: { 'ki-ai-label-bg': '#112233' },
   });
-  expect(screen.getByText('AI')).toBeOnTheScreen();
+  expect(screen.getByText('AI')).toHaveStyle({ fontSize: 12, lineHeight: 16, fontWeight: 700 });
   expect(screen.queryByRole('button')).toBeNull();
   const mark = first(hosts('View').filter((node) => styles(node).backgroundColor === '#112233'));
   const size = aiLabel.select({});
