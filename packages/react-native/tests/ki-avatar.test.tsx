@@ -4,6 +4,7 @@ import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Dimensions, I18nManager, View } from 'react-native';
 import { KiAvatar } from '@kimen/react-native/ki-avatar';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens as avatar } from '@kimen/react-native/theme/onmars/ki-avatar';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialAvatar } from '@kimen/react-native/theme/material3/ki-avatar';
@@ -25,15 +26,24 @@ it('S1 S2 S8 loads a native portrait and falls back without exposing two names',
   expect(screen.getByRole('image', { name: label })).toBeOnTheScreen();
 });
 
-it('S3 S4 S7 S9 draws a decorative person glyph at the fallback medium size', async () => {
-  await renderThemed(<KiAvatar size={'unknown' as 'md'} />, options);
-  expect(screen.queryByRole('image')).toBeNull();
-  expect(svgHost().props.bbWidth).toBe(avatar.select({})['ki-avatar-md-icon-size']);
-  expect(
-    hosts('View').some((node) => styles(node).width === avatar.select({})['ki-avatar-md-size']),
-  ).toBe(true);
-  expect(hosts('View').some((node) => node.props.focusable === true)).toBe(false);
-});
+it.each([
+  [1, 40],
+  [2, 47],
+])(
+  'S3 S4 S7 S9 draws a decorative person glyph at the fallback medium size at %sx text',
+  async (fontScale, extent) => {
+    await renderThemed(<KiAvatar size={'unknown' as 'md'} />, {
+      ...options,
+      theme: (settings) => selectNativeTheme({ ...settings, fontScale }),
+    });
+    expect(screen.queryByRole('image')).toBeNull();
+    expect(svgHost().props.bbWidth).toBe(avatar.select({})['ki-avatar-md-icon-size']);
+    expect(
+      hosts('View').some((node) => styles(node).width === extent && styles(node).height === extent),
+    ).toBe(true);
+    expect(hosts('View').some((node) => node.props.focusable === true)).toBe(false);
+  },
+);
 
 it('S11 S12 uses the branded geometry and dark paint', async () => {
   const view = await renderThemed(<KiAvatar label={label} />, options);
@@ -54,40 +64,44 @@ function Presence({ dot }: { dot: boolean }) {
   return <View style={{ width: dot ? 8 : 16 }} />;
 }
 
-it('S16 S17 puts presence at the logical edge and exposes its name independently', async () => {
-  jest.replaceProperty(I18nManager, 'isRTL', true);
-  const status = <View accessible accessibilityRole="image" accessibilityLabel="Online" />;
-  const optionsWithPresence = {
-    ...options,
-    tokens: { 'ki-counter-dot-size': 8, 'ki-status-size': 8 },
-  };
-  const view = await renderThemed(
-    <KiAvatar label={label} status={status} counter={<Presence dot />} />,
-    optionsWithPresence,
-  );
-  expect(screen.getByRole('image', { name: label })).toBeOnTheScreen();
-  expect(screen.getByRole('image', { name: 'Online' })).toBeOnTheScreen();
-  const overlays = () =>
-    hosts('View')
-      .filter((node) => styles(node).position === 'absolute')
-      .map(styles);
-  expect(overlays()).toHaveLength(2);
-  for (const style of overlays()) {
-    expect(style.bottom).toBeCloseTo(
-      (Number(avatar.select({})['ki-avatar-md-size']) / 2) * (1 - Math.SQRT1_2) - 4,
+it.each([1, 2])(
+  'S16 S17 puts presence at the logical edge and exposes its name independently at %sx text',
+  async (fontScale) => {
+    jest.replaceProperty(I18nManager, 'isRTL', true);
+    const status = <View accessible accessibilityRole="image" accessibilityLabel="Online" />;
+    const optionsWithPresence = {
+      ...options,
+      theme: (settings: Parameters<typeof selectNativeTheme>[0]) =>
+        selectNativeTheme({ ...settings, fontScale }),
+      tokens: { 'ki-counter-dot-size': 8, 'ki-status-size': 8 },
+    };
+    const view = await renderThemed(
+      <KiAvatar label={label} status={status} counter={<Presence dot />} />,
+      optionsWithPresence,
     );
-    expect(style.end).toBe(style.bottom);
-  }
-  await view.rerender(
-    themed(<KiAvatar status={status} counter={<Presence dot />} />, {
-      ...optionsWithPresence,
-      tokens: { ...optionsWithPresence.tokens, 'ki-avatar-radius': 0 },
-    }),
-  );
-  expect(screen.queryByRole('image', { name: label })).toBeNull();
-  expect(screen.getByRole('image', { name: 'Online' })).toBeOnTheScreen();
-  for (const style of overlays()) expect(style).toMatchObject({ bottom: 0, end: 0 });
-});
+    expect(screen.getByRole('image', { name: label })).toBeOnTheScreen();
+    expect(screen.getByRole('image', { name: 'Online' })).toBeOnTheScreen();
+    const overlays = () =>
+      hosts('View')
+        .filter((node) => styles(node).position === 'absolute')
+        .map(styles);
+    expect(overlays()).toHaveLength(2);
+    const face = styles(screen.getByRole('image', { name: label }));
+    for (const style of overlays()) {
+      expect(style.bottom).toBeCloseTo((Number(face.width) / 2) * (1 - Math.SQRT1_2) - 4);
+      expect(style.end).toBe(style.bottom);
+    }
+    await view.rerender(
+      themed(<KiAvatar status={status} counter={<Presence dot />} />, {
+        ...optionsWithPresence,
+        tokens: { ...optionsWithPresence.tokens, 'ki-avatar-radius': 0 },
+      }),
+    );
+    expect(screen.queryByRole('image', { name: label })).toBeNull();
+    expect(screen.getByRole('image', { name: 'Online' })).toBeOnTheScreen();
+    for (const style of overlays()) expect(style).toMatchObject({ bottom: 0, end: 0 });
+  },
+);
 
 it('S2 S16 keeps the portrait footprint and presence position when large initials replace it', async () => {
   jest

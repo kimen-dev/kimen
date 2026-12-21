@@ -103,8 +103,8 @@ it('[072 S3] [072 S10] [072 S12] anchors digits and full-diameter dots at distin
   expect(styles(badgeSlot).position).not.toBe('absolute');
   await view.rerender(themed(display(true), optionsWithPortrait));
   const diameter = Number(counter.select({})['ki-counter-dot-size']);
-  const expected =
-    (Number(avatar.select({})['ki-avatar-md-size']) / 2) * (1 - Math.SQRT1_2) - diameter / 2;
+  const face = styles(screen.getByRole('image', { name: 'Ana García, 12 pending' }));
+  const expected = (Number(face.width) / 2) * (1 - Math.SQRT1_2) - diameter / 2;
   expect(styles(slot()).end).toBeCloseTo(expected);
   expect(styles(slot()).bottom).toBeCloseTo(expected);
   expect(

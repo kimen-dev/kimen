@@ -5,8 +5,8 @@ import { themeSelector } from './theme-support.js';
 import { expect, it, jest } from '@jest/globals';
 import type { ReactNode } from 'react';
 
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Platform, Text, View } from 'react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import { Dimensions, Platform, Text, View } from 'react-native';
 import { KiMenuItem } from '@kimen/react-native/ki-menu-item';
 import { KiUserMenu } from '@kimen/react-native/ki-user-menu';
 import { accounts } from './navigation-workflows-support.js';
@@ -396,6 +396,7 @@ it('S5 S10 uses the account preferred width and a content-sized scroll viewport'
 });
 
 it('S1 S3 S7 restores account hierarchy, workspace graphics, separators and muted shortcuts', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 2 });
   await renderOverlay(
     <KiUserMenu name="Mars Gotta" email="mars@example.test" workspace="Studio" theme="system" open>
       <KiMenuItem value="settings" shortcut="Mod+,">
@@ -404,13 +405,12 @@ it('S1 S3 S7 restores account hierarchy, workspace graphics, separators and mute
     </KiUserMenu>,
   );
   const workspace = row('Studio');
-  const avatar = first(
-    workspace.queryAll(
-      (node) => node.type === 'View' && styles(node).width === 32 && styles(node).height === 32,
-    ),
-  );
-  expect(styles(avatar).borderRadius).toBeGreaterThanOrEqual(16);
-  expect(screen.getByText('S', { includeHiddenElements: true })).toBeOnTheScreen();
+  const initial = within(workspace).getByText('S', { includeHiddenElements: true });
+  const avatar = initial.parent;
+  if (!avatar) throw new Error('Expected the workspace avatar');
+  expect(initial).toBeOnTheScreen();
+  expect(styles(avatar)).toMatchObject({ width: 44, height: 44 });
+  expect(styles(avatar).borderRadius).toBeGreaterThanOrEqual(22);
   const workspaceLabel = screen.getByText('Studio');
   const labelColumn = workspaceLabel.parent;
   const chevrons = first(workspace.queryAll((node) => node.type.startsWith('RNSVGSvgView')));
