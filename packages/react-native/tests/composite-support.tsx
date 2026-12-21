@@ -16,7 +16,12 @@ afterEach(() => {
 });
 
 export function compositeTests(...tags: readonly NativeComponentTag[]) {
-  const { overlayTheme: themed } = overlayTests(...tags);
+  const { overlayTheme: themed } = overlayTests(
+    ...tags,
+    ...(tags.includes('ki-notification-center')
+      ? (['ki-avatar', 'ki-feature-icon', 'ki-counter', 'ki-segmented-control'] as const)
+      : []),
+  );
   type Settings = NonNullable<Parameters<typeof themed>[1]> & {
     direction?: 'ltr' | 'rtl';
     increasedContrast?: boolean;

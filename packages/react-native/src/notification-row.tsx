@@ -2,8 +2,11 @@ import '#kimen-glyph/bot';
 import { Platform, Text, View } from 'react-native';
 
 import { CompositeAction } from './composite-action.js';
-import { DecorativeGlyph } from './decorative-glyph.js';
 import type { KiNotificationItem } from './generated/ki-notification-center.js';
+import { KiAvatar } from './ki-avatar.js';
+import { KiFeatureIcon } from './ki-feature-icon.js';
+import { KiIcon } from './ki-icon.js';
+import { notificationButton, notificationButtonText } from './notification-button.js';
 import { useComponentTheme } from './theme-context.js';
 
 interface NotificationRowProps {
@@ -15,53 +18,60 @@ interface NotificationRowProps {
 
 function notificationContent(
   { item, unread, unreadLabel }: NotificationRowProps,
-  tokens: ReturnType<typeof useComponentTheme>['tokens'],
+  { tokens, typography, increasedContrast, boldText }: ReturnType<typeof useComponentTheme>,
 ) {
   const name = [item.actor, item.title, item.body, item.time].filter(Boolean).join(' ');
   const label = unread ? unreadLabel.replaceAll('{title}', () => name) : name;
-  const text = {
-    color: tokens['ki-notification-center-panel-fg'],
-    fontFamily: tokens['ki-typography-family-body'],
-    fontSize: tokens['ki-typography-size-body'],
+  const supporting = increasedContrast
+    ? tokens['ki-contrast-more-text-supporting']
+    : tokens['ki-text-med-em'];
+  const text = { ...typography['body-1'], color: supporting };
+  const title = {
+    ...text,
+    color: unread ? tokens['ki-notification-center-panel-fg'] : supporting,
+    fontWeight: boldText
+      ? tokens['ki-typography-weight-body-bold']
+      : tokens['ki-typography-weight-body-semibold'],
   };
   const body = (
     <>
       {item.actor ? (
-        <Text style={text}>{item.actor}</Text>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <KiAvatar size="sm" initials={item.actor} />
+        </View>
       ) : (
-        <DecorativeGlyph
-          name={item.icon ?? 'bot'}
-          ink={text.color}
-          size={tokens['ki-control-size-xs']}
-          strokeWidth={tokens['ki-glyph-stroke-width']}
-        />
+        <KiFeatureIcon size="sm" tone="neutral">
+          <KiIcon name={item.icon ?? 'bot'} />
+        </KiFeatureIcon>
       )}
       <View style={{ flex: 1, gap: tokens['ki-layout-spacing-xs'] }}>
-        <Text style={{ ...text, fontWeight: tokens['ki-typography-weight-body-semibold'] }}>
-          {item.title}
-        </Text>
+        <Text style={title}>{item.title}</Text>
         {!!item.body && <Text style={text}>{item.body}</Text>}
-        {!!item.time && <Text style={text}>{item.time}</Text>}
+        {!!item.time && (
+          <Text style={{ ...typography['caption-1'], color: supporting }}>{item.time}</Text>
+        )}
       </View>
       {unread && (
         <View
           importantForAccessibility="no"
           style={{
             backgroundColor: tokens['ki-notification-center-unread-mark'],
-            width: tokens['ki-notification-marker-dot-size'],
-            height: tokens['ki-notification-marker-dot-size'],
-            borderRadius: tokens['ki-notification-marker-radius'],
+            marginBlockStart: tokens['ki-layout-spacing-xs'],
+            width: tokens['ki-layout-spacing-md'],
+            height: tokens['ki-layout-spacing-md'],
+            borderRadius: tokens['ki-corner-activity-mark'],
           }}
         />
       )}
     </>
   );
-  return { label, text, body };
+  return { label, body };
 }
 
 export function NotificationRow(props: NotificationRowProps) {
-  const { tokens } = useComponentTheme('ki-notification-center');
-  const { label, body } = notificationContent(props, tokens);
+  const theme = useComponentTheme('ki-notification-center');
+  const { tokens } = theme;
+  const { label, body } = notificationContent(props, theme);
   return (
     <View
       testID={props.testID}
@@ -69,7 +79,11 @@ export function NotificationRow(props: NotificationRowProps) {
       importantForAccessibility="yes"
       focusable={false}
       accessibilityLabel={label}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: tokens['ki-layout-spacing-md'] }}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: tokens['ki-layout-spacing-xl'],
+      }}
     >
       {body}
     </View>
@@ -84,15 +98,19 @@ export function NotificationActionRow({
   onActivate: () => void;
   onAction: (value: string) => void;
 }) {
-  const { tokens } = useComponentTheme('ki-notification-center');
-  const { label, text, body } = notificationContent(props, tokens);
+  const theme = useComponentTheme('ki-notification-center', 'ki-button');
+  const { tokens, boldText, reducedMotion } = theme;
+  const { label, body } = notificationContent(props, theme);
   const { item } = props;
   const actions = item.actions ?? [];
   const nativeActions = actions.map(({ label }, index) => ({
     name: `kimen.action.${String(index)}`,
     label,
   }));
-  const paint = { fill: tokens['ki-notification-center-panel-bg'], ink: text.color };
+  const paint = {
+    fill: tokens['ki-notification-center-panel-bg'],
+    ink: tokens['ki-notification-center-panel-fg'],
+  };
   return (
     <View>
       <CompositeAction
@@ -113,7 +131,11 @@ export function NotificationActionRow({
           pressedOverlay: null,
         }}
         radius={tokens['ki-menu-layout-row-radius']}
-        style={{ justifyContent: 'flex-start' }}
+        style={{
+          justifyContent: 'flex-start',
+          alignItems: 'flex-start',
+          gap: tokens['ki-layout-spacing-xl'],
+        }}
       >
         {() => body}
       </CompositeAction>
@@ -131,13 +153,9 @@ export function NotificationActionRow({
               onActivate={() => {
                 onAction(id);
               }}
-              paint={paint}
-              style={{
-                borderWidth: tokens['ki-control-border-width'],
-                borderColor: text.color,
-              }}
+              {...notificationButton(tokens, 'secondary', false, false, reducedMotion)}
             >
-              {() => <Text style={{ ...text, flexShrink: 1 }}>{label}</Text>}
+              {(ink) => <Text style={notificationButtonText(tokens, boldText, ink)}>{label}</Text>}
             </CompositeAction>
           ))}
         </View>

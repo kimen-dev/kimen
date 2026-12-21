@@ -46,7 +46,7 @@ it('S4 lets the hardware keyboard activate a visible secondary button without a 
     expect.objectContaining({ label: 'Retry' }),
   ]);
   await fireEvent(retry, 'focus');
-  expect(retry.queryAll((node) => Number(styles(node).borderWidth) > 0).length).toBeGreaterThan(0);
+  expect(styles(retry).outlineWidth).toBeGreaterThan(0);
   await fireEvent(retry, 'click', { currentTarget: retry, target: retry, nativeEvent: {} });
   expect(select).toHaveBeenCalledTimes(1);
   expect(select).toHaveBeenCalledWith({ id: 'release', value: 'retry' });

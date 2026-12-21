@@ -85,7 +85,7 @@ it.each([true, false])(
         await fireEvent(unread, 'focus');
       }
       expect(screen.getByRole('button', { name: 'Unread · 1', selected: true })).toBeVisible();
-      expect(unread.queryAll((node) => Number(styles(node).borderWidth) > 0)).toHaveLength(2);
+      expect(styles(unread).outlineWidth).toBeGreaterThan(0);
       expect(screen.queryByText('Build status')).toBeNull();
       expect(focus).not.toHaveBeenCalled();
 
@@ -113,7 +113,7 @@ it('S13 preserves early filter focus when the modal shows before Unread is activ
     await fireEvent(unread, 'focus');
     await fireEvent(unread, 'click', { currentTarget: unread, target: unread, nativeEvent: {} });
     expect(screen.getByRole('button', { name: 'Unread · 1', selected: true })).toBeVisible();
-    expect(unread.queryAll((node) => Number(styles(node).borderWidth) > 0)).toHaveLength(2);
+    expect(styles(unread).outlineWidth).toBeGreaterThan(0);
     expect(focus).not.toHaveBeenCalled();
   } finally {
     restore();
@@ -137,7 +137,11 @@ it('S1 S2 S3 S5 groups data, filters it and announces the bulk read result after
   expect(screen.getByRole('button', { name: 'Unread · 1', selected: true })).toBeVisible();
   expect(action('Release notes, unread')).toBeEnabled();
   expect(screen.queryByText('Build status')).toBeNull();
+  const enabledInk = styles(screen.getByText('Mark all as read')).color;
   await fireEvent(action('Mark all as read'), 'accessibilityTap');
+  expect(action('Mark all as read')).toBeDisabled();
+  expect(styles(screen.getByText('Mark all as read')).color).not.toBe(enabledInk);
+  expect(styles(screen.getByText('Mark all as read')).color).toBe('#cbc7bf');
   expect(screen.getByText('No notifications.')).toBeOnTheScreen();
   expect(select).toHaveBeenCalledWith({ value: 'mark-all-read', readIds: ['release'] });
   expect(spoken).toHaveBeenLastCalledWith('Notifications marked as read: 1.', { queue: true });
@@ -251,5 +255,111 @@ it.each(['onmars', 'material3'] as const)(
       expect(formContrast(edge, scrim, page)).toBeGreaterThanOrEqual(3);
       await view.unmount();
     }
+  },
+);
+
+it('S2 S6 S13 paints a full-width Material 3 segmented filter with equal-width native buttons', async () => {
+  await renderOverlay(<KiNotificationCenter open items={feed} />, {
+    theme: material,
+    scheme: 'light',
+  });
+  const all = action('All');
+  if (!all.parent) throw new Error('Expected the segmented track');
+  const mentions = action('Mentions');
+  const unread = action('Unread · 1');
+  expect(styles(all.parent)).toMatchObject({
+    backgroundColor: '#f3edf7',
+    borderRadius: 8,
+    flexDirection: 'row',
+  });
+  for (const segment of [all, mentions, unread]) {
+    expect(styles(segment)).toMatchObject({ flexGrow: 1, flexBasis: 0, minHeight: 44 });
+  }
+  expect(styles(all)).toMatchObject({
+    backgroundColor: '#fef7ff',
+    borderColor: '#79747e',
+    borderWidth: 1,
+  });
+  expect(styles(all).boxShadow).toHaveLength(2);
+  await fireEvent.press(mentions);
+  expect(styles(mentions).backgroundColor).toBe('#fef7ff');
+  expect(styles(all).backgroundColor).toBe('#f3edf7');
+});
+
+it('S1 S6 presents a decorative count, compact group headings and leading footer action', async () => {
+  await renderOverlay(
+    <KiNotificationCenter items={feed} settingsLabel="Settings" viewAllLabel="View all" />,
+  );
+  const bell = action('Notifications, 1 unread');
+  expect(
+    bell.queryAll(
+      (node) =>
+        node.type === 'View' &&
+        styles(node).position === 'absolute' &&
+        node.props.importantForAccessibility === 'no-hide-descendants',
+    ).length,
+  ).toBeGreaterThan(0);
+  expect(styles(screen.getByText('1', { includeHiddenElements: true })).fontSize).toBeLessThan(13);
+  await fireEvent.press(bell);
+  expect(styles(screen.getByText('Today'))).toMatchObject({
+    color: '#5e5953',
+    fontSize: 11,
+    fontWeight: 700,
+  });
+  expect(styles(screen.getByText('Mark all as read'))).toMatchObject({
+    fontSize: 12,
+    fontWeight: 600,
+  });
+  for (const name of ['Mark all as read', 'Settings']) {
+    const control = action(name);
+    expect(control).toBeEnabled();
+    expect(control.queryAll((node) => node.type.startsWith('RNSVGSvgView'))).toHaveLength(1);
+  }
+  expect(styles(action('View all')).alignSelf).toBe('flex-start');
+});
+
+it.each([true, false])(
+  'S6 S13 uses token focus and hover paint, with motion enabled=%s',
+  async (motion) => {
+    jest.useFakeTimers();
+    await renderOverlay(<KiNotificationCenter open items={feed} />, { motion });
+    const filter = action('Mentions');
+    const rest = styles(filter).backgroundColor;
+    await fireEvent(filter, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+    expect(
+      filter.queryAll(
+        (node) => node.type === 'View' && styles(node).backgroundColor === '#00000008',
+      ),
+    ).toHaveLength(1);
+    await fireEvent(filter, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
+    await fireEvent(filter, 'focus');
+    expect(styles(filter)).toMatchObject({
+      outlineColor: '#bb4e2a',
+      outlineWidth: 2,
+      outlineOffset: 2,
+    });
+    await fireEvent(filter, 'responderGrant', {
+      persist: jest.fn(),
+      currentTarget: { measure: jest.fn() },
+      nativeEvent: {},
+    });
+    expect(styles(filter).transform).toEqual(motion ? [{ scale: 0.98 }] : undefined);
+    expect(styles(filter).backgroundColor).toBe(rest);
+    await fireEvent(filter, 'responderTerminate', { persist: jest.fn(), nativeEvent: {} });
+    const bulk = action('Mark all as read');
+    const bulkRest = styles(bulk).backgroundColor;
+    await fireEvent(bulk, 'pointerEnterCapture', { nativeEvent: { pointerType: 'mouse' } });
+    expect(styles(bulk).backgroundColor).not.toBe(bulkRest);
+    await fireEvent(bulk, 'pointerLeaveCapture', { nativeEvent: { pointerType: 'mouse' } });
+    await fireEvent(bulk, 'focus');
+    expect(styles(bulk).outlineWidth).toBe(2);
+    await fireEvent(bulk, 'responderGrant', {
+      persist: jest.fn(),
+      currentTarget: { measure: jest.fn() },
+      nativeEvent: {},
+    });
+    expect(styles(bulk).transform).toEqual(motion ? [{ scale: 0.98 }] : undefined);
+    expect(styles(bulk).backgroundColor).not.toBe(bulkRest);
+    await fireEvent(bulk, 'responderTerminate', { persist: jest.fn(), nativeEvent: {} });
   },
 );

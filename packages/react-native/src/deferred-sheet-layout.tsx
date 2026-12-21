@@ -105,13 +105,16 @@ export function DeferredSheetLayout({
     contentHeight === undefined || closeHeight === undefined
       ? undefined
       : Math.min(maxHeight, contentHeight + closeHeight + chrome);
+  // The account menu supplies equal min/max widths; keep its intended width
+  // while clamping the panel to the current safe viewport.
+  const preferredWidth = surface.minWidth === surface.maxWidth ? maxWidth : undefined;
   const effective =
     anchor &&
     panel &&
     anchorPosition(
       anchor,
       {
-        width: Math.min(panel.width, maxWidth),
+        width: preferredWidth ?? Math.min(panel.width, maxWidth),
         height: height ?? Math.min(panel.height, maxHeight),
       },
       usable,
@@ -161,7 +164,7 @@ export function DeferredSheetLayout({
         alignSelf: sheet ? 'center' : (surface.alignSelf ?? 'stretch'),
         position: effective || sheet ? 'absolute' : undefined,
         bottom: sheet ? viewportBounds.height - usable.height : undefined,
-        width: sheet ? (fillSheet ? fullUsableExtent : maxWidth) : undefined,
+        width: sheet ? (fillSheet ? fullUsableExtent : maxWidth) : preferredWidth,
         start: effective?.start,
         top: effective?.y,
         maxWidth,

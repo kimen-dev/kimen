@@ -174,12 +174,12 @@ it('S8 S9 S10 leaves initial focus to the OS and enters the first action after a
   );
   try {
     const view = await renderOverlay(viewFor(true));
-    await fireEvent(screen.getByTestId('kimen-composite-sheet'), 'layout', layout(110, 75));
+    await fireEvent(screen.getByTestId('kimen-composite-sheet'), 'layout', layout(320, 75));
     await fireEvent(modal(), 'show');
     expect(target.focus).not.toHaveBeenCalled();
     await view.rerender(overlayTheme(viewFor(false)));
     await view.rerender(overlayTheme(viewFor(true, true)));
-    await fireEvent(screen.getByTestId('kimen-composite-sheet'), 'layout', layout(110, 75));
+    await fireEvent(screen.getByTestId('kimen-composite-sheet'), 'layout', layout(320, 75));
     await fireEvent(modal(), 'show');
     expect(target.focus).toHaveBeenCalledWith(target.nativeTag);
     expect(hardware).not.toHaveBeenCalled();
@@ -220,15 +220,15 @@ it('S10 anchors to the moved profile and clamps to the current safe area', async
     callback(170, 95, 44, 44);
   });
   await fireEvent(anchor, 'layout', layout(44, 44));
-  await fireEvent(panel, 'layout', layout(110, 75));
+  await fireEvent(panel, 'layout', layout(320, 75));
   await fireEvent(viewport, 'layout', layout(205, 165));
-  expect(styles(panel)).toMatchObject({ maxWidth: 205, maxHeight: 165, start: 95 });
+  expect(styles(panel)).toMatchObject({ width: 205, maxWidth: 205, maxHeight: 165, start: 0 });
   expect(Number(styles(panel).top)).toBeLessThan(95);
   measure.mockImplementationOnce((callback) => {
     callback(15, 20, 205, 165);
   });
   await fireEvent(viewport, 'layout', layout(205, 165));
-  expect(styles(panel)).toMatchObject({ maxWidth: 205, maxHeight: 165, start: 89 });
+  expect(styles(panel)).toMatchObject({ width: 205, maxWidth: 205, maxHeight: 165, start: 0 });
 });
 
 it('S10 commits the moved anchor placement before entry focus on modal show', async () => {
@@ -237,8 +237,8 @@ it('S10 commits the moved anchor placement before entry focus on modal show', as
     this: Parameters<typeof styles>[0],
     callback,
   ) {
-    if (styles(this).alignSelf === 'flex-start') callback(95, 10, 44, 44);
-    else callback(0, 0, 320, 300);
+    if (styles(this).alignSelf === 'flex-start') callback(305, 10, 44, 44);
+    else callback(0, 0, 500, 300);
   });
   const account = (left: number) => (
     <View style={{ paddingStart: left }}>
@@ -249,16 +249,19 @@ it('S10 commits the moved anchor placement before entry focus on modal show', as
   );
   const panel = () => screen.getByTestId('kimen-composite-sheet');
   try {
-    const view = await renderOverlay(account(95));
+    const view = await renderOverlay(account(305));
     await fireEvent.press(profile());
-    await fireEvent(panel(), 'layout', layout(110, 75));
+    const viewport = panel().parent;
+    if (!viewport) throw new Error('Expected the safe viewport');
+    await fireEvent(viewport, 'layout', layout(500, 300));
+    await fireEvent(panel(), 'layout', layout(320, 75));
     expect(styles(panel()).start).toBe(29);
-    await view.rerender(overlayTheme(account(180)));
+    await view.rerender(overlayTheme(account(390)));
     expect(styles(panel()).start).toBe(29);
     let finishMeasurement: (() => void) | undefined;
     measure.mockImplementationOnce((callback) => {
       finishMeasurement = () => {
-        callback(180, 10, 44, 44);
+        callback(390, 10, 44, 44);
       };
     });
     const positionsAtFocus: unknown[] = [];
@@ -288,8 +291,8 @@ it.each([
       this: Parameters<typeof styles>[0],
       callback,
     ) {
-      if (styles(this).alignSelf === 'flex-start') callback(95, 10, 44, 44);
-      else callback(0, 0, 320, 300);
+      if (styles(this).alignSelf === 'flex-start') callback(305, 10, 44, 44);
+      else callback(0, 0, 500, 300);
     });
     const account = (scale: number) => (
       <View style={{ transform: [{ scale }] }}>
@@ -302,7 +305,10 @@ it.each([
     try {
       const view = await renderOverlay(account(1));
       await fireEvent.press(profile());
-      await fireEvent(panel(), 'layout', layout(110, 75));
+      const viewport = panel().parent;
+      if (!viewport) throw new Error('Expected the safe viewport');
+      await fireEvent(viewport, 'layout', layout(500, 300));
+      await fireEvent(panel(), 'layout', layout(320, 75));
       expect(styles(panel()).start).toBe(29);
       await view.rerender(overlayTheme(account(0)));
       measure.mockImplementationOnce((callback) => {
@@ -375,3 +381,52 @@ it.each(['onmars', 'material3'] as const)(
     }
   },
 );
+
+it('S5 S10 uses the account preferred width and a content-sized scroll viewport', async () => {
+  await renderOverlay(<KiUserMenu name="Mars Gotta" open />);
+  const panel = screen.getByTestId('kimen-composite-sheet');
+  if (!panel.parent) throw new Error('Expected the safe viewport');
+  await fireEvent(panel.parent, 'layout', layout(402, 760));
+  expect(styles(panel)).toMatchObject({ width: 320, maxWidth: 320, maxHeight: 640 });
+  const scroll = first(panel.queryAll((node) => node.type === 'RCTScrollView'));
+  expect(styles(scroll)).toMatchObject({ flexGrow: 0, flexShrink: 1 });
+  await fireEvent(panel.parent, 'layout', layout(205, 165));
+  expect(styles(panel)).toMatchObject({ width: 205, maxWidth: 205, maxHeight: 165 });
+  expect(row('Sign out')).toBeOnTheScreen();
+});
+
+it('S1 S3 S7 restores account hierarchy, workspace graphics, separators and muted shortcuts', async () => {
+  await renderOverlay(
+    <KiUserMenu name="Mars Gotta" email="mars@example.test" workspace="Studio" theme="system" open>
+      <KiMenuItem value="settings" shortcut="Mod+,">
+        Settings
+      </KiMenuItem>
+    </KiUserMenu>,
+  );
+  const workspace = row('Studio');
+  const avatar = first(
+    workspace.queryAll(
+      (node) => node.type === 'View' && styles(node).width === 32 && styles(node).height === 32,
+    ),
+  );
+  expect(styles(avatar).borderRadius).toBeGreaterThanOrEqual(16);
+  expect(screen.getByText('S', { includeHiddenElements: true })).toBeOnTheScreen();
+  const workspaceLabel = screen.getByText('Studio');
+  const labelColumn = workspaceLabel.parent;
+  const chevrons = first(workspace.queryAll((node) => node.type.startsWith('RNSVGSvgView')));
+  if (!labelColumn) throw new Error('Expected the workspace label column');
+  let trailing = chevrons;
+  while (trailing.parent && trailing.parent !== workspace) trailing = trailing.parent;
+  expect(workspace.children.indexOf(trailing)).toBeGreaterThan(
+    workspace.children.indexOf(labelColumn),
+  );
+  expect(styles(screen.getByText('Mars Gotta')).fontWeight).toBe(700);
+  expect(styles(screen.getByText('Mod+,', { includeHiddenElements: true })).color).toBe('#5e5953');
+  const panel = screen.getByTestId('kimen-composite-sheet');
+  expect(
+    panel.queryAll((node) => node.type === 'View' && styles(node).borderTopWidth === 1),
+  ).toHaveLength(2);
+  expect(
+    panel.queryAll((node) => node.type === 'View' && styles(node).borderBottomWidth === 1),
+  ).toHaveLength(1);
+});

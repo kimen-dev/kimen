@@ -85,6 +85,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
         'ki-menu-bg': tokens['ki-user-menu-panel-bg'],
         'ki-menu-fg': panelInk,
         'ki-menu-max-inline-size': tokens['ki-user-menu-panel-width'],
+        'ki-menu-min-inline-size': tokens['ki-user-menu-panel-width'],
       },
     },
   };
@@ -111,7 +112,7 @@ export function KiUserMenu(props: KiUserMenuProps) {
       <Theme.Provider value={themedMenu}>
         <MenuHostChecked.Provider value>
           <AccountMenu
-            menu={{
+            {...{
               portal,
               anchor: (
                 <MenuAnchor
@@ -163,6 +164,6 @@ export function KiUserMenu(props: KiUserMenuProps) {
   );
 }
 
-function AccountMenu({ menu }: { menu: Parameters<typeof useDeferredMenuSurface>[0] }) {
+function AccountMenu(menu: Parameters<typeof useDeferredMenuSurface>[0]) {
   return useDeferredMenuSurface(menu);
 }
