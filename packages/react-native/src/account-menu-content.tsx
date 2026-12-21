@@ -119,7 +119,7 @@ export function AccountMenuContent({
         <View style={{ flex: 1 }}>
           {!!name && <Text style={{ ...typography['body-1'], color: panelInk }}>{name}</Text>}
           {!!email && (
-            <Text style={{ ...typography['caption-1'], color: tokens['ki-text-med-em'] }}>
+            <Text style={{ ...typography['caption-1'], color: tokens['ki-menu-meta-fg'] }}>
               {email}
             </Text>
           )}
