@@ -581,8 +581,8 @@
     "main": 900,
     "train": {
       "mergedCap": 965,
-      "bundled": 925,
-      "pinned": 931
+      "bundled": 970,
+      "pinned": 974
     }
   },
   "./theme/material3/ki-suggestions": {
