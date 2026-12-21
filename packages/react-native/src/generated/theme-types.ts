@@ -2072,8 +2072,6 @@ export interface NativeComponentTokens {
   readonly "ki-number-input-stepper-bg": string;
   readonly "ki-number-input-stepper-disabled-fg": string;
   readonly "ki-number-input-stepper-fg": string;
-  readonly "ki-number-input-stepper-hover-bg": string;
-  readonly "ki-number-input-stepper-hover-fg": string;
   readonly "ki-number-input-stepper-padding-inline": number;
   readonly "ki-number-input-unit-bg": string;
   readonly "ki-number-input-unit-fg": string;
@@ -3046,6 +3044,21 @@ export interface NativeComponentTokens {
   readonly "ki-textarea-lg-filled-radius": number;
   readonly "ki-textarea-xl-outlined-radius": number;
   readonly "ki-textarea-xl-filled-radius": number;
+  readonly "ki-dialog-confirm-primary-rest-bg"?: string;
+  readonly "ki-dialog-confirm-primary-rest-fg"?: string;
+  readonly "ki-dialog-confirm-primary-active-bg"?: string;
+  readonly "ki-dialog-confirm-primary-active-fg"?: string;
+  readonly "ki-dialog-confirm-ghost-rest-bg"?: string;
+  readonly "ki-dialog-confirm-ghost-rest-fg"?: string;
+  readonly "ki-dialog-confirm-ghost-active-bg"?: string;
+  readonly "ki-dialog-confirm-ghost-active-fg"?: string;
+  readonly "ki-dialog-confirm-primary-active-overlay"?: string;
+  readonly "ki-dialog-confirm-radius"?: number;
+  readonly "ki-dialog-confirm-padding-inline"?: number;
+  readonly "ki-drawer-footer-divider-width"?: number;
+  readonly "ki-notification-center-panel-border"?: string;
+  readonly "ki-notification-center-panel-border-width"?: number;
+  readonly "ki-notification-center-panel-shadow"?: readonly NativeBoxShadow[];
 }
 export type NativeTokens = NativeSemanticTokens & NativeComponentTokens;
 export interface NativeTypography {

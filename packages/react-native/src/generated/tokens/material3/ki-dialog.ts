@@ -40,7 +40,18 @@ const data = { base: [{
   "ki-dialog-padding": 24,
   "ki-dialog-radius": 28,
   "ki-dialog-shadow": [{"offsetX":0,"offsetY":1,"blurRadius":3,"spreadDistance":0,"color":"#0000004d","inset":false},{"offsetX":0,"offsetY":4,"blurRadius":8,"spreadDistance":3,"color":"#00000026","inset":false}],
-}, {}], dark: [{"ki-contrast-more-dialog-border":{"color":"#938f99","width":1,"style":"solid"},"ki-contrast-more-dialog-divider-color":"#938f99","ki-dialog-bg":"#2b2930","ki-dialog-bg-end":"#2b2930","ki-dialog-bg-start":"#2b2930","ki-dialog-divider-color":"#211f26","ki-dialog-fg":"#e6e0e9","ki-dialog-focus-ring-color":"#d0bcff","ki-dialog-fullscreen-bg":"#1d1b20","ki-dialog-fullscreen-fg":"#e6e0e9","ki-dialog-fullscreen-header-border":"#36343b"},{}], profiles: {
+  "ki-dialog-confirm-primary-rest-bg": "#6750a4",
+  "ki-dialog-confirm-primary-rest-fg": "#ffffff",
+  "ki-dialog-confirm-primary-active-bg": "#6750a4",
+  "ki-dialog-confirm-primary-active-fg": "#ffffff",
+  "ki-dialog-confirm-ghost-rest-bg": "#ffffff00",
+  "ki-dialog-confirm-ghost-rest-fg": "#4f378b",
+  "ki-dialog-confirm-ghost-active-bg": "#eaddff",
+  "ki-dialog-confirm-ghost-active-fg": "#4f378b",
+  "ki-dialog-confirm-primary-active-overlay": "#1d1b201f",
+  "ki-dialog-confirm-radius": 9999,
+  "ki-dialog-confirm-padding-inline": 10,
+}, {}], dark: [{"ki-contrast-more-dialog-border":{"color":"#938f99","width":1,"style":"solid"},"ki-contrast-more-dialog-divider-color":"#938f99","ki-dialog-bg":"#2b2930","ki-dialog-bg-end":"#2b2930","ki-dialog-bg-start":"#2b2930","ki-dialog-divider-color":"#211f26","ki-dialog-fg":"#e6e0e9","ki-dialog-focus-ring-color":"#d0bcff","ki-dialog-fullscreen-bg":"#1d1b20","ki-dialog-fullscreen-fg":"#e6e0e9","ki-dialog-fullscreen-header-border":"#36343b","ki-dialog-confirm-primary-rest-bg":"#d0bcff","ki-dialog-confirm-primary-rest-fg":"#381e72","ki-dialog-confirm-primary-active-bg":"#d0bcff","ki-dialog-confirm-primary-active-fg":"#381e72","ki-dialog-confirm-ghost-rest-bg":"#00000000","ki-dialog-confirm-ghost-rest-fg":"#eaddff","ki-dialog-confirm-ghost-active-bg":"#4f378b","ki-dialog-confirm-ghost-active-fg":"#eaddff","ki-dialog-confirm-primary-active-overlay":"#e6e0e91f"},{}], profiles: {
   "light/default/contrast-more": [{"ki-dialog-border":{"color":"#79747e","width":1,"style":"solid"},"ki-dialog-divider-color":"#79747e","ki-dialog-focus-ring-width":3},{}],
   "dark/default/contrast-more": [{"ki-dialog-border":{"color":"#938f99","width":1,"style":"solid"},"ki-dialog-divider-color":"#938f99","ki-dialog-focus-ring-width":3},{}],
 } } as const;

@@ -10,6 +10,8 @@ interface DialogHeadingProps {
   description?: string | undefined;
   fontFamily?: string | undefined;
   grow?: boolean;
+  centered?: boolean;
+  leadingBalance?: number | undefined;
 }
 
 export function DialogHeading({
@@ -19,6 +21,8 @@ export function DialogHeading({
   color,
   fontFamily,
   grow,
+  centered,
+  leadingBalance,
 }: DialogHeadingProps) {
   const { tokens } = useThemeContext().value;
   return (
@@ -30,11 +34,12 @@ export function DialogHeading({
       accessibilityRole="header"
       accessibilityLabel={heading}
       accessibilityHint={description}
-      style={grow ? { flex: 1 } : undefined}
+      style={grow ? { flex: 1, paddingStart: leadingBalance } : undefined}
     >
       <Text
         style={{
           color,
+          textAlign: centered ? 'center' : undefined,
           fontFamily: fontFamily ?? tokens['ki-dialog-heading-font-family'],
           fontSize: tokens['ki-dialog-heading-font-size'],
           fontWeight: tokens['ki-dialog-heading-font-weight'],

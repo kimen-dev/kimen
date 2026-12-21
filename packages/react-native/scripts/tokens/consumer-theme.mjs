@@ -15,6 +15,8 @@ const {
   profileIds,
   nativeOnly,
   textareaAppearance,
+  overlayAliases,
+  contrastBoundaries,
   nullable,
   webOnly,
   privateNative,
@@ -94,7 +96,8 @@ function checkProfile(profile, id, publicNames) {
     throw new Error(`Invalid compiled consumer theme profile ${id}: unknown token ${extra}.`);
 }
 
-const aliases = Object.entries(textareaAppearance);
+const projections = { ...textareaAppearance, ...overlayAliases };
+const aliases = Object.entries(projections);
 function projectColor(value) {
   const resolved = resolvedColorMix(value);
   if (resolved !== value) return resolved;
@@ -112,7 +115,7 @@ function compile(compiled) {
     throw new Error('Compiled consumer theme requires a lowercase, hyphen-separated name.');
   const { owners, relative, publicNames } = (inventory ??= tokenInventory());
   const names = Object.keys(owners);
-  const included = new Set(names.map((name) => textareaAppearance[name] ?? name));
+  const included = new Set(names.map((name) => projections[name] ?? name));
   const required = names.filter((name) => !nullable.includes(name));
   const variants = {};
   for (const id of profileIds) {
@@ -136,6 +139,12 @@ function compile(compiled) {
         relative,
         id.endsWith('/contrast-more'),
       );
+      if (id.endsWith('/contrast-more')) {
+        for (const name of contrastBoundaries) {
+          if (included.has(name))
+            composition.tokens[name] = composition.tokens['ki-outline-control'];
+        }
+      }
       for (const [name, source] of aliases) composition.tokens[name] = composition.tokens[source];
       for (const name of required) {
         if (composition.tokens[name] == null) throw new Error(`Token ${name} has no native value`);

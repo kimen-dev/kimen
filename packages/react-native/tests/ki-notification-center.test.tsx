@@ -1,5 +1,7 @@
 // @native:ki-notification-center
 // @spec:198-ki-notification-center
+import { formComposite, formContrast } from '../src/form-contrast.js';
+import { themeSelector } from './theme-support.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { Platform, Pressable, Text, View } from 'react-native';
@@ -222,5 +224,32 @@ it.each(['text', 'nested', 'render prop'] as const)(
     expect(action('History').props.accessibilityActions).toEqual([
       { name: 'kimen-expand', label: 'Expand History' },
     ]);
+  },
+);
+
+it.each(['onmars', 'material3'] as const)(
+  'S6 S10 paints the %s notification panel edge and elevation in increased contrast',
+  async (name) => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const theme = themeSelector(name);
+      const view = await renderOverlay(<KiNotificationCenter open items={feed} />, {
+        theme,
+        scheme,
+        increasedContrast: true,
+      });
+      const { tokens } = theme({ scheme });
+      const page = tokens['ki-surface-s0'];
+      const scrim = formComposite(tokens['ki-overlay-high-em'], page);
+      const { borderColor, backgroundColor, borderWidth, boxShadow } = styles(
+        screen.getByTestId('kimen-composite-sheet'),
+      );
+      const fill = String(backgroundColor);
+      const edge = formComposite(String(borderColor), fill);
+      expect(borderWidth).toBeGreaterThan(0);
+      expect(boxShadow).toBeDefined();
+      expect(formContrast(edge, fill, page)).toBeGreaterThanOrEqual(3);
+      expect(formContrast(edge, scrim, page)).toBeGreaterThanOrEqual(3);
+      await view.unmount();
+    }
   },
 );

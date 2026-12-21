@@ -16,7 +16,8 @@ export function menuItemPresentation(
     style: {
       justifyContent: 'flex-start',
       minHeight: tokens['ki-menu-touch-target'],
-      paddingHorizontal: tokens['ki-menu-item-padding'],
+      paddingHorizontal: tokens['ki-menu-inline-padding'],
+      paddingVertical: tokens['ki-menu-item-padding'],
     },
   };
 }

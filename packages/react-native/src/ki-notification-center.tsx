@@ -23,6 +23,7 @@ import { NotificationActionRow } from './notification-row.js';
 import type { OverlayFocusTarget } from './overlay-focus.js';
 import { useNamedOverlayTrigger } from './overlay-trigger-name.js';
 import { useOverlayValue } from './overlay-value.js';
+import { formComposite, formInk } from './form-contrast.js';
 import { useComponentTheme } from './theme-context.js';
 
 export type {
@@ -58,7 +59,10 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
   } = resolveKiNotificationCenterProps(props);
   const localized = useLocalizer('ki-notification-center');
   const title = localized('heading', heading);
-  const { tokens } = useComponentTheme('ki-notification-center');
+  const { tokens, increasedContrast } = useComponentTheme('ki-notification-center');
+  const panelBorder =
+    tokens['ki-notification-center-panel-border'] ??
+    tokens[increasedContrast ? 'ki-outline-control' : 'ki-outline-low-em'];
   const [open, setOpen] = useOverlayValue(requested, provided.open);
   const [filter, setFilter] = useOverlayValue(requestedFilter, provided.filter);
   const [readIds, setReadIds] = useState(() => new Set<string>());
@@ -196,6 +200,18 @@ export function KiNotificationCenter(props: KiNotificationCenterProps) {
         placement="bottom-end"
         surface={{
           backgroundColor: fill,
+          borderColor: increasedContrast
+            ? formInk(tokens, formComposite(panelBorder, fill), [
+                fill,
+                formComposite(tokens['ki-overlay-high-em'], tokens['ki-surface-s0']),
+              ])
+            : panelBorder,
+          borderWidth:
+            tokens['ki-notification-center-panel-border-width'] ??
+            tokens['ki-outline-hairline-width'],
+          boxShadow: [
+            ...(tokens['ki-notification-center-panel-shadow'] ?? tokens['ki-elevation-e3']),
+          ],
           maxWidth: tokens['ki-notification-center-panel-width'],
           borderRadius: tokens['ki-corner-anchored-panel'],
           padding: gap,

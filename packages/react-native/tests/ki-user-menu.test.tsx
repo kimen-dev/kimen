@@ -1,5 +1,7 @@
 // @native:ki-user-menu
 // @spec:197-ki-user-menu
+import { formComposite, formContrast } from '../src/form-contrast.js';
+import { themeSelector } from './theme-support.js';
 import { expect, it, jest } from '@jest/globals';
 import type { ReactNode } from 'react';
 
@@ -348,3 +350,28 @@ it('S5 S8 carries the account menu overrides into a separate host without a prov
   expect(styles(host.getByText('Ada Lovelace')).color).toBe('#abcdef');
   expect(host.getByRole('menuitem', { name: 'Sign out' })).toBeOnTheScreen();
 });
+
+it.each(['onmars', 'material3'] as const)(
+  'S9 S10 keeps the %s account email and panel edge legible in increased contrast',
+  async (name) => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const selector = themeSelector(name);
+      const theme: typeof selector = (settings) =>
+        selector({ ...settings, increasedContrast: true });
+      const view = await renderOverlay(
+        <KiUserMenu name="Account" email="account@example.test" open />,
+        { theme, scheme },
+      );
+      const page = theme({ scheme }).tokens['ki-surface-s0'];
+      const { borderColor, backgroundColor } = styles(screen.getByTestId('kimen-composite-sheet'));
+      const fill = String(backgroundColor);
+      const edge = formComposite(String(borderColor), fill);
+      expect(formContrast(edge, fill, page)).toBeGreaterThanOrEqual(3);
+      expect(formContrast(edge, page, page)).toBeGreaterThanOrEqual(3);
+      expect(
+        formContrast(String(styles(screen.getByText('account@example.test')).color), fill, page),
+      ).toBeGreaterThanOrEqual(7);
+      await view.unmount();
+    }
+  },
+);

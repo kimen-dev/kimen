@@ -22,6 +22,7 @@ import {
   action,
   first,
   hosts,
+  material,
   measurePanel,
   mockJavaScriptAnimations,
   modal,
@@ -470,4 +471,16 @@ it('S12 keeps the sheet boundary and Close label visible in increased contrast',
       page,
     ),
   ).toBeGreaterThanOrEqual(3);
+});
+
+it('S10 paints the drawer heading and footer divider with the theme typography and hairline', async () => {
+  const content = drawer({ modal: false, footer: <Text>Save changes</Text> });
+  const view = await renderOverlay(content);
+  expect(styles(screen.getByText(heading))).toMatchObject({ fontWeight: 700, lineHeight: 24 });
+  const footer = screen.getByText('Save changes').parent;
+  if (!footer) throw new Error('Expected drawer footer');
+  expect(styles(footer).borderTopWidth).toBe(1);
+  await view.rerender(overlayTheme(content, { theme: material }));
+  expect(styles(screen.getByText(heading))).toMatchObject({ fontWeight: 500, lineHeight: 28 });
+  expect(styles(footer).borderTopWidth).toBe(0);
 });

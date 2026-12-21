@@ -12,6 +12,7 @@ const data = { base: [{
   "ki-drawer-radius": 16,
   "ki-drawer-shadow": [{"offsetX":0,"offsetY":2,"blurRadius":3,"spreadDistance":0,"color":"#0000004d","inset":false},{"offsetX":0,"offsetY":6,"blurRadius":10,"spreadDistance":4,"color":"#00000026","inset":false}],
   "ki-drawer-size": 288,
+  "ki-drawer-footer-divider-width": 0,
 }, {}], dark: [{"ki-drawer-bg":"#1d1b20","ki-drawer-fg":"#e6e0e9","ki-drawer-handle-color":"#938f99"},{}], profiles: {
   "light/default/contrast-more": [{"ki-drawer-handle-color":"#000000a3"},{}],
   "dark/default/contrast-more": [{"ki-drawer-handle-color":"#ffffffa3"},{}],
