@@ -48,7 +48,7 @@ import {
   useState,
 } from 'react';
 import type { ComponentProps, ComponentRef, ComponentType, ReactNode, Ref } from 'react';
-import { AccessibilityInfo, Image, Pressable, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Image, Pressable, Text, TextInput, View } from 'react-native';
 import type { PressableProps } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import hills from '../assets/hills.png';

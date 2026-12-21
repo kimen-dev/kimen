@@ -1564,7 +1564,7 @@ const NATIVE_REVIEW_T2_SHARED_DELTAS = {
 // zlib the Apps document measures 2,216,106 B raw, 534,919 B gzip and
 // 398,328 B Brotli. Keep 64 B above each exceeded measurement.
 const NATIVE_REVIEW_T3_SHARED_DELTAS = {
-  mcpApps: { raw: 3_267, gzip: 440, brotli: 342 },
+  mcpApps: { raw: 3_129, gzip: 440, brotli: 265 },
 };
 
 export function deriveBundleSizeBudgets(components, scenes = []) {
