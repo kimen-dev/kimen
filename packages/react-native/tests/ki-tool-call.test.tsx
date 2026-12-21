@@ -1,7 +1,7 @@
-import { KiCodeBlock } from '@kimen/react-native/ki-code-block';
-import { tokens as codeGroup } from '@kimen/react-native/theme/onmars/ki-code-block';
 // @native:ki-tool-call
 // @spec:129-ki-tool-call
+import { KiCodeBlock } from '@kimen/react-native/ki-code-block';
+import { tokens as codeGroup } from '@kimen/react-native/theme/onmars/ki-code-block';
 import { increasedTheme } from './visual-contrast.fixture.js';
 import { expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
