@@ -135,6 +135,8 @@ it('S1 announces that no appointments remain through the summary announcement', 
 });
 
 it('S8 lets users browse a fully booked day without changing the selected value', async () => {
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  const spoken = announce();
   const onKiChange = jest.fn();
   await renderData(
     <KiTimeSlotPicker
@@ -148,9 +150,13 @@ it('S8 lets users browse a fully booked day without changing the selected value'
   );
   await fireEvent.press(screen.getByRole('button', { name: /10:00.*1 December 2026/ }));
   onKiChange.mockClear();
+  spoken.mockClear();
   await fireEvent.press(screen.getByRole('radio', { name: 'Wednesday, 2 December 2026' }));
   expect(screen.getByRole('button', { name: /12:45.*2 December/ })).toBeDisabled();
   expect(screen.getByText('No appointments left')).toBeOnTheScreen();
+  expect(spoken).toHaveBeenLastCalledWith(expect.stringContaining('No appointments left'), {
+    queue: true,
+  });
   expect(screen.getByText(/10:00.*10:30.*Europe\/Madrid/)).toBeOnTheScreen();
   expect(onKiChange).not.toHaveBeenCalled();
 });
