@@ -16,7 +16,7 @@ import { first, hosts, paint, state, styles } from './support.js';
 
 const groups = [stepper, step];
 const steps = [
-  <KiStep key="account" state="done" href="/account">
+  <KiStep key="account" state="done" href="/account" testID="account-step">
     Account
   </KiStep>,
   <KiStep key="invite" state="current" href="/invite">
@@ -51,7 +51,15 @@ it('S1 S6 S7 reads authored steps, distinct state labels and native progress in 
     'Publish, Error',
   ]);
   expect(items.map((item) => state(item).selected)).toEqual([true, false, false]);
-  expect(screen.getByRole('link', { name: 'Account, Completed' })).toBeOnTheScreen();
+  const completed = screen.getByRole('link', { name: 'Account, Completed' });
+  expect(completed).toBeOnTheScreen();
+  expect(styles(completed).minHeight).toBe(44);
+  const marker = first(
+    screen.getByTestId('account-step').queryAll((node) => styles(node).paddingBlockStart === 10),
+  );
+  expect(
+    marker.queryAll((node) => styles(node).width === 24 && styles(node).height === 24),
+  ).toHaveLength(1);
   expect(hosts('View').some((node) => styles(node).backgroundColor === '#660055')).toBe(true);
   expect(
     screen.getByRole('progressbar', { name: 'Setup progress' }).props.accessibilityValue,

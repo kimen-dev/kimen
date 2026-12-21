@@ -54,6 +54,7 @@ it('S1 S4 S5 S11 S13 S14 gives each destination one 48 dp target with its name, 
     expect(styles(tab).minWidth).toBeGreaterThanOrEqual(48);
   }
   expect(tablist().props.accessible).toBe(false);
+  expect(styles(tablist()).minHeight).toBe(56);
   const home = screen.getByRole('tab', { name: 'Home' });
   const inbox = screen.getByRole('tab', { name: 'Inbox' });
   expect(state(home).selected).toBe(true);
@@ -108,6 +109,7 @@ it('S2 S6 S7 S8 S9 S10 S11 S15 adapts the floating bar and destination paint acr
   await fireEvent(search, 'hoverIn');
   expect(styles(search).backgroundColor).toBe('orange');
   expect(styles(tablist()).direction).toBe('rtl');
+  expect(styles(tablist()).borderColor).toBe('rgba(255, 250, 240, 0.10)');
   expect(styles(tablist()).boxShadow).toBeDefined();
   await view.rerender(
     navigationThemed(content, [materialBar, materialItem, materialCounter], { theme: material }),
