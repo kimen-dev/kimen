@@ -86,6 +86,7 @@ it('S16 applies secondary hover fill and layer to chips authored in the group', 
 });
 
 it('S14 uses two equal tracks in the available width and one full track when narrow', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
   await renderThemed(
     <KiSuggestions variant="cards" label="Starters">
       <KiSuggestion>First</KiSuggestion>
@@ -102,8 +103,12 @@ it('S14 uses two equal tracks in the available width and one full track when nar
   expect(first().width).toBe(second().width);
   expect(Number(first().width)).toBeLessThan(160);
   expect(Number(first().width)).toBeGreaterThan(130);
+  expect(Number(first().width) + Number(second().width) + Number(styles(list).gap)).toBe(320);
+  expect(first().minHeight).toBeGreaterThanOrEqual(44);
+  expect(second().minHeight).toBeGreaterThanOrEqual(44);
   await fireEvent(list, 'layout', { nativeEvent: { layout: { width: 180, height: 100 } } });
   expect(first().width).toBe(180);
+  expect(second().width).toBe(180);
 });
 
 it('S14 gives each large-text starter a full available-width track', async () => {

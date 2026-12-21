@@ -24,7 +24,11 @@ const input: KiChartProps = {
 };
 
 function plotMeasurements() {
-  const dimension = svgHost().props as { bbWidth: string | number; bbHeight: string | number };
+  const { bbWidth, bbHeight, vbWidth } = svgHost().props as {
+    bbWidth: string | number;
+    bbHeight: string | number;
+    vbWidth: number;
+  };
   const labels = hosts('RNSVGText').map(
     ({ props }) =>
       props as {
@@ -38,7 +42,9 @@ function plotMeasurements() {
   const [firstTick, secondTick] = lines;
   const firstLabel = first(labels);
   return {
-    ...dimension,
+    bbWidth,
+    bbHeight,
+    vbWidth,
     fontSize: Number(firstLabel.font.fontSize),
     textTransform: firstLabel.matrix?.[0] ?? 1,
     axisGutter: Number(firstTick?.props.x1),
@@ -87,35 +93,59 @@ it('S9 resolves SVG tick weight from the body weight token override', async () =
   expect(label.props.font).toMatchObject({ fontWeight: 700 });
 });
 
-it('S9 reserves the complete localized horizontal end tick inside a scrollable plot', async () => {
-  await renderData(
-    <KiChart
-      {...input}
-      orientation="horizontal"
-      lang="de-DE"
-      y={{ field: 'revenue', type: 'quantitative', format: { notation: 'standard' } }}
-      data={{ rows: [{ month: 'April', revenue: 3000 }] }}
-    />,
-    [chart],
-  );
-  const tick = first(
-    hosts('RNSVGText').filter((node) =>
-      node.children.some((child) => typeof child !== 'string' && child.props.content === '3.000'),
-    ),
-  );
-  expect(
-    Number(svgHost().props.vbWidth) - Number((tick.props.x as readonly (string | number)[])[0]),
-  ).toBeGreaterThanOrEqual(17.5);
-});
+it.each([1, 2])(
+  'S9 reserves the complete localized horizontal end tick inside a scrollable plot at font scale %s',
+  async (fontScale) => {
+    jest.spyOn(Dimensions, 'get').mockReturnValue({
+      ...Dimensions.get('window'),
+      width: 180,
+      fontScale,
+    });
+    await renderData(
+      <KiChart
+        {...input}
+        orientation="horizontal"
+        lang="de-DE"
+        y={{ field: 'revenue', type: 'quantitative', format: { notation: 'standard' } }}
+        data={{ rows: [{ month: 'April', revenue: 3000 }] }}
+      />,
+      [chart],
+    );
+    const tick = first(
+      hosts('RNSVGText').filter((node) =>
+        node.children.some((child) => typeof child !== 'string' && child.props.content === '3.000'),
+      ),
+    );
+    const { x, matrix, font } = tick.props as {
+      x: readonly (string | number)[];
+      matrix?: readonly number[];
+      font: { fontSize: string | number };
+    };
+    const { bbWidth, vbWidth } = svgHost().props;
+    const physicalScale = (matrix?.[0] ?? 1) * (Number(bbWidth) / Number(vbWidth));
+    const tickX = Number(x[0]) * physicalScale;
+    // Five glyphs at seven plot units each, adjusted to the rendered tick font.
+    const halfTickWidth = 17.5 * (Number(font.fontSize) / 11) * physicalScale;
+    expect(first(hosts('RCTScrollView')).props.scrollEnabled).toBe(true);
+    expect(Number(bbWidth) - tickX).toBeGreaterThanOrEqual(halfTickWidth);
+  },
+);
 
 it('S9 gives typography overrides the same SVG geometry as system text scale', async () => {
   const { selectNativeTheme } = await import('@kimen/react-native/theme/onmars');
   const theme = selectNativeTheme();
   const caption = theme.typography['caption-1'];
   const heading = theme.typography['heading-1'];
+  const viewport = { ...Dimensions.get('window'), fontScale: 1 };
+  const dimensions = jest.spyOn(Dimensions, 'get').mockReturnValue(viewport);
   const view = await renderData(<KiChart {...input} />, [chart]);
   const normal = plotMeasurements();
   await view.unmount();
+  dimensions.mockReturnValue({ ...viewport, fontScale: 2 });
+  const systemView = await renderData(<KiChart {...input} />, [chart]);
+  const system = plotMeasurements();
+  await systemView.unmount();
+  dimensions.mockReturnValue(viewport);
   await renderData(<KiChart {...input} />, [chart], {
     typography: {
       'caption-1': {
@@ -134,5 +164,7 @@ it('S9 gives typography overrides the same SVG geometry as system text scale', a
   expect(enlarged.fontSize).toBe(normal.fontSize * 2);
   expect(Number(enlarged.bbWidth)).toBe(Number(normal.bbWidth) * 2);
   expect(Number(enlarged.bbHeight)).toBe(Number(normal.bbHeight) * 2);
-  expect(enlarged.fontSize * enlarged.textTransform).toBe(normal.fontSize);
+  const ratio = Number(enlarged.bbWidth) / enlarged.vbWidth;
+  expect(enlarged.fontSize * enlarged.textTransform * ratio).toBe(normal.fontSize * 2);
+  expect(enlarged).toEqual(system);
 });

@@ -46,11 +46,27 @@ it('S1 emits a distinct exclusive interval after the commit and follows silent h
 it('S2 uses the locale weekday order and exposes separately named day actions in RTL', async () => {
   jest.replaceProperty(I18nManager, 'isRTL', true);
   await renderData(<KiCalendar date={date} view="week" locale="es-ES" />, groups);
-  const week = hosts('Text').filter(({ props }) => props.role === 'columnheader');
-  expect(first(week).props.accessibilityLabel).toBe('lunes');
-  expect(screen.getByRole('button', { name: '18 de noviembre de 2026' })).toBeOnTheScreen();
   const grid = first(hosts('View').filter(({ props }) => props.accessibilityRole === 'grid'));
-  expect(styles(grid).direction).toBe('rtl');
+  const [header, days] = grid.queryAll((node) => node.props.role === 'row');
+  if (!header || !days || !header.parent) throw new Error('Expected the scrollable week grid');
+  expect(days.parent).toBe(header.parent);
+  expect(styles(header.parent).direction).toBe('rtl');
+  expect(styles(header).flexDirection).toBe('row');
+  expect(styles(days).flexDirection).toBe('row');
+  const week = header.queryAll((node) => node.props.role === 'columnheader');
+  expect(week.map(({ props }) => props.accessibilityLabel)).toEqual([
+    'lunes',
+    'martes',
+    'miércoles',
+    'jueves',
+    'viernes',
+    'sábado',
+    'domingo',
+  ]);
+  const actions = within(days).getAllByRole('button');
+  expect(actions).toHaveLength(7);
+  expect(actions[2]).toBe(screen.getByRole('button', { name: '18 de noviembre de 2026' }));
+  expect(actions[2]).toHaveProp('accessibilityState', expect.objectContaining({ selected: true }));
 });
 
 it('S3 S4 S9 names events with local times and opens overflow inline in traversal order', async () => {

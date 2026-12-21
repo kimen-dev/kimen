@@ -811,16 +811,28 @@ it('S3 paints a surface separator between contrasting donut slices', async () =>
   expect(paint(slice.props.stroke)).toBe(paint('#ffffff'));
 });
 
-it('S13 selects a scatter point when a touch lands 20 dp away from its center', async () => {
-  const select = jest.fn();
-  await renderData(<KiChart {...trend} type="scatter" onKiSelect={select} />, [nativeTokenGroup]);
-  const dot = first(hosts('RNSVGCircle'));
-  const surface = first(hosts('RNSVGRect').filter(({ props }) => props.responsible));
-  await fireEvent.press(surface, {
-    nativeEvent: { locationX: Number(dot.props.cx), locationY: Number(dot.props.cy) - 20 },
-  });
-  expect(select).toHaveBeenCalledWith(expect.objectContaining({ category: trendRows[0]?.month }));
-});
+it.each([1, 2])(
+  'S13 selects a scatter point when a touch lands 20 dp away from its center at font scale %s',
+  async (fontScale) => {
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale });
+    const select = jest.fn();
+    await renderData(<KiChart {...trend} type="scatter" onKiSelect={select} />, [nativeTokenGroup]);
+    const dot = first(hosts('RNSVGCircle'));
+    const surface = first(hosts('RNSVGRect').filter(({ props }) => props.responsible));
+    const svg = svgHost().props;
+    // Marks use viewBox coordinates, while native touches arrive in physical dp.
+    const xScale = Number(svg.bbWidth) / Number(svg.vbWidth);
+    const yScale = Number(svg.bbHeight) / Number(svg.vbHeight);
+    await fireEvent.press(surface, {
+      nativeEvent: {
+        locationX: Number(dot.props.cx) * xScale,
+        locationY: Number(dot.props.cy) * yScale - 20,
+      },
+    });
+    expect(select).toHaveBeenCalledTimes(1);
+    expect(select).toHaveBeenCalledWith(expect.objectContaining({ category: trendRows[0]?.month }));
+  },
+);
 
 it('S3 retains a contrast edge and a surface separator for a low-contrast custom slice', async () => {
   await renderData(
