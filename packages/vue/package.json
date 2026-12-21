@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "@kimen/elements": "workspace:*",
-    "@stencil/vue-output-target": "0.15.0"
+    "@stencil/vue-output-target": "0.15.2"
   },
   "peerDependencies": {
     "vue": ">=3.4.38",
