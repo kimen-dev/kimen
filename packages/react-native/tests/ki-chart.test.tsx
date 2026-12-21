@@ -787,7 +787,9 @@ it('S25 uses a line swatch for the combo line and a square swatch for the bars',
     />,
     [nativeTokenGroup],
   );
-  const legend = screen.getByRole('list', { name: 'Legend' });
+  const legend = screen.getByLabelText('Legend');
+  expect(legend).toHaveProp('role', 'list');
+  expect(legend).not.toHaveProp('accessible', true);
   const swatches = legend.queryAll((node) => node.type === 'View' && styles(node).minWidth === 10);
   expect(swatches.map((node) => styles(node).minHeight)).toEqual([10, 2]);
 });

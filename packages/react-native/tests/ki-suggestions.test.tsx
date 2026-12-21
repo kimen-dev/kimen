@@ -93,7 +93,9 @@ it('S14 uses two equal tracks in the available width and one full track when nar
     </KiSuggestions>,
     options,
   );
-  const list = screen.getByRole('list', { name: 'Starters' });
+  const list = screen.getByLabelText('Starters');
+  expect(list).toHaveProp('accessibilityRole', 'list');
+  expect(list).not.toHaveProp('accessible', true);
   await fireEvent(list, 'layout', { nativeEvent: { layout: { width: 320, height: 100 } } });
   const first = () => styles(screen.getByRole('button', { name: 'First' }));
   const second = () => styles(screen.getByRole('button', { name: 'Second' }));
@@ -113,7 +115,7 @@ it('S14 gives each large-text starter a full available-width track', async () =>
     </KiSuggestions>,
     options,
   );
-  await fireEvent(screen.getByRole('list', { name: 'Starters' }), 'layout', {
+  await fireEvent(screen.getByLabelText('Starters'), 'layout', {
     nativeEvent: { layout: { width: 360, height: 200 } },
   });
   expect(styles(screen.getByRole('button', { name: 'First' })).width).toBe(360);
