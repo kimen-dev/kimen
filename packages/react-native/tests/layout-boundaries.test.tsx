@@ -78,12 +78,9 @@ it.each(['onmars', 'material3'] as const)(
         { ...settings, groups: themeGroups(name, 'ki-list') },
       );
       const frame = styles(screen.getByTestId('list'));
-      if (name === 'material3') expect(frame.borderWidth).toBe(0);
-      else {
-        expect(frame.borderWidth).toBeGreaterThan(0);
-        expect(edgeContrast(frame.borderColor, frame.backgroundColor)).toBeGreaterThanOrEqual(3);
-        expect(edgeContrast(frame.borderColor, surface)).toBeGreaterThanOrEqual(3);
-      }
+      expect(frame.borderWidth).toBeGreaterThan(0);
+      expect(edgeContrast(frame.borderColor, frame.backgroundColor)).toBeGreaterThanOrEqual(3);
+      expect(edgeContrast(frame.borderColor, surface)).toBeGreaterThanOrEqual(3);
       await list.unmount();
     }
   },
