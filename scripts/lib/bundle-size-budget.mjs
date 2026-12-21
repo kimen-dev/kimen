@@ -1577,6 +1577,14 @@ const NATIVE_REVIEW_T3_SHARED_DELTAS = {
   fullSheetPages: { button: 200, tenComponents: 200 },
 };
 
+// 0.15.0 release commit: the version and release texts embedded in kimen-mcp
+// move its startup measure. On release/next (cbf11e90) the CI zlib measures
+// MCP startup at 1,118,071 B gzip and 806,915 B Brotli. Keep 128 B above each,
+// since the release PR regenerates after this change lands.
+const RELEASE_015_SHARED_DELTAS = {
+  mcpServer: { gzip: 67, brotli: 210 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1731,6 +1739,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_REVIEW_T1_SHARED_DELTAS,
     NATIVE_REVIEW_T2_SHARED_DELTAS,
     NATIVE_REVIEW_T3_SHARED_DELTAS,
+    RELEASE_015_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {
