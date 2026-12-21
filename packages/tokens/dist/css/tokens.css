@@ -797,6 +797,8 @@
   --ki-contrast-more-scene-ink-muted:var(--ki-text-high-em);
   --ki-contrast-more-scene-ink-subtle:var(--ki-text-high-em);
   --ki-contrast-more-select-separator-color:var(--ki-outline-strong);
+  --ki-contrast-more-stat-border:var(--ki-outline-strong);
+  --ki-contrast-more-table-border:var(--ki-outline-strong);
   --ki-contrast-more-tabs-divider-color:var(--ki-outline-strong);
   --ki-contrast-more-timeline-dot-fg:var(--ki-text-supporting);
   --ki-contrast-more-timeline-line:var(--ki-outline-strong);
@@ -4171,6 +4173,8 @@
     --ki-scene-ink-subtle:var(--ki-contrast-more-scene-ink-subtle) !important;
     --ki-select-placeholder-fg:var(--ki-contrast-more-select-placeholder-fg) !important;
     --ki-select-separator-color:var(--ki-contrast-more-select-separator-color) !important;
+    --ki-stat-border:var(--ki-contrast-more-stat-border) !important;
+    --ki-table-border:var(--ki-contrast-more-table-border) !important;
     --ki-tabs-divider-color:var(--ki-contrast-more-tabs-divider-color) !important;
     --ki-timeline-dot-fg:var(--ki-contrast-more-timeline-dot-fg) !important;
     --ki-timeline-line:var(--ki-contrast-more-timeline-line) !important;
@@ -4214,6 +4218,8 @@
   --ki-scene-ink-subtle:var(--ki-contrast-more-scene-ink-subtle) !important;
   --ki-select-placeholder-fg:var(--ki-contrast-more-select-placeholder-fg) !important;
   --ki-select-separator-color:var(--ki-contrast-more-select-separator-color) !important;
+  --ki-stat-border:var(--ki-contrast-more-stat-border) !important;
+  --ki-table-border:var(--ki-contrast-more-table-border) !important;
   --ki-tabs-divider-color:var(--ki-contrast-more-tabs-divider-color) !important;
   --ki-timeline-dot-fg:var(--ki-contrast-more-timeline-dot-fg) !important;
   --ki-timeline-line:var(--ki-contrast-more-timeline-line) !important;

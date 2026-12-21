@@ -7,7 +7,7 @@ import { cssColorString, resolvedColorMix } from '../../../tokens/theme-checker/
 import schema from '../../src/generated/consumer-theme-schema.json' with { type: 'json' };
 import { createGroup, createTheme } from './consumer-theme-runtime.mjs';
 import { markdownHeadings, projectNativeProfile } from './project-native-profile.mjs';
-import { splitThemeData } from './profile-data.mjs';
+import { isSharedPresentationToken, splitThemeData } from './profile-data.mjs';
 
 const {
   referenceTheme,
@@ -33,7 +33,11 @@ function tokenInventory() {
     ...components.map((tag) => [tag, load(`${reference}/${tag}.js`).tokens.select({})]),
   ];
   const owners = Object.fromEntries(
-    entries.flatMap(([owner, tokens]) => Object.keys(tokens).map((name) => [name, owner])),
+    entries.flatMap(([owner, tokens]) =>
+      Object.keys(tokens)
+        .filter((name) => !isSharedPresentationToken(owner, name))
+        .map((name) => [name, owner]),
+    ),
   );
   const relative = {
     ratios: new Set(),

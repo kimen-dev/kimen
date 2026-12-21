@@ -8,7 +8,8 @@ import { KiStat } from '@kimen/react-native/ki-stat';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-stat';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
 import { tokens as materialStat } from '@kimen/react-native/theme/material3/ki-stat';
-import { first, hosts, renderThemed, styles, themed } from './support.js';
+import { first, hosts, renderThemed, styles, themed, paintContrast } from './support.js';
+import { themeGroups, themeProfiles, themeSelector } from './theme-support.js';
 
 const theme = { groups: [tokens] };
 const visual = { includeHiddenElements: true };
@@ -83,3 +84,20 @@ it('S8 S9 S10 S11 S12 uses native color, spacing and direction', async () => {
   expect(screen.getByText('12', visual).props.numberOfLines).toBeUndefined();
   expect(hosts('RNSVGSvgView')).toHaveLength(1);
 });
+
+it.each(themeProfiles)(
+  'S9 gives the metric frame an appropriate edge in $name $scheme contrast=$increasedContrast',
+  async ({ name, scheme, increasedContrast }) => {
+    const select = themeSelector(name);
+    await renderThemed(<KiStat label="Latency" value={12} testID="metric" />, {
+      theme: (input) => select({ ...input, increasedContrast }),
+      groups: themeGroups(name, 'ki-stat'),
+      scheme,
+    });
+    const frame = styles(screen.getByTestId('metric'));
+    expect(frame.borderWidth).toBe(1);
+    const ratio = paintContrast(frame.borderColor, frame.backgroundColor);
+    if (increasedContrast) expect(ratio).toBeGreaterThanOrEqual(3);
+    else expect(ratio).toBeLessThan(3);
+  },
+);

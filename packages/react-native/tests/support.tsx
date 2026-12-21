@@ -105,3 +105,35 @@ export function state(node: {
 }): AccessibilityState {
   return node.props.accessibilityState ?? {};
 }
+
+function packedPaint(value: unknown): number {
+  if (typeof value !== 'string') throw new Error('Expected a rendered color');
+  const color = processColor(value);
+  if (typeof color !== 'number') throw new Error(`Unsupported paint ${value}`);
+  return color;
+}
+
+export function paintOpacity(value: unknown): number {
+  return (packedPaint(value) >>> 24) / 255;
+}
+
+/** Measure an alpha-composited rendered foreground against an opaque background. */
+export function paintContrast(foreground: unknown, background: unknown): number {
+  const ink = packedPaint(foreground);
+  const surface = packedPaint(background);
+  const alpha = (ink >>> 24) / 255;
+  const luminance = (color: number, composite: boolean) =>
+    [16, 8, 0].reduce((sum, shift, index) => {
+      const channel = (color >>> shift) & 255;
+      const value =
+        (composite ? channel * alpha + ((surface >>> shift) & 255) * (1 - alpha) : channel) / 255;
+      return (
+        sum +
+        (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4) *
+          ([0.2126, 0.7152, 0.0722][index] ?? 0)
+      );
+    }, 0);
+  const a = luminance(ink, true) + 0.05;
+  const b = luminance(surface, false) + 0.05;
+  return Math.max(a, b) / Math.min(a, b);
+}

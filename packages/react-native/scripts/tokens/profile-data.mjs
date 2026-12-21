@@ -31,6 +31,24 @@ function densityModeDeltas(variants, scheme) {
   return differences;
 }
 
+// A composite's own theme group includes the source-role paint it renders itself.
+// This keeps existing independent imports valid and projects the same colors,
+// metrics and preference modes for built-in and compiled consumer themes.
+const presentationTokens = {
+  'ki-calendar': /^ki-segmented-(?:track-(?:bg|gap|padding)|radius)$/u,
+  'ki-description-list': /^ki-(?:description-value-gap|list-item-primary-font-(?:size|weight))$/u,
+  'ki-filter-bar':
+    /^ki-input-(?:rest-(?:bg|fg|border|placeholder-fg)|focus-(?:bg|fg|placeholder-fg|ring-.+)|border-(?:inline|block)-(?:start|end)-width|radius|font-size(?:-touch)?|font-weight|padding-inline|line-height)$/u,
+  'ki-show-more':
+    /^ki-code-(?:bg|border(?:-width)?|radius|padding|font-family|font-size|line-height|fg|focus-(?:color|width))$/u,
+  'ki-table':
+    /^ki-checkbox-(?:control-size|border-width|radius|(?:checked|unchecked|indeterminate)-(?:rest|disabled)-(?:bg|fg|border))$/u,
+};
+
+export function isSharedPresentationToken(owner, name) {
+  return presentationTokens[owner]?.test(name) ?? false;
+}
+
 export function splitThemeData(variants, owners, sections) {
   return sections.map((owner) => {
     const filtered = Object.fromEntries(
@@ -38,7 +56,9 @@ export function splitThemeData(variants, owners, sections) {
         id,
         {
           tokens: Object.fromEntries(
-            Object.entries(value.tokens).filter(([name]) => owners[name] === owner),
+            Object.entries(value.tokens).filter(
+              ([name]) => owners[name] === owner || isSharedPresentationToken(owner, name),
+            ),
           ),
           typography: owner === 'semantic' ? value.typography : {},
         },

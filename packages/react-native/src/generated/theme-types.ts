@@ -1346,6 +1346,8 @@ export interface NativeComponentTokens {
   readonly "ki-contrast-more-list-item-divider-color": string;
   readonly "ki-contrast-more-select-placeholder-fg": string;
   readonly "ki-contrast-more-select-separator-color": string;
+  readonly "ki-contrast-more-stat-border": string;
+  readonly "ki-contrast-more-table-border": string;
   readonly "ki-contrast-more-tabs-divider-color": string;
   readonly "ki-contrast-more-timeline-dot-fg": string;
   readonly "ki-contrast-more-timeline-line": string;

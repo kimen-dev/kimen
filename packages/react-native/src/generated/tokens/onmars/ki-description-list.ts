@@ -10,6 +10,9 @@ const data = { base: [{
   "ki-description-list-row-padding": 8,
   "ki-description-list-term-fg": "#5e5953",
   "ki-description-list-value-fg": "#181613",
+  "ki-description-value-gap": 4,
+  "ki-list-item-primary-font-size": 13,
+  "ki-list-item-primary-font-weight": 600,
 }, {}], dark: [{"ki-contrast-more-description-list-row-divider-color":"#ffffff7a","ki-description-list-row-divider-color":"rgba(255, 250, 240, 0.10)","ki-description-list-term-fg":"#bfbcb6","ki-description-list-value-fg":"#edebe7"},{}], profiles: {
   "light/default/contrast-more": [{"ki-description-list-row-divider-color":"#0000007a","ki-description-list-term-fg":"#000000b8"},{}],
   "dark/default/contrast-more": [{"ki-description-list-row-divider-color":"#ffffff7a","ki-description-list-term-fg":"#ffffffb8"},{}],

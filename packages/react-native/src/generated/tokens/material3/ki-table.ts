@@ -2,6 +2,28 @@
 import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
+  "ki-checkbox-border-width": 2,
+  "ki-checkbox-checked-disabled-bg": "#e7e0ec",
+  "ki-checkbox-checked-disabled-border": "#ffffff00",
+  "ki-checkbox-checked-disabled-fg": "#49454f",
+  "ki-checkbox-checked-rest-bg": "#6750a4",
+  "ki-checkbox-checked-rest-border": "#ffffff00",
+  "ki-checkbox-checked-rest-fg": "#ffffff",
+  "ki-checkbox-control-size": 20,
+  "ki-checkbox-indeterminate-disabled-bg": "#e7e0ec",
+  "ki-checkbox-indeterminate-disabled-border": "#ffffff00",
+  "ki-checkbox-indeterminate-disabled-fg": "#49454f",
+  "ki-checkbox-indeterminate-rest-bg": "#6750a4",
+  "ki-checkbox-indeterminate-rest-border": "#ffffff00",
+  "ki-checkbox-indeterminate-rest-fg": "#ffffff",
+  "ki-checkbox-radius": 4,
+  "ki-checkbox-unchecked-disabled-bg": "#e7e0ec",
+  "ki-checkbox-unchecked-disabled-border": "#cac4d0",
+  "ki-checkbox-unchecked-disabled-fg": "#49454f",
+  "ki-checkbox-unchecked-rest-bg": "#fef7ff",
+  "ki-checkbox-unchecked-rest-border": "#79747e",
+  "ki-checkbox-unchecked-rest-fg": "#1d1b20",
+  "ki-contrast-more-table-border": "#79747e",
   "ki-table-bg": "#fef7ff",
   "ki-table-bg-image": null,
   "ki-table-border": "#e7e0ec",
@@ -30,8 +52,8 @@ const data = { base: [{
   "ki-table-sort-gap": 4,
   "ki-table-sort-glyph-size": 14,
   "ki-table-touch-target-min": 44,
-}, {}], dark: [{"ki-table-bg":"#141218","ki-table-border":"#36343b","ki-table-fg":"#e6e0e9","ki-table-focus-ring-color":"#d0bcff","ki-table-header-bg":"#1d1b20","ki-table-header-fg":"#cac4d0","ki-table-meta-bg":"#141218","ki-table-meta-fg":"#cac4d0","ki-table-row-selected-bg":"#4f378b","ki-table-row-selected-fg":"#e6e0e9","ki-table-skeleton":"#2b2930"},{}], profiles: {
-  "light/default/contrast-more": [{"ki-table-focus-ring-width":3,"ki-table-header-fg":"#000000b8","ki-table-meta-fg":"#000000b8"},{}],
-  "dark/default/contrast-more": [{"ki-table-focus-ring-width":3,"ki-table-header-fg":"#ffffffb8","ki-table-meta-fg":"#ffffffb8"},{}],
+}, {}], dark: [{"ki-checkbox-checked-disabled-bg":"#ffffff1f","ki-checkbox-checked-disabled-border":"#00000000","ki-checkbox-checked-disabled-fg":"#cac4d0","ki-checkbox-checked-rest-bg":"#d0bcff","ki-checkbox-checked-rest-border":"#00000000","ki-checkbox-checked-rest-fg":"#381e72","ki-checkbox-indeterminate-disabled-bg":"#ffffff1f","ki-checkbox-indeterminate-disabled-border":"#00000000","ki-checkbox-indeterminate-disabled-fg":"#cac4d0","ki-checkbox-indeterminate-rest-bg":"#d0bcff","ki-checkbox-indeterminate-rest-border":"#00000000","ki-checkbox-indeterminate-rest-fg":"#381e72","ki-checkbox-unchecked-disabled-bg":"#ffffff1f","ki-checkbox-unchecked-disabled-border":"#49454f","ki-checkbox-unchecked-disabled-fg":"#cac4d0","ki-checkbox-unchecked-rest-bg":"#141218","ki-checkbox-unchecked-rest-border":"#938f99","ki-checkbox-unchecked-rest-fg":"#e6e0e9","ki-contrast-more-table-border":"#938f99","ki-table-bg":"#141218","ki-table-border":"#36343b","ki-table-fg":"#e6e0e9","ki-table-focus-ring-color":"#d0bcff","ki-table-header-bg":"#1d1b20","ki-table-header-fg":"#cac4d0","ki-table-meta-bg":"#141218","ki-table-meta-fg":"#cac4d0","ki-table-row-selected-bg":"#4f378b","ki-table-row-selected-fg":"#e6e0e9","ki-table-skeleton":"#2b2930"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-checkbox-unchecked-rest-border":"#000000a3","ki-table-border":"#79747e","ki-table-focus-ring-width":3,"ki-table-header-fg":"#000000b8","ki-table-meta-fg":"#000000b8"},{}],
+  "dark/default/contrast-more": [{"ki-checkbox-unchecked-rest-border":"#ffffffa3","ki-table-border":"#938f99","ki-table-focus-ring-width":3,"ki-table-header-fg":"#ffffffb8","ki-table-meta-fg":"#ffffffb8"},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-table", data);

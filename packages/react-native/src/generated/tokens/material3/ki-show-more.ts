@@ -2,11 +2,23 @@
 import { createGroup } from "../../../theme-data.js";
 import type { NativeTokenGroup } from "../../theme-types.js";
 const data = { base: [{
+  "ki-code-bg": "#f7f2fa",
+  "ki-code-border": "#e7e0ec",
+  "ki-code-border-width": 1,
+  "ki-code-fg": "#1d1b20",
+  "ki-code-focus-color": "#6750a4",
+  "ki-code-focus-width": 2,
+  "ki-code-font-family": "Roboto Mono",
+  "ki-code-font-size": 12,
+  "ki-code-line-height": 16,
+  "ki-code-padding": 12,
+  "ki-code-radius": 12,
   "ki-show-more-code-line-height": 20,
   "ki-show-more-content-fg": "#1d1b20",
   "ki-show-more-content-line-height": 20,
   "ki-show-more-control-gap": 8,
-}, {}], dark: [{"ki-show-more-content-fg":"#e6e0e9"},{}], profiles: {
-
+}, {}], dark: [{"ki-code-bg":"#1d1b20","ki-code-border":"#36343b","ki-code-fg":"#e6e0e9","ki-code-focus-color":"#d0bcff","ki-show-more-content-fg":"#e6e0e9"},{}], profiles: {
+  "light/default/contrast-more": [{"ki-code-focus-width":3},{}],
+  "dark/default/contrast-more": [{"ki-code-focus-width":3},{}],
 } } as const;
 export const tokens: NativeTokenGroup = createGroup("material3", "ki-show-more", data);
