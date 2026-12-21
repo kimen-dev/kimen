@@ -1,4 +1,3 @@
-import { themeGroups } from './theme-support.js';
 // @spec:289-react-native-date-time-composites
 import { expect, it, jest } from '@jest/globals';
 import { KiDatePicker } from '@kimen/react-native/ki-date-picker';
@@ -12,6 +11,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 import { renderData } from './data-support.js';
 import { modal, modalContainer } from './overlay-support.js';
+import { themeGroups } from './theme-support.js';
 
 it('S1 Android Back discards an unconfirmed date', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
