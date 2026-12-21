@@ -1429,3 +1429,47 @@ it('S6 names what sets a state apart and themes the search keyboard', async () =
   await fireEvent.press(screen.getByRole('button', { name: copy.next }));
   expect(screen.getByText(/variant secondary/u)).toBeOnTheScreen();
 });
+
+it('S1 preserves the six-line ShowMore preview and expands to all eight lines', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-show-more');
+  await advanceExamples(3);
+  const preview = screen.getByLabelText('Code preview');
+  expect(preview).toBeOnTheScreen();
+  expect(screen.getByText(/Checking services\s+Billing API: ready/u)).toBeOnTheScreen();
+  expect(screen.queryByText(/Deployment complete$/u)).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Show all 8 lines' }));
+  expect(screen.getByText(/Deployment complete$/u)).toBeOnTheScreen();
+});
+
+it('S1 renders the authored sparkline at its 80 by 20 aspect', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-stat');
+  await advanceExamples(5);
+  const [chart] = screen
+    .getByTestId('example:ki-stat')
+    .queryAll((node) => String(node.type).startsWith('RNSVGSvgView'));
+  expect(chart).toBeOnTheScreen();
+  expect(chart?.props).toMatchObject({ bbWidth: 80, bbHeight: 20 });
+});
+
+it('S1 preserves the authored table row heading and its cell context', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-table');
+  expect(screen.getByLabelText('Billing, Status, Ready')).toBeOnTheScreen();
+  expect(screen.getByRole('checkbox', { name: 'Select Billing' })).toBeOnTheScreen();
+});
+
+it('S1 renders the description commit using the code font beside its copy action', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-description');
+  const sha = screen.getByText('9f3c2e1');
+  expect(StyleSheet.flatten(sha.props['style']).fontFamily).toBe('JetBrains Mono');
+  expect(screen.getByRole('button', { name: 'Copy commit' })).toBeOnTheScreen();
+});
+
+it('S1 keeps the authored inline timeline summary together', async () => {
+  await render(<Gallery />);
+  await openComponent('ki-timeline');
+  expect(screen.getByText('Luis Perez merged a fix')).toBeOnTheScreen();
+});

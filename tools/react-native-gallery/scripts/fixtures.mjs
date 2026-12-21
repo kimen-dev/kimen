@@ -110,6 +110,7 @@ function tableData(table) {
   const section = (name) => children(table).find((node) => node.tagName === name);
   const caption = section('caption');
   const header = children(section('thead') ?? {}).find((node) => node.tagName === 'tr');
+  const rowHeaderColumns = new Set();
   const columns = children(header ?? {})
     .filter((node) => node.tagName === 'th')
     .map((node) => {
@@ -124,17 +125,26 @@ function tableData(table) {
   const rows = (name) =>
     children(section(name) ?? {})
       .filter((node) => node.tagName === 'tr')
-      .map((node) => ({
-        dataKey: attr(node)['data-key'],
-        cells: children(node)
-          .filter((cell) => ['th', 'td'].includes(cell.tagName))
-          .map(textOf),
-        selected: attr(node)['aria-selected'] === 'true',
-      }));
+      .map((node) => {
+        const cells = children(node).filter((cell) => ['th', 'td'].includes(cell.tagName));
+        const rowHeader = cells.findIndex(
+          (cell) => cell.tagName === 'th' && attr(cell).scope === 'row',
+        );
+        if (name === 'tbody' && rowHeader >= 0) rowHeaderColumns.add(rowHeader);
+        return {
+          dataKey: attr(node)['data-key'],
+          cells: cells.map(textOf),
+          rowHeaderLabel: rowHeader < 0 ? undefined : textOf(cells[rowHeader]),
+          selected: attr(node)['aria-selected'] === 'true',
+        };
+      });
+  const body = rows('tbody');
   return {
     caption: caption ? textOf(caption) : undefined,
-    columns,
-    rows: rows('tbody'),
+    columns: columns.map((column, index) =>
+      rowHeaderColumns.has(index) ? { ...column, rowHeader: true } : column,
+    ),
+    rows: body,
     footer: rows('tfoot'),
   };
 }
@@ -222,6 +232,12 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
               tag: 'svg',
               props: {
                 viewBox: attributes.viewBox,
+                width: /^\d+(?:\.\d+)?$/u.test(attributes.width ?? '')
+                  ? Number(attributes.width)
+                  : undefined,
+                height: /^\d+(?:\.\d+)?$/u.test(attributes.height ?? '')
+                  ? Number(attributes.height)
+                  : undefined,
                 fill: attributes.fill,
                 stroke: attributes.stroke,
                 strokeWidth: attributes['stroke-width'],
@@ -266,6 +282,8 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
         .map(project)
         .filter((child) => child !== null);
       if (!nested.length) return null;
+      if (tag === 'code' && ['ki-description', 'ki-description-list'].includes(subject))
+        return { tag: 'code', props: {}, slots: {}, children: nested };
       if (textTags.has(tag) && nested.every((child) => typeof child === 'string'))
         return nested.join(' ');
       if (headingTag.test(tag)) return { tag: 'heading', props: {}, slots: {}, children: nested };
@@ -344,7 +362,12 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
     const content = [];
     for (const child of children(node)) {
       let entry =
-        tag === 'ki-code-block' && child.nodeName === '#text' ? child.value : project(child);
+        child.nodeName === '#text' &&
+        (tag === 'ki-code-block' || (tag === 'ki-show-more' && props.variant === 'code'))
+          ? child.value
+          : tag === 'ki-timeline-item' && child.nodeName === '#text'
+            ? child.value.replaceAll(/\s+/gu, ' ')
+            : project(child);
       if (entry === null) continue;
       const slot = attr(child).slot;
       if (!slot && child.tagName === 'a' && entry.tag === 'ki-link') {
@@ -379,6 +402,21 @@ function compileFragment(html, subject, contracts, manifest, chartData) {
           glyph ? { tag: 'ki-icon', props: { name: glyph }, children: [], slots: {} } : entry,
         );
       }
+    }
+    if (tag === 'ki-timeline-item') {
+      // Adjacent inline nodes share a text run; indentation at the edges is not content.
+      for (let index = content.length - 1; index > 0; index--) {
+        if (typeof content[index] === 'string' && typeof content[index - 1] === 'string') {
+          content[index - 1] += content[index];
+          content.splice(index, 1);
+        }
+      }
+      const first = content[0];
+      const last = content.at(-1);
+      if (typeof first === 'string') content[0] = first.trimStart();
+      if (typeof last === 'string') content[content.length - 1] = content.at(-1).trimEnd();
+      if (content[0] === '') content.shift();
+      if (content.at(-1) === '') content.pop();
     }
     if (tag === 'ki-list-item' && slots.end?.length === 1) {
       const [action] = slots.end;
