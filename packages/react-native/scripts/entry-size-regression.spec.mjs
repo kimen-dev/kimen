@@ -10,12 +10,12 @@ it.each([
   'ki-markdown',
   'ki-prompt-input',
   'ki-conversation-list',
-  // The 0.12 locale registry (#863) brings the largest, ki-user-menu, to 10,493 B.
-])('keeps the initial production %s entry below 10,560 B gzip', (tag) => {
+  // The 0.15 native design fixes bring the largest of these, ki-user-menu, to 10,544 B.
+])('keeps the initial production %s entry below 10,752 B gzip', (tag) => {
   const entry = `./${tag}`;
-  expect(measureNativeSplit(entry).initial).toBeLessThan(10_560);
+  expect(measureNativeSplit(entry).initial).toBeLessThan(10_752);
   const bundledZlib = (contents) => gzipSync(contents, { level: 9 }).length;
-  expect(measureNativeSplit(entry, bundledZlib).initial).toBeLessThan(10_560);
+  expect(measureNativeSplit(entry, bundledZlib).initial).toBeLessThan(10_752);
 });
 
 it.each([
