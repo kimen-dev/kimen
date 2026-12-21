@@ -6,7 +6,7 @@ import { KiStep } from '@kimen/react-native/ki-step';
 import { KiStepper } from '@kimen/react-native/ki-stepper';
 import { renderNavigation } from './navigation-support.js';
 import { navigationGroups } from './review-support.js';
-import { first, hosts, styles } from './support.js';
+import { first, hosts, state, styles } from './support.js';
 
 async function measure(width: number) {
   await fireEvent(first(hosts('View')), 'layout', { nativeEvent: { layout: { width } } });
@@ -39,16 +39,32 @@ it('R8 many measured steps have a content-aware width and a breakpoint independe
   await renderNavigation(
     <KiStepper label="Setup">
       {Array.from({ length: 12 }, (_, index) => (
-        <KiStep key={index}>{`Setup step ${String(index + 1)}`}</KiStep>
+        <KiStep key={index} state={index === 0 ? 'current' : 'upcoming'}>
+          {`Setup step ${String(index + 1)}`}
+        </KiStep>
       ))}
     </KiStepper>,
     navigationGroups,
-    { tokens: { 'ki-layout-grid-fixed-breakpoint': 900 } },
+    { tokens: { 'ki-layout-grid-fixed-breakpoint': 2000 } },
   );
   await measure(360);
   const list = first(hosts('View').filter(({ props }) => props.role === 'list'));
-  expect(styles(list)).toMatchObject({ flexDirection: 'row', flexWrap: 'wrap' });
+  expect(styles(list)).toMatchObject({
+    display: 'none',
+    flexDirection: 'column',
+    flexWrap: 'nowrap',
+  });
+  const summary = screen.getByRole('button', { name: 'Step 1 of 12, Setup' });
+  await fireEvent.press(summary);
+  expect(state(summary).expanded).toBe(true);
+  expect(styles(list)).toMatchObject({ display: 'flex', flexDirection: 'column' });
+  expect(screen.getByText('Setup step 12', { includeHiddenElements: true })).toBeOnTheScreen();
+
+  await measure(1600);
+  expect(styles(list)).toMatchObject({ display: 'flex', flexDirection: 'row', flexWrap: 'nowrap' });
+  expect(screen.queryByRole('button', { name: 'Step 1 of 12, Setup' })).toBeNull();
+  expect(screen.getByRole('progressbar', { name: 'Setup' })).toBeOnTheScreen();
   const rows = hosts('View').filter((node) => node.parent === list);
   expect(rows).toHaveLength(12);
-  for (const row of rows) expect(styles(row).minWidth).toBeGreaterThan(44);
+  for (const row of rows) expect(styles(row)).toMatchObject({ flexGrow: 1, flexShrink: 1 });
 });

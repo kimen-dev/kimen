@@ -5,9 +5,10 @@ import { increasedTheme } from './visual-contrast.fixture.js';
 import { formContrast } from '../src/form-contrast.js';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, I18nManager, Pressable, Text } from 'react-native';
+import { AccessibilityInfo, Dimensions, I18nManager, Pressable, Text } from 'react-native';
 import { KiStep } from '@kimen/react-native/ki-step';
 import { KiStepper } from '@kimen/react-native/ki-stepper';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { tokens as step } from '@kimen/react-native/theme/onmars/ki-step';
 import { tokens as stepper } from '@kimen/react-native/theme/onmars/ki-stepper';
 import { navigationThemed, renderNavigation } from './navigation-support.js';
@@ -42,6 +43,7 @@ async function layout(width: number) {
 }
 
 it('S1 S6 S7 reads authored steps, distinct state labels and native progress in order', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
   await renderNavigation(vertical(), groups, { tokens: { 'ki-stepper-done-bg': '#660055' } });
   expect(screen.getByText('Verify details', { includeHiddenElements: true })).toBeOnTheScreen();
   const items = hosts('View').filter((node) => node.props.role === 'listitem');
@@ -233,6 +235,7 @@ it('S1 S8 uses flexible horizontal connectors and reveals a compact list when st
 });
 
 it('S10 keeps scaled numeric markers square and S11 suppresses press scaling with reduced motion', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 2 });
   await renderNavigation(horizontal(), groups, {
     tokens: { 'ki-typography-line-height-caption-2': 32, 'ki-state-layer-pressed': '#112233' },
     theme: (options) => increasedTheme({ ...options, reducedMotion: true }),
@@ -240,7 +243,7 @@ it('S10 keeps scaled numeric markers square and S11 suppresses press scaling wit
   await layout(800);
   const number = screen.getByText('2', { includeHiddenElements: true });
   if (!number.parent) throw new Error('Expected the numeric marker');
-  expect(styles(number.parent)).toMatchObject({ height: 36, width: 36 });
+  expect(styles(number.parent)).toMatchObject({ height: 68, width: 68 });
   const link = screen.getByRole('link', { name: 'Account, Completed' });
   await fireEvent(link, 'pressIn');
   const paint = first(link.queryAll((node) => styles(node).backgroundColor === '#112233'));
@@ -248,14 +251,20 @@ it('S10 keeps scaled numeric markers square and S11 suppresses press scaling wit
   expect(styles(link).minHeight).toBe(44);
 });
 
-it('S11 paints the compact summary during a press and restores its resting state', async () => {
-  await renderNavigation(horizontal(), groups, { tokens: { 'ki-state-layer-pressed': '#112233' } });
-  await layout(240);
-  const summary = screen.getByRole('button', { name: 'Step 2 of 4, Setup progress' });
-  await fireEvent(summary, 'pressIn');
-  const paint = first(summary.queryAll((node) => styles(node).backgroundColor === '#112233'));
-  expect(styles(paint).transform).toEqual([{ scale: 0.98 }]);
-  expect(styles(summary).minHeight).toBe(44);
-  await fireEvent(summary, 'pressOut');
-  expect(summary.queryAll((node) => styles(node).backgroundColor === '#112233')).toHaveLength(0);
-});
+it.each([false, true])(
+  'S11 paints the compact summary during a press and restores its resting state (reduced motion=%s)',
+  async (reducedMotion) => {
+    await renderNavigation(horizontal(), groups, {
+      tokens: { 'ki-state-layer-pressed': '#112233' },
+      theme: (settings) => selectNativeTheme({ ...settings, reducedMotion }),
+    });
+    await layout(240);
+    const summary = screen.getByRole('button', { name: 'Step 2 of 4, Setup progress' });
+    await fireEvent(summary, 'pressIn');
+    const paint = first(summary.queryAll((node) => styles(node).backgroundColor === '#112233'));
+    expect(styles(paint).transform).toEqual(reducedMotion ? undefined : [{ scale: 0.98 }]);
+    expect(styles(summary).minHeight).toBe(44);
+    await fireEvent(summary, 'pressOut');
+    expect(summary.queryAll((node) => styles(node).backgroundColor === '#112233')).toHaveLength(0);
+  },
+);

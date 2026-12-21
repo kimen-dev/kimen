@@ -1,19 +1,12 @@
 import type { NativeComponentTag } from '@kimen/react-native/theme';
-import { afterEach, jest } from '@jest/globals';
+import { jest } from '@jest/globals';
 import type { ReactElement } from 'react';
 import { render } from '@testing-library/react-native';
-import { AccessibilityInfo, I18nManager } from 'react-native';
+import { I18nManager } from 'react-native';
 
 import { overlayTests } from './overlay-support.js';
-
-const contrastPreference = jest.spyOn(AccessibilityInfo, 'isDarkerSystemColorsEnabled');
-const defaultContrast = contrastPreference.getMockImplementation();
-
-afterEach(() => {
-  contrastPreference.mockReset();
-  if (defaultContrast) contrastPreference.mockImplementation(defaultContrast);
-  jest.restoreAllMocks();
-});
+import { first } from './support.js';
+import { nativeThemeNames, themeSelector } from './theme-support.js';
 
 export function compositeTests(...tags: readonly NativeComponentTag[]) {
   const { overlayTheme: themed } = overlayTests(
@@ -28,10 +21,23 @@ export function compositeTests(...tags: readonly NativeComponentTag[]) {
   };
 
   function overlayTheme(node: ReactElement, settings: Settings = {}) {
-    const { direction, increasedContrast = false, ...props } = settings;
+    const {
+      direction,
+      increasedContrast,
+      theme = themeSelector(first(nativeThemeNames)),
+      ...props
+    } = settings;
     if (direction) jest.replaceProperty(I18nManager, 'isRTL', direction === 'rtl');
-    contrastPreference.mockResolvedValue(increasedContrast);
-    return themed(node, props);
+    // The device preference is read on mount. Select an explicit profile so a
+    // rerender also exercises the requested contrast without a device event.
+    return themed(node, {
+      ...props,
+      theme: (profile) =>
+        theme({
+          ...profile,
+          ...(increasedContrast === undefined ? {} : { increasedContrast }),
+        }),
+    });
   }
   return {
     overlayTheme,

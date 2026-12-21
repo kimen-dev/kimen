@@ -1,7 +1,8 @@
 // @native:ki-notification
 // @spec:198-ki-notification-center
 import { expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
+import { Dimensions } from 'react-native';
 
 import { KiNotification } from '@kimen/react-native/ki-notification';
 import { KiNotificationCenter } from '@kimen/react-native/ki-notification-center';
@@ -46,6 +47,7 @@ it.each([
 ] as const)(
   'S5 S6 S8 distinguishes notification text roles and frames both leading graphics in %j',
   async (settings) => {
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 2 });
     await renderOverlay(
       <KiNotificationCenter
         open
@@ -74,17 +76,21 @@ it.each([
     expect(Number(title.fontWeight)).toBeGreaterThan(Number(body.fontWeight));
     const person = action('AG Mention Review palette Now, unread');
     const system = action('Report Yesterday');
-    const frame = (row: typeof person) =>
-      first(
-        row.queryAll(
-          (node) => node.type === 'View' && styles(node).width === 32 && styles(node).height === 32,
-        ),
-      );
-    expect(styles(frame(person)).borderRadius).toBeGreaterThanOrEqual(16);
-    expect(styles(frame(system)).borderRadius).toBe(8);
-    expect(
-      first(frame(system).queryAll((node) => node.type.startsWith('RNSVGSvgView'))).props.bbWidth,
-    ).toBe(16);
+    const initials = within(person).getByText('AG', { includeHiddenElements: true });
+    const avatar = initials.parent;
+    if (!avatar) throw new Error('Expected actor avatar');
+    expect(styles(avatar)).toMatchObject({ width: 44, height: 44 });
+    expect(styles(avatar).borderRadius).toBeGreaterThanOrEqual(22);
+    expect(Number(styles(initials).maxWidth)).toBeLessThan(44);
+    const tile = first(
+      system.queryAll(
+        (node) => node.type === 'View' && styles(node).width === 32 && styles(node).height === 32,
+      ),
+    );
+    expect(styles(tile).borderRadius).toBe(8);
+    expect(first(tile.queryAll((node) => node.type.startsWith('RNSVGSvgView'))).props.bbWidth).toBe(
+      16,
+    );
     expect(styles(person).alignItems).toBe('flex-start');
     expect(
       person.queryAll(
@@ -131,6 +137,7 @@ it('S4 paints the keyboard-only secondary action with the Material 3 neutral pil
 });
 
 it('S5 S8 shares the framed, top-aligned visual roles for a standalone notification', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ ...Dimensions.get('window'), fontScale: 1 });
   await renderOverlay(
     <KiNotification value="incident" heading="Incident" time="10:32" actor="AG" testID="row">
       Service recovered
@@ -140,10 +147,8 @@ it('S5 S8 shares the framed, top-aligned visual roles for a standalone notificat
   expect(styles(row).alignItems).toBe('flex-start');
   expect(styles(screen.getByText('Service recovered')).color).toBe('#5e5953');
   expect(styles(screen.getByText('10:32')).fontSize).toBe(11);
-  const avatar = first(
-    row.queryAll(
-      (node) => node.type === 'View' && styles(node).width === 32 && styles(node).height === 32,
-    ),
-  );
+  const avatar = within(row).getByText('AG', { includeHiddenElements: true }).parent;
+  if (!avatar) throw new Error('Expected actor avatar');
+  expect(styles(avatar)).toMatchObject({ width: 32, height: 32 });
   expect(styles(avatar).borderRadius).toBeGreaterThanOrEqual(16);
 });

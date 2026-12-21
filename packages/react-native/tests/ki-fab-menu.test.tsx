@@ -28,7 +28,7 @@ import {
   scrim,
   styles,
 } from './overlay-support.js';
-import { state } from './support.js';
+import { state, svgStrokeColor } from './support.js';
 
 const { overlayTheme, renderOverlay } = compositeTests('ki-fab', 'ki-fab-menu', 'ki-fab-menu-item');
 
@@ -548,9 +548,10 @@ it('[128 S5] paints the unavailable opener with disabled colors and no elevation
   expect(opener()).toBeDisabled();
   expect(styles(opener()).backgroundColor).not.toBe(rest);
   expect(styles(opener()).backgroundColor).toBe('#ebe7e1');
-  expect(first(opener().queryAll((node) => node.type.startsWith('RNSVGSvg'))).props.color).toBe(
-    '#cbc7bf',
+  const glyph = first(
+    opener().queryAll((node) => node.type.startsWith('RNSVGGroup') && node.props.stroke != null),
   );
+  expect(svgStrokeColor(glyph)).toBe('#cbc7bfff');
   expect(styles(opener()).boxShadow).toBeUndefined();
   expect(styles(opener()).elevation).toBeUndefined();
 });
