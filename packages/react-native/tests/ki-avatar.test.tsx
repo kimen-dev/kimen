@@ -107,22 +107,61 @@ it('S2 S16 keeps the portrait footprint and presence position when large initial
   const painted = () => styles(screen.getByRole('image', { name: label }));
   const slot = () => styles(first(hosts('View').filter((node) => styles(node).end !== undefined)));
   const before = slot();
-  const extent = avatar.select({})['ki-avatar-xxs-size'];
+  const extent = Number(painted().width);
+  expect(extent).toBeGreaterThan(20);
   expect(painted()).toMatchObject({ width: extent, height: extent });
-  expect(styles(image)).toMatchObject({
-    borderRadius: avatar.select({})['ki-avatar-radius'],
-    overflow: 'hidden',
-  });
+  expect(styles(image)).toMatchObject({ width: extent, height: extent });
+  expect(painted().overflow).toBe('hidden');
   await fireEvent(image, 'error');
   expect(painted()).toMatchObject({
     width: extent,
     height: extent,
-    overflow: 'visible',
-    flexDirection: 'row',
+    overflow: 'hidden',
   });
   expect(slot()).toEqual(before);
   const initials = screen.getByText('AG', { includeHiddenElements: true });
   expect(initials.props.allowFontScaling).toBe(true);
-  expect(initials.props.numberOfLines).toBeUndefined();
-  expect(styles(initials).position).toBe('absolute');
+  expect(initials.props.adjustsFontSizeToFit).toBe(true);
+  expect(Number(styles(initials).maxWidth)).toBeLessThan(extent);
 });
+
+it('S16 keeps an enlarged numeric counter in the layout above the initials', async () => {
+  await renderThemed(
+    <KiAvatar
+      label="Team inbox, 12 pending"
+      initials="TI"
+      counter={<View testID="count" style={{ width: 42, height: 32 }} />}
+    />,
+    { ...options, tokens: { 'ki-avatar-md-font-size': 26 } },
+  );
+  const face = screen.getByRole('image', { name: 'Team inbox, 12 pending' });
+  const badge = screen.getByTestId('count', { includeHiddenElements: true }).parent;
+  if (!badge) throw new Error('Expected counter slot');
+  expect(styles(badge).position).not.toBe('absolute');
+  if (!badge.parent) throw new Error('Expected the avatar layout');
+  expect(styles(badge.parent)).toMatchObject({
+    alignItems: 'flex-end',
+    flexDirection: 'column-reverse',
+  });
+  expect(-Number(styles(badge).marginBottom)).toBeLessThan(
+    (Number(styles(face).height) -
+      Number(styles(screen.getByText('TI', { includeHiddenElements: true })).maxWidth)) /
+      2 +
+      1,
+  );
+});
+
+it.each(['xxs', 'sm'] as const)(
+  'S8 contains %s initials at doubled gallery font metrics',
+  async (size) => {
+    await renderThemed(<KiAvatar label={label} size={size} initials="AG" />, {
+      ...options,
+      tokens: { [`ki-avatar-${size}-font-size`]: size === 'xxs' ? 22 : 24 },
+    });
+    const face = styles(screen.getByRole('image', { name: label }));
+    expect(Number(face.width)).toBeGreaterThan(32);
+    const text = screen.getByText('AG', { includeHiddenElements: true });
+    expect(text.props.adjustsFontSizeToFit).toBe(true);
+    expect(Number(styles(text).maxWidth)).toBeLessThan(Number(face.width));
+  },
+);

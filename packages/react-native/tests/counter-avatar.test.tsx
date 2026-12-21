@@ -92,8 +92,15 @@ it('[072 S3] [072 S10] [072 S12] anchors digits and full-diameter dots at distin
           styles(node).position === 'absolute' && node.props.accessibilityElementsHidden === true,
       ),
     );
-  expect(styles(slot())).toMatchObject({ top: 0, end: 0 });
-  expect(screen.getByText('12', hidden)).toBeOnTheScreen();
+  const number = screen.getByText('12', hidden);
+  expect(number).toBeOnTheScreen();
+  const badgeSlot = number.parent?.parent;
+  if (!badgeSlot) throw new Error('Expected the numeric badge slot');
+  expect(styles(badgeSlot.parent ?? badgeSlot)).toMatchObject({
+    alignItems: 'flex-end',
+    flexDirection: 'column-reverse',
+  });
+  expect(styles(badgeSlot).position).not.toBe('absolute');
   await view.rerender(themed(display(true), optionsWithPortrait));
   const diameter = Number(counter.select({})['ki-counter-dot-size']);
   const expected =
