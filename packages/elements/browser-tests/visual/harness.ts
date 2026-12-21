@@ -188,7 +188,7 @@ export async function mountGallery(gallery: Gallery, theme: Theme): Promise<HTML
     document.documentElement.setAttribute('data-ki-theme', 'material3');
   }
   const wrapper = document.createElement('div');
-  wrapper.dataset.testid = 'kimen-visual-gallery';
+  wrapper.dataset['testid'] = 'kimen-visual-gallery';
   wrapper.style.cssText = [
     'display:flex',
     'flex-direction:column',
