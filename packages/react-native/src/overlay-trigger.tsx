@@ -71,7 +71,11 @@ export function OverlayTrigger({
       collapsable={false}
       ref={anchorRef}
       onLayout={onLayout}
-      style={joined ? { alignSelf: 'stretch', flexGrow: 1 } : { alignSelf: 'flex-start' }}
+      style={
+        joined
+          ? { alignSelf: 'stretch', flexDirection: 'row', flexGrow: 1 }
+          : { alignSelf: 'flex-start' }
+      }
     >
       {decorate?.(element, enhance) ?? enhance(element)}
     </View>

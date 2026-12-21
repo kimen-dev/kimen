@@ -127,6 +127,7 @@ export function Control({
   const joined = group?.joined;
   const [pressed, setPressed] = useState(false);
   const [keyPressed, setKeyPressed] = useState(false);
+  const [badge, setBadge] = useState({ width: 0, height: 0 });
   const { focused, focusEvents } = useNativeFocus();
   const { hovered, pointer } = usePointerHover();
   const blocked = pending || !!disabled;
@@ -177,7 +178,11 @@ export function Control({
   );
   const targetSize = Math.max(controlSize, touchTarget);
   const hitWidth = iconOnly ? targetSize : touchTarget;
-  const paintedHeight = joined ? targetSize : controlSize;
+  const zero = tokens['ki-layout-spacing-zero'];
+  const targetPadding = (targetSize - controlSize) / 2;
+  const clearance = Math.max(zero, (controlSize - iconSize) / 2);
+  const badgeTop = counter == null ? zero : Math.max(zero, badge.height - clearance);
+  const badgeEnd = counter == null ? zero : Math.max(zero, badge.width - clearance);
   const inlineSize = tokens['ki-button-inline-size'];
   const stretches = typeof inlineSize === 'string' && inlineSize.endsWith('%');
   const width = stretches ? (inlineSize as `${number}%`) : undefined;
@@ -203,6 +208,7 @@ export function Control({
       ? undefined
       : (tokens[`ki-button-${variant}-${paint}-shadow`] ??
         tokens[`ki-button-${variant}-${fallbackPaint}-shadow`]);
+  const glow = focused && !disabled ? tokens['ki-button-focus-ring-shadow'] : undefined;
   // Android 7–8 can draw elevation shadows but ignores outset box shadows.
   const legacyShadow = Platform.OS === 'android' && Platform.Version < 28;
   const elevation = legacyShadow
@@ -236,6 +242,9 @@ export function Control({
       insetShadow,
     );
   }
+
+  const faceShadow = backing === undefined ? shadow : undefined;
+  const focusedShadow = glow ? [...(faceShadow ?? []), ...glow] : faceShadow;
 
   function activate(): void {
     if (!blocked) onActivate();
@@ -319,10 +328,15 @@ export function Control({
         direction,
         minWidth: hitWidth,
         minHeight: touchTarget,
+        flexDirection: joined ? 'row' : undefined,
         flexGrow: joined ? 1 : undefined,
-        alignSelf: width ? 'stretch' : 'flex-start',
+        flexShrink: joined ? 1 : undefined,
+        alignSelf: joined || width ? 'stretch' : 'flex-start',
         justifyContent: 'center',
-        alignItems: iconOnly ? 'center' : 'stretch',
+        alignItems: joined ? 'stretch' : iconOnly ? 'center' : 'stretch',
+        paddingVertical: joined ? targetPadding : undefined,
+        paddingTop: badgeTop > zero ? badgeTop + (joined ? targetPadding : zero) : undefined,
+        paddingEnd: badgeEnd > zero ? badgeEnd : undefined,
         width: iconOnly ? undefined : width,
       }}
     >
@@ -334,7 +348,7 @@ export function Control({
           ...group?.corners,
           borderWidth: tokens['ki-button-border-width'],
           borderStartWidth: group?.startBorder,
-          boxShadow: legacyShadow || backing !== undefined ? undefined : shadow,
+          boxShadow: legacyShadow ? undefined : focusedShadow,
           elevation,
           ...(focused && !disabled
             ? {
@@ -343,8 +357,8 @@ export function Control({
                 outlineOffset: tokens['ki-button-focus-ring-offset'],
               }
             : {}),
-          minHeight: paintedHeight,
-          width: iconOnly ? paintedHeight : undefined,
+          minHeight: controlSize,
+          width: iconOnly ? (joined ? targetSize : controlSize) : undefined,
           flexGrow: joined ? 1 : undefined,
           position: 'relative',
           overflow: 'visible',
@@ -415,13 +429,40 @@ export function Control({
             />
           </View>
         )}
+        {legacyShadow &&
+          glow?.map((layer, index) => (
+            <View
+              key={index}
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                inset: -layer.spreadDistance,
+                borderRadius: radius + layer.spreadDistance,
+                borderWidth: layer.spreadDistance,
+                borderColor: layer.color,
+              }}
+            />
+          ))}
         {counter != null && (
           <View
             pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            onLayout={({
+              nativeEvent: {
+                layout: { width, height },
+              },
+            }) => {
+              setBadge((previous) =>
+                previous.width === width && previous.height === height
+                  ? previous
+                  : { width, height },
+              );
+            }}
             style={{
               position: 'absolute',
-              top: tokens['ki-layout-spacing-zero'],
-              end: tokens['ki-layout-spacing-zero'],
+              top: -badgeTop,
+              end: -badgeEnd,
             }}
           >
             {counter}

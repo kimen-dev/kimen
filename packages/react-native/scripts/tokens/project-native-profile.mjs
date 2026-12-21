@@ -347,7 +347,13 @@ function convert(name, type, value, resolveMix, length, consumer) {
   return typeof value === 'string' && visualKeyword.test(value) ? value : null;
 }
 
-export function projectNativeProfile(profile, resolveMix, included, relative) {
+export function projectNativeProfile(
+  profile,
+  resolveMix,
+  included,
+  relative,
+  contrastMore = false,
+) {
   const { tokenValue, has } = profile;
   const entries = [...included].sort();
   const tokens = {};
@@ -407,6 +413,18 @@ export function projectNativeProfile(profile, resolveMix, included, relative) {
     }
   }
   if (failures.length) throw new Error(`Unable to convert native tokens:\n${failures.join('\n')}`);
+  // Native secondary actions need a control-strength boundary in every enabled state.
+  if (contrastMore) {
+    for (const name of entries) {
+      if (
+        /^ki-button-(?:secondary|tertiary)-(?:neutral|success|danger)-(?:rest|hover|active)-border$/u.test(
+          name,
+        )
+      ) {
+        tokens[name] = tokens['ki-outline-control'];
+      }
+    }
+  }
   const typography = {};
   for (const name of entries.filter((key) => key.startsWith('ki-typography-size-'))) {
     const role = name.slice('ki-typography-size-'.length);
