@@ -979,6 +979,47 @@ it.each(variants.flatMap((variant) => tones.map((tone) => [variant, tone] as con
   },
 );
 
+it('S36 Space settles on the active palette and back to rest while motion is allowed', async () => {
+  cleanup();
+  const el = await mount('Save', { variant: 'primary', tone: 'neutral' });
+  const button = requireButton(el);
+  const token = '--ki-button-primary-neutral-active';
+  try {
+    // Motion stays on and the fade is long enough to be caught at its start
+    // on every run. The v0.15.0 release run hit that start in WebKit, where
+    // the reduced-motion emulation had not yet reached the shadow root: the
+    // fill and the shadow were still at rest while the ink and the edge,
+    // which do not fade, were already pressed.
+    await browserCommands.emulateReducedMotion('no-preference');
+    await parkPointer();
+    el.style.setProperty('--ki-motion-duration-fast', '60s');
+    el.style.setProperty(`${token}-bg`, 'rgb(210, 235, 250)');
+    el.style.setProperty(`${token}-fg`, 'rgb(8, 25, 45)');
+    el.style.setProperty(`${token}-border`, 'rgb(15, 50, 120)');
+    el.style.setProperty('--ki-button-primary-active-shadow', 'rgb(0, 0, 0) 0px 2px 3px');
+    const rest = readPressedGround(el, button);
+
+    const held = await holdWithKeyboard(el, button);
+    expect(held.state).toMatchObject({ pressed: true, focusRing: true });
+    expect(held.ground).toMatchObject({
+      background: 'rgb(210, 235, 250)',
+      color: 'rgb(8, 25, 45)',
+      borderBlockStart: 'rgb(15, 50, 120)',
+    });
+    expect(held.shadow).toContain('0px 2px 3px');
+
+    // Released, the fill returns to rest; the focus glow stays in place of
+    // the pressed shadow.
+    const released = readPressedGround(el, button);
+    expect(released.state).toMatchObject({ pressed: false, focusRing: true });
+    expect(released.ground.background).toBe(rest.ground.background);
+    expect(released.shadow).not.toContain('0px 2px 3px');
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+    cleanup();
+  }
+});
+
 it.each(
   variants.flatMap((variant) => ['success', 'danger'].map((tone) => [variant, tone] as const)),
 )('S37 a disabled %s %s button paints its tone-specific tokens', async (variant, tone) => {
