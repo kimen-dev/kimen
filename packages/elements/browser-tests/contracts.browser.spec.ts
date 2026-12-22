@@ -18,7 +18,7 @@ import { commands, page, server } from 'vitest/browser';
 
 import { applicationPages } from '../src/components/ki-app-shell/examples';
 import { componentTags, defineAllComponents } from './all-components';
-import { expectAccessible, parkPointer, userAgentControls } from './axe';
+import { expectAccessible, parkPointer, pointerRestsOnNothing, userAgentControls } from './axe';
 import {
   applyTextSpacing,
   clippedText,
@@ -204,6 +204,11 @@ describe('contracts when the theme or scheme changes at runtime', () => {
         for (const combination of combinations) {
           applyCombination(combination);
           const wrapper = await mountGallery(component);
+          // Both readings at rest: a hover that lands on one and not the other
+          // is a race on hover state, not a stale style.
+          expect(pointerRestsOnNothing(), `pointer over the ${nameOf(combination)} mount`).toBe(
+            true,
+          );
           fresh.set(nameOf(combination), await fingerprint(wrapper));
         }
 
@@ -211,6 +216,9 @@ describe('contracts when the theme or scheme changes at runtime', () => {
         const wrapper = await mountGallery(component);
         for (const combination of [...otherCombinations, defaultCombination]) {
           applyCombination(combination);
+          expect(pointerRestsOnNothing(), `pointer over ${nameOf(combination)} switched live`).toBe(
+            true,
+          );
           // Poll for the finished restyle on loaded runners.
           await expect
             .poll(
