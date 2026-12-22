@@ -8,7 +8,7 @@ import { defineConfig } from 'vitest/config';
 
 // Reuse Playwright commands and media emulation from the component harness.
 // eslint-disable-next-line @nx/enforce-module-boundaries -- Workspace-only browser harness.
-import elements from '../elements/vitest.browser.config.js';
+import elements, { ssrFixtures } from '../elements/vitest.browser.config.js';
 
 const root = fileURLToPath(new URL('./browser-tests', import.meta.url));
 const engine = process.env['KIMEN_BROWSER_ENGINE'] ?? 'chromium';
@@ -22,7 +22,11 @@ const requireElements = createRequire(new URL('../elements/package.json', import
 
 export default defineConfig({
   ...(cache ? { cacheDir: join(cache, `vite/animation-browser-${engine}`) } : {}),
-  ...(elements.plugins ? { plugins: elements.plugins } : {}),
+  // No animation spec loads a server-rendered fixture, and only the Elements
+  // test-browser script prepares them: an Animation-only run has none.
+  ...(elements.plugins
+    ? { plugins: elements.plugins.filter((plugin) => plugin !== ssrFixtures) }
+    : {}),
   // The shared gallery inventory reaches Elements' axe helper through its
   // fixtures. Resolve it from Elements so a cold visual run can prebundle it.
   resolve: { alias: { 'axe-core': requireElements.resolve('axe-core') } },
