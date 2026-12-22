@@ -214,24 +214,24 @@ function frame(): Promise<void> {
 }
 
 /**
- * Watches an element the way the scene loop does. IntersectionObserver tells
- * every observer of a document in the same task, after a rendering update, so
- * once this watch sees no area left in the viewport the loop has heard too.
- * On a loaded runner that task can land after the next frame, and until then
- * the loop still lets a playing scene advance.
+ * Resolves once IntersectionObserver reports no area of the element left in
+ * the viewport. Every observer of a document hears in the same task, after a
+ * rendering update, so the scene loop knows by then. On a loaded runner that
+ * task can land after the next frame, and until it does the loop still lets a
+ * playing scene advance: read an offscreen baseline only after this.
  */
-function viewportWatch(target: Element): { readonly left: boolean } {
-  const watch = { left: false };
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((entry) => entry.intersectionRatio > 0)) return;
-      observer.disconnect();
-      watch.left = true;
-    },
-    { threshold: 1e-7 },
-  );
-  observer.observe(target);
-  return watch;
+function leftViewport(target: Element): Promise<void> {
+  return new Promise((resolve) => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.intersectionRatio > 0)) return;
+        observer.disconnect();
+        resolve();
+      },
+      { threshold: 1e-7 },
+    );
+    observer.observe(target);
+  });
 }
 
 it('S6 S7 live theme and part overrides preserve a paused frame', async () => {
@@ -473,12 +473,12 @@ it('S15 S17 freezes the offscreen transfer while a second scene keeps the clock 
   scene.addEventListener('ki-step', (event) => {
     events.push((event as CustomEvent<{ index: number }>).detail.index);
   });
-  const position = marker(scene);
   await scene.play();
   expect(page.getByRole('button', { name: 'Pause', exact: true }).query()).not.toBeNull();
   scene.style.position = 'fixed';
   scene.style.insetBlockStart = '-2000px';
-  expect(viewportWatch(scene).left, 'scene loop heard the scene left').toBe(true);
+  await leftViewport(scene);
+  const position = marker(scene);
   const elapsed = new Promise<void>((resolve) => {
     running.addEventListener(
       'ki-step',
@@ -533,7 +533,7 @@ it('wakes on positive area after edge contact and continues in an adopted docume
   scene.style.position = 'fixed';
   scene.style.insetInlineStart = '0';
   scene.style.insetBlockStart = '100vh';
-  expect(viewportWatch(scene).left, 'scene loop heard the scene left').toBe(true);
+  await leftViewport(scene);
   const position = marker(scene);
   await scene.play();
   await frame();
