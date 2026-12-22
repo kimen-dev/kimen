@@ -190,7 +190,6 @@ describe('contracts when the theme or scheme changes at runtime', () => {
     '%s restyles live exactly like a fresh mount, with nothing left stale',
     async (component) => {
       try {
-        await parkPointer();
         await browserCommands.emulateReducedMotion('no-preference');
         applyCombination(defaultCombination);
         await mountGallery(component);
@@ -204,8 +203,11 @@ describe('contracts when the theme or scheme changes at runtime', () => {
         for (const combination of combinations) {
           applyCombination(combination);
           const wrapper = await mountGallery(component);
-          // Both readings at rest: a hover that lands on one and not the other
-          // is a race on hover state, not a stale style.
+          // Both readings at rest, so park against the layout being read. A
+          // corner picked before the mount can end up under a component, and
+          // a hover that lands on one reading and not the other is a race on
+          // hover state, not a stale style.
+          await parkPointer();
           expect(pointerRestsOnNothing(), `pointer over the ${nameOf(combination)} mount`).toBe(
             true,
           );
@@ -216,6 +218,7 @@ describe('contracts when the theme or scheme changes at runtime', () => {
         const wrapper = await mountGallery(component);
         for (const combination of [...otherCombinations, defaultCombination]) {
           applyCombination(combination);
+          await parkPointer();
           expect(pointerRestsOnNothing(), `pointer over ${nameOf(combination)} switched live`).toBe(
             true,
           );
