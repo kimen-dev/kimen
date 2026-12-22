@@ -303,9 +303,10 @@ function hoversNothingAt(x: number, y: number): boolean {
  * Where to park: the first corner of the window the pointer can rest on
  * without hovering anything. The block-end, inline-end corner comes first,
  * as it always has; a fixture large enough to cover it sends the pointer to
- * another corner. When every corner is covered the first one is used.
+ * another corner. When every corner is covered the first one is used, and
+ * `free` says so.
  */
-function parkingPoint(): { x: number; y: number } {
+function parkingPoint(): { x: number; y: number; free: boolean } {
   const { clientHeight, clientWidth } = document.documentElement;
   const start = PARK_INSET;
   const end = clientWidth - PARK_INSET;
@@ -320,7 +321,26 @@ function parkingPoint(): { x: number; y: number } {
     { x: inlineEnd, y: top },
     { x: inlineStart, y: top },
   ];
-  return corners.find(({ x, y }) => hoversNothingAt(x, y)) ?? first;
+  const free = corners.find(({ x, y }) => hoversNothingAt(x, y));
+  return free === undefined ? { ...first, free: false } : { ...free, free: true };
+}
+
+/**
+ * The corner parkPointer last rested the pointer on. Undefined when it found
+ * no free corner or a top layer covered the probe: then no point of the
+ * window rests on nothing, and there is no better place to be.
+ */
+let restingPoint: { x: number; y: number } | undefined;
+
+/**
+ * Whether the parked pointer still rests on nothing in the layout on screen
+ * now. parkPointer picks its corner from the layout of the moment it runs: a
+ * fixture mounted or restyled afterwards can grow under the pointer, and the
+ * engine hands it the hover whenever it next updates hover state, so a
+ * reading taken then may or may not show the hover paint.
+ */
+export function pointerRestsOnNothing(): boolean {
+  return restingPoint === undefined || hoversNothingAt(restingPoint.x, restingPoint.y);
 }
 
 /**
@@ -343,7 +363,7 @@ function parkingPoint(): { x: number; y: number } {
  * on macOS in all three engines.
  */
 export async function parkPointer(): Promise<void> {
-  const { x, y } = parkingPoint();
+  const { x, y, free } = parkingPoint();
   const park = document.createElement('div');
   // Physical offsets: the point comes from hit testing, in window pixels.
   park.style.cssText = [
@@ -372,6 +392,7 @@ export async function parkPointer(): Promise<void> {
     await userEvent.hover(park).catch(() => undefined);
   }
   park.remove();
+  restingPoint = free && hit === park ? { x, y } : undefined;
 }
 
 /**
