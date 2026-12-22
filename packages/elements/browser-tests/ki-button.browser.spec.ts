@@ -14,6 +14,7 @@ import { repaintedUnderForcedDark } from './color-scheme';
 import { alphaOf, hasVisibleShadow } from './contracts';
 import { moveToNewParent } from './reconnect';
 import { mediaPreferencePollOptions } from './media-preference';
+import { settledStyle } from './settled-style';
 
 const browserCommands = commands as unknown as {
   emulateReducedMotion: (reducedMotion: 'reduce' | 'no-preference' | null) => Promise<void>;
@@ -139,8 +140,9 @@ interface PressedGround {
   readonly state: { focusRing: boolean; hovered: boolean; pressed: boolean };
 }
 
+/** The paint the button settles on in its current state, not a frame of its fade. */
 function readPressedGround(el: KiButtonElement, button: HTMLButtonElement): PressedGround {
-  const style = getComputedStyle(button);
+  const style = settledStyle(button);
   return {
     ground: {
       background: style.backgroundColor,
@@ -971,7 +973,7 @@ it.each(variants.flatMap((variant) => tones.map((tone) => [variant, tone] as con
         borderBlockStart: 'rgb(15, 50, 120)',
       });
       expect(held.shadow).toContain('0px 2px 3px');
-      expect(getComputedStyle(button).backgroundColor).not.toBe('rgb(210, 235, 250)');
+      expect(readPressedGround(el, button).ground.background).not.toBe('rgb(210, 235, 250)');
     } finally {
       await browserCommands.emulateReducedMotion(null);
       cleanup();
