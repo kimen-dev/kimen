@@ -15,6 +15,7 @@ import {
   Watch,
 } from '@stencil/core';
 import { localizer, watchLocale } from '../../utils/locale';
+import { findFoldedRange } from '../../utils/search-text';
 import { setOverlayOpen } from '../../utils/anchored-overlay';
 import { arrayData } from '../../utils/array-data';
 import {
@@ -654,11 +655,11 @@ export class KiPromptInput {
   }
 
   private renderSuggestions() {
-    const query = this.query?.query.toLocaleLowerCase() ?? '';
+    const query = this.query?.query ?? '';
     const groups: { name: string | undefined; options: ReturnType<typeof renderOption>[] }[] = [];
     const renderOption = (suggestion: KiPromptMentionSuggestion, index: number) => {
       const active = this.activeSuggestion === index;
-      const match = query ? suggestion.label.toLocaleLowerCase().indexOf(query) : -1;
+      const match = findFoldedRange(suggestion.label, query);
       return (
         // The textarea owns keyboard focus and activates the option via aria-activedescendant.
         // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
@@ -676,15 +677,13 @@ export class KiPromptInput {
           }}
         >
           <span>
-            {match < 0
-              ? suggestion.label
-              : [
-                  suggestion.label.slice(0, match),
-                  <strong key="match">
-                    {suggestion.label.slice(match, match + query.length)}
-                  </strong>,
-                  suggestion.label.slice(match + query.length),
-                ]}
+            {match
+              ? [
+                  suggestion.label.slice(0, match[0]),
+                  <strong key="match">{suggestion.label.slice(match[0], match[1])}</strong>,
+                  suggestion.label.slice(match[1]),
+                ]
+              : suggestion.label}
           </span>
         </div>
       );
@@ -900,7 +899,13 @@ export class KiPromptInput {
     const listRole = 'list';
     const expanded = this.suggestions.length > 0;
     return (
-      <div key="field" part="field" onDragOver={this.onDragOver} onDrop={this.onFileTransfer}>
+      <div
+        key="field"
+        part="field"
+        data-disabled={disabled ? '' : undefined}
+        onDragOver={this.onDragOver}
+        onDrop={this.onFileTransfer}
+      >
         <div key="top" part="top" hidden={!this.hasTopSlot} inert={disabled}>
           <slot key="slot-top" name="top" onSlotchange={this.onTopSlotChange} />
         </div>

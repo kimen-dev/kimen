@@ -84,6 +84,10 @@
         "$value": "{ki.control.multiline.max-size}",
         "$description": "Maximum height of the draft before the textarea scrolls."
       },
+      "disabled-slot-opacity": {
+        "$value": "{ki.data-graphic.dim-opacity}",
+        "$description": "Opacity of the application's slotted controls in a disabled composer."
+      },
       "token-bg": {
         "$value": "{ki.surface.s2}",
         "$description": "Fill behind an inserted mention."

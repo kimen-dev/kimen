@@ -400,3 +400,23 @@ button:not(:disabled):is(:active, [data-ki-pressed]) {
     font-size: var(--ki-input-font-size-touch);
   }
 }
+
+/* A disabled composer takes the disabled field of ki-input. */
+[part="field"][data-disabled] {
+  border-color: var(--ki-input-disabled-border);
+  background-color: var(--ki-input-disabled-bg);
+  background-image: none;
+  color: var(--ki-input-disabled-fg);
+}
+
+[data-disabled] textarea::placeholder,
+[data-disabled] [part="status"] {
+  color: var(--ki-input-disabled-placeholder-fg);
+}
+
+/* Slotted controls belong to the application: they cannot be repainted from
+   here, so they dim as one. */
+[data-disabled] :is([part="top"], [part="tools"]),
+[data-disabled] slot[name="attachments"]::slotted(*) {
+  opacity: var(--ki-prompt-input-disabled-slot-opacity);
+}
