@@ -2,8 +2,8 @@ const KI_TEXTAREA_DEFAULT_ROWS = 2;
 
 export const defaultMaxlengthErrorText = 'Shorten the text to fit the character limit.';
 
-// English defaults, whatever the page or device language. On the web the
-// minimum and required messages apply only where the browser has none.
+// The English base that the locale packs translate. On the web the minimum
+// and required messages apply only where the browser has none.
 // `maxlength-error-text` replaces the maximum message, `error-text` all three.
 const tooShortText = 'Enter at least {min} characters.';
 const requiredText = 'Fill out this field.';
