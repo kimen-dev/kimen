@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import {
   appointmentFormats,
+  appointmentLabels,
   readSlots,
   schedule,
   supportedZone,
@@ -37,6 +38,23 @@ it('adds both offsets to same-offset ranges for repeated local starts', () => {
   expect(ranges[2]).toMatch(/^03:05.*03:35$/);
   expect(ranges[2]).not.toContain('GMT');
 });
+
+it.each(['es', 'es-MX', 'en-US', 'en-GB', 'de', 'ja', 'zh-TW', 'ar-EG', 'fa'])(
+  'writes the range of %s with the same times as the buttons',
+  (locale) => {
+    const day = schedule(
+      [{ start: '2026-12-01T04:00:00Z', available: true }],
+      30,
+      locale,
+      'UTC',
+    )[0];
+    if (!day?.slots[0]) throw new Error('Expected the appointment');
+    const formats = appointmentFormats(locale, 'UTC');
+    const [button] = appointmentLabels(day.slots, formats);
+    const range = formats.range(day.slots[0], day.slots);
+    expect(range).toBe(`${button ?? ''} – ${formats.time(day.slots[0].to)}`);
+  },
+);
 
 it('rejects invalid instants and reversed ranges, and keeps only one identical start', () => {
   const valid = { start: '2026-12-01T09:00:00Z', available: true };
