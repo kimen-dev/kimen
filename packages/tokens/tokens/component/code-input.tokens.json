@@ -38,8 +38,8 @@
         "$description": "Resting code character ink."
       },
       "disabled-fg": {
-        "$value": "{ki.text.med-em}",
-        "$description": "Code character ink while the field is disabled."
+        "$value": "{ki.input.disabled.fg}",
+        "$description": "Ink of a disabled code: the one a disabled text field takes."
       },
       "active-border": {
         "$value": "{ki.focus.ring-color}",

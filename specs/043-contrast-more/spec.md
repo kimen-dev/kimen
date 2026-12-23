@@ -78,9 +78,10 @@ which those component tokens alias in both themes, and not the `med-em`
 emphasis step: disabled ink also draws from `med-em`, directly (radio-group
 field labels) or through `text.muted` (every disabled button label).
 
-**Choice labels (founder, 2026-12-18).** Disabled checkbox, radio option and
-switch labels retain the same high-emphasis ink as enabled choice labels in
-both themes and schemes. The disabled control marks retain their disabled
+**Choice labels (founder, 2026-12-18; radio revised 2026-12-22).** Disabled
+checkbox and switch labels retain the same high-emphasis ink as enabled choice
+labels in both themes and schemes. A disabled radio option label takes the
+quieter supporting ink, so it reads apart from the option beside it. The disabled control marks retain their disabled
 palette. The radio group's own field label still follows its field state.
 The token sweep holds every disabled cell to its standard value under each
 mode, and every component's focus-ring width to 3px under more contrast.
@@ -369,10 +370,11 @@ Feature: More contrast when the person asks for it
     And the text field boundary outside the region keeps the more-contrast boundary colour
 
   # S16
-  Scenario Outline: Disabled choice labels retain the same ink across controls
+  Scenario Outline: Disabled checkbox and switch labels keep their ink, a disabled radio label does not
     Given a <theme> page in the <scheme> scheme with a disabled checkbox, radio option and switch
     When the page renders
-    Then the three labels have the same ink as an enabled checkbox label
+    Then the checkbox and switch labels have the same ink as an enabled checkbox label
+    And the radio option label has a quieter ink
 
     Examples:
       | theme     | scheme |

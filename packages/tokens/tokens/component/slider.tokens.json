@@ -103,8 +103,8 @@
           "$description": "Background beneath the field label."
         },
         "fg": {
-          "$value": "{ki.text.high-em}",
-          "$description": "Ink of the field label."
+          "$value": "{ki.input.rest.label-fg}",
+          "$description": "Ink of the field label: the one every field label takes."
         }
       },
       "text": {

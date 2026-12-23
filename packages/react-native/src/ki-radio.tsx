@@ -50,7 +50,7 @@ export function KiRadio(props: KiRadioProps): ReactElement {
         fontWeight: boldText
           ? tokens['ki-typography-weight-body-bold']
           : tokens['ki-radio-label-font-weight'],
-        color: tokens['ki-text-high-em'],
+        color: tokens[disabled ? 'ki-text-med-em' : 'ki-text-high-em'],
         flexShrink: 1,
       }}
       indicator={(pressed, focused) => {
