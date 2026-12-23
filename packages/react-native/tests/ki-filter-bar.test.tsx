@@ -92,7 +92,7 @@ it('S3 S6 S7 S10 S11 announces and normalizes against the current input roster',
     ),
   );
   expect(change).not.toHaveBeenCalled();
-  expect(spoken).toHaveBeenLastCalledWith('1 results', { queue: true });
+  expect(spoken).toHaveBeenLastCalledWith('1 result', { queue: true });
   expect(await screen.findByRole('button', { name: 'Remove City: Rome' })).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Remove City: ghost' })).toBeNull();
   await fireEvent.changeText(screen.getByRole('searchbox'), 'Porto');

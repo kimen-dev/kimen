@@ -163,7 +163,10 @@ export class KiSidebarItem {
     const [before, after] = sidebarCountLabelParts(
       this.name,
       this.nativeLink ? undefined : count,
-      localizer(this.host, 'ki-sidebar-item')('countLabel', this.countLabel),
+      localizer(this.host, 'ki-sidebar-item')(
+        count === 1 ? 'countLabelOne' : 'countLabel',
+        this.countLabel,
+      ),
     );
     const icon = this.iconName && getIcon(this.iconName) ? this.iconName : undefined;
     const isLink = !this.nativeLink && typeof this.href === 'string';

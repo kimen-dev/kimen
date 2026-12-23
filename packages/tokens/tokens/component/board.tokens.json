@@ -6,7 +6,7 @@
         "$description": "Minimum lane width."
       },
       "lane-gap": {
-        "$value": "{ki.card.gap}",
+        "$value": "{ki.layout.spacing.xl}",
         "$description": "Space between lanes."
       },
       "drop-color": {

@@ -18,7 +18,7 @@
         "$description": "Card edge."
       },
       "padding": {
-        "$value": "{ki.card.gap}",
+        "$value": "{ki.layout.spacing.xl}",
         "$description": "Card inset."
       }
     },

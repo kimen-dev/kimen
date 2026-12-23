@@ -10,6 +10,8 @@
 
 **2026-11-29 founder decision (X8).** In onmars, the source count uses the small secondary button's shape, surface and hover layer, a dip when pressed, and a chevron. Material 3 retains the existing native summary appearance. Both themes use the native disclosure interaction.
 
+**2026-12-22 founder review (0.15), replaces the Material 3 sentence of X8.** The native summary read as unstyled in Material 3, so it now uses the same control with Material 3 colours and its button shape.
+
 ## User outcome
 
 A reader can check what an answer relied on. Inline citations identify claims,
@@ -230,11 +232,11 @@ Feature: Sources
     And the chevron points upward immediately
 
   # S21
-  Scenario: Material 3 retains its native summary appearance
+  Scenario: Material 3 styles the summary as a small control
     Given a closed source list in Material 3
     When the summary is displayed
-    Then it retains the native marker and body typography
-    And the summary keeps its original size and surface across pointer states
+    Then it has the Material 3 button shape and a downward chevron
+    And the summary shows a hover layer under the pointer
 
   # S22
   Scenario: The authored link owns navigation

@@ -12,7 +12,7 @@
 
 [part="panel"] {
   display: grid;
-  gap: var(--ki-card-gap);
+  gap: var(--ki-layout-spacing-xl);
   padding: var(--ki-card-body-padding);
   border: var(--ki-layout-rule-width) solid var(--ki-outline-low-em);
   border-radius: var(--ki-transcript-panel-radius);
@@ -38,7 +38,7 @@
 
 .status:empty {
   block-size: 0;
-  margin-block-end: calc(-1 * var(--ki-card-gap));
+  margin-block-end: calc(-1 * var(--ki-layout-spacing-xl));
   overflow: hidden;
 }
 

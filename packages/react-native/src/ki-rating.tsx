@@ -61,7 +61,9 @@ export function KiRating(props: KiRatingProps): ReactElement {
           ? 'ki-rating-primary-on-fg'
           : 'ki-rating-on-fg'
     ];
-  const score = ratingLabel(localized('scoreLabel', options.scoreLabel), value, max);
+  // As the other native formatting, decimals follow the device's locale.
+  const number = (amount: number) => amount.toLocaleString();
+  const score = ratingLabel(localized('scoreLabel', options.scoreLabel), value, max, number);
 
   const pending = useRef<{ value: number }>(null);
   const field = useAuthoredField(
@@ -149,7 +151,10 @@ export function KiRating(props: KiRatingProps): ReactElement {
 
   const accessibility = options.readonly
     ? accessibleGraphic(
-        [options.label, ratingLabel(localized('ratedLabel', options.ratedLabel), value, max)]
+        [
+          options.label,
+          ratingLabel(localized('ratedLabel', options.ratedLabel), value, max, number),
+        ]
           .filter(Boolean)
           .join(', '),
       )
@@ -243,7 +248,7 @@ export function KiRating(props: KiRatingProps): ReactElement {
             marginStart: tokens['ki-rating-score-gap'],
           }}
         >
-          {options.readonly ? value : score}
+          {options.readonly ? number(value) : score}
         </Text>
       </View>
     </View>

@@ -41,12 +41,20 @@ const TEXT_NAMES = new Set([
 // `singular*Label` props default to undefined) and the message names its
 // three roles itself; ki-board-column.text.ts and ki-message.behavior.ts keep
 // the same English and code-text.spec.ts compares them.
+// The `*One` entries of counted strings have no property: the component
+// writes them for a count of one, and the packs translate them.
 const EXTRA_TEXT = {
   'ki-board-column': {
     singularCountLabel: '{count} card',
     singularLimitLabel: '{count} card, limit {limit}',
     singularOverLimitLabel: '{count} card, limit {limit}, over limit',
   },
+  'ki-data-table': { selectionCountLabelOne: '{count} selected' },
+  'ki-filter-bar': { resultsLabelOne: '{count} result' },
+  'ki-mobile-nav-item': { countLabelOne: '{count} new' },
+  'ki-plan': { countLabelOne: '{done} of {total} done' },
+  'ki-sidebar-item': { countLabelOne: '{label}, {count} new' },
+  'ki-stack-trace': { showInternalLabelOne: 'Show {count} internal frame' },
   'ki-message': {
     assistantAuthor: 'Assistant said',
     eventAuthor: 'System event',

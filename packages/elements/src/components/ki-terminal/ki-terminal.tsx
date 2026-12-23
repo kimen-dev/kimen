@@ -1,5 +1,6 @@
 import '../../../icons/terminal.js';
 import { Element, Component, Prop, h } from '@stencil/core';
+import { formatLocale } from '../../utils/format-locale';
 import { localizer, watchLocale } from '../../utils/locale';
 import { ansiLines } from './ansi';
 
@@ -97,7 +98,7 @@ export class KiTerminal {
     const duration = this.duration;
     const elapsed =
       !running && duration !== undefined && Number.isFinite(duration) && duration >= 0
-        ? `${String(Number((duration / 1000).toFixed(2)))} ${text('secondsLabel', this.secondsLabel)}`
+        ? `${(Math.round(duration / 10) / 100).toLocaleString(formatLocale(this.host))} ${text('secondsLabel', this.secondsLabel)}`
         : '';
     const lines = ansiLines(this.lines ?? this.output.split(/\r?\n/u));
     // The native scrollable region must be reachable by keyboard.

@@ -97,7 +97,12 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
         accessibilityValue={
           full === undefined
             ? undefined
-            : { text: localized('countLabel', countLabel).replaceAll('{count}', full) }
+            : {
+                text: localized(
+                  full === '1' ? 'countLabelOne' : 'countLabel',
+                  countLabel,
+                ).replaceAll('{count}', full),
+              }
         }
         onPress={activate}
         onAccessibilityTap={activate}
