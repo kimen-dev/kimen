@@ -126,12 +126,18 @@ div[part="track"] > [part="target"] {
 
   /* Five gauge units fit a four-digit reading on one line above the arc. */
   inline-size: min(100%, calc(5 * var(--ki-meter-gauge-size)));
+  aspect-ratio: 136 / 78;
   container-type: inline-size;
 }
 
+/* The box of the drawing ends above the reading and the arc overflows it. The
+ * reading then lies on the meter's own surface, with no plate to set it apart:
+ * a box of the drawing under it would hide that surface from a contrast audit. */
 .dial svg {
   display: block;
   inline-size: 100%;
+  aspect-ratio: 136 / 49;
+  overflow: visible;
   fill: none;
 }
 
@@ -143,9 +149,8 @@ div[part="track"] > [part="target"] {
   position: absolute;
   inset-inline: 20%;
   inset-block-end: 10%;
-  background-color: var(--ki-surface-s0);
 
-  /* Keep the plate within the inner radius even when the dial shrinks. */
+  /* Keep the reading within the inner radius even when the dial shrinks. */
   font-size: min(var(--ki-typography-size-heading-1), 10cqi);
   font-weight: var(--ki-typography-weight-body-medium);
   line-height: min(var(--ki-typography-line-height-heading-1), 14cqi);
