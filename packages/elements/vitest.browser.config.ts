@@ -500,6 +500,14 @@ export default defineConfig({
             }
           },
         ),
+        turnWheel: defineBrowserCommand(
+          async ({ page, iframe }, x: number, y: number, deltaY: number) => {
+            const bounds = await iframe.owner().boundingBox();
+            if (!bounds) throw new Error('Tester frame is not visible');
+            await page.mouse.move(bounds.x + x, bounds.y + y);
+            await page.mouse.wheel(0, deltaY);
+          },
+        ),
         bundleComponents: defineBrowserCommand(
           async (_context, entries: readonly BundleEntry[], honourSideEffects: boolean) =>
             bundleComponents(entries, honourSideEffects),
