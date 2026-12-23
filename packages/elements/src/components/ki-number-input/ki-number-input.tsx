@@ -225,6 +225,36 @@ export class KiNumberInput {
   }
 
   /**
+   * Validity of the field, as on a native form control: which constraint
+   * fails, if any.
+   * When NOT to use: do not read it to style the field; the field shows its
+   * own invalid state after a blocked submission.
+   */
+  get validity(): ValidityState {
+    return this.internals.validity;
+  }
+
+  /**
+   * Validation message for the current validity state. Empty when the field
+   * is valid.
+   * When NOT to use: do not parse or localize the browser's message in
+   * application code.
+   */
+  get validationMessage(): string {
+    return this.internals.validationMessage;
+  }
+
+  /**
+   * Whether the field takes part in constraint validation: false while it
+   * is disabled, directly or through a fieldset.
+   * When NOT to use: do not use it to test whether the field is disabled;
+   * read `disabled` for that.
+   */
+  get willValidate(): boolean {
+    return this.internals.willValidate;
+  }
+
+  /**
    * Answers at once whether the field satisfies its constraints and carries
    * no `custom-error`, firing `invalid` when it does not, as a native field
    * does.

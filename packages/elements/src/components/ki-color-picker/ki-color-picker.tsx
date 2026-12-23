@@ -206,6 +206,56 @@ export class KiColorPicker {
     }
   }
 
+  /**
+   * Validity of the colour picker, as on a native form control: which constraint
+   * fails, if any.
+   * When NOT to use: do not read it to style the colour picker; the colour picker shows its
+   * own invalid state after a blocked submission.
+   */
+  get validity(): ValidityState {
+    return this.internals.validity;
+  }
+
+  /**
+   * Validation message for the current validity state. Empty when the colour picker
+   * is valid.
+   * When NOT to use: do not parse or localize the browser's message in
+   * application code.
+   */
+  get validationMessage(): string {
+    return this.internals.validationMessage;
+  }
+
+  /**
+   * Whether the colour picker takes part in constraint validation: false while it
+   * is disabled, directly or through a fieldset.
+   * When NOT to use: do not use it to test whether the colour picker is disabled;
+   * read `disabled` for that.
+   */
+  get willValidate(): boolean {
+    return this.internals.willValidate;
+  }
+
+  /**
+   * Answers at once whether the colour picker satisfies its constraints, firing
+   * `invalid` when it does not, exactly as a native field does.
+   * When NOT to use: use `reportValidity()` instead when the person should
+   * see the problem.
+   */
+  checkValidity(): boolean {
+    return this.internals.checkValidity();
+  }
+
+  /**
+   * Like `checkValidity()`, and when the colour picker is invalid the browser shows
+   * its message and moves focus to it.
+   * When NOT to use: do not call it on every keystroke; it interrupts the
+   * person.
+   */
+  reportValidity(): boolean {
+    return this.internals.reportValidity();
+  }
+
   formResetCallback(): void {
     this.customErrorWithdrawn = true;
     this.value = this.original;

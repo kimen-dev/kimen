@@ -260,6 +260,57 @@ export class KiFileUpload {
     this.syncForm();
   }
 
+  /**
+   * Validity of the upload field, as on a native form control: which constraint
+   * fails, if any.
+   * When NOT to use: do not read it to style the upload field; the upload field shows its
+   * own invalid state after a blocked submission.
+   */
+  get validity(): ValidityState {
+    return this.internals.validity;
+  }
+
+  /**
+   * Validation message for the current validity state. Empty when the upload field
+   * is valid.
+   * When NOT to use: do not parse or localize the browser's message in
+   * application code.
+   */
+  get validationMessage(): string {
+    return this.internals.validationMessage;
+  }
+
+  /**
+   * Whether the upload field takes part in constraint validation: false while it
+   * is disabled, directly or through a fieldset.
+   * When NOT to use: do not use it to test whether the upload field is disabled;
+   * read `disabled` for that.
+   */
+  get willValidate(): boolean {
+    return this.internals.willValidate;
+  }
+
+  /**
+   * Answers at once whether the upload field satisfies `required` and carries no
+   * application error, firing
+   * `invalid` when it does not, exactly as a native field does.
+   * When NOT to use: use `reportValidity()` instead when the person should
+   * see the problem.
+   */
+  checkValidity(): boolean {
+    return this.internals.checkValidity();
+  }
+
+  /**
+   * Like `checkValidity()`, and when the upload field is invalid the browser shows
+   * its message and moves focus to it.
+   * When NOT to use: do not call it on every keystroke; it interrupts the
+   * person.
+   */
+  reportValidity(): boolean {
+    return this.internals.reportValidity();
+  }
+
   formResetCallback(): void {
     this.customErrorWithdrawn = true;
     this.showRequiredError = false;

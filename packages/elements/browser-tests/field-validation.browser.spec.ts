@@ -22,9 +22,17 @@ type Control =
   | 'ki-checkbox'
   | 'ki-checkbox-group'
   | 'ki-code-input'
+  | 'ki-color-picker'
+  | 'ki-combobox'
+  | 'ki-date-picker'
+  | 'ki-file-upload'
   | 'ki-input'
+  | 'ki-list'
+  | 'ki-number-input'
   | 'ki-radio-group'
+  | 'ki-rating'
   | 'ki-select'
+  | 'ki-slider'
   | 'ki-switch'
   | 'ki-textarea'
   | 'ki-time-input';
@@ -34,6 +42,17 @@ type Control =
 // valid answer.
 function markup(control: Control, attrs: string, answered: boolean): string {
   switch (control) {
+    case 'ki-color-picker':
+    case 'ki-date-picker':
+    case 'ki-file-upload':
+    case 'ki-number-input':
+    case 'ki-rating':
+    case 'ki-slider':
+      return `<${control} label="Answer" name="answer" ${attrs}></${control}>`;
+    case 'ki-combobox':
+      return `<ki-combobox label="Answer" name="answer" ${attrs}><ki-option value="a">Alpha</ki-option></ki-combobox>`;
+    case 'ki-list':
+      return `<ki-list label="Answer" name="answer" selection="single" ${attrs}><ki-list-item value="a">Alpha</ki-list-item></ki-list>`;
     case 'ki-input':
       return `<ki-input label="Answer" name="answer" ${answered ? 'value="ok"' : ''} ${attrs}></ki-input>`;
     case 'ki-textarea':
@@ -142,6 +161,37 @@ describe('field validation API', () => {
       expect(field.validationMessage).not.toBe('');
     });
   }
+
+  it.each([
+    'ki-color-picker',
+    'ki-combobox',
+    'ki-date-picker',
+    'ki-file-upload',
+    'ki-list',
+    'ki-number-input',
+    'ki-rating',
+  ] as const)(
+    'S1 a required %s left empty answers at once that a value is missing',
+    async (control) => {
+      const field = await mountField(control, 'required');
+
+      expect(field.willValidate).toBe(true);
+      expect(field.checkValidity()).toBe(false);
+      expect(field.validity.valueMissing).toBe(true);
+      expect(field.validationMessage).not.toBe('');
+      expect(field.reportValidity()).toBe(false);
+    },
+  );
+
+  it('S8 a ki-slider always holds a value and answers that it is valid', async () => {
+    const field = await mountField('ki-slider');
+
+    expect(field.willValidate).toBe(true);
+    expect(field.checkValidity()).toBe(true);
+    expect(field.reportValidity()).toBe(true);
+    expect(field.validity.valid).toBe(true);
+    expect(field.validationMessage).toBe('');
+  });
 
   it('S2 a disabled ki-input takes no part in validation', async () => {
     const field = await mountField('ki-input', 'required disabled');
