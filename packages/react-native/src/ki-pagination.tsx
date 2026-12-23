@@ -17,8 +17,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ReactElement, ReactNode } from 'react';
-import { Text, View, useWindowDimensions } from 'react-native';
+import type { ComponentRef, ReactElement, ReactNode } from 'react';
+import { AccessibilityInfo, Text, View, useWindowDimensions } from 'react-native';
 import type { AccessibilityRole, AccessibilityState } from 'react-native';
 
 import '#kimen-glyph/chevron-left';
@@ -119,15 +119,34 @@ function PaginationMore({
     setAnnouncement(status);
   }, [status]);
   useAnnouncement(announcement);
+  const counted = useRef<ComponentRef<typeof Text>>(null);
+  const requested = useRef(false);
+  // The button leaves with the last batch: screen-reader focus goes to the count.
+  useEffect(() => {
+    if (!complete || !requested.current || !counted.current) return;
+    requested.current = false;
+    AccessibilityInfo.sendAccessibilityEvent(counted.current, 'focus');
+  }, [complete]);
   return (
     <View style={{ alignItems: 'center', gap: tokens['ki-pagination-more-gap'] }}>
-      <View style={{ alignSelf: 'center' }}>
-        <KiButton disabled={complete} onClick={() => onKiLoadMore?.()}>
-          {localized('loadMoreLabel', loadMoreLabel)}
-        </KiButton>
-      </View>
+      {!complete && (
+        <View style={{ alignSelf: 'center' }}>
+          <KiButton
+            onClick={() => {
+              requested.current = true;
+              onKiLoadMore?.();
+            }}
+          >
+            {localized('loadMoreLabel', loadMoreLabel)}
+          </KiButton>
+        </View>
+      )}
       {status && (
-        <Text style={{ ...typography['caption-2'], color: tokens['ki-pagination-item-fg'] }}>
+        <Text
+          ref={counted}
+          accessible
+          style={{ ...typography['caption-2'], color: tokens['ki-pagination-item-fg'] }}
+        >
           {status}
         </Text>
       )}

@@ -62,6 +62,10 @@ it('S1 S4 S5 S11 S13 S14 gives each destination one 48 dp target with its name, 
   const badge = screen.getByText('99+', { includeHiddenElements: true });
   if (!badge.parent) throw new Error('Expected the decorative counter');
   expect(styles(badge.parent).backgroundColor).toBe('#cc1b48');
+  // The counter starts where the 20 dp glyph ends instead of covering it.
+  expect(inbox.queryAll((node) => node.type === 'View').map(styles)).toContainEqual(
+    expect.objectContaining({ position: 'absolute', start: expect.closeTo(55 / 3) }),
+  );
   expect(styles(inbox).paddingTop).toBeUndefined();
   expect(inbox.queryAll((node) => node.props.children === '99+')).toHaveLength(1);
   await fireEvent(inbox, 'focus');

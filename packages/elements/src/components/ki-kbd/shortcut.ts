@@ -66,3 +66,22 @@ export function shortcutKeycap(
       return [key];
   }
 }
+
+/**
+ * A shortcut as the one line of text a menu prints, with the same keys ki-kbd
+ * draws: symbols run together, anything else is joined with a plus.
+ */
+export function shortcutText(
+  shortcut: string,
+  apple: boolean,
+  localize: (label: VisibleLabel, glyph: string) => string,
+): string {
+  const keys = parseShortcut(shortcut).map((key) => {
+    const [glyph, , visibleProp] = shortcutKeycap(key, apple);
+    return visibleProp ? localize(visibleProp, glyph) : glyph;
+  });
+  return keys.reduce((text, key) => {
+    if (!text) return key;
+    return /[⌘⌃⌥⇧]$/u.test(text) ? `${text}${key}` : `${text}+${key}`;
+  }, '');
+}

@@ -4,6 +4,11 @@
     var(--ki-density-control-offset) *
     var(--_mobile-nav-density-adjustment)
   );
+  --_mobile-nav-icon-size: calc(
+    var(--ki-mobile-nav-item-icon-size) +
+    min(0px, var(--_mobile-nav-delta)) /
+    2
+  );
   --_mobile-nav-item-target: max(
     var(
       --_mobile-nav-target-floor,
@@ -141,7 +146,7 @@ a:not([aria-current]):is(:active, [data-ki-pressed]),
     2
   );
   border-radius: var(--ki-mobile-nav-indicator-radius);
-  font-size: calc(var(--ki-mobile-nav-item-icon-size) + min(0px, var(--_mobile-nav-delta)) / 2);
+  font-size: var(--_mobile-nav-icon-size);
 }
 
 [part="link"][aria-current="page"] [part="indicator"],
@@ -157,10 +162,11 @@ a:not([aria-current]):is(:active, [data-ki-pressed]),
   outline-offset: calc(-1 * var(--_mobile-nav-indicator-outline-width));
 }
 
+/* Starts where the glyph ends: its box keeps about a twelfth clear each side. */
 ki-counter {
   position: absolute;
   inset-block-start: 0;
-  inset-inline-end: 0;
+  inset-inline-start: calc(50% + var(--_mobile-nav-icon-size) * 5 / 12);
 }
 
 @media (pointer: coarse) {

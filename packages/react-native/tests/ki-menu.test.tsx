@@ -315,6 +315,18 @@ it('S10 S11 S12 S19 S20 S21 filters in place, announces matches and exposes the 
   expect(announce).toHaveBeenLastCalledWith('Matching actions: 5');
 });
 
+it('S10 filters without telling diacritics apart', async () => {
+  const announce = spoken();
+  await renderOverlay(
+    <KiMenu open filterLabel="Search actions">
+      <KiMenuItem value="settings">Configuración</KiMenuItem>
+      <KiMenuItem value="leave">Salir</KiMenuItem>
+    </KiMenu>,
+  );
+  await fireEvent.changeText(screen.getByLabelText('Search actions'), 'configuracion');
+  expect(announce).toHaveBeenLastCalledWith('Matching actions: 1');
+});
+
 it('S15 S16 S17 S18 anchors within the usable frame and obtains its paint from the selected theme', async () => {
   const anchor = (
     <Pressable accessibilityRole="button" accessibilityLabel="Files">

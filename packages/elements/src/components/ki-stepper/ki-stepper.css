@@ -72,6 +72,7 @@
 
 .content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   align-content: start;
   min-inline-size: 0;
@@ -81,11 +82,11 @@
 [part="title"] {
   color: var(--ki-stepper-label-fg);
   background-color: var(--ki-stepper-label-bg);
-  inline-size: max-content;
   max-inline-size: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+
+  /* Keeps the hidden state text inside, so a clipped title never widens the page. */
+  position: relative;
 }
 
 [part="title"].authored {
@@ -218,6 +219,14 @@ a[part="title"]:focus-visible,
 
   .horizontal .content {
     flex-basis: max-content;
+  }
+
+  /* A row has one line per title; a column wraps them. */
+  .horizontal [part="title"] {
+    inline-size: max-content;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .horizontal [part="connector"] {
