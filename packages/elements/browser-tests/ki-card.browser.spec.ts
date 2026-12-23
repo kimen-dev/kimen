@@ -722,7 +722,8 @@ describe('card review 0.15', () => {
     const own = document.createElement('style');
     own.textContent = 'h3 { margin-block-start: 4px; }';
     document.head.append(own);
-    expect(heading && getComputedStyle(heading).marginBlockStart).toBe('4px');
+    // WebKit applies a sheet added after the first paint on its next update.
+    await expect.poll(() => heading && getComputedStyle(heading).marginBlockStart).toBe('4px');
     own.remove();
   });
 
