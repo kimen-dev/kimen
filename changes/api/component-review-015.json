@@ -401,24 +401,12 @@
       "after": "f30fc77a1a2891370744b3a275d89b1df85ebd62e796ab62139633e545757f0e",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
-    "/packages/@kimen~1elements/components/ki-tree-item/cssProperties/--ki-outline-primary-high-em": {
-      "after": "eaed5cd271c5bb9cb887479141cd7ac8c1b9d43f0a8796c223b57485b77f96f2",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
     "/packages/@kimen~1elements/components/ki-tree-item/cssProperties/--ki-surface-primary-med-em": {
       "after": "1175fb98b30308973093d0a21f907c11f5398c535fa2d6e731dccfcce3bd4b14",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
-    "/packages/@kimen~1elements/components/ki-tree-item/cssProperties/--ki-surface-primary-tint": {
-      "after": "e0041fe3eaeee1dc1feee0a48aed024d337e68889657ea4ae2a8af8c851027da",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
     "/packages/@kimen~1elements/components/ki-tree-item/cssProperties/--ki-surface-s0": {
       "after": "9856f369d1d3cd174ffa87421e3a3c4d96901e8ecf9081abb5284c3a897b42f4",
-      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
-    },
-    "/packages/@kimen~1elements/components/ki-tree-item/cssProperties/--ki-text-primary-high-em": {
-      "after": "b5a199ec2f64df8ee4d39bf129e6e3bd600e91e0e12082b0c725bb91049e5a59",
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
     "/packages/@kimen~1elements/components/ki-tree-item/cssProperties/--ki-text-primary-on-primary": {

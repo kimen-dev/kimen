@@ -380,7 +380,7 @@ it('[122 S47] paints tree boxes as the checkbox in the same state', async () => 
     borderColor: colors['ki-outline-control'],
   });
   expect(box('App')).toMatchObject({
-    backgroundColor: colors['ki-surface-primary-tint'],
-    borderColor: colors['ki-outline-primary-high-em'],
+    backgroundColor: colors['ki-surface-primary-med-em'],
+    borderColor: colors['ki-surface-primary-med-em'],
   });
 });

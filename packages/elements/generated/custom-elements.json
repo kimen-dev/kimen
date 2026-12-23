@@ -72549,34 +72549,16 @@
               "material3Default": "light-dark(#79747e,#938f99)"
             },
             {
-              "name": "--ki-outline-primary-high-em",
-              "description": "semantic color for outline primary high em.",
-              "default": "light-dark(var(--ki-color-brand-500),var(--ki-color-brand-300))",
-              "material3Default": "light-dark(#6750a4,#d0bcff)"
-            },
-            {
               "name": "--ki-surface-primary-med-em",
               "description": "semantic color for surface primary med em.",
               "default": "light-dark(#1d1a16,#edebe7)",
               "material3Default": "light-dark(#6750a4,#d0bcff)"
             },
             {
-              "name": "--ki-surface-primary-tint",
-              "description": "A primary tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent primary-low-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent.",
-              "default": "light-dark(#ffebe5,#452319)",
-              "material3Default": "var(--ki-surface-primary-low-em-alpha)"
-            },
-            {
               "name": "--ki-surface-s0",
               "description": "semantic color for surface s0.",
               "default": "light-dark(var(--ki-color-white-100),var(--ki-color-dark-950))",
               "material3Default": "light-dark(#fef7ff,#141218)"
-            },
-            {
-              "name": "--ki-text-primary-high-em",
-              "description": "semantic color for text primary high em.",
-              "default": "light-dark(#ad411c,#dd9781)",
-              "material3Default": "light-dark(#4f378b,#eaddff)"
             },
             {
               "name": "--ki-text-primary-on-primary",

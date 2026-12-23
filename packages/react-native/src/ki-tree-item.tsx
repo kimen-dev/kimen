@@ -68,26 +68,20 @@ export function KiTreeItem(props: KiTreeItemProps) {
   );
   const boxSize = tokens['ki-tree-item-box-size'];
   const boxEdge = tokens['ki-layout-spacing-xxs'];
-  // The states of ki-checkbox: ink once on, the accent tint while mixed.
+  // The states of ki-checkbox: checked and mixed are both on.
   const box = disabled
     ? { borderColor: ink, backgroundColor: undefined, mark: ink }
-    : row?.checked === 'true'
+    : row?.checked === 'true' || row?.checked === 'mixed'
       ? {
           borderColor: tokens['ki-surface-primary-med-em'],
           backgroundColor: tokens['ki-surface-primary-med-em'],
           mark: tokens['ki-text-primary-on-primary'],
         }
-      : row?.checked === 'mixed'
-        ? {
-            borderColor: tokens['ki-outline-primary-high-em'],
-            backgroundColor: tokens['ki-surface-primary-tint'],
-            mark: tokens['ki-text-primary-high-em'],
-          }
-        : {
-            borderColor: tokens['ki-outline-control'],
-            backgroundColor: tokens['ki-surface-s0'],
-            mark: ink,
-          };
+      : {
+          borderColor: tokens['ki-outline-control'],
+          backgroundColor: tokens['ki-surface-s0'],
+          mark: ink,
+        };
   const depth = ((row?.level ?? 1) - 1) * tokens['ki-tree-indent'];
   const indentation = row
     ? Math.min(depth, Math.max(0, row.availableWidth - target * (branch ? 2 : 1)))

@@ -124,17 +124,11 @@
   font-size: calc(var(--ki-tree-item-box-size) - 2 * var(--ki-layout-spacing-xxs));
 }
 
-/* The states of ki-checkbox: ink once on, the accent tint while mixed. */
-[part="row"][aria-checked="true"] .box {
+/* The states of ki-checkbox: checked and mixed are both on. */
+[part="row"]:is([aria-checked="true"], [aria-checked="mixed"]) .box {
   border-color: var(--ki-surface-primary-med-em);
   background-color: var(--ki-surface-primary-med-em);
   color: var(--ki-text-primary-on-primary);
-}
-
-[part="row"][aria-checked="mixed"] .box {
-  border-color: var(--ki-outline-primary-high-em);
-  background-color: var(--ki-surface-primary-tint);
-  color: var(--ki-text-primary-high-em);
 }
 
 :host([disabled]) [part="row"] .box {

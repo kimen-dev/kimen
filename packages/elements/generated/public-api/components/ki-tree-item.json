@@ -115,14 +115,6 @@
         "required": false,
         "type": null
       },
-      "--ki-outline-primary-high-em": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "semantic color for outline primary high em.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-surface-primary-med-em": {
         "default": null,
         "deprecatedSince": null,
@@ -131,26 +123,10 @@
         "required": false,
         "type": null
       },
-      "--ki-surface-primary-tint": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "A primary tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent primary-low-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
       "--ki-surface-s0": {
         "default": null,
         "deprecatedSince": null,
         "description": "semantic color for surface s0.",
-        "replacement": null,
-        "required": false,
-        "type": null
-      },
-      "--ki-text-primary-high-em": {
-        "default": null,
-        "deprecatedSince": null,
-        "description": "semantic color for text primary high em.",
         "replacement": null,
         "required": false,
         "type": null
