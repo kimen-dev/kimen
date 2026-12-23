@@ -325,10 +325,10 @@ Feature: Select
       | End  | "Portugal" |
 
   # S21
-  Scenario: Tab closes the open popup discarding the uncommitted highlight
+  Scenario: Tab commits the highlighted option and moves focus on
     Given the open "Country" select where "Spain" is selected and "France" is highlighted
     When the user presses Tab
-    Then the options close and "Spain" remains selected
+    Then the options close, "France" is selected with one change notification, and focus moves to the next control
 
   # S22
   Scenario: The keyboard highlight skips a disabled option
@@ -548,10 +548,9 @@ Feature: Select
   first enabled option; while open, Arrow Down/Up move the highlight over
   enabled options without wrapping at either end, Home/End jump to the
   first/last enabled option, Enter and Space commit the highlight and
-  close, Escape closes without committing, and Tab closes the popup
-  discarding an uncommitted highlight before moving focus on — the
-  discard-on-Tab model is the default reading pending founder confirmation
-  at gate 1 (the APG also admits commit-on-Tab; see Assumptions). The
+  close, Escape closes without committing, and Tab (also Shift+Tab) commits
+  the highlight, closes the popup and moves focus on, as the APG select-only
+  combobox does (founder decision in the 0.15.0 review). The
   highlight is always visible.
 - **FR-008**: A disabled select MUST NOT open, MUST NOT be reachable in the
   tab order, and MUST expose its unavailable state; a select disabled
@@ -714,11 +713,11 @@ Feature: Select
   for the pattern. The decision is folded into FR-007 and contracted as S27.
   The charter's exclusion still stands for what it names: a typeahead SEARCH
   BOX that filters the list (FR-001).
-- While the popup is open, Tab closes it and discards an uncommitted
-  highlight (Escape parity, contracted as S21); the APG also admits a
-  commit-on-Tab model — the discard model is the default reading stated in
-  FR-007, pending founder confirmation at gate 1. If the founder picks
-  commit-on-Tab, FR-007 and S21 are updated before implementation.
+- While the popup is open, Tab commits the highlighted option, closes the
+  popup and moves focus on (contracted as S21), the APG select-only combobox
+  model. The founder chose it in the 0.15.0 review over the earlier
+  discard-on-Tab default. The select is single-choice; a multiple selection
+  would not commit on Tab and stays out of scope.
 - There is no deselection gesture: once an option is committed, the only
   route back to an empty submission value is an application-provided option
   with an empty-string `value` (the native placeholder-option pattern), so

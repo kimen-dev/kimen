@@ -112,10 +112,10 @@ Feature: Select
       | End  | "Portugal" |
 
   # S21
-  Scenario: Tab closes the open popup discarding the uncommitted highlight
+  Scenario: Tab commits the highlighted option and moves focus on
     Given the open "Country" select where "Spain" is selected and "France" is highlighted
     When the user presses Tab
-    Then the options close and "Spain" remains selected
+    Then the options close, "France" is selected with one change notification, and focus moves to the next control
 
   # S22
   Scenario: The keyboard highlight skips a disabled option
