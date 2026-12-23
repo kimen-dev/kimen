@@ -126,6 +126,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S12 | Applies | A registered resting glyph is replaced by the success check after a copy. |
 | S13 | Applies | The callback receives the exact value. The control uses the explicit accessibilityLabel or label, accessible caption text, or the localized default name. |
 | S14 | Adapted | A throwing or rejecting application callback reports failure. The browser clipboard is unavailable on native. |
+| S15 | Adapted | The icon-only outline copy control paints the fill and border of the native outline button without the icon-button group. |
 
 ### ki-code-block
 
