@@ -248,6 +248,8 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S13 | Not applicable | Native registers subdivision data locally and has no asynchronous browser redraw during a press. |
 | S14 | Not applicable | This scenario covers server-rendered HTML and browser enhancement. |
 | S15 | Adapted | Narrow native month columns show dots and the overflow count. Full action names are available and overflow opens inline. |
+| S16 | Applies | The week title names the range of its days. |
+| S17 | Not applicable | The native week keeps a minimum day width and scrolls sideways. |
 
 ### ki-calendar-event
 
@@ -270,6 +272,8 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S13 | Not applicable | Native registers subdivision data locally and has no asynchronous browser redraw during a press. |
 | S14 | Not applicable | This scenario covers server-rendered HTML and browser enhancement. |
 | S15 | Applies | The calendar represents visible event declarations by their marks in narrow month columns. |
+| S16 | Not applicable | The calendar owns the period title. |
+| S17 | Not applicable | The native week keeps a minimum day width and scrolls sideways. |
 
 
 ### ki-pagination landmarks
