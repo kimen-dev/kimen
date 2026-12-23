@@ -259,6 +259,24 @@ Feature: Read and select chart values
     When the chart is displayed
     Then the plot is 150 pixels high
     And the title, description and end-aligned data disclosure remain accessible
+
+  # S36
+  Scenario: Date labels stay whole at both ends of a time axis
+    Given a line chart of runs over six dates
+    When the chart appears
+    Then every date label is painted whole
+
+  # S37
+  Scenario: A funnel or a flow diagram fits a narrow card
+    Given a funnel in a card 340 pixels wide
+    When the chart appears
+    Then every label is visible without scrolling
+
+  # S38
+  Scenario: A small slice is not read as nothing
+    Given a donut of 997, 2 and 1 runs
+    When the chart appears
+    Then the shares read ">99%", "<1%" and "<1%"
 ```
 
 ## Scenario Family Coverage

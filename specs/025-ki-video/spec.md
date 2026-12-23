@@ -290,6 +290,24 @@ Feature: Video
     Given a video with a visible play-container shadow and a theme with video hover-shadow opacity set to zero
     When the user hovers the play control
     Then the play container keeps its resting shadow with no additional shadow
+
+  # S14
+  Scenario: A video that cannot load says so
+    Given a video whose sources all fail
+    When the reader views the player
+    Then a localized message says that the video could not be played
+
+  # S15
+  Scenario: A new source clears the failure message
+    Given a video showing that it could not be played
+    When the application gives it another source
+    Then the message is removed
+
+  # S16
+  Scenario: The focus ring stands out on any poster
+    Given a video showing its poster facade
+    When the reader moves keyboard focus to the play control
+    Then the control is ringed in a light and a dark tone
 ```
 
 ### Scenario Family Coverage *(mandatory for UI components, Art. II)*

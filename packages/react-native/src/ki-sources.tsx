@@ -79,7 +79,7 @@ export function KiSources(props: KiSourcesProps): ReactElement | null {
           backgroundColor:
             (hovered ? tokens['ki-sources-summary-hover-bg'] : null) ??
             tokens['ki-sources-summary-bg'],
-          transform: pressed && !reducedMotion && scale !== null ? [{ scale }] : undefined,
+          transform: pressed && !reducedMotion ? [{ scale }] : undefined,
         })}
       >
         <Text
@@ -89,7 +89,7 @@ export function KiSources(props: KiSourcesProps): ReactElement | null {
             flexShrink: 1,
             paddingHorizontal: tokens['ki-sources-summary-label-padding-inline'],
             fontSize: tokens['ki-sources-summary-font-size'],
-            fontWeight: tokens['ki-sources-summary-font-weight'] ?? typography['body-1'].fontWeight,
+            fontWeight: tokens['ki-sources-summary-font-weight'],
           }}
         >
           {label}

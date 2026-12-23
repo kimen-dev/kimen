@@ -113,7 +113,7 @@ describe.each(variants)('%s', (_name, tag, attributes) => {
     );
     await openByClick(modal);
     await userEvent.click(page.getByRole('button', { name: 'More' }));
-    const popover = modal.querySelector('ki-popover') as Modal;
+    const popover = modal.querySelector('ki-popover') as HTMLElement & { open: boolean };
     await expect.poll(() => popover.open).toBe(true);
 
     await userEvent.keyboard('{Escape}');

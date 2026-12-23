@@ -151,4 +151,22 @@ Feature: ki-stat displays a key metric and its comparison
     Given a touch-density dashboard on a coarse-pointer device
     When the stat appears
     Then its text and glyph remain legible without pointer interaction
+
+  # S13
+  Scenario: A reading that is not one number is shown as written
+    Given a stat with a value of "12,5"
+    When the stat appears
+    Then the value reads "12,5"
+
+  # S14
+  Scenario: A written plus sign stays with the reading
+    Given a net-change stat with a value of "+4"
+    When the stat appears
+    Then the value reads "+4"
+
+  # S15
+  Scenario: The change and its reference period share a baseline
+    Given a stat with a comparison and a reference period
+    When the stat appears
+    Then the change and the period sit on one baseline
 ```

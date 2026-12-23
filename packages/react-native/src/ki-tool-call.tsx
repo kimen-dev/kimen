@@ -67,7 +67,7 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
   // Without a `locale`, the page locale of the built-in text writes the number too.
   const elapsed =
     status === 'done'
-      ? formatToolCallDuration(resolved.duration, props.locale ?? getLocale() ?? 'en')
+      ? formatToolCallDuration(resolved.duration, resolved.locale ?? getLocale() ?? 'en')
       : undefined;
   const statusText = elapsed ? `${label} · ${elapsed}` : label;
   const previous = useRef(status);

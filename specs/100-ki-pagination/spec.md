@@ -69,11 +69,11 @@ Feature: ki-pagination navigates paged results
     And the omitted ranges are skipped
 
   # S8
-  Scenario: Loading another batch preserves focus and updates the polite count
+  Scenario: Loading the final batch keeps focus and updates the polite count
     Given 20 of 40 results are shown and Load more is focused
     When the person presses Space to load the final batch
     Then the polite status reads "Showing 40 of 40 results"
-    And Load more stays focused and becomes unavailable
+    And Load more goes away and the count takes its focus
 
   # S9
   Scenario: A consumer can restyle the current page
