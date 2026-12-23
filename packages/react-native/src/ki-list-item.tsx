@@ -253,6 +253,7 @@ export function KiListItem(props: KiListItemProps): ReactElement {
     lineHeight: tokens[`ki-list-item-${step}secondary-line-height`],
   };
   const selectedCheckbox = checked && mode === 'multiple';
+  // As ki-checkbox and ki-radio: a control edge on its own surface while off, ink once on.
   const choiceRadius =
     tokens[mode === 'single' ? 'ki-list-item-radio-radius' : 'ki-list-item-checkbox-radius'];
   const optionWidth = tokens['ki-list-item-indicator-border-width'];
@@ -399,8 +400,16 @@ export function KiListItem(props: KiListItemProps): ReactElement {
             height: markSize,
             borderRadius: choiceRadius,
             borderWidth: optionWidth,
-            borderColor: selectedCheckbox ? checkBackground : ink,
-            backgroundColor: selectedCheckbox ? checkBackground : undefined,
+            borderColor: checked
+              ? checkBackground
+              : unavailable
+                ? ink
+                : tokens['ki-outline-control'],
+            backgroundColor: checked
+              ? checkBackground
+              : unavailable
+                ? undefined
+                : tokens['ki-surface-s0'],
             alignItems: 'center',
             justifyContent: 'center',
           }}
@@ -423,7 +432,9 @@ export function KiListItem(props: KiListItemProps): ReactElement {
                 width: markSize / 2,
                 height: markSize / 2,
                 borderRadius: choiceRadius,
-                backgroundColor: ink,
+                backgroundColor: unavailable
+                  ? tokens['ki-surface-disabled-low-em']
+                  : tokens['ki-list-item-checkbox-selected-fg'],
               }}
             />
           )}

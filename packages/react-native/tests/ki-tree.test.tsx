@@ -9,6 +9,7 @@ import { tokens as spinner } from '@kimen/react-native/theme/onmars/ki-spinner';
 import { tokens as tree } from '@kimen/react-native/theme/onmars/ki-tree';
 import { tokens as materialTree } from '@kimen/react-native/theme/material3/ki-tree';
 import { selectNativeTheme as material } from '@kimen/react-native/theme/material3';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { I18nManager, Platform, Pressable } from 'react-native';
@@ -347,4 +348,39 @@ it('[122 S1] reports user and authored branch transitions once, even when the ho
   expect(expand.mock.calls).toEqual([[{ item: { key: 'docs' } }]]);
   await view.rerender(navigationThemed(content(false), [tree]));
   expect(collapse.mock.calls).toEqual([[{ item: { key: 'docs' } }]]);
+});
+
+it('[122 S47] paints tree boxes as the checkbox in the same state', async () => {
+  await renderNavigation(
+    <KiTree selection="multiple">
+      <KiTreeItem itemKey="app" expanded>
+        App
+        <KiTreeItem itemKey="app/one" selected>
+          One
+        </KiTreeItem>
+        <KiTreeItem itemKey="app/two">Two</KiTreeItem>
+      </KiTreeItem>
+    </KiTree>,
+    [tree],
+  );
+  const colors = selectNativeTheme().tokens;
+  const box = (name: string) => {
+    const [node] = screen
+      .getByRole('checkbox', { name })
+      .queryAll((host) => Number(styles(host).borderWidth) > 0);
+    if (!node) throw new Error('Missing tree box');
+    return styles(node);
+  };
+  expect(box('One')).toMatchObject({
+    backgroundColor: colors['ki-surface-primary-med-em'],
+    borderColor: colors['ki-surface-primary-med-em'],
+  });
+  expect(box('Two')).toMatchObject({
+    backgroundColor: colors['ki-surface-s0'],
+    borderColor: colors['ki-outline-control'],
+  });
+  expect(box('App')).toMatchObject({
+    backgroundColor: colors['ki-surface-primary-tint'],
+    borderColor: colors['ki-outline-primary-high-em'],
+  });
 });

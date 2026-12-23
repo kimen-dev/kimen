@@ -113,8 +113,33 @@
   place-items: center;
   inline-size: var(--ki-tree-item-box-size);
   block-size: var(--ki-tree-item-box-size);
-  border: var(--ki-tree-edge-width) solid currentcolor;
+  border: var(--ki-layout-spacing-xxs) solid var(--ki-outline-control);
   border-radius: var(--ki-tree-item-box-radius);
+  background-color: var(--ki-surface-s0);
+}
+
+/* The mark stays inside both edges of its box. */
+.box ki-icon {
+  font-size: calc(var(--ki-tree-item-box-size) - 2 * var(--ki-layout-spacing-xxs));
+}
+
+/* The states of ki-checkbox: ink once on, the accent tint while mixed. */
+[part="row"][aria-checked="true"] .box {
+  border-color: var(--ki-surface-primary-med-em);
+  background-color: var(--ki-surface-primary-med-em);
+  color: var(--ki-text-primary-on-primary);
+}
+
+[part="row"][aria-checked="mixed"] .box {
+  border-color: var(--ki-outline-primary-high-em);
+  background-color: var(--ki-surface-primary-tint);
+  color: var(--ki-text-primary-high-em);
+}
+
+:host([disabled]) [part="row"] .box {
+  border: var(--ki-layout-spacing-xxs) solid currentcolor;
+  background-color: transparent;
+  color: inherit;
 }
 
 [part="row"]:is([aria-expanded], [aria-selected], [aria-checked]) {
@@ -230,6 +255,13 @@
 
   [part="disclosure"],
   .item-icon {
+    color: inherit;
+  }
+
+  /* The forced row paints its own surface: the box and mark take its ink. */
+  [part="row"][aria-checked] .box {
+    border: var(--ki-layout-spacing-xxs) solid currentcolor;
+    background-color: transparent;
     color: inherit;
   }
 
