@@ -361,3 +361,40 @@ it('documents the extra details available in week, day and month overflow', asyn
     fixture.style.removeProperty('inline-size');
   }
 });
+
+it.each([
+  ['en-GB', '16–22 November 2026'],
+  ['es-ES', '16–22 de noviembre de 2026'],
+])('S16: in %s the week view is headed by its days', async (locale, title) => {
+  const element = calendar('view="week"');
+  element.setAttribute('locale', locale);
+  await expect
+    // ICU versions space the dash differently.
+    .poll(() => element.shadowRoot?.querySelector('h2')?.textContent.replace(/\s/gu, ''))
+    .toBe(title.replace(/\s/gu, ''));
+});
+
+it.each(['ltr', 'rtl'])('S17: a 350px %s week lists its days one under another', async (dir) => {
+  const element = calendar(`view="week" dir="${dir}" style="inline-size: 350px"`);
+  const cells = () => [...(element.shadowRoot?.querySelectorAll('.cell') ?? [])];
+  await expect.poll(() => cells().length).toBe(7);
+  const boxes = cells().map((cell) => cell.getBoundingClientRect());
+  expect(new Set(boxes.map((box) => Math.round(box.left))).size).toBe(1);
+  expect(boxes[0]?.width).toBeGreaterThan(250);
+  expect(element.shadowRoot?.querySelector('.weekday')?.checkVisibility()).toBe(true);
+  const scroll = element.shadowRoot?.querySelector('.scroll');
+  expect(scroll?.scrollWidth).toBeLessThanOrEqual(scroll?.clientWidth ?? 0);
+  await expectAccessible(fixture);
+
+  const focused = () => element.shadowRoot?.activeElement?.getAttribute('data-date');
+  element.shadowRoot?.querySelector<HTMLElement>('[data-date="2026-11-18"]')?.focus();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.poll(focused).toBe('2026-11-19');
+  await userEvent.keyboard('{ArrowUp}');
+  await expect.poll(focused).toBe('2026-11-18');
+
+  element.style.inlineSize = '900px';
+  await expect
+    .poll(() => element.shadowRoot?.querySelector('.weekday')?.checkVisibility())
+    .toBe(false);
+});

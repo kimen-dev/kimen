@@ -40,6 +40,7 @@ import {
   calendarEventSeries,
   calendarEventTiming,
   calendarPeriod,
+  calendarTitle,
   calendarView,
   calendarViews,
   changeCalendarPeriod,
@@ -297,9 +298,18 @@ export class KiCalendar {
       return;
     }
     const pageKey = event.key === 'PageUp' || event.key === 'PageDown';
+    // A narrow week lists its days downwards: the block arrows step one day.
+    const stacked = this.#mode === 'week' && cell.offsetWidth === cell.parentElement?.clientWidth;
+    const step = stacked ? { ArrowUp: 'ArrowLeft', ArrowDown: 'ArrowRight' }[event.key] : undefined;
     const target = pageKey
       ? changeCalendarPeriod(day, this.#mode, event.key === 'PageUp' ? -1 : 1)
-      : moveDate(day, event.key, this.#renderedWeekStart, event.shiftKey, isRtl(this.host));
+      : moveDate(
+          day,
+          step ?? event.key,
+          this.#renderedWeekStart,
+          event.shiftKey,
+          step === undefined && isRtl(this.host),
+        );
     if (!target) return;
     event.preventDefault();
     if (target !== day) {
@@ -409,6 +419,11 @@ export class KiCalendar {
         onKeyDown={this.#keyDay}
       >
         <span class="sr">{name}</span>
+        {this.#mode === 'week' && (
+          <span class="weekday" aria-hidden="true">
+            {formats.weekdayShort.format(date)}
+          </span>
+        )}
         <span part="day" aria-hidden="true">
           {formats.day.format(date)}
         </span>
@@ -481,10 +496,7 @@ export class KiCalendar {
     this.#renderedWeekStart = first;
     const { rows, range } = calendarPeriod(anchor, mode, first);
     this.#renderedRange = range;
-    const title =
-      mode === 'month'
-        ? formats.month.format(fromIso(anchor))
-        : formats.full.format(fromIso(anchor));
+    const title = calendarTitle(mode, anchor, rows, formats);
     const events = (this.events ?? this.declarations).flatMap(
       (event) => parseCalendarEvent(event) ?? [],
     );
