@@ -88,6 +88,12 @@ slot[name="header"]::slotted(a[href]) {
   cursor: pointer;
 }
 
+/* The browser's heading and paragraph margins would add to the card's own
+   padding and gap. ::slotted() yields to the page's rules without !important. */
+slot[name="header"]::slotted(:is(h1, h2, h3, h4, h5, h6, p)) {
+  margin: 0;
+}
+
 .title,
 slot[name="header"]::slotted(a[href]) {
   margin: 0;
