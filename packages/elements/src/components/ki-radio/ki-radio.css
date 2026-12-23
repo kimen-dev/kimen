@@ -184,8 +184,6 @@ input:active:checked:not([disabled], [data-ki-group-disabled]) ~ [part="control"
 }
 
 [part="label"] {
-  /* Like the checkbox and switch, the label keeps its ink when disabled. */
-  color: var(--ki-text-high-em);
   font-size: var(--_ki-radio-label-font-size);
   font-weight: var(--_ki-radio-label-font-weight);
   line-height: var(--_ki-radio-label-line-height);

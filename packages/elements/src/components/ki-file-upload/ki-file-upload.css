@@ -20,7 +20,7 @@
 
 [part="label"] {
   justify-self: start;
-  color: var(--ki-file-upload-row-fg);
+  color: var(--ki-input-rest-label-fg);
   font-weight: var(--ki-typography-weight-body-medium);
   overflow-wrap: anywhere;
 }
@@ -85,7 +85,7 @@
 
 [part="browse"]:disabled,
 [part="action"]:disabled {
-  color: var(--ki-text-supporting);
+  color: var(--ki-input-disabled-fg);
   text-decoration-line: none;
 }
 
@@ -214,4 +214,19 @@
   :is([part="browse"], [part="action"]):is(:active, [data-ki-pressed]):not(:disabled) {
     transform: scale(0.98);
   }
+}
+
+/* The disabled treatment of a text field (ki-input). */
+:host(:disabled) :is([part="label"], [part="help"]) {
+  color: var(--ki-input-disabled-label-fg);
+}
+
+:host(:disabled) :is([part="drop-zone"], [part="row"]) {
+  color: var(--ki-input-disabled-fg);
+}
+
+:host(:disabled) [part="drop-zone"] {
+  border-color: var(--ki-input-disabled-border);
+  background-color: var(--ki-input-disabled-bg);
+  background-image: none;
 }

@@ -1546,6 +1546,9 @@
       {
         "members": [
           "css:--ki-checkbox-group-gap",
+          "css:--ki-input-disabled-label-fg",
+          "css:--ki-input-rest-label-fg",
+          "css:--ki-layout-spacing-3xl",
           "css:--ki-radio-group-label-font-size",
           "css:--ki-radio-group-label-font-weight",
           "css:--ki-radio-group-label-line-height",
@@ -1887,9 +1890,6 @@
       },
       {
         "members": [
-          "css:--ki-combobox-option-selected-bg",
-          "css:--ki-combobox-option-selected-fg",
-          "css:--ki-focus-primary",
           "css:--ki-combobox-field-bg",
           "css:--ki-combobox-field-border",
           "css:--ki-combobox-field-fg",
@@ -1907,6 +1907,8 @@
           "css:--ki-combobox-match-fg",
           "css:--ki-combobox-option-active-bg",
           "css:--ki-combobox-option-active-fg",
+          "css:--ki-combobox-option-selected-bg",
+          "css:--ki-combobox-option-selected-fg",
           "css:--ki-combobox-tag-bg",
           "css:--ki-combobox-tag-fg",
           "css:--ki-corner-field-item",
@@ -1914,16 +1916,22 @@
           "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
+          "css:--ki-input-disabled-bg",
+          "css:--ki-input-disabled-border",
+          "css:--ki-input-disabled-fg",
+          "css:--ki-input-disabled-label-fg",
+          "css:--ki-input-disabled-placeholder-fg",
+          "css:--ki-input-rest-label-fg",
           "css:--ki-layout-spacing-md",
           "css:--ki-layout-spacing-xs",
           "css:--ki-layout-spacing-xxs",
           "css:--ki-outline-danger-high-em",
           "css:--ki-outline-hairline-width",
           "css:--ki-text-danger-high-em",
-          "css:--ki-text-high-em",
           "css:--ki-text-supporting",
           "css:--ki-typography-family-body",
           "css:--ki-typography-line-height-body-1",
@@ -1932,7 +1940,8 @@
           "css:--ki-typography-size-caption-2",
           "css:--ki-typography-visually-hidden-size",
           "css:--ki-typography-weight-body-bold",
-          "css:--ki-typography-weight-body-medium"
+          "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       }
@@ -5959,6 +5968,8 @@
       },
       {
         "members": [
+          "css:--ki-input-disabled-label-fg",
+          "css:--ki-input-rest-label-fg",
           "css:--ki-radio-group-gap",
           "css:--ki-radio-group-label-font-size",
           "css:--ki-radio-group-label-font-weight",
@@ -8646,7 +8657,12 @@
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
           "css:--ki-glyph-size-md",
+          "css:--ki-input-disabled-bg",
+          "css:--ki-input-disabled-border",
+          "css:--ki-input-disabled-fg",
+          "css:--ki-input-disabled-label-fg",
           "css:--ki-input-height",
+          "css:--ki-input-rest-label-fg",
           "css:--ki-layout-spacing-3xl",
           "css:--ki-layout-spacing-lg",
           "css:--ki-layout-spacing-md",
@@ -8665,6 +8681,7 @@
           "css:--ki-typography-size-caption-2",
           "css:--ki-typography-visually-hidden-size",
           "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-normal",
           "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."

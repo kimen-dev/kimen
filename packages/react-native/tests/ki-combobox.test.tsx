@@ -645,3 +645,34 @@ it('[095 S13] [095 S17] reserves enough editor height for 200% text', async () =
     Dimensions.set({ window, screen: window });
   }
 });
+
+it.each(['requestClose', 'submit'])(
+  '[095 S11] empties a single choice whose text was deleted, leaving by %s',
+  async (leave) => {
+    const change = jest.fn();
+    await renderThemed(
+      <KiCombobox label="City" defaultValue="ro" onChange={change}>
+        {options}
+      </KiCombobox>,
+      { groups },
+    );
+    await fireEvent(screen.getByRole('combobox'), 'focus');
+    await fireEvent.changeText(editor(), '');
+    if (leave === 'submit') await fireEvent(editor(), 'submitEditing');
+    else await fireEvent(modal(), 'requestClose');
+    expect(change.mock.calls).toEqual([[{ value: '' }]]);
+    expect(screen.getByRole('combobox')).toHaveProp('value', '');
+  },
+);
+
+it('[095 S1] finds a label whose accents the query omits', async () => {
+  await renderThemed(
+    <KiCombobox label="City">
+      <KiOption value="agp">Málaga</KiOption>
+    </KiCombobox>,
+    { groups },
+  );
+  await fireEvent(screen.getByRole('combobox'), 'focus');
+  await fireEvent.changeText(editor(), 'malaga');
+  expect(screen.getByRole('option', { name: 'Málaga' })).toBeOnTheScreen();
+});

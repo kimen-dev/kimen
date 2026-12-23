@@ -231,7 +231,7 @@ describe('043 more contrast under the system preference', () => {
   });
 
   it.each(THEMES.flatMap((theme) => SCHEMES.map((scheme) => [theme, scheme] as const)))(
-    'S16: disabled choice labels keep the enabled checkbox ink in %s %s',
+    'S16: a disabled radio label reads quieter than checkbox and switch labels in %s %s',
     async (theme, scheme) => {
       themeDocument(theme, scheme);
       const fixture = await mount(
@@ -243,13 +243,11 @@ describe('043 more contrast under the system preference', () => {
       const labelInk = (selector: string) =>
         getComputedStyle(findDeep(field(fixture, selector), byPart('label'))).color;
       const enabled = labelInk('ki-checkbox:not([disabled])');
-      for (const selector of [
-        'ki-checkbox[disabled]',
-        'ki-radio[disabled]',
-        'ki-radio-group[disabled] ki-radio',
-        'ki-switch',
-      ]) {
+      for (const selector of ['ki-checkbox[disabled]', 'ki-switch']) {
         expect(labelInk(selector), selector).toBe(enabled);
+      }
+      for (const selector of ['ki-radio[disabled]', 'ki-radio-group[disabled] ki-radio']) {
+        expect(labelInk(selector), selector).not.toBe(enabled);
       }
     },
   );

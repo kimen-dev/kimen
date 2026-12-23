@@ -512,8 +512,8 @@ Feature: Radio group
   preserves the selection (the group's `value` is unchanged) but moves the
   group's single Tab stop — and focus, if it was on that option — to the
   first enabled option, dispatching no `input`/`change`. Disabled option
-  labels retain the enabled checkbox label ink in both themes and schemes
-  (spec 043 S16, founder decision 2026-12-18).
+  labels read quieter than enabled ones in both themes and schemes
+  (spec 043 S16, founder report 2026-12-22).
 - **FR-007**: The group MUST participate in native forms (form-associated):
   it submits its `name` with the selected option's value; it submits no
   entry when nothing is selected or when the selected option is disabled

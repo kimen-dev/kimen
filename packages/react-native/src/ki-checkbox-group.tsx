@@ -81,7 +81,7 @@ export function KiCheckboxGroup(props: KiCheckboxGroupProps): ReactElement {
         hint={fieldHint(error ?? options.helpText)}
         style={{
           ...typography['body-1'],
-          color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-high-em'],
+          color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-supporting'],
           fontWeight: boldText
             ? tokens['ki-typography-weight-body-bold']
             : typography['body-1'].fontWeight,
@@ -93,6 +93,11 @@ export function KiCheckboxGroup(props: KiCheckboxGroupProps): ReactElement {
           flexDirection: options.orientation === 'horizontal' ? 'row' : 'column',
           flexWrap: options.orientation === 'horizontal' ? 'wrap' : 'nowrap',
           gap: tokens['ki-checkbox-group-gap'],
+          // Wider than the box-to-label gap, so each box reads with its own label.
+          columnGap:
+            options.orientation === 'horizontal'
+              ? Math.max(tokens['ki-checkbox-group-gap'], tokens['ki-layout-spacing-3xl'])
+              : tokens['ki-checkbox-group-gap'],
         }}
       >
         {roster.map(({ child, option }, index) => (
@@ -101,6 +106,7 @@ export function KiCheckboxGroup(props: KiCheckboxGroupProps): ReactElement {
             value={{
               checked: selected[index] ?? false,
               disabled: disabled,
+              named: Boolean(options.name),
               onChange(next) {
                 if (disabled || option.disabled) return;
                 custom.withdraw();

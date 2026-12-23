@@ -100,7 +100,7 @@ export function KiRadioGroup(props: KiRadioGroupProps): ReactElement {
           fontWeight: boldText
             ? tokens['ki-typography-weight-body-bold']
             : tokens['ki-radio-group-label-font-weight'],
-          color: disabled ? tokens['ki-text-base-em'] : tokens['ki-text-high-em'],
+          color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-supporting'],
         }}
       />
       {roster.map(({ child, option }, index) => (

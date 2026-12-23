@@ -54,7 +54,10 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
       target,
       value: checked ? (options.value ?? 'on') : undefined,
       disabled,
-      invalid: custom.error ?? (options.required && !checked ? (options.errorText ?? true) : false),
+      // The group validates its own selection.
+      invalid: group
+        ? false
+        : (custom.error ?? (options.required && !checked ? (options.errorText ?? true) : false)),
       reset: () => {
         if (!hostOwned) setPicked(initial.current);
         custom.withdraw();
@@ -62,7 +65,9 @@ export function KiCheckbox(props: KiCheckboxProps): ReactElement {
         setMixedOverride(false);
       },
     },
-    !group,
+    // Exactly one submission path: a named group submits the selection, and
+    // an option of an unnamed one submits under its own name.
+    !group || (!group.named && Boolean(options.name)),
   );
   const error = disabled ? undefined : (custom.error ?? field.error ?? invalidMessage);
   const size = options.size;

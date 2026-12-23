@@ -20,6 +20,7 @@ import { localizer, watchLocale } from '../../utils/locale';
 import { createGridActivation } from '../../utils/grid-activation';
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { submitImplicitly } from '../../utils/implicit-submit';
+import { FieldMessage } from '../../utils/field-message';
 
 import {
   addMonths,
@@ -73,7 +74,11 @@ function languageOf(element: Element): string | undefined {
  */
 @Component({
   tag: 'ki-date-picker',
-  styleUrls: ['ki-date-picker.css', '../../utils/label-hidden.css'],
+  styleUrls: [
+    '../../utils/field-message.css',
+    'ki-date-picker.css',
+    '../../utils/label-hidden.css',
+  ],
   shadow: { delegatesFocus: true },
   formAssociated: true,
 })
@@ -694,14 +699,7 @@ export class KiDatePicker {
           <ki-icon key="calendar" name="calendar" />
         </button>
       </div>,
-      !error && help && (
-        <div key="help" id="help" part="help">
-          {help}
-        </div>
-      ),
-      <div key="error" id="error" part="error" aria-live="polite">
-        {error}
-      </div>,
+      h(FieldMessage, { help: error ? '' : (help ?? ''), error }),
       <div
         key="dialog"
         ref={(popup) => {

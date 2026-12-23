@@ -25,6 +25,7 @@ fieldset:disabled {
 [part="label"] {
   padding: 0;
   margin-block-end: var(--ki-checkbox-group-gap);
+  color: var(--ki-input-rest-label-fg);
   font-size: var(--ki-radio-group-label-font-size);
   font-weight: var(--ki-radio-group-label-font-weight);
   line-height: var(--ki-radio-group-label-line-height);
@@ -36,6 +37,10 @@ fieldset:disabled {
   display: none;
 }
 
+fieldset:disabled [part="label"] {
+  color: var(--ki-input-disabled-label-fg);
+}
+
 .options {
   display: flex;
   flex-direction: column;
@@ -44,6 +49,9 @@ fieldset:disabled {
 
 :host([orientation="horizontal"]) .options {
   flex-flow: row wrap;
+
+  /* Wider than the box-to-label gap, so each box reads with its own label. */
+  column-gap: max(var(--ki-checkbox-group-gap), var(--ki-layout-spacing-3xl));
 }
 
 [part="help"],

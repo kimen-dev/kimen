@@ -162,44 +162,44 @@
       "indeterminate": {
         "rest": {
           "bg": {
-            "$value": "{ki.surface.primary-tint}",
-            "$description": "Mixed-state fill (rest), with 20% brand tint in light mode and 56% in dark mode."
+            "$value": "{ki.surface.primary-med-em}",
+            "$description": "Partial selection shares the fill of the checked box: both are a control that is on."
           },
           "fg": {
-            "$value": "{ki.text.primary-high-em}",
-            "$description": "Mixed-state dash color (rest). Keep at least 3:1 against the tinted fill."
+            "$value": "{ki.text.primary-on-primary}",
+            "$description": "Partial selection shares the mark ink of the checked box: both are a control that is on."
           },
           "border": {
-            "$value": "{ki.outline.primary-high-em}",
-            "$description": "Mixed-state border color (rest). Keep at least 3:1 against adjacent surfaces."
+            "$value": "{ki.outline.none}",
+            "$description": "Partial selection shares the edge of the checked box: both are a control that is on."
           }
         },
         "hover": {
           "bg": {
-            "$value": "{ki.surface.primary-tint}",
-            "$description": "Mixed-state fill (hover), with 20% brand tint in light mode and 56% in dark mode."
+            "$value": "{ki.surface.primary-med-em-hover}",
+            "$description": "Partial selection shares the fill of the checked box: both are a control that is on."
           },
           "fg": {
-            "$value": "{ki.text.primary-high-em}",
-            "$description": "Mixed-state dash color (hover). Keep at least 3:1 against the tinted fill."
+            "$value": "{ki.text.primary-on-primary}",
+            "$description": "Partial selection shares the mark ink of the checked box: both are a control that is on."
           },
           "border": {
-            "$value": "{ki.outline.primary-high-em}",
-            "$description": "Mixed-state border color (hover). Keep at least 3:1 against adjacent surfaces."
+            "$value": "{ki.outline.none}",
+            "$description": "Partial selection shares the edge of the checked box: both are a control that is on."
           }
         },
         "active": {
           "bg": {
-            "$value": "{ki.surface.primary-tint}",
-            "$description": "Mixed-state fill (active), with 20% brand tint in light mode and 56% in dark mode."
+            "$value": "{ki.surface.primary-med-em}",
+            "$description": "Partial selection shares the fill of the checked box: both are a control that is on."
           },
           "fg": {
-            "$value": "{ki.text.primary-high-em}",
-            "$description": "Mixed-state dash color (active). Keep at least 3:1 against the tinted fill."
+            "$value": "{ki.text.primary-on-primary}",
+            "$description": "Partial selection shares the mark ink of the checked box: both are a control that is on."
           },
           "border": {
-            "$value": "{ki.outline.primary-high-em}",
-            "$description": "Mixed-state border color (active). Keep at least 3:1 against adjacent surfaces."
+            "$value": "{ki.outline.none}",
+            "$description": "Partial selection shares the edge of the checked box: both are a control that is on."
           }
         },
         "disabled": {

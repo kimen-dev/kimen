@@ -121,6 +121,7 @@
   "number-input-numeric": "packages/elements/src/components/ki-number-input/ki-number-input.numeric.ts",
   "qr-encoder": "packages/elements/src/components/ki-qr/qr-encoder.ts",
   "roving-focus": "packages/elements/src/utils/roving-focus.ts",
+  "search-text": "packages/elements/src/utils/search-text.ts",
   "sources-hostname": "packages/elements/src/components/ki-sources/sources-hostname.ts",
   "sources-model": "packages/elements/src/components/ki-sources/sources-model.ts",
   "sparkline-data": "packages/elements/src/components/ki-sparkline/sparkline-data.ts",

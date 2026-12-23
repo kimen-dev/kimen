@@ -107,10 +107,11 @@ Feature: More contrast when the person asks for it
     And the text field boundary outside the region keeps the more-contrast boundary colour
 
   # S16
-  Scenario Outline: Disabled choice labels retain the same ink across controls
+  Scenario Outline: Disabled checkbox and switch labels keep their ink, a disabled radio label does not
     Given a <theme> page in the <scheme> scheme with a disabled checkbox, radio option and switch
     When the page renders
-    Then the three labels have the same ink as an enabled checkbox label
+    Then the checkbox and switch labels have the same ink as an enabled checkbox label
+    And the radio option label has a quieter ink
 
     Examples:
       | theme     | scheme |

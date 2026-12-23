@@ -12,6 +12,7 @@
 }
 
 .label {
+  color: var(--ki-input-rest-label-fg);
   font-size: var(--ki-select-label-font-size);
   font-weight: var(--ki-select-label-font-weight);
   line-height: var(--ki-select-label-line-height);

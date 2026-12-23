@@ -107,7 +107,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
   );
   const presented = open && !disabled;
   const presentation = usePickerPresentation(presented);
-  useOverlayEscape(presented && !pickerReady, dismiss);
+  useOverlayEscape(presented && !pickerReady, leave);
   const count =
     choices.length === 1
       ? localized('resultOneLabel', options.resultOneLabel)
@@ -182,6 +182,12 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
     presentation.retire();
     setOpen(false);
     setQuery(undefined);
+  }
+
+  /** Closing on deleted text empties a single choice instead of restoring it. */
+  function leave() {
+    if (presentation.active() && !options.multiple && query?.trim() === '') commit([]);
+    dismiss();
   }
 
   function commit(values: string[]) {
@@ -270,7 +276,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
               ? ''
               : (currentLabel?.display ?? '')
         }
-        onAccessibilityEscape={!modal && presented && !pickerReady ? dismiss : undefined}
+        onAccessibilityEscape={!modal && presented && !pickerReady ? leave : undefined}
         placeholder={options.placeholder}
         placeholderTextColor={tokens[disabled ? 'ki-text-base-em' : 'ki-text-supporting']}
         onFocus={() => {
@@ -298,6 +304,9 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
           }
         }}
         submitBehavior={modal ? 'submit' : undefined}
+        onSubmitEditing={() => {
+          if (query?.trim() === '') leave();
+        }}
         style={{
           ...typography['body-1'],
           fontSize,
@@ -322,7 +331,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
           importantForAccessibility="no"
           style={{
             ...typography['body-1'],
-            color: tokens[disabled ? 'ki-text-base-em' : 'ki-combobox-field-fg'],
+            color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-supporting'],
           }}
         >
           {options.label}
@@ -371,7 +380,7 @@ export function KiCombobox(props: KiComboboxProps): ReactElement {
             query={query ?? ''}
             opener={opener}
             editor={editor}
-            dismiss={dismiss}
+            dismiss={leave}
             choose={choose}
             header={<View style={fieldPaint}>{input(true)}</View>}
             onMount={setPickerReady}
