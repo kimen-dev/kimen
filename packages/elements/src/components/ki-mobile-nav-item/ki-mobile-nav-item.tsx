@@ -120,7 +120,7 @@ export class KiMobileNavItem {
         <span part="label">
           <slot />
           {!this.nativeLink && count !== undefined && (
-            <span class="count-announcement">{`, ${text('countLabel', this.countLabel).replace('{count}', count)}`}</span>
+            <span class="count-announcement">{`, ${text(count === '1' ? 'countLabelOne' : 'countLabel', this.countLabel).replace('{count}', count)}`}</span>
           )}
         </span>
       </Tag>

@@ -139,7 +139,7 @@ export class KiPlan {
     const proposed = this.state === 'proposed';
     const completed = completedSteps(displayed);
     const heading = text('heading', this.heading);
-    const count = text('countLabel', this.countLabel)
+    const count = text(displayed.length === 1 ? 'countLabelOne' : 'countLabel', this.countLabel)
       .replaceAll('{done}', String(completed))
       .replaceAll('{total}', String(displayed.length));
     const actions = [

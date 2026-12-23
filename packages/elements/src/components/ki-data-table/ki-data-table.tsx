@@ -803,7 +803,13 @@ export class KiDataTable {
         : this.t('emptyLabel');
 
     const selectionCount = selected.size
-      ? fill(this.t('selectionCountLabel'), { count: number.format(selected.size) })
+      ? fill(
+          this.localized(
+            selected.size === 1 ? 'selectionCountLabelOne' : 'selectionCountLabel',
+            this.selectionCountLabel,
+          ),
+          { count: number.format(selected.size) },
+        )
       : '';
 
     return [

@@ -1,5 +1,10 @@
-export function ratingLabel(pattern: string, value: number, max: number): string {
-  return pattern.replaceAll('{value}', String(value)).replaceAll('{max}', String(max));
+export function ratingLabel(
+  pattern: string,
+  value: number,
+  max: number,
+  format: (value: number) => string = String,
+): string {
+  return pattern.replaceAll('{value}', format(value)).replaceAll('{max}', format(max));
 }
 
 export function changedRating(

@@ -12,6 +12,8 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { formatExactNumber } from '../../utils/format-exact-number';
+import { formatLocale } from '../../utils/format-locale';
 import { localizer, watchLocale } from '../../utils/locale';
 import type { EventEmitter } from '@stencil/core';
 import { subscribeIcons } from '../../utils/icon-registry.mjs';
@@ -217,7 +219,8 @@ export class KiRating {
   ): string {
     // Stencil delivers null when the attribute that supplied a pattern is removed.
     const text = localizer(this.host, 'ki-rating');
-    return ratingLabel(text(key, pattern ?? fallback), value, max);
+    const number = formatExactNumber(formatLocale(this.host));
+    return ratingLabel(text(key, pattern ?? fallback), value, max, number);
   }
 
   private syncRadioSelection = (): void => {
@@ -443,7 +446,7 @@ export class KiRating {
               {positions.map((position) => this.renderGlyph(icon, position, artworkValue))}
             </span>
             <span key="score" part="score" aria-hidden="true">
-              {this.value}
+              {formatExactNumber(formatLocale(this.host))(this.value)}
             </span>
           </div>
         </div>

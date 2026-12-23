@@ -42,7 +42,7 @@ it('S1: displays the project frame and folds the runtime frame', async () => {
 
 it('S2: Enter exposes the folded frame', async () => {
   mount();
-  const toggle = page.getByRole('button', { name: 'Show 1 internal frames' });
+  const toggle = page.getByRole('button', { name: 'Show 1 internal frame' });
   await expect.element(toggle).toBeVisible();
   (toggle.element() as HTMLElement).focus();
   await userEvent.keyboard('{Enter}');

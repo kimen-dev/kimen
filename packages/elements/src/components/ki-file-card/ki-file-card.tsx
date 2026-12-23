@@ -8,6 +8,7 @@ import '../../../icons/table.js';
 import '../../../icons/video.js';
 import '../../../icons/x.js';
 import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
+import { formatLocale } from '../../utils/format-locale';
 import { localizer, watchLocale } from '../../utils/locale';
 import { offendingScheme } from '../../utils/url-scheme';
 import { clampValue } from '../ki-progress/ki-progress.math';
@@ -138,7 +139,7 @@ export class KiFileCard {
     const error = this.state === 'error';
     const knownProgress = this.progress !== undefined && Number.isFinite(this.progress);
     const progress = clampValue(this.progress, 100);
-    const metadata = [this.type, formatFileSize(this.size, this.locale)]
+    const metadata = [this.type, formatFileSize(this.size, formatLocale(this.host, this.locale))]
       .filter(Boolean)
       .join(' · ');
     const url = this.thumbnail;
@@ -178,7 +179,9 @@ export class KiFileCard {
               : uploading
                 ? [
                     text('uploadingLabel', this.uploadingLabel),
-                    knownProgress ? formatFileProgress(progress, this.locale) : '',
+                    knownProgress
+                      ? formatFileProgress(progress, formatLocale(this.host, this.locale))
+                      : '',
                   ]
                     .filter(Boolean)
                     .join(' · ')

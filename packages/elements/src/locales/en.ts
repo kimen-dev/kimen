@@ -253,6 +253,7 @@ const messages: LocaleMessages = {
     "searchPlaceholderLabel": "Search",
     "selectAllLabel": "Select all rows on this page",
     "selectionCountLabel": "{count} selected",
+    "selectionCountLabelOne": "{count} selected",
     "trendLabel": "Trend: {values}"
   },
   "ki-date-picker": {
@@ -350,6 +351,7 @@ const messages: LocaleMessages = {
     "label": "Filters",
     "removeLabel": "Remove {label}",
     "resultsLabel": "{count} results",
+    "resultsLabelOne": "{count} result",
     "searchLabel": "Search",
     "timeRangeLabel": "Time range"
   },
@@ -442,6 +444,7 @@ const messages: LocaleMessages = {
   },
   "ki-mobile-nav-item": {
     "countLabel": "{count} new",
+    "countLabelOne": "{count} new",
     "fallbackLabel": "Destination {destination}"
   },
   "ki-notification-center": {
@@ -477,6 +480,7 @@ const messages: LocaleMessages = {
     "approvalLabel": "Needs approval",
     "approveLabel": "Approve {plan}",
     "countLabel": "{done} of {total} done",
+    "countLabelOne": "{done} of {total} done",
     "editLabel": "Edit {plan}",
     "heading": "Plan",
     "progressLabel": "Plan progress",
@@ -578,7 +582,8 @@ const messages: LocaleMessages = {
     "label": "Main"
   },
   "ki-sidebar-item": {
-    "countLabel": "{label}, {count} new"
+    "countLabel": "{label}, {count} new",
+    "countLabelOne": "{label}, {count} new"
   },
   "ki-slider": {
     "label": "Slider",
@@ -608,7 +613,8 @@ const messages: LocaleMessages = {
     "copyLabel": "Copy stack trace",
     "hideInternalLabel": "Hide internal frames",
     "label": "Stack trace",
-    "showInternalLabel": "Show {count} internal frames"
+    "showInternalLabel": "Show {count} internal frames",
+    "showInternalLabelOne": "Show {count} internal frame"
   },
   "ki-stat": {
     "downLabel": "down",
