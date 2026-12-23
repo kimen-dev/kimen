@@ -31,16 +31,6 @@
             "$value": "{ki.surface.primary-low-em-alpha}",
             "$description": "Material 3 color used by the tab component for selected active background."
           }
-        },
-        "disabled": {
-          "fg": {
-            "$value": "{ki.text.muted}",
-            "$description": "Material 3 color used by the tab component for selected disabled foreground."
-          },
-          "bg": {
-            "$value": "{ki.surface.disabled-base-em}",
-            "$description": "Material 3 color used by the tab component for selected disabled background."
-          }
         }
       },
       "unselected": {
@@ -72,16 +62,6 @@
           "bg": {
             "$value": "{ki.surface.s2}",
             "$description": "Material 3 color used by the tab component for unselected active background."
-          }
-        },
-        "disabled": {
-          "fg": {
-            "$value": "{ki.text.muted}",
-            "$description": "Material 3 color used by the tab component for unselected disabled foreground."
-          },
-          "bg": {
-            "$value": "{ki.surface.disabled-base-em}",
-            "$description": "Material 3 color used by the tab component for unselected disabled background."
           }
         }
       },

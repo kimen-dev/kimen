@@ -12,7 +12,7 @@
 
 [part="panel"] {
   display: grid;
-  gap: var(--ki-card-gap);
+  gap: var(--ki-layout-spacing-xl);
   padding: var(--ki-card-body-padding);
   border: var(--ki-layout-rule-width) solid var(--ki-outline-low-em);
   border-radius: var(--ki-test-results-panel-radius);
@@ -58,18 +58,18 @@ ul {
   margin-block-start: var(--ki-layout-spacing-xs);
 }
 
-.suite {
-  min-inline-size: 0;
-}
-
 .suite > .header {
   padding: var(--ki-layout-spacing-md);
   border-radius: var(--ki-button-sm-radius);
   background: var(--ki-surface-s2);
 }
 
+.suite,
 .row {
   min-inline-size: 0;
+}
+
+.row {
   padding: var(--ki-layout-spacing-md);
 }
 
