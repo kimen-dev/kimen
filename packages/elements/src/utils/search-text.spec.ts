@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foldSearchText } from './search-text';
+import { findFoldedRange, foldSearchText } from './search-text';
 
 describe('foldSearchText', () => {
   it.each([
@@ -17,5 +17,23 @@ describe('foldSearchText', () => {
 
   it.each(['й', 'が', 'हिन्दी'])('keeps the marks other scripts distinguish: %s', (text) => {
     expect(foldSearchText(text)).toBe(text.normalize('NFC'));
+  });
+});
+
+describe('findFoldedRange', () => {
+  it.each([
+    ['Málaga', 'malaga', [0, 6]],
+    ['Plan de acción', 'ACCION', [8, 14]],
+    ['A\u0301vila', 'vil', [2, 5]],
+    ['🙂 canción', 'cion', [6, 10]],
+  ])('locates the match in the original text: %s', (text, query, range) => {
+    expect(findFoldedRange(text, query)).toEqual(range);
+  });
+
+  it.each([
+    ['Málaga', 'x'],
+    ['Málaga', ''],
+  ])('finds nothing in %s for "%s"', (text, query) => {
+    expect(findFoldedRange(text, query)).toBeUndefined();
   });
 });
