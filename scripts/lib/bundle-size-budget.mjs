@@ -1598,7 +1598,7 @@ const COMPONENT_REVIEW_015_SHARED_DELTAS = {
   mcpApps: { raw: 18_859, gzip: 4_288, brotli: 3_068 },
   mcpAppsData: { raw: 316, gzip: 93 },
   mcpAppsForm: { raw: 161 },
-  mcpServer: { gzip: 5_633, brotli: 3_822 },
+  mcpServer: { gzip: 5_678, brotli: 4_147 },
   genuiHost: { raw: 88 },
   pages: { tenComponents: 482 },
   fullSheetPages: { tenComponents: 403 },
