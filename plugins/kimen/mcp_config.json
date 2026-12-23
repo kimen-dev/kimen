@@ -2,7 +2,7 @@
   "mcpServers": {
     "kimen": {
       "command": "npx",
-      "args": ["-y", "-p", "@kimen/mcp-server@0.15.0", "kimen-mcp"]
+      "args": ["-y", "-p", "@kimen/mcp-server@0.16.0", "kimen-mcp"]
     }
   }
 }

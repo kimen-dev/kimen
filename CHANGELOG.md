@@ -7,6 +7,14 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
+## [0.16.0] - 2026-12-23
+
+### Fixed
+
+- close the 0.15 component review ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **security:** ignore the plist advisory that 3.1.1 cannot reach ([#921](https://github.com/kimen-dev/kimen/pull/921))
+- **security:** ignore the domutils and wcmatch advisories Kimen cannot reach ([#924](https://github.com/kimen-dev/kimen/pull/924))
+
 ## [0.15.0] - 2026-12-21
 
 ### Fixed
