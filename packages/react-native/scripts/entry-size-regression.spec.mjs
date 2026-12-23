@@ -29,7 +29,8 @@ it.each([
   const bundledZlib = (contents) => gzipSync(contents, { level: 9 }).length;
   for (const compress of [measureGzipSize, bundledZlib]) {
     const split = measureNativeSplit(`./${tag}`, compress);
-    expect(split.initial).toBeLessThanOrEqual(10_575);
+    // The 0.15 component review brings ki-combobox to 10,676 B; 64 B above it.
+    expect(split.initial).toBeLessThanOrEqual(tag === 'ki-combobox' ? 10_740 : 10_575);
     expect(split.deferred).toHaveProperty(chunk);
   }
 });
