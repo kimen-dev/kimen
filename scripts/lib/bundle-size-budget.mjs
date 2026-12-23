@@ -1590,14 +1590,14 @@ const RELEASE_015_SHARED_DELTAS = {
 // the data profile 264,383 B raw and 73,709 B gzip; the form profile 430,823 B
 // raw; the GenUI host 306,702 B raw; the ten-component page 63,681 B, and
 // 75,675 B with the full sheet. MCP startup measures 1,123,704 B gzip and
-// 810,499 B Brotli. Keep 64 B above each exceeded measurement, and 128 B above
+// 810,737 B Brotli (CI). Keep 64 B above each exceeded measurement, and 128 B above
 // MCP startup, whose release commit embeds the new version. The founder approved
 // raising every exceeded cap to its measurement on 2026-12-23.
 const COMPONENT_REVIEW_015_SHARED_DELTAS = {
   mcpApps: { raw: 18_755, gzip: 4_288, brotli: 2_711 },
   mcpAppsData: { raw: 316, gzip: 93 },
   mcpAppsForm: { raw: 161 },
-  mcpServer: { gzip: 5_633, brotli: 3_584 },
+  mcpServer: { gzip: 5_633, brotli: 3_822 },
   genuiHost: { raw: 88 },
   pages: { tenComponents: 482 },
   fullSheetPages: { tenComponents: 403 },

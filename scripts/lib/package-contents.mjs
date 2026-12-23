@@ -272,8 +272,10 @@ export const packageContentRules = Object.freeze({
     // windows train (#904) 759,342 B packed and 3,110,923 B unpacked before
     // it and the shared upgrade hook (#903) 3,086,849 B unpacked before it;
     // together they pack to 760,868 B and unpack to 3,122,476 B (npm pack)
-    // and keep the same headroom, rounded up.
-    budget: Object.freeze({ packed: 763_000, unpacked: 3_128_000 }),
+    // and keep the same headroom, rounded up. The 0.15 component review
+    // measures 765,747 B packed and 3,145,902 B unpacked in CI; same headroom,
+    // rounded up. Approved on 2026-12-23.
+    budget: Object.freeze({ packed: 768_000, unpacked: 3_152_000 }),
   }),
   '@kimen/react': Object.freeze({
     assets: Object.freeze([]),
