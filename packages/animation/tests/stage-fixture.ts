@@ -62,6 +62,8 @@ class SvgNode {
 interface PaintedScene<Data> {
   readonly stage: Stage<Data>;
   readonly part: (id: string) => SvgNode;
+  /** The accessible description of the whole stage. */
+  readonly description: () => string;
 }
 
 export function paintScene<Data>(
@@ -89,6 +91,8 @@ export function paintScene<Data>(
   });
   return {
     stage,
+    description: () =>
+      svg.descendants().find((node) => node.localName === 'desc')?.textContent ?? '',
     part(id: string) {
       const part = svg.descendants().find((node) => node.getAttribute('part') === id);
       if (!part) throw new Error(`Missing part ${id}`);

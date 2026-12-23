@@ -72,7 +72,19 @@ export const definition: SceneDefinition<CodeMorphData> = {
     },
   },
   build(stage, data) {
-    const sample = data.tokens.length === 5 && data.added.length === 3;
+    // A monospace character takes 7.2 units at 12, the smallest legible size.
+    const all = [...data.tokens, ...data.added];
+    // The authored syntax positions apply only to fragments their slots can hold.
+    const sample =
+      data.tokens.length === 5 &&
+      data.added.length === 3 &&
+      [...sampleBefore, ...sampleAdded].every(
+        ({ width }, i) => (all[i]?.length ?? 0) * 7.2 <= width,
+      );
+    // Up to three fragments that a column would cut take whole lines.
+    const wide = data.tokens.length < 4 && data.added.length < 4 && all.some((v) => v.length > 34);
+    const place = (index: number, y: number): Position =>
+      wide ? { x: 70, y: y + index * 26, width: 506 } : grid(index, y);
     const tokenIds = originals.slice(0, data.tokens.length);
     const addedIds = additions.slice(0, data.added.length);
     const font = { family: 'mono', size: sample ? 18 : 16, weight: 600 } as const;
@@ -82,7 +94,7 @@ export const definition: SceneDefinition<CodeMorphData> = {
       size: advance > 10.8 ? (font.size * 10.8) / advance : font.size,
       anchor: 'start',
       hidden: true,
-      ...(sample ? { fit: 'shrink' as const } : {}),
+      ...((sample || wide) && { fit: 'shrink' as const }),
     } as const;
     for (const [id, label] of [
       ['ta', data.before],
@@ -111,8 +123,8 @@ export const definition: SceneDefinition<CodeMorphData> = {
       hidden: true,
     });
     tokenIds.forEach((id, index) => {
-      const from = (sample ? sampleBefore[index] : undefined) ?? grid(index, 125);
-      const to = (sample ? sampleAfter[index] : undefined) ?? grid(index, 175);
+      const from = (sample ? sampleBefore[index] : undefined) ?? place(index, 125);
+      const to = (sample ? sampleAfter[index] : undefined) ?? place(index, 175);
       stage.text({
         id,
         text: data.tokens[index] ?? '',
@@ -128,7 +140,7 @@ export const definition: SceneDefinition<CodeMorphData> = {
       });
     });
     addedIds.forEach((id, index) => {
-      const position = (sample ? sampleAdded[index] : undefined) ?? grid(index, 97);
+      const position = (sample ? sampleAdded[index] : undefined) ?? place(index, 97);
       stage.text({
         id,
         text: data.added[index] ?? '',
@@ -139,6 +151,8 @@ export const definition: SceneDefinition<CodeMorphData> = {
     });
     const moved = tokenIds[Math.min(2, tokenIds.length - 1)] ?? 'a';
     const inserted = sample ? ['n1', 'n3'] : addedIds;
+    // The stage is one image to assistive technology: describe what the slots cut.
+    stage.describe(0, Object.values(data).flat().join('; '));
     stage.appear(0.1, ['ta', 'pn'], { rise: 0 });
     stage.appear(0.3, tokenIds, { stagger: 0.1, rise: 0 });
     stage.highlight(1.2, moved);
