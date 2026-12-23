@@ -236,3 +236,21 @@ it.each(nativeThemeNames)('S11 uses the %s button label metrics at each size', a
     fontWeight: expected.fontWeight,
   });
 });
+
+it('S15 paints the icon-only outline copy control as the outline button', async () => {
+  const theme = { groups: themeGroups('onmars', 'ki-button', 'ki-icon', 'ki-copy-button') };
+  await renderThemed(
+    <>
+      <KiCopyButton value="token" variant="outline" />
+      <KiButton variant="outline">Reference</KiButton>
+    </>,
+    theme,
+  );
+  const { backgroundColor, borderColor } = controlPaint(
+    screen.getByRole('button', { name: 'Reference' }),
+  );
+  expect(controlPaint(screen.getByRole('button', { name: 'Copy' }))).toMatchObject({
+    backgroundColor,
+    borderColor,
+  });
+});
