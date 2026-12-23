@@ -119,9 +119,10 @@
   background-color: var(--ki-surface-s0);
 }
 
-/* The mark stays inside both edges of its box. */
+/* The mark stays inside both edges of its box, whatever size the glyph asks for. */
 .box ki-icon {
-  font-size: calc(var(--ki-tree-item-box-size) - 2 * var(--ki-layout-spacing-xxs));
+  inline-size: calc(var(--ki-tree-item-box-size) - 2 * var(--ki-layout-spacing-xxs));
+  block-size: calc(var(--ki-tree-item-box-size) - 2 * var(--ki-layout-spacing-xxs));
 }
 
 /* The states of ki-checkbox: checked and mixed are both on. */

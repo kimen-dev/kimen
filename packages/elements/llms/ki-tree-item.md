@@ -135,7 +135,7 @@ None.
 - `--ki-tree-hover-fg`: Text of an unselected row hovered by a fine pointer. Default: `var(--ki-text-high-em)`.
 - `--ki-tree-icon-fg`: Default ink of the decorative row icons. Default: `var(--ki-text-med-em)`.
 - `--ki-tree-indent`: Inline indentation per hierarchy level. Default: `var(--ki-tree-layout-indent)`.
-- `--ki-tree-item-box-radius`: Rounding of the visual checkbox indicator, as in ki-checkbox. Default: `var(--ki-radius-sm)`.
+- `--ki-tree-item-box-radius`: Rounding of the visual checkbox indicator, in the proportion of ki-checkbox to its larger box. Default: `var(--ki-radius-component-xxs)`.
 - `--ki-tree-item-box-size`: Size of the visual checkbox indicator. Default: `var(--ki-glyph-size-sm)`.
 - `--ki-tree-item-checkbox-gap`: Space between the checkbox and the label. Default: `var(--ki-layout-spacing-xl)`.
 - `--ki-tree-item-gap`: Space between an optional item icon and its label. Default: `var(--ki-spacing-action-inset)`.

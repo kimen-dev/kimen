@@ -414,7 +414,7 @@
       "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
     "/packages/@kimen~1elements/components/ki-tree-item/cssProperties/--ki-tree-item-box-radius/description": {
-      "after": "0477fca68548f54a4c0a75f3448c196d5f5c4cc452e42a18f99f7e8a838220d9",
+      "after": "791d358d58e9bc7624412234e4f12a52f1e5a87bb0b2d8bc6b1ed51f30be4591",
       "before": "d86cd52ee133533e4866c000bca2054b8e1392880765cde679f6b291785381b9"
     },
     "/packages/@kimen~1elements/components/ki-video/attributes/error-label": {
@@ -550,7 +550,7 @@
       "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-avatar-group-xs-overlap": {
@@ -626,7 +626,7 @@
       "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-avatar-group-xs-overlap": {
@@ -698,7 +698,7 @@
       "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-avatar-group-xs-overlap": {
@@ -774,7 +774,7 @@
       "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-avatar-group-xs-overlap": {
@@ -846,7 +846,7 @@
       "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-avatar-group-xs-overlap": {
@@ -922,7 +922,7 @@
       "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-avatar-group-xs-overlap": {
@@ -994,7 +994,7 @@
       "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-avatar-group-xs-overlap": {
@@ -1070,7 +1070,7 @@
       "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-avatar-group-xs-overlap": {
@@ -1142,7 +1142,7 @@
       "before": "72ad179bf69f991521142c91e5d22ba67ff040ba37056340dd075a53e8ac8a23"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-avatar-group-xs-overlap": {
@@ -1218,7 +1218,7 @@
       "before": "65caa41f5848846c4e9589c2b28669c9d6fe78cef2981c35c9bdc227bdd1d769"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-audio/--ki-select-border-width": {
@@ -1766,7 +1766,7 @@
       "before": "451d0bc681ce285de3fea4ac4271e203ba973b99f854cef2006b006b2143498b"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-list-item-checkbox-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-prompt-input-disabled-slot-opacity": {
@@ -1842,7 +1842,7 @@
       "before": "451d0bc681ce285de3fea4ac4271e203ba973b99f854cef2006b006b2143498b"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-avatar-group-xs-overlap": {
@@ -1866,7 +1866,7 @@
       "before": "c4a6f029de7cc412cde1e9f5602afd487c0ad8b320943a43c79599786c5673cd"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-list-item-checkbox-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-prompt-input-disabled-slot-opacity": {
@@ -1942,7 +1942,7 @@
       "before": "c4a6f029de7cc412cde1e9f5602afd487c0ad8b320943a43c79599786c5673cd"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-avatar-group-xs-overlap": {
@@ -1966,7 +1966,7 @@
       "before": "451d0bc681ce285de3fea4ac4271e203ba973b99f854cef2006b006b2143498b"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-list-item-checkbox-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-prompt-input-disabled-slot-opacity": {
@@ -2034,7 +2034,7 @@
       "before": "451d0bc681ce285de3fea4ac4271e203ba973b99f854cef2006b006b2143498b"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-avatar-group-xs-overlap": {
@@ -2058,7 +2058,7 @@
       "before": "c4a6f029de7cc412cde1e9f5602afd487c0ad8b320943a43c79599786c5673cd"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-list-item-checkbox-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-prompt-input-disabled-slot-opacity": {
@@ -2126,7 +2126,7 @@
       "before": "c4a6f029de7cc412cde1e9f5602afd487c0ad8b320943a43c79599786c5673cd"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-avatar-group-xs-overlap": {
@@ -2150,7 +2150,7 @@
       "before": "451d0bc681ce285de3fea4ac4271e203ba973b99f854cef2006b006b2143498b"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-list-item-checkbox-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-prompt-input-disabled-slot-opacity": {
@@ -2226,7 +2226,7 @@
       "before": "451d0bc681ce285de3fea4ac4271e203ba973b99f854cef2006b006b2143498b"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-avatar-group-xs-overlap": {
@@ -2250,7 +2250,7 @@
       "before": "c4a6f029de7cc412cde1e9f5602afd487c0ad8b320943a43c79599786c5673cd"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-list-item-checkbox-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-prompt-input-disabled-slot-opacity": {
@@ -2326,7 +2326,7 @@
       "before": "c4a6f029de7cc412cde1e9f5602afd487c0ad8b320943a43c79599786c5673cd"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-avatar-group-xs-overlap": {
@@ -2350,7 +2350,7 @@
       "before": "451d0bc681ce285de3fea4ac4271e203ba973b99f854cef2006b006b2143498b"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-list-item-checkbox-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-prompt-input-disabled-slot-opacity": {
@@ -2426,7 +2426,7 @@
       "before": "451d0bc681ce285de3fea4ac4271e203ba973b99f854cef2006b006b2143498b"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-avatar-group-xs-overlap": {
@@ -2450,7 +2450,7 @@
       "before": "c4a6f029de7cc412cde1e9f5602afd487c0ad8b320943a43c79599786c5673cd"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-list-item-checkbox-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-prompt-input-disabled-slot-opacity": {
@@ -2526,7 +2526,7 @@
       "before": "c4a6f029de7cc412cde1e9f5602afd487c0ad8b320943a43c79599786c5673cd"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-avatar-group-xs-overlap": {
@@ -2550,7 +2550,7 @@
       "before": "451d0bc681ce285de3fea4ac4271e203ba973b99f854cef2006b006b2143498b"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-list-item-checkbox-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-prompt-input-disabled-slot-opacity": {
@@ -2626,7 +2626,7 @@
       "before": "451d0bc681ce285de3fea4ac4271e203ba973b99f854cef2006b006b2143498b"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-avatar-group-xs-overlap": {
@@ -2650,7 +2650,7 @@
       "before": "c4a6f029de7cc412cde1e9f5602afd487c0ad8b320943a43c79599786c5673cd"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-list-item-checkbox-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-prompt-input-disabled-slot-opacity": {
@@ -2726,7 +2726,7 @@
       "before": "c4a6f029de7cc412cde1e9f5602afd487c0ad8b320943a43c79599786c5673cd"
     },
     "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-tree-item-box-radius": {
-      "after": "d86f1793087d580317ace3e016629ff8cedf456ce89cbc7e510aeecb476ca6a6",
+      "after": "9d6cdf287ca825202199312f00dc528127978ecabf42b3f36f5ac14c34429bf8",
       "before": "2b4ec4934438c8dbd8627188a9ad9d6f11effa8668df0374315a57f9912d1081"
     },
     "/packages/@kimen~1tokens/tokens/--ki-avatar-group-xs-overlap/description": {
@@ -2798,7 +2798,7 @@
       "before": "ac4758c60b4cb50793b87a65fa79ccb1665dc3853ccfd7518fb627034ef5cc9c"
     },
     "/packages/@kimen~1tokens/tokens/--ki-tree-item-box-radius/description": {
-      "after": "0477fca68548f54a4c0a75f3448c196d5f5c4cc452e42a18f99f7e8a838220d9",
+      "after": "791d358d58e9bc7624412234e4f12a52f1e5a87bb0b2d8bc6b1ed51f30be4591",
       "before": "d86cd52ee133533e4866c000bca2054b8e1392880765cde679f6b291785381b9"
     }
   },

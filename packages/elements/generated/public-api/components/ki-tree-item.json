@@ -214,7 +214,7 @@
       "--ki-tree-item-box-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Rounding of the visual checkbox indicator, as in ki-checkbox.",
+        "description": "Rounding of the visual checkbox indicator, in the proportion of ki-checkbox to its larger box.",
         "replacement": null,
         "required": false,
         "type": null

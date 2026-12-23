@@ -675,6 +675,14 @@ it.each(['true', 'mixed', 'false'])('S47 draws a %s box as ki-checkbox does', as
     await expect.poll(control).toBeInstanceOf(HTMLElement);
     const box = () => paintedPart('row', 'checkbox').querySelector('.box');
     await expect.poll(() => paint(box())).toEqual(paint(control()));
+    // The mark is centred, inside the edges of its box.
+    const mark = box()?.querySelector(state === 'mixed' ? '.mixed' : '.checked');
+    if (state === 'false' || !mark) return;
+    const outer = required(box()).getBoundingClientRect();
+    const inner = mark.getBoundingClientRect();
+    expect(inner.width).toBeLessThan(outer.width);
+    expect(inner.left - outer.left).toBeCloseTo(outer.right - inner.right, 1);
+    expect(inner.top - outer.top).toBeCloseTo(outer.bottom - inner.bottom, 1);
   } finally {
     await browser.emulateReducedMotion(null);
   }

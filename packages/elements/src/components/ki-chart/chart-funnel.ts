@@ -44,11 +44,13 @@ export function drawFunnel(
     width * 0.32,
     labels.reduce((size, label) => Math.max(size, label.length * 7 + 12), 52),
   );
+  // Between a bar and its value, reserved with the text.
+  const valueGap = 8;
   const valueSpace = Math.min(
     width * 0.5,
     bands.reduce((size, band) => {
       const value = band.values[0]?.value;
-      return value === undefined ? size : Math.max(size, (yText(value).length + 8) * 7);
+      return value === undefined ? size : Math.max(size, (yText(value).length + 8) * 7 + valueGap);
     }, 80),
   );
   const [min, max] = extent(
@@ -101,7 +103,7 @@ export function drawFunnel(
       datum &&
         svg(
           'text',
-          { class: 'direct', x: x(labelSpace + size + 8), y: y + 19 },
+          { class: 'direct', x: x(labelSpace + size + valueGap), y: y + 19 },
           [yText(datum.value), share === undefined ? '' : percent(share)]
             .filter(Boolean)
             .join(' · '),

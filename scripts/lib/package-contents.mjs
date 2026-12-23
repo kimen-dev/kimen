@@ -78,7 +78,10 @@ export const packageContentRules = Object.freeze({
     // 2,401,714 B packed in CI (shared numeric fallback, chart bars, contrast
     // tokens and the fab menu disabled paint), and 2,402,066 B with the third
     // train before its contrast and composer styles; the cap keeps the headroom.
-    budget: Object.freeze({ packed: 2_408_000, unpacked: 11_330_000 }),
+    // The 0.15 component review measures 2,420,606 B packed and 11,399,692 B
+    // unpacked; both caps keep their headroom for the release commit. Approved
+    // on 2026-12-23.
+    budget: Object.freeze({ packed: 2_426_540, unpacked: 11_416_498 }),
   }),
   '@kimen/tokens': Object.freeze({
     assets: Object.freeze(['fonts/InstrumentSans-OFL.txt', 'fonts/Newsreader-OFL.txt']),

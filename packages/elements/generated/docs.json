@@ -51424,7 +51424,7 @@
           "name": "--ki-list-item-checkbox-radius",
           "description": "Corner radius of a multiple-selection indicator.",
           "default": "var(--ki-corner-inline)",
-          "material3Default": "var(--ki-radius-sm)"
+          "material3Default": "var(--ki-radius-component-xxs)"
         },
         {
           "name": "--ki-list-item-checkbox-selected-bg",
@@ -92751,8 +92751,8 @@
         },
         {
           "name": "--ki-tree-item-box-radius",
-          "description": "Rounding of the visual checkbox indicator, as in ki-checkbox.",
-          "default": "var(--ki-radius-sm)"
+          "description": "Rounding of the visual checkbox indicator, in the proportion of ki-checkbox to its larger box.",
+          "default": "var(--ki-radius-component-xxs)"
         },
         {
           "name": "--ki-tree-item-box-size",

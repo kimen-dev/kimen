@@ -3813,7 +3813,7 @@
   --ki-tree-item-padding:var(--ki-spacing-action-gap);
   --ki-tree-item-target:var(--ki-tree-layout-item-target);
   --ki-tree-item-box-size:var(--ki-glyph-size-sm);
-  --ki-tree-item-box-radius:var(--ki-radius-sm);
+  --ki-tree-item-box-radius:var(--ki-radius-component-xxs);
   --ki-user-menu-panel-bg:var(--ki-menu-bg);
   --ki-user-menu-panel-fg:var(--ki-menu-fg);
   --ki-user-menu-panel-width:var(--ki-menu-max-inline-size);

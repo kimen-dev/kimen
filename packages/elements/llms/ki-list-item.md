@@ -124,7 +124,7 @@ None.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-inverse-white-alpha-3`: semantic color for inverse white alpha 3. Default: `light-dark(var(--ki-color-black-3),var(--ki-color-white-3))`.
 - `--ki-inverse-white-alpha-6`: semantic color for inverse white alpha 6. Default: `light-dark(var(--ki-color-black-5),var(--ki-color-white-5))`.
-- `--ki-list-item-checkbox-radius`: Corner radius of a multiple-selection indicator. Default: onmars `var(--ki-corner-inline)`, material3 `var(--ki-radius-sm)`.
+- `--ki-list-item-checkbox-radius`: Corner radius of a multiple-selection indicator. Default: onmars `var(--ki-corner-inline)`, material3 `var(--ki-radius-component-xxs)`.
 - `--ki-list-item-checkbox-selected-bg`: Fill of the selected multiple-choice indicator. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-list-item-checkbox-selected-fg`: Check mark ink on the selected indicator. Default: `var(--ki-text-primary-on-primary)`.
 - `--ki-list-item-gap`: 12px gap between a row's leading media, content and trailing content. Default: onmars `var(--ki-space-xl)`, material3 `var(--ki-space-3xl)`.

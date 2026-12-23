@@ -6428,7 +6428,7 @@
       ["tree-item-padding","var(--ki-spacing-action-gap)"],
       ["tree-item-target","var(--ki-tree-layout-item-target)"],
       ["tree-item-box-size","var(--ki-glyph-size-sm)"],
-      ["tree-item-box-radius","var(--ki-radius-sm)"],
+      ["tree-item-box-radius","var(--ki-radius-component-xxs)"],
       ["user-menu-panel-width","var(--ki-menu-max-inline-size)"],
       ["video-frame-radius","var(--ki-radius-big-component-xs)"],
       ["video-scrim-radius","var(--ki-radius-component-6xl)"],

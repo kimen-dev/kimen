@@ -192,13 +192,18 @@ describe('singular wording', () => {
   it.each(plurals)(
     '$name in English and Spanish',
     async ({ markup, setup, ready, english, spanish }) => {
-      const singular = (text: string) => new RegExp(`${text}(?![a-z])`, 'u');
       const element = await mount(markup, setup);
+      // The text as a whole phrase: a plural would go on with another letter.
+      const says = (text: string) =>
+        spoken(element)
+          .split(text)
+          .slice(1)
+          .some((rest) => !/^[a-z]/u.test(rest));
       await ready?.(element);
-      expect(spoken(element)).toMatch(singular(english));
+      expect(says(english), spoken(element)).toBe(true);
       setLocale('es');
       await new Promise((resolve) => setTimeout(resolve, 50));
-      expect(spoken(element)).toMatch(singular(spanish));
+      expect(says(spanish), spoken(element)).toBe(true);
     },
   );
 
