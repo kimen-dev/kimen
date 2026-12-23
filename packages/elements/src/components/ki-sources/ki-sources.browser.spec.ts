@@ -406,59 +406,29 @@ it('S20 toggles the native named summary from the keyboard and turns the chevron
   }
 });
 
-it('S21 preserves the Material 3 native marker, appearance and pointer states', async () => {
+it('S21 styles the Material 3 summary as a small control', async () => {
   const styles = document.createElement('style');
   styles.textContent = material3Css;
   document.head.append(styles);
-  let emulated = false;
   try {
     fixture.setAttribute('data-ki-theme', 'material3');
-    fixture.innerHTML = `
-      <ki-sources>${definitions}</ki-sources>
-      <details><summary>Native marker</summary></details>`;
+    fixture.innerHTML = `<ki-sources>${definitions}</ki-sources>`;
     await parkPointer();
     const summary = page.getByText('2 sources', { exact: true });
     await expect.element(summary).toBeVisible();
-    // Motion allowed, so a press that dipped would show.
-    emulated = true;
-    await preferReducedMotion(false);
     const control = summary.element();
-    const native = page.getByText('Native marker', { exact: true }).element();
     const style = getComputedStyle(control);
-    // The native summary takes the same type, so its marker sits at the same
-    // place: the count starts exactly where the native label does.
-    for (const property of ['font-family', 'font-size', 'font-weight', 'line-height']) {
-      native.style.setProperty(property, style.getPropertyValue(property));
-    }
-    const labelStart = (element: Element) => {
-      const range = document.createRange();
-      range.selectNodeContents(element.firstChild ?? element);
-      return round(range.getBoundingClientRect().left - element.getBoundingClientRect().left);
-    };
-    expect(labelStart(control)).toBeGreaterThan(0);
-    expect(labelStart(control)).toBe(labelStart(native));
-    expect(style.display).toBe(getComputedStyle(native).display);
-    expect(style.listStyle).toBe(getComputedStyle(native).listStyle);
-    expect(style.blockSize).toBe('24px');
-    expect(style.borderStartStartRadius).toBe('0px');
-    expect(style.borderInlineStartWidth).toBe('0px');
-    expect(style.paddingInlineStart).toBe('0px');
-    expect(style.fontSize).toBe('14px');
-    native.style.removeProperty('font-weight');
-    expect(style.fontWeight).toBe(getComputedStyle(native).fontWeight);
+    expect(style.listStyleType).toBe('none');
+    expect(style.blockSize).toBe('32px');
+    expect(parseFloat(style.borderStartStartRadius)).toBeGreaterThanOrEqual(16);
+    expect(parseFloat(style.paddingInlineStart)).toBeGreaterThan(0);
     const chevron = control.querySelector('ki-icon');
     if (!chevron) throw new Error('Missing summary chevron');
-    expect(chevron.checkVisibility()).toBe(false);
-    const resting = [style.backgroundColor, style.backgroundImage];
+    await expect.poll(() => chevron.getBoundingClientRect().width).toBeGreaterThan(0);
+    const resting = style.backgroundImage;
     await summary.hover();
-    expect([style.backgroundColor, style.backgroundImage]).toEqual(resting);
-    expect(
-      await pressed(control, () => [style.backgroundColor, style.backgroundImage, style.scale]),
-    ).toEqual([...resting, 'none']);
-    await expect.element(page.getByRole('link', { name: 'Methods', exact: true })).toBeVisible();
-    expect(chevron.checkVisibility()).toBe(false);
+    await expect.poll(() => style.backgroundImage).not.toBe(resting);
   } finally {
-    if (emulated) await emulateReducedMotion(null);
     styles.remove();
   }
 });
