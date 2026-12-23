@@ -15,8 +15,10 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--ki-layout-spacing-xs);
+  margin-block-start: var(--ki-layout-spacing-xs);
   padding: var(--ki-layout-spacing-xs) var(--ki-button-sm-padding-inline);
-  border-block-start: var(--ki-layout-rule-width) solid var(--ki-writing-assistant-hairline-color);
+  border: var(--ki-layout-rule-width) solid var(--ki-writing-assistant-hairline-color);
+  border-radius: var(--ki-textarea-radius);
   background: var(--ki-writing-assistant-toolbar-bg);
   color: var(--ki-writing-assistant-toolbar-fg);
 }
