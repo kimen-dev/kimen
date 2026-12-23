@@ -1,4 +1,5 @@
 import { parseFormatDate } from '../../utils/format-date';
+import { foldSearchText } from '../../utils/search-text';
 import type { KiTableSortDetail } from '../ki-table/ki-table';
 
 type KiDataTableColumnType = 'text' | 'number' | 'date' | 'status' | 'person' | 'trend';
@@ -31,7 +32,11 @@ export interface KiDataTableColumn {
 export type KiDataTableCellValue = string | number | boolean | null | readonly number[];
 
 export interface KiDataTableRow {
-  id: string;
+  /**
+   * Unique and stable. A number is read as its decimal text, which is the key
+   * that selection and events report.
+   */
+  id: string | number;
   [key: string]: KiDataTableCellValue | undefined;
 }
 
@@ -89,6 +94,12 @@ export function uniqueBy<T>(values: readonly T[], keyOf: (item: T) => string): T
   });
 }
 
+/** The key of a row: its id as text, empty when it has none. */
+export function rowKey(row: KiDataTableRow): string {
+  const id: unknown = row.id;
+  return typeof id === 'string' || Number.isFinite(id) ? String(id) : '';
+}
+
 export function textValue(value: unknown): string {
   return typeof value === 'string' || typeof value === 'boolean' || typeof value === 'number'
     ? String(value)
@@ -99,6 +110,90 @@ export function textValue(value: unknown): string {
 
 export function rowValue(row: KiDataTableRow, key: string): KiDataTableCellValue | undefined {
   return Object.hasOwn(row, key) ? row[key] : undefined;
+}
+
+/**
+ * How a column writes its dates and numbers in a locale. Other values give
+ * undefined; options that Intl rejects give null.
+ */
+export function cellFormat(
+  column: KiDataTableColumn,
+  locale?: string,
+): (value: KiDataTableCellValue | undefined) => string | null | undefined {
+  const options = column.format ?? {};
+  let numbers: Intl.NumberFormat | undefined;
+  const dates = new Map<boolean, Intl.DateTimeFormat>();
+  return (value) => {
+    try {
+      const date =
+        column.type === 'date' && typeof value === 'string' ? parseFormatDate(value) : undefined;
+      if (date) {
+        const { dateStyle, timeStyle, timeZone } = options;
+        let format = dates.get(date.calendarDate);
+        if (!format) {
+          format = new Intl.DateTimeFormat(locale, {
+            dateStyle: dateStyle ?? (timeStyle ? undefined : 'medium'),
+            timeStyle,
+            timeZone: date.calendarDate ? 'UTC' : timeZone,
+          });
+          dates.set(date.calendarDate, format);
+        }
+        return format.format(date.date);
+      }
+      if (
+        (column.numeric || column.type === 'number') &&
+        typeof value === 'number' &&
+        Number.isFinite(value)
+      ) {
+        const { style, currency, unit, notation } = options;
+        const { minimumFractionDigits, maximumFractionDigits } = options;
+        numbers ??= new Intl.NumberFormat(locale, {
+          style: style ?? (currency === undefined ? 'decimal' : 'currency'),
+          currency,
+          unit,
+          notation,
+          minimumFractionDigits,
+          maximumFractionDigits,
+        });
+        return numbers.format(value) + (column.unit ? `\u2009${column.unit}` : '');
+      }
+    } catch {
+      return null;
+    }
+    return undefined;
+  };
+}
+
+// Formats separate with several kinds of space; a reader types a plain one.
+function searchText(text: string, locale: string | undefined): string {
+  return foldSearchText(text.toLocaleLowerCase(locale)).replace(/\s+/gu, ' ');
+}
+
+/** Whether a row holds the text, as stored or as a column displays it. */
+function rowSearch(
+  columns: readonly KiDataTableColumn[],
+  query: string,
+  locale: string | undefined,
+): (row: KiDataTableRow) => boolean {
+  const search = searchText(query.trim(), locale);
+  const shown = columns.map((column) => ({ key: column.key, format: cellFormat(column, locale) }));
+  return (row) =>
+    !search ||
+    shown.some(({ key, format }) => {
+      const value = rowValue(row, key);
+      const stored = textValue(value);
+      const displayed = Array.isArray(value) ? trendText(value, locale) : (format(value) ?? stored);
+      return [stored, displayed].some((text) => searchText(text, locale).includes(search));
+    });
+}
+
+/** The localized values of a trend, as its text alternative lists them. */
+export function trendText(values: readonly unknown[], locale?: string): string {
+  const number = new Intl.NumberFormat(locale);
+  return values
+    .filter((item): item is number => typeof item === 'number' && Number.isFinite(item))
+    .map((item) => number.format(item))
+    .join(', ');
 }
 
 function sortValue(row: KiDataTableRow, column: KiDataTableColumn): number | string | undefined {
@@ -131,18 +226,15 @@ export function tablePage(
   serverTotal?: number,
   locale?: string,
 ): TablePage {
-  let records = uniqueBy(rows, (row) => row.id);
+  let records = uniqueBy(rows, rowKey);
   if (serverTotal === undefined) {
-    const search = query.q.trim().toLocaleLowerCase(locale);
+    const matches = rowSearch(columns, query.q, locale);
     const filters = new Set(query.filters);
-    if (search || (filter && filters.size)) {
+    if (query.q.trim() || (filter && filters.size)) {
       records = records.filter(
         (row) =>
           (!filter || !filters.size || filters.has(textValue(rowValue(row, filter.key)))) &&
-          (!search ||
-            columns.some((column) =>
-              textValue(rowValue(row, column.key)).toLocaleLowerCase(locale).includes(search),
-            )),
+          matches(row),
       );
     }
     const sort = query.sort;

@@ -443,3 +443,80 @@ it('S21: selection checkboxes are named without prohibited naming attributes', a
   await expect.element(checkbox('Select Billing API')).toBeVisible();
   await expectAccessible(fixture);
 });
+
+it('S22: reads numeric ids as text in rows, selection, events and actions', async () => {
+  const element = mount({
+    rows: [
+      { id: 1, name: 'Billing API', duration: 418, status: 'Passed' },
+      { id: 2, name: 'Search index', duration: 63, status: 'Passed' },
+    ],
+    selectable: true,
+    activatable: true,
+    rowActions: ['Inspect'],
+  });
+  const selection = report(element, 'ki-selection-change');
+  const activation = report(element, 'ki-row-activate');
+
+  await checkbox('Select Billing API').click();
+  await expect.poll(() => selection.mock.lastCall?.[0]).toEqual({ keys: ['1'] });
+  await row('Search index').getByRole('button').click();
+  await expect.poll(() => activation.mock.lastCall?.[0]).toEqual({ key: '2' });
+  element.rows = JSON.stringify([{ id: 1, name: 'Billing API' }]);
+  await expect.element(row('Search index')).not.toBeInTheDocument();
+  await expect.element(checkbox('Select Billing API')).toBeChecked();
+});
+
+it.each([
+  ['en-US', 'avila', 'Ávila'],
+  ['en-US', 'AVILA', 'Ávila'],
+  ['es-ES', '2,5', 'Ávila'],
+  ['es-ES', '12.480', 'León'],
+  ['es-ES', '12480', 'León'],
+  ['es-ES', '3 mar 2026', 'León'],
+  ['tr-TR', 'ışık', 'IŞIK'],
+])('S23: in %s finds "%s" as it is read', async (lang, query, name) => {
+  const element = mount({
+    columns: [
+      { key: 'name', label: 'Service' },
+      { key: 'ratio', label: 'Ratio', type: 'number' },
+      { key: 'day', label: 'Day', type: 'date' },
+    ],
+    rows: [
+      { id: 'a', name: 'Ávila', ratio: 2.5, day: '2026-01-09' },
+      { id: 'b', name: 'León', ratio: 12480, day: '2026-03-03' },
+      { id: 'c', name: 'IŞIK', ratio: 7, day: '2026-05-05' },
+    ],
+  });
+  element.lang = lang;
+
+  await search().fill(query);
+
+  await expect.poll(() => element.shadowRoot?.querySelectorAll('tbody th').length).toBe(1);
+  await expect.element(row(name)).toBeVisible();
+});
+
+it('S24: centres the checkbox and the row menu on the row text', async () => {
+  const element = mount({ selectable: true, rowActions: ['Inspect'] });
+  await expect.element(row('Billing API')).toBeVisible();
+  const line = element.shadowRoot?.querySelector('tbody tr');
+  const centre = (box: DOMRect) => (box.top + box.bottom) / 2;
+  const text = () => {
+    const range = document.createRange();
+    const header = line?.querySelector('th');
+    if (!header) throw new Error('Expected the row header');
+    range.selectNodeContents(header);
+    return centre(range.getBoundingClientRect());
+  };
+  const mark = () =>
+    centre(
+      line
+        ?.querySelector('ki-checkbox')
+        ?.shadowRoot?.querySelector('[part="control"]')
+        ?.getBoundingClientRect() ?? new DOMRect(),
+    );
+  const menu = () =>
+    centre(line?.querySelector('ki-icon-button')?.getBoundingClientRect() ?? new DOMRect());
+
+  await expect.poll(() => Math.abs(mark() - text())).toBeLessThanOrEqual(1);
+  await expect.poll(() => Math.abs(menu() - text())).toBeLessThanOrEqual(1);
+});

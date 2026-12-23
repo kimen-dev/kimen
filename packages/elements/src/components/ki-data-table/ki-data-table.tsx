@@ -24,6 +24,7 @@ import type { KiMenuSelectDetail } from '../ki-menu/ki-menu';
 import type { KiTableDensity, KiTableSelectionDetail } from '../ki-table/ki-table';
 import { nextSortDirection, sortGlyph } from '../ki-table/ki-table.sort';
 import {
+  cellFormat,
   gridDestination,
   isRecord,
   type KiDataTableBulkAction,
@@ -35,10 +36,12 @@ import {
   type KiDataTableRowActivation,
   type KiDataTableTone,
   readJson,
+  rowKey,
   rowValue,
   tablePage,
   textValue,
   trendPoints,
+  trendText,
   uniqueBy,
 } from './ki-data-table.model';
 
@@ -116,7 +119,10 @@ const readRows = (value: string | readonly KiDataTableRow[]) =>
     value,
     (data): data is KiDataTableRow[] =>
       Array.isArray(data) &&
-      data.every((item: unknown) => isRecord(item) && typeof item.id === 'string'),
+      data.every(
+        (item: unknown) =>
+          isRecord(item) && (typeof item.id === 'string' || Number.isFinite(item.id)),
+      ),
   ) ?? [];
 
 function fill(template: string, values: Record<string, number | string>): string {
@@ -170,7 +176,8 @@ export class KiDataTable {
   @Prop() columns: readonly KiDataTableColumn[] | string = [];
 
   /**
-   * Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.
+   * Records with a unique, stable id: a string, or a number that is read as its
+   * decimal text in selection and event keys. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.
    * @attributeType string
    * @catalogRequired
    */
@@ -348,7 +355,7 @@ export class KiDataTable {
   @Watch('selectable')
   protected reconcileSelection(): void {
     if (!this.selected.size || (this.selectable && this.server)) return;
-    const available = new Set(this.selectable ? readRows(this.rows).map((row) => row.id) : []);
+    const available = new Set(this.selectable ? readRows(this.rows).map(rowKey) : []);
     const kept = [...this.selected].filter((key) => available.has(key));
     if (kept.length !== this.selected.size) this.selected = new Set(kept);
   }
@@ -432,7 +439,7 @@ export class KiDataTable {
   }
 
   private selectPage(toggle: boolean): void {
-    const keys = this.view.rows.map((row) => row.id);
+    const keys = this.view.rows.map(rowKey);
     if (!keys.length) return;
     this.changeSelection(keys, !toggle || !keys.every((key) => this.selected.has(key)));
   }
@@ -621,17 +628,7 @@ export class KiDataTable {
       column.type === 'date' && typeof value === 'string' ? parseFormatDate(value) : undefined;
     if (parsedDate) {
       const { dateStyle, timeStyle, timeZone } = options ?? {};
-      if (asButton) {
-        try {
-          return new Intl.DateTimeFormat(formatLocale(this.host), {
-            dateStyle: dateStyle ?? (timeStyle ? undefined : 'medium'),
-            timeStyle,
-            timeZone: parsedDate.calendarDate ? 'UTC' : timeZone,
-          }).format(parsedDate.date);
-        } catch {
-          return null;
-        }
-      }
+      if (asButton) return cellFormat(column, formatLocale(this.host))(value);
       void defineWhenUsed(FormatDate, () => import('kimen-optional:ki-format-date'));
       return (
         <FormatDate
@@ -671,8 +668,7 @@ export class KiDataTable {
         (item: unknown): item is number => typeof item === 'number' && Number.isFinite(item),
       );
       if (!numbers.length) return null;
-      const number = new Intl.NumberFormat(formatLocale(this.host));
-      const values = numbers.map((item) => number.format(item)).join(', ');
+      const values = trendText(numbers, formatLocale(this.host));
       return (
         <svg
           class="trend"
@@ -701,22 +697,7 @@ export class KiDataTable {
       const { style, currency, unit, notation, minimumFractionDigits, maximumFractionDigits } =
         options ?? {};
       const suffix = column.unit ? `\u2009${column.unit}` : '';
-      if (asButton) {
-        try {
-          return (
-            new Intl.NumberFormat(formatLocale(this.host), {
-              style: style ?? (currency === undefined ? 'decimal' : 'currency'),
-              currency,
-              unit,
-              notation,
-              minimumFractionDigits,
-              maximumFractionDigits,
-            }).format(value) + suffix
-          );
-        } catch {
-          return null;
-        }
-      }
+      if (asButton) return cellFormat(column, formatLocale(this.host))(value);
       void defineWhenUsed(FormatNumber, () => import('kimen-optional:ki-format-number'));
       return [
         <FormatNumber
@@ -772,7 +753,7 @@ export class KiDataTable {
     const appliedSort = (committed?.query ?? this.query).sort;
     const number = new Intl.NumberFormat(locale);
     const selected = this.selectable ? this.selected : new Set<string>();
-    const selectedOnPage = view.rows.filter((row) => selected.has(row.id)).length;
+    const selectedOnPage = view.rows.filter((row) => selected.has(rowKey(row))).length;
     const checkedPage = selectedOnPage > 0 && selectedOnPage === view.rows.length;
     const offset = Number(this.selectable);
     const columnIds = [
@@ -783,7 +764,7 @@ export class KiDataTable {
     const activeRow =
       this.active?.rowId === undefined
         ? 0
-        : view.rows.findIndex((row) => row.id === this.active?.rowId) + 1;
+        : view.rows.findIndex((row) => rowKey(row) === this.active?.rowId) + 1;
     const activeColumn = columnIds.indexOf(this.active?.columnId ?? '');
     const current = {
       row: activeRow || Math.min(this.active?.row ?? 0, view.rows.length),
@@ -988,14 +969,15 @@ export class KiDataTable {
             <tbody>
               {view.rows.map((row, index) => {
                 const rowNumber = index + 1;
-                const name = textValue(rowValue(row, columns[0]?.key ?? '')).trim() || row.id;
+                const id = rowKey(row);
+                const name = textValue(rowValue(row, columns[0]?.key ?? '')).trim() || id;
                 const actionId = `actions-${String(index)}`;
                 return (
                   <tr
-                    key={row.id}
-                    data-row-id={row.id}
+                    key={id}
+                    data-row-id={id}
                     aria-rowindex={view.from + rowNumber}
-                    aria-selected={this.selectable ? String(selected.has(row.id)) : undefined}
+                    aria-selected={this.selectable ? String(selected.has(id)) : undefined}
                   >
                     {this.selectable && (
                       <td
@@ -1005,9 +987,9 @@ export class KiDataTable {
                         <ki-checkbox
                           size="sm"
                           tabindex="-1"
-                          checked={selected.has(row.id)}
+                          checked={selected.has(id)}
                           onChange={() => {
-                            this.changeSelection([row.id], !this.selected.has(row.id));
+                            this.changeSelection([id], !this.selected.has(id));
                           }}
                         >
                           {fill(this.t('rowSelectionLabel'), { row: name })}
@@ -1040,7 +1022,7 @@ export class KiDataTable {
                               size="sm"
                               variant="quaternary"
                               tabindex="-1"
-                              onClick={() => this.rowActivate.emit({ key: row.id })}
+                              onClick={() => this.rowActivate.emit({ key: id })}
                             >
                               {typeof value === 'string' ? label : (value ?? label)}
                             </ki-button>
@@ -1066,7 +1048,7 @@ export class KiDataTable {
                           placement="bottom-end"
                           onKi-select={(event: CustomEvent<KiMenuSelectDetail>) => {
                             event.stopPropagation();
-                            this.rowAction.emit({ action: event.detail.value, key: row.id });
+                            this.rowAction.emit({ action: event.detail.value, key: id });
                           }}
                         >
                           {actions.map((action) => (
