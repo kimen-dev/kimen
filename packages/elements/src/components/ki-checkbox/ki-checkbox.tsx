@@ -144,7 +144,8 @@ export class KiCheckbox {
   @Prop({ reflect: true }) required = false;
 
   /**
-   * Form-data key contributed when the checkbox is checked.
+   * Form-data key contributed when the checkbox is checked. A
+   * `ki-checkbox-group` with a form-data key of its own replaces it.
    * When NOT to use: omit when the checkbox should not submit a value.
    */
   @Prop({ reflect: true }) name?: string;
@@ -476,8 +477,10 @@ export class KiCheckbox {
   }
 
   private syncFormValue(): void {
+    // Exactly one submission path: a named group submits the selection, and
+    // an option of an unnamed one submits under its own name.
     const formValue =
-      this.effectiveDisabled || checkboxGroupFor(this.host)
+      this.effectiveDisabled || checkboxGroupFor(this.host)?.named()
         ? null
         : checkboxFormValue(this.checked, this.value);
     this.internals.setFormValue(formValue);
