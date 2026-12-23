@@ -1,3 +1,5 @@
+import { foldSearchText } from '../../utils/search-text';
+
 export interface KiCommandEntry {
   /** Stable identifier reported when the command runs. */
   id: string;
@@ -19,18 +21,11 @@ export interface KiCommandMatch extends KiCommandEntry {
 
 const graphemes = new Intl.Segmenter();
 
-function normalize(text: string): string {
-  const lower = text.toLowerCase().normalize('NFC');
-  return /^\p{Script=Latin}/u.test(lower)
-    ? lower.normalize('NFD').replace(/\p{Mark}/gu, '')
-    : lower;
-}
-
 function fuzzyMatch(label: string, query: readonly string[]): MatchRange[] | null {
   const ranges: MatchRange[] = [];
   let from = 0;
   for (const { segment, index } of graphemes.segment(label)) {
-    if (normalize(segment) !== query[from]) continue;
+    if (foldSearchText(segment) !== query[from]) continue;
     const end = index + segment.length;
     const previous = ranges.at(-1);
     if (previous?.[1] === index) previous[1] = end;
@@ -48,7 +43,7 @@ export function commandGroups(
 ): Map<string, KiCommandMatch[]> {
   const groups = new Map<string, KiCommandMatch[]>();
   const normalized = Array.from(graphemes.segment(query.trim()), ({ segment }) =>
-    normalize(segment),
+    foldSearchText(segment),
   );
   const usable = commands.filter(({ id, label }) => id.trim() && label.trim());
   const byId = new Map(usable.map((command) => [command.id, command]));
