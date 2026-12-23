@@ -456,7 +456,7 @@
 }
 
 /* The circular ki-progress geometry (D5): a 25-unit arc of the 100-unit
-   ring, round caps, a non-scaling stroke in the button's own ink, so the
+   ring, round caps, a token-wide stroke in the button's own ink, so the
    spinner contrasts with the fill exactly as the label does. Centered over
    the content it replaces; on the smallest sizes the stroke reaches just
    past the box, so the box does not clip it. Drawn from the top, like

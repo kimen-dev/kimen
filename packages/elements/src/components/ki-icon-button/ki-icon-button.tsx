@@ -293,15 +293,14 @@ export class KiIconButton {
           </span>
           {loading ? (
             // The circular ki-progress geometry (015), as in ki-button.
-            <svg part="spinner" viewBox="0 0 40 40" aria-hidden="true">
+            <svg part="spinner" aria-hidden="true">
               <circle
-                cx="20"
-                cy="20"
-                r="18"
+                cx="50%"
+                cy="50%"
+                r="45%"
                 pathLength="100"
                 fill="none"
                 stroke="currentColor"
-                vector-effect="non-scaling-stroke"
               />
             </svg>
           ) : null}

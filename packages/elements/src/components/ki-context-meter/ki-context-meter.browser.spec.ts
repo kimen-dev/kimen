@@ -6,14 +6,17 @@ import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import { expectAccessible } from '../../../browser-tests/axe';
-import { contrast, parseColor } from '../../../browser-tests/modes';
+import { contrast, parseColor, settleAnimations } from '../../../browser-tests/modes';
+import { paintedRing, RING_INKS } from '../../../browser-tests/painted-ring';
 import { defineCustomElement } from '../../../dist/components/ki-context-meter.js';
+import { defineCustomElement as defineProgress } from '../../../dist/components/ki-progress.js';
 
 const styles = document.createElement('style');
 const fixture = document.createElement('main');
 
 beforeAll(() => {
   defineCustomElement();
+  defineProgress();
   styles.textContent = tokensCss + material3Css;
   document.head.appendChild(styles);
   document.body.appendChild(fixture);
@@ -159,3 +162,25 @@ it('uses the medium weight for the percentage label', async () => {
   if (!button) throw new Error('Missing context meter trigger');
   expectTextWeight(button, 'control');
 });
+
+it.each(['onmars', 'material3'])(
+  'paints half a round ring when half of the context is used in %s',
+  async (theme) => {
+    fixture.setAttribute('data-ki-theme', theme);
+    const meter = mount();
+    meter.used = 50;
+    meter.max = 100;
+    await expect.poll(() => meter.shadowRoot?.querySelector('ki-progress.hydrated')).toBeTruthy();
+    const ring = meter.shadowRoot?.querySelector<HTMLElement>('ki-progress');
+    if (!ring) throw new Error('Missing ring');
+    for (const [token, ink] of Object.entries(RING_INKS)) ring.style.setProperty(token, ink);
+    await expect.poll(() => ring.shadowRoot?.querySelector('svg')).toBeTruthy();
+    await settleAnimations();
+    const svg = ring.shadowRoot?.querySelector('svg') as SVGElement;
+    const painted = await paintedRing(svg, 4);
+    expect(Math.abs(painted.arc - 50), String(painted.arc)).toBeLessThanOrEqual(4);
+    expect(painted.spill, 'paint past the circle').toBeLessThanOrEqual(1);
+    expect(painted.fill, 'paint inside the hole').toBeLessThanOrEqual(1);
+    fixture.removeAttribute('data-ki-theme');
+  },
+);
