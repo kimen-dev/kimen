@@ -765,6 +765,9 @@ const messages: LocaleMessages = {
     themeLabel: 'Tema',
     triggerLabel: 'Cuenta: {name}',
   },
+  'ki-video': {
+    errorLabel: 'No se ha podido reproducir el vídeo',
+  },
   'ki-voice-input': {
     addedLabel: 'Añadido al mensaje',
     deniedLabel: 'Se ha denegado el acceso al micrófono',

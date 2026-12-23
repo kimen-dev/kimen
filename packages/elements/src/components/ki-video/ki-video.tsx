@@ -4,6 +4,7 @@ import {
   releaseKeyboardPress,
   startKeyboardPress,
 } from '../../utils/keyboard-press';
+import { localizer, watchLocale } from '../../utils/locale';
 
 /**
  * The media elements a facade holds out of the Tab order, each with the
@@ -69,6 +70,7 @@ function releaseToTabOrder(media: HTMLVideoElement, owner: object): void {
  *
  * @part frame - The media frame: radius, clipping, the themed surface.
  * @part play - The play control: overlay scrim, glass container and glyph.
+ * @part status - Loading or playback failure message.
  */
 @Component({
   tag: 'ki-video',
@@ -85,6 +87,11 @@ export class KiVideo {
    * rendered visually.
    */
   @Prop() label!: string;
+
+  /** Message shown if the clip fails to load or cannot be played. @default 'Video could not be played' */
+  @Prop() errorLabel = 'Video could not be played';
+
+  @State() private failed = false;
 
   /**
    * Facade state: flips exactly once, on the first activation of
@@ -104,9 +111,45 @@ export class KiVideo {
     this.frame = frame;
   };
 
+  private unwatchLocale: (() => void) | undefined;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+    // Media events do not bubble, and a failing <source> fires its error on
+    // itself: only capture hears both from here.
+    this.host.addEventListener('error', this.syncFailure, true);
+    this.host.addEventListener('loadstart', this.clearFailure, true);
+    this.host.addEventListener('emptied', this.clearFailure, true);
+  }
+
+  disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+    this.host.removeEventListener('error', this.syncFailure, true);
+    this.host.removeEventListener('loadstart', this.clearFailure, true);
+    this.host.removeEventListener('emptied', this.clearFailure, true);
+  }
+
   componentDidLoad(): void {
     this.neutralizeSlottedMedia();
+    // A source may have failed before this element could hear it. The task
+    // lets a resource selection that only just began leave NO_SOURCE.
+    if (Build.isBrowser) setTimeout(this.syncFailure);
   }
+
+  /** A new load, as after a change of source, starts without a failure. */
+  private readonly clearFailure = (): void => {
+    this.failed = false;
+  };
+
+  /** A failure is the media's own error, or no source left to try. */
+  private readonly syncFailure = (): void => {
+    const media = this.slottedMedia();
+    this.failed =
+      media !== undefined &&
+      (media.error !== null || media.networkState === media.NETWORK_NO_SOURCE);
+  };
 
   /** The consumer's media element behind the facade: what the slot assigns. */
   private slottedMedia(): HTMLVideoElement | undefined {
@@ -133,6 +176,7 @@ export class KiVideo {
    * component never touches it again.
    */
   private readonly neutralizeSlottedMedia = (): void => {
+    if (Build.isBrowser && this.frame) setTimeout(this.syncFailure);
     if (this.playing) {
       return;
     }
@@ -214,7 +258,8 @@ export class KiVideo {
     // It leaves the Tab order the moment it yields (handleActivate writes
     // that ahead of this render), not when the fade ends: until then it
     // could still take focus and lose it as it hid.
-    return (
+    const text = localizer(this.host, 'ki-video');
+    return [
       <div part="frame" class={{ playing: this.playing }} ref={this.setFrameRef}>
         <slot onSlotchange={this.neutralizeSlottedMedia}></slot>
         <button
@@ -238,7 +283,12 @@ export class KiVideo {
             </svg>
           </span>
         </button>
-      </div>
-    );
+      </div>,
+      this.failed && (
+        <div key="status" part="status" role="alert">
+          {text('errorLabel', this.errorLabel)}
+        </div>
+      ),
+    ];
   }
 }
