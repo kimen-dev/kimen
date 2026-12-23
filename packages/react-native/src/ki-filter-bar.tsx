@@ -107,7 +107,10 @@ export function KiFilterBar(props: KiFilterBarProps): ReactElement {
   const count = options.results;
   const results =
     typeof count === 'number' && Number.isFinite(count) && count >= 0
-      ? text('resultsLabel', options.resultsLabel).replaceAll('{count}', String(Math.floor(count)))
+      ? (Math.floor(count) === 1 && options.resultsLabel === '{count} results'
+          ? text('resultsLabelOne', '{count} result')
+          : text('resultsLabel', options.resultsLabel)
+        ).replaceAll('{count}', String(Math.floor(count)))
       : undefined;
   useAnnouncement(results);
 

@@ -44,7 +44,7 @@ export function KiPlan(props: KiPlanProps): ReactElement {
   const total = shown.length;
   const proposed = resolved.state === 'proposed';
   const heading = text('heading', resolved.heading);
-  const count = text('countLabel', resolved.countLabel)
+  const count = text(total === 1 ? 'countLabelOne' : 'countLabel', resolved.countLabel)
     .replaceAll('{done}', String(done))
     .replaceAll('{total}', String(total));
   const running = runningSteps(shown, text('runningLabel', resolved.runningLabel));
