@@ -98,7 +98,7 @@ describe.each([
 
     modal.remove();
 
-    await expect.poll(() => root.style.overflowY).toBe('');
+    await expect.poll(() => getComputedStyle(root).overflowY).toBe('visible');
   });
 });
 
@@ -112,25 +112,26 @@ it('keeps the page locked until the last stacked modal closes', async () => {
 
   drawer.open = false;
   await frames();
-  expect(root.style.overflowY).toBe('hidden');
+  expect(getComputedStyle(root).overflowY).toBe('hidden');
 
   dialog.open = false;
-  await expect.poll(() => root.style.overflowY).toBe('');
+  await expect.poll(() => getComputedStyle(root).overflowY).toBe('visible');
 });
 
-it("restores the page's own inline styles", async () => {
+it("leaves the page's own styles alone", async () => {
   tallPage();
-  root.style.setProperty('overflow-y', 'scroll', 'important');
-  root.style.color = 'inherit';
+  root.style.overflowY = 'scroll';
+  const authored = root.getAttribute('style');
+  const sheets = document.adoptedStyleSheets.length;
   const dialog = mount('ki-dialog');
   await open(dialog);
+  expect(root.getAttribute('style')).toBe(authored);
 
   dialog.open = false;
 
-  await expect.poll(() => root.style.overflowY).toBe('scroll');
-  expect(root.style.getPropertyPriority('overflow-y')).toBe('important');
-  expect(root.style.overflowX).toBe('');
-  expect(root.style.color).toBe('inherit');
+  await expect.poll(() => getComputedStyle(root).overflowY).toBe('scroll');
+  expect(root.getAttribute('style')).toBe(authored);
+  expect(document.adoptedStyleSheets.length).toBe(sheets);
 });
 
 it('reserves the room of a scrollbar that takes space', async () => {
@@ -142,11 +143,11 @@ it('reserves the room of a scrollbar that takes space', async () => {
   try {
     const dialog = mount('ki-dialog');
     await open(dialog);
-    if (CSS.supports('scrollbar-gutter', 'stable'))
-      expect(root.style.getPropertyValue('scrollbar-gutter')).toBe('stable');
-    else expect(root.style.paddingInlineEnd).toContain('15px');
+    expect(getComputedStyle(root).getPropertyValue('scrollbar-gutter')).toBe('stable');
     dialog.open = false;
-    await expect.poll(() => root.hasAttribute('style')).toBe(false);
+    await expect
+      .poll(() => getComputedStyle(root).getPropertyValue('scrollbar-gutter'))
+      .toBe('auto');
   } finally {
     delete (root as { clientWidth?: number }).clientWidth;
   }
@@ -173,7 +174,7 @@ it('does not lock the page for a non-modal drawer', async () => {
   await expect.poll(() => drawer.shadowRoot?.querySelector('dialog')?.open).toBe(true);
   await frames();
 
-  expect(root.style.overflowY).toBe('');
+  expect(getComputedStyle(root).overflowY).toBe('visible');
   expect(await wheelMoves()).toBeGreaterThan(0);
 });
 
