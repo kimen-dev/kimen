@@ -3,8 +3,8 @@
     "avatar-group": {
       "xxs": {
         "overlap": {
-          "$value": "{ki.space.md}",
-          "$description": "Overlap between xxs avatars. The default stacks 20px members with an 8px overlap."
+          "$value": "{ki.space.xxs}",
+          "$description": "Overlap between xxs avatars. 2px keeps the initials of the next 20px member clear."
         },
         "counter-padding-inline": {
           "$value": "{ki.space.md}",
@@ -17,8 +17,8 @@
       },
       "xs": {
         "overlap": {
-          "$value": "{ki.space.md}",
-          "$description": "Overlap between xs avatars (8px for the default 24px members)."
+          "$value": "{ki.space.xxs}",
+          "$description": "Overlap between xs avatars. 2px keeps the initials of the next 24px member clear."
         },
         "counter-padding-inline": {
           "$value": "{ki.space.sm}",

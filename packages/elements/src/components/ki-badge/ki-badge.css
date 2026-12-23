@@ -4,6 +4,8 @@
 
 :host {
   display: inline-flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 
   --_ki-badge-bg: var(--ki-badge-neutral-bg);
   --_ki-badge-fg: var(--ki-badge-neutral-fg);
@@ -91,6 +93,7 @@
   /* Border-box sizing keeps the outer height fixed at 28px for medium and 24px for small,
    * including any border. */
   box-sizing: border-box;
+  max-inline-size: 100%;
   block-size: var(--_ki-badge-height);
   padding-inline: var(--_ki-badge-padding-inline);
   border-color: var(--_ki-badge-border);
@@ -109,6 +112,15 @@
   font-weight: var(--ki-badge-font-weight);
   line-height: var(--_ki-badge-line-height);
   white-space: nowrap;
+}
+
+/* A label longer than the room given ends in an ellipsis. The slot is the box
+   that clips, as text-overflow does not reach into a flex container. */
+slot {
+  display: block;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Micro-motion (Art. V): paint-only (background/color/border-color crossfade
