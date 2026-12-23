@@ -202,7 +202,7 @@ export class KiConversationList {
     }
   }
 
-  private readonly closeConfirmation = (event: CustomEvent, approved = false): void => {
+  private readonly closeConfirmation = (event: globalThis.Event, approved = false): void => {
     event.stopPropagation();
     const item = this.deleting;
     this.closingDelete =
@@ -217,7 +217,7 @@ export class KiConversationList {
     if (approved && item) this.kiDelete.emit({ id: item.id });
   };
 
-  private readonly confirmDelete = (event: CustomEvent): void => {
+  private readonly confirmDelete = (event: globalThis.Event): void => {
     this.closeConfirmation(event, true);
   };
 
@@ -434,17 +434,29 @@ export class KiConversationList {
             }}
             onKi-close={this.restoreDeleteFocus}
           >
-            {this.deleting && (
-              <ki-confirmation
-                heading={this.deleting.title}
-                action={this.deleting.id}
-                approveLabel={text('deleteLabel', this.deleteLabel)}
-                denyLabel={text('cancelLabel', this.cancelLabel)}
+            {this.deleting && [
+              <p key="title" class="deleting" dir="auto">
+                {this.deleting.title}
+              </p>,
+              <ki-button
+                key="cancel"
+                slot="footer"
+                type="button"
+                variant="secondary"
+                onClick={this.closeConfirmation}
+              >
+                {text('cancelLabel', this.cancelLabel)}
+              </ki-button>,
+              <ki-button
+                key="delete"
+                slot="footer"
+                type="button"
                 tone="danger"
-                onKi-approve={this.confirmDelete}
-                onKi-deny={this.closeConfirmation}
-              />
-            )}
+                onClick={this.confirmDelete}
+              >
+                {text('deleteLabel', this.deleteLabel)}
+              </ki-button>,
+            ]}
           </ki-dialog>
         )}
       </nav>

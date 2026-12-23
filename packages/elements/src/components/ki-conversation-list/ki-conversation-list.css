@@ -151,3 +151,8 @@ ul {
     outline: var(--ki-focus-ring-width) solid Highlight;
   }
 }
+
+.deleting {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

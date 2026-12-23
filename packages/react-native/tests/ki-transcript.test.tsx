@@ -125,3 +125,21 @@ it('S3 strengthens the panel enclosure in dark increased contrast', async () => 
     formContrast(String(style.borderColor), String(style.backgroundColor), '#22201d'),
   ).toBeGreaterThanOrEqual(3);
 });
+
+it('S4 finds words and speakers typed without their diacritics', async () => {
+  await renderThemed(
+    <KiTranscript
+      segments={[
+        { start: 0, end: 4, speaker: 'Álex', text: 'La acción empieza.' },
+        { start: 4, end: 8, speaker: 'Leo', text: 'Continue.' },
+      ]}
+      searchable
+    />,
+    options,
+  );
+  for (const query of ['accion', 'alex']) {
+    await fireEvent.changeText(screen.getByLabelText('Search the transcript'), query);
+    expect(screen.getByText('La acción empieza.')).toBeOnTheScreen();
+    expect(screen.queryByText('Continue.')).not.toBeOnTheScreen();
+  }
+});

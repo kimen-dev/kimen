@@ -1,4 +1,5 @@
 import '../../../icons/check-circle-2.js';
+import '../../../icons/circle-x.js';
 import '../../../icons/square-dashed.js';
 import { Element, Component, h, Prop } from '@stencil/core';
 import { localizer, watchLocale } from '../../utils/locale';
@@ -102,6 +103,7 @@ export class KiWorkflowNode {
         {status && (
           <span part="status" data-status={this.status}>
             {this.status === 'done' && <ki-icon aria-hidden="true" name="check-circle-2" />}
+            {this.status === 'failed' && <ki-icon aria-hidden="true" name="circle-x" />}
             {this.status === 'running' && (
               <ki-spinner aria-hidden="true" size="sm" label={status} />
             )}

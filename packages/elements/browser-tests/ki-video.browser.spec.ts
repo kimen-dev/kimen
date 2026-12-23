@@ -727,3 +727,58 @@ it.each([320, 1000])('fits the Playground poster and controls in a %dpx canvas',
     canvas.remove();
   }
 });
+
+describe('video review 0.15', () => {
+  async function failing(markup: string): Promise<HTMLElement> {
+    ensureTokens();
+    const main = document.createElement('main');
+    main.innerHTML = `<ki-video label="Play the tour">${markup}</ki-video>`;
+    document.body.replaceChildren(main);
+    const host = main.querySelector('ki-video') as HTMLElement;
+    await expect.element(page.getByRole('button', { name: 'Play the tour' })).toBeVisible();
+    return host;
+  }
+
+  it.each([
+    ['a src', '<video muted src="/missing.mp4"></video>'],
+    ['source children', '<video muted><source src="/missing.mp4" type="video/mp4"></video>'],
+  ])('S14: says that a video with %s could not be played', async (_name, markup) => {
+    await failing(markup);
+    await expect.element(page.getByRole('alert')).toHaveTextContent('Video could not be played');
+  });
+
+  it('S14: speaks the page language', async () => {
+    await import('../locales/es.js');
+    const host = await failing('<video muted src="/missing.mp4"></video>');
+    host.parentElement?.setAttribute('lang', 'es');
+    host.remove();
+    document.querySelector('main')?.append(host);
+    await expect
+      .element(page.getByRole('alert'))
+      .toHaveTextContent('No se ha podido reproducir el vídeo');
+  });
+
+  it('S15: takes the message down when the source changes', async () => {
+    const host = await failing('<video muted src="/missing.mp4"></video>');
+    await expect.element(page.getByRole('alert')).toBeVisible();
+    const media = found(host.querySelector('video'));
+    // A source that stays open: it neither loads nor fails.
+    media.src = URL.createObjectURL(new MediaSource());
+    await expect.element(page.getByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('S16: rings the play control in two tones that any poster contrasts with', async () => {
+    const host = await failing('<video muted></video>');
+    await userEvent.tab();
+    const play = found(host.shadowRoot?.querySelector<HTMLElement>('[part="play"]'));
+    expect(play.matches(':focus-visible')).toBe(true);
+    await expect.poll(() => getComputedStyle(play).boxShadow).toContain('rgb(0, 0, 0)');
+    expect(getComputedStyle(play).boxShadow).toContain('rgb(255, 255, 255)');
+  });
+});
+
+/** The value a query found; a missing element fails the test. */
+function found<T>(value: T | null | undefined): T {
+  if (value == null) throw new Error('Expected the element to be rendered');
+  return value;
+}

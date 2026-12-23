@@ -260,3 +260,55 @@ it('S10 opens the accepted rewrite provenance using the authored labels', async 
   await expect.element(panel).not.toBeInTheDocument();
   await expect.poll(() => generated.element().matches(':focus')).toBe(true);
 });
+
+it('keeps the pending suggestion when it moves in the document', async () => {
+  const { field, assistant } = mount();
+  await expect
+    .element(page.getByRole('textbox', { name: 'Release summary' }))
+    .toHaveValue('Original text');
+  assistant.suggestion = 'Revised text';
+  const accept = page.getByRole('button', { name: 'Accept suggestion' });
+  await expect.element(accept).toBeVisible();
+  assistant.remove();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  fixture.append(assistant);
+  await expect.element(accept).toBeVisible();
+  expect(assistant.suggestion).toBe('Revised text');
+  await accept.click();
+  expect(field.value).toBe('Revised text');
+});
+
+it('drops the pending suggestion when the draft changed while it was out', async () => {
+  const { field, assistant } = mount();
+  await expect
+    .element(page.getByRole('textbox', { name: 'Release summary' }))
+    .toHaveValue('Original text');
+  assistant.suggestion = 'Revised text';
+  const accept = page.getByRole('button', { name: 'Accept suggestion' });
+  await expect.element(accept).toBeVisible();
+  assistant.remove();
+  field.value = 'Typed meanwhile';
+  fixture.append(assistant);
+  await expect.element(accept).not.toBeInTheDocument();
+});
+
+/** The value a query found; a missing element fails the test. */
+function found<T>(value: T | null | undefined): T {
+  if (value == null) throw new Error('Expected the element to be rendered');
+  return value;
+}
+
+it('rounds the toolbar like the field it serves', async () => {
+  const { field, assistant } = mount();
+  const toolbar = () => assistant.shadowRoot?.querySelector<HTMLElement>('[part="toolbar"]');
+  await expect.poll(toolbar).toBeTruthy();
+  const control = () => field.shadowRoot?.querySelector<HTMLElement>('[part="textarea"], textarea');
+  await expect.poll(control).toBeTruthy();
+  const bar = getComputedStyle(found(toolbar()));
+  const radius = getComputedStyle(
+    found(control()?.closest('[part="field"]') ?? control()),
+  ).borderStartStartRadius;
+  expect(bar.borderStartStartRadius).toBe(radius);
+  expect(bar.borderEndEndRadius).toBe(radius);
+  expect(bar.borderInlineStartWidth).toBe('1px');
+});

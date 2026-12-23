@@ -322,3 +322,44 @@ describe('ki-avatar-group', () => {
     await expectAccessible(document.body);
   });
 });
+
+describe('avatar group review 0.15', () => {
+  it.each(['xxs', 'xs'])('keeps every pair of initials uncovered at %s', async (size) => {
+    ensureTokens();
+    const group = document.createElement('ki-avatar-group') as KiAvatarGroupElement;
+    group.setAttribute('size', size);
+    for (const initials of ['AB', 'JL', 'SE']) {
+      const avatar = document.createElement('ki-avatar');
+      avatar.setAttribute('initials', initials);
+      group.append(avatar);
+    }
+    landmark().append(group);
+    const members = [...group.querySelectorAll('ki-avatar')];
+    const initials = (member: Element): DOMRect | undefined => {
+      const walker = document.createTreeWalker(found(member.shadowRoot), NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!/^\p{L}{1,2}$/u.test(node.textContent?.trim() ?? '')) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getBoundingClientRect();
+      }
+      return undefined;
+    };
+    await expect.poll(() => members.every((member) => initials(member))).toBe(true);
+    for (const [index, member] of members.entries()) {
+      const previous = members[index - 1];
+      if (!previous) continue;
+      // The earlier avatar paints over the next one. onmars draws no ring.
+      expect(initials(member)?.left).toBeGreaterThanOrEqual(
+        previous.getBoundingClientRect().right - 0.5,
+      );
+    }
+    group.remove();
+  });
+});
+
+/** The value a query found; a missing element fails the test. */
+function found<T>(value: T | null | undefined): T {
+  if (value == null) throw new Error('Expected the element to be rendered');
+  return value;
+}

@@ -5722,6 +5722,10 @@
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
           "css:--ki-icon-button-sm-icon-size",
+          "css:--ki-input-disabled-bg",
+          "css:--ki-input-disabled-border",
+          "css:--ki-input-disabled-fg",
+          "css:--ki-input-disabled-placeholder-fg",
           "css:--ki-input-font-size",
           "css:--ki-input-font-size-touch",
           "css:--ki-menu-bg",
@@ -5747,6 +5751,7 @@
           "css:--ki-prompt-input-bg-image",
           "css:--ki-prompt-input-border",
           "css:--ki-prompt-input-border-width",
+          "css:--ki-prompt-input-disabled-slot-opacity",
           "css:--ki-prompt-input-editor-padding-block",
           "css:--ki-prompt-input-editor-padding-inline",
           "css:--ki-prompt-input-feedback-bg",
@@ -8244,11 +8249,20 @@
       {
         "members": [
           "css:--ki-badge-sm-height",
+          "css:--ki-button-secondary-neutral-active-bg",
           "css:--ki-button-secondary-neutral-hover-bg",
+          "css:--ki-button-secondary-neutral-hover-fg",
+          "css:--ki-button-secondary-neutral-rest-bg",
+          "css:--ki-button-secondary-neutral-rest-border",
+          "css:--ki-button-secondary-neutral-rest-fg",
+          "css:--ki-button-sm-padding-inline",
+          "css:--ki-button-sm-radius",
+          "css:--ki-control-border-width",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-width",
           "css:--ki-layout-touch-target",
+          "css:--ki-motion-scale-pressed",
           "css:--ki-tool-call-backdrop-filter",
           "css:--ki-tool-call-bg",
           "css:--ki-tool-call-bg-image",
@@ -8270,7 +8284,8 @@
           "css:--ki-tool-call-radius",
           "css:--ki-tool-call-transition-duration",
           "css:--ki-tool-call-transition-easing",
-          "css:--ki-typography-family-body"
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "React Native reads generated token values in place of CSS custom properties."
       }

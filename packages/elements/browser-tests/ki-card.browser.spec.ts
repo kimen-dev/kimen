@@ -710,3 +710,57 @@ describe('ki-card in a real browser', () => {
     parkingTarget.remove();
   });
 });
+
+describe('card review 0.15', () => {
+  it('gives a slotted header heading no page margins, and the page can still set them', async () => {
+    ensureTokens();
+    document.body.innerHTML =
+      '<main><ki-card><h3 slot="header">Release notes</h3><p>Body</p></ki-card></main>';
+    const heading = document.querySelector('h3');
+    await expect.poll(() => heading && getComputedStyle(heading).marginBlockStart).toBe('0px');
+    expect(heading && getComputedStyle(heading).marginBlockEnd).toBe('0px');
+    const own = document.createElement('style');
+    own.textContent = 'h3 { margin-block-start: 4px; }';
+    document.head.append(own);
+    expect(heading && getComputedStyle(heading).marginBlockStart).toBe('4px');
+    own.remove();
+  });
+
+  it.each([
+    ['onmars', 'light'],
+    ['onmars', 'dark'],
+    ['material3', 'light'],
+    ['material3', 'dark'],
+  ])('tells an elevated card from the page in %s %s', async (theme, scheme) => {
+    ensureTokens();
+    ensureMaterial3Tokens();
+    document.body.innerHTML = `<main data-ki-theme="${theme}" data-ki-color-scheme="${scheme}" style="background: var(--ki-surface-base); color-scheme: ${scheme}"><ki-card variant="elevated">Body</ki-card></main>`;
+    const card = () =>
+      document.querySelector('ki-card')?.shadowRoot?.querySelector<HTMLElement>('[part="card"]');
+    await expect.poll(card).toBeTruthy();
+    const main = found(document.querySelector('main'));
+    const paint = getComputedStyle(found(card()));
+    expect(paint.backgroundColor).not.toBe(getComputedStyle(main).backgroundColor);
+    expect(paint.boxShadow).not.toBe('none');
+    expect(paint.borderTopWidth).toBe('0px');
+    if (theme === 'onmars') {
+      // The resting shadow is the second elevation step, not the 5% hairline shadow.
+      expect(paint.boxShadow).toBe(resolved(main, '--ki-elevation-e2'));
+    }
+  });
+});
+
+function resolved(scope: HTMLElement, token: string): string {
+  const probe = document.createElement('div');
+  probe.style.boxShadow = `var(${token})`;
+  scope.append(probe);
+  const value = getComputedStyle(probe).boxShadow;
+  probe.remove();
+  return value;
+}
+
+/** The value a query found; a missing element fails the test. */
+function found<T>(value: T | null | undefined): T {
+  if (value == null) throw new Error('Expected the element to be rendered');
+  return value;
+}

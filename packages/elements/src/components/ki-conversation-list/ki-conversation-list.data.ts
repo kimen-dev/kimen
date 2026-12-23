@@ -1,3 +1,5 @@
+import { foldSearchText } from '../../utils/search-text';
+
 export interface KiConversationHistoryItem {
   id: string;
   title: string;
@@ -52,13 +54,13 @@ export function groupConversations(
   const groups = new Map<string, Group>(
     ['pinned', 'today', 'yesterday', 'recent'].map((key) => [key, { key, items: [] }]),
   );
-  const search = query.trim().toLocaleLowerCase();
+  const search = foldSearchText(query.trim());
   const sorted = items
     .filter(isItem)
     .map((item) => ({ item, date: new Date(item.updated) }))
     .filter(
       ({ date, item }) =>
-        Number.isFinite(date.getTime()) && item.title.toLocaleLowerCase().includes(search),
+        Number.isFinite(date.getTime()) && foldSearchText(item.title).includes(search),
     )
     .sort((a, b) => b.date.getTime() - a.date.getTime());
   const seen = new Set<string>();

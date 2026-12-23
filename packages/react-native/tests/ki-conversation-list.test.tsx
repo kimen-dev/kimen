@@ -484,3 +484,19 @@ it('S4 S9 paints the Material 3 current row and outlined action controls', async
     });
   }
 });
+
+it('S2 finds an accented title from an unaccented search', async () => {
+  await renderNavigation(
+    <KiConversationList
+      items={[
+        { id: 'song', title: 'Canción nueva', updated: Date.now() },
+        { id: 'chart', title: 'Chart review', updated: Date.now() },
+      ]}
+      searchable
+    />,
+    groups,
+  );
+  await fireEvent.changeText(screen.getByLabelText('Search chats'), 'cancion');
+  expect(screen.getByText('Canción nueva')).toBeOnTheScreen();
+  expect(screen.queryByText('Chart review')).not.toBeOnTheScreen();
+});

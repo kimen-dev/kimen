@@ -1,3 +1,4 @@
+import { foldSearchText } from '../../utils/search-text';
 import { formatPlaybackTime } from '../ki-audio/ki-audio.media';
 import type { KiTranscriptSegment } from './ki-transcript.model';
 
@@ -17,12 +18,12 @@ export function transcriptMatches(
   cues: readonly KiTranscriptSegment[],
   input: string,
 ): readonly KiTranscriptSegment[] {
-  const query = input.trim().toLocaleLowerCase();
+  const query = foldSearchText(input.trim());
   return cues.filter(
     ({ text, speaker }) =>
       !query ||
-      text.toLocaleLowerCase().includes(query) ||
-      speaker?.toLocaleLowerCase().includes(query),
+      foldSearchText(text).includes(query) ||
+      (speaker !== undefined && foldSearchText(speaker).includes(query)),
   );
 }
 
