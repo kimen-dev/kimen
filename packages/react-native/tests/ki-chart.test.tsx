@@ -849,3 +849,22 @@ it('S3 retains a contrast edge and a surface separator for a low-contrast custom
   expect(separator.props.strokeWidth).toBe(2);
   expect(paint(separator.props.stroke)).toBe(paint('#ffffff'));
 });
+
+it('[180 S38] shows no donut part as all or as nothing', async () => {
+  await renderData(
+    <KiChart
+      {...props}
+      type="donut"
+      data={{
+        rows: [
+          { month: 'April', revenue: 997 },
+          { month: 'May', revenue: 2 },
+          { month: 'June', revenue: 1 },
+        ],
+      }}
+    />,
+    [nativeTokenGroup],
+  );
+  expect(screen.getByText('April · 997 · >99%')).toBeOnTheScreen();
+  expect(screen.getByText('May · 2 · <1%')).toBeOnTheScreen();
+});

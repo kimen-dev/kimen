@@ -75,6 +75,8 @@ export function drawScatter(
       XTicks({
         ticks: xs.values.map((value) => ({ x: xs.at(value), text: xTick(value, xs.interval) })),
         y: height - 20,
+        width,
+        rtl: context.rtl,
       }),
       svg(
         'text',

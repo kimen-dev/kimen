@@ -122,6 +122,8 @@ export function drawTrend(
       XTicks({
         ticks: bands.map((band, index) => ({ x: x(index), text: xTick(band.category) })),
         y: height - 6,
+        width,
+        rtl: context.rtl,
       }),
     ),
     targets: bands.map((band, index) => ({
