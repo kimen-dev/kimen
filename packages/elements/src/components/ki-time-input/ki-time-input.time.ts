@@ -59,102 +59,60 @@ function withoutDirectionMarks(text: string): string {
   return text.replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu, '');
 }
 
-function normalizeLiteral(text: string): string {
-  return withoutDirectionMarks(text).replace(/\s+/gu, '').toLowerCase();
-}
-
-function timeLiterals(parts: Intl.DateTimeFormatPart[]): string[] {
-  return parts
-    .map(({ type, value }) => (type === 'hour' || type === 'minute' ? '\0' : value))
-    .join('')
-    .split('\0')
-    .map(normalizeLiteral);
-}
-
-// The morning and evening markers: the locale's own and the Latin ones people
-// type on any page. Dots are optional, so "pm", "p.m." and "p" read alike.
-function dayPeriodPatterns(formatter: Intl.DateTimeFormat): RegExp[] {
-  return [
-    [0, 'am', 'a'],
-    [12, 'pm', 'p'],
-  ].map(([hour, ...latin]) => {
-    const own = formatter
-      .formatToParts(Number(hour) * 60 * 60 * 1000)
-      .filter(({ type }) => type === 'dayPeriod')
-      .map(({ value }) => normalizeLiteral(value).replaceAll('.', ''));
-    const names = [...own, ...latin.map(String)].map((name) =>
-      Array.from(name, (letter) => letter.replace(/[$()*+?[\\\]^{|}]/u, '\\$&') + '\\.?').join(''),
-    );
-    const alternatives = names.join('|');
-    return new RegExp(`^(?:${alternatives})|(?:${alternatives})$`, 'u');
-  });
-}
-
-// An hour alone, an hour and two minute digits with or without a separator, or
-// "21h". Without a day period the hour is read on the 24-hour clock.
-function looseTime(text: string, periods: readonly RegExp[]): number | undefined {
-  const period = periods.findIndex((pattern) => pattern.test(text));
-  const digits = periods[period] ? text.replace(periods[period], '') : text;
-  const match = /^(\d{1,2})(?:[.:h]?(\d{2})|h)?$/u.exec(digits);
-  if (!match) return undefined;
-  const hour = Number(match[1]);
-  const minute = Number(match[2] ?? 0);
-  const valid = period < 0 ? hour <= 23 : hour >= 1 && hour <= 12;
-  if (!valid || minute >= MINUTES_IN_HOUR) return undefined;
-  return (period < 0 ? hour : (hour % 12) + period * 12) * MINUTES_IN_HOUR + minute;
+// Lower case, without spaces, direction marks or the dots of "a.m.".
+function compact(text: string): string {
+  return withoutDirectionMarks(text)
+    .replace(/\s+/gu, '')
+    .toLowerCase()
+    .replace(/(\p{L})\./gu, '$1');
 }
 
 export function createTimeLocale(locale: string | undefined, fallback?: string): TimeLocale {
   const formatter = timeFormatter(locale, fallback);
-  const {
-    hourCycle = 'h23',
-    numberingSystem,
-    locale: resolvedLocale,
-  } = formatter.resolvedOptions();
+  const { hourCycle, numberingSystem, locale: resolvedLocale } = formatter.resolvedOptions();
   const number = new Intl.NumberFormat(resolvedLocale, { numberingSystem, useGrouping: false });
   const digits = new Map(
     Array.from({ length: 10 }, (_, index) => [number.format(index), String(index)]),
   );
   const morning = formatter.formatToParts(0);
-  const hasDayPeriod = morning.some(({ type }) => type === 'dayPeriod');
-  const hourFirst =
-    morning.find(({ type }) => type === 'hour' || type === 'minute')?.type === 'hour';
-  const patterns = [timeLiterals(morning)];
-  if (hasDayPeriod) {
-    patterns.push(timeLiterals(formatter.formatToParts(12 * 60 * 60 * 1000)));
-  }
-  const minHour = hourCycle === 'h12' || hourCycle === 'h24' ? 1 : 0;
-  const cycle = hasDayPeriod ? 12 : 24;
-  const maxHour = minHour + cycle - 1;
-  const periods = dayPeriodPatterns(formatter);
+  const part = (parts: Intl.DateTimeFormatPart[], wanted: string): string =>
+    compact(parts.find(({ type }) => type === wanted)?.value ?? '');
+  // The locale's own day periods, and the Latin ones people type on any page.
+  const periods = [
+    [part(morning, 'dayPeriod'), 'am', 'a'],
+    [part(formatter.formatToParts(12 * 60 * 60 * 1000), 'dayPeriod'), 'pm', 'p'],
+  ];
+  const separator = morning[morning.findIndex(({ type }) => type === 'hour') + 1]?.value;
+  const literals = morning.filter(({ type }) => type === 'literal');
 
   return {
     format: (minutes) => formatter.format(minutes * 60 * 1000),
+    // An hour alone, or an hour and two minute digits with or without a
+    // separator. Without a day period the hour is read on the 24-hour clock.
     parse(text) {
-      const normalized = withoutDirectionMarks(text)
-        .trim()
-        .replace(/./gu, (character) => digits.get(character) ?? character);
-      const canonical = parseCanonicalTime(normalized);
-      if (canonical !== undefined) {
-        return canonical;
+      let rest = compact(text).replace(/./gu, (character) => digits.get(character) ?? character);
+      let period: number | undefined;
+      periods.forEach((names, index) => {
+        const name = names.find((item) => item && (rest.startsWith(item) || rest.endsWith(item)));
+        if (period === undefined && name) {
+          period = index;
+          rest = rest.replace(name, '');
+        }
+      });
+      for (const { value } of literals) {
+        rest = rest.replace(compact(value), value === separator ? ':' : '');
       }
-
-      const parts = normalized.split(/([0-9]+)/u);
-      const [before = '', first = '', between = '', second = '', after = ''] = parts;
-      const [hourText, minuteText] = hourFirst ? [first, second] : [second, first];
-      if (parts.length !== 5 || hourText.length > 2 || minuteText.length !== 2) {
-        return looseTime(normalizeLiteral(normalized), periods);
+      const match = /^(\d{1,2})(?:[.:h]?(\d{2})|h)?$/u.exec(rest);
+      if (!match) return undefined;
+      let hour = Number(match[1]);
+      const minute = Number(match[2] ?? 0);
+      if (period !== undefined) {
+        if (hour > 12 || (hour === 0 && hourCycle !== 'h11')) return undefined;
+        hour = (hour % 12) + period * 12;
+      } else if (hour === 24 && hourCycle === 'h24') {
+        hour = 0;
       }
-      const [prefix, separator, suffix] = [before, between, after].map(normalizeLiteral);
-      const period = patterns.findIndex(
-        ([start, split, end]) => start === prefix && split === separator && end === suffix,
-      );
-      const hour = Number(hourText);
-      const minute = Number(minuteText);
-      if (period === -1 || hour < minHour || hour > maxHour || minute >= 60) {
-        return looseTime(normalizeLiteral(normalized), periods);
-      }
-      return ((hour % cycle) + period * 12) * MINUTES_IN_HOUR + minute;
+      return hour > 23 || minute >= MINUTES_IN_HOUR ? undefined : hour * MINUTES_IN_HOUR + minute;
     },
   };
 }
