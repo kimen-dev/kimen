@@ -69,3 +69,9 @@ Feature: ki-time-input collects a local time of day
     When the accessibility tree is queried
     Then it exposes the field named after its label
     And the label is out of view while the help text stays visible
+
+  # S15
+  Scenario: A shorthand time becomes the canonical time
+    Given an empty time field in Spanish
+    When the person types "930" and leaves the field
+    Then the committed value is "09:30" and the field shows it as a Spanish time
