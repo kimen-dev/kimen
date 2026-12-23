@@ -455,24 +455,27 @@ export class KiAudio {
             </div>
           </div>
           <div class="controls">
-            <select
-              part="speed"
-              tabindex={0}
-              aria-label={this.t('speedLabel')}
-              disabled={!source}
-              ref={(select) => {
-                // Stencil runs the ref after patching the options.
-                const value = String(this.rate);
-                if (select && select.value !== value) select.value = value;
-              }}
-              onChange={this.selectRate}
-            >
-              {this.choices.map((rate) => (
-                <option key={rate} value={String(rate)}>
-                  {`${String(rate)}×`}
-                </option>
-              ))}
-            </select>
+            <span class="speed">
+              <select
+                part="speed"
+                tabindex={0}
+                aria-label={this.t('speedLabel')}
+                disabled={!source}
+                ref={(select) => {
+                  // Stencil runs the ref after patching the options.
+                  const value = String(this.rate);
+                  if (select && select.value !== value) select.value = value;
+                }}
+                onChange={this.selectRate}
+              >
+                {this.choices.map((rate) => (
+                  <option key={rate} value={String(rate)}>
+                    {`${String(rate)}×`}
+                  </option>
+                ))}
+              </select>
+              <span class="speed-chevron" aria-hidden="true" />
+            </span>
             <button
               part="mute"
               type="button"

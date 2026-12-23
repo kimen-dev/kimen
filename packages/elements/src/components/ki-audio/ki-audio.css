@@ -155,10 +155,43 @@
   cursor: pointer;
 }
 
+.speed {
+  position: relative;
+  display: grid;
+}
+
 [part="speed"] {
+  appearance: none;
+  padding-inline-end: calc(var(--ki-spacing-action-inset) + var(--ki-select-sm-indicator-size));
   border-color: var(--ki-audio-speed-border);
   background-color: var(--ki-audio-speed-bg);
   color: var(--ki-audio-speed-fg);
+}
+
+/* The chevron of ki-select: a square with two of its borders, turned. */
+.speed-chevron {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--ki-spacing-action-inset);
+  display: flex;
+  inline-size: var(--ki-select-sm-indicator-size);
+  color: var(--ki-audio-speed-fg);
+  pointer-events: none;
+}
+
+.speed-chevron::before {
+  content: "";
+  box-sizing: border-box;
+  inline-size: var(--ki-select-indicator-glyph-size);
+  block-size: var(--ki-select-indicator-glyph-size);
+  margin: auto;
+  border-block-end: var(--ki-select-border-width) solid currentcolor;
+  border-inline-end: var(--ki-select-border-width) solid currentcolor;
+  transform: rotate(45deg) translateY(-25%);
+}
+
+[part="speed"]:disabled + .speed-chevron {
+  color: var(--ki-button-quaternary-neutral-disabled-fg);
 }
 
 [part="play"],
@@ -284,6 +317,10 @@
   [part="mute"]:disabled,
   [part="speed"]:disabled {
     border-color: GrayText;
+  }
+
+  .speed-chevron {
+    color: ButtonText;
   }
 
   [part="track"] {

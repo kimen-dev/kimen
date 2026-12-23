@@ -617,3 +617,24 @@ it('paints the seek thumb with the 6px onmars slider corners', async () => {
   expect(before === (await paint('6px')), 'seek thumb with 6px corners').toBe(true);
   expect(before === (await paint('50%')), 'seek thumb with circular corners').toBe(false);
 });
+
+it('draws the speed picker with the chevron of ki-select, not the native arrow', async () => {
+  const host = await mount({ src: '/missing.mp3' });
+  const speed = () => host.shadowRoot?.querySelector<HTMLSelectElement>('[part="speed"]');
+  await expect.poll(speed).toBeTruthy();
+  const select = found(speed());
+  expect(getComputedStyle(select).appearance).toBe('none');
+  const chevron = found(host.shadowRoot?.querySelector<HTMLElement>('.speed-chevron'));
+  const box = select.getBoundingClientRect();
+  const mark = chevron.getBoundingClientRect();
+  expect(mark.width).toBeGreaterThan(0);
+  expect(mark.right).toBeLessThanOrEqual(box.right);
+  expect(mark.left).toBeGreaterThan(box.left);
+  expect(getComputedStyle(chevron).pointerEvents).toBe('none');
+});
+
+/** The value a query found; a missing element fails the test. */
+function found<T>(value: T | null | undefined): T {
+  if (value == null) throw new Error('Expected the element to be rendered');
+  return value;
+}
