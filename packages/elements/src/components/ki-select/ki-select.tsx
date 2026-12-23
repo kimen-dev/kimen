@@ -695,15 +695,11 @@ export class KiSelect {
       return;
     }
 
-    // Tab keeps its default, so focus moves on after the choice is committed.
-    if (intent === 'tab') {
-      if (this.activeRow) this.commit(this.highlightedOption);
-      this.close();
-      return;
-    }
-    event.preventDefault();
+    // Tab commits the highlight and keeps its default, so focus moves on.
+    if (intent === 'tab') this.commit(this.highlightedOption);
+    else event.preventDefault();
 
-    if (intent === 'close') {
+    if (intent === 'close' || intent === 'tab') {
       this.close();
       return;
     }
