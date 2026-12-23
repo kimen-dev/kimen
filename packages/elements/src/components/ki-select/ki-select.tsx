@@ -123,7 +123,7 @@ interface CommitState {
  *
  * On web, closed-state typeahead opens the list on the matching enabled option.
  * Typing refines the highlighted choice by prefix. Enter or Space commits it,
- * and so does Tab or Shift+Tab, which then moves focus on. Escape discards it.
+ * as does Tab or Shift+Tab, which then moves focus on; Escape discards it.
  *
  * Options may sit under a `ki-option-group` heading. A heading is announced as
  * the name of its group and is never highlighted, chosen or matched by typeahead.
