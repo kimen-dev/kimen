@@ -21,27 +21,17 @@ button[data-icon-only] {
   padding-inline: 0;
 }
 
-/* ki-button's outline paint: its palette comes with ki-button.css, and these rules apply it without
- * the toggle sheet, which holds the rest of the button's selection states. */
-:host([variant="outline"]) button:enabled {
-  --_ki-button-bg: var(--_ki-button-unselected-bg);
-  --_ki-button-fg: var(--_ki-button-unselected-fg);
-  --_ki-button-border: var(--_ki-button-outline-border);
+/* ki-button's outline paint, from the palette ki-button.css already sets, without the toggle sheet:
+ * flat at rest and on hover, with no bevel, shadow, overlay or backdrop. */
+:host([variant="outline"]) {
+  --_ki-button-rest-bg: var(--_ki-button-unselected-bg);
+  --_ki-button-rest-fg: var(--_ki-button-unselected-fg);
+  --_ki-button-rest-border: var(--_ki-button-outline-border);
   --_ki-button-border-bottom: var(--_ki-button-border);
-
-  /* No bevel, shadow, overlay or backdrop: each falls back to none. */
-  --_ki-button-shadow: initial;
-  --_ki-button-overlay-image: initial;
+  --_ki-button-rest-shadow: initial;
+  --_ki-button-hover-shadow: initial;
+  --_ki-button-hover-overlay: initial;
   --_ki-button-backdrop-filter: initial;
-}
-
-@media (hover: hover) {
-  /* Pressing returns to the resting paint. */
-  :host([variant="outline"]:hover) button:enabled:not(:active, [data-ki-pressed]) {
-    --_ki-button-bg: var(--_ki-button-hover-bg);
-    --_ki-button-fg: var(--_ki-button-hover-fg);
-    --_ki-button-border: var(--_ki-button-hover-border);
-  }
 }
 
 [part="icon"] {
