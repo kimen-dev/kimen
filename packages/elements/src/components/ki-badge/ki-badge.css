@@ -114,10 +114,9 @@
   white-space: nowrap;
 }
 
-/* A label longer than the room given ends in an ellipsis. The slot is the box
-   that clips, as text-overflow does not reach into a flex container. */
-slot {
-  display: block;
+/* A label longer than the room given ends in an ellipsis. It has a box of its
+   own, as text-overflow does not reach into a flex container. */
+.label {
   min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;

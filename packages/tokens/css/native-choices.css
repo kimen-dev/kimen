@@ -401,6 +401,11 @@ label[data-ki-choice="checkbox"]:has(> input:disabled:checked) {
   --_ki-native-choice-mark: var(--ki-checkbox-checked-disabled-fg);
 }
 
+/* As in ki-radio, an option that cannot be chosen reads as unavailable. */
+label[data-ki-choice="radio"]:has(> input:disabled) {
+  color: var(--ki-text-med-em);
+}
+
 label[data-ki-choice="radio"]:has(> input:where(:enabled):active:not(:checked)),
 label[data-ki-choice="radio"]:where(:active):has(> input:enabled:not(:checked)) {
   --_ki-native-choice-bg: var(--ki-radio-unselected-active-bg);

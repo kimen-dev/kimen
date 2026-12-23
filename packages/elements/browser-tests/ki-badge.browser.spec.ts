@@ -265,7 +265,7 @@ describe('badge review 0.15', () => {
     const pill = () => badge.shadowRoot?.querySelector<HTMLElement>('[part="badge"]');
     await expect.poll(pill).toBeTruthy();
     await expect.poll(() => pill()?.getBoundingClientRect().width).toBeLessThanOrEqual(200);
-    const label = found(badge.shadowRoot?.querySelector('slot'));
+    const label = found(badge.shadowRoot?.querySelector('.label'));
     expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
     expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
     const element = found(pill());

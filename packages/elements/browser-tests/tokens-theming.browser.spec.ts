@@ -37,7 +37,6 @@ const material3UnsetDefaults = [
   '--ki-search-option-line-height',
   '--ki-search-option-size',
   '--ki-search-option-touch-height',
-  '--ki-sources-summary-font-weight',
   '--ki-sources-summary-hover-bg',
   '--ki-sources-summary-hover-overlay',
   '--ki-sources-summary-layout',
