@@ -461,3 +461,35 @@ it('S14 announces a thrown host write once without falling back', async () => {
   expect(writeText).not.toHaveBeenCalled();
   expect(failed).toHaveBeenCalledOnce();
 });
+
+it.each(['onmars', 'material3'])(
+  'S15 paints the outline variant as the outline button in %s',
+  async (theme) => {
+    fixture.setAttribute('data-ki-theme', theme);
+    try {
+      const host = await mount(
+        `<ki-copy-button label="Copy link" variant="outline" value="${link}"></ki-copy-button>
+        <ki-button variant="outline">Reference</ki-button>`,
+      );
+      const reference = fixture.querySelector<HTMLElement>('ki-button');
+      if (!reference) throw new Error('Missing reference button');
+      await expect.poll(() => reference.shadowRoot?.querySelector('button')).toBeTruthy();
+      const paint = (element: HTMLElement) => {
+        const { backgroundColor, borderColor, color } = getComputedStyle(part(element, 'button'));
+        return { backgroundColor, borderColor, color };
+      };
+      await browser.emulateReducedMotion('reduce');
+      await parkPointer();
+      await expect.poll(() => paint(host)).toEqual(paint(reference));
+      expect(getComputedStyle(part(host, 'button')).boxShadow).toBe('none');
+
+      await userEvent.hover(page.getByRole('button', { name: 'Reference' }));
+      const hovered = paint(reference);
+      await userEvent.hover(page.getByRole('button', { name: 'Copy link' }));
+      await expect.poll(() => paint(host)).toEqual(hovered);
+    } finally {
+      await browser.emulateReducedMotion(null);
+      fixture.removeAttribute('data-ki-theme');
+    }
+  },
+);

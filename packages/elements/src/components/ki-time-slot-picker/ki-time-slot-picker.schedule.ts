@@ -153,9 +153,9 @@ export function appointmentFormats(
         : sameDay
           ? formatTime
           : formatRangeDay;
-      return !showOffset && typeof format.formatRange === 'function'
-        ? format.formatRange(from, to)
-        : `${format.format(from)} – ${format.format(to)}`;
+      // Not formatRange: it pads and abbreviates its own way, so the summary
+      // would read differently from the buttons.
+      return `${format.format(from)} – ${format.format(to)}`;
     },
   };
 }

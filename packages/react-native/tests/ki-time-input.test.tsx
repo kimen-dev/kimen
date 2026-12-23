@@ -44,6 +44,15 @@ it('S1 masks a compact 24-hour entry and commits the same precise minutes', asyn
   expect(change.mock.calls).toEqual([[{ value: '21:17' }]]);
 });
 
+it('S15 commits a shorthand time as the canonical value and shows it in Spanish', async () => {
+  const change = jest.fn();
+  await renderData(<KiTimeInput label="Start time" lang="es-ES" onKiChange={change} />, groups);
+  await fireEvent.changeText(editor(), '930');
+  await fireEvent(editor(), 'blur');
+  expect(change.mock.calls).toEqual([[{ value: '09:30' }]]);
+  expect(editor()).toHaveDisplayValue('9:30');
+});
+
 it('S2 shows the configured error instead of help after blur', async () => {
   await renderData(
     <KiTimeInput

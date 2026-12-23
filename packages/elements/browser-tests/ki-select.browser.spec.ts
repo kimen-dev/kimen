@@ -1703,8 +1703,17 @@ describe('ki-select in a real browser', () => {
     await userEvent.keyboard('{ArrowDown}');
     await userEvent.keyboard('{Home}');
     await userEvent.keyboard('{Tab}');
-    expect(el.value).toBe('pt');
+    expect(el.value).toBe('es');
+    expect(events).toEqual(['change', 'change']);
     expect(document.activeElement?.id).toBe('after');
+    expect(trigger(el).getAttribute('aria-expanded')).toBe('false');
+
+    // Tab on the already selected option reports no change.
+    trigger(el).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(trigger(el)).toHaveAttribute('aria-activedescendant', firstId);
+    await userEvent.keyboard('{Tab}');
+    expect(events).toEqual(['change', 'change']);
 
     const unselected = await mountSelect();
     trigger(unselected).focus();

@@ -44,8 +44,9 @@ export function CopyControl({
       ? tokens[feedback ? 'ki-copy-button-success-bg' : 'ki-copy-button-error-bg']
       : undefined;
 
-  // The shared square layout reads an icon-button size. Copy derives it from its
-  // required button group without making the icon-button group a dependency.
+  // The shared square layout reads an icon-button size and outline paint. Copy
+  // derives both from its required button group without making the icon-button
+  // group a dependency.
   const controlTheme = visible
     ? context
     : {
@@ -55,6 +56,12 @@ export function CopyControl({
           tokens: {
             ...tokens,
             [`ki-icon-button-${size}-size`]: tokens[`ki-button-${size}-height`],
+            'ki-icon-button-outline-rest-bg': tokens['ki-button-outline-rest-bg'],
+            'ki-icon-button-outline-rest-fg': tokens['ki-button-outline-rest-fg'],
+            'ki-icon-button-outline-rest-border': tokens['ki-button-outline-rest-border'],
+            'ki-icon-button-outline-hover-bg': tokens['ki-button-outline-hover-bg'],
+            'ki-icon-button-outline-hover-fg': tokens['ki-button-outline-hover-fg'],
+            'ki-icon-button-outline-hover-border': tokens['ki-button-outline-hover-border'],
           },
         },
       };
