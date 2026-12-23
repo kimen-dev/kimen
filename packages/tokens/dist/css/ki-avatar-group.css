@@ -1,9 +1,9 @@
 :where(:root),
 :where([data-ki-theme]) {
---ki-avatar-group-xxs-overlap:var(--ki-space-md);
+--ki-avatar-group-xxs-overlap:var(--ki-space-xxs);
 --ki-avatar-group-xxs-counter-padding-inline:var(--ki-space-md);
 --ki-avatar-group-xxs-counter-font-size:var(--ki-typography-size-caption-1);
---ki-avatar-group-xs-overlap:var(--ki-space-md);
+--ki-avatar-group-xs-overlap:var(--ki-space-xxs);
 --ki-avatar-group-xs-counter-padding-inline:var(--ki-space-sm);
 --ki-avatar-group-xs-counter-font-size:var(--ki-typography-size-caption-1);
 --ki-avatar-group-sm-overlap:var(--ki-space-md);

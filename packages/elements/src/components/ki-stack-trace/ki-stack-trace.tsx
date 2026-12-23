@@ -119,10 +119,10 @@ export class KiStackTrace {
             <ki-icon name="chevron-down" aria-hidden="true" size="sm" />
             {this.expanded
               ? text('hideInternalLabel', this.hideInternalLabel)
-              : text('showInternalLabel', this.showInternalLabel).replace(
-                  '{count}',
-                  String(folded),
-                )}
+              : (folded === 1 && this.showInternalLabel === 'Show {count} internal frames'
+                  ? text('showInternalLabelOne', 'Show {count} internal frame')
+                  : text('showInternalLabel', this.showInternalLabel)
+                ).replace('{count}', String(folded))}
           </button>
         )}
       </section>

@@ -151,11 +151,11 @@ Feature: Sources
     And the chevron points upward immediately
 
   # S21
-  Scenario: Material 3 retains its native summary appearance
+  Scenario: Material 3 styles the summary as a small control
     Given a closed source list in Material 3
     When the summary is displayed
-    Then it retains the native marker and body typography
-    And the summary keeps its original size and surface across pointer states
+    Then it has the Material 3 button shape and a downward chevron
+    And the summary shows a hover layer under the pointer
 
   # S22
   Scenario: The authored link owns navigation

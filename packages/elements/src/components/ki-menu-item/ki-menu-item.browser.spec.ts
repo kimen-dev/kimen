@@ -32,7 +32,8 @@ it('renders the start slot and a display-only shortcut without changing the acti
 
 it('keeps punctuation after the modifier in an RTL shortcut hint', async () => {
   document.body.innerHTML = '<ki-menu-item dir="rtl" shortcut="Mod+,">Settings</ki-menu-item>';
-  const hint = page.getByText('Mod+,', { exact: true });
+  const printed = /Mac|iPhone|iPad|iPod/u.test(navigator.platform) ? '⌘,' : 'Ctrl+,';
+  const hint = page.getByText(printed, { exact: true });
   await expect.element(hint).toBeVisible();
   const text = hint.element().firstChild;
   if (!text) throw new Error('Missing shortcut text.');
@@ -47,5 +48,5 @@ it('keeps punctuation after the modifier in an RTL shortcut hint', async () => {
       .sort((a, b) => a.x - b.x)
       .map(({ character }) => character)
       .join(''),
-  ).toBe('Mod+,');
+  ).toBe(printed);
 });

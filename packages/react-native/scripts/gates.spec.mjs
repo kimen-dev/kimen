@@ -125,7 +125,7 @@ it.each([
   ['./ki-switch', 9_713, 3_982],
   ['./ki-description', 4_854, 2_094],
   ['./ki-description-list', 6_128, 2_550],
-  ['./ki-image', 7_931, 3_524],
+  ['./ki-image', 8_003, 3_608],
 ])(
   'preserves the %s footprint when unused passive focus helpers are removed',
   async (entry, rawCap, gzipCap) => {

@@ -80,7 +80,8 @@ export interface KiCheckboxGroupProps {
    */
   min?: number | undefined;
   /**
-   * Form-data key repeated for each selected option.
+   * Form-data key repeated for each selected option. Leave it out
+   * and every choice goes in under the key it declares itself.
    */
   name?: string | undefined;
   /**

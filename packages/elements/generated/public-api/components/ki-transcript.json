@@ -243,6 +243,14 @@
         "required": false,
         "type": null
       },
+      "--ki-layout-spacing-xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xl spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-layout-spacing-xs": {
         "default": null,
         "deprecatedSince": null,

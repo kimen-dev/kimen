@@ -366,3 +366,9 @@ Feature: Tree exposes an expandable hierarchy
     When an assistive technology user inspects Setup
     Then Setup has no description
     And its row reserves no space at the end
+
+  # S47
+  Scenario: A tree box matches the checkbox
+    Given a multiple-selection tree next to a checkbox
+    When a row is checked, mixed or unchecked
+    Then its box is painted as the checkbox in the same state

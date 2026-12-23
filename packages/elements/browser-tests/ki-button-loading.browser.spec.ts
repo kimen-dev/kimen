@@ -14,6 +14,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement as defineKiButton } from '../dist/components/ki-button.js';
 import { defineCustomElement as defineKiIconButton } from '../dist/components/ki-icon-button.js';
 import { expectAccessible, parkPointer } from './axe';
+import { paintedRing } from './painted-ring';
 import {
   contrast,
   over,
@@ -23,6 +24,7 @@ import {
   surfaceOf,
   type Theme,
   themeDocument,
+  settleAnimations,
 } from './modes';
 
 interface AxNode {
@@ -507,6 +509,35 @@ describe('assistive technology learns the action is in progress', () => {
       }
     },
   );
+});
+
+describe('the spinner paints its quarter of the ring', () => {
+  // Resized well past its tokens, so the arc reads finely from the pixels.
+  it.each([64, 96])('S2 the spinner arc is a quarter turn at %ipx', async (px) => {
+    const fixture = await mount(`
+      <style>
+        ki-button::part(button) { background: rgb(255 255 255); color: rgb(255 0 0); }
+        ki-button::part(spinner) {
+          animation: none;
+          inline-size: ${String(px)}px;
+          block-size: ${String(px)}px;
+        }
+      </style>
+      <ki-button loading>Save</ki-button>`);
+    const spinner = found(
+      spinnerOf(found(fixture.querySelector<LoadingButton>('ki-button'), 'the button')),
+      'the spinner',
+    );
+    await settleAnimations();
+    const box = spinner.getBoundingClientRect().width;
+    const stroke = Number.parseFloat(
+      getComputedStyle(found(spinner.querySelector('circle'), 'the ring')).strokeWidth,
+    );
+    // The ring's radius is 45% of the box; the round caps add one stroke.
+    const expected = 25 + (stroke / (2 * Math.PI * box * 0.45)) * 100;
+    const ring = await paintedRing(spinner, box - box * 0.9);
+    expect(Math.abs(ring.arc - expected), String(ring.arc)).toBeLessThanOrEqual(4);
+  });
 });
 
 describe('the spinner follows the user motion preference', () => {

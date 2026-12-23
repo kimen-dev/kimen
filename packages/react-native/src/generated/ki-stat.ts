@@ -13,9 +13,11 @@ import type { ReactNode } from "react";
  */
 export interface KiStatProps {
   /**
-   * Optional finite change. Its sign determines the trend and its magnitude is displayed.
+   * Optional change. The sign of a number determines the trend and its
+   * magnitude is displayed. A string that is not one number is shown as
+   * written, with no trend.
    */
-  delta?: number | undefined;
+  delta?: number | string | undefined;
   /**
    * Number-format options for the change. Defaults to format. Set this property to an Intl options object.
    */
@@ -55,9 +57,11 @@ export interface KiStatProps {
    */
   upLabel?: string;
   /**
-   * Current finite reading.
+   * Current reading. A number, or a string holding one in decimal notation, is
+   * formatted for the locale and keeps a written plus sign. Any other string,
+   * such as "12,5" or "n/a", is shown as written.
    */
-  value: number;
+  value: number | string;
   /**
    * An optional sparkline after the summary. Give informative
    * charts a textual equivalent, and hide charts that repeat the summary.

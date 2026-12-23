@@ -239,8 +239,8 @@ const messages: LocaleMessages = {
   'ki-data-table': {
     actionsLabel: 'Acciones',
     bulkActionsLabel: 'Acciones en lote',
-    clearFiltersLabel: 'Borrar filtros',
-    clearSelectionLabel: 'Borrar selección',
+    clearFiltersLabel: 'Quitar filtros',
+    clearSelectionLabel: 'Quitar selección',
     compactPageLabel: 'Página {page} de {pages}',
     emptyDescriptionLabel: 'Revisa la ortografía o quita un filtro.',
     emptyLabel: 'No hay filas que coincidan',
@@ -257,6 +257,7 @@ const messages: LocaleMessages = {
     searchPlaceholderLabel: 'Buscar',
     selectAllLabel: 'Seleccionar todas las filas de esta página',
     selectionCountLabel: '{count} seleccionados',
+    selectionCountLabelOne: '{count} seleccionado',
     trendLabel: 'Tendencia: {values}',
   },
   'ki-date-picker': {
@@ -349,12 +350,13 @@ const messages: LocaleMessages = {
   },
   'ki-filter-bar': {
     appliedLabel: 'Filtros aplicados',
-    clearLabel: 'Borrar todo',
+    clearLabel: 'Quitar filtros',
     closeLabel: 'Cerrar',
     label: 'Filtros',
     removeLabel: 'Quitar {label}',
     resultsLabel: '{count} resultados',
     searchLabel: 'Buscar',
+    resultsLabelOne: '{count} resultado',
     timeRangeLabel: 'Intervalo de tiempo',
   },
   'ki-form': {
@@ -446,6 +448,7 @@ const messages: LocaleMessages = {
   },
   'ki-mobile-nav-item': {
     countLabel: '{count} nuevos',
+    countLabelOne: '{count} nuevo',
     fallbackLabel: 'Destino {destination}',
   },
   'ki-notification-center': {
@@ -481,6 +484,7 @@ const messages: LocaleMessages = {
     approvalLabel: 'Requiere aprobación',
     approveLabel: 'Aprobar {plan}',
     countLabel: '{done} de {total} hechos',
+    countLabelOne: '{done} de {total} hecho',
     editLabel: 'Editar {plan}',
     heading: 'Plan',
     progressLabel: 'Progreso del plan',
@@ -583,6 +587,7 @@ const messages: LocaleMessages = {
   },
   'ki-sidebar-item': {
     countLabel: '{label}, {count} nuevos',
+    countLabelOne: '{label}, {count} nuevo',
   },
   'ki-slider': {
     label: 'Control deslizante',
@@ -613,6 +618,7 @@ const messages: LocaleMessages = {
     hideInternalLabel: 'Ocultar los marcos internos',
     label: 'Traza de pila',
     showInternalLabel: 'Mostrar {count} marcos internos',
+    showInternalLabelOne: 'Mostrar {count} marco interno',
   },
   'ki-stat': {
     downLabel: 'bajada',
@@ -764,6 +770,9 @@ const messages: LocaleMessages = {
     systemLabel: 'Sistema',
     themeLabel: 'Tema',
     triggerLabel: 'Cuenta: {name}',
+  },
+  'ki-video': {
+    errorLabel: 'No se ha podido reproducir el vídeo',
   },
   'ki-voice-input': {
     addedLabel: 'Añadido al mensaje',

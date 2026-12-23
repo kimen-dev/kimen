@@ -932,3 +932,16 @@ it('S49 uses the onmars body text weight', async () => {
   await expect.poll(() => host.shadowRoot?.querySelector('[part="message"]')).toBeTruthy();
   expectTextWeight(required(host.shadowRoot?.querySelector('[part="message"]')), 'body');
 });
+
+describe('toast review 0.15', () => {
+  it('draws the neutral tone with an information glyph', async () => {
+    const toast = document.createElement('ki-toast');
+    toast.textContent = 'Saved';
+    document.body.append(toast);
+    const glyph = () => toast.shadowRoot?.querySelector('[part="icon"] path')?.getAttribute('d');
+    await expect.poll(glyph).toBeTruthy();
+    // A stem and a dot, like the information glyph; not a ring around a filled disc.
+    expect(glyph()).toContain('h1.5v');
+    toast.remove();
+  });
+});

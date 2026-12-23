@@ -544,3 +544,27 @@ it('S14 follows a changed reference to the question on the page', async () => {
   );
   await expect.element(option('Europe')).toBeVisible();
 });
+
+it('S4 submits each value once: under the group name, else under its own', async () => {
+  const choices = `
+    <ki-checkbox name="europe" value="eu" checked>Europe</ki-checkbox>
+    <ki-checkbox name="americas" value="am">Americas</ki-checkbox>`;
+  const { form, group } = await mount({ choices });
+  const entries = () =>
+    [...new FormData(form)].map(
+      ([key, value]) => `${key}=${typeof value === 'string' ? value : ''}`,
+    );
+  await expect.poll(entries).toEqual(['regions=eu']);
+
+  group.removeAttribute('name');
+  await expect.poll(entries).toEqual(['europe=eu']);
+  await option('Americas').click();
+  await expect.poll(entries).toEqual(['europe=eu', 'americas=am']);
+
+  group.setAttribute('name', 'regions');
+  await expect.poll(entries).toEqual(['regions=eu', 'regions=am']);
+
+  group.removeAttribute('name');
+  group.disabled = true;
+  await expect.poll(entries).toEqual([]);
+});

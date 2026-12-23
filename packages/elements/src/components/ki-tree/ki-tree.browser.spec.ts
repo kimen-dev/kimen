@@ -646,3 +646,44 @@ it('S29 uses the onmars card surface', async () => {
   await expect.poll(() => host?.shadowRoot?.querySelector('[part="base"]')).toBeTruthy();
   expectCardSurface(required(host?.shadowRoot?.querySelector('[part="base"]')));
 });
+
+it.each(['true', 'mixed', 'false'])('S47 draws a %s box as ki-checkbox does', async (state) => {
+  await browser.emulateReducedMotion('reduce');
+  try {
+    const children =
+      state === 'mixed'
+        ? '<ki-tree-item id="one" selected>One</ki-tree-item><ki-tree-item id="two">Two</ki-tree-item>'
+        : '';
+    mount(
+      `<ki-tree-item id="row" expanded ${state === 'true' ? 'selected' : ''}>Row${children}</ki-tree-item>`,
+      'selection="multiple"',
+    );
+    const checkbox = document.createElement('ki-checkbox');
+    checkbox.checked = state === 'true';
+    checkbox.indeterminate = state === 'mixed';
+    checkbox.textContent = 'Row';
+    fixture.append(checkbox);
+    await expectRowState('row', 'aria-checked', state);
+    const paint = (element: Element | null | undefined) => {
+      if (!element) return null;
+      const style = getComputedStyle(element);
+      // A clear border shows the fill behind it.
+      const clear = /^rgba\(.*, 0\)$/.test(style.borderTopColor);
+      return [style.backgroundColor, clear ? style.backgroundColor : style.borderTopColor];
+    };
+    const control = () => checkbox.shadowRoot?.querySelector('[part="control"]');
+    await expect.poll(control).toBeInstanceOf(HTMLElement);
+    const box = () => paintedPart('row', 'checkbox').querySelector('.box');
+    await expect.poll(() => paint(box())).toEqual(paint(control()));
+    // The mark is centred, inside the edges of its box.
+    const mark = box()?.querySelector(state === 'mixed' ? '.mixed' : '.checked');
+    if (state === 'false' || !mark) return;
+    const outer = required(box()).getBoundingClientRect();
+    const inner = mark.getBoundingClientRect();
+    expect(inner.width).toBeLessThan(outer.width);
+    expect(inner.left - outer.left).toBeCloseTo(outer.right - inner.right, 1);
+    expect(inner.top - outer.top).toBeCloseTo(outer.bottom - inner.bottom, 1);
+  } finally {
+    await browser.emulateReducedMotion(null);
+  }
+});

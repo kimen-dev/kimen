@@ -167,8 +167,8 @@
       },
       "readonly": {
         "bg": {
-          "$value": "{ki.surface.s0}",
-          "$description": "color used by the textarea component for readonly background."
+          "$value": "{ki.input.readonly.bg}",
+          "$description": "Fill of a readonly textarea: the one a readonly text field takes."
         },
         "fg": {
           "$value": "{ki.text.high-em}",

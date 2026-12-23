@@ -555,10 +555,26 @@
         "required": false,
         "type": null
       },
+      "--ki-outline-control": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-surface-disabled-low-em": {
         "default": null,
         "deprecatedSince": null,
         "description": "semantic color for surface disabled low em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s0": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s0.",
         "replacement": null,
         "required": false,
         "type": null

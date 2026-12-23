@@ -14,12 +14,19 @@ Feature: Field validation API
       And the control reports the reason "value missing" with a message
 
       Examples:
-        | control        |
-        | ki-input       |
-        | ki-textarea    |
-        | ki-select      |
-        | ki-checkbox    |
-        | ki-radio-group |
+        | control         |
+        | ki-input        |
+        | ki-textarea     |
+        | ki-select       |
+        | ki-checkbox     |
+        | ki-radio-group  |
+        | ki-color-picker |
+        | ki-combobox     |
+        | ki-date-picker  |
+        | ki-file-upload  |
+        | ki-list         |
+        | ki-number-input |
+        | ki-rating       |
 
     # S2
     Scenario: A disabled control takes no part in validation
@@ -27,6 +34,12 @@ Feature: Field validation API
       When the application checks the control's validity
       Then the check answers "valid"
       And the control reports that it does not take part in validation
+
+    # S8
+    Scenario: A control that always holds a value answers that it is valid
+      Given a ki-slider labeled "Answer"
+      When the application checks the control's validity
+      Then the check answers "valid" with an empty message
 
   Rule: The application can set an error of its own on a control
 

@@ -12,7 +12,7 @@
 }
 
 [part="label"] {
-  color: var(--ki-text-high-em);
+  color: var(--ki-input-rest-label-fg, var(--ki-text-high-em));
   font-weight: var(--ki-typography-weight-body-medium);
 }
 
@@ -38,10 +38,6 @@
 
 [part="field"]:has([aria-invalid="true"]) {
   border-color: var(--ki-outline-danger-high-em);
-}
-
-[part="field"]:has(input:disabled) {
-  color: var(--ki-text-supporting);
 }
 
 [part="field"]:has([part="input"]:focus-visible) {
@@ -167,26 +163,16 @@
   min-inline-size: 0;
 }
 
-[part="description"],
-[part="help"],
-[part="error"] {
+[part="description"] {
   color: var(--ki-text-supporting);
   font-size: var(--ki-typography-size-caption-2);
   line-height: var(--ki-typography-line-height-caption-2);
-}
-
-[part="error"] {
-  color: var(--ki-text-danger-high-em);
 }
 
 [part="help"],
 [part="error"] {
   contain: inline-size;
   overflow-wrap: anywhere;
-}
-
-[part="error"]:empty {
-  position: absolute;
 }
 
 mark {
@@ -269,4 +255,27 @@ ki-icon {
   [part="remove"]:disabled {
     color: GrayText;
   }
+}
+
+/* The disabled treatment of a text field (ki-input). */
+:host(:disabled) [part="label"] {
+  color: var(--ki-input-disabled-label-fg);
+}
+
+:host(:disabled) [part="field"] {
+  background-color: var(--ki-input-disabled-bg);
+  border-color: var(--ki-input-disabled-border);
+  color: var(--ki-input-disabled-fg);
+}
+
+:host(:disabled) [part="input"]::placeholder {
+  color: var(--ki-input-disabled-placeholder-fg);
+}
+
+:host(:disabled) [part="tag"] {
+  color: var(--ki-input-disabled-fg);
+}
+
+:host(:disabled) {
+  --_ki-field-help-fg: var(--ki-input-disabled-label-fg);
 }

@@ -25,7 +25,7 @@
       "material3": 17
     },
     "worstCase": {
-      "brotli": 15390
+      "brotli": 15515
     },
     "mcpAppsData": {
       "raw": 255,
@@ -41,7 +41,7 @@
       "tenComponents": 64
     },
     "marginal": {
-      "brotli": 8834
+      "brotli": 8970
     }
   }
 }

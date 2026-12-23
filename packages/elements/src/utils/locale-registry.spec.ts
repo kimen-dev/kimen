@@ -139,3 +139,12 @@ describe('S9: text with a placeholder keeps its values', () => {
     expect(template.replace('{row}', 'Ana')).toBe('Seleccionar Ana');
   });
 });
+
+describe('text for a count of one', () => {
+  it('uses the counted text of a pack that has no text for one', () => {
+    registerLocale('fr', { 'ki-filter-bar': { resultsLabel: '{count} résultats' } });
+    const one = en['ki-filter-bar']?.resultsLabelOne ?? '';
+    expect(localizeText('ki-filter-bar', 'resultsLabelOne', one, 'fr')).toBe('{count} résultats');
+    expect(localizeText('ki-filter-bar', 'resultsLabelOne', one, 'es')).toBe('{count} resultado');
+  });
+});

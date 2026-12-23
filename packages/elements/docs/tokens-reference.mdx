@@ -15,7 +15,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 > `packages/tokens/tokens/`. Regenerate it after changing token sources with
 > `pnpm --filter @kimen/tokens run reference` and commit the result.
 
-The value tables list 615 semantic and 3082
+The value tables list 615 semantic and 3083
 component tokens with their resolved **onmars light** values. The names and
 descriptions apply across schemes and themes. See *Docs → Tokens & theming*
 for the rules on choosing palette, semantic and component overrides.
@@ -1142,10 +1142,10 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-avatar-group-xl-overlap` | `0.75rem` | dimension used by the avatar group component for the xl member overlap (the exact -12px on the 56px Avatar_group frame 10090:2973). |
 | `--ki-avatar-group-xs-counter-font-size` | `0.6875rem` | dimension used by the avatar group component for the xs counter text (synthesized 24px step following the avatar xs initials size, declared for founder review). |
 | `--ki-avatar-group-xs-counter-padding-inline` | `0.375rem` | dimension used by the avatar group component for the xs counter inline padding (synthesized 24px step extending the verified 8/10/12/14 ramp, declared for founder review). |
-| `--ki-avatar-group-xs-overlap` | `0.5rem` | Overlap between xs avatars (8px for the default 24px members). |
+| `--ki-avatar-group-xs-overlap` | `0.125rem` | Overlap between xs avatars. 2px keeps the initials of the next 24px member clear. |
 | `--ki-avatar-group-xxs-counter-font-size` | `0.6875rem` | dimension used by the avatar group component for the xxs counter text: no counter exists on the 20px frame, so the value follows the avatar xxs initials step (synthesized, declared for founder review). |
 | `--ki-avatar-group-xxs-counter-padding-inline` | `0.5rem` | Inline padding for the xxs overflow counter. Allow room for the plus sign clear of the adjacent avatar. |
-| `--ki-avatar-group-xxs-overlap` | `0.5rem` | Overlap between xxs avatars. The default stacks 20px members with an 8px overlap. |
+| `--ki-avatar-group-xxs-overlap` | `0.125rem` | Overlap between xxs avatars. 2px keeps the initials of the next 20px member clear. |
 
 ### `ki-badge`
 
@@ -1474,7 +1474,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-button-sm-radius` | `8px` | Corner radius for sm buttons, linked to the component radius scale. |
 | `--ki-button-sm-spinner-size` | `1rem` | 16px loading spinner for sm buttons. It takes the place of the button content. |
 | `--ki-button-spinner-duration` | `1600ms` | duration used by the button and icon button components for one turn of the loading spinner (the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference. |
-| `--ki-button-spinner-stroke-width` | `0.125rem` | dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a non-scaling stroke of this width). |
+| `--ki-button-spinner-stroke-width` | `0.125rem` | dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a stroke of this width at every size). |
 | `--ki-button-tertiary-active-shadow` | `0 0 rgba(0, 0, 0, 0)` | Shadow of a pressed tertiary button. |
 | `--ki-button-tertiary-danger-active-bg` | `#ffebec` | Fill of a pressed tertiary danger button. |
 | `--ki-button-tertiary-danger-active-border` | `rgba(24, 22, 19, 0.14)` | Edge of a pressed tertiary danger button. |
@@ -1594,9 +1594,9 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-card-body-padding` | `1rem` | dimension used by the card component for body padding. |
 | `--ki-card-border-color` | `rgba(24, 22, 19, 0.1)` | Card border color. Set the border width to show an edge. |
 | `--ki-card-border-width` | `1px` | dimension used by the card component for border width. |
-| `--ki-card-elevated-bg` | `#f9f7f4` | Raised card background. |
+| `--ki-card-elevated-bg` | `#ffffff` | Raised card background. |
 | `--ki-card-elevated-fg` | `#181613` | Text on the elevated card background. |
-| `--ki-card-elevated-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05)` | Resting shadow for an elevated card. |
+| `--ki-card-elevated-shadow` | `0 1px 2px 0 rgba(24, 22, 19, 0.05), 0 4px 10px 0 rgba(24, 22, 19, 0.06), 0 3px 8px 0 transparent` | Resting shadow for an elevated card. |
 | `--ki-card-elevation` | `0 0 #0000` | Resting card shadow. Raise it to lift the card off the page. |
 | `--ki-card-fg` | `#181613` | color used by the card component for foreground. |
 | `--ki-card-filled-bg` | `#f3f0eb` | Tinted card background. |
@@ -1709,18 +1709,18 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-checkbox-focus-ring-shadow` | `0 0 0 3px rgba(188, 76, 38, 0.2)` | 3px focus glow. Pair it with the opaque focus indicator. |
 | `--ki-checkbox-focus-ring-width` | `0.125rem` | dimension used by the checkbox component for focus ring width. |
 | `--ki-checkbox-gap` | `0.75rem` | 12px gap between the medium checkbox and its label. |
-| `--ki-checkbox-indeterminate-active-bg` | `#ffebe5` | Mixed-state fill (active), with 20% brand tint in light mode and 56% in dark mode. |
-| `--ki-checkbox-indeterminate-active-border` | `#bc4c26` | Mixed-state border color (active). Keep at least 3:1 against adjacent surfaces. |
-| `--ki-checkbox-indeterminate-active-fg` | `#ad411c` | Mixed-state dash color (active). Keep at least 3:1 against the tinted fill. |
+| `--ki-checkbox-indeterminate-active-bg` | `#1d1a16` | Partial selection shares the fill of the checked box: both are a control that is on. |
+| `--ki-checkbox-indeterminate-active-border` | `rgba(255, 255, 255, 0)` | Partial selection shares the edge of the checked box: both are a control that is on. |
+| `--ki-checkbox-indeterminate-active-fg` | `#ffffff` | Partial selection shares the mark ink of the checked box: both are a control that is on. |
 | `--ki-checkbox-indeterminate-disabled-bg` | `#e0dcd4` | Indeterminate disabled background. |
 | `--ki-checkbox-indeterminate-disabled-border` | `rgba(255, 255, 255, 0)` | color used by the checkbox component for indeterminate disabled border. |
 | `--ki-checkbox-indeterminate-disabled-fg` | `#cbc7bf` | Indeterminate disabled mark color. |
-| `--ki-checkbox-indeterminate-hover-bg` | `#ffebe5` | Mixed-state fill (hover), with 20% brand tint in light mode and 56% in dark mode. |
-| `--ki-checkbox-indeterminate-hover-border` | `#bc4c26` | Mixed-state border color (hover). Keep at least 3:1 against adjacent surfaces. |
-| `--ki-checkbox-indeterminate-hover-fg` | `#ad411c` | Mixed-state dash color (hover). Keep at least 3:1 against the tinted fill. |
-| `--ki-checkbox-indeterminate-rest-bg` | `#ffebe5` | Mixed-state fill (rest), with 20% brand tint in light mode and 56% in dark mode. |
-| `--ki-checkbox-indeterminate-rest-border` | `#bc4c26` | Mixed-state border color (rest). Keep at least 3:1 against adjacent surfaces. |
-| `--ki-checkbox-indeterminate-rest-fg` | `#ad411c` | Mixed-state dash color (rest). Keep at least 3:1 against the tinted fill. |
+| `--ki-checkbox-indeterminate-hover-bg` | `#35322e` | Partial selection shares the fill of the checked box: both are a control that is on. |
+| `--ki-checkbox-indeterminate-hover-border` | `rgba(255, 255, 255, 0)` | Partial selection shares the edge of the checked box: both are a control that is on. |
+| `--ki-checkbox-indeterminate-hover-fg` | `#ffffff` | Partial selection shares the mark ink of the checked box: both are a control that is on. |
+| `--ki-checkbox-indeterminate-rest-bg` | `#1d1a16` | Partial selection shares the fill of the checked box: both are a control that is on. |
+| `--ki-checkbox-indeterminate-rest-border` | `rgba(255, 255, 255, 0)` | Partial selection shares the edge of the checked box: both are a control that is on. |
+| `--ki-checkbox-indeterminate-rest-fg` | `#ffffff` | Partial selection shares the mark ink of the checked box: both are a control that is on. |
 | `--ki-checkbox-invalid-bg` | `#ffebec` | color used by the checkbox component for invalid background. |
 | `--ki-checkbox-invalid-border` | `#ef4e69` | color used by the checkbox component for invalid border. |
 | `--ki-checkbox-invalid-fg` | `#c21a45` | color used by the checkbox component for invalid foreground. |
@@ -1858,7 +1858,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-code-input-border` | `#86827b` | Resting code cell boundary. |
 | `--ki-code-input-cell-size` | `3rem` | Default code cell edge before applying control density. |
 | `--ki-code-input-cell-size-sm` | `2.5rem` | Small code cell edge before applying control density. |
-| `--ki-code-input-disabled-fg` | `#5e5953` | Code character ink while the field is disabled. |
+| `--ki-code-input-disabled-fg` | `#cbc7bf` | Ink of a disabled code: the one a disabled text field takes. |
 | `--ki-code-input-error-border` | `#ef4e69` | Code cell boundary after failed validation. |
 | `--ki-code-input-fg` | `#181613` | Resting code character ink. |
 | `--ki-code-input-font-size` | `1.125rem` | Code character size. |
@@ -3186,6 +3186,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-prompt-input-bg-image` | `none` | Optional background image painted above the composer surface. |
 | `--ki-prompt-input-border` | `#86827b` | Outline around the composer. |
 | `--ki-prompt-input-border-width` | `1px` | Outline thickness around the composer. |
+| `--ki-prompt-input-disabled-slot-opacity` | `0.35` | Opacity of the application's slotted controls in a disabled composer. |
 | `--ki-prompt-input-editor-padding-block` | `0.25rem` | Block inset for the native text field and its sizer. |
 | `--ki-prompt-input-editor-padding-inline` | `0.5rem` | Inline inset for the native text field and its sizer. |
 | `--ki-prompt-input-feedback-bg` | `#f9f7f4` | Surface immediately behind attachment rejection text. |
@@ -3302,7 +3303,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-rating-hover-bg` | `#f3f0eb` | Surface of the choice under the pointer. |
 | `--ki-rating-hover-bg-image` | `none` | Optional image over the hovered choice surface. |
 | `--ki-rating-label-bg` | `rgba(0, 0, 0, 0)` | Backdrop of the visible question. |
-| `--ki-rating-label-fg` | `#181613` | Ink of the visible question. |
+| `--ki-rating-label-fg` | `#5e5953` | Ink of the field label: the one every field label takes. |
 | `--ki-rating-label-gap` | `0.25rem` | Space between the question and scale. |
 | `--ki-rating-off-bg` | `rgba(0, 0, 0, 0)` | Backdrop of an outlined glyph. |
 | `--ki-rating-off-fg` | `#86827b` | Ink of an outlined glyph. |
@@ -3708,7 +3709,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-slider-fill-bg-image` | `none` | Optional image painted on the active rail. |
 | `--ki-slider-gap` | `0.5rem` | Gap between the slider control and its labels. |
 | `--ki-slider-label-bg` | `rgba(0, 0, 0, 0)` | Background beneath the field label. |
-| `--ki-slider-label-fg` | `#181613` | Ink of the field label. |
+| `--ki-slider-label-fg` | `#5e5953` | Ink of the field label: the one every field label takes. |
 | `--ki-slider-mark-bg` | `#86827b` | Colour of the interval and midpoint ticks. |
 | `--ki-slider-mark-width` | `1px` | Thickness of each interval tick. |
 | `--ki-slider-radius` | `1000px` | Corner radius of the rail and midpoint tick. |
@@ -4264,7 +4265,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-textarea-padding-block` | `0.5rem` | Block padding (8px). |
 | `--ki-textarea-padding-inline` | `0.75rem` | 12px inline padding of the medium text area. |
 | `--ki-textarea-radius` | `10px` | Medium field corner radius (10px), linked to the component radius scale. |
-| `--ki-textarea-readonly-bg` | `#ffffff` | color used by the textarea component for readonly background. |
+| `--ki-textarea-readonly-bg` | `#f9f7f4` | Fill of a readonly textarea: the one a readonly text field takes. |
 | `--ki-textarea-readonly-border` | `#86827b` | color used by the textarea component for readonly border. |
 | `--ki-textarea-readonly-fg` | `#181613` | color used by the textarea component for readonly foreground. |
 | `--ki-textarea-readonly-label-fg` | `#5e5953` | Field label color when read-only. |
@@ -4587,7 +4588,7 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-tree-hover-fg` | `#181613` | Text of an unselected row hovered by a fine pointer. |
 | `--ki-tree-icon-fg` | `#5e5953` | Default ink of the decorative row icons. |
 | `--ki-tree-indent` | `1.25rem` | Inline indentation per hierarchy level. |
-| `--ki-tree-item-box-radius` | `2px` | Rounding of the visual checkbox indicator. |
+| `--ki-tree-item-box-radius` | `4px` | Rounding of the visual checkbox indicator, in the proportion of ki-checkbox to its larger box. |
 | `--ki-tree-item-box-size` | `1rem` | Size of the visual checkbox indicator. |
 | `--ki-tree-item-checkbox-gap` | `0.75rem` | Space between the checkbox and the label. |
 | `--ki-tree-item-gap` | `0.25rem` | Space between an optional item icon and its label. |

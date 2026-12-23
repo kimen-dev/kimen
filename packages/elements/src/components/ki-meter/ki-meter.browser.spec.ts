@@ -118,7 +118,8 @@ it.each(
     range.selectNodeContents(reading);
     expect(range.getClientRects()).toHaveLength(1);
     expect(range.getBoundingClientRect().width).toBeLessThanOrEqual(rect.width);
-    expect(parseColor(getComputedStyle(reading).backgroundColor).a).toBe(1);
+    // The reading lies on whatever surface holds the meter: it paints none.
+    expect(parseColor(getComputedStyle(reading).backgroundColor).a).toBe(0);
 
     const edge = meter.shadowRoot?.querySelector<SVGPathElement>('.track-edge');
     const transform = edge?.getScreenCTM()?.inverse();
@@ -314,4 +315,37 @@ it('paints the bullet reference with system colors distinct from the filled bar'
   } finally {
     await media.emulateForcedColors(null);
   }
+});
+
+it.each(['light', 'dark'])(
+  'S3 keeps the gauge reading readable to an audit without a box of its own, %s',
+  async (scheme) => {
+    fixture.setAttribute('data-ki-color-scheme', scheme);
+    fixture.style.background = 'var(--ki-surface-base)';
+    mount({ label: 'Score', variant: 'gauge', unit: '', value: 88, target: 85 });
+    await expect.element(page.getByRole('meter', { name: 'Score' })).toBeVisible();
+    await expectAccessible(fixture);
+    fixture.removeAttribute('data-ki-color-scheme');
+    fixture.style.background = '';
+  },
+);
+
+it.each([120, 320])('S1 paints the whole arc below the drawing box at %ipx', async (width) => {
+  const meter = mount({ label: 'Score', variant: 'gauge', unit: '', value: 100 });
+  meter.style.inlineSize = `${String(width)}px`;
+  await expect.element(page.getByText('100', { exact: true })).toBeVisible();
+  const dial = meter.shadowRoot?.querySelector<HTMLElement>('.dial');
+  const edge = meter.shadowRoot?.querySelector<SVGPathElement>('.track-edge');
+  if (!dial || !edge) throw new Error('Missing gauge ring');
+  const box = dial.getBoundingClientRect();
+  // The path's own geometry: Firefox pads the client rect of a stroked path.
+  const shape = edge.getBBox();
+  const matrix = edge.getScreenCTM();
+  if (!matrix) throw new Error('Unrendered gauge ring');
+  const stroke = Number.parseFloat(getComputedStyle(edge).strokeWidth);
+  expect(box.height).toBeCloseTo((box.width * 78) / 136, 0);
+  expect((shape.width * Math.abs(matrix.a)) / box.width).toBeGreaterThan(0.78);
+  expect(matrix.f + (shape.y + shape.height + stroke / 2) * matrix.d).toBeLessThanOrEqual(
+    box.bottom,
+  );
 });

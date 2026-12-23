@@ -64,7 +64,7 @@
         "$description": "Complete card backdrop filter, off by default."
       },
       "elevated-bg": {
-        "$value": "{ki.surface.s1}",
+        "$value": "{ki.surface.special.light-s0-dark-s1}",
         "$description": "Raised card background."
       },
       "elevated-fg": {
@@ -72,7 +72,7 @@
         "$description": "Text on the elevated card background."
       },
       "elevated-shadow": {
-        "$value": "{ki.elevation.e1}",
+        "$value": "{ki.elevation.e2}",
         "$description": "Resting shadow for an elevated card.",
         "$type": "shadow"
       },

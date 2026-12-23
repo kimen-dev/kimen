@@ -26,13 +26,16 @@
   grid-template:
     "navigation header header" auto
     "navigation main aside" minmax(0, 1fr)
-    / auto minmax(0, 1fr) var(--_ki-app-shell-aside-track);
+    / auto minmax(var(--_ki-app-shell-main-floor, 0), 1fr) var(--_ki-app-shell-aside-track);
   min-block-size: inherit;
 }
 
-/* Only an open region takes the configured size. Without one the column stays empty. */
+/* Only an open region takes the configured size. Without one the column stays
+   empty. The size is a ceiling: where it cannot fit, as with enlarged text, the
+   region gives way before the main area falls below its share. */
 [part="frame"].has-aside {
-  --_ki-app-shell-aside-track: var(--ki-app-shell-aside-size);
+  --_ki-app-shell-main-floor: 30%;
+  --_ki-app-shell-aside-track: minmax(0, var(--ki-app-shell-aside-size));
 }
 
 [part="frame"].compact {
@@ -97,6 +100,8 @@ slot[name="header"]::slotted(ki-top-nav) {
 
 [part="aside"] {
   grid-area: aside;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   border-inline-start: var(--ki-outline-hairline-width) solid var(--ki-app-shell-divider-color);
   padding: var(--ki-app-shell-aside-padding);
 }

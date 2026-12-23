@@ -40,6 +40,10 @@ a:focus-visible,
   align-items: center;
   min-inline-size: var(--_ki-link-target, var(--ki-density-target-min));
   min-block-size: var(--_ki-link-target, var(--ki-density-target-min));
+
+  /* The fine-pointer target overhangs the line instead of growing it, so a
+   * link in a paragraph leaves the paragraph where it was. */
+  margin-block: min(0px, calc((1lh - var(--ki-density-target-min)) / 2));
 }
 
 @media (hover: hover) {

@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 import { Animated, I18nManager, Modal, Platform, Pressable, Text, TextInput } from 'react-native';
 import { first, hosts, renderThemed, styles, svgStrokeColor, themed } from './support.js';
 import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { setLocale } from '@kimen/react-native/locale';
 import { KiToolCall } from '@kimen/react-native/ki-tool-call';
 import { tokens as KiButtonTokens } from '@kimen/react-native/theme/onmars/ki-button';
 import { tokens as KiIconTokens } from '@kimen/react-native/theme/onmars/ki-icon';
@@ -508,4 +509,14 @@ it('S9 strengthens the dark disclosure enclosure in increased contrast', async (
   expect(
     formContrast(String(style.borderColor), String(style.backgroundColor), '#22201d'),
   ).toBeGreaterThanOrEqual(3);
+});
+
+it('S5 rounds the duration and writes it in the page language', async () => {
+  setLocale('es');
+  try {
+    await renderThemed(<KiToolCall name="search_docs" status="done" duration={1234} />, options);
+    expect(screen.getByRole('button', { name: /search_docs Done · 1,2\ss/u })).toBeOnTheScreen();
+  } finally {
+    setLocale(undefined);
+  }
 });

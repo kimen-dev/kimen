@@ -29,6 +29,13 @@
   block-size: auto;
 }
 
+[part="status"] {
+  margin-block-start: var(--ki-spacing-media-caption);
+  overflow-wrap: anywhere;
+  font-size: var(--ki-typography-size-caption-2);
+  line-height: var(--ki-typography-line-height-caption-2);
+}
+
 /* The button carries the scrim and the inner span carries the play surface. Auto margins center
  * the fit-content control in either direction. */
 [part="play"] {
@@ -127,7 +134,15 @@
 [part="play"]:focus-visible {
   outline: var(--ki-video-focus-ring-width) solid var(--ki-video-focus-ring-color);
   outline-offset: var(--ki-video-focus-ring-offset);
-  box-shadow: var(--ki-focus-primary);
+
+  /* The poster can be any colour, the ring's own included. A white band
+     inside the ring and a black one outside it keep 3:1 or more against
+     every image, since one of the two always does. */
+  box-shadow:
+    0 0 0 var(--ki-video-focus-ring-offset) var(--ki-surface-white),
+    0 0 0 calc(var(--ki-video-focus-ring-offset) + 2 * var(--ki-video-focus-ring-width))
+    var(--ki-surface-black),
+    var(--ki-focus-primary);
 }
 
 /* Dismissed facade (FR-002): input passes to the native player immediately;
@@ -208,5 +223,11 @@
 @container style(--ki-video-backdrop-filter: var(--_ki-backdrop-filter-default)) {
   [part="play"] {
     --_ki-video-backdrop-filter: blur(var(--ki-video-backdrop-blur));
+  }
+}
+
+@media (forced-colors: active) {
+  [part="play"]:focus-visible {
+    outline-color: Highlight;
   }
 }

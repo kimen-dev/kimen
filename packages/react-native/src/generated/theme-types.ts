@@ -2156,6 +2156,7 @@ export interface NativeComponentTokens {
   readonly "ki-prompt-input-bg": string;
   readonly "ki-prompt-input-border": string;
   readonly "ki-prompt-input-border-width": number;
+  readonly "ki-prompt-input-disabled-slot-opacity": number;
   readonly "ki-prompt-input-editor-padding-block": number;
   readonly "ki-prompt-input-editor-padding-inline": number;
   readonly "ki-prompt-input-feedback-bg": string;
@@ -2494,14 +2495,14 @@ export interface NativeComponentTokens {
   readonly "ki-sources-summary-chevron-size": number;
   readonly "ki-sources-summary-fg": string;
   readonly "ki-sources-summary-font-size": number;
-  readonly "ki-sources-summary-font-weight": NativeFontWeight | null;
+  readonly "ki-sources-summary-font-weight": NativeFontWeight;
   readonly "ki-sources-summary-gap": number;
   readonly "ki-sources-summary-height": number;
-  readonly "ki-sources-summary-hover-bg": string | null;
-  readonly "ki-sources-summary-hover-overlay": string | null;
+  readonly "ki-sources-summary-hover-bg": string;
+  readonly "ki-sources-summary-hover-overlay": string;
   readonly "ki-sources-summary-label-padding-inline": number;
   readonly "ki-sources-summary-padding-inline": number;
-  readonly "ki-sources-summary-pressed-scale": number | null;
+  readonly "ki-sources-summary-pressed-scale": number;
   readonly "ki-sources-summary-radius": number;
   readonly "ki-sparkline-area-opacity": number;
   readonly "ki-sparkline-bar-gap": number;

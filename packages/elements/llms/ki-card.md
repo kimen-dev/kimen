@@ -141,9 +141,9 @@ None.
 - `--ki-card-body-padding`: dimension used by the card component for body padding. Default: `var(--ki-space-3xl)`.
 - `--ki-card-border-color`: Card border color. Set the border width to show an edge. Default: onmars `var(--ki-outline-low-em)`, material3 `var(--ki-outline-none)`.
 - `--ki-card-border-width`: dimension used by the card component for border width. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-zero)`.
-- `--ki-card-elevated-bg`: Raised card background. Default: `var(--ki-surface-s1)`.
+- `--ki-card-elevated-bg`: Raised card background. Default: onmars `var(--ki-surface-special-light-s0-dark-s1)`, material3 `var(--ki-surface-s1)`.
 - `--ki-card-elevated-fg`: Text on the elevated card background. Default: `var(--ki-text-high-em)`.
-- `--ki-card-elevated-shadow`: Resting shadow for an elevated card. Default: `var(--ki-elevation-e1)`.
+- `--ki-card-elevated-shadow`: Resting shadow for an elevated card. Default: onmars `var(--ki-elevation-e2)`, material3 `var(--ki-elevation-e1)`.
 - `--ki-card-elevation`: Resting card shadow. Raise it to lift the card off the page. Default: onmars `var(--ki-elevation-none)`, material3 `var(--ki-elevation-e1)`.
 - `--ki-card-fg`: color used by the card component for foreground. Default: `var(--ki-text-high-em)`.
 - `--ki-card-filled-bg`: Tinted card background. Default: `var(--ki-surface-s2)`.

@@ -1849,7 +1849,7 @@ it('S10 announces one, zero and restored matches in the filter bar', async () =>
       .querySelector('ki-filter-bar')
       ?.shadowRoot?.querySelector('[part="results"][role="status"]')
       ?.textContent.trim();
-  await expect.poll(count).toBe('1 results');
+  await expect.poll(count).toBe('1 result');
   const search = ui().getByRole('searchbox', { name: 'Search tickets' });
   await search.fill('unknown');
   await expect.poll(host.actions).toHaveLength(1);
@@ -1868,7 +1868,7 @@ it('S10 announces one, zero and restored matches in the filter bar', async () =>
   await search.fill('');
   await expect.poll(host.actions).toHaveLength(2);
   host.reply(initial);
-  await expect.poll(count).toBe('1 results');
+  await expect.poll(count).toBe('1 result');
   await expectFocused(search);
 });
 

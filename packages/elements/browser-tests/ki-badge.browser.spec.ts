@@ -251,3 +251,31 @@ describe('ki-badge', () => {
     expect(successStyle.backdropFilter).toBe('none');
   });
 });
+
+describe('badge review 0.15', () => {
+  it.each(['md', 'sm', 'xs'])('truncates a long %s label inside its container', async (size) => {
+    ensureTokens();
+    const box = document.createElement('div');
+    box.style.inlineSize = '200px';
+    const badge = document.createElement('ki-badge');
+    badge.size = size as 'md';
+    badge.textContent = 'Waiting for the second reviewer to approve the release notes';
+    box.append(badge);
+    landmark().append(box);
+    const pill = () => badge.shadowRoot?.querySelector<HTMLElement>('[part="badge"]');
+    await expect.poll(pill).toBeTruthy();
+    await expect.poll(() => pill()?.getBoundingClientRect().width).toBeLessThanOrEqual(200);
+    const label = found(badge.shadowRoot?.querySelector('.label'));
+    expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
+    expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+    const element = found(pill());
+    expect(element.scrollHeight).toBeLessThanOrEqual(element.clientHeight);
+    box.remove();
+  });
+});
+
+/** The value a query found; a missing element fails the test. */
+function found<T>(value: T | null | undefined): T {
+  if (value == null) throw new Error('Expected the element to be rendered');
+  return value;
+}

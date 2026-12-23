@@ -185,3 +185,24 @@ it('S5 S6 S8 registers a single ordered group and restores its starting selectio
   await form.reset();
   expect(await form.entries()).toEqual([['region', 'eu']]);
 });
+
+it('S4 submits each value once: under the group name, else under its own', async () => {
+  const choices = (name?: string) => (
+    <KiCheckboxGroup label="Regions" {...(name && { name })}>
+      <KiCheckbox name="europe" value="eu" defaultChecked>
+        Europe
+      </KiCheckbox>
+      <KiCheckbox value="am" defaultChecked>
+        Americas
+      </KiCheckbox>
+    </KiCheckboxGroup>
+  );
+  const named = await renderAuthoredForm(choices('regions'), groups);
+  expect(await named.entries()).toEqual([
+    ['regions', 'eu'],
+    ['regions', 'am'],
+  ]);
+  await screen.unmount();
+  const unnamed = await renderAuthoredForm(choices(), groups);
+  expect(await unnamed.entries()).toEqual([['europe', 'eu']]);
+});

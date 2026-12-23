@@ -124,7 +124,7 @@ None.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-inverse-white-alpha-3`: semantic color for inverse white alpha 3. Default: `light-dark(var(--ki-color-black-3),var(--ki-color-white-3))`.
 - `--ki-inverse-white-alpha-6`: semantic color for inverse white alpha 6. Default: `light-dark(var(--ki-color-black-5),var(--ki-color-white-5))`.
-- `--ki-list-item-checkbox-radius`: Corner radius of a multiple-selection indicator. Default: `var(--ki-corner-inline)`.
+- `--ki-list-item-checkbox-radius`: Corner radius of a multiple-selection indicator. Default: onmars `var(--ki-corner-inline)`, material3 `var(--ki-radius-component-xxs)`.
 - `--ki-list-item-checkbox-selected-bg`: Fill of the selected multiple-choice indicator. Default: `var(--ki-surface-primary-med-em)`.
 - `--ki-list-item-checkbox-selected-fg`: Check mark ink on the selected indicator. Default: `var(--ki-text-primary-on-primary)`.
 - `--ki-list-item-gap`: 12px gap between a row's leading media, content and trailing content. Default: onmars `var(--ki-space-xl)`, material3 `var(--ki-space-3xl)`.
@@ -181,6 +181,8 @@ None.
 - `--ki-list-item-xl-secondary-line-height`: dimension used by the list component for xl secondary line height (List 10063:2066 xl). Default: `var(--ki-typography-line-height-para)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
+- `--ki-outline-control`: Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2). Default: onmars `light-dark(#86827b,#7f7c77)`, material3 `light-dark(#79747e,#938f99)`.
 - `--ki-surface-disabled-low-em`: semantic color for surface disabled low em. Default: onmars `light-dark(var(--ki-color-gray-200),var(--ki-color-white-12))`, material3 `light-dark(#e7e0ec,var(--ki-color-white-12))`.
+- `--ki-surface-s0`: semantic color for surface s0. Default: onmars `light-dark(var(--ki-color-white-100),var(--ki-color-dark-950))`, material3 `light-dark(#fef7ff,#141218)`.
 - `--ki-text-base-em`: semantic color for text base em. Default: onmars `light-dark(var(--ki-color-brand-base-em),var(--ki-color-white-32))`, material3 `light-dark(#938f99,#79747e)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.

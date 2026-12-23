@@ -234,7 +234,7 @@ None.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-sm-spinner-size`: 16px loading spinner for sm buttons. It takes the place of the button content. Default: `var(--ki-space-3xl)`.
 - `--ki-button-spinner-duration`: duration used by the button and icon button components for one turn of the loading spinner (the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference. Default: `1600ms`.
-- `--ki-button-spinner-stroke-width`: dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a non-scaling stroke of this width). Default: `var(--ki-space-xxs)`.
+- `--ki-button-spinner-stroke-width`: dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a stroke of this width at every size). Default: `var(--ki-space-xxs)`.
 - `--ki-button-tertiary-active-shadow`: Shadow of a pressed tertiary button. Default: onmars `var(--ki-effect-component-secondary-default-shadow)`, material3 `0px 1px 2px 0px light-dark(var(--ki-color-black-24),var(--ki-color-black-32)),0px 2px 6px 2px light-dark(var(--ki-color-black-8),var(--ki-color-black-24))`.
 - `--ki-button-tertiary-danger-hover-bg`: Tertiary alias of the secondary danger hover background. Default: onmars `var(--ki-surface-danger-low-em)`, material3 `var(--ki-surface-s1)`.
 - `--ki-button-tertiary-danger-hover-border`: Top and inline border color of the danger tertiary button on hover. Default: onmars `var(--ki-outline-secondary-button-top)`, material3 `var(--ki-outline-none)`.

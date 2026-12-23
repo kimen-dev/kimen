@@ -1,6 +1,13 @@
 :where(:root),
 :where([data-ki-theme]) {
+--ki-button-sm-padding-inline:var(--ki-space-md);
+--ki-button-sm-radius:var(--ki-radius-component-sm);
+--ki-button-secondary-neutral-rest-bg:var(--ki-surface-special-secondary-alpha-base);
+--ki-button-secondary-neutral-rest-fg:var(--ki-text-high-em);
+--ki-button-secondary-neutral-rest-border:var(--ki-outline-secondary-button-top);
 --ki-button-secondary-neutral-hover-bg:var(--ki-surface-special-light-s2-dark-s3);
+--ki-button-secondary-neutral-hover-fg:var(--ki-text-high-em);
+--ki-button-secondary-neutral-active-bg:var(--ki-surface-special-secondary-alpha-base);
 --ki-badge-backdrop-filter:var(--ki-effect-component-backdrop-filter);
 --ki-badge-sm-height:var(--ki-space-7xl);
 --ki-badge-sm-padding-inline:var(--ki-space-md);

@@ -47,3 +47,38 @@ it('offers trimmed custom text only when no known or selected value matches', ()
   expect(offerCustom('SEARCH', options, ['search'])).toBeNull();
   expect(offerCustom(' ', options, [])).toBeNull();
 });
+
+describe('accent-insensitive search', () => {
+  const composed = 'Málaga';
+  const decomposed = composed.normalize('NFD');
+
+  it('finds a label whose accents the query omits, and the other way round', () => {
+    expect(labelMatcher('malaga', 'contains')(composed)).toEqual([0, 6]);
+    expect(labelMatcher('málaga', 'contains')('Malaga')).toEqual([0, 6]);
+    expect(labelMatcher('MAL', 'starts-with')(composed)).toEqual([0, 3]);
+  });
+
+  it('keeps the highlight on the original text of a decomposed label', () => {
+    expect(labelMatcher('malaga', 'contains')(decomposed)).toEqual([0, 7]);
+    expect(labelMatcher('ma', 'contains')(decomposed)).toEqual([0, 3]);
+    expect(labelMatcher('lag', 'contains')(decomposed)).toEqual([3, 6]);
+  });
+
+  it('keeps the highlight when lower-casing or folding changes the length', () => {
+    expect(labelMatcher('il', 'contains')('İl Ana')).toEqual([0, 2]);
+    expect(labelMatcher('ana', 'contains')('İl Ana')).toEqual([3, 6]);
+    expect(labelMatcher('οδος', 'contains')('ΟΔΟΣ')).toEqual([0, 4]);
+    expect(labelMatcher('οδός', 'contains')('ΟΔΌΣ')).toEqual([0, 4]);
+  });
+
+  it('keeps marks that tell the letters of other scripts apart', () => {
+    expect(labelMatcher('и', 'contains')('й')).toBeNull();
+  });
+
+  it('offers a custom value that differs only by accent, never one that differs only in encoding', () => {
+    const options = [{ label: decomposed, value: decomposed }];
+    expect(offerCustom('Malaga', options, [])).toBe('Malaga');
+    expect(offerCustom(composed, options, [])).toBeNull();
+    expect(offerCustom(composed, [], [decomposed])).toBeNull();
+  });
+});

@@ -29,5 +29,5 @@
 --ki-tree-item-padding:var(--ki-spacing-action-gap);
 --ki-tree-item-target:var(--ki-tree-layout-item-target);
 --ki-tree-item-box-size:var(--ki-glyph-size-sm);
---ki-tree-item-box-radius:var(--ki-corner-inline);
+--ki-tree-item-box-radius:var(--ki-radius-component-xxs);
 }

@@ -89,7 +89,7 @@ export class KiSidebarItem {
     const readMode = () => {
       this.rail = this.host.toggleAttribute(
         'data-rail',
-        sidebar?.hasAttribute('collapsed') ?? false,
+        (sidebar?.hasAttribute('collapsed') && !sidebar.hasAttribute('data-ki-drawer')) ?? false,
       );
     };
     readMode();
@@ -105,7 +105,10 @@ export class KiSidebarItem {
       attributeFilter: ['href', 'slot', 'aria-current'],
     });
     if (sidebar)
-      this.observer.observe(sidebar, { attributes: true, attributeFilter: ['collapsed'] });
+      this.observer.observe(sidebar, {
+        attributes: true,
+        attributeFilter: ['collapsed', 'data-ki-drawer'],
+      });
     // The glyph can register after the first render, for example when the lazy loader imports it.
     if (Build.isBrowser) {
       this.stopListening = subscribeIcons((name) => {
@@ -163,7 +166,10 @@ export class KiSidebarItem {
     const [before, after] = sidebarCountLabelParts(
       this.name,
       this.nativeLink ? undefined : count,
-      localizer(this.host, 'ki-sidebar-item')('countLabel', this.countLabel),
+      localizer(this.host, 'ki-sidebar-item')(
+        count === 1 ? 'countLabelOne' : 'countLabel',
+        this.countLabel,
+      ),
     );
     const icon = this.iconName && getIcon(this.iconName) ? this.iconName : undefined;
     const isLink = !this.nativeLink && typeof this.href === 'string';

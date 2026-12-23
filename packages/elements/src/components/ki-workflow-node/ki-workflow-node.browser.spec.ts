@@ -147,3 +147,11 @@ it.each([
     expect(getComputedStyle(icon).borderRadius).toBe('3px');
   },
 );
+
+it('draws an icon beside Failed as it does beside Done', async () => {
+  const node = mount('done');
+  node.status = 'failed';
+  await expect
+    .poll(() => node.shadowRoot?.querySelector<HTMLKiIconElement>('[part="status"] ki-icon')?.name)
+    .toBe('circle-x');
+});

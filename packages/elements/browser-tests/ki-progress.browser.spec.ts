@@ -10,6 +10,7 @@ import { commands, page, userEvent } from 'vitest/browser';
 import { defineCustomElement } from '../dist/components/ki-progress.js';
 import { expectAccessible } from './axe';
 import { repaintedUnderForcedDark } from './color-scheme';
+import { paintedRing, RING_INKS } from './painted-ring';
 import { resolvedColorToken } from './resolved-token';
 import { SCHEMES, settleAnimations, THEMES, themeDocument } from './modes';
 
@@ -157,10 +158,6 @@ async function waitForFillRatio(el: KiProgressElement, expected: number): Promis
   }
 }
 
-function circularDash(el: KiProgressElement): string {
-  return getComputedStyle(indicator(el)).strokeDasharray;
-}
-
 function partColor(el: Element): string {
   const styles = getComputedStyle(el);
   return styles.stroke === 'none' ? styles.backgroundColor : styles.stroke;
@@ -192,8 +189,13 @@ describe('ki-progress in a real browser', () => {
       max: '100',
     });
 
-    expect(circularDash(el).replaceAll(',', '')).toContain('40');
-    expect(circularDash(el).replaceAll(',', '')).toContain('100');
+    for (const [token, ink] of Object.entries(RING_INKS)) el.style.setProperty(token, ink);
+    await settleAnimations();
+    const ring = await paintedRing(
+      requireElement(requireShadow(el), 'svg') as unknown as SVGElement,
+      4,
+    );
+    expect(Math.abs(ring.arc - 40), String(ring.arc)).toBeLessThanOrEqual(2);
   });
 
   it('S4 clamps values above max to a full linear indicator', async () => {
@@ -474,7 +476,7 @@ describe('ki-progress in a real browser', () => {
     expect(linearFillRatio(el)).toBeCloseTo(0, 1);
   });
 
-  it('S2 draws the circular ring on the 40-unit grid so the 4px stroke token renders 1:1', async () => {
+  it('S2 keeps the stroke width token at its own measure whatever the ring size', async () => {
     cleanup();
     await cleanupMedia();
     const el = await mount({
@@ -483,27 +485,71 @@ describe('ki-progress in a real browser', () => {
       value: '40',
       max: '100',
     });
-
-    // viewBox user grid == the 40px size token: stroke-width 4px = 4 user
-    // units exactly and the ring's outer edge (r 18 + 2) fills the box.
     const svg = requireElement(requireShadow(el), 'svg');
-    expect(svg.getAttribute('viewBox')).toBe('0 0 40 40');
-    expect(indicator(el).getAttribute('r')).toBe('18');
-    expect(indicator(el).getAttribute('cx')).toBe('20');
-    expect(indicator(el).getAttribute('cy')).toBe('20');
-    const strokeWidth = getComputedStyle(indicator(el)).strokeWidth;
-    expect(strokeWidth).toBe('4px');
+    expect(getComputedStyle(indicator(el)).strokeWidth).toBe('4px');
     expect(getComputedStyle(svg).inlineSize).toBe('40px');
 
-    // Size and track-width tokens are INDEPENDENT: non-scaling-stroke keeps
-    // the painted stroke in screen pixels, so resizing the ring (material3
-    // ships 48px; consumers may pick any size) must not thicken the track.
-    expect(indicator(el).getAttribute('vector-effect')).toBe('non-scaling-stroke');
     el.style.setProperty('--ki-progress-circular-size', '48px');
     await new Promise((resolve) => requestAnimationFrame(resolve));
     expect(getComputedStyle(svg).inlineSize).toBe('48px');
-    expect(getComputedStyle(indicator(el)).strokeWidth).toBe(strokeWidth);
-    el.style.removeProperty('--ki-progress-circular-size');
+    expect(getComputedStyle(indicator(el)).strokeWidth).toBe('4px');
+    // The outer edge of the stroke meets the box at every size.
+    expect(getComputedStyle(indicator(el)).getPropertyValue('r')).toContain('22');
+  });
+
+  it.each([16, 18, 40, 48, 64])(
+    'S2 paints the share of the ring its value says at %ipx',
+    async (size) => {
+      cleanup();
+      await cleanupMedia();
+      const stroke = 4;
+      // A round cap on a dot of no length is the least a value can paint.
+      const dot = (stroke / (Math.PI * (size - stroke))) * 100;
+      for (const value of [0, 10, 50, 75, 100]) {
+        const el = await mount({
+          label: 'Uploading report.pdf',
+          shape: 'circular',
+          value: String(value),
+          max: '100',
+        });
+        el.style.setProperty('--ki-progress-circular-size', `${String(size)}px`);
+        for (const [token, ink] of Object.entries(RING_INKS)) el.style.setProperty(token, ink);
+        await settleAnimations();
+        const ring = await paintedRing(
+          requireElement(requireShadow(el), 'svg') as unknown as SVGElement,
+          stroke,
+        );
+        const expected = value === 0 ? 0 : Math.max(value, dot);
+        expect(
+          Math.abs(ring.arc - expected),
+          `value ${String(value)}: ${String(ring.arc)}`,
+        ).toBeLessThanOrEqual(4);
+        expect(ring.spill, 'paint past the circle').toBeLessThanOrEqual(1);
+        expect(ring.fill, 'paint inside the hole').toBeLessThanOrEqual(1);
+        el.remove();
+      }
+    },
+  );
+
+  it.each([16, 64])('S5 draws the still indeterminate quarter arc at %ipx', async (size) => {
+    cleanup();
+    await cleanupMedia();
+    // The still arc: the one reduced motion draws.
+    const still = document.createElement('style');
+    still.textContent = 'ki-progress::part(indicator) { animation: none !important; }';
+    document.head.append(still);
+    const el = await mount({ label: 'Loading messages', shape: 'circular', indeterminate: '' });
+    el.style.setProperty('--ki-progress-circular-size', `${String(size)}px`);
+    for (const [token, ink] of Object.entries(RING_INKS)) el.style.setProperty(token, ink);
+    // The dash follows a resized ring over the value glide.
+    await settleAnimations();
+    const ring = await paintedRing(
+      requireElement(requireShadow(el), 'svg') as unknown as SVGElement,
+      4,
+    );
+    const caps = (4 / (Math.PI * (size - 4))) * 100;
+    expect(Math.abs(ring.arc - 25 - caps), String(ring.arc)).toBeLessThanOrEqual(4);
+    still.remove();
   });
 
   it('S2 rounds the arc caps to match the linear pill language', async () => {

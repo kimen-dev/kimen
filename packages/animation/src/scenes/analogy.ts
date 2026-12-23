@@ -113,6 +113,9 @@ export const definition: SceneDefinition<AnalogyData> = {
     const count = data.pairs.length;
     const stride = Math.min(76, 254 / count);
     const height = Math.min(52, stride - 5);
+    // Shrink only down to 12 units; a longer line keeps its size and truncates.
+    const shrink = (value: string, width: number) =>
+      stage.textWidth(value, { size: 12, width: 999 }) <= width && { fit: 'shrink' as const };
     const rowY = (index: number) => 84 + index * stride;
     const centerY = (index: number) => rowY(index) + height / 2;
     stage.text({
@@ -123,7 +126,7 @@ export const definition: SceneDefinition<AnalogyData> = {
       size: 14,
       width: 170,
       height: 26,
-      fit: 'shrink',
+      ...shrink(data.left, 170),
       ink: 'ink-muted',
       hidden: true,
     });
@@ -135,7 +138,7 @@ export const definition: SceneDefinition<AnalogyData> = {
       size: 14,
       width: 196,
       height: 26,
-      fit: 'shrink',
+      ...shrink(data.right, 196),
       ink: 'ink-muted',
       hidden: true,
     });
@@ -164,6 +167,11 @@ export const definition: SceneDefinition<AnalogyData> = {
       });
       return { left, right, link };
     });
+    // The stage is one image to assistive technology: describe what the slots cut.
+    stage.describe(
+      0,
+      [data.left, data.right, ...data.pairs.flatMap<unknown>(Object.values)].join('; '),
+    );
     stage.path({ id: 'pl', d: `M170 ${String(centerY(count - 1))}V${String(centerY(count - 2))}` });
     stage.path({ id: 'pr', d: `M470 ${String(centerY(count - 1))}V${String(centerY(count - 2))}` });
     stage.token({ id: 'k1' });

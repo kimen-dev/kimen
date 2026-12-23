@@ -1,5 +1,6 @@
 :where(:root),
 :where([data-ki-theme]) {
+--ki-button-sm-radius:var(--ki-radius-component-sm);
 --ki-icon-size-sm:var(--ki-glyph-size-sm);
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);

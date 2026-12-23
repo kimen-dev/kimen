@@ -78,7 +78,10 @@ export const packageContentRules = Object.freeze({
     // 2,401,714 B packed in CI (shared numeric fallback, chart bars, contrast
     // tokens and the fab menu disabled paint), and 2,402,066 B with the third
     // train before its contrast and composer styles; the cap keeps the headroom.
-    budget: Object.freeze({ packed: 2_408_000, unpacked: 11_330_000 }),
+    // The 0.15 component review measures 2,420,606 B packed and 11,399,692 B
+    // unpacked; both caps keep their headroom for the release commit. Approved
+    // on 2026-12-23.
+    budget: Object.freeze({ packed: 2_426_540, unpacked: 11_416_498 }),
   }),
   '@kimen/tokens': Object.freeze({
     assets: Object.freeze(['fonts/InstrumentSans-OFL.txt', 'fonts/Newsreader-OFL.txt']),
@@ -184,7 +187,9 @@ export const packageContentRules = Object.freeze({
     // decisions train, and 1,437,668 B with the shared upgrade hook (#903,
     // npm pack); 64 B above it. The native design review trains embed their
     // contracts and README and pack to 1,439,319 B in CI; 64 B above it.
-    budget: Object.freeze({ packed: 1_439_383, unpacked: 5_636_728 }),
+    // The 0.15 component review packs to 1,445,688 B; 128 B above it, since the
+    // release commit embeds the new version. Approved on 2026-12-23.
+    budget: Object.freeze({ packed: 1_445_816, unpacked: 5_636_728 }),
   }),
   '@kimen/catalog': Object.freeze({
     assets: Object.freeze([]),
@@ -267,8 +272,10 @@ export const packageContentRules = Object.freeze({
     // windows train (#904) 759,342 B packed and 3,110,923 B unpacked before
     // it and the shared upgrade hook (#903) 3,086,849 B unpacked before it;
     // together they pack to 760,868 B and unpack to 3,122,476 B (npm pack)
-    // and keep the same headroom, rounded up.
-    budget: Object.freeze({ packed: 763_000, unpacked: 3_128_000 }),
+    // and keep the same headroom, rounded up. The 0.15 component review
+    // measures 765,747 B packed and 3,145,902 B unpacked in CI; same headroom,
+    // rounded up. Approved on 2026-12-23.
+    budget: Object.freeze({ packed: 768_000, unpacked: 3_152_000 }),
   }),
   '@kimen/react': Object.freeze({
     assets: Object.freeze([]),

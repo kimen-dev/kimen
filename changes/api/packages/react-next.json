@@ -1100,7 +1100,7 @@
   "KiStat": {
     "signatures": [
       {
-        "effectiveProps": "0537d20a819541031e9e3afe3cadcd9893a447538cb276445b6a9d304e22da15",
+        "effectiveProps": "06977f100d11c4f9bb4b84c4d63bb85e00fc686a1dea12b435f328e8d56f40f0",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],
@@ -1379,7 +1379,7 @@
   "KiVideo": {
     "signatures": [
       {
-        "effectiveProps": "238c306ac29128229b9bc9e61ec1002d8df8df0cc3bfa086b72faf3ef0428a47",
+        "effectiveProps": "97bab8900f20a8d12b58321ee26b2e4246dae0072cf4372e696c2aa6f43b748a",
         "returns": "Promise<import(\"react\").ReactElement<unknown, string | import(\"react\").JSXElementConstructor<any>>>"
       }
     ],

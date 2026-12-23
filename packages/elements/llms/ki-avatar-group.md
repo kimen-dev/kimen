@@ -108,10 +108,10 @@ None.
 - `--ki-avatar-group-xl-overlap`: dimension used by the avatar group component for the xl member overlap (the exact -12px on the 56px Avatar_group frame 10090:2973). Default: `var(--ki-space-xl)`.
 - `--ki-avatar-group-xs-counter-font-size`: dimension used by the avatar group component for the xs counter text (synthesized 24px step following the avatar xs initials size, declared for founder review). Default: `var(--ki-typography-size-caption-1)`.
 - `--ki-avatar-group-xs-counter-padding-inline`: dimension used by the avatar group component for the xs counter inline padding (synthesized 24px step extending the verified 8/10/12/14 ramp, declared for founder review). Default: `var(--ki-space-sm)`.
-- `--ki-avatar-group-xs-overlap`: Overlap between xs avatars (8px for the default 24px members). Default: `var(--ki-space-md)`.
+- `--ki-avatar-group-xs-overlap`: Overlap between xs avatars. 2px keeps the initials of the next 24px member clear. Default: `var(--ki-space-xxs)`.
 - `--ki-avatar-group-xxs-counter-font-size`: dimension used by the avatar group component for the xxs counter text: no counter exists on the 20px frame, so the value follows the avatar xxs initials step (synthesized, declared for founder review). Default: `var(--ki-typography-size-caption-1)`.
 - `--ki-avatar-group-xxs-counter-padding-inline`: Inline padding for the xxs overflow counter. Allow room for the plus sign clear of the adjacent avatar. Default: `var(--ki-space-md)`.
-- `--ki-avatar-group-xxs-overlap`: Overlap between xxs avatars. The default stacks 20px members with an 8px overlap. Default: `var(--ki-space-md)`.
+- `--ki-avatar-group-xxs-overlap`: Overlap between xxs avatars. 2px keeps the initials of the next 20px member clear. Default: `var(--ki-space-xxs)`.
 - `--ki-avatar-lg-font-size`: Font size of initials at size lg (15px). Default: `var(--ki-typography-size-body-2)`.
 - `--ki-avatar-lg-icon-size`: Fallback icon size at size lg (24px). Default: `var(--ki-space-7xl)`.
 - `--ki-avatar-lg-size`: Box at size lg (48px). Default: `var(--ki-space-14xl)`.

@@ -122,12 +122,15 @@ details:not([open]) > [part="body"] {
   box-sizing: border-box;
   min-block-size: var(--ki-density-target-min);
   min-inline-size: var(--ki-density-target-min);
-  padding-inline: var(--ki-tool-call-gap);
-  border: 0;
-  border-radius: var(--ki-tool-call-code-radius);
-  background: transparent;
-  color: inherit;
+  padding-inline: var(--ki-button-sm-padding-inline);
+
+  /* A secondary ki-button, small. */
+  border: var(--ki-control-border-width) solid var(--ki-button-secondary-neutral-rest-border);
+  border-radius: var(--ki-button-sm-radius);
+  background-color: var(--ki-button-secondary-neutral-rest-bg);
+  color: var(--ki-button-secondary-neutral-rest-fg);
   font: inherit;
+  font-weight: var(--ki-typography-weight-body-semibold);
   cursor: pointer;
 }
 
@@ -138,11 +141,20 @@ details:not([open]) > [part="body"] {
 
 @media (hover: hover) {
   [part="retry"]:hover {
-    text-decoration: underline;
+    background-color: var(--ki-button-secondary-neutral-hover-bg);
+    color: var(--ki-button-secondary-neutral-hover-fg);
   }
 }
 
+[part="retry"]:is(:active, [data-ki-pressed]) {
+  background-color: var(--ki-button-secondary-neutral-active-bg);
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  [part="retry"]:active {
+    transform: scale(var(--ki-motion-scale-pressed));
+  }
+
   .chevron {
     transition: rotate var(--ki-tool-call-transition-duration) var(--ki-tool-call-transition-easing);
   }

@@ -120,5 +120,7 @@ export function localizeText(component: string, key: string, value: string, lang
   const current = store();
   const pack = (resolve(lang) ?? resolve(current.locale))?.pack;
   if (pack === undefined || value !== current.base?.[component]?.[key]) return value;
-  return pack[component]?.[key] ?? value;
+  const messages = pack[component];
+  // A pack written before the texts for a count of one keeps its language.
+  return messages?.[key] ?? messages?.[key.replace(/One$/u, '')] ?? value;
 }

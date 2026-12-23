@@ -5,6 +5,7 @@ import {
   calendarEventSeries,
   calendarEventTiming,
   calendarPeriod,
+  calendarTitle,
   calendarView,
   calendarViews,
   changeCalendarPeriod,
@@ -482,7 +483,7 @@ export function KiCalendar(props: KiCalendarProps): ReactElement {
     onKiRangeChange?.(range);
   }, [start, end, onKiRangeChange]);
 
-  const title = (mode === 'month' ? formats.month : formats.full).format(fromIso(anchor));
+  const title = calendarTitle(mode, anchor, rows, formats);
   const parsed = (events ?? declaredEvents(children)).flatMap(
     (event) => parseCalendarEvent(event) ?? [],
   );

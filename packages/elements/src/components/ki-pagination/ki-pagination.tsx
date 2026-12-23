@@ -41,7 +41,7 @@ const ANCHOR_SLOTS = ['', 'previous', 'next'];
  * @part previous - Previous-page control.
  * @part next - Next-page control.
  * @part compact - Current page and page count in the stepper.
- * @part load-more - Button that requests another batch.
+ * @part load-more - Button that requests another batch, absent once all are shown.
  * @part status - Polite result-count announcement.
  */
 // The shadow root keeps the navigation and its names together.
@@ -136,6 +136,7 @@ export class KiPagination {
   @State() private authored = false;
 
   private observer?: MutationObserver;
+  private handOver = false;
 
   private unwatchLocale: (() => void) | undefined;
 
@@ -147,6 +148,21 @@ export class KiPagination {
         isAnchorChild(child, ANCHOR_SLOTS),
       );
     });
+  }
+
+  /** The button leaves with the last batch: its focus goes to the count. */
+  componentWillRender(): void {
+    const focused = this.host.shadowRoot?.activeElement;
+    const { shown, total } = this;
+    this.handOver =
+      focused?.getAttribute('part') === 'load-more' &&
+      (nonnegativeInteger(shown) ?? 0) >= (nonnegativeInteger(total) ?? Infinity);
+  }
+
+  componentDidRender(): void {
+    if (!this.handOver) return;
+    this.handOver = false;
+    this.host.shadowRoot?.querySelector<HTMLElement>('[part="status"]')?.focus();
   }
 
   disconnectedCallback(): void {
@@ -245,18 +261,26 @@ export class KiPagination {
       : '';
     return (
       <div class="more">
-        <ki-button
-          part="load-more"
-          role="group"
-          type="button"
-          aria-disabled={complete ? 'true' : undefined}
-          onClick={() => {
-            if (!complete) this.loadMore.emit();
-          }}
+        {!complete && (
+          <ki-button
+            key="load-more"
+            part="load-more"
+            role="group"
+            type="button"
+            onClick={() => {
+              this.loadMore.emit();
+            }}
+          >
+            {text('loadMoreLabel', this.loadMoreLabel)}
+          </ki-button>
+        )}
+        <span
+          key="status"
+          part="status"
+          role="status"
+          aria-live="polite"
+          {...(complete ? { tabIndex: -1 } : {})}
         >
-          {text('loadMoreLabel', this.loadMoreLabel)}
-        </ki-button>
-        <span part="status" role="status" aria-live="polite">
           {status}
         </span>
       </div>

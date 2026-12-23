@@ -214,7 +214,7 @@
       "--ki-avatar-group-xs-overlap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Overlap between xs avatars (8px for the default 24px members).",
+        "description": "Overlap between xs avatars. 2px keeps the initials of the next 24px member clear.",
         "replacement": null,
         "required": false,
         "type": null
@@ -238,7 +238,7 @@
       "--ki-avatar-group-xxs-overlap": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Overlap between xxs avatars. The default stacks 20px members with an 8px overlap.",
+        "description": "Overlap between xxs avatars. 2px keeps the initials of the next 20px member clear.",
         "replacement": null,
         "required": false,
         "type": null

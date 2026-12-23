@@ -452,18 +452,11 @@ export class KiButton {
       </span>,
       <slot name="end" />,
       loading ? (
-        // The circular ki-progress geometry (015): a 40-unit grid, a ring
-        // of radius 18 measured as 100 units, a non-scaling stroke.
-        <svg part="spinner" viewBox="0 0 40 40" aria-hidden="true">
-          <circle
-            cx="20"
-            cy="20"
-            r="18"
-            pathLength="100"
-            fill="none"
-            stroke="currentColor"
-            vector-effect="non-scaling-stroke"
-          />
+        // The circular ki-progress geometry (015): a ring of radius 45% of the
+        // box, measured as 100 units. No viewBox, so the stroke keeps its
+        // token width and the arc its share of the ring at every size.
+        <svg part="spinner" aria-hidden="true">
+          <circle cx="50%" cy="50%" r="45%" pathLength="100" fill="none" stroke="currentColor" />
         </svg>
       ) : null,
     ];

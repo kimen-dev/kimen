@@ -10,6 +10,7 @@ import { defineCustomElement as defineKiVideo } from '@kimen/elements/components
 
 
 export const KiVideo: StencilVueComponent<JSX.KiVideo> = /*@__PURE__*/ defineContainer<JSX.KiVideo>('ki-video', defineKiVideo, [
-  'label'
+  'label',
+  'errorLabel'
 ]);
 

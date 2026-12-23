@@ -77,7 +77,7 @@ None.
 
 ## CSS custom properties
 
-- `--ki-board-lane-gap`: Space between lanes. Default: `var(--ki-card-gap)`.
+- `--ki-board-lane-gap`: Space between lanes. Default: `var(--ki-layout-spacing-xl)`.
 - `--ki-board-lane-min-inline`: Minimum lane width. Default: `var(--ki-size-surface-compact-list)`.
 - `--ki-control-border-width`: Stroke width of the boundary of a compact control. Default: `var(--ki-size-border-hairline)`.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.

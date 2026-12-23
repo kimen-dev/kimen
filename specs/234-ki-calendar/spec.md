@@ -118,6 +118,18 @@ Feature: ki-calendar shows scheduled events
     When the calendar displays the events
     Then each displayed event shows its dot and retains its full accessible name
     And the remaining events are offered by a compact count with the full accessible name
+
+  # S16
+  Scenario: A week is headed by the days it shows
+    Given a British calendar in the week of 18 November 2026
+    When the week view appears
+    Then its heading reads "16–22 November 2026"
+
+  # S17
+  Scenario: A narrow week lists its days one under another
+    Given a week view 350 pixels wide
+    When the calendar appears
+    Then each day spans the width of the calendar
 ```
 
 ## Scenario family coverage

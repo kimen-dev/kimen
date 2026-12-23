@@ -7,7 +7,10 @@ it.each([
   [999, '999 ms'],
   [1000, '1 sec'],
   [1200, '1.2 sec'],
-  [1234, '1.234 sec'],
+  [999.6, '1 sec'],
+  [412.7, '413 ms'],
+  [1234, '1.2 sec'],
+  [12_345, '12.3 sec'],
 ])('formats a duration of %d milliseconds as %s', (duration, text) => {
   expect(formatToolCallDuration(duration, 'en')).toBe(text);
 });

@@ -146,7 +146,7 @@
         },
         "checkbox-radius": {
           "$type": "dimension",
-          "$value": "{ki.corner.inline}",
+          "$value": "{ki.radius.component.xxs}",
           "$description": "Corner radius of a multiple-selection indicator."
         },
         "radio-radius": {

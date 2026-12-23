@@ -63,14 +63,14 @@ chart a text equivalent through its own HTML semantics.
 
 ## Attributes
 
-- `delta` (number | undefined): Optional finite change. Its sign determines the trend and its magnitude is displayed.
+- `delta` (number | string | undefined): Optional change. The sign of a number determines the trend and its magnitude is displayed. A string that is not one number is shown as written, with no trend.
 - `delta-label` (string | undefined): Localized comparison period, such as "vs last week".
 - `direction` ("higher-is-better" | "lower-is-better" | "neutral", default 'higher-is-better'): Which direction is favorable for this metric. Use neutral to avoid a judgment.
 - `down-label` (string, default 'down'): Localized spoken direction for a negative delta.
 - `label` (string, required): Localized name of the metric, such as "Median render time".
 - `unit` (string | undefined): Literal suffix for decimal readings, such as "ms".
 - `up-label` (string, default 'up'): Localized spoken direction for a positive delta.
-- `value` (number, required): Current finite reading.
+- `value` (number | string, required): Current reading. A number, or a string holding one in decimal notation, is formatted for the locale and keeps a written plus sign. Any other string, such as "12,5" or "n/a", is shown as written.
 
 ## JavaScript properties
 

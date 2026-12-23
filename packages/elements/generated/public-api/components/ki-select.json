@@ -1196,7 +1196,7 @@
         "type": null
       }
     },
-    "description": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.\n\nOptions may sit under a `ki-option-group` heading. A heading is announced as\nthe name of its group and is never highlighted, chosen or matched by typeahead.\nGrouping changes neither the order of the options nor their values.",
+    "description": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it,\nas does Tab or Shift+Tab, which then moves focus on; Escape discards it.\n\nOptions may sit under a `ki-option-group` heading. A heading is announced as\nthe name of its group and is never highlighted, chosen or matched by typeahead.\nGrouping changes neither the order of the options nor their values.",
     "events": {
       "change": {
         "default": null,

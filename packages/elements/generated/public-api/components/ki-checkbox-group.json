@@ -68,7 +68,7 @@
       "name": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Form-data key repeated for each selected option.",
+        "description": "Form-data key repeated for each selected option. Leave it out\nand every choice goes in under the key it declares itself.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -87,6 +87,30 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Space between checkbox options and the group label and messages.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-disabled-label-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for disabled label foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-rest-label-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Field label color at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-layout-spacing-3xl": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The 3xl spacing step for a stack or grid gap.",
         "replacement": null,
         "required": false,
         "type": null
@@ -286,7 +310,7 @@
       "name": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Form-data key repeated for each selected option.",
+        "description": "Form-data key repeated for each selected option. Leave it out\nand every choice goes in under the key it declares itself.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"

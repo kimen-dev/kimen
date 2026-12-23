@@ -547,6 +547,38 @@
         "required": false,
         "type": null
       },
+      "--ki-input-disabled-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for disabled background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-disabled-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for disabled border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-disabled-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text color of the disabled field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-disabled-placeholder-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for disabled placeholder foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-input-font-size": {
         "default": null,
         "deprecatedSince": null,
@@ -743,6 +775,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Outline thickness around the composer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-prompt-input-disabled-slot-opacity": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Opacity of the application's slotted controls in a disabled composer.",
         "replacement": null,
         "required": false,
         "type": null

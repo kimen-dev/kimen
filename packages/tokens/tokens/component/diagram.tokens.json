@@ -26,7 +26,7 @@
         "$description": "Frame padding."
       },
       "gap": {
-        "$value": "{ki.card.gap}",
+        "$value": "{ki.layout.spacing.xl}",
         "$description": "Gap between frame regions."
       },
       "header-basis": {

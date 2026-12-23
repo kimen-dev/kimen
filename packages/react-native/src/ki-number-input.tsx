@@ -273,7 +273,7 @@ export function KiNumberInput(props: KiNumberInputProps): ReactElement {
           accessibilityState={disabled ? { disabled } : undefined}
           style={{
             ...theme.typography['body-1'],
-            color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-high-em'],
+            color: tokens[disabled ? 'ki-text-base-em' : 'ki-text-supporting'],
             fontSize: tokens['ki-number-input-label-font-size'],
             lineHeight: tokens['ki-number-input-label-line-height'],
             fontWeight: boldText

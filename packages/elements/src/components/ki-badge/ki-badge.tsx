@@ -42,7 +42,9 @@ export class KiBadge {
   render() {
     return (
       <span part="badge">
-        <slot />
+        <span class="label">
+          <slot />
+        </span>
       </span>
     );
   }

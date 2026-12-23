@@ -1183,7 +1183,7 @@ it('S1 follows a page request in the numbered pagination fixture', async () => {
   expect(screen.getByRole('button', { name: 'Page 6', selected: true })).toBeVisible();
 });
 
-it('S1 advances the load-more count and disables it in the complete fixture', async () => {
+it('S1 advances the load-more count and drops the button in the complete fixture', async () => {
   await render(<Gallery />);
   await openComponent('ki-pagination');
   await advanceExamples(4);
@@ -1191,7 +1191,7 @@ it('S1 advances the load-more count and disables it in the complete fixture', as
   await fireEvent.press(screen.getByRole('button', { name: 'Load more' }));
   expect(screen.getByText('Showing 40 of 240 results')).toBeVisible();
   await advanceExamples(1);
-  expect(screen.getByRole('button', { name: 'Load more', disabled: true })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
 });
 
 it('S1 follows authored pagination links within the gallery', async () => {

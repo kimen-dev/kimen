@@ -149,7 +149,7 @@ None.
 - `compact`: Current page and page count in the stepper.
 - `gap`: Decorative marker for omitted pages.
 - `list`: Ordered list of pages in the numbered variant.
-- `load-more`: Button that requests another batch.
+- `load-more`: Button that requests another batch, absent once all are shown.
 - `navigation`: Named navigation landmark.
 - `next`: Next-page control.
 - `page`: Numbered button or link.

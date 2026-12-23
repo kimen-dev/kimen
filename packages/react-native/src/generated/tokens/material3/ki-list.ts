@@ -7,7 +7,7 @@ const data = { base: [{
   "ki-list-bg": "#fef7ff",
   "ki-list-border-color": "#ffffff00",
   "ki-list-gap": 0,
-  "ki-list-item-checkbox-radius": 2,
+  "ki-list-item-checkbox-radius": 4,
   "ki-list-item-checkbox-selected-bg": "#6750a4",
   "ki-list-item-checkbox-selected-fg": "#ffffff",
   "ki-list-item-divider-color": "#cac4d0",

@@ -25,6 +25,11 @@
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
 --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
+--ki-input-rest-label-fg:var(--ki-text-supporting);
+--ki-input-disabled-bg:var(--ki-surface-disabled-base-em);
+--ki-input-disabled-fg:var(--ki-text-base-em);
+--ki-input-disabled-border:var(--ki-outline-low-em);
+--ki-input-disabled-label-fg:var(--ki-text-base-em);
 --ki-progress-linear-thickness:var(--ki-space-xs);
 --ki-progress-linear-radius:var(--ki-radius-round);
 --ki-progress-circular-size:var(--ki-space-12xl);

@@ -59,7 +59,6 @@ slot:not([name]) {
   display: var(--ki-sources-summary-marker, revert);
 }
 
-/* Material 3 retains the native summary presentation. */
 .chevron {
   display: var(--ki-sources-summary-layout, none);
   inline-size: var(--ki-sources-summary-chevron-size);

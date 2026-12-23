@@ -1,6 +1,14 @@
 {
   "component": {
     "attributes": {
+      "error-label": {
+        "default": "'Video could not be played'",
+        "deprecatedSince": null,
+        "description": "Message shown if the clip fails to load or cannot be played.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "label": {
         "default": null,
         "deprecatedSince": null,
@@ -75,10 +83,50 @@
         "required": false,
         "type": null
       },
+      "--ki-spacing-media-caption": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Block spacing between a media frame and its caption.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-black": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface black.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-white": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface white.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-typography-family-body": {
         "default": null,
         "deprecatedSince": null,
         "description": "semantic font family for typography family body.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-line-height-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography line height caption 2.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-size-caption-2": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic dimension for typography size caption 2.",
         "replacement": null,
         "required": false,
         "type": null
@@ -239,9 +287,25 @@
         "replacement": null,
         "required": false,
         "type": null
+      },
+      "status": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Loading or playback failure message.",
+        "replacement": null,
+        "required": false,
+        "type": null
       }
     },
     "properties": {
+      "errorLabel": {
+        "default": "'Video could not be played'",
+        "deprecatedSince": null,
+        "description": "Message shown if the clip fails to load or cannot be played.",
+        "replacement": null,
+        "required": false,
+        "type": "string"
+      },
       "label": {
         "default": null,
         "deprecatedSince": null,

@@ -1,4 +1,5 @@
 import type { NavigationIntent } from '../../utils/keyboard-intent';
+import { foldSearchText } from '../../utils/search-text';
 
 interface MenuAction {
   value: string;
@@ -19,7 +20,7 @@ export function menuNavigationIndex(
 }
 
 export function menuItemMatches(label: string, query: string): boolean {
-  return label.toLowerCase().includes(query.trim().toLowerCase());
+  return foldSearchText(label).includes(foldSearchText(query.trim()));
 }
 
 export function menuKeepsOpen(type: MenuAction['type']): boolean {

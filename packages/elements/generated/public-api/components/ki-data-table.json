@@ -204,7 +204,7 @@
       "rows": {
         "default": "[]",
         "deprecatedSince": null,
-        "description": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
+        "description": "Records with a unique, stable id: a string, or a number that is read as its\ndecimal text in selection and event keys. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -1014,7 +1014,7 @@
       "rows": {
         "default": "[]",
         "deprecatedSince": null,
-        "description": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
+        "description": "Records with a unique, stable id: a string, or a number that is read as its\ndecimal text in selection and event keys. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
         "replacement": null,
         "required": false,
         "type": "readonly KiDataTableRow[] | string"

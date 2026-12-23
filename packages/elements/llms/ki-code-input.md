@@ -143,6 +143,10 @@ None.
 - `--ki-focus-primary`: 3px brand-colored focus glow. Onmars uses 20% opacity in light mode. Pair with an opaque outline. Default: `0 0 0 var(--ki-shadow-ring) var(--ki-outline-primary-base-em-alpha)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-input-disabled-bg`: color used by the input component for disabled background. Default: `var(--ki-surface-disabled-base-em)`.
+- `--ki-input-disabled-border`: color used by the input component for disabled border. Default: `var(--ki-outline-low-em)`.
+- `--ki-input-disabled-label-fg`: color used by the input component for disabled label foreground. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)`.
+- `--ki-input-rest-label-fg`: Field label color at rest. Default: `var(--ki-text-supporting)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
 - `--ki-text-danger-high-em`: semantic color for text danger high em. Default: onmars `light-dark(#c21a45,var(--ki-color-danger-300))`, material3 `light-dark(#8c1d18,#f2b8b5)`.
 - `--ki-text-high-em`: semantic color for text high em. Default: onmars `light-dark(var(--ki-color-gray-950),#edebe7)`, material3 `light-dark(#1d1b20,#e6e0e9)`.
@@ -162,5 +166,5 @@ None.
 | Variant | Tone | State | Token | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | — | — | active | `--ki-code-input-active-border` | `var(--ki-focus-ring-color)` | Focus outline around the active or selected cells. |
-| — | — | disabled | `--ki-code-input-disabled-fg` | `var(--ki-text-med-em)` | Code character ink while the field is disabled. |
+| — | — | disabled | `--ki-code-input-disabled-fg` | `var(--ki-input-disabled-fg)` | Ink of a disabled code: the one a disabled text field takes. |
 | — | — | error | `--ki-code-input-error-border` | `var(--ki-outline-danger-high-em)` | Code cell boundary after failed validation. |

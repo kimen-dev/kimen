@@ -1546,6 +1546,9 @@
       {
         "members": [
           "css:--ki-checkbox-group-gap",
+          "css:--ki-input-disabled-label-fg",
+          "css:--ki-input-rest-label-fg",
+          "css:--ki-layout-spacing-3xl",
           "css:--ki-radio-group-label-font-size",
           "css:--ki-radio-group-label-font-weight",
           "css:--ki-radio-group-label-line-height",
@@ -1887,9 +1890,6 @@
       },
       {
         "members": [
-          "css:--ki-combobox-option-selected-bg",
-          "css:--ki-combobox-option-selected-fg",
-          "css:--ki-focus-primary",
           "css:--ki-combobox-field-bg",
           "css:--ki-combobox-field-border",
           "css:--ki-combobox-field-fg",
@@ -1907,6 +1907,8 @@
           "css:--ki-combobox-match-fg",
           "css:--ki-combobox-option-active-bg",
           "css:--ki-combobox-option-active-fg",
+          "css:--ki-combobox-option-selected-bg",
+          "css:--ki-combobox-option-selected-fg",
           "css:--ki-combobox-tag-bg",
           "css:--ki-combobox-tag-fg",
           "css:--ki-corner-field-item",
@@ -1914,9 +1916,16 @@
           "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
+          "css:--ki-input-disabled-bg",
+          "css:--ki-input-disabled-border",
+          "css:--ki-input-disabled-fg",
+          "css:--ki-input-disabled-label-fg",
+          "css:--ki-input-disabled-placeholder-fg",
+          "css:--ki-input-rest-label-fg",
           "css:--ki-layout-spacing-md",
           "css:--ki-layout-spacing-xs",
           "css:--ki-layout-spacing-xxs",
@@ -1932,7 +1941,8 @@
           "css:--ki-typography-size-caption-2",
           "css:--ki-typography-visually-hidden-size",
           "css:--ki-typography-weight-body-bold",
-          "css:--ki-typography-weight-body-medium"
+          "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-normal"
         ],
         "reason": "Native visuals read generated theme values and expose no CSS custom properties."
       }
@@ -4452,7 +4462,9 @@
           "css:--ki-list-item-xl-secondary-line-height",
           "css:--ki-motion-duration-fast",
           "css:--ki-motion-easing-out",
+          "css:--ki-outline-control",
           "css:--ki-surface-disabled-low-em",
+          "css:--ki-surface-s0",
           "css:--ki-text-base-em",
           "css:--ki-typography-family-body"
         ],
@@ -5713,6 +5725,10 @@
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
           "css:--ki-icon-button-sm-icon-size",
+          "css:--ki-input-disabled-bg",
+          "css:--ki-input-disabled-border",
+          "css:--ki-input-disabled-fg",
+          "css:--ki-input-disabled-placeholder-fg",
           "css:--ki-input-font-size",
           "css:--ki-input-font-size-touch",
           "css:--ki-menu-bg",
@@ -5738,6 +5754,7 @@
           "css:--ki-prompt-input-bg-image",
           "css:--ki-prompt-input-border",
           "css:--ki-prompt-input-border-width",
+          "css:--ki-prompt-input-disabled-slot-opacity",
           "css:--ki-prompt-input-editor-padding-block",
           "css:--ki-prompt-input-editor-padding-inline",
           "css:--ki-prompt-input-feedback-bg",
@@ -5959,6 +5976,8 @@
       },
       {
         "members": [
+          "css:--ki-input-disabled-label-fg",
+          "css:--ki-input-rest-label-fg",
           "css:--ki-radio-group-gap",
           "css:--ki-radio-group-label-font-size",
           "css:--ki-radio-group-label-font-weight",
@@ -8233,11 +8252,20 @@
       {
         "members": [
           "css:--ki-badge-sm-height",
+          "css:--ki-button-secondary-neutral-active-bg",
           "css:--ki-button-secondary-neutral-hover-bg",
+          "css:--ki-button-secondary-neutral-hover-fg",
+          "css:--ki-button-secondary-neutral-rest-bg",
+          "css:--ki-button-secondary-neutral-rest-border",
+          "css:--ki-button-secondary-neutral-rest-fg",
+          "css:--ki-button-sm-padding-inline",
+          "css:--ki-button-sm-radius",
+          "css:--ki-control-border-width",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-width",
           "css:--ki-layout-touch-target",
+          "css:--ki-motion-scale-pressed",
           "css:--ki-tool-call-backdrop-filter",
           "css:--ki-tool-call-bg",
           "css:--ki-tool-call-bg-image",
@@ -8259,7 +8287,8 @@
           "css:--ki-tool-call-radius",
           "css:--ki-tool-call-transition-duration",
           "css:--ki-tool-call-transition-easing",
-          "css:--ki-typography-family-body"
+          "css:--ki-typography-family-body",
+          "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "React Native reads generated token values in place of CSS custom properties."
       }
@@ -8501,7 +8530,12 @@
         "members": [
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
+          "css:--ki-layout-spacing-xxs",
           "css:--ki-layout-touch-target",
+          "css:--ki-outline-control",
+          "css:--ki-surface-primary-med-em",
+          "css:--ki-surface-s0",
+          "css:--ki-text-primary-on-primary",
           "css:--ki-tree-disclosure-duration",
           "css:--ki-tree-disclosure-easing",
           "css:--ki-tree-edge-width",
@@ -8646,7 +8680,12 @@
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
           "css:--ki-glyph-size-md",
+          "css:--ki-input-disabled-bg",
+          "css:--ki-input-disabled-border",
+          "css:--ki-input-disabled-fg",
+          "css:--ki-input-disabled-label-fg",
           "css:--ki-input-height",
+          "css:--ki-input-rest-label-fg",
           "css:--ki-layout-spacing-3xl",
           "css:--ki-layout-spacing-lg",
           "css:--ki-layout-spacing-md",
@@ -8665,6 +8704,7 @@
           "css:--ki-typography-size-caption-2",
           "css:--ki-typography-visually-hidden-size",
           "css:--ki-typography-weight-body-medium",
+          "css:--ki-typography-weight-body-normal",
           "css:--ki-typography-weight-body-semibold"
         ],
         "reason": "Native views consume the generated theme instead of CSS custom properties."
@@ -9430,6 +9470,7 @@
           "css:--ki-focus-ring-width",
           "css:--ki-layout-rule-width",
           "css:--ki-layout-spacing-md",
+          "css:--ki-layout-spacing-xl",
           "css:--ki-layout-spacing-xs",
           "css:--ki-motion-duration-fast",
           "css:--ki-motion-easing-standard",

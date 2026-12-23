@@ -707,3 +707,27 @@ it('paints the interactive summary as a row inside the onmars card', async () =>
   control.focus();
   expectFocusRing(control, { inset: true });
 });
+
+it('draws Retry as a bordered button', async () => {
+  const call = document.createElement('ki-tool-call');
+  call.name = 'search_docs';
+  call.status = 'failed';
+  call.retryable = true;
+  fixture.append(call);
+  await expect.element(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+  const paint = getComputedStyle(part(call, 'retry'));
+  expect(paint.borderTopWidth).toBe('1px');
+  expect(paint.borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
+  expect(paint.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+});
+
+it('writes the rounded duration in the language of the page', async () => {
+  const call = document.createElement('ki-tool-call');
+  call.name = 'search_docs';
+  call.status = 'done';
+  call.duration = 1234;
+  fixture.lang = 'es';
+  fixture.append(call);
+  await expect.poll(() => part(call, 'status').textContent).toMatch(/1,2\ss/u);
+  fixture.removeAttribute('lang');
+});

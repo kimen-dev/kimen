@@ -22,10 +22,10 @@ import {
 import {
   isWithinOverlay,
   overlayModalForPath,
-  registerOverlayModal,
   topOverlayModal,
 } from '../../utils/overlay-dismissal';
 import { localizer, watchLocale } from '../../utils/locale';
+import { holdModal } from '../../utils/modal-layer';
 import { activeElementThroughShadow, focusThroughShadow } from '../../utils/shadow-focus';
 import { isOutsideRect } from './ki-dialog.backdrop';
 import {
@@ -236,6 +236,8 @@ export class KiDialog {
   private requestingCommandClose = false;
   private dialog: HTMLDialogElement | undefined;
   private releaseModal: (() => void) | undefined;
+  /** Focus to give back when a vetoed close request cannot be canceled. */
+  private vetoedClose: Element | null | undefined;
   private body: HTMLDivElement | undefined;
   private footer: HTMLDivElement | undefined;
   private bodyObserver?: ResizeObserver;
@@ -311,6 +313,7 @@ export class KiDialog {
         : undefined);
     this.releaseModal?.();
     this.releaseModal = undefined;
+    this.vetoedClose = undefined;
     this.stopWatchingCompactViewport();
     this.disconnectInvokers?.();
     this.disconnectInvokers = undefined;
@@ -464,7 +467,16 @@ export class KiDialog {
     }
 
     event.preventDefault();
-    if (this.dialog.hasAttribute('data-fullscreen')) {
+    this.requestEscape();
+    // A back gesture can ask again without letting the request be canceled:
+    // the browser closes the panel next, against the application's veto.
+    if (!event.cancelable && this.desiredOpen) {
+      this.vetoedClose = activeElementThroughShadow(this.host.ownerDocument);
+    }
+  };
+
+  private readonly requestEscape = (): void => {
+    if (this.dialog?.hasAttribute('data-fullscreen')) {
       this.requestFullscreenClose('escape');
     } else {
       const sequence = this.nextRequest();
@@ -473,6 +485,15 @@ export class KiDialog {
       });
     }
   };
+
+  /** Puts back a panel the browser closed over a vetoed request. */
+  private restoreVetoedClose(dialog: HTMLDialogElement): void {
+    const focused = this.vetoedClose;
+    this.vetoedClose = undefined;
+    if (!this.host.isConnected || !this.desiredOpen || !this.opening || dialog.open) return;
+    dialog.showModal();
+    if (focused?.isConnected) focusThroughShadow(focused as HTMLElement);
+  }
 
   private readonly handleFullscreenClose = (event: MouseEvent): void => {
     event.stopPropagation();
@@ -562,6 +583,7 @@ export class KiDialog {
 
   private readonly handleBeforeToggle = (event: Pick<ToggleEvent, 'target' | 'newState'>): void => {
     if (event.target !== this.dialog || event.newState !== 'closed' || this.dismissal) return;
+    if (this.vetoedClose !== undefined) return;
 
     // Autofocus can close the native panel before showModal() returns.
     this.confirmPresentation();
@@ -573,6 +595,10 @@ export class KiDialog {
 
   private readonly handleNativeClose = (event: Event): void => {
     if (event.target !== this.dialog || this.dialog.open) return;
+    if (this.vetoedClose !== undefined) {
+      this.restoreVetoedClose(this.dialog);
+      return;
+    }
     if (!this.dismissal && this.opening) {
       this.beginDismissal('method', { nativeAlreadyClosing: true });
     }
@@ -911,7 +937,7 @@ export class KiDialog {
 
       this.confirmPresentation();
       if (dialog.open && dialog.matches(':modal')) {
-        this.releaseModal = registerOverlayModal(dialog);
+        this.releaseModal = holdModal(dialog, this.host, this.requestEscape);
         this.observeBody();
         this.startEntry(dialog, attempt);
         return;

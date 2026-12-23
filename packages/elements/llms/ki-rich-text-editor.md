@@ -205,7 +205,7 @@ None.
 - `--ki-textarea-label-line-height`: Label line height (20px). Default: onmars `var(--ki-typography-line-height-para)`, material3 `var(--ki-typography-line-height-caption-2)`.
 - `--ki-textarea-label-padding-inline`: 2px inline label inset, aligning the text with the field edge. Default: `var(--ki-space-xxs)`.
 - `--ki-textarea-line-height`: dimension used by the textarea component for line height. Default: `var(--ki-typography-line-height-body-1)`.
-- `--ki-textarea-readonly-bg`: color used by the textarea component for readonly background. Default: `var(--ki-surface-s0)`.
+- `--ki-textarea-readonly-bg`: Fill of a readonly textarea: the one a readonly text field takes. Default: `var(--ki-input-readonly-bg)`.
 - `--ki-textarea-readonly-border`: color used by the textarea component for readonly border. Default: `var(--ki-outline-control)`.
 - `--ki-textarea-readonly-fg`: color used by the textarea component for readonly foreground. Default: `var(--ki-text-high-em)`.
 - `--ki-textarea-rest-label-fg`: Field label color at rest. Default: `var(--ki-text-supporting)`.

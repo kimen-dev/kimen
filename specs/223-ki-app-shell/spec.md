@@ -142,4 +142,11 @@ Feature: ki-app-shell frames a multi-screen application
     Given a shell showing aside content in a wide layout
     When the application becomes narrower than its collapse breakpoint
     Then the aside region sits below the main area
+
+  # S17
+  Scenario: The drawer shows a collapsed sidebar expanded
+    Given a narrow application shell whose sidebar is collapsed
+    When the user opens navigation
+    Then the drawer shows the destinations with their names
+    And the collapsed state is kept without being reported
 ```

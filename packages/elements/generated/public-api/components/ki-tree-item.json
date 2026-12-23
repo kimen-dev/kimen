@@ -75,6 +75,14 @@
         "required": false,
         "type": null
       },
+      "--ki-layout-spacing-xxs": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "The xxs spacing step for a stack or grid gap.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-layout-touch-target": {
         "default": null,
         "deprecatedSince": null,
@@ -95,6 +103,38 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Standard interaction transition easing curve.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-outline-control": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-primary-med-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface primary med em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-surface-s0": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for surface s0.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-text-primary-on-primary": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for text primary on primary.",
         "replacement": null,
         "required": false,
         "type": null
@@ -174,7 +214,7 @@
       "--ki-tree-item-box-radius": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Rounding of the visual checkbox indicator.",
+        "description": "Rounding of the visual checkbox indicator, in the proportion of ki-checkbox to its larger box.",
         "replacement": null,
         "required": false,
         "type": null

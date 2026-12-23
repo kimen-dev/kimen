@@ -3,6 +3,8 @@ import { isServer } from './is-server';
 /** Internal coordination between two independently form-associated elements. */
 export interface CheckboxGroupContext {
   disabled: boolean;
+  /** Whether the group submits the selection; if not, each option submits its own. */
+  named(): boolean;
   optionChanged(option: HTMLElement): void;
 }
 

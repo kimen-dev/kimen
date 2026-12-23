@@ -1140,3 +1140,46 @@ it('S16 S18 reads independent Send and Stop action paint from the composer token
     .toBe('rgb(85, 90, 95)');
   await expect.poll(() => getComputedStyle(part(host, 'stop')).color).toBe('rgb(248, 249, 250)');
 });
+
+/** The value a query found; a missing element fails the test. */
+function found<T>(value: T | null | undefined): T {
+  if (value == null) throw new Error('Expected the element to be rendered');
+  return value;
+}
+
+describe('composer review 0.15', () => {
+  it('highlights an accented suggestion for an unaccented mention query', async () => {
+    const host = await mount();
+    host.addEventListener('ki-suggest', (event) => {
+      (event as CustomEvent<{ respond: (items: unknown[]) => void }>).detail.respond([
+        { id: 'ana', kind: 'person', label: 'Ángel Málaga' },
+      ]);
+    });
+    await page.getByRole('textbox', { name: 'Message Kimen Assistant' }).fill('@angel');
+    await expect
+      .poll(() => host.shadowRoot?.querySelector('[part="suggestion"] strong')?.textContent)
+      .toBe('Ángel');
+  });
+
+  it('paints a disabled composer as a disabled field, tools included', async () => {
+    const host = await mount('accept="image/*"');
+    host.innerHTML = '<button slot="tools" type="button">Model</button>';
+    const field = found(host.shadowRoot?.querySelector<HTMLElement>('[part="field"]'));
+    const tools = found(host.shadowRoot?.querySelector<HTMLElement>('[part="tools"]'));
+    const enabled = getComputedStyle(field).backgroundColor;
+    const probe = document.createElement('div');
+    probe.style.cssText =
+      'background-color: var(--ki-input-disabled-bg); color: var(--ki-input-disabled-fg)';
+    document.body.append(probe);
+    host.setAttribute('disabled', '');
+    await expect.poll(() => host.shadowRoot?.querySelector('textarea')?.disabled).toBe(true);
+    await expect
+      .poll(() => getComputedStyle(field).backgroundColor)
+      .toBe(getComputedStyle(probe).backgroundColor);
+    expect(getComputedStyle(field).color).toBe(getComputedStyle(probe).color);
+    expect(Number(getComputedStyle(tools).opacity)).toBeLessThan(1);
+    host.removeAttribute('disabled');
+    await expect.poll(() => getComputedStyle(field).backgroundColor).toBe(enabled);
+    expect(getComputedStyle(tools).opacity).toBe('1');
+  });
+});

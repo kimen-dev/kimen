@@ -21,6 +21,19 @@ button[data-icon-only] {
   padding-inline: 0;
 }
 
+/* ki-button's outline paint, from the palette ki-button.css already sets, without the toggle sheet:
+ * flat at rest and on hover, with no bevel, shadow, overlay or backdrop. */
+:host([variant="outline"]) {
+  --_ki-button-rest-bg: var(--_ki-button-unselected-bg);
+  --_ki-button-rest-fg: var(--_ki-button-unselected-fg);
+  --_ki-button-rest-border: var(--_ki-button-outline-border);
+  --_ki-button-border-bottom: var(--_ki-button-border);
+  --_ki-button-rest-shadow: initial;
+  --_ki-button-hover-shadow: initial;
+  --_ki-button-hover-overlay: initial;
+  --_ki-button-backdrop-filter: initial;
+}
+
 [part="icon"] {
   align-items: center;
   block-size: var(--_ki-button-icon-size);

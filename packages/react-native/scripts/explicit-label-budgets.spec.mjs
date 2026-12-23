@@ -9,7 +9,7 @@ it.each([
   ['./ki-wizard', 26_434],
   ['./ki-wizard-step', 19_272],
   ['./ki-markdown', 15_493],
-  ['./ki-transcript', 16_495],
+  ['./ki-transcript', 16_642],
 ])('keeps the production %s consumer within the reviewed train cap', (entry, limit) => {
   const [bundle] = bundleNativeEntry(entry).outputFiles;
   expect(measureGzipSize(bundle.contents)).toBeLessThanOrEqual(limit);

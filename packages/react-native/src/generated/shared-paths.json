@@ -178,6 +178,9 @@
       "#kimen-shared/ki-markdown-routing": [
         "../../../elements/src/components/ki-markdown/ki-markdown.routing.ts"
       ],
+      "#kimen-shared/ki-kbd-shortcut": [
+        "../../../elements/src/components/ki-kbd/shortcut.ts"
+      ],
       "#kimen-shared/ki-menu-selection": [
         "../../../elements/src/components/ki-menu/ki-menu.selection.ts"
       ],
@@ -366,6 +369,9 @@
       ],
       "#kimen-shared/roving-focus": [
         "../../../elements/src/utils/roving-focus.ts"
+      ],
+      "#kimen-shared/search-text": [
+        "../../../elements/src/utils/search-text.ts"
       ],
       "#kimen-shared/sources-hostname": [
         "../../../elements/src/components/ki-sources/sources-hostname.ts"

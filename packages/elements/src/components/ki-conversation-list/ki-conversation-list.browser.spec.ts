@@ -391,3 +391,38 @@ it('wraps a conversation title within a narrow history row', async () => {
   expect(label.getBoundingClientRect().height).toBeGreaterThan(20);
   expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
 });
+
+it('S2: finds an accented title from an unaccented search', async () => {
+  const history = mount();
+  history.items = [
+    { id: 'song', title: 'Canción nueva', updated: Date.now() },
+    { id: 'chart', title: 'Chart review', updated: Date.now() },
+  ];
+  await page.getByRole('searchbox').fill('cancion');
+  await expect
+    .element(page.getByRole('button', { name: 'Chart review', exact: true }))
+    .not.toBeInTheDocument();
+  await expect
+    .element(page.getByRole('button', { name: 'Canción nueva', exact: true }))
+    .toBeVisible();
+});
+
+it('names the conversation to delete without showing its identifier', async () => {
+  const history = mount();
+  history.items = [{ id: 'conv_8f3a21', title: 'Release notes', updated: Date.now() }];
+  await page.getByRole('button', { name: 'Options for Release notes' }).click();
+  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await expect.element(page.getByRole('button', { name: 'Delete', exact: true })).toBeVisible();
+  await expect
+    .element(page.getByRole('dialog', { name: 'Delete this conversation?' }))
+    .toBeVisible();
+  const dialog = history.shadowRoot?.querySelector('ki-dialog') as HTMLElement;
+  expect(dialog.textContent).toContain('Release notes');
+  // Nothing in the dialog, its open shadow roots included, spells the identifier.
+  const painted = (root: Element | ShadowRoot): string =>
+    [...root.querySelectorAll('*')].reduce(
+      (text, element) => text + (element.shadowRoot ? painted(element.shadowRoot) : ''),
+      root.textContent,
+    );
+  expect(painted(dialog)).not.toContain('conv_8f3a21');
+});

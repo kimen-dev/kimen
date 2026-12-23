@@ -508,7 +508,7 @@ export const catalogGuidance: CatalogGuidance = {
       "help-text": "One line of help under the checkbox, read with it as its description:\nwhat checking it means or commits to.\nWhen NOT to use: do not repeat the label, and do not use it for error\nmessages; use `error-text`.",
       "indeterminate": "Presentation-only mixed state. It renders the dash mark, is forwarded to\nthe internal native input for mixed assistive-technology exposure, and\nnever changes the submitted value. A user toggle clears it and removes the\nreflected attribute in default mode.\nWhen NOT to use: do not submit or persist `indeterminate` as a third\nvalue; model data remains binary through `checked`.",
       "label-hint": "Short text shown after the slotted label and read with it as part of the\ncheckbox name, so people know before submitting whether they must check\nit: \"(required)\" on a consent the form cannot do without, \"(optional)\"\non one it can, in the page's own language. It changes no validation; set\n`required` for that, and keep the two consistent.\nWhen NOT to use: do not put what checking it commits to in it (use\n`help-text`), errors (use `error-text`), or a repeat of the label.",
-      "name": "Form-data key contributed when the checkbox is checked.\nWhen NOT to use: omit when the checkbox should not submit a value.",
+      "name": "Form-data key contributed when the checkbox is checked. A\n`ki-checkbox-group` with a form-data key of its own replaces it.\nWhen NOT to use: omit when the checkbox should not submit a value.",
       "required": "Requires the checkbox to be checked before form submission can proceed.\nThe invalid appearance appears after a blocked submission attempt or an\ninvalidating user toggle, never on initial render.\nWhen NOT to use: do not use required to express group-level rules; compose\nthose at the form/application layer.",
       "size": "Token-backed size: the box is 18, 20 or 24px in onmars. `sm` also takes\nthe smaller label (13/20, 8px away); `md` and `lg` keep the 15px label.\nThe pointer target never drops under 24px. An unrecognized value matches\nno style rule and keeps the medium metrics.\nWhen to use: match the size of the text and controls around it.\nWhen NOT to use: do not pick a smaller size to fit a dense region or a\nlarger one for touch; declare `data-ki-density` on the region instead,\nwhich composes with every size.",
       "value": "Form-data value paired with `name` when checked. If omitted, the submitted\nvalue is `on`, matching native checkbox behavior.\nWhen NOT to use: do not encode the unchecked state here; unchecked\ncheckboxes contribute no form entry."
@@ -533,7 +533,7 @@ export const catalogGuidance: CatalogGuidance = {
       "label-hidden": "Hides the legend from view and from reading order while it stays the\ngroup's accessible name, so a screen reader announces it once, as the\ngroup's name.\nWhen to use: the layout already makes the question obvious to sighted\npeople but the group still needs a name of its own.\nWhen NOT to use: do not hide a legend that repeats a question already on\nthe page; point `aria-labelledby` at that question instead.",
       "max": "Maximum number of checked options, as a nonnegative integer.",
       "min": "Minimum number of checked options, as a nonnegative integer.",
-      "name": "Form-data key repeated for each selected option.",
+      "name": "Form-data key repeated for each selected option. Leave it out\nand every choice goes in under the key it declares itself.",
       "orientation": "Lays choices out vertically or in a wrapping horizontal row."
     },
     "slots": {
@@ -944,7 +944,7 @@ export const catalogGuidance: CatalogGuidance = {
       "row-actions": "Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.",
       "row-actions-label": "Row menu trigger name with {row} replaced by the row name.",
       "row-selection-label": "Checkbox name with {row} replaced by the row name.",
-      "rows": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
+      "rows": "Records with a unique, stable id: a string, or a number that is read as its\ndecimal text in selection and event keys. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
       "search-label": "Accessible search field name.",
       "search-placeholder-label": "Placeholder displayed in the empty search field.",
       "select-all-label": "Name of the current-page selection checkbox.",
@@ -1745,7 +1745,7 @@ export const catalogGuidance: CatalogGuidance = {
     "props": {
       "checked": "Checked state for checkbox and radio actions.",
       "disabled": "Disabled actions remain discoverable via menu navigation.",
-      "shortcut": "Display-only keyboard shortcut. Applications own shortcut registration.",
+      "shortcut": "Display-only keyboard shortcut, such as `Mod+,`. It prints as ki-kbd does:\nCommand on Apple platforms and Control elsewhere. Applications own\nshortcut registration.",
       "tone": "Apply the danger tone to a destructive action.",
       "type": "Action role. A checkbox stays open. A radio selects one action within its group.",
       "value": "Action identifier reported by the parent menu."
@@ -2367,7 +2367,7 @@ export const catalogGuidance: CatalogGuidance = {
     "whenToUse": "apply a chart range, view mode, or another immediate setting."
   },
   "ki-select": {
-    "description": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.\n\nOptions may sit under a `ki-option-group` heading. A heading is announced as\nthe name of its group and is never highlighted, chosen or matched by typeahead.\nGrouping changes neither the order of the options nor their values.",
+    "description": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it,\nas does Tab or Shift+Tab, which then moves focus on; Escape discards it.\n\nOptions may sit under a `ki-option-group` heading. A heading is announced as\nthe name of its group and is never highlighted, chosen or matched by typeahead.\nGrouping changes neither the order of the options nor their values.",
     "events": {
       "change": "Fired once after the user commits a different option, composed\nacross the shadow boundary and preceded by `input`; `value` is already\ncurrent when listeners run. When to use: react to the committed choice.\nWhen NOT to use: do not expect it for programmatic `value` writes, which\nare silent."
     },
@@ -2631,14 +2631,14 @@ export const catalogGuidance: CatalogGuidance = {
     "description": "A key metric with an optional comparison against a reference period.",
     "events": {},
     "props": {
-      "delta": "Optional finite change. Its sign determines the trend and its magnitude is displayed.",
+      "delta": "Optional change. The sign of a number determines the trend and its\nmagnitude is displayed. A string that is not one number is shown as\nwritten, with no trend.",
       "delta-label": "Localized comparison period, such as \"vs last week\".",
       "direction": "Which direction is favorable for this metric. Use neutral to avoid a judgment.",
       "down-label": "Localized spoken direction for a negative delta.",
       "label": "Localized name of the metric, such as \"Median render time\".",
       "unit": "Literal suffix for decimal readings, such as \"ms\".",
       "up-label": "Localized spoken direction for a positive delta.",
-      "value": "Current finite reading."
+      "value": "Current reading. A number, or a string holding one in decimal notation, is\nformatted for the locale and keeps a written plus sign. Any other string,\nsuch as \"12,5\" or \"n/a\", is shown as written."
     },
     "slots": {
       "chart": "An optional sparkline after the summary. Give informative\ncharts a textual equivalent, and hide charts that repeat the summary."
@@ -2870,13 +2870,13 @@ export const catalogGuidance: CatalogGuidance = {
       "autocomplete": "Autofill detail token forwarded to the native textarea.\nWhen to use: expose entry purpose such as `street-address` when available.\nWhen NOT to use: omit when no valid autofill purpose applies.",
       "custom-error": "An error of the application's own, such as a server-side verdict on the\nsubmitted text (\"This title is taken\"). While it holds text the field is\ninvalid, blocks its form, shows the text in place of the help text at\nonce and is announced as invalid. It stops counting at the person's next\nchange of the text, or when the form is reset, so it never blocks the\ncorrected answer. It outranks `error-text` and an error set with\n`setCustomValidity`.\nWhen to use: report a verdict from a declarative spec, a live update or a\nframework binding. Remove it when a new attempt starts.\nWhen NOT to use: do not use it for `required` or a length limit the field\nenforces itself; `error-text` words those. Setting the same text again\nwhile the prop still holds it shows nothing: remove it first, then set it\nagain.",
       "disabled": "Disables editing, focus, validation and form-data contribution.\nWhen to use: make a field temporarily unavailable. When NOT to use: do not\nuse disabled for readonly review text that should submit.",
-      "error-text": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, a missing or short answer shows\nthe browser's message, or English text where the browser has none, and\nan answer over the maximum shows `maxlength-error-text`. Set it to word\nevery constraint in the page's language. An error set with\n`custom-error` or `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.",
+      "error-text": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, a missing or short answer shows\nthe browser's message, or Kimen's own where the browser has none, and\nan answer over the maximum shows `maxlength-error-text`. Set it to word\nevery constraint in the page's language. An error set with\n`custom-error` or `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.",
       "help-text": "One line of help under the field, read with it as its description: what\nto write, or how long. While an error shows, the error takes its place.\nWhen NOT to use: do not repeat the label, and do not use it for error\nmessages; use `error-text`.",
       "label": "Visible label rendered by the component and used as the accessible name.\nWhen to use: always provide a concise label for the requested long-form\ntext. When NOT to use: do not substitute placeholder text for the label.",
       "label-hidden": "Hides the label visually while keeping it as the field's accessible name.\nWhen to use: the layout already identifies the field, such as a table filter.",
       "label-hint": "Short text shown after the label and read with it as part of the field's\nname, so people know before submitting whether to answer: \"(optional)\" on\nthe few optional fields of a mostly required form, or \"(required)\" the\nother way round, in the page's own language. It changes no validation;\nset `required` for that, and keep the two consistent.\nWhen NOT to use: do not put instructions or length limits in it (use\n`help-text`), errors (use `error-text`), or a repeat of the label.",
       "maxlength": "Maximum length in UTF-16 code units. In soft mode, longer edits are kept\nand fail form validation with `validity.tooLong`. Assigned values are\npreserved and validated in both modes.",
-      "maxlength-error-text": "Message for an over-limit value; `{max}` is replaced by the maximum.\nWithout it the message is the English default, whatever the page\nlanguage. `error-text` and `setCustomValidity()` take precedence.\nWhen to use: translate the maximum message or name the limit in it.",
+      "maxlength-error-text": "Message for an over-limit value; `{max}` is replaced by the maximum.\nWithout it the built-in message follows the field's language when the\nKimen locale pack for it is loaded, and is English otherwise; the property\nitself still reads the English text. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the maximum message or name the limit in it.",
       "maxlength-mode": "Controls how the maximum applies to user edits. Use `hard` to cap\ntyping and pasting, or `soft` to let users revise longer text.",
       "minlength": "Minimum length in UTF-16 code units for nonempty normalized text,\nincluding values assigned by the host.\nWhen to use: require a minimum number of characters in an answer.",
       "name": "Form-data key used when the textarea submits with a form.\nWhen to use: provide for fields whose text must be included in FormData.\nWhen NOT to use: omit for display-only or client-only fields.",
@@ -3026,7 +3026,7 @@ export const catalogGuidance: CatalogGuidance = {
       "error-label": "Caption for the error slot.",
       "failed-label": "Status text for a failed call.",
       "input-label": "Caption for the input slot.",
-      "locale": "Language tag used to format the completed duration. Defaults to English.",
+      "locale": "Language tag used to format the completed duration. Omit it to follow the page language.",
       "name": "Tool identifier, such as search_docs, displayed in monospace.",
       "open": "Override the disclosure state. Without an override, failed calls are open\nand other calls are closed. Set open=\"false\" for an explicit collapse.\nUsing the summary sets the property to the reader's choice.",
       "output-label": "Caption for the output slot.",
@@ -3243,6 +3243,7 @@ export const catalogGuidance: CatalogGuidance = {
     "description": "A themed video surface: a calm poster facade with exactly one accessible\nplay control over a slotted native `<video>` element. From the first\nactivation on, playback, scrubbing, volume, captions and fullscreen belong\nto the native player — Kimen ships no custom chrome.",
     "events": {},
     "props": {
+      "error-label": "Message shown if the clip fails to load or cannot be played.",
       "label": "Accessible name of the play control (\"Play the product tour\"). The\ncontrol is a real button exposing role button with exactly this name;\nthe frame contributes no role, name or state of its own. Documented as\nrequired: no default human-language string is baked in, and an unlabeled\ncontrol renders but fails the accessibility audit. The label is never\nrendered visually."
     },
     "slots": {

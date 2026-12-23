@@ -8,6 +8,8 @@ import {
 import { isOutsideRect } from '../ki-dialog/ki-dialog.backdrop';
 import { isNativePlayer, resolveSlotFocusableTargets } from '../ki-dialog/ki-dialog.focus';
 import { localizer, watchLocale } from '../../utils/locale';
+import { hasOpenAutoPopover, holdModal, isComposingKey } from '../../utils/modal-layer';
+import { hasEscapeLayerWithin } from '../../utils/overlay-dismissal';
 import { isDownwardSwipe } from './ki-drawer.gesture';
 
 const DEFAULT_CLOSE_LABEL = 'Close';
@@ -94,6 +96,11 @@ export class KiDrawer {
   private requestingClose = false;
   private backdropArmed = false;
   private swipeStart: { pointerId: number; x: number; y: number } | undefined;
+  private releaseModal: (() => void) | undefined;
+  /** What had focus before a non-modal sheet opened. */
+  private opener: HTMLElement | undefined;
+  /** Focus to give back when a vetoed close request cannot be canceled. */
+  private vetoedClose: Element | null | undefined;
 
   componentWillLoad(): void {
     this.hasFooter = this.host.querySelector(':scope > [slot="footer"]') !== null;
@@ -116,6 +123,8 @@ export class KiDrawer {
     this.unwatchLocale?.();
     this.unwatchLocale = undefined;
     this.releaseOpenEffects();
+    this.opener = undefined;
+    this.vetoedClose = undefined;
     // Removing the host took its dialog out of the top layer. On reconnect
     // the public open state still applies, so clear the now-stale native flag.
     this.dialog?.removeAttribute('open');
@@ -183,7 +192,7 @@ export class KiDrawer {
 
     if (!this.open) {
       this.releaseOpenEffects();
-      if (dialog.open) dialog.close();
+      if (dialog.open) this.closeNative(dialog);
       return;
     }
 
@@ -194,8 +203,14 @@ export class KiDrawer {
         dialog.close();
       }
       if (this.modal) dialog.showModal();
-      else dialog.open = true;
+      else {
+        this.rememberOpener();
+        dialog.open = true;
+      }
       if (!this.canFocusEntry()) return;
+      if (this.modal) {
+        this.releaseModal = holdModal(dialog, this.host, this.requestEscape);
+      }
       this.observeBody();
     }
     if (!this.modal && this.focusOnOpen) {
@@ -204,6 +219,21 @@ export class KiDrawer {
       this.focusOnOpen = false;
       this.focusEntry();
     }
+  }
+
+  private rememberOpener(): void {
+    const active = activeElementThroughShadow(this.host.ownerDocument);
+    if (!(active instanceof HTMLElement) || this.host.matches(':focus-within')) return;
+    this.opener = active;
+  }
+
+  /** A modal returns focus by itself; a non-modal sheet has to be asked. */
+  private closeNative(dialog: HTMLDialogElement): void {
+    const opener = this.opener;
+    this.opener = undefined;
+    const giveBack = !dialog.matches(':modal') && dialog.matches(':focus-within');
+    dialog.close();
+    if (giveBack && opener?.isConnected) focusThroughShadow(opener);
   }
 
   private canFocusEntry(): boolean {
@@ -229,6 +259,8 @@ export class KiDrawer {
   }
 
   private releaseOpenEffects(): void {
+    this.releaseModal?.();
+    this.releaseModal = undefined;
     this.bodyObserver?.disconnect();
     this.backdropArmed = false;
     this.swipeStart = undefined;
@@ -236,6 +268,10 @@ export class KiDrawer {
   }
 
   private readonly handleNativeClose = (): void => {
+    if (this.vetoedClose !== undefined) {
+      this.restoreVetoedClose(this.vetoedClose);
+      return;
+    }
     // A close from inside the native dialog may arrive after a newer open.
     if (this.open && this.host.isConnected && !this.dialog?.open) {
       this.focusOnOpen = false;
@@ -244,8 +280,25 @@ export class KiDrawer {
     }
   };
 
+  /** Puts back a panel the browser closed over a vetoed request. */
+  private restoreVetoedClose(focused: Element | null): void {
+    this.vetoedClose = undefined;
+    if (!this.open || !this.host.isConnected || this.dialog?.open) return;
+    this.syncDialog();
+    if (focused?.isConnected) focusThroughShadow(focused as HTMLElement);
+  }
+
   private readonly handleCancel = (event: Event): void => {
     event.preventDefault();
+    this.requestEscape();
+    // A back gesture can ask again without letting the request be canceled:
+    // the browser closes the panel next, against the application's veto.
+    if (!event.cancelable && this.open) {
+      this.vetoedClose = activeElementThroughShadow(this.host.ownerDocument);
+    }
+  };
+
+  private readonly requestEscape = (): void => {
     this.requestClose('escape');
   };
 
@@ -285,8 +338,10 @@ export class KiDrawer {
     if (nearestDialog !== this.dialog) return;
 
     if (event.key === 'Escape' && !this.dialog.matches(':modal')) {
+      // A popover open inside the sheet answers first, from the document.
+      if (hasEscapeLayerWithin(this.dialog) || hasOpenAutoPopover(this.host)) return;
       event.preventDefault();
-      this.requestClose('escape');
+      if (!event.repeat && !isComposingKey(event)) this.requestEscape();
       return;
     }
     if (event.key !== 'Tab' || !this.dialog.matches(':modal') || !this.closeButton) return;

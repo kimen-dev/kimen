@@ -167,3 +167,9 @@ Feature: Table
     When the reader moves focus to the table with the keyboard
     Then one ring is drawn inside the table's edge without a glow
     And the header repeats the ring's edges so the ring stays visible above it
+
+  # S22
+  Scenario: A row checkbox sits on the row's centre line
+    Given a selectable table of services
+    When the rows appear
+    Then each checkbox is centred on its row text

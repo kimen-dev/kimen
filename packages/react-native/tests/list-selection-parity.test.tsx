@@ -9,7 +9,8 @@ import { KiList } from '@kimen/react-native/ki-list';
 import type { KiListProps } from '@kimen/react-native/ki-list';
 import { KiListItem } from '@kimen/react-native/ki-list-item';
 import { tokens } from '@kimen/react-native/theme/onmars/ki-list';
-import { renderThemed, state, themed } from './support.js';
+import { selectNativeTheme } from '@kimen/react-native/theme/onmars';
+import { renderThemed, state, styles, themed } from './support.js';
 
 const theme = { groups: [tokens] };
 const row = (key: string, value: string, label: string, selected = false) => (
@@ -143,3 +144,30 @@ it('S2 never transfers a selected row to an ambiguous unkeyed duplicate', async 
   expect([checked('Arrival'), checked('Renamed')]).toEqual([false, false]);
   expect(change).not.toHaveBeenCalled();
 });
+
+it.each(['single', 'multiple'] as const)(
+  '[107 S24] paints %s selection marks as the controls they stand for',
+  async (selection) => {
+    await renderThemed(
+      <KiList label="Choices" selection={selection}>
+        {row('a', 'a', 'Alpha', true)}
+        {row('b', 'b', 'Beta')}
+      </KiList>,
+      theme,
+    );
+    const colors = selectNativeTheme().tokens;
+    const mark = (name: string) => {
+      const [node] = choice(name).queryAll(
+        (host) => Number(styles(host).borderWidth) > 0 && Number(styles(host).width) > 0,
+      );
+      if (!node) throw new Error('Missing selection mark');
+      return styles(node);
+    };
+    const ink = colors['ki-surface-primary-med-em'];
+    expect(mark('Alpha')).toMatchObject({ backgroundColor: ink, borderColor: ink });
+    expect(mark('Beta')).toMatchObject({
+      backgroundColor: colors['ki-surface-s0'],
+      borderColor: colors['ki-outline-control'],
+    });
+  },
+);

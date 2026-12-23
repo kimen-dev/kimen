@@ -44,8 +44,8 @@
         "$description": "Backdrop of the visible question."
       },
       "label-fg": {
-        "$value": "{ki.text.base}",
-        "$description": "Ink of the visible question."
+        "$value": "{ki.input.rest.label-fg}",
+        "$description": "Ink of the field label: the one every field label takes."
       },
       "label-gap": {
         "$value": "{ki.layout.spacing.xs}",

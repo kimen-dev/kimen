@@ -1,5 +1,7 @@
-import { Component, Event, type EventEmitter, h, Listen, Prop } from '@stencil/core';
+import { Component, Element, Event, type EventEmitter, h, Listen, Prop } from '@stencil/core';
 import { isServer } from '../../utils/is-server';
+import { localizer, watchLocale } from '../../utils/locale';
+import { shortcutText } from '../ki-kbd/shortcut';
 
 export type KiMenuItemType = 'item' | 'checkbox' | 'radio';
 export type KiMenuItemTone = 'neutral' | 'danger';
@@ -17,6 +19,9 @@ export type KiMenuItemTone = 'neutral' | 'danger';
  */
 @Component({ tag: 'ki-menu-item', styleUrl: 'ki-menu-item.css', shadow: true })
 export class KiMenuItem {
+  @Element() private readonly host!: HTMLElement;
+  private unwatchLocale: (() => void) | undefined;
+
   /** Action identifier reported by the parent menu. */
   @Prop() value = '';
 
@@ -32,7 +37,11 @@ export class KiMenuItem {
   /** Apply the danger tone to a destructive action. */
   @Prop({ reflect: true }) tone: KiMenuItemTone = 'neutral';
 
-  /** Display-only keyboard shortcut. Applications own shortcut registration. */
+  /**
+   * Display-only keyboard shortcut, such as `Mod+,`. It prints as ki-kbd does:
+   * Command on Apple platforms and Control elsewhere. Applications own
+   * shortcut registration.
+   */
   @Prop() shortcut = '';
 
   /**
@@ -43,6 +52,22 @@ export class KiMenuItem {
    */
   @Event({ eventName: 'ki-activate', bubbles: true, composed: true, cancelable: false })
   private readonly kiActivate!: EventEmitter<{ value: string }>;
+
+  connectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = watchLocale(this.host);
+  }
+
+  disconnectedCallback(): void {
+    this.unwatchLocale?.();
+    this.unwatchLocale = undefined;
+  }
+
+  private printedShortcut(): string {
+    const apple = !isServer && /Mac|iPhone|iPad|iPod/u.test(navigator.platform);
+    const text = localizer(this.host, 'ki-kbd');
+    return shortcutText(this.shortcut, apple, text);
+  }
 
   @Listen('click', { capture: true })
   blockDisabledActivation(event: MouseEvent): void {
@@ -85,7 +110,7 @@ export class KiMenuItem {
         </span>
         {this.shortcut && (
           <span part="shortcut" aria-hidden="true" dir="ltr">
-            {this.shortcut}
+            {this.printedShortcut()}
           </span>
         )}
         {checkable && (

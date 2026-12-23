@@ -129,7 +129,7 @@ within those limits when binding guarded actions.
 - `row-actions` (string, default []): Action names in the menu on each row. Pass an array of strings or its JSON text. Guarded specs allow up to 8 per row.
 - `row-actions-label` (string, default 'Actions for {row}'): Row menu trigger name with {row} replaced by the row name.
 - `row-selection-label` (string, default 'Select {row}'): Checkbox name with {row} replaced by the row name.
-- `rows` (string, required, default []): Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.
+- `rows` (string, required, default []): Records with a unique, stable id: a string, or a number that is read as its decimal text in selection and event keys. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.
 - `search-label` (string, default 'Search records'): Accessible search field name.
 - `search-placeholder-label` (string, default 'Search'): Placeholder displayed in the empty search field.
 - `select-all-label` (string, default 'Select all rows on this page'): Name of the current-page selection checkbox.

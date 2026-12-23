@@ -211,6 +211,12 @@ Feature: Interactive list rows
     Given an onmars list of reviewers
     When the user tabs to the selected reviewer
     Then one inset focus ring appears around the option
+
+  # S24
+  Scenario: A selection mark matches the control it stands for
+    Given a selection list next to a checkbox or radio
+    When the list marks its selected and unselected options
+    Then each mark is painted as that control in the same state
 ```
 
 ## Amendment (2026-11-29)

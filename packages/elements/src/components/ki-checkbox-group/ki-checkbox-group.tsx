@@ -95,7 +95,10 @@ export class KiCheckboxGroup {
    */
   @Prop({ reflect: true }) labelHidden = false;
 
-  /** Form-data key repeated for each selected option. */
+  /**
+   * Form-data key repeated for each selected option. Leave it out
+   * and every choice goes in under the key it declares itself.
+   */
   @Prop({ reflect: true }) name?: string;
 
   /** One line of guidance displayed under the choices. */
@@ -166,6 +169,7 @@ export class KiCheckboxGroup {
   private customErrorWithdrawn = false;
   private readonly group: CheckboxGroupContext = {
     disabled: false,
+    named: () => Boolean(this.name),
     optionChanged: (option) => {
       if (!this.ready || this.updatingOptions || !this.host.isConnected) return;
       if (this.owns(option)) {
@@ -330,6 +334,11 @@ export class KiCheckboxGroup {
   }
 
   @Watch('name')
+  protected nameChanged(): void {
+    for (const option of this.options) checkboxGroupOptions.get(option)?.();
+    this.syncFormValue();
+  }
+
   protected syncFormValue(): void {
     const data =
       this.effectiveDisabled || !Array.isArray(this.value)

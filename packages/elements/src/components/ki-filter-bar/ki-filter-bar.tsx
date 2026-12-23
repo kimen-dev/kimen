@@ -427,10 +427,10 @@ export class KiFilterBar {
           ]}
           <span part="results" role="status">
             {hasCount
-              ? text('resultsLabel', this.resultsLabel).replaceAll(
-                  '{count}',
-                  String(Math.floor(count)),
-                )
+              ? (Math.floor(count) === 1 && this.resultsLabel === '{count} results'
+                  ? text('resultsLabelOne', '{count} result')
+                  : text('resultsLabel', this.resultsLabel)
+                ).replaceAll('{count}', String(Math.floor(count)))
               : ''}
           </span>
         </div>

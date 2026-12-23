@@ -107,6 +107,7 @@ Feature: Native date and time composites
 | S12 | Not applicable | A2UI adapter mapping belongs to the native GenUI lot. |
 | S13 | Applies | The picker action opens suggestions and a choice commits and closes. |
 | S14 | Applies | `labelHidden` hides the label from view and keeps it as the field's accessibility label. |
+| S15 | Applies | The shared parser reads the shorthand and blur commits the canonical time. |
 
 ### ki-time-slot-picker
 

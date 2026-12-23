@@ -4,10 +4,10 @@
       "delta": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Optional finite change. Its sign determines the trend and its magnitude is displayed.",
+        "description": "Optional change. The sign of a number determines the trend and its\nmagnitude is displayed. A string that is not one number is shown as\nwritten, with no trend.",
         "replacement": null,
         "required": false,
-        "type": "number | undefined"
+        "type": "number | string | undefined"
       },
       "delta-label": {
         "default": null,
@@ -60,10 +60,10 @@
       "value": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Current finite reading.",
+        "description": "Current reading. A number, or a string holding one in decimal notation, is\nformatted for the locale and keeps a written plus sign. Any other string,\nsuch as \"12,5\" or \"n/a\", is shown as written.",
         "replacement": null,
         "required": true,
-        "type": "number"
+        "type": "number | string"
       }
     },
     "cssProperties": {
@@ -341,10 +341,10 @@
       "delta": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Optional finite change. Its sign determines the trend and its magnitude is displayed.",
+        "description": "Optional change. The sign of a number determines the trend and its\nmagnitude is displayed. A string that is not one number is shown as\nwritten, with no trend.",
         "replacement": null,
         "required": false,
-        "type": "number | undefined"
+        "type": "number | string | undefined"
       },
       "deltaFormat": {
         "default": null,
@@ -413,10 +413,10 @@
       "value": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Current finite reading.",
+        "description": "Current reading. A number, or a string holding one in decimal notation, is\nformatted for the locale and keeps a written plus sign. Any other string,\nsuch as \"12,5\" or \"n/a\", is shown as written.",
         "replacement": null,
         "required": true,
-        "type": "number"
+        "type": "number | string"
       }
     },
     "slots": {

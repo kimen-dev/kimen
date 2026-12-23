@@ -2123,18 +2123,19 @@ describe('ki-dialog in a real browser', () => {
     const reasons: CloseReason[] = [];
     el.addEventListener('ki-close', (event) => reasons.push((event as KiCloseEvent).detail.reason));
     const closed = nextClose(el);
-    let openOnCancel: boolean | undefined;
-    internalDialog(el).addEventListener(
-      'cancel',
+    let openAfterKey: boolean | undefined;
+    // Added after the dialog opened, so it sees the key once the dialog has.
+    window.addEventListener(
+      'keydown',
       () => {
-        openOnCancel = el.open || el.hasAttribute('open');
+        openAfterKey = el.open || el.hasAttribute('open');
       },
       { once: true },
     );
     await userEvent.keyboard('{Escape}');
     await closed;
 
-    expect(openOnCancel, 'an accepted Escape clears desired visibility immediately').toBe(false);
+    expect(openAfterKey, 'an accepted Escape clears desired visibility immediately').toBe(false);
     await expect
       .element(page.getByRole('dialog', { name: 'Delete account?' }))
       .not.toBeInTheDocument();

@@ -115,7 +115,7 @@ shows nothing.
 - `label-hidden` (boolean, default false): Hides the legend from view and from reading order while it stays the group's accessible name, so a screen reader announces it once, as the group's name. When to use: the layout already makes the question obvious to sighted people but the group still needs a name of its own. When NOT to use: do not hide a legend that repeats a question already on the page; point `aria-labelledby` at that question instead.
 - `max` (number | undefined): Maximum number of checked options, as a nonnegative integer.
 - `min` (number | undefined): Minimum number of checked options, as a nonnegative integer.
-- `name` (string | undefined): Form-data key repeated for each selected option.
+- `name` (string | undefined): Form-data key repeated for each selected option. Leave it out and every choice goes in under the key it declares itself.
 - `orientation` ("horizontal" | "vertical", default 'vertical'): Lays choices out vertically or in a wrapping horizontal row.
 
 ## JavaScript properties
@@ -143,6 +143,9 @@ None.
 ## CSS custom properties
 
 - `--ki-checkbox-group-gap`: Space between checkbox options and the group label and messages. Default: `var(--ki-space-md)`.
+- `--ki-input-disabled-label-fg`: color used by the input component for disabled label foreground. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)`.
+- `--ki-input-rest-label-fg`: Field label color at rest. Default: `var(--ki-text-supporting)`.
+- `--ki-layout-spacing-3xl`: The 3xl spacing step for a stack or grid gap. Default: `var(--ki-space-3xl)`.
 - `--ki-radio-group-label-font-size`: dimension used by the radio group component for label font size. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-radio-group-label-font-weight`: font weight used by the radio group component for label font weight. Default: `var(--ki-typography-weight-body-medium)`.
 - `--ki-radio-group-label-line-height`: 20px line height of the group label. Default: `var(--ki-typography-line-height-para)`.

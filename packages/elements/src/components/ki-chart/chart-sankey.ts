@@ -18,7 +18,8 @@ export function drawSankey(
   highlight?: string,
 ): ChartPlot {
   const { rtl, height, yText } = context;
-  const width = Math.max(context.width, 120 * graph.columns.length, 280);
+  // Columns closer than this have no room for a name; the plot then scrolls.
+  const width = Math.max(context.width, 80 * graph.columns.length, 200);
   const { nodes, links, nodeWidth } = layoutSankey(graph, width, height - 12, rtl);
   const highlighted = nodes.find(({ id, label }) => id === highlight || label === highlight)?.id;
   const series: Series = { slot: 1, key: null, label: '' };
@@ -78,8 +79,13 @@ export function drawSankey(
       values: value === undefined ? [] : [{ row: { id, value }, category: label, value, series }],
     };
     const position = last ? point[0] + (rtl ? 12 : -12) : point[0] + (rtl ? -12 : 12);
-    const room = Math.floor((width / (graph.columns.length - 1) - 24) / 8);
+    const gutter = width / (graph.columns.length - 1) - 24;
+    const room = Math.floor(gutter / 8);
     const text = label.length > room ? `${label.slice(0, room - 1)}…` : label;
+    const amount = value === undefined ? '' : yText(value);
+    // Two labels face each other across a gutter: where one line would take
+    // more than half of it, the amount goes under the name.
+    const stacked = amount !== '' && (text.length + amount.length + 1) * 7 > gutter / 2;
     const hitWidth = 24;
     return {
       target,
@@ -104,20 +110,25 @@ export function drawSankey(
             fill: id === highlighted ? chartColor(1) : 'var(--ki-chart-label)',
           }),
         ),
-      label: (index: number) =>
-        svg(
-          'text',
-          {
-            key: id,
-            class: 'tick chart-halo',
-            x: position,
-            y: center,
-            dy: '.32em',
-            'text-anchor': last ? 'end' : 'start',
-            'data-target': index,
-          },
-          value === undefined ? text : `${text} ${yText(value)}`,
-        ),
+      label: (index: number) => {
+        const line = (name: string, at: number, content: string) =>
+          svg(
+            'text',
+            {
+              key: name,
+              class: 'tick chart-halo',
+              x: position,
+              y: at,
+              dy: '.32em',
+              'text-anchor': last ? 'end' : 'start',
+              'data-target': index,
+            },
+            content,
+          );
+        return stacked
+          ? [line(id, center - 7, text), line(`${id}:amount`, center + 7, amount)]
+          : line(id, center, [text, amount].filter(Boolean).join(' '));
+      },
     };
   });
   const items = [...blocks, ...flows].sort(

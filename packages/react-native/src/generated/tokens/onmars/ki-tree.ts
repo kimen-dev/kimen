@@ -12,7 +12,7 @@ const data = { base: [{
   "ki-tree-focus-ring-width": 2,
   "ki-tree-icon-fg": "#5e5953",
   "ki-tree-indent": 20,
-  "ki-tree-item-box-radius": 2,
+  "ki-tree-item-box-radius": 4,
   "ki-tree-item-box-size": 16,
   "ki-tree-item-checkbox-gap": 12,
   "ki-tree-item-gap": 4,

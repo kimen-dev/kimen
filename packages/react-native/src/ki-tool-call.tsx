@@ -4,6 +4,7 @@ import {
   toolStatusTones,
   visibleStatus,
 } from '#kimen-shared/ki-tool-call-behavior';
+import { getLocale } from '#kimen-shared/locale-registry';
 import { formatToolCallDuration } from '#kimen-shared/ki-tool-call-duration';
 import { isValidElement, useEffect, useMemo, useRef } from 'react';
 import type { ReactElement, ReactNode } from 'react';
@@ -63,8 +64,11 @@ export function KiToolCall(props: KiToolCallProps): ReactElement {
     failed: localized('failedLabel', resolved.failedLabel),
     approval: localized('approvalLabel', resolved.approvalLabel),
   }[status];
+  // Without a `locale`, the page locale of the built-in text writes the number too.
   const elapsed =
-    status === 'done' ? formatToolCallDuration(resolved.duration, resolved.locale) : undefined;
+    status === 'done'
+      ? formatToolCallDuration(resolved.duration, resolved.locale ?? getLocale() ?? 'en')
+      : undefined;
   const statusText = elapsed ? `${label} · ${elapsed}` : label;
   const previous = useRef(status);
   useEffect(() => {

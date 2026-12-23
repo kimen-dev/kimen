@@ -238,7 +238,7 @@
       "--ki-slider-label-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Ink of the field label.",
+        "description": "Ink of the field label: the one every field label takes.",
         "replacement": null,
         "required": false,
         "type": null

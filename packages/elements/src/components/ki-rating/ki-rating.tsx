@@ -12,6 +12,8 @@ import {
   State,
   Watch,
 } from '@stencil/core';
+import { formatExactNumber } from '../../utils/format-exact-number';
+import { formatLocale } from '../../utils/format-locale';
 import { localizer, watchLocale } from '../../utils/locale';
 import type { EventEmitter } from '@stencil/core';
 import { subscribeIcons } from '../../utils/icon-registry.mjs';
@@ -185,6 +187,56 @@ export class KiRating {
     }
   }
 
+  /**
+   * Validity of the rating, as on a native form control: which constraint
+   * fails, if any.
+   * When NOT to use: do not read it to style the rating; the rating shows its
+   * own invalid state after a blocked submission.
+   */
+  get validity(): ValidityState {
+    return this.internals.validity;
+  }
+
+  /**
+   * Validation message for the current validity state. Empty when the rating
+   * is valid.
+   * When NOT to use: do not parse or localize the browser's message in
+   * application code.
+   */
+  get validationMessage(): string {
+    return this.internals.validationMessage;
+  }
+
+  /**
+   * Whether the rating takes part in constraint validation: false while it
+   * is disabled, directly or through a fieldset.
+   * When NOT to use: do not use it to test whether the rating is disabled;
+   * read `disabled` for that.
+   */
+  get willValidate(): boolean {
+    return this.internals.willValidate;
+  }
+
+  /**
+   * Answers at once whether the rating satisfies `required`, firing
+   * `invalid` when it does not, exactly as a native field does.
+   * When NOT to use: use `reportValidity()` instead when the person should
+   * see the problem.
+   */
+  checkValidity(): boolean {
+    return this.internals.checkValidity();
+  }
+
+  /**
+   * Like `checkValidity()`, and when the rating is invalid the browser shows
+   * its message and moves focus to it.
+   * When NOT to use: do not call it on every keystroke; it interrupts the
+   * person.
+   */
+  reportValidity(): boolean {
+    return this.internals.reportValidity();
+  }
+
   formResetCallback(): void {
     this.value = this.initialValue;
     // Reapply the live score after the browser resets native checked state.
@@ -217,7 +269,8 @@ export class KiRating {
   ): string {
     // Stencil delivers null when the attribute that supplied a pattern is removed.
     const text = localizer(this.host, 'ki-rating');
-    return ratingLabel(text(key, pattern ?? fallback), value, max);
+    const number = formatExactNumber(formatLocale(this.host));
+    return ratingLabel(text(key, pattern ?? fallback), value, max, number);
   }
 
   private syncRadioSelection = (): void => {
@@ -443,7 +496,7 @@ export class KiRating {
               {positions.map((position) => this.renderGlyph(icon, position, artworkValue))}
             </span>
             <span key="score" part="score" aria-hidden="true">
-              {this.value}
+              {formatExactNumber(formatLocale(this.host))(this.value)}
             </span>
           </div>
         </div>

@@ -26,6 +26,12 @@
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
 --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
 --ki-input-rest-bg:var(--ki-surface-special-light-s0-dark-s1);
+--ki-input-rest-label-fg:var(--ki-text-supporting);
+--ki-input-disabled-bg:var(--ki-surface-disabled-base-em);
+--ki-input-disabled-fg:var(--ki-text-base-em);
+--ki-input-disabled-border:var(--ki-outline-low-em);
+--ki-input-disabled-label-fg:var(--ki-text-base-em);
+--ki-input-disabled-placeholder-fg:var(--ki-text-base-em);
 --ki-list-item-selected-bg:var(--ki-surface-primary-low-em);
 --ki-list-item-selected-fg:var(--ki-text-primary-on-primary-light);
 --ki-spinner-size:var(--ki-activity-size-ring-md);

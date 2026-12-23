@@ -1,5 +1,7 @@
 import { Component, Element, Event, type EventEmitter, h, Prop, State, Watch } from '@stencil/core';
 import { localizer, watchLocale } from '../../utils/locale';
+import { languageOf } from '../../utils/format-locale';
+import { getLocale } from '../../utils/locale-registry';
 
 import '../../../icons/chevron-down.js';
 import '../../../icons/wrench.js';
@@ -69,8 +71,8 @@ export class KiToolCall {
   /** Show a static status row when there is no eligible payload or Retry action. Defaults to false. */
   @Prop() passive?: boolean = false;
 
-  /** Language tag used to format the completed duration. Defaults to English. */
-  @Prop() locale = 'en';
+  /** Language tag used to format the completed duration. Omit it to follow the page language. */
+  @Prop() locale?: string;
 
   /** Offer the built-in Retry button when the call fails. */
   @Prop() retryable = false;
@@ -257,8 +259,9 @@ export class KiToolCall {
     const text = localizer(this.host, 'ki-tool-call');
     const status = visibleStatus(this.status);
     const label = this.labelFor(status);
-    const elapsed =
-      status === 'done' ? formatToolCallDuration(this.duration, this.locale) : undefined;
+    const page = getLocale();
+    const language = this.locale ?? languageOf(this.host, page !== undefined) ?? page ?? 'en';
+    const elapsed = status === 'done' ? formatToolCallDuration(this.duration, language) : undefined;
     const showError = status === 'failed' && this.populatedSlots.has('error');
     const showRetry = canRetryToolCall(status, this.retryable);
     const hasPayload = this.populatedSlots.has('input') || this.populatedSlots.has('output');

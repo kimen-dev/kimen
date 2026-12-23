@@ -374,13 +374,17 @@ export class KiMenu {
     const { trigger, panel } = this;
     const view = this.host.ownerDocument.defaultView;
     if (!this.shown || !trigger || !panel || !view) return;
+    const gap = Number.parseFloat(view.getComputedStyle(panel).paddingBlockStart) || 0;
+    const { clientWidth: width, clientHeight: height } = this.host.ownerDocument.documentElement;
     const { x, y } = resolveOverlayPosition({
       placement: this.placement,
-      offset: Number.parseFloat(view.getComputedStyle(panel).paddingBlockStart) || 0,
+      offset: gap,
+      // The space it keeps from its trigger, it also keeps from the window.
+      viewportInset: gap,
       dir: view.getComputedStyle(trigger).direction === 'rtl' ? 'rtl' : 'ltr',
       triggerRect: trigger.getBoundingClientRect(),
       popupRect: panel.getBoundingClientRect(),
-      viewport: { width: view.innerWidth, height: view.innerHeight },
+      viewport: { width, height },
     });
     panel.style.left = `${String(x)}px`;
     panel.style.top = `${String(y)}px`;

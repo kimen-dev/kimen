@@ -67,6 +67,21 @@ export function KiTreeItem(props: KiTreeItemProps) {
     tokens['ki-tree-touch-row-min'],
   );
   const boxSize = tokens['ki-tree-item-box-size'];
+  const boxEdge = tokens['ki-layout-spacing-xxs'];
+  // The states of ki-checkbox: checked and mixed are both on.
+  const box = disabled
+    ? { borderColor: ink, backgroundColor: undefined, mark: ink }
+    : row?.checked === 'true' || row?.checked === 'mixed'
+      ? {
+          borderColor: tokens['ki-surface-primary-med-em'],
+          backgroundColor: tokens['ki-surface-primary-med-em'],
+          mark: tokens['ki-text-primary-on-primary'],
+        }
+      : {
+          borderColor: tokens['ki-outline-control'],
+          backgroundColor: tokens['ki-surface-s0'],
+          mark: ink,
+        };
   const depth = ((row?.level ?? 1) - 1) * tokens['ki-tree-indent'];
   const indentation = row
     ? Math.min(depth, Math.max(0, row.availableWidth - target * (branch ? 2 : 1)))
@@ -211,15 +226,16 @@ export function KiTreeItem(props: KiTreeItemProps) {
                 width: boxSize,
                 height: boxSize,
                 borderRadius: tokens['ki-tree-item-box-radius'],
-                borderColor: ink,
-                borderWidth: tokens['ki-tree-edge-width'],
+                borderColor: box.borderColor,
+                backgroundColor: box.backgroundColor,
+                borderWidth: boxEdge,
               }}
             >
               {row.checked !== 'false' && (
                 <DecorativeGlyph
                   name={selected ? 'check' : 'minus'}
-                  ink={ink}
-                  size={boxSize}
+                  ink={box.mark}
+                  size={boxSize - 2 * boxEdge}
                   strokeWidth={tokens['ki-glyph-stroke-width']}
                 />
               )}

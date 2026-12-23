@@ -392,3 +392,24 @@ it('S14 a hidden label leaves the screen, keeps naming the field and spares the 
   host.removeAttribute('label-hidden');
   await expect.poll(() => getComputedStyle(label).clipPath).toBe('none');
 });
+
+it('S15 commits a shorthand time and keeps an impossible one out of the form', async () => {
+  const host = await mount(
+    'lang="es-ES" name="start"',
+    (markup) => `<form>${markup}<button tabindex="0">Next</button></form>`,
+  );
+  await userEvent.type(input(), '930');
+  await userEvent.tab();
+  expect(host.value).toBe('09:30');
+  expect(displayedTime()).toBe('9:30');
+  expect(new FormData(form()).get('start')).toBe('09:30');
+
+  await userEvent.fill(input(), '21.15');
+  await userEvent.tab();
+  expect(host.value).toBe('21:15');
+
+  await userEvent.fill(input(), '25:00');
+  await userEvent.tab();
+  expect(new FormData(form()).get('start')).toBeNull();
+  expect(input().value).toBe('25:00');
+});

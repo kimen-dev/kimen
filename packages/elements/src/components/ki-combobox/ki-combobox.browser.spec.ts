@@ -511,3 +511,68 @@ it('S26 a hidden label leaves the screen, keeps naming the field and spares the 
   host.removeAttribute('label-hidden');
   await expect.poll(() => getComputedStyle(label).clipPath).toBe('none');
 });
+
+const cities = `
+  <ki-option value="agp">M\u00e1laga</ki-option>
+  <ki-option value="si">Si</ki-option>
+  <ki-option value="yes">S\u00ed</ki-option>`;
+
+it.each([
+  ['', 'malaga', 'agp'],
+  ['', 's\u00ed', 'yes'],
+  ['', 'si', 'si'],
+  ['allow-custom', 'Malaga', 'Malaga'],
+])('S3 ignores accents while searching and on Enter (%s %s)', async (attributes, query, value) => {
+  const { form, host, combo } = await mount(attributes, cities);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+  });
+  await combo.fill(query);
+  await expect.element(page.getByRole('listbox')).toBeVisible();
+  if (query === 'malaga') {
+    expect(host.shadowRoot?.querySelector('mark')?.textContent).toBe('M\u00e1laga');
+  }
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(() => host.value).toBe(value);
+});
+
+it.each(['{Tab}', '{Enter}', 'blur'])(
+  'S11 empties a single choice whose text was deleted, leaving with %s',
+  async (leave) => {
+    const { form, host, input, combo } = await mount('name="who" value="ana" required');
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+    });
+    const events: string[] = [];
+    for (const type of ['input', 'change']) {
+      host.addEventListener(type, () => events.push(`${type}:${String(host.value)}`));
+    }
+    await combo.fill('');
+    if (leave === 'blur') input.blur();
+    else await userEvent.keyboard(leave);
+    await expect.poll(() => host.value).toBe('');
+    await settleFrames(2);
+    expect(input.value).toBe('');
+    expect(events).toEqual(['input:', 'change:']);
+    expect(new FormData(form).get('who')).toBeNull();
+    expect(form.checkValidity()).toBe(false);
+  },
+);
+
+it('S11 empties a deleted choice on Enter outside a form', async () => {
+  const { host, combo } = await mount('value="ana"');
+  fixture.append(host);
+  await settleFrames(2);
+  await combo.fill('');
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(() => host.value).toBe('');
+});
+
+it('S7 keeps multiple selections when the empty query is left', async () => {
+  const { host, combo } = await mount('multiple value=\'["ana"]\'');
+  await combo.fill('x');
+  await combo.fill('');
+  await userEvent.keyboard('{Tab}');
+  await settleFrames(2);
+  expect(host.value).toEqual(['ana']);
+});

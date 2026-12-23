@@ -1585,6 +1585,25 @@ const RELEASE_015_SHARED_DELTAS = {
   mcpServer: { gzip: 67, brotli: 210 },
 };
 
+// 0.15 component review: the 76 reported defects fixed across the library. The
+// Apps document measures 2,236,181 B raw, 539,402 B gzip and 401,819 B Brotli;
+// the data profile 264,383 B raw and 73,709 B gzip; the form profile 430,823 B
+// raw; the GenUI host 306,702 B raw; the ten-component page 63,681 B, and
+// 75,675 B with the full sheet. MCP startup measures 1,123,704 B gzip and
+// 810,737 B Brotli (CI). Keep 64 B above each exceeded measurement, 256 B above
+// the Apps document's locally measured Brotli, and 128 B above
+// MCP startup, whose release commit embeds the new version. The founder approved
+// raising every exceeded cap to its measurement on 2026-12-23.
+const COMPONENT_REVIEW_015_SHARED_DELTAS = {
+  mcpApps: { raw: 18_859, gzip: 4_288, brotli: 3_068 },
+  mcpAppsData: { raw: 316, gzip: 93 },
+  mcpAppsForm: { raw: 161 },
+  mcpServer: { gzip: 5_678, brotli: 4_147 },
+  genuiHost: { raw: 88 },
+  pages: { tenComponents: 482 },
+  fullSheetPages: { tenComponents: 403 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1740,6 +1759,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_REVIEW_T2_SHARED_DELTAS,
     NATIVE_REVIEW_T3_SHARED_DELTAS,
     RELEASE_015_SHARED_DELTAS,
+    COMPONENT_REVIEW_015_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

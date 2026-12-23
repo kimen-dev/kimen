@@ -111,8 +111,8 @@
           "$description": "Size of the visual checkbox indicator."
         },
         "box-radius": {
-          "$value": "{ki.corner.inline}",
-          "$description": "Rounding of the visual checkbox indicator."
+          "$value": "{ki.radius.component.xxs}",
+          "$description": "Rounding of the visual checkbox indicator, in the proportion of ki-checkbox to its larger box."
         }
       }
     }

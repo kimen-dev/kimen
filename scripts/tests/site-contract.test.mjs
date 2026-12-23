@@ -318,7 +318,7 @@ test('textarea limit guidance acknowledges localized validation', async () => {
     'utf8',
   );
   for (const source of [docs, examples]) {
-    assert.match(source, /length error follows the active locale/u);
+    assert.match(source, /length error follows the (?:active locale|field's language)/u);
     assert.doesNotMatch(source, /length error is in English on every page/u);
   }
 });

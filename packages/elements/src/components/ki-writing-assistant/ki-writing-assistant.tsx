@@ -262,7 +262,9 @@ export class KiWritingAssistant {
     this.unwatchLocale?.();
     this.unwatchLocale = undefined;
     this.observer?.disconnect();
-    this.releaseEditor();
+    // A move in the document disconnects and connects again: the request,
+    // the suggestion and the history wait for the same editor.
+    this.detachEditor();
   }
 
   @Watch('target')
@@ -317,11 +319,14 @@ export class KiWritingAssistant {
   private readonly bindEditor = (): void => {
     const node = this.target ? resolveOverlayAnchor(this.host, this.target) : null;
     const editor = isEditor(node) ? node : undefined;
-    if (editor === this.editor) return;
-    this.releaseEditor();
-    this.editor = editor;
-    this.hasEditor = Build.isBrowser && editor !== undefined;
-    this.setHistory();
+    if (editor === this.editor) {
+      if (!editor || this.editorEvents?.signal.aborted !== true) return;
+    } else {
+      this.releaseEditor();
+      this.editor = editor;
+      this.hasEditor = Build.isBrowser && editor !== undefined;
+      this.setHistory();
+    }
     this.readDraft();
     if (!Build.isBrowser || !editor) return;
     const events = new AbortController();
@@ -351,10 +356,14 @@ export class KiWritingAssistant {
       this.reopenMenu = false;
       if (this.menu) this.menu.open = false;
     }
+    this.detachEditor();
+    this.editor = undefined;
+  }
+
+  private detachEditor(): void {
     this.editorEvents?.abort();
     this.restoreEditor?.();
     this.restoreEditor = undefined;
-    this.editor = undefined;
   }
 
   private readonly readDraft = (): void => {

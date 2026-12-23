@@ -31,6 +31,7 @@
 --ki-input-rest-fg:var(--ki-text-high-em);
 --ki-input-rest-border:var(--ki-outline-control);
 --ki-input-hover-border:var(--ki-outline-control-hover);
+--ki-input-readonly-bg:var(--ki-surface-s1);
 --ki-link-fg:var(--ki-text-primary-high-em);
 --ki-link-hover-fg:inherit;
 --ki-markdown-inline-code-bg:var(--ki-surface-s2);
@@ -65,7 +66,7 @@
 --ki-textarea-disabled-border:var(--ki-outline-med-em);
 --ki-textarea-disabled-label-fg:var(--ki-text-base-em);
 --ki-textarea-disabled-placeholder-fg:var(--ki-text-base-em);
---ki-textarea-readonly-bg:var(--ki-surface-s0);
+--ki-textarea-readonly-bg:var(--ki-input-readonly-bg);
 --ki-textarea-readonly-fg:var(--ki-text-high-em);
 --ki-textarea-readonly-border:var(--ki-outline-control);
 --ki-textarea-invalid-bg:var(--ki-surface-s0);

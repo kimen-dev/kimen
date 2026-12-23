@@ -11,7 +11,7 @@
     "deferred-sheet-layout": 2813,
     "shared:conversation-history-body+deferred-sheet-layout": 497,
     "shared:conversation-history-body+simple-menu-rows": 189,
-    "simple-menu-rows": 2183
+    "simple-menu-rows": 2741
   },
   "./ki-filter-bar": {
     "filter-applied": 2320,
@@ -52,11 +52,11 @@
     "shared:deferred-sheet-layout+simple-menu-rows+toolbar-overflow": 1483,
     "shared:deferred-sheet-layout+toolbar-overflow": 499,
     "shared:simple-menu-rows+toolbar-overflow": 189,
-    "simple-menu-rows": 1848,
+    "simple-menu-rows": 2413,
     "toolbar-overflow": 4547
   },
   "./ki-user-menu": {
-    "account-menu-content": 3172,
+    "account-menu-content": 3710,
     "deferred-sheet-layout": 2812
   },
   "./ki-wizard": {

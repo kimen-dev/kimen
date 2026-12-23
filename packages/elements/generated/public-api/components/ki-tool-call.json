@@ -50,12 +50,12 @@
         "type": "string"
       },
       "locale": {
-        "default": "'en'",
+        "default": null,
         "deprecatedSince": null,
-        "description": "Language tag used to format the completed duration. Defaults to English.",
+        "description": "Language tag used to format the completed duration. Omit it to follow the page language.",
         "replacement": null,
         "required": false,
-        "type": "string"
+        "type": "string | undefined"
       },
       "name": {
         "default": null,
@@ -147,10 +147,74 @@
         "required": false,
         "type": null
       },
+      "--ki-button-secondary-neutral-active-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Fill of a pressed secondary neutral button.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-button-secondary-neutral-hover-bg": {
         "default": null,
         "deprecatedSince": null,
         "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-hover-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral secondary button text color on hover.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-rest-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-rest-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Top and inline border color of the neutral secondary button at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-secondary-neutral-rest-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Neutral secondary button text color at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-padding-inline": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-button-sm-radius": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Corner radius for sm buttons, linked to the component radius scale.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-control-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Stroke width of the boundary of a compact control.",
         "replacement": null,
         "required": false,
         "type": null
@@ -183,6 +247,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Minimum target dimension for navigation controls on a coarse pointer.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-motion-scale-pressed": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Scale of a held action.",
         "replacement": null,
         "required": false,
         "type": null
@@ -362,6 +434,14 @@
         "replacement": null,
         "required": false,
         "type": null
+      },
+      "--ki-typography-weight-body-semibold": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body semibold.",
+        "replacement": null,
+        "required": false,
+        "type": null
       }
     },
     "description": "A disclosure for one assistant tool call, with a status and optional payloads.",
@@ -524,12 +604,12 @@
         "type": "string"
       },
       "locale": {
-        "default": "'en'",
+        "default": null,
         "deprecatedSince": null,
-        "description": "Language tag used to format the completed duration. Defaults to English.",
+        "description": "Language tag used to format the completed duration. Omit it to follow the page language.",
         "replacement": null,
         "required": false,
-        "type": "string"
+        "type": "string | undefined"
       },
       "name": {
         "default": null,

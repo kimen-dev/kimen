@@ -91,7 +91,8 @@ export interface KiCheckboxProps {
    */
   labelHint?: string | undefined;
   /**
-   * Form-data key contributed when the checkbox is checked.
+   * Form-data key contributed when the checkbox is checked. A
+   * `ki-checkbox-group` with a form-data key of its own replaces it.
    * When NOT to use: omit when the checkbox should not submit a value.
    */
   name?: string | undefined;

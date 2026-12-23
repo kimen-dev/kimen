@@ -484,7 +484,7 @@
       "load-more": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Button that requests another batch.",
+        "description": "Button that requests another batch, absent once all are shown.",
         "replacement": null,
         "required": false,
         "type": null

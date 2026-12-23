@@ -18,8 +18,14 @@ import '../../../icons/x.js';
 import { consumeRepeatedEnter } from '../../utils/keyboard-intent';
 import { setOverlayOpen } from '../../utils/anchored-overlay';
 import { childDisabled, childValue } from '../../utils/child-props';
+import { FieldMessage } from '../../utils/field-message';
 import { submitImplicitly } from '../../utils/implicit-submit';
-import { type ComboboxFilter, normalizedValues, sameSelection } from './ki-combobox.options';
+import {
+  type ComboboxFilter,
+  namedChoice,
+  normalizedValues,
+  sameSelection,
+} from './ki-combobox.options';
 
 import { chooseComboboxValue, comboboxChoices } from './ki-combobox.selection.js';
 import { localizer, watchLocale } from '../../utils/locale';
@@ -71,7 +77,7 @@ type ComboboxText =
  */
 @Component({
   tag: 'ki-combobox',
-  styleUrls: ['ki-combobox.css', '../../utils/label-hidden.css'],
+  styleUrls: ['../../utils/field-message.css', 'ki-combobox.css', '../../utils/label-hidden.css'],
   shadow: { delegatesFocus: true },
   formAssociated: true,
 })
@@ -354,6 +360,36 @@ export class KiCombobox {
   }
 
   /**
+   * Validity of the field, as on a native form control: which constraint
+   * fails, if any.
+   * When NOT to use: do not read it to style the field; the field shows its
+   * own invalid state after a blocked submission.
+   */
+  get validity(): ValidityState {
+    return this.internals.validity;
+  }
+
+  /**
+   * Validation message for the current validity state. Empty when the field
+   * is valid.
+   * When NOT to use: do not parse or localize the browser's message in
+   * application code.
+   */
+  get validationMessage(): string {
+    return this.internals.validationMessage;
+  }
+
+  /**
+   * Whether the field takes part in constraint validation: false while it
+   * is disabled, directly or through a fieldset.
+   * When NOT to use: do not use it to test whether the field is disabled;
+   * read `disabled` for that.
+   */
+  get willValidate(): boolean {
+    return this.internals.willValidate;
+  }
+
+  /**
    * Answers at once whether the field satisfies `required` and carries no
    * `custom-error`, firing `invalid` when it does not, as a native field
    * does.
@@ -444,14 +480,23 @@ export class KiCombobox {
     this.openChoices();
   }
 
+  /** Deleting the text of a single choice empties the field on leaving it. */
+  private commitDeletion(): boolean {
+    if (this.unavailable || this.multiple || this.query?.trim() !== '') return false;
+    this.dismiss();
+    this.commit([]);
+    return true;
+  }
+
   private resolveQuery(): void {
-    if (this.query === undefined) return;
-    const text = this.query.trim().toLowerCase();
+    if (this.query === undefined || this.commitDeletion()) return;
+    const text = this.query.trim();
     const choices = text ? this.choices.filter(({ disabled }) => !disabled) : [];
+    const known = choices.filter(({ id }) => id !== 'custom');
     const option =
-      choices.find(({ id, label }) => id !== 'custom' && label.toLowerCase() === text) ??
+      namedChoice(text, known, ({ label }) => label, !this.allowCustom) ??
       (this.filter === 'none'
-        ? choices.find(({ value }) => value.toLowerCase() === text)
+        ? namedChoice(text, known, ({ value }) => value, false)
         : undefined) ??
       choices.find(({ id }) => id === 'custom');
     const selected = this.selected;
@@ -464,6 +509,8 @@ export class KiCombobox {
 
   private onEnter(event: KeyboardEvent): void {
     if (consumeRepeatedEnter(event)) return;
+    // Before anything else reads the field: an implicit submission sends it.
+    if (!this.activeId && this.commitDeletion() && this.input) this.input.value = '';
     if (this.loading && this.query !== undefined) {
       event.preventDefault();
       return;
@@ -496,6 +543,7 @@ export class KiCombobox {
   private onKeyDown(event: KeyboardEvent): void {
     if (this.unavailable || event.defaultPrevented || event.isComposing) return;
     if (event.key === 'Tab') {
+      this.commitDeletion();
       this.dismiss();
     } else if (
       (event.key === 'ArrowDown' || event.key === 'ArrowUp') &&
@@ -690,6 +738,7 @@ export class KiCombobox {
               this.openChoices();
             }}
             onBlur={() => {
+              this.commitDeletion();
               this.dismiss();
             }}
             onKeyDown={(event) => {
@@ -697,14 +746,7 @@ export class KiCombobox {
             }}
           />
         </div>
-        {help && (
-          <div key="help" id="help" part="help">
-            {help}
-          </div>
-        )}
-        <div key="error" id="error" part="error" aria-live="polite" aria-atomic="true">
-          {error}
-        </div>
+        {h(FieldMessage, { help: help ?? '', error })}
         <div
           key="choices"
           id="choices"

@@ -35,18 +35,22 @@ export function drawFunnel(
   dropOffLabel: string,
 ): ChartPlot {
   const { bands, height, rtl, xText, yText } = context;
-  const width = Math.max(344, context.width);
+  // The narrowest drawing that still tells labels, bars and values apart. A
+  // plot under it scrolls.
+  const width = Math.max(200, context.width);
   const x = (value: number) => (rtl ? width - value : value);
   const labels = bands.map(({ category }) => xText(category));
   const labelSpace = Math.min(
     width * 0.32,
     labels.reduce((size, label) => Math.max(size, label.length * 7 + 12), 52),
   );
+  // Between a bar and its value, reserved with the text.
+  const valueGap = 8;
   const valueSpace = Math.min(
-    width * 0.4,
+    width * 0.5,
     bands.reduce((size, band) => {
       const value = band.values[0]?.value;
-      return value === undefined ? size : Math.max(size, (yText(value).length + 8) * 7);
+      return value === undefined ? size : Math.max(size, (yText(value).length + 8) * 7 + valueGap);
     }, 80),
   );
   const [min, max] = extent(
@@ -75,6 +79,10 @@ export function drawFunnel(
       extra,
       box: [0, y, width, 32],
     });
+    const rates =
+      conversion === undefined || drop === undefined
+        ? undefined
+        : `${conversionLabel} ${percent(conversion)} · ${dropOffLabel} ${percent(drop)}`;
     return svg(
       'g',
       { key: index, class: active >= 0 && active !== index ? 'dim' : '' },
@@ -86,7 +94,8 @@ export function drawFunnel(
       }),
       svg(
         'text',
-        { class: 'tick', x: x(0), y: y + 19 },
+        // A glyph may overhang its origin: start one unit inside the drawing.
+        { class: 'tick', x: x(1), y: y + 19 },
         label.length * 7 > labelSpace
           ? `${label.slice(0, Math.floor(labelSpace / 7) - 1)}…`
           : label,
@@ -94,17 +103,21 @@ export function drawFunnel(
       datum &&
         svg(
           'text',
-          { class: 'direct', x: x(labelSpace + size + 8), y: y + 19 },
+          { class: 'direct', x: x(labelSpace + size + valueGap), y: y + 19 },
           [yText(datum.value), share === undefined ? '' : percent(share)]
             .filter(Boolean)
             .join(' · '),
         ),
-      conversion !== undefined &&
-        drop !== undefined &&
+      rates !== undefined &&
         svg(
           'text',
-          { class: singledOut ? 'direct' : 'tick', x: x(labelSpace), y: y - 5 },
-          `${conversionLabel} ${percent(conversion)} · ${dropOffLabel} ${percent(drop)}`,
+          {
+            class: singledOut ? 'direct' : 'tick',
+            // Over its bar, unless the line would then cross the far edge.
+            x: x(Math.max(1, Math.min(labelSpace, width - rates.length * 7))),
+            y: y - 5,
+          },
+          rates,
         ),
     );
   });

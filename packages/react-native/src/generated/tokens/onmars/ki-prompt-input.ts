@@ -7,6 +7,7 @@ const data = { base: [{
   "ki-prompt-input-bg": "#f9f7f4",
   "ki-prompt-input-border": "#86827b",
   "ki-prompt-input-border-width": 1,
+  "ki-prompt-input-disabled-slot-opacity": 0.35,
   "ki-prompt-input-editor-padding-block": 4,
   "ki-prompt-input-editor-padding-inline": 8,
   "ki-prompt-input-feedback-bg": "#f9f7f4",

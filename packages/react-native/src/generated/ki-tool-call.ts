@@ -47,11 +47,9 @@ export interface KiToolCallProps {
    */
   inputLabel?: string;
   /**
-   * Language tag used to format the completed duration. Defaults to English.
-   *
-   * @defaultValue 'en'
+   * Language tag used to format the completed duration. Omit it to follow the page language.
    */
-  locale?: string;
+  locale?: string | undefined;
   /**
    * Tool identifier, such as search_docs, displayed in monospace.
    */
@@ -144,7 +142,6 @@ const KiToolCallDefaults = {
   errorLabel: "Error",
   failedLabel: "Failed",
   inputLabel: "Input",
-  locale: "en",
   outputLabel: "Output",
   passive: false,
   pendingLabel: "Pending",

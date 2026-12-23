@@ -28,6 +28,7 @@ afterEach(async () => {
   await parkPointer();
   fixture.replaceChildren();
   fixture.style.removeProperty('inline-size');
+  fixture.style.removeProperty('padding-block-start');
 });
 
 afterAll(() => {
@@ -219,7 +220,7 @@ it('S7 exposes the landmark and current page, hides omitted ranges, and passes a
   await expectAccessible(fixture);
 });
 
-it('S8 loads the final batch by Space and retains focus while the polite status updates', async () => {
+it('S8 loads the final batch by Space and moves focus to the polite status', async () => {
   const host = mount('variant="load-more" shown="20" total="40"');
   const onLoad = vi.fn(() => {
     host.shown = 40;
@@ -236,11 +237,12 @@ it('S8 loads the final batch by Space and retains focus while the polite status 
   await userEvent.keyboard(' ');
   await expect.element(status).toHaveTextContent('Showing 40 of 40 results');
   expect(status.element()).toBe(liveRegion);
-  expect(native.getRootNode()).toBeInstanceOf(ShadowRoot);
-  expect((native.getRootNode() as ShadowRoot).activeElement).toBe(native);
-  await expect.element(button).toBeDisabled();
+  await expect.element(button).not.toBeInTheDocument();
+  await expect.poll(() => host.shadowRoot?.activeElement).toBe(liveRegion);
   await userEvent.keyboard(' ');
   expect(onLoad).toHaveBeenCalledTimes(1);
+  // Alone at the very top of the page, axe cannot sample the background of the count.
+  fixture.style.paddingBlockStart = 'var(--ki-layout-spacing-xl)';
   await expectAccessible(fixture);
 });
 

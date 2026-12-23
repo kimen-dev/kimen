@@ -34,6 +34,14 @@ Set `label-hidden` when the layout already names the field, such as in a
 filter row. The label leaves the screen but stays the accessible name, and
 help and error text stay visible.
 
+## Typing a time
+
+The field takes the time as the locale writes it, and shorthand: `9`, `930`,
+`2115`, `21.15`, `21h` or `9 pm`. Leaving the field rewrites it in the locale's
+format and submits `HH:mm`. Without a day period the hour is read on the
+24-hour clock, so `9` is 9 in the morning. Text such as `25:00` or `9:75` stays
+invalid.
+
 ## Keyboard and validation
 
 Provide a visible `label`. Down Arrow opens the suggestions without moving

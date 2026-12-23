@@ -158,7 +158,7 @@
       "--ki-code-input-disabled-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Code character ink while the field is disabled.",
+        "description": "Ink of a disabled code: the one a disabled text field takes.",
         "replacement": null,
         "required": false,
         "type": null
@@ -271,6 +271,38 @@
         "default": null,
         "deprecatedSince": null,
         "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-disabled-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for disabled background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-disabled-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for disabled border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-disabled-label-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for disabled label foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-rest-label-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Field label color at rest.",
         "replacement": null,
         "required": false,
         "type": null

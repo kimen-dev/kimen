@@ -484,7 +484,13 @@ export class KiCodeInput {
             onKeyUp={this.syncSelection}
             onKeyDown={this.handleKeyDown}
           />
-          <div key="cells" class="cells" aria-hidden="true">
+          <div
+            key="cells"
+            class="cells"
+            aria-hidden="true"
+            // The digits of a disabled code are exempt from text contrast.
+            aria-disabled={this.effectiveDisabled ? 'true' : undefined}
+          >
             {Array.from({ length }, (_, index) => (
               <span
                 key={index}

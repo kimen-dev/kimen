@@ -110,3 +110,9 @@ Feature: ki-copy-button copies text and confirms the result in place
     When the reader activates Copy
     Then the control announces the failure and reports it once
     And the browser clipboard receives no write
+
+  # S15
+  Scenario: The outline variant looks like the outline button
+    Given an outline copy button beside an outline button
+    When both render
+    Then they share the transparent fill and the visible border

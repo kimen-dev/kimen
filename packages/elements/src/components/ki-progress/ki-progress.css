@@ -58,18 +58,38 @@
 .base-circular [part="indicator"] {
   fill: none;
   stroke-width: var(--_ki-progress-circular-track-width);
+
+  /* The outer edge of the stroke meets the box at any size. */
+  r: calc((var(--_ki-progress-circular-size) - var(--_ki-progress-circular-track-width)) / 2);
+
+  --_ki-progress-circumference: calc(
+    (var(--_ki-progress-circular-size) - var(--_ki-progress-circular-track-width)) *
+    3.1416
+  );
 }
 
 .base-circular [part="track"] {
   stroke: var(--_ki-progress-track-color);
 }
 
-/* Round caps match the pill language of the linear variant. Round caps paint
- * a dot even at dash length 0, so the render zeroes the indicator opacity at
- * fraction 0 (paint guard, not motion — deliberately not gated). */
+/* Round caps match the pill language of the linear variant. They add half a
+ * stroke at each end, so the dash is that much shorter and starts that much
+ * later: the painted arc is the value's share of the ring. A value smaller
+ * than the two caps paints their dot. Round caps paint a dot even at dash
+ * length 0, so the render zeroes the indicator opacity at fraction 0 (paint
+ * guard, not motion — deliberately not gated). */
 .base-circular [part="indicator"] {
+  --_ki-progress-caps: calc(var(--_ki-progress-circular-track-width) * var(--_ki-progress-cap));
+
   stroke: var(--_ki-progress-indicator-color);
-  stroke-dasharray: var(--_ki-progress-dash) 100;
+  stroke-dasharray: max(
+      0px,
+      var(--_ki-progress-circumference) *
+      var(--_ki-progress-fraction) -
+      var(--_ki-progress-caps)
+    )
+    var(--_ki-progress-circumference);
+  stroke-dashoffset: calc(var(--_ki-progress-caps) / -2);
   stroke-linecap: round;
   opacity: var(--_ki-progress-indicator-opacity, 1);
   transform-box: fill-box;
@@ -86,7 +106,8 @@
 }
 
 :host([indeterminate]) .base-circular [part="indicator"] {
-  stroke-dasharray: 25 100;
+  stroke-dasharray: calc(var(--_ki-progress-circumference) * 0.25) var(--_ki-progress-circumference);
+  stroke-dashoffset: 0;
 }
 
 /* Motion (Art. V): compositor/paint-only properties (transform, opacity,
@@ -100,6 +121,7 @@
   .base-circular [part="indicator"] {
     transition:
       stroke-dasharray var(--ki-motion-duration-medium-2) var(--ki-motion-easing-out),
+      stroke-dashoffset var(--ki-motion-duration-medium-2) var(--ki-motion-easing-out),
       opacity var(--ki-motion-duration-fast) var(--ki-motion-easing-out);
   }
 
@@ -153,18 +175,21 @@
 
 @keyframes ki-progress-circular-arc {
   0% {
-    stroke-dasharray: 8 100;
+    stroke-dasharray: calc(var(--_ki-progress-circumference) * 0.08)
+      var(--_ki-progress-circumference);
     stroke-dashoffset: 0;
   }
 
   50% {
-    stroke-dasharray: 45 100;
-    stroke-dashoffset: -12;
+    stroke-dasharray: calc(var(--_ki-progress-circumference) * 0.45)
+      var(--_ki-progress-circumference);
+    stroke-dashoffset: calc(var(--_ki-progress-circumference) * -0.12);
   }
 
   100% {
-    stroke-dasharray: 8 100;
-    stroke-dashoffset: -92;
+    stroke-dasharray: calc(var(--_ki-progress-circumference) * 0.08)
+      var(--_ki-progress-circumference);
+    stroke-dashoffset: calc(var(--_ki-progress-circumference) * -0.92);
   }
 }
 

@@ -1,7 +1,9 @@
+import { shortcutText } from '#kimen-shared/ki-kbd-shortcut';
+import { useLocalizer } from './locale-text.js';
 import '#kimen-glyph/check';
 import { menuKeepsOpen, menuSelection } from '#kimen-shared/ki-menu-selection';
 import { use, useId } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, Platform } from 'react-native';
 
 import { canonicalGenUiViews } from './genui-registry.js';
 import { CompositeAction } from './composite-action.js';
@@ -40,6 +42,7 @@ export function KiMenuItem(props: KiMenuItemProps) {
   const entry = use(MenuEntry);
   const trailing = use(MenuTrailing);
   const focusOrder = useActionFocusOrder(entry);
+  const keyName = useLocalizer('ki-kbd');
   const radios = use(MenuRadios);
   const id = useId();
   const [localChecked, setChecked] = useOverlayValue(checked, provided.checked);
@@ -106,7 +109,7 @@ export function KiMenuItem(props: KiMenuItemProps) {
                 fontSize: tokens['ki-menu-meta-font-size'],
               }}
             >
-              {shortcut}
+              {shortcutText(shortcut, Platform.OS === 'ios' || Platform.OS === 'macos', keyName)}
             </Text>
           )}
           {trailing}

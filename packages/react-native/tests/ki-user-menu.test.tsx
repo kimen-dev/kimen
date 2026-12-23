@@ -421,7 +421,7 @@ it('S1 S3 S7 restores account hierarchy, workspace graphics, separators and mute
     workspace.children.indexOf(labelColumn),
   );
   expect(styles(screen.getByText('Mars Gotta')).fontWeight).toBe(700);
-  expect(styles(screen.getByText('Mod+,', { includeHiddenElements: true })).color).toBe('#5e5953');
+  expect(styles(screen.getByText('⌘,', { includeHiddenElements: true })).color).toBe('#5e5953');
   const panel = screen.getByTestId('kimen-composite-sheet');
   expect(
     panel.queryAll((node) => node.type === 'View' && styles(node).borderTopWidth === 1),

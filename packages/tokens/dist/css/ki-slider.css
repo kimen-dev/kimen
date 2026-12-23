@@ -1,5 +1,6 @@
 :where(:root),
 :where([data-ki-theme]) {
+--ki-input-rest-label-fg:var(--ki-text-supporting);
 --ki-slider-track-height:var(--ki-scale-control-track-height);
 --ki-slider-track-bg:var(--ki-surface-s3);
 --ki-slider-track-bg-image:var(--ki-surface-image-none);
@@ -23,7 +24,7 @@
 --ki-slider-radius:var(--ki-corner-activity-mark);
 --ki-slider-gap:var(--ki-spacing-activity-label-gap);
 --ki-slider-label-bg:var(--ki-surface-transparent);
---ki-slider-label-fg:var(--ki-text-high-em);
+--ki-slider-label-fg:var(--ki-input-rest-label-fg);
 --ki-slider-text-bg:var(--ki-surface-transparent);
 --ki-slider-text-fg:var(--ki-text-high-em);
 --ki-slider-mark-bg:var(--ki-outline-control);

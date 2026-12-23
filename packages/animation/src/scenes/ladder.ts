@@ -78,6 +78,9 @@ export const definition: SceneDefinition<LadderData> = {
     },
   },
   build(stage, data) {
+    // Shrink only down to 12 units; a longer line keeps its size and truncates.
+    const shrink = (value: string, width: number) =>
+      stage.textWidth(value, { size: 12, width: 999 }) <= width && { fit: 'shrink' as const };
     stage.line({ id: 'rl', d: 'M34 90V274', weight: 2 });
     const rungs = data.rungs.map((text, index) => {
       const y = 96 + index * 86;
@@ -93,7 +96,7 @@ export const definition: SceneDefinition<LadderData> = {
         width: 142,
         height: 30,
         anchor: 'start',
-        fit: 'shrink',
+        ...shrink(text, 142),
         ink: 'ink-muted',
       });
       return [dot, label];
@@ -116,7 +119,7 @@ export const definition: SceneDefinition<LadderData> = {
       width: 244,
       height: 26,
       anchor: 'start',
-      fit: 'shrink',
+      ...shrink(data.case, 244),
       hidden: true,
     });
     const ids = bars.map((_, i) => {
@@ -142,7 +145,7 @@ export const definition: SceneDefinition<LadderData> = {
       width: 198,
       height: 25,
       anchor: 'end',
-      fit: 'shrink',
+      ...shrink(data.rule, 198),
       hidden: true,
     });
     stage.callout({
@@ -155,7 +158,7 @@ export const definition: SceneDefinition<LadderData> = {
       width: 174,
       height: 25,
       anchor: 'start',
-      fit: 'shrink',
+      ...shrink(data.exception, 174),
     });
     const rung = (time: number, selected: number) => {
       rungs.forEach((parts, index) => {
@@ -163,6 +166,9 @@ export const definition: SceneDefinition<LadderData> = {
         else stage.unhl(time, parts);
       });
     };
+
+    // The stage is one image to assistive technology: describe what the slots cut.
+    stage.describe(0, Object.values(data).flat().join('; '));
 
     rung(0.2, 2);
     stage

@@ -138,6 +138,7 @@ export class KiAppShell {
   }
 
   componentDidRender(): void {
+    this.markDrawerSidebar();
     const target = this.focusAfterResize;
     if (!target) return;
     this.focusAfterResize = undefined;
@@ -149,6 +150,13 @@ export class KiAppShell {
       if (target === this.authoredMain && !target.hasAttribute('tabindex')) target.tabIndex = -1;
       target.focus();
     }
+  }
+
+  /** A drawer has no icon rail: the sidebar shows expanded there, state untouched. */
+  private markDrawerSidebar(): void {
+    const sidebar = this.navigation;
+    if (sidebar?.localName === 'ki-sidebar')
+      sidebar.toggleAttribute('data-ki-drawer', this.compact);
   }
 
   @Watch('collapsed')
@@ -255,6 +263,7 @@ export class KiAppShell {
     this.syncAsideLabel();
     this.hasNavigation = this.navigation !== null;
     this.syncSidebar();
+    this.markDrawerSidebar();
     const header = this.host.querySelector(':scope > [slot="header"]');
     this.headerKind = !header
       ? 'default'

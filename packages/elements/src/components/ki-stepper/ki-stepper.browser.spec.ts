@@ -268,3 +268,19 @@ it('S18 styles the compact disclosure as a small standalone control', async () =
   await settleAnimations();
   expectFocusRing(control);
 });
+
+it('keeps the hidden state text inside a title that clips its overflow', async () => {
+  const host = mount(steps, 'style="inline-size: 60rem"');
+  const findTitles = () => [...(host.shadowRoot?.querySelectorAll('[part="title"]') ?? [])];
+  await expect.poll(() => findTitles().length).toBe(4);
+
+  for (const title of findTitles()) {
+    expect(getComputedStyle(title).overflowX).toBe('hidden');
+    const state = title.querySelector('.visually-hidden');
+    if (state === null) throw new Error('The title renders no state text');
+    const box = title.getBoundingClientRect();
+    const hidden = state.getBoundingClientRect();
+    expect(hidden.left).toBeGreaterThanOrEqual(box.left);
+    expect(hidden.right).toBeLessThanOrEqual(box.right);
+  }
+});
