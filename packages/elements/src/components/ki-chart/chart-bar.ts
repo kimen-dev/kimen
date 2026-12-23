@@ -248,6 +248,8 @@ export function drawBar(
         XTicks({
           ticks: labels.map((text, index) => ({ x: bandCenter(index), text })),
           y: height - 6,
+          width,
+          rtl: context.rtl,
         }),
       );
   return { marks, targets, grid, width, height, measureAt: (value) => measure(value / divisor) };

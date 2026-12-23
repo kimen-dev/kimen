@@ -151,6 +151,8 @@ export function drawHistogram(
     XTicks({
       ticks: ticks.map((edge) => ({ x: x(edge), text: xTick(edge, interval) })),
       y: height - 6,
+      width,
+      rtl: context.rtl,
     }),
   );
   return {

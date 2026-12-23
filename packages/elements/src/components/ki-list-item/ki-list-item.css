@@ -282,9 +282,12 @@ slot[name="end"]::slotted(ki-switch) {
   scale: -1 1;
 }
 
+/* The marks agree with ki-checkbox and ki-radio: a control edge on its own
+ * surface while off, ink once on (DESIGN.md, colour roles). */
 .checkbox,
 .radio {
-  border: var(--ki-list-item-indicator-border-width) solid currentcolor;
+  border: var(--ki-list-item-indicator-border-width) solid var(--ki-outline-control);
+  background-color: var(--ki-surface-s0);
 }
 
 .checkbox {
@@ -299,7 +302,7 @@ slot[name="end"]::slotted(ki-switch) {
   );
 }
 
-:host([aria-selected="true"]) .checkbox {
+:host([aria-selected="true"]) :is(.checkbox, .radio) {
   background-color: var(--ki-list-item-checkbox-selected-bg);
   border-color: var(--ki-list-item-checkbox-selected-bg);
   color: var(--ki-list-item-checkbox-selected-fg);
@@ -314,7 +317,12 @@ slot[name="end"]::slotted(ki-switch) {
   inline-size: calc(var(--ki-list-item-indicator-size) / 2);
   block-size: calc(var(--ki-list-item-indicator-size) / 2);
   border-radius: inherit;
-  background-color: var(--ki-list-item-selected-fg);
+  background-color: var(--ki-list-item-checkbox-selected-fg);
+}
+
+:host([aria-disabled="true"]:not([aria-selected="true"])) :is(.checkbox, .radio) {
+  border: var(--ki-list-item-indicator-border-width) solid currentcolor;
+  background-color: transparent;
 }
 
 @media (forced-colors: active) {
@@ -331,6 +339,7 @@ slot[name="end"]::slotted(ki-switch) {
   .checkbox,
   .radio {
     border-color: CanvasText;
+    background-color: Canvas;
   }
 
   :host([aria-selected="true"]) .checkbox {
@@ -338,6 +347,11 @@ slot[name="end"]::slotted(ki-switch) {
     background-color: CanvasText;
     border-color: CanvasText;
     color: Canvas;
+  }
+
+  :host([aria-selected="true"]) .radio {
+    background-color: Canvas;
+    border-color: CanvasText;
   }
 
   :host([aria-selected="true"]) .radio::before {

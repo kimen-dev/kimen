@@ -96,3 +96,17 @@ export function scatterSize(
   const value = Object.hasOwn(row, field) ? row[field] : undefined;
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
 }
+
+/**
+ * A share in whole percentages that never rounds a part into nothing or into
+ * everything: those read "<1%" and ">99%", in the locale's own notation.
+ */
+export function shareFormat(locale?: string): (share: number) => string {
+  const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
+  return (share) => {
+    const text = percent.format(share);
+    if (share > 0 && text === percent.format(0)) return `<${percent.format(0.01)}`;
+    if (share < 1 && text === percent.format(1)) return `>${percent.format(0.99)}`;
+    return text;
+  };
+}

@@ -1122,7 +1122,8 @@ it('announces an isolated Sankey node and accounts for new inflow downstream', a
       { source: 'b', target: 'c', value: 200 },
     ],
   });
-  chart.style.inlineSize = '24rem';
+  // Narrower than four columns can be drawn, so the plot scrolls.
+  chart.style.inlineSize = '18rem';
   await count(chart, '.scroller.overflowing').toBe(1);
   await openTable(chart);
   expect(tableRows(chart)).toContainEqual(['Joined', 'Resolved', '200', '100%']);
@@ -1690,3 +1691,109 @@ it.each(['bar', 'line', 'area'] as const)(
     await openTable(chart);
   },
 );
+
+/** The drawn texts that cross an edge of the plot's frame or need it scrolled. */
+async function cutTexts(chart: HTMLKiChartElement): Promise<string[]> {
+  await expect
+    .poll(() => chart.shadowRoot?.querySelectorAll('svg text').length ?? 0)
+    .toBeGreaterThan(0);
+  // The drawing follows the measured width on a later frame.
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  const scroller = chart.shadowRoot?.querySelector('.scroller');
+  if (!scroller) throw new Error('The chart has no plot');
+  const frame = scroller.getBoundingClientRect();
+  return [...scroller.querySelectorAll('svg text')]
+    .filter((text) => {
+      const box = text.getBoundingClientRect();
+      return box.left < frame.left - 0.5 || box.right > frame.right + 0.5;
+    })
+    .map((text) => {
+      const box = text.getBoundingClientRect();
+      return `${text.textContent} ${String(box.left - frame.left)}..${String(box.right - frame.left)} of ${String(frame.width)} x=${String(text.getAttribute('x'))} ${String(text.getAttribute('text-anchor'))}`;
+    });
+}
+
+const days = ['2026-01-10', '2026-03-12', '2026-05-14', '2026-07-16', '2026-09-18', '2026-11-20'];
+
+it.each(
+  (['line', 'area'] as const).flatMap((type) =>
+    (['en', 'es'] as const).flatMap((lang) =>
+      [280, 360, 800].flatMap((width) =>
+        (['ltr', 'rtl'] as const).map((dir) => [type, lang, width, dir] as const),
+      ),
+    ),
+  ),
+)(
+  'S36: a %s chart in %s at %ipx %s paints its date labels whole',
+  async (type, lang, width, dir) => {
+    fixture.style.inlineSize = `${String(width)}px`;
+    const chart = mount(type, {
+      lang,
+      dir,
+      data: { rows: days.map((day, index) => ({ day, runs: 40 + index * 9 })) },
+      x: { field: 'day', type: 'temporal' },
+      y: { field: 'runs', type: 'quantitative' },
+    });
+
+    expect(await cutTexts(chart)).toEqual([]);
+    fixture.style.inlineSize = '';
+  },
+);
+
+it.each(
+  (['funnel', 'sankey'] as const).flatMap((type) =>
+    (['en', 'es'] as const).flatMap((lang) =>
+      [280, 340].flatMap((width) =>
+        (['ltr', 'rtl'] as const).map((dir) => [type, lang, width, dir] as const),
+      ),
+    ),
+  ),
+)('S37: a %s in %s fits a %ipx card read %s', async (type, lang, width, dir) => {
+  fixture.style.inlineSize = `${String(width)}px`;
+  const chart = mount(
+    type,
+    type === 'funnel'
+      ? {
+          lang,
+          dir,
+          data: {
+            rows: [
+              { stage: 'Visits', value: 12480 },
+              { stage: 'Activated', value: 4992 },
+              { stage: 'Retained', value: 3120 },
+            ],
+          },
+        }
+      : { lang, dir },
+  );
+
+  expect(await cutTexts(chart)).toEqual([]);
+  expect(chart.shadowRoot?.querySelector('.scroller.overflowing')).toBeNull();
+  fixture.style.inlineSize = '';
+});
+
+it.each([
+  ['en', '997 · >99%', '2 · <1%', '1 · <1%'],
+  ['es', '997 · >99 %', '2 · <1 %', '1 · <1 %'],
+])('S38: a %s donut shows no part as all or as nothing', async (lang, ...values) => {
+  const chart = mount('donut', {
+    lang,
+    data: {
+      rows: [
+        { team: 'A', runs: 997 },
+        { team: 'B', runs: 2 },
+        { team: 'C', runs: 1 },
+      ],
+    },
+    x: { field: 'team', type: 'ordinal' },
+    y: { field: 'runs', type: 'quantitative' },
+  });
+
+  await expect
+    .poll(() =>
+      [...(chart.shadowRoot?.querySelectorAll('[part="legend"] li') ?? [])].map((item) =>
+        item.textContent.replace(/\u00a0/gu, ' '),
+      ),
+    )
+    .toEqual(values.map((value): unknown => expect.stringContaining(value)));
+});

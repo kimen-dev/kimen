@@ -103,6 +103,13 @@ ki-checkbox::part(label) {
   }
 }
 
+/* On a line of text the trigger would sit on the baseline, above the row's
+ * middle: as a block it is centred by the cell. */
+td > ki-icon-button {
+  display: flex;
+  inline-size: fit-content;
+}
+
 td ki-icon-button::part(button) {
   min-inline-size: var(--ki-density-target-min);
   min-block-size: var(--ki-density-target-min);

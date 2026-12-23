@@ -5,6 +5,9 @@ import { markBrowserNotApplicable } from './suite-applicability';
 import tokensCss from '@kimen/tokens/css?raw';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
+import { defineCustomElement as defineKiCheckbox } from '../dist/components/ki-checkbox.js';
+import { defineCustomElement as defineKiRadio } from '../dist/components/ki-radio.js';
+import { defineCustomElement as defineKiRadioGroup } from '../dist/components/ki-radio-group.js';
 import { defineCustomElement as defineKiList } from '../dist/components/ki-list.js';
 import { defineCustomElement as defineKiListItem } from '../dist/components/ki-list-item.js';
 import { defineCustomElement as defineKiSwitch } from '../dist/components/ki-switch.js';
@@ -25,7 +28,10 @@ const options =
   '<ki-list-item value="sol">Sol</ki-list-item>';
 
 beforeAll(() => {
+  defineKiCheckbox();
   defineKiList();
+  defineKiRadio();
+  defineKiRadioGroup();
   defineKiListItem();
   defineKiSwitch();
   const style = document.createElement('style');
@@ -322,7 +328,8 @@ it('S13 applies selected row and indicator tokens with a centered check', async 
   );
 
   const unselected = part(await namedOption('Sara'), 'indicator');
-  expect(getComputedStyle(unselected).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  // An unchecked box stands on its own surface, as in ki-checkbox.
+  expect(getComputedStyle(unselected).backgroundColor).not.toBe('rgb(30, 50, 70)');
   expect(unselected.querySelector('ki-icon')).toBeNull();
 });
 
@@ -510,4 +517,37 @@ it('S23 paints one inset focus ring on an option', async () => {
   const row = required(item.shadowRoot?.querySelector('[part="item"]'));
   expectFocusRing(row, { inset: true });
   expect(getComputedStyle(row).boxShadow).toBe('none');
+});
+
+it.each([
+  ['single', 'ki-radio'],
+  ['multiple', 'ki-checkbox'],
+] as const)('S24 draws the %s selection mark as %s does', async (mode, tag) => {
+  await browserCommands.emulateReducedMotion('reduce');
+  try {
+    const controls =
+      tag === 'ki-radio'
+        ? '<ki-radio-group value="on" label="Set"><ki-radio value="on">On</ki-radio><ki-radio value="off">Off</ki-radio></ki-radio-group>'
+        : '<ki-checkbox checked>On</ki-checkbox><ki-checkbox>Off</ki-checkbox>';
+    const main = await mount(list(mode) + controls);
+    const paint = (element: Element) => {
+      const style = getComputedStyle(element);
+      // A clear border shows the fill behind it.
+      const clear = /^rgba\(.*, 0\)$/.test(style.borderTopColor);
+      return [style.backgroundColor, clear ? style.backgroundColor : style.borderTopColor];
+    };
+    const control = (index: number) => {
+      const element = main.querySelectorAll(tag)[index];
+      const found = element?.shadowRoot?.querySelector('[part="control"]');
+      if (!found) throw new Error('Missing control');
+      return found;
+    };
+    await expect.poll(() => main.querySelector(tag)?.shadowRoot).toBeTruthy();
+    const checked = part(await namedOption('Ana'), 'indicator');
+    const unchecked = part(await namedOption('Sara'), 'indicator');
+    await expect.poll(() => paint(checked)).toEqual(paint(control(0)));
+    await expect.poll(() => paint(unchecked)).toEqual(paint(control(1)));
+  } finally {
+    await browserCommands.emulateReducedMotion(null);
+  }
 });

@@ -280,3 +280,42 @@ it('paints a flat onmars card surface', async () => {
   if (!part) throw new Error('Missing card surface');
   expectCardSurface(part);
 });
+
+it.each([
+  ['S13', '12,5', '12,5 ms'],
+  ['S13', 'n/a', 'n/a ms'],
+  ['S14', '+4', '+4 ms'],
+])('%s shows the written value %s as "%s"', async (_scenario, value, reading) => {
+  const stat = mount({ value });
+  await expectText('value', reading);
+  expect(stat.shadowRoot?.querySelector('.summary')?.textContent).toContain(reading);
+});
+
+it('S13 keeps a value written through the property and shows a written change', async () => {
+  const stat = mount({ delta: '+12%' });
+  await expectText('delta', '+12% ms');
+  expect(part('trend')).toBeNull();
+
+  stat.value = '12,5';
+  await expectText('value', '12,5 ms');
+  stat.value = 90;
+  await expectText('value', '90 ms');
+});
+
+it('S1 reads a plain number attribute back as a number', async () => {
+  const stat = mount({ value: '1284' });
+  await expectText('value', '1,284 ms');
+  expect(stat.value).toBe(1284);
+});
+
+it('S15 puts the change and its reference period on one baseline', async () => {
+  mount({ delta: '-9', 'delta-label': 'vs last week' });
+  await renderComparison();
+  const textBottom = (element: Element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range.getBoundingClientRect().bottom;
+  };
+  const amount = paintedPart('delta').querySelector('bdi') as Element;
+  expect(Math.abs(textBottom(amount) - textBottom(paintedPart('reference')))).toBeLessThan(0.5);
+});

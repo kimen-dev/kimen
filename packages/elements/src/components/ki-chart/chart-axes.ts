@@ -72,9 +72,13 @@ export function crosshair(x: number, top: number, bottom: number): SvgNode {
 export function XTicks({
   ticks,
   y,
+  width,
+  rtl,
 }: {
   ticks: readonly { x: number; text: string }[];
   y: number;
+  width: number;
+  rtl: boolean;
 }): SvgNode {
   const distance =
     ticks.length > 1 ? Math.abs((ticks.at(-1)?.x ?? 0) - (ticks[0]?.x ?? 0)) : Infinity;
@@ -88,10 +92,27 @@ export function XTicks({
     'g',
     {},
     ticks.map(({ x, text }, index) => {
-      if (index % stride || (previous !== undefined && Math.abs(x - previous) < labelWidth))
+      // A label that might cross an edge of the drawing is set against that
+      // edge, which holds it whole whatever its glyphs measure.
+      const half = text.length * 3.5;
+      const side = x < half ? -1 : x > width - half ? 1 : 0;
+      const at = side === 0 ? x : side < 0 ? half : width - half;
+      if (index % stride || (previous !== undefined && Math.abs(at - previous) < labelWidth))
         return null;
-      previous = x;
-      return svg('text', { key: index, class: 'tick', x: x, y: y, 'text-anchor': 'middle' }, text);
+      previous = at;
+      return svg(
+        'text',
+        {
+          key: index,
+          class: 'tick',
+          // A unit in from the edge: a glyph may reach past its own origin.
+          x: side === 0 ? x : side < 0 ? 1 : width - 1,
+          y: y,
+          // Anchors are logical: the start of a right-to-left label is its right.
+          'text-anchor': side === 0 ? 'middle' : side < 0 === rtl ? 'end' : 'start',
+        },
+        text,
+      );
     }),
   );
 }

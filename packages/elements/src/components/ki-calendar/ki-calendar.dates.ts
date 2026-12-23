@@ -138,3 +138,22 @@ export function calendarEventSeries(calendar: string | undefined): number {
   for (const char of calendar ?? '') series = (series + (char.codePointAt(0) ?? 0)) % 4;
   return series;
 }
+
+/** The heading of the visible period: a month, one day, or the days of a week. */
+export function calendarTitle(
+  view: CalendarView,
+  anchor: string,
+  rows: readonly (readonly (string | undefined)[])[],
+  formats: { month: Intl.DateTimeFormat; full: Intl.DateTimeFormat },
+): string {
+  if (view === 'month') return formats.month.format(fromIso(anchor));
+  if (view === 'day') return formats.full.format(fromIso(anchor));
+  const days = (rows[0] ?? []).filter((day): day is string => day !== undefined);
+  const first = fromIso(days[0] ?? anchor);
+  const last = fromIso(days.at(-1) ?? anchor);
+  // Hermes, React Native's engine, has no formatRange.
+  const range = (formats.full as { formatRange?: Intl.DateTimeFormat['formatRange'] }).formatRange;
+  return range
+    ? range.call(formats.full, first, last)
+    : `${formats.full.format(first)} – ${formats.full.format(last)}`;
+}

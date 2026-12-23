@@ -147,3 +147,21 @@ Feature: Data table
     Then the page checkbox is named "Select all rows on this page"
     And the Billing API checkbox is named "Select Billing API"
     And the table has no prohibited naming attributes
+
+  # S22
+  Scenario: A row with a numeric id is keyed by its text
+    Given a selectable table whose rows have the numeric ids 1 and 2
+    When the reader selects the first row
+    Then the table reports the selected key "1"
+
+  # S23
+  Scenario: Search reads text as the reader does
+    Given a Spanish table with the service "Ávila" and the ratio 2.5
+    When the reader searches for "2,5"
+    Then the "Ávila" row is listed
+
+  # S24
+  Scenario: Row controls sit on the row's centre line
+    Given a selectable table with row actions
+    When the rows appear
+    Then each checkbox and action button is centred on its row text

@@ -277,3 +277,9 @@ it.each(themeProfiles)(
     expect(styles(screen.getByLabelText('View')).backgroundColor).toBeDefined();
   },
 );
+
+it('[234 S16] heads the week view with the range of its days', async () => {
+  await renderData(<KiCalendar date={date} view="week" locale="en-US" />, groups);
+  const title = String(screen.getByRole('header', { name: /2026/ }).props.children);
+  expect(title.replace(/\s/gu, '')).toBe('November15–21,2026');
+});

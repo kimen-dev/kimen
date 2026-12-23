@@ -1,7 +1,11 @@
 import '#kimen-glyph/trending-down';
 import '#kimen-glyph/trending-up';
 
-import { deltaPresentation, formatStatNumber } from '#kimen-shared/ki-stat-presentation';
+import {
+  deltaPresentation,
+  formatStatNumber,
+  statNumber,
+} from '#kimen-shared/ki-stat-presentation';
 import type { ReactElement } from 'react';
 import { Text, View } from 'react-native';
 
@@ -37,8 +41,9 @@ export function KiStat(props: KiStatProps): ReactElement {
   const { boldText, tokens } = theme;
   const reading = formatStatNumber(value, lang, unit, format);
   const amount = reading && formatStatNumber(delta, lang, unit, deltaFormat ?? format, true);
-  const comparison =
-    delta !== undefined && amount ? deltaPresentation(delta, direction) : undefined;
+  // Text that is not one number says nothing about which way it moved.
+  const change = statNumber(delta) ?? 0;
+  const comparison = amount ? deltaPresentation(change, direction) : undefined;
   const reference = comparison ? deltaLabel?.trim() : undefined;
   const trend = !comparison?.icon
     ? undefined
@@ -105,7 +110,7 @@ export function KiStat(props: KiStatProps): ReactElement {
                 style={{
                   flexDirection: 'row',
                   flexWrap: 'wrap',
-                  alignItems: 'center',
+                  alignItems: 'baseline',
                   gap,
                   marginBlockStart: gap,
                 }}

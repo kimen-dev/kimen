@@ -1,7 +1,7 @@
 import { formatExactNumber } from '../../utils/format-exact-number';
 import { aggregate, scatterSizeField } from './chart-data';
 import type { DonutModel } from './chart-donut';
-import { channelFormatter, scatterSize } from './chart-format';
+import { channelFormatter, scatterSize, shareFormat } from './chart-format';
 import { funnelRatios } from './chart-funnel';
 import { gridText } from './chart-grid';
 import { histogramRange } from './chart-histogram';
@@ -30,9 +30,9 @@ type ChartReadingOptions = PlotOptions & {
 function advancedTable(model: ChartModel, options: ChartReadingOptions, locale?: string) {
   const { histogram, sankey, bands, x, y } = model;
   const value = channelFormatter(y, locale);
-  const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
+  const percent = shareFormat(locale);
   const ratio = (value: number | undefined) =>
-    value === undefined ? options.missingValueLabel : percent.format(value);
+    value === undefined ? options.missingValueLabel : percent(value);
   if (histogram) {
     const range = channelFormatter(x, locale, 'precise');
     const format = channelFormatter(x, locale);
@@ -121,7 +121,7 @@ export function chartReading(
   const xText = x ? channelFormatter(x, locale) : String;
   const yText = y ? channelFormatter(y, locale) : String;
   const measure = color && 'type' in color ? channelFormatter(color, locale) : String;
-  const share = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
+  const share = shareFormat(locale);
   const valueText = (value: number | undefined) => (value === undefined ? missing : yText(value));
   const fields = model?.series ?? [];
   const size =
@@ -168,7 +168,7 @@ export function chartReading(
         slot: part.slot,
         line: false,
         label: part.label ?? xText(part.category),
-        value: `${valueText(part.value)} · ${share.format(part.share)}`,
+        value: `${valueText(part.value)} · ${share(part.share)}`,
       }))
     : fields.length > 1
       ? fields.map((item) => ({
@@ -191,7 +191,7 @@ export function chartReading(
           ? donut.table.map((part) => [
               xText(part.category),
               valueText(part.value),
-              part.value === undefined ? missing : share.format(part.share),
+              part.value === undefined ? missing : share(part.share),
             ])
           : model?.bands.flatMap(({ category, values, missing: gaps }) => {
               const line = model.overlay?.get(category);
@@ -231,7 +231,7 @@ export function chartReading(
       return [
         {
           label: undefined,
-          text: `${valueText(summary.value)} · ${share.format(summary.share)}`,
+          text: `${valueText(summary.value)} · ${share(summary.share)}`,
           slot: undefined,
         },
       ];

@@ -137,7 +137,8 @@ export class KiMeter {
       >
         {variant === 'gauge' ? (
           <div class="dial">
-            <svg viewBox="0 0 136 78" aria-hidden="true">
+            {/* Scaled by the width alone, from the top: the box is shorter than the arc. */}
+            <svg viewBox="0 0 136 78" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
               <path class="track-edge" d={gaugeArc} />
               <path part="track" d={gaugeArc} pathLength="100" />
               {ratio > 0 && (

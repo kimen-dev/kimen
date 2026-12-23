@@ -477,3 +477,19 @@ it('S20 resting metadata cells use their own background token', async () => {
     await browser.emulateReducedMotion(null);
   }
 });
+
+it('S22: centres each selection mark on its row text', async () => {
+  fixture.innerHTML = services('selectable');
+  const centre = (box: DOMRect) => (box.top + box.bottom) / 2;
+  const offset = () =>
+    [...fixture.querySelectorAll('tbody tr')].map((line) => {
+      const range = document.createRange();
+      range.selectNodeContents(line.querySelector('th') as Element);
+      const mark = line.querySelector('ki-checkbox')?.shadowRoot?.querySelector('[part="control"]');
+      return mark
+        ? Math.abs(centre(mark.getBoundingClientRect()) - centre(range.getBoundingClientRect()))
+        : Infinity;
+    });
+
+  await expect.poll(() => Math.max(...offset())).toBeLessThanOrEqual(1);
+});

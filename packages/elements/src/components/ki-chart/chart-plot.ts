@@ -7,7 +7,7 @@ import { chartLabels, type ChartModel } from './chart-model';
 import { drawRadar } from './chart-radar';
 import { drawSankey } from './chart-sankey';
 import { drawDonut, type DonutModel } from './chart-donut';
-import { channelFormatter } from './chart-format';
+import { channelFormatter, shareFormat } from './chart-format';
 import { drawGrid, gridHeight } from './chart-grid';
 import type { PlotContext, PlotTarget } from './chart-layout';
 import { drawTrend } from './chart-line';
@@ -147,21 +147,16 @@ export function drawPlot(
         options.label?.field,
         x.zero === true,
       );
-    case 'funnel': {
-      const percent = new Intl.NumberFormat(context.locale, {
-        style: 'percent',
-        maximumFractionDigits: 0,
-      });
+    case 'funnel':
       return drawFunnel(
         context,
         active,
         highlight,
-        (value) => percent.format(value),
+        shareFormat(context.locale),
         options.shareLabel ?? chartLabels.shareLabel,
         options.conversionLabel ?? chartLabels.conversionLabel,
         options.dropOffLabel ?? chartLabels.dropOffLabel,
       );
-    }
     case 'histogram':
       return (
         model?.histogram &&

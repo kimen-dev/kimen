@@ -210,6 +210,11 @@ ki-table:focus-visible:dir(rtl) thead tr > * {
 
   min-inline-size: var(--_ki-table-target-min);
   vertical-align: middle;
+
+  /* The label is hidden here, so there is no first line for the box to ride:
+     a line as tall as the target centres the mark in the row. */
+  --ki-checkbox-label-line-height: var(--_ki-table-target-min);
+  --ki-checkbox-sm-label-line-height: var(--_ki-table-target-min);
 }
 
 ki-table .ki-table-selection-label {
