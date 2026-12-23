@@ -118,9 +118,17 @@ None.
 
 - `--ki-density-control-offset`: Added to the block size of every scaled control and row (button, icon button, field, select, textarea, option, list item, tab). Components floor the result at ki.size.target-min. Default: `var(--ki-space-zero)`.
 - `--ki-density-target-min`: The smallest pointer target any density may produce: 24 x 24 CSS px by default and in compact (WCAG 2.5.8 AA), 44 x 44 in touch (WCAG 2.5.5). It floors a shrinking control but never lifts what a control paints: a control painted smaller extends its target to it, invisibly; rows and tabs grow to it. Default: `var(--ki-size-target-min)`.
+- `--ki-layout-spacing-xxs`: The xxs spacing step for a stack or grid gap. Default: `var(--ki-space-xxs)`.
 - `--ki-layout-touch-target`: Minimum target dimension for navigation controls on a coarse pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-motion-duration-fast`: Fast interaction transition duration. Default: onmars `var(--ki-duration-fast)`, material3 `100ms`.
 - `--ki-motion-easing-standard`: Standard interaction transition easing curve. Default: onmars `var(--ki-easing-standard)`, material3 `cubic-bezier(0.2,0,0,1)`.
+- `--ki-outline-control`: Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2). Default: onmars `light-dark(#86827b,#7f7c77)`, material3 `light-dark(#79747e,#938f99)`.
+- `--ki-outline-primary-high-em`: semantic color for outline primary high em. Default: onmars `light-dark(var(--ki-color-brand-500),var(--ki-color-brand-300))`, material3 `light-dark(#6750a4,#d0bcff)`.
+- `--ki-surface-primary-med-em`: semantic color for surface primary med em. Default: onmars `light-dark(#1d1a16,#edebe7)`, material3 `light-dark(#6750a4,#d0bcff)`.
+- `--ki-surface-primary-tint`: A primary tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent primary-low-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent. Default: onmars `light-dark(#ffebe5,#452319)`, material3 `var(--ki-surface-primary-low-em-alpha)`.
+- `--ki-surface-s0`: semantic color for surface s0. Default: onmars `light-dark(var(--ki-color-white-100),var(--ki-color-dark-950))`, material3 `light-dark(#fef7ff,#141218)`.
+- `--ki-text-primary-high-em`: semantic color for text primary high em. Default: onmars `light-dark(#ad411c,#dd9781)`, material3 `light-dark(#4f378b,#eaddff)`.
+- `--ki-text-primary-on-primary`: semantic color for text primary on primary. Default: onmars `light-dark(var(--ki-color-white-100),var(--ki-color-dark-950))`, material3 `light-dark(var(--ki-color-white-100),#381e72)`.
 - `--ki-tree-disclosure-duration`: Disclosure turn duration. Default: `var(--ki-motion-duration-short-3)`.
 - `--ki-tree-disclosure-easing`: Disclosure turn easing. Default: `var(--ki-motion-easing-standard)`.
 - `--ki-tree-edge-width`: Width of the surface and checkbox outlines. Default: `var(--ki-menu-layout-edge-width)`.
@@ -130,7 +138,7 @@ None.
 - `--ki-tree-hover-fg`: Text of an unselected row hovered by a fine pointer. Default: `var(--ki-text-high-em)`.
 - `--ki-tree-icon-fg`: Default ink of the decorative row icons. Default: `var(--ki-text-med-em)`.
 - `--ki-tree-indent`: Inline indentation per hierarchy level. Default: `var(--ki-tree-layout-indent)`.
-- `--ki-tree-item-box-radius`: Rounding of the visual checkbox indicator. Default: `var(--ki-corner-inline)`.
+- `--ki-tree-item-box-radius`: Rounding of the visual checkbox indicator, as in ki-checkbox. Default: `var(--ki-radius-sm)`.
 - `--ki-tree-item-box-size`: Size of the visual checkbox indicator. Default: `var(--ki-glyph-size-sm)`.
 - `--ki-tree-item-checkbox-gap`: Space between the checkbox and the label. Default: `var(--ki-layout-spacing-xl)`.
 - `--ki-tree-item-gap`: Space between an optional item icon and its label. Default: `var(--ki-spacing-action-inset)`.

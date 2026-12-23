@@ -23,7 +23,9 @@ export interface KiMenuItemProps {
    */
   disabled?: boolean;
   /**
-   * Display-only keyboard shortcut. Applications own shortcut registration.
+   * Display-only keyboard shortcut, such as `Mod+,`. It prints as ki-kbd does:
+   * Command on Apple platforms and Control elsewhere. Applications own
+   * shortcut registration.
    *
    * @defaultValue ''
    */

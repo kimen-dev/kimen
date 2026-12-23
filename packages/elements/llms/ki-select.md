@@ -1,6 +1,6 @@
 # ki-select
 
-> A form-associated select-only combobox for choosing one option from declarative `ki-option` children. Like a native field, it answers `checkValidity()`, `reportValidity()`, `setCustomValidity(message)`, `validity`, `validationMessage` and `willValidate` synchronously on a defined custom element. On web, closed-state typeahead opens the list on the matching enabled option. Typing refines the highlighted choice by prefix. Enter or Space commits it. Options may sit under a `ki-option-group` heading. A heading is announced as the name of its group and is never highlighted, chosen or matched by typeahead. Grouping changes neither the order of the options nor their values.
+> A form-associated select-only combobox for choosing one option from declarative `ki-option` children. Like a native field, it answers `checkValidity()`, `reportValidity()`, `setCustomValidity(message)`, `validity`, `validationMessage` and `willValidate` synchronously on a defined custom element. On web, closed-state typeahead opens the list on the matching enabled option. Typing refines the highlighted choice by prefix. Enter or Space commits it, as does Tab or Shift+Tab, which then moves focus on; Escape discards it. Options may sit under a `ki-option-group` heading. A heading is announced as the name of its group and is never highlighted, chosen or matched by typeahead. Grouping changes neither the order of the options nor their values.
 
 ## When to use
 

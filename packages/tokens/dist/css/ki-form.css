@@ -847,7 +847,7 @@
 --ki-textarea-disabled-border:var(--ki-outline-med-em);
 --ki-textarea-disabled-label-fg:var(--ki-text-base-em);
 --ki-textarea-disabled-placeholder-fg:var(--ki-text-base-em);
---ki-textarea-readonly-bg:var(--ki-surface-s0);
+--ki-textarea-readonly-bg:var(--ki-input-readonly-bg);
 --ki-textarea-readonly-fg:var(--ki-text-high-em);
 --ki-textarea-readonly-border:var(--ki-outline-control);
 --ki-textarea-readonly-label-fg:var(--ki-text-supporting);

@@ -162,7 +162,7 @@ None.
 - `--ki-button-md-radius`: Corner radius for md buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-md)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-sm-radius`: Corner radius for sm buttons, linked to the component radius scale. Default: onmars `var(--ki-radius-component-sm)`, material3 `var(--ki-radius-round)`.
 - `--ki-button-spinner-duration`: duration used by the button and icon button components for one turn of the loading spinner (the ki-progress indeterminate period). Applied only under prefers-reduced-motion: no-preference. Default: `1600ms`.
-- `--ki-button-spinner-stroke-width`: dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a non-scaling stroke of this width). Default: `var(--ki-space-xxs)`.
+- `--ki-button-spinner-stroke-width`: dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a stroke of this width at every size). Default: `var(--ki-space-xxs)`.
 - `--ki-button-toggle-quiet-bg`: Background of unselected ghost and quaternary toggle buttons. Default: `var(--ki-surface-transparent)`.
 - `--ki-button-toggle-quiet-fg`: Foreground of unselected ghost toggle buttons. Default: `var(--ki-text-high-em)`.
 - `--ki-button-toggle-unselected-bg`: Background of unselected filled toggle buttons. Default: `var(--ki-surface-s2)`.

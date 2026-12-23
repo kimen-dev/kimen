@@ -3157,6 +3157,22 @@
               "default": "var(--ki-space-xs)"
             },
             {
+              "name": "--ki-select-border-width",
+              "description": "Width of the trigger border (1px). Keep the border color visible against surrounding surfaces.",
+              "default": "var(--ki-size-border-hairline)",
+              "material3Default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-select-indicator-glyph-size",
+              "description": "8px chevron box inside the 18px indicator slot.",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-select-sm-indicator-size",
+              "description": "dimension used by the select component for the sm indicator box (Input-cell 8016:286 sm, composed by Dropdown 12041:1595: icon 16px).",
+              "default": "var(--ki-space-3xl)"
+            },
+            {
               "name": "--ki-slider-thumb-radius",
               "description": "Corner radius of the visible grip.",
               "default": "var(--ki-radius-component-xs)",
@@ -3736,8 +3752,8 @@
             },
             {
               "name": "--ki-avatar-group-xs-overlap",
-              "description": "Overlap between xs avatars (8px for the default 24px members).",
-              "default": "var(--ki-space-md)"
+              "description": "Overlap between xs avatars. 2px keeps the initials of the next 24px member clear.",
+              "default": "var(--ki-space-xxs)"
             },
             {
               "name": "--ki-avatar-group-xxs-counter-font-size",
@@ -3751,8 +3767,8 @@
             },
             {
               "name": "--ki-avatar-group-xxs-overlap",
-              "description": "Overlap between xxs avatars. The default stacks 20px members with an 8px overlap.",
-              "default": "var(--ki-space-md)"
+              "description": "Overlap between xxs avatars. 2px keeps the initials of the next 20px member clear.",
+              "default": "var(--ki-space-xxs)"
             },
             {
               "name": "--ki-avatar-lg-font-size",
@@ -4381,7 +4397,7 @@
             {
               "name": "--ki-board-lane-gap",
               "description": "Space between lanes.",
-              "default": "var(--ki-card-gap)"
+              "default": "var(--ki-layout-spacing-xl)"
             },
             {
               "name": "--ki-board-lane-min-inline",
@@ -4625,7 +4641,7 @@
             {
               "name": "--ki-board-card-padding",
               "description": "Card inset.",
-              "default": "var(--ki-card-gap)"
+              "default": "var(--ki-layout-spacing-xl)"
             },
             {
               "name": "--ki-board-card-radius",
@@ -5093,7 +5109,7 @@
             {
               "name": "--ki-board-lane-gap",
               "description": "Space between lanes.",
-              "default": "var(--ki-card-gap)"
+              "default": "var(--ki-layout-spacing-xl)"
             },
             {
               "name": "--ki-control-border-width",
@@ -7377,7 +7393,7 @@
             },
             {
               "name": "--ki-button-spinner-stroke-width",
-              "description": "dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a non-scaling stroke of this width).",
+              "description": "dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a stroke of this width at every size).",
               "default": "var(--ki-space-xxs)"
             },
             {
@@ -9841,7 +9857,8 @@
             {
               "name": "--ki-card-elevated-bg",
               "description": "Raised card background.",
-              "default": "var(--ki-surface-s1)"
+              "default": "var(--ki-surface-special-light-s0-dark-s1)",
+              "material3Default": "var(--ki-surface-s1)"
             },
             {
               "name": "--ki-card-elevated-fg",
@@ -9851,7 +9868,8 @@
             {
               "name": "--ki-card-elevated-shadow",
               "description": "Resting shadow for an elevated card.",
-              "default": "var(--ki-elevation-e1)"
+              "default": "var(--ki-elevation-e2)",
+              "material3Default": "var(--ki-elevation-e1)"
             },
             {
               "name": "--ki-card-elevation",
@@ -12329,7 +12347,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Form-data key contributed when the checkbox is checked.\nWhen NOT to use: omit when the checkbox should not submit a value."
+              "description": "Form-data key contributed when the checkbox is checked. A\n`ki-checkbox-group` with a form-data key of its own replaces it.\nWhen NOT to use: omit when the checkbox should not submit a value."
             },
             {
               "name": "required",
@@ -12458,7 +12476,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Form-data key contributed when the checkbox is checked.\nWhen NOT to use: omit when the checkbox should not submit a value.",
+              "description": "Form-data key contributed when the checkbox is checked. A\n`ki-checkbox-group` with a form-data key of its own replaces it.\nWhen NOT to use: omit when the checkbox should not submit a value.",
               "attribute": "name",
               "reflects": true
             },
@@ -12642,21 +12660,18 @@
             },
             {
               "name": "--ki-checkbox-indeterminate-active-bg",
-              "description": "Mixed-state fill (active), with 20% brand tint in light mode and 56% in dark mode.",
-              "default": "var(--ki-surface-primary-tint)",
-              "material3Default": "var(--ki-surface-primary-med-em)"
+              "description": "Partial selection shares the fill of the checked box: both are a control that is on.",
+              "default": "var(--ki-surface-primary-med-em)"
             },
             {
               "name": "--ki-checkbox-indeterminate-active-border",
-              "description": "Mixed-state border color (active). Keep at least 3:1 against adjacent surfaces.",
-              "default": "var(--ki-outline-primary-high-em)",
-              "material3Default": "var(--ki-outline-none)"
+              "description": "Partial selection shares the edge of the checked box: both are a control that is on.",
+              "default": "var(--ki-outline-none)"
             },
             {
               "name": "--ki-checkbox-indeterminate-active-fg",
-              "description": "Mixed-state dash color (active). Keep at least 3:1 against the tinted fill.",
-              "default": "var(--ki-text-primary-high-em)",
-              "material3Default": "var(--ki-text-primary-on-primary)"
+              "description": "Partial selection shares the mark ink of the checked box: both are a control that is on.",
+              "default": "var(--ki-text-primary-on-primary)"
             },
             {
               "name": "--ki-checkbox-indeterminate-disabled-bg",
@@ -12677,39 +12692,33 @@
             },
             {
               "name": "--ki-checkbox-indeterminate-hover-bg",
-              "description": "Mixed-state fill (hover), with 20% brand tint in light mode and 56% in dark mode.",
-              "default": "var(--ki-surface-primary-tint)",
-              "material3Default": "var(--ki-surface-primary-med-em-hover)"
+              "description": "Partial selection shares the fill of the checked box: both are a control that is on.",
+              "default": "var(--ki-surface-primary-med-em-hover)"
             },
             {
               "name": "--ki-checkbox-indeterminate-hover-border",
-              "description": "Mixed-state border color (hover). Keep at least 3:1 against adjacent surfaces.",
-              "default": "var(--ki-outline-primary-high-em)",
-              "material3Default": "var(--ki-outline-none)"
+              "description": "Partial selection shares the edge of the checked box: both are a control that is on.",
+              "default": "var(--ki-outline-none)"
             },
             {
               "name": "--ki-checkbox-indeterminate-hover-fg",
-              "description": "Mixed-state dash color (hover). Keep at least 3:1 against the tinted fill.",
-              "default": "var(--ki-text-primary-high-em)",
-              "material3Default": "var(--ki-text-primary-on-primary)"
+              "description": "Partial selection shares the mark ink of the checked box: both are a control that is on.",
+              "default": "var(--ki-text-primary-on-primary)"
             },
             {
               "name": "--ki-checkbox-indeterminate-rest-bg",
-              "description": "Mixed-state fill (rest), with 20% brand tint in light mode and 56% in dark mode.",
-              "default": "var(--ki-surface-primary-tint)",
-              "material3Default": "var(--ki-surface-primary-med-em)"
+              "description": "Partial selection shares the fill of the checked box: both are a control that is on.",
+              "default": "var(--ki-surface-primary-med-em)"
             },
             {
               "name": "--ki-checkbox-indeterminate-rest-border",
-              "description": "Mixed-state border color (rest). Keep at least 3:1 against adjacent surfaces.",
-              "default": "var(--ki-outline-primary-high-em)",
-              "material3Default": "var(--ki-outline-none)"
+              "description": "Partial selection shares the edge of the checked box: both are a control that is on.",
+              "default": "var(--ki-outline-none)"
             },
             {
               "name": "--ki-checkbox-indeterminate-rest-fg",
-              "description": "Mixed-state dash color (rest). Keep at least 3:1 against the tinted fill.",
-              "default": "var(--ki-text-primary-high-em)",
-              "material3Default": "var(--ki-text-primary-on-primary)"
+              "description": "Partial selection shares the mark ink of the checked box: both are a control that is on.",
+              "default": "var(--ki-text-primary-on-primary)"
             },
             {
               "name": "--ki-checkbox-invalid-bg",
@@ -13196,7 +13205,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Form-data key repeated for each selected option."
+              "description": "Form-data key repeated for each selected option. Leave it out\nand every choice goes in under the key it declares itself."
             },
             {
               "name": "orientation",
@@ -13307,7 +13316,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Form-data key repeated for each selected option.",
+              "description": "Form-data key repeated for each selected option. Leave it out\nand every choice goes in under the key it declares itself.",
               "attribute": "name",
               "reflects": true
             },
@@ -13369,6 +13378,22 @@
               "name": "--ki-checkbox-group-gap",
               "description": "Space between checkbox options and the group label and messages.",
               "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-input-disabled-label-fg",
+              "description": "color used by the input component for disabled label foreground.",
+              "default": "var(--ki-text-base-em)",
+              "material3Default": "var(--ki-outline-strong)"
+            },
+            {
+              "name": "--ki-input-rest-label-fg",
+              "description": "Field label color at rest.",
+              "default": "var(--ki-text-supporting)"
+            },
+            {
+              "name": "--ki-layout-spacing-3xl",
+              "description": "The 3xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-3xl)"
             },
             {
               "name": "--ki-radio-group-label-font-size",
@@ -15603,8 +15628,8 @@
             },
             {
               "name": "--ki-code-input-disabled-fg",
-              "description": "Code character ink while the field is disabled.",
-              "default": "var(--ki-text-med-em)"
+              "description": "Ink of a disabled code: the one a disabled text field takes.",
+              "default": "var(--ki-input-disabled-fg)"
             },
             {
               "name": "--ki-code-input-error-border",
@@ -15675,6 +15700,27 @@
               "name": "--ki-focus-ring-width",
               "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
               "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-input-disabled-bg",
+              "description": "color used by the input component for disabled background.",
+              "default": "var(--ki-surface-disabled-base-em)"
+            },
+            {
+              "name": "--ki-input-disabled-border",
+              "description": "color used by the input component for disabled border.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-input-disabled-label-fg",
+              "description": "color used by the input component for disabled label foreground.",
+              "default": "var(--ki-text-base-em)",
+              "material3Default": "var(--ki-outline-strong)"
+            },
+            {
+              "name": "--ki-input-rest-label-fg",
+              "description": "Field label color at rest.",
+              "default": "var(--ki-text-supporting)"
             },
             {
               "name": "--ki-layout-spacing-xs",
@@ -16336,6 +16382,11 @@
               "name": "--ki-focus-ring-width",
               "description": "Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once.",
               "default": "var(--ki-space-xxs)"
+            },
+            {
+              "name": "--ki-input-rest-label-fg",
+              "description": "Field label color at rest.",
+              "default": "var(--ki-text-supporting)"
             },
             {
               "name": "--ki-layout-spacing-md",
@@ -17193,6 +17244,39 @@
               "default": "var(--ki-space-xxs)"
             },
             {
+              "name": "--ki-input-disabled-bg",
+              "description": "color used by the input component for disabled background.",
+              "default": "var(--ki-surface-disabled-base-em)"
+            },
+            {
+              "name": "--ki-input-disabled-border",
+              "description": "color used by the input component for disabled border.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-input-disabled-fg",
+              "description": "Text color of the disabled field.",
+              "default": "var(--ki-text-base-em)",
+              "material3Default": "var(--ki-outline-strong)"
+            },
+            {
+              "name": "--ki-input-disabled-label-fg",
+              "description": "color used by the input component for disabled label foreground.",
+              "default": "var(--ki-text-base-em)",
+              "material3Default": "var(--ki-outline-strong)"
+            },
+            {
+              "name": "--ki-input-disabled-placeholder-fg",
+              "description": "color used by the input component for disabled placeholder foreground.",
+              "default": "var(--ki-text-base-em)",
+              "material3Default": "var(--ki-outline-strong)"
+            },
+            {
+              "name": "--ki-input-rest-label-fg",
+              "description": "Field label color at rest.",
+              "default": "var(--ki-text-supporting)"
+            },
+            {
               "name": "--ki-layout-spacing-md",
               "description": "The md spacing step for a stack or grid gap.",
               "default": "var(--ki-space-md)"
@@ -17274,6 +17358,11 @@
               "name": "--ki-typography-weight-body-medium",
               "description": "semantic font weight for typography weight body medium.",
               "default": "var(--ki-font-weight-body-medium)"
+            },
+            {
+              "name": "--ki-typography-weight-body-normal",
+              "description": "semantic font weight for typography weight body normal.",
+              "default": "var(--ki-font-weight-body-normal)"
             }
           ]
         }
@@ -21403,7 +21492,7 @@
             },
             {
               "name": "--ki-button-spinner-stroke-width",
-              "description": "dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a non-scaling stroke of this width).",
+              "description": "dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a stroke of this width at every size).",
               "default": "var(--ki-space-xxs)"
             },
             {
@@ -22473,7 +22562,7 @@
                 "text": "string"
               },
               "default": "[]",
-              "description": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
+              "description": "Records with a unique, stable id: a string, or a number that is read as its\ndecimal text in selection and event keys. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
               "required": true,
               "catalogRequired": true
             },
@@ -22881,7 +22970,7 @@
                 "text": "readonly KiDataTableRow[] | string"
               },
               "default": "[]",
-              "description": "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
+              "description": "Records with a unique, stable id: a string, or a number that is read as its\ndecimal text in selection and event keys. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.",
               "attribute": "rows",
               "reflects": false,
               "required": true,
@@ -24086,10 +24175,37 @@
               "default": "var(--ki-space-5xl)"
             },
             {
+              "name": "--ki-input-disabled-bg",
+              "description": "color used by the input component for disabled background.",
+              "default": "var(--ki-surface-disabled-base-em)"
+            },
+            {
+              "name": "--ki-input-disabled-border",
+              "description": "color used by the input component for disabled border.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-input-disabled-fg",
+              "description": "Text color of the disabled field.",
+              "default": "var(--ki-text-base-em)",
+              "material3Default": "var(--ki-outline-strong)"
+            },
+            {
+              "name": "--ki-input-disabled-label-fg",
+              "description": "color used by the input component for disabled label foreground.",
+              "default": "var(--ki-text-base-em)",
+              "material3Default": "var(--ki-outline-strong)"
+            },
+            {
               "name": "--ki-input-height",
               "description": "Minimum height of the medium input (40px). The field can grow with the text.",
               "default": "var(--ki-space-12xl)",
               "material3Default": "var(--ki-space-14xl)"
+            },
+            {
+              "name": "--ki-input-rest-label-fg",
+              "description": "Field label color at rest.",
+              "default": "var(--ki-text-supporting)"
             },
             {
               "name": "--ki-layout-spacing-3xl",
@@ -24184,6 +24300,11 @@
               "name": "--ki-typography-weight-body-medium",
               "description": "semantic font weight for typography weight body medium.",
               "default": "var(--ki-font-weight-body-medium)"
+            },
+            {
+              "name": "--ki-typography-weight-body-normal",
+              "description": "semantic font weight for typography weight body normal.",
+              "default": "var(--ki-font-weight-body-normal)"
             },
             {
               "name": "--ki-typography-weight-body-semibold",
@@ -25273,7 +25394,7 @@
             {
               "name": "--ki-diagram-gap",
               "description": "Gap between frame regions.",
-              "default": "var(--ki-card-gap)",
+              "default": "var(--ki-layout-spacing-xl)",
               "material3Default": "var(--ki-space-xl)"
             },
             {
@@ -31274,6 +31395,33 @@
               "default": "var(--ki-space-xxs)"
             },
             {
+              "name": "--ki-input-disabled-bg",
+              "description": "color used by the input component for disabled background.",
+              "default": "var(--ki-surface-disabled-base-em)"
+            },
+            {
+              "name": "--ki-input-disabled-border",
+              "description": "color used by the input component for disabled border.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-input-disabled-fg",
+              "description": "Text color of the disabled field.",
+              "default": "var(--ki-text-base-em)",
+              "material3Default": "var(--ki-outline-strong)"
+            },
+            {
+              "name": "--ki-input-disabled-label-fg",
+              "description": "color used by the input component for disabled label foreground.",
+              "default": "var(--ki-text-base-em)",
+              "material3Default": "var(--ki-outline-strong)"
+            },
+            {
+              "name": "--ki-input-rest-label-fg",
+              "description": "Field label color at rest.",
+              "default": "var(--ki-text-supporting)"
+            },
+            {
               "name": "--ki-layout-spacing-3xl",
               "description": "The 3xl spacing step for a stack or grid gap.",
               "default": "var(--ki-space-3xl)"
@@ -34232,7 +34380,7 @@
             },
             {
               "name": "--ki-button-spinner-stroke-width",
-              "description": "dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a non-scaling stroke of this width).",
+              "description": "dimension used by the button and icon button components for the loading spinner stroke (the circular ki-progress ring, drawn with a stroke of this width at every size).",
               "default": "var(--ki-space-xxs)"
             },
             {
@@ -39832,7 +39980,8 @@
             {
               "name": "--ki-list-item-checkbox-radius",
               "description": "Corner radius of a multiple-selection indicator.",
-              "default": "var(--ki-corner-inline)"
+              "default": "var(--ki-corner-inline)",
+              "material3Default": "var(--ki-radius-sm)"
             },
             {
               "name": "--ki-list-item-checkbox-selected-bg",
@@ -40126,10 +40275,22 @@
               "material3Default": "cubic-bezier(0,0,0,1)"
             },
             {
+              "name": "--ki-outline-control",
+              "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
+              "default": "light-dark(#86827b,#7f7c77)",
+              "material3Default": "light-dark(#79747e,#938f99)"
+            },
+            {
               "name": "--ki-surface-disabled-low-em",
               "description": "semantic color for surface disabled low em.",
               "default": "light-dark(var(--ki-color-gray-200),var(--ki-color-white-12))",
               "material3Default": "light-dark(#e7e0ec,var(--ki-color-white-12))"
+            },
+            {
+              "name": "--ki-surface-s0",
+              "description": "semantic color for surface s0.",
+              "default": "light-dark(var(--ki-color-white-100),var(--ki-color-dark-950))",
+              "material3Default": "light-dark(#fef7ff,#141218)"
             },
             {
               "name": "--ki-text-base-em",
@@ -41120,7 +41281,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Display-only keyboard shortcut. Applications own shortcut registration."
+              "description": "Display-only keyboard shortcut, such as `Mod+,`. It prints as ki-kbd does:\nCommand on Apple platforms and Control elsewhere. Applications own\nshortcut registration."
             },
             {
               "name": "tone",
@@ -41183,7 +41344,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Display-only keyboard shortcut. Applications own shortcut registration.",
+              "description": "Display-only keyboard shortcut, such as `Mod+,`. It prints as ki-kbd does:\nCommand on Apple platforms and Control elsewhere. Applications own\nshortcut registration.",
               "attribute": "shortcut",
               "reflects": false
             },
@@ -45876,7 +46037,7 @@
             },
             {
               "name": "load-more",
-              "description": "Button that requests another batch."
+              "description": "Button that requests another batch, absent once all are shown."
             },
             {
               "name": "navigation",
@@ -48365,6 +48526,28 @@
               "default": "var(--ki-space-4xl)"
             },
             {
+              "name": "--ki-input-disabled-bg",
+              "description": "color used by the input component for disabled background.",
+              "default": "var(--ki-surface-disabled-base-em)"
+            },
+            {
+              "name": "--ki-input-disabled-border",
+              "description": "color used by the input component for disabled border.",
+              "default": "var(--ki-outline-low-em)"
+            },
+            {
+              "name": "--ki-input-disabled-fg",
+              "description": "Text color of the disabled field.",
+              "default": "var(--ki-text-base-em)",
+              "material3Default": "var(--ki-outline-strong)"
+            },
+            {
+              "name": "--ki-input-disabled-placeholder-fg",
+              "description": "color used by the input component for disabled placeholder foreground.",
+              "default": "var(--ki-text-base-em)",
+              "material3Default": "var(--ki-outline-strong)"
+            },
+            {
               "name": "--ki-input-font-size",
               "description": "dimension used by the input component for font size.",
               "default": "var(--ki-typography-size-body-1)"
@@ -48491,6 +48674,11 @@
               "name": "--ki-prompt-input-border-width",
               "description": "Outline thickness around the composer.",
               "default": "var(--ki-control-multiline-border-width)"
+            },
+            {
+              "name": "--ki-prompt-input-disabled-slot-opacity",
+              "description": "Opacity of the application's slotted controls in a disabled composer.",
+              "default": "var(--ki-data-graphic-dim-opacity)"
             },
             {
               "name": "--ki-prompt-input-editor-padding-block",
@@ -48713,6 +48901,27 @@
               "name": "--ki-typography-visually-hidden-size",
               "description": "Nonzero edge for clipped text available to assistive technology.",
               "default": "var(--ki-size-border-hairline)"
+            }
+          ],
+          "tokenStates": [
+            {
+              "variant": null,
+              "tone": null,
+              "state": "disabled",
+              "tokens": [
+                "--ki-prompt-input-disabled-slot-opacity"
+              ]
+            },
+            {
+              "variant": null,
+              "tone": null,
+              "state": "focus",
+              "tokens": [
+                "--ki-prompt-input-focus-ring-color",
+                "--ki-prompt-input-focus-ring-offset",
+                "--ki-prompt-input-focus-ring-shadow",
+                "--ki-prompt-input-focus-ring-width"
+              ]
             }
           ]
         }
@@ -49625,6 +49834,17 @@
           ],
           "cssProperties": [
             {
+              "name": "--ki-input-disabled-label-fg",
+              "description": "color used by the input component for disabled label foreground.",
+              "default": "var(--ki-text-base-em)",
+              "material3Default": "var(--ki-outline-strong)"
+            },
+            {
+              "name": "--ki-input-rest-label-fg",
+              "description": "Field label color at rest.",
+              "default": "var(--ki-text-supporting)"
+            },
+            {
               "name": "--ki-radio-group-gap",
               "description": "dimension used by the radio group component for gap.",
               "default": "var(--ki-space-sm)",
@@ -50208,8 +50428,9 @@
             },
             {
               "name": "--ki-rating-label-fg",
-              "description": "Ink of the visible question.",
-              "default": "var(--ki-text-base)"
+              "description": "Ink of the field label: the one every field label takes.",
+              "default": "var(--ki-input-rest-label-fg)",
+              "material3Default": "var(--ki-text-base)"
             },
             {
               "name": "--ki-rating-label-gap",
@@ -52059,8 +52280,8 @@
             },
             {
               "name": "--ki-textarea-readonly-bg",
-              "description": "color used by the textarea component for readonly background.",
-              "default": "var(--ki-surface-s0)"
+              "description": "Fill of a readonly textarea: the one a readonly text field takes.",
+              "default": "var(--ki-input-readonly-bg)"
             },
             {
               "name": "--ki-textarea-readonly-border",
@@ -53807,7 +54028,7 @@
           "name": "KiSelect",
           "customElement": true,
           "tagName": "ki-select",
-          "description": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.\n\nOptions may sit under a `ki-option-group` heading. A heading is announced as\nthe name of its group and is never highlighted, chosen or matched by typeahead.\nGrouping changes neither the order of the options nor their values.",
+          "description": "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it,\nas does Tab or Shift+Tab, which then moves focus on; Escape discards it.\n\nOptions may sit under a `ki-option-group` heading. A heading is announced as\nthe name of its group and is never highlighted, chosen or matched by typeahead.\nGrouping changes neither the order of the options nor their values.",
           "whenToUse": "choose exactly one value from a known closed list, especially\nwhen there are roughly five or more choices or space is limited.",
           "whenNotToUse": "`ki-radio-group` for a few always-visible choices,\n`ki-input` for free or searchable text, `ki-checkbox`/`ki-switch` for\nbinary decisions, or multiselect and command menus.",
           "attributes": [
@@ -56933,8 +57154,9 @@
             },
             {
               "name": "--ki-slider-label-fg",
-              "description": "Ink of the field label.",
-              "default": "var(--ki-text-high-em)"
+              "description": "Ink of the field label: the one every field label takes.",
+              "default": "var(--ki-input-rest-label-fg)",
+              "material3Default": "var(--ki-text-high-em)"
             },
             {
               "name": "--ki-slider-mark-bg",
@@ -57511,20 +57733,17 @@
             {
               "name": "--ki-sources-summary-bg",
               "description": "Background of the source-count control.",
-              "default": "var(--ki-surface-special-secondary-alpha-base)",
-              "material3Default": "var(--ki-surface-s0)"
+              "default": "var(--ki-surface-special-secondary-alpha-base)"
             },
             {
               "name": "--ki-sources-summary-border",
               "description": "Edge color of the source-count control.",
-              "default": "var(--ki-outline-secondary-button-top)",
-              "material3Default": "var(--ki-outline-none)"
+              "default": "var(--ki-outline-secondary-button-top)"
             },
             {
               "name": "--ki-sources-summary-border-width",
               "description": "Border width drawn inside the source-count control's padding.",
-              "default": "var(--ki-size-border-hairline)",
-              "material3Default": "var(--ki-space-zero)"
+              "default": "var(--ki-size-border-hairline)"
             },
             {
               "name": "--ki-sources-summary-chevron-size",
@@ -57544,8 +57763,7 @@
             {
               "name": "--ki-sources-summary-font-weight",
               "description": "Label weight of the source-count control.",
-              "default": "var(--ki-typography-weight-body-medium)",
-              "material3Default": "initial"
+              "default": "var(--ki-typography-weight-body-medium)"
             },
             {
               "name": "--ki-sources-summary-gap",
@@ -57555,56 +57773,48 @@
             {
               "name": "--ki-sources-summary-height",
               "description": "Minimum height of the source-count control.",
-              "default": "var(--ki-space-10xl)",
-              "material3Default": "var(--ki-space-zero)"
+              "default": "var(--ki-space-10xl)"
             },
             {
               "name": "--ki-sources-summary-hover-bg",
               "description": "Hovered and pressed background of the source-count control.",
-              "default": "var(--ki-surface-special-light-s2-dark-s3)",
-              "material3Default": "initial"
+              "default": "var(--ki-surface-special-light-s2-dark-s3)"
             },
             {
               "name": "--ki-sources-summary-hover-overlay",
               "description": "Hover and press layer over the source-count control.",
-              "default": "var(--ki-surface-hover-overlay-inverse)",
-              "material3Default": "initial"
+              "default": "var(--ki-surface-hover-overlay-inverse)"
             },
             {
               "name": "--ki-sources-summary-label-padding-inline",
               "description": "Extra inset before the count, as on a button label.",
-              "default": "var(--ki-space-xs)",
-              "material3Default": "var(--ki-space-zero)"
+              "default": "var(--ki-space-xs)"
             },
             {
               "name": "--ki-sources-summary-layout",
               "description": "Source-count layout with a custom chevron.",
-              "default": "flex",
-              "material3Default": "initial"
+              "default": "flex"
             },
             {
               "name": "--ki-sources-summary-marker",
               "description": "Native marker of the source-count control.",
-              "default": "none",
-              "material3Default": "initial"
+              "default": "none"
             },
             {
               "name": "--ki-sources-summary-padding-inline",
               "description": "Border-inclusive inline inset. The count adds --ki-sources-summary-label-padding-inline at the start.",
-              "default": "var(--ki-space-md)",
-              "material3Default": "var(--ki-space-zero)"
+              "default": "var(--ki-space-md)"
             },
             {
               "name": "--ki-sources-summary-pressed-scale",
               "description": "Scale of the source-count control while pressed.",
-              "default": "var(--ki-scale-pressed)",
-              "material3Default": "initial"
+              "default": "var(--ki-scale-pressed)"
             },
             {
               "name": "--ki-sources-summary-radius",
               "description": "Corner radius of the source-count control.",
               "default": "var(--ki-radius-component-sm)",
-              "material3Default": "var(--ki-radius-0)"
+              "material3Default": "var(--ki-button-sm-radius)"
             },
             {
               "name": "--ki-typography-family-body",
@@ -59336,9 +59546,9 @@
               "name": "delta",
               "fieldName": "delta",
               "type": {
-                "text": "number | undefined"
+                "text": "number | string | undefined"
               },
-              "description": "Optional finite change. Its sign determines the trend and its magnitude is displayed."
+              "description": "Optional change. The sign of a number determines the trend and its\nmagnitude is displayed. A string that is not one number is shown as\nwritten, with no trend."
             },
             {
               "name": "delta-label",
@@ -59396,9 +59606,9 @@
               "name": "value",
               "fieldName": "value",
               "type": {
-                "text": "number"
+                "text": "number | string"
               },
-              "description": "Current finite reading.",
+              "description": "Current reading. A number, or a string holding one in decimal notation, is\nformatted for the locale and keeps a written plus sign. Any other string,\nsuch as \"12,5\" or \"n/a\", is shown as written.",
               "required": true
             }
           ],
@@ -59408,9 +59618,9 @@
               "name": "delta",
               "privacy": "public",
               "type": {
-                "text": "number | undefined"
+                "text": "number | string | undefined"
               },
-              "description": "Optional finite change. Its sign determines the trend and its magnitude is displayed.",
+              "description": "Optional change. The sign of a number determines the trend and its\nmagnitude is displayed. A string that is not one number is shown as\nwritten, with no trend.",
               "attribute": "delta",
               "reflects": false
             },
@@ -59509,9 +59719,9 @@
               "name": "value",
               "privacy": "public",
               "type": {
-                "text": "number"
+                "text": "number | string"
               },
-              "description": "Current finite reading.",
+              "description": "Current reading. A number, or a string holding one in decimal notation, is\nformatted for the locale and keeps a written plus sign. Any other string,\nsuch as \"12,5\" or \"n/a\", is shown as written.",
               "attribute": "value",
               "reflects": false,
               "required": true
@@ -62176,14 +62386,12 @@
             {
               "name": "--ki-tab-selected-disabled-bg",
               "description": "color used by the tab component for selected disabled background (no disabled variant exists in Tab_nav; disabled must be quieter than rest, not a filled pill).",
-              "default": "var(--ki-transparent-inverse)",
-              "material3Default": "var(--ki-surface-disabled-base-em)"
+              "default": "var(--ki-transparent-inverse)"
             },
             {
               "name": "--ki-tab-selected-disabled-fg",
               "description": "Muted label color of a disabled, selected tab.",
-              "default": "var(--ki-surface-disabled-high-em)",
-              "material3Default": "var(--ki-text-muted)"
+              "default": "var(--ki-surface-disabled-high-em)"
             },
             {
               "name": "--ki-tab-selected-hover-bg",
@@ -62223,14 +62431,12 @@
             {
               "name": "--ki-tab-unselected-disabled-bg",
               "description": "color used by the tab component for unselected disabled background (no disabled variant exists in Tab_nav; disabled must be quieter than rest, not a filled pill).",
-              "default": "var(--ki-transparent-inverse)",
-              "material3Default": "var(--ki-surface-disabled-base-em)"
+              "default": "var(--ki-transparent-inverse)"
             },
             {
               "name": "--ki-tab-unselected-disabled-fg",
               "description": "Muted label color of a disabled, unselected tab.",
-              "default": "var(--ki-surface-disabled-high-em)",
-              "material3Default": "var(--ki-text-muted)"
+              "default": "var(--ki-surface-disabled-high-em)"
             },
             {
               "name": "--ki-tab-unselected-hover-bg",
@@ -64235,6 +64441,11 @@
               "default": "var(--ki-space-md)"
             },
             {
+              "name": "--ki-layout-spacing-xl",
+              "description": "The xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
               "name": "--ki-layout-spacing-xs",
               "description": "The xs spacing step for a stack or grid gap.",
               "default": "var(--ki-space-xs)"
@@ -64433,7 +64644,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, a missing or short answer shows\nthe browser's message, or English text where the browser has none, and\nan answer over the maximum shows `maxlength-error-text`. Set it to word\nevery constraint in the page's language. An error set with\n`custom-error` or `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those."
+              "description": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, a missing or short answer shows\nthe browser's message, or Kimen's own where the browser has none, and\nan answer over the maximum shows `maxlength-error-text`. Set it to word\nevery constraint in the page's language. An error set with\n`custom-error` or `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those."
             },
             {
               "name": "help-text",
@@ -64486,7 +64697,7 @@
                 "text": "string | undefined"
               },
               "default": "'Shorten the text to fit the character limit.'",
-              "description": "Message for an over-limit value; `{max}` is replaced by the maximum.\nWithout it the message is the English default, whatever the page\nlanguage. `error-text` and `setCustomValidity()` take precedence.\nWhen to use: translate the maximum message or name the limit in it."
+              "description": "Message for an over-limit value; `{max}` is replaced by the maximum.\nWithout it the built-in message follows the field's language when the\nKimen locale pack for it is loaded, and is English otherwise; the property\nitself still reads the English text. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the maximum message or name the limit in it."
             },
             {
               "name": "maxlength-mode",
@@ -64632,7 +64843,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, a missing or short answer shows\nthe browser's message, or English text where the browser has none, and\nan answer over the maximum shows `maxlength-error-text`. Set it to word\nevery constraint in the page's language. An error set with\n`custom-error` or `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.",
+              "description": "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, a missing or short answer shows\nthe browser's message, or Kimen's own where the browser has none, and\nan answer over the maximum shows `maxlength-error-text`. Set it to word\nevery constraint in the page's language. An error set with\n`custom-error` or `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.",
               "attribute": "error-text",
               "reflects": true
             },
@@ -64703,7 +64914,7 @@
                 "text": "string | undefined"
               },
               "default": "'Shorten the text to fit the character limit.'",
-              "description": "Message for an over-limit value; `{max}` is replaced by the maximum.\nWithout it the message is the English default, whatever the page\nlanguage. `error-text` and `setCustomValidity()` take precedence.\nWhen to use: translate the maximum message or name the limit in it.",
+              "description": "Message for an over-limit value; `{max}` is replaced by the maximum.\nWithout it the built-in message follows the field's language when the\nKimen locale pack for it is loaded, and is English otherwise; the property\nitself still reads the English text. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the maximum message or name the limit in it.",
               "attribute": "maxlength-error-text",
               "reflects": true
             },
@@ -65354,8 +65565,8 @@
             },
             {
               "name": "--ki-textarea-readonly-bg",
-              "description": "color used by the textarea component for readonly background.",
-              "default": "var(--ki-surface-s0)"
+              "description": "Fill of a readonly textarea: the one a readonly text field takes.",
+              "default": "var(--ki-input-readonly-bg)"
             },
             {
               "name": "--ki-textarea-readonly-border",
@@ -68658,10 +68869,9 @@
               "name": "locale",
               "fieldName": "locale",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
-              "default": "'en'",
-              "description": "Language tag used to format the completed duration. Defaults to English."
+              "description": "Language tag used to format the completed duration. Omit it to follow the page language."
             },
             {
               "name": "name",
@@ -68830,10 +69040,9 @@
               "name": "locale",
               "privacy": "public",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
-              "default": "'en'",
-              "description": "Language tag used to format the completed duration. Defaults to English.",
+              "description": "Language tag used to format the completed duration. Omit it to follow the page language.",
               "attribute": "locale",
               "reflects": false
             },
@@ -69042,10 +69251,52 @@
               "default": "var(--ki-space-7xl)"
             },
             {
+              "name": "--ki-button-secondary-neutral-active-bg",
+              "description": "Fill of a pressed secondary neutral button.",
+              "default": "var(--ki-surface-special-secondary-alpha-base)"
+            },
+            {
               "name": "--ki-button-secondary-neutral-hover-bg",
               "description": "Fill of the neutral secondary button on hover. The overlay supplies the visible hover change.",
               "default": "var(--ki-surface-special-light-s2-dark-s3)",
               "material3Default": "var(--ki-surface-special-secondary-alpha-base)"
+            },
+            {
+              "name": "--ki-button-secondary-neutral-hover-fg",
+              "description": "Neutral secondary button text color on hover.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-button-secondary-neutral-rest-bg",
+              "description": "Resting fill of the neutral secondary button. Onmars v2 uses white.",
+              "default": "var(--ki-surface-special-secondary-alpha-base)"
+            },
+            {
+              "name": "--ki-button-secondary-neutral-rest-border",
+              "description": "Top and inline border color of the neutral secondary button at rest.",
+              "default": "var(--ki-outline-secondary-button-top)",
+              "material3Default": "var(--ki-outline-none)"
+            },
+            {
+              "name": "--ki-button-secondary-neutral-rest-fg",
+              "description": "Neutral secondary button text color at rest.",
+              "default": "var(--ki-text-high-em)"
+            },
+            {
+              "name": "--ki-button-sm-padding-inline",
+              "description": "Border-inclusive inline inset at sm (8px). The label adds --ki-button-label-padding-inline (4px).",
+              "default": "var(--ki-space-md)"
+            },
+            {
+              "name": "--ki-button-sm-radius",
+              "description": "Corner radius for sm buttons, linked to the component radius scale.",
+              "default": "var(--ki-radius-component-sm)",
+              "material3Default": "var(--ki-radius-round)"
+            },
+            {
+              "name": "--ki-control-border-width",
+              "description": "Stroke width of the boundary of a compact control.",
+              "default": "var(--ki-size-border-hairline)"
             },
             {
               "name": "--ki-density-target-min",
@@ -69067,6 +69318,11 @@
               "name": "--ki-layout-touch-target",
               "description": "Minimum target dimension for navigation controls on a coarse pointer.",
               "default": "var(--ki-size-target-touch)"
+            },
+            {
+              "name": "--ki-motion-scale-pressed",
+              "description": "Scale of a held action.",
+              "default": "var(--ki-scale-pressed)"
             },
             {
               "name": "--ki-tool-call-backdrop-filter",
@@ -69179,6 +69435,11 @@
               "name": "--ki-typography-family-body",
               "description": "semantic font family for typography family body.",
               "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-weight-body-semibold",
+              "description": "semantic font weight for typography weight body semibold.",
+              "default": "var(--ki-font-weight-body-semibold)"
             }
           ]
         }
@@ -71597,6 +71858,11 @@
               "default": "var(--ki-space-md)"
             },
             {
+              "name": "--ki-layout-spacing-xl",
+              "description": "The xl spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xl)"
+            },
+            {
               "name": "--ki-layout-spacing-xs",
               "description": "The xs spacing step for a stack or grid gap.",
               "default": "var(--ki-space-xs)"
@@ -72255,6 +72521,11 @@
               "default": "var(--ki-size-target-min)"
             },
             {
+              "name": "--ki-layout-spacing-xxs",
+              "description": "The xxs spacing step for a stack or grid gap.",
+              "default": "var(--ki-space-xxs)"
+            },
+            {
               "name": "--ki-layout-touch-target",
               "description": "Minimum target dimension for navigation controls on a coarse pointer.",
               "default": "var(--ki-size-target-touch)"
@@ -72270,6 +72541,48 @@
               "description": "Standard interaction transition easing curve.",
               "default": "var(--ki-easing-standard)",
               "material3Default": "cubic-bezier(0.2,0,0,1)"
+            },
+            {
+              "name": "--ki-outline-control",
+              "description": "Outline for empty controls such as fields, checkboxes, radios and switches. Keep at least 3:1 against supported surfaces (s0–s2).",
+              "default": "light-dark(#86827b,#7f7c77)",
+              "material3Default": "light-dark(#79747e,#938f99)"
+            },
+            {
+              "name": "--ki-outline-primary-high-em",
+              "description": "semantic color for outline primary high em.",
+              "default": "light-dark(var(--ki-color-brand-500),var(--ki-color-brand-300))",
+              "material3Default": "light-dark(#6750a4,#d0bcff)"
+            },
+            {
+              "name": "--ki-surface-primary-med-em",
+              "description": "semantic color for surface primary med em.",
+              "default": "light-dark(#1d1a16,#edebe7)",
+              "material3Default": "light-dark(#6750a4,#d0bcff)"
+            },
+            {
+              "name": "--ki-surface-primary-tint",
+              "description": "A primary tint that holds content (alert and badge fills, the indeterminate checkbox box): the translucent primary-low-em-alpha over the page. Distinct from a state wash, which draws from the same tint ramp directly: reduced transparency makes this one opaque and leaves the washes translucent.",
+              "default": "light-dark(#ffebe5,#452319)",
+              "material3Default": "var(--ki-surface-primary-low-em-alpha)"
+            },
+            {
+              "name": "--ki-surface-s0",
+              "description": "semantic color for surface s0.",
+              "default": "light-dark(var(--ki-color-white-100),var(--ki-color-dark-950))",
+              "material3Default": "light-dark(#fef7ff,#141218)"
+            },
+            {
+              "name": "--ki-text-primary-high-em",
+              "description": "semantic color for text primary high em.",
+              "default": "light-dark(#ad411c,#dd9781)",
+              "material3Default": "light-dark(#4f378b,#eaddff)"
+            },
+            {
+              "name": "--ki-text-primary-on-primary",
+              "description": "semantic color for text primary on primary.",
+              "default": "light-dark(var(--ki-color-white-100),var(--ki-color-dark-950))",
+              "material3Default": "light-dark(var(--ki-color-white-100),#381e72)"
             },
             {
               "name": "--ki-tree-disclosure-duration",
@@ -72318,8 +72631,8 @@
             },
             {
               "name": "--ki-tree-item-box-radius",
-              "description": "Rounding of the visual checkbox indicator.",
-              "default": "var(--ki-corner-inline)"
+              "description": "Rounding of the visual checkbox indicator, as in ki-checkbox.",
+              "default": "var(--ki-radius-sm)"
             },
             {
               "name": "--ki-tree-item-box-size",
@@ -73013,6 +73326,15 @@
           "whenNotToUse": "decorative background or ambient loops (plain CSS and\n`<video>` are the tool), audio-only recordings (use ki-audio),\nembeds from streaming platforms that ship their own player chrome (use\ntheir embed), or static imagery (use an image, not a video). `autoplay`\non the slotted media is unsupported: the facade's contract is that\nplayback begins only by explicit user activation — never on scroll,\nhover or visibility — so preexisting `autoplay` and `controls` on the\nslotted media are cleared when it arrives, and any playback already\nrunning is paused (the native chrome returns at activation).",
           "attributes": [
             {
+              "name": "error-label",
+              "fieldName": "errorLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Video could not be played'",
+              "description": "Message shown if the clip fails to load or cannot be played."
+            },
+            {
               "name": "label",
               "fieldName": "label",
               "type": {
@@ -73023,6 +73345,18 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "errorLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Video could not be played'",
+              "description": "Message shown if the clip fails to load or cannot be played.",
+              "attribute": "error-label",
+              "reflects": false
+            },
             {
               "kind": "field",
               "name": "label",
@@ -73051,6 +73385,10 @@
             {
               "name": "play",
               "description": "The play control: overlay scrim, glass container and glyph."
+            },
+            {
+              "name": "status",
+              "description": "Loading or playback failure message."
             }
           ],
           "cssProperties": [
@@ -73102,9 +73440,34 @@
               "material3Default": "cubic-bezier(0.3,0,1,1)"
             },
             {
+              "name": "--ki-spacing-media-caption",
+              "description": "Block spacing between a media frame and its caption.",
+              "default": "var(--ki-space-xs)"
+            },
+            {
+              "name": "--ki-surface-black",
+              "description": "semantic color for surface black.",
+              "default": "var(--ki-color-black-100)"
+            },
+            {
+              "name": "--ki-surface-white",
+              "description": "semantic color for surface white.",
+              "default": "var(--ki-color-white-100)"
+            },
+            {
               "name": "--ki-typography-family-body",
               "description": "semantic font family for typography family body.",
               "default": "var(--ki-font-family-body)"
+            },
+            {
+              "name": "--ki-typography-line-height-caption-2",
+              "description": "semantic dimension for typography line height caption 2.",
+              "default": "var(--ki-font-line-height-caption-2)"
+            },
+            {
+              "name": "--ki-typography-size-caption-2",
+              "description": "semantic dimension for typography size caption 2.",
+              "default": "var(--ki-font-size-caption-2)"
             },
             {
               "name": "--ki-video-backdrop-filter",
@@ -77028,6 +77391,12 @@
               "description": "semantic color for text med em.",
               "default": "light-dark(#5e5953,#bfbcb6)",
               "material3Default": "light-dark(#49454f,#cac4d0)"
+            },
+            {
+              "name": "--ki-textarea-radius",
+              "description": "Medium field corner radius (10px), linked to the component radius scale.",
+              "default": "var(--ki-radius-component-md)",
+              "material3Default": "var(--ki-radius-component-xs)"
             },
             {
               "name": "--ki-typography-family-body",

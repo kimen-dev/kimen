@@ -168,6 +168,12 @@ None.
 - `--ki-focus-ring-color`: Colour of the keyboard focus ring every focusable component draws: 3:1 or more against the page in every theme and scheme. Default: onmars `light-dark(#bb4e2a,#c5735a)`, material3 `var(--ki-outline-primary-high-em)`.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
+- `--ki-input-disabled-bg`: color used by the input component for disabled background. Default: `var(--ki-surface-disabled-base-em)`.
+- `--ki-input-disabled-border`: color used by the input component for disabled border. Default: `var(--ki-outline-low-em)`.
+- `--ki-input-disabled-fg`: Text color of the disabled field. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)`.
+- `--ki-input-disabled-label-fg`: color used by the input component for disabled label foreground. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)`.
+- `--ki-input-disabled-placeholder-fg`: color used by the input component for disabled placeholder foreground. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)`.
+- `--ki-input-rest-label-fg`: Field label color at rest. Default: `var(--ki-text-supporting)`.
 - `--ki-layout-spacing-md`: The md spacing step for a stack or grid gap. Default: `var(--ki-space-md)`.
 - `--ki-layout-spacing-xs`: The xs spacing step for a stack or grid gap. Default: `var(--ki-space-xs)`.
 - `--ki-layout-spacing-xxs`: The xxs spacing step for a stack or grid gap. Default: `var(--ki-space-xxs)`.
@@ -184,3 +190,4 @@ None.
 - `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
 - `--ki-typography-weight-body-bold`: semantic font weight for typography weight body bold. Default: `var(--ki-font-weight-body-bold)`.
 - `--ki-typography-weight-body-medium`: semantic font weight for typography weight body medium. Default: `var(--ki-font-weight-body-medium)`.
+- `--ki-typography-weight-body-normal`: semantic font weight for typography weight body normal. Default: `var(--ki-font-weight-body-normal)`.

@@ -3837,14 +3837,14 @@ export declare interface KiUserMenu extends Components.KiUserMenu {
 
 @ProxyCmp({
   defineCustomElementFn: defineKiVideo,
-  inputs: ['label']
+  inputs: ['errorLabel', 'label']
 })
 @Component({
   selector: 'ki-video',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<ng-content></ng-content>',
   // eslint-disable-next-line @angular-eslint/no-inputs-metadata-property
-  inputs: [{ name: 'label', required: true }],
+  inputs: ['errorLabel', { name: 'label', required: true }],
 })
 export class KiVideo {
   protected el: HTMLKiVideoElement;

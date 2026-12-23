@@ -172,6 +172,9 @@ None.
 - `--ki-media-layout-inline-max`: Maximum inline size of a self-contained media control panel. Default: `var(--ki-size-surface-md)`.
 - `--ki-scale-control-coarse-target`: Minimum grip target when a value scale has a coarse primary pointer. Default: `var(--ki-size-target-touch)`.
 - `--ki-scale-control-track-height`: Thickness of the inactive rail of a value scale. Default: `var(--ki-space-xs)`.
+- `--ki-select-border-width`: Width of the trigger border (1px). Keep the border color visible against surrounding surfaces. Default: onmars `var(--ki-size-border-hairline)`, material3 `var(--ki-space-xxs)`.
+- `--ki-select-indicator-glyph-size`: 8px chevron box inside the 18px indicator slot. Default: `var(--ki-space-md)`.
+- `--ki-select-sm-indicator-size`: dimension used by the select component for the sm indicator box (Input-cell 8016:286 sm, composed by Dropdown 12041:1595: icon 16px). Default: `var(--ki-space-3xl)`.
 - `--ki-slider-thumb-radius`: Corner radius of the visible grip. Default: onmars `var(--ki-radius-component-xs)`, material3 `var(--ki-radius-round)`.
 - `--ki-spacing-action-inset`: Interior space at the edge of an action surface or divider. Default: `var(--ki-space-xs)`.
 - `--ki-spacing-block`: Deprecated alias kept for pre-Fase-1 consumers; use ki.space.xl. Default: `var(--ki-space-xl)`.

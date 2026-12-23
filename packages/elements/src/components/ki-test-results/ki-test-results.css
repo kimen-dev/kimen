@@ -11,8 +11,10 @@
 }
 
 [part="panel"] {
+  --_panel-gap: max(var(--ki-card-gap), var(--ki-layout-spacing-xl));
+
   display: grid;
-  gap: var(--ki-layout-spacing-xl);
+  gap: var(--_panel-gap);
   padding: var(--ki-card-body-padding);
   border: var(--ki-layout-rule-width) solid var(--ki-outline-low-em);
   border-radius: var(--ki-test-results-panel-radius);

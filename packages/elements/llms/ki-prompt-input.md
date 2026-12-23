@@ -154,7 +154,7 @@ Set the `triggers` property to replace the defaults, or pass a JSON array in the
 
 None.
 
-## CSS custom properties
+## Other CSS custom properties
 
 - `--ki-button-ghost-neutral-active-bg`: Fill of a pressed ghost neutral button. Default: `var(--ki-surface-primary-low-em)`.
 - `--ki-button-ghost-neutral-hover-bg`: color used by the button component for ghost neutral hover background. Default: `var(--ki-surface-primary-base-em-alpha)`.
@@ -196,6 +196,10 @@ None.
 - `--ki-focus-ring-offset`: Gap between a focusable component and its keyboard focus ring. Default: `var(--ki-space-xxs)`.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-icon-button-sm-icon-size`: Icon size at size sm (18px). Default: `var(--ki-space-4xl)`.
+- `--ki-input-disabled-bg`: color used by the input component for disabled background. Default: `var(--ki-surface-disabled-base-em)`.
+- `--ki-input-disabled-border`: color used by the input component for disabled border. Default: `var(--ki-outline-low-em)`.
+- `--ki-input-disabled-fg`: Text color of the disabled field. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)`.
+- `--ki-input-disabled-placeholder-fg`: color used by the input component for disabled placeholder foreground. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)`.
 - `--ki-input-font-size`: dimension used by the input component for font size. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-input-font-size-touch`: dimension used by the input component for the text a person types under a coarse primary pointer: 16px, under which Safari on iOS zooms the page into the focused field. The onmars type scale has no 16px step. Default: onmars `var(--ki-space-3xl)`, material3 `var(--ki-typography-size-body-2)`.
 - `--ki-menu-bg`: Base fill of the popup surface. Default: `var(--ki-surface-raised)`.
@@ -226,10 +230,6 @@ None.
 - `--ki-prompt-input-feedback-bg`: Surface immediately behind attachment rejection text. Default: `var(--ki-surface-s1)`.
 - `--ki-prompt-input-feedback-fg`: Attachment rejection text on the composer surface. Default: `var(--ki-text-danger-high-em)`.
 - `--ki-prompt-input-fg`: Draft text on the composer surface. Default: `var(--ki-text-high-em)`.
-- `--ki-prompt-input-focus-ring-color`: Outline color of the focused composer. Default: `var(--ki-focus-ring-color)`.
-- `--ki-prompt-input-focus-ring-offset`: Outline offset of the focused composer. Default: `var(--ki-focus-ring-offset)`.
-- `--ki-prompt-input-focus-ring-shadow`: Glow behind the focused composer outline. Default: `var(--ki-focus-primary)`.
-- `--ki-prompt-input-focus-ring-width`: Outline width of the focused composer. Default: `var(--ki-focus-ring-width)`.
 - `--ki-prompt-input-max-height`: Maximum height of the draft before the textarea scrolls. Default: `var(--ki-control-multiline-max-size)`.
 - `--ki-prompt-input-min-height`: Minimum height of the editable draft. Default: `var(--ki-control-multiline-min-size)`.
 - `--ki-prompt-input-padding`: Inset and spacing between rows in the composer. Default: `var(--ki-space-md)`.
@@ -265,3 +265,13 @@ None.
 - `--ki-typography-size-caption-1`: semantic dimension for typography size caption 1. Default: `var(--ki-font-size-caption-1)`.
 - `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 - `--ki-typography-visually-hidden-size`: Nonzero edge for clipped text available to assistive technology. Default: `var(--ki-size-border-hairline)`.
+
+## CSS custom properties by variant and state
+
+| Variant | Tone | State | Token | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| — | — | disabled | `--ki-prompt-input-disabled-slot-opacity` | `var(--ki-data-graphic-dim-opacity)` | Opacity of the application's slotted controls in a disabled composer. |
+| — | — | focus | `--ki-prompt-input-focus-ring-color` | `var(--ki-focus-ring-color)` | Outline color of the focused composer. |
+| — | — | focus | `--ki-prompt-input-focus-ring-offset` | `var(--ki-focus-ring-offset)` | Outline offset of the focused composer. |
+| — | — | focus | `--ki-prompt-input-focus-ring-shadow` | `var(--ki-focus-primary)` | Glow behind the focused composer outline. |
+| — | — | focus | `--ki-prompt-input-focus-ring-width` | `var(--ki-focus-ring-width)` | Outline width of the focused composer. |

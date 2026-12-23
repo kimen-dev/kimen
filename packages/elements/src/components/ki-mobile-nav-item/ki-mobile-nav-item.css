@@ -167,6 +167,9 @@ ki-counter {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: calc(50% + var(--_mobile-nav-icon-size) * 5 / 12);
+
+  /* The room left in the indicator would squeeze a long count. */
+  inline-size: max-content;
 }
 
 @media (pointer: coarse) {

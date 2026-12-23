@@ -91,6 +91,22 @@
       }
     },
     "cssProperties": {
+      "--ki-input-disabled-label-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for disabled label foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-rest-label-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Field label color at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-radio-group-gap": {
         "default": null,
         "deprecatedSince": null,

@@ -24,10 +24,10 @@ const data = { base: [{
   "ki-avatar-group-xl-overlap": 12,
   "ki-avatar-group-xs-counter-font-size": 11,
   "ki-avatar-group-xs-counter-padding-inline": 6,
-  "ki-avatar-group-xs-overlap": 8,
+  "ki-avatar-group-xs-overlap": 2,
   "ki-avatar-group-xxs-counter-font-size": 11,
   "ki-avatar-group-xxs-counter-padding-inline": 8,
-  "ki-avatar-group-xxs-overlap": 8,
+  "ki-avatar-group-xxs-overlap": 2,
 }, {}], dark: [{"ki-avatar-group-counter-bg":"#211f26cc","ki-avatar-group-counter-border-color":"#00000000","ki-avatar-group-counter-fg":"#e6e0e9","ki-avatar-group-ring-color":"#00000000"},{}], profiles: {
   "light/default/reduced-transparency": [{"ki-avatar-group-counter-bg":"#f3edf7"},{}],
   "light/default/contrast-more": [{"ki-avatar-group-counter-bg":"#f3edf7"},{}],

@@ -45,7 +45,7 @@ An enabled item dispatches `ki-activate` with `{ value }` when someone chooses i
 
 - `checked` (boolean, default false): Checked state for checkbox and radio actions.
 - `disabled` (boolean, default false): Disabled actions remain discoverable via menu navigation.
-- `shortcut` (string, default ''): Display-only keyboard shortcut. Applications own shortcut registration.
+- `shortcut` (string, default ''): Display-only keyboard shortcut, such as `Mod+,`. It prints as ki-kbd does: Command on Apple platforms and Control elsewhere. Applications own shortcut registration.
 - `tone` ("danger" | "neutral", default 'neutral'): Apply the danger tone to a destructive action.
 - `type` ("checkbox" | "item" | "radio", default 'item'): Action role. A checkbox stays open. A radio selects one action within its group.
 - `value` (string, default ''): Action identifier reported by the parent menu.

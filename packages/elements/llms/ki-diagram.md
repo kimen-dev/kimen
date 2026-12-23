@@ -147,7 +147,7 @@ None.
 - `--ki-diagram-error-fg`: Inline error text. Default: `var(--ki-text-high-em)`.
 - `--ki-diagram-fg`: Frame text. Default: `var(--ki-card-fg)`.
 - `--ki-diagram-font-family`: Diagram and frame typeface. Default: `var(--ki-typography-family-body)`.
-- `--ki-diagram-gap`: Gap between frame regions. Default: onmars `var(--ki-card-gap)`, material3 `var(--ki-space-xl)`.
+- `--ki-diagram-gap`: Gap between frame regions. Default: onmars `var(--ki-layout-spacing-xl)`, material3 `var(--ki-space-xl)`.
 - `--ki-diagram-header-basis`: Preferred minimum heading width. Default: `var(--ki-space-26xl)`.
 - `--ki-diagram-heading-line-height`: Heading line height. Default: `var(--ki-space-6xl)`.
 - `--ki-diagram-heading-size`: Heading size. Default: `var(--ki-typography-size-title-1)`.

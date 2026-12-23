@@ -15,9 +15,9 @@
 --ki-card-footer-padding:var(--ki-space-3xl);
 --ki-card-bg-image:var(--ki-surface-image-none);
 --ki-card-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
---ki-card-elevated-bg:var(--ki-surface-s1);
+--ki-card-elevated-bg:var(--ki-surface-special-light-s0-dark-s1);
 --ki-card-elevated-fg:var(--ki-text-high-em);
---ki-card-elevated-shadow:var(--ki-elevation-e1);
+--ki-card-elevated-shadow:var(--ki-elevation-e2);
 --ki-card-filled-bg:var(--ki-surface-s2);
 --ki-card-filled-fg:var(--ki-text-high-em);
 --ki-card-outlined-bg:var(--ki-surface-s0);

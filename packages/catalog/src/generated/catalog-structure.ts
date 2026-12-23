@@ -2934,14 +2934,14 @@ export const catalogStructure: Catalog = {
       "description": "",
       "events": {},
       "props": {
-        "delta": {"type":"number","description":""},
+        "delta": {"type":"number-or-string","description":""},
         "delta-label": {"type":"string","description":""},
         "direction": {"type":"enum","values":["higher-is-better","lower-is-better","neutral"],"description":"","default":"higher-is-better"},
         "down-label": {"type":"string","description":"","default":"down"},
         "label": {"type":"string","description":"","required":true},
         "unit": {"type":"string","description":""},
         "up-label": {"type":"string","description":"","default":"up"},
-        "value": {"type":"number","description":"","required":true}
+        "value": {"type":"number-or-string","description":"","required":true}
       },
       "slots": {
         "chart": ""
@@ -3351,7 +3351,7 @@ export const catalogStructure: Catalog = {
         "error-label": {"type":"string","description":"","default":"Error"},
         "failed-label": {"type":"string","description":"","default":"Failed"},
         "input-label": {"type":"string","description":"","default":"Input"},
-        "locale": {"type":"string","description":"","default":"en"},
+        "locale": {"type":"string","description":""},
         "name": {"type":"string","description":"","required":true},
         "open": {"type":"boolean","description":""},
         "output-label": {"type":"string","description":"","default":"Output"},
@@ -3591,6 +3591,7 @@ export const catalogStructure: Catalog = {
       "description": "",
       "events": {},
       "props": {
+        "error-label": {"type":"string","description":"","default":"Video could not be played"},
         "label": {"type":"string","description":"","required":true}
       },
       "slots": {

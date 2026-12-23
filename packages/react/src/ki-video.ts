@@ -16,6 +16,7 @@ export type KiVideoEvents = NonNullable<unknown>;
 
 export const KiVideo: StencilReactComponent<KiVideoElement, KiVideoEvents, Components.KiVideo, 'label'> = /*@__PURE__*/ createComponent<KiVideoElement, KiVideoEvents, Components.KiVideo, 'label'>({
     tagName: 'ki-video',
+    propResetData: "{\"defaults\":{\"errorLabel\":\"Video could not be played\"},\"attributes\":{}}",
     elementClass: KiVideoElement,
     events: {} as KiVideoEvents,
     defineCustomElement: defineKiVideo,

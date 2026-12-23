@@ -160,6 +160,9 @@ it.each([320, 414])('mobile nav counter clears the icon at %ipx', async (width) 
     counter().bottom - icon().top - margin,
   );
   expect(covered).toBeLessThanOrEqual(0.5);
+  const pill = inside(inside(host, 'ki-counter'), '[part="indicator"]');
+  const digits = pill.firstElementChild?.getBoundingClientRect();
+  expect(digits?.right).toBeLessThanOrEqual(pill.getBoundingClientRect().right);
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
 });
 

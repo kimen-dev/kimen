@@ -126,6 +126,8 @@ None.
 
 ## CSS custom properties
 
+- `--ki-input-disabled-label-fg`: color used by the input component for disabled label foreground. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)`.
+- `--ki-input-rest-label-fg`: Field label color at rest. Default: `var(--ki-text-supporting)`.
 - `--ki-radio-group-gap`: dimension used by the radio group component for gap. Default: onmars `var(--ki-space-sm)`, material3 `var(--ki-space-3xl)`.
 - `--ki-radio-group-label-font-size`: dimension used by the radio group component for label font size. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-radio-group-label-font-weight`: font weight used by the radio group component for label font weight. Default: `var(--ki-typography-weight-body-medium)`.

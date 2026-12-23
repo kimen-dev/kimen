@@ -43,6 +43,9 @@
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
 --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
+--ki-select-indicator-glyph-size:var(--ki-space-md);
+--ki-select-border-width:var(--ki-size-border-hairline);
+--ki-select-sm-indicator-size:var(--ki-space-3xl);
 --ki-slider-thumb-radius:var(--ki-radius-component-xs);
 --ki-contrast-more-card-border-color:var(--ki-outline-strong);
 --ki-reduced-transparency-button-quaternary-neutral-active-bg:var(--ki-surface-s1);

@@ -403,6 +403,54 @@
         "required": false,
         "type": null
       },
+      "--ki-input-disabled-bg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for disabled background.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-disabled-border": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for disabled border.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-disabled-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Text color of the disabled field.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-disabled-label-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for disabled label foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-disabled-placeholder-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for disabled placeholder foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-input-rest-label-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Field label color at rest.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-layout-spacing-md": {
         "default": null,
         "deprecatedSince": null,
@@ -527,6 +575,14 @@
         "default": null,
         "deprecatedSince": null,
         "description": "semantic font weight for typography weight body medium.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-typography-weight-body-normal": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic font weight for typography weight body normal.",
         "replacement": null,
         "required": false,
         "type": null

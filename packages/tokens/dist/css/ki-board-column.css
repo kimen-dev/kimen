@@ -303,11 +303,10 @@
 --ki-board-column-count-fg:var(--ki-text-supporting);
 --ki-board-column-min-block:var(--ki-space-18xl);
 --ki-board-column-border:var(--ki-outline-low-em);
---ki-board-lane-gap:var(--ki-card-gap);
+--ki-board-lane-gap:var(--ki-layout-spacing-xl);
 --ki-board-drop-color:var(--ki-focus-ring-color);
 --ki-card-bg:var(--ki-surface-special-light-s0-dark-s1);
 --ki-card-fg:var(--ki-text-high-em);
---ki-card-gap:var(--ki-space-xl);
 --ki-card-padding-block:var(--ki-space-3xl);
 --ki-card-filled-bg:var(--ki-surface-s2);
 --ki-card-filled-fg:var(--ki-text-high-em);

@@ -222,7 +222,7 @@
       "--ki-rating-label-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Ink of the visible question.",
+        "description": "Ink of the field label: the one every field label takes.",
         "replacement": null,
         "required": false,
         "type": null

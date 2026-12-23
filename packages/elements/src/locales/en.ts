@@ -767,6 +767,9 @@ const messages: LocaleMessages = {
     "themeLabel": "Theme",
     "triggerLabel": "Account: {name}"
   },
+  "ki-video": {
+    "errorLabel": "Video could not be played"
+  },
   "ki-voice-input": {
     "addedLabel": "Added to prompt",
     "deniedLabel": "Microphone access was denied",

@@ -1598,7 +1598,7 @@ export namespace Components {
          */
         "labelHint"?: string;
         /**
-          * Form-data key contributed when the checkbox is checked. When NOT to use: omit when the checkbox should not submit a value.
+          * Form-data key contributed when the checkbox is checked. A `ki-checkbox-group` with a form-data key of its own replaces it. When NOT to use: omit when the checkbox should not submit a value.
          */
         "name"?: string;
         /**
@@ -1660,7 +1660,7 @@ export namespace Components {
          */
         "min"?: number;
         /**
-          * Form-data key repeated for each selected option.
+          * Form-data key repeated for each selected option. Leave it out and every choice goes in under the key it declares itself.
          */
         "name"?: string;
         /**
@@ -2818,7 +2818,7 @@ export namespace Components {
          */
         "rowSelectionLabel": string;
         /**
-          * Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.
+          * Records with a unique, stable id: a string, or a number that is read as its decimal text in selection and event keys. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.
           * @attributeType string
           * @catalogRequired 
           * @default []
@@ -4939,7 +4939,7 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
-          * Display-only keyboard shortcut. Applications own shortcut registration.
+          * Display-only keyboard shortcut, such as `Mod+,`. It prints as ki-kbd does: Command on Apple platforms and Control elsewhere. Applications own shortcut registration.
           * @default ''
          */
         "shortcut": string;
@@ -6550,7 +6550,8 @@ export namespace Components {
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
      * On web, closed-state typeahead opens the list on the matching enabled option.
-     * Typing refines the highlighted choice by prefix. Enter or Space commits it.
+     * Typing refines the highlighted choice by prefix. Enter or Space commits it,
+     * as does Tab or Shift+Tab, which then moves focus on; Escape discards it.
      * Options may sit under a `ki-option-group` heading. A heading is announced as
      * the name of its group and is never highlighted, chosen or matched by typeahead.
      * Grouping changes neither the order of the options nor their values.
@@ -7195,9 +7196,9 @@ export namespace Components {
      */
     interface KiStat {
         /**
-          * Optional finite change. Its sign determines the trend and its magnitude is displayed.
+          * Optional change. The sign of a number determines the trend and its magnitude is displayed. A string that is not one number is shown as written, with no trend.
          */
-        "delta"?: number;
+        "delta"?: number | string;
         /**
           * Number-format options for the change. Defaults to format. Set this property to an Intl options object.
          */
@@ -7234,9 +7235,9 @@ export namespace Components {
          */
         "upLabel": string;
         /**
-          * Current finite reading.
+          * Current reading. A number, or a string holding one in decimal notation, is formatted for the locale and keeps a written plus sign. Any other string, such as "12,5" or "n/a", is shown as written.
          */
-        "value": number;
+        "value": number | string;
     }
     /**
      * A tiny, non-interactive status dot that marks the state of a nearby item.
@@ -7793,7 +7794,7 @@ export namespace Components {
          */
         "disabled": boolean;
         /**
-          * Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it, a missing or short answer shows the browser's message, or English text where the browser has none, and an answer over the maximum shows `maxlength-error-text`. Set it to word every constraint in the page's language. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
+          * Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it, a missing or short answer shows the browser's message, or Kimen's own where the browser has none, and an answer over the maximum shows `maxlength-error-text`. Set it to word every constraint in the page's language. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
          */
         "errorText"?: string;
         /**
@@ -7820,7 +7821,7 @@ export namespace Components {
          */
         "maxlength"?: number;
         /**
-          * Message for an over-limit value; `{max}` is replaced by the maximum. Without it the message is the English default, whatever the page language. `error-text` and `setCustomValidity()` take precedence. When to use: translate the maximum message or name the limit in it.
+          * Message for an over-limit value; `{max}` is replaced by the maximum. Without it the built-in message follows the field's language when the Kimen locale pack for it is loaded, and is English otherwise; the property itself still reads the English text. `error-text` and `setCustomValidity()` take precedence. When to use: translate the maximum message or name the limit in it.
           * @attributeReflects Supplied values
           * @default 'Shorten the text to fit the character limit.'
          */
@@ -8259,10 +8260,9 @@ export namespace Components {
          */
         "inputLabel": string;
         /**
-          * Language tag used to format the completed duration. Defaults to English.
-          * @default 'en'
+          * Language tag used to format the completed duration. Omit it to follow the page language.
          */
-        "locale": string;
+        "locale"?: string;
         /**
           * Tool identifier, such as search_docs, displayed in monospace.
          */
@@ -8804,6 +8804,11 @@ export namespace Components {
      * running is paused (the native chrome returns at activation).
      */
     interface KiVideo {
+        /**
+          * Message shown if the clip fails to load or cannot be played.
+          * @default 'Video could not be played'
+         */
+        "errorLabel": string;
         /**
           * Accessible name of the play control ("Play the product tour"). The control is a real button exposing role button with exactly this name; the frame contributes no role, name or state of its own. Documented as required: no default human-language string is baked in, and an unlabeled control renders but fails the accessibility audit. The label is never rendered visually.
          */
@@ -11927,7 +11932,8 @@ declare global {
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
      * On web, closed-state typeahead opens the list on the matching enabled option.
-     * Typing refines the highlighted choice by prefix. Enter or Space commits it.
+     * Typing refines the highlighted choice by prefix. Enter or Space commits it,
+     * as does Tab or Shift+Tab, which then moves focus on; Escape discards it.
      * Options may sit under a `ki-option-group` heading. A heading is announced as
      * the name of its group and is never highlighted, chosen or matched by typeahead.
      * Grouping changes neither the order of the options nor their values.
@@ -14529,7 +14535,7 @@ declare namespace LocalJSX {
          */
         "labelHint"?: string;
         /**
-          * Form-data key contributed when the checkbox is checked. When NOT to use: omit when the checkbox should not submit a value.
+          * Form-data key contributed when the checkbox is checked. A `ki-checkbox-group` with a form-data key of its own replaces it. When NOT to use: omit when the checkbox should not submit a value.
          */
         "name"?: string;
         /**
@@ -14599,7 +14605,7 @@ declare namespace LocalJSX {
          */
         "min"?: number;
         /**
-          * Form-data key repeated for each selected option.
+          * Form-data key repeated for each selected option. Leave it out and every choice goes in under the key it declares itself.
          */
         "name"?: string;
         /**
@@ -15877,7 +15883,7 @@ declare namespace LocalJSX {
          */
         "rowSelectionLabel"?: string;
         /**
-          * Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.
+          * Records with a unique, stable id: a string, or a number that is read as its decimal text in selection and event keys. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.
           * @attributeType string
           * @catalogRequired 
           * @default []
@@ -18090,7 +18096,7 @@ declare namespace LocalJSX {
          */
         "onKi-activate"?: (event: KiMenuItemCustomEvent<{ value: string }>) => void;
         /**
-          * Display-only keyboard shortcut. Applications own shortcut registration.
+          * Display-only keyboard shortcut, such as `Mod+,`. It prints as ki-kbd does: Command on Apple platforms and Control elsewhere. Applications own shortcut registration.
           * @default ''
          */
         "shortcut"?: string;
@@ -19819,7 +19825,8 @@ declare namespace LocalJSX {
      * `setCustomValidity(message)`, `validity`, `validationMessage` and
      * `willValidate` synchronously on a defined custom element.
      * On web, closed-state typeahead opens the list on the matching enabled option.
-     * Typing refines the highlighted choice by prefix. Enter or Space commits it.
+     * Typing refines the highlighted choice by prefix. Enter or Space commits it,
+     * as does Tab or Shift+Tab, which then moves focus on; Escape discards it.
      * Options may sit under a `ki-option-group` heading. A heading is announced as
      * the name of its group and is never highlighted, chosen or matched by typeahead.
      * Grouping changes neither the order of the options nor their values.
@@ -20484,9 +20491,9 @@ declare namespace LocalJSX {
      */
     interface KiStat {
         /**
-          * Optional finite change. Its sign determines the trend and its magnitude is displayed.
+          * Optional change. The sign of a number determines the trend and its magnitude is displayed. A string that is not one number is shown as written, with no trend.
          */
-        "delta"?: number;
+        "delta"?: number | string;
         /**
           * Number-format options for the change. Defaults to format. Set this property to an Intl options object.
          */
@@ -20523,9 +20530,9 @@ declare namespace LocalJSX {
          */
         "upLabel"?: string;
         /**
-          * Current finite reading.
+          * Current reading. A number, or a string holding one in decimal notation, is formatted for the locale and keeps a written plus sign. Any other string, such as "12,5" or "n/a", is shown as written.
          */
-        "value": number;
+        "value": number | string;
     }
     /**
      * A tiny, non-interactive status dot that marks the state of a nearby item.
@@ -21106,7 +21113,7 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
-          * Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it, a missing or short answer shows the browser's message, or English text where the browser has none, and an answer over the maximum shows `maxlength-error-text`. Set it to word every constraint in the page's language. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
+          * Message shown in place of the help text once the person's answer fails a constraint (`required` or a length limit), and the field's `validationMessage`. Say how to fix the answer. Without it, a missing or short answer shows the browser's message, or Kimen's own where the browser has none, and an answer over the maximum shows `maxlength-error-text`. Set it to word every constraint in the page's language. An error set with `custom-error` or `setCustomValidity` outranks it. When NOT to use: do not use it for server-side or cross-field errors; set `custom-error` or call `setCustomValidity` for those.
          */
         "errorText"?: string;
         /**
@@ -21137,7 +21144,7 @@ declare namespace LocalJSX {
          */
         "maxlength"?: number;
         /**
-          * Message for an over-limit value; `{max}` is replaced by the maximum. Without it the message is the English default, whatever the page language. `error-text` and `setCustomValidity()` take precedence. When to use: translate the maximum message or name the limit in it.
+          * Message for an over-limit value; `{max}` is replaced by the maximum. Without it the built-in message follows the field's language when the Kimen locale pack for it is loaded, and is English otherwise; the property itself still reads the English text. `error-text` and `setCustomValidity()` take precedence. When to use: translate the maximum message or name the limit in it.
           * @attributeReflects Supplied values
           * @default 'Shorten the text to fit the character limit.'
          */
@@ -21596,8 +21603,7 @@ declare namespace LocalJSX {
          */
         "inputLabel"?: string;
         /**
-          * Language tag used to format the completed duration. Defaults to English.
-          * @default 'en'
+          * Language tag used to format the completed duration. Omit it to follow the page language.
          */
         "locale"?: string;
         /**
@@ -22189,6 +22195,11 @@ declare namespace LocalJSX {
      * running is paused (the native chrome returns at activation).
      */
     interface KiVideo {
+        /**
+          * Message shown if the clip fails to load or cannot be played.
+          * @default 'Video could not be played'
+         */
+        "errorLabel"?: string;
         /**
           * Accessible name of the play control ("Play the product tour"). The control is a real button exposing role button with exactly this name; the frame contributes no role, name or state of its own. Documented as required: no default human-language string is baked in, and an unlabeled control renders but fails the accessibility audit. The label is never rendered visually.
          */
@@ -24242,9 +24253,9 @@ declare namespace LocalJSX {
     }
     interface KiStatAttributes {
         "label": string;
-        "value": number;
+        "value": string;
         "unit": string;
-        "delta": number;
+        "delta": string;
         "direction": 'higher-is-better' | 'lower-is-better' | 'neutral';
         "deltaLabel": string;
         "upLabel": string;
@@ -24550,6 +24561,7 @@ declare namespace LocalJSX {
     }
     interface KiVideoAttributes {
         "label": string;
+        "errorLabel"?: string;
     }
     interface KiVoiceInputAttributes {
         "state": KiVoiceInputState;
@@ -25812,7 +25824,8 @@ declare module "@stencil/core" {
              * `setCustomValidity(message)`, `validity`, `validationMessage` and
              * `willValidate` synchronously on a defined custom element.
              * On web, closed-state typeahead opens the list on the matching enabled option.
-             * Typing refines the highlighted choice by prefix. Enter or Space commits it.
+             * Typing refines the highlighted choice by prefix. Enter or Space commits it,
+             * as does Tab or Shift+Tab, which then moves focus on; Escape discards it.
              * Options may sit under a `ki-option-group` heading. A heading is announced as
              * the name of its group and is never highlighted, chosen or matched by typeahead.
              * Grouping changes neither the order of the options nor their values.

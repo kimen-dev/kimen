@@ -68,7 +68,7 @@
       "name": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Form-data key contributed when the checkbox is checked.\nWhen NOT to use: omit when the checkbox should not submit a value.",
+        "description": "Form-data key contributed when the checkbox is checked. A\n`ki-checkbox-group` with a form-data key of its own replaces it.\nWhen NOT to use: omit when the checkbox should not submit a value.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"
@@ -254,7 +254,7 @@
       "--ki-checkbox-indeterminate-active-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Mixed-state fill (active), with 20% brand tint in light mode and 56% in dark mode.",
+        "description": "Partial selection shares the fill of the checked box: both are a control that is on.",
         "replacement": null,
         "required": false,
         "type": null
@@ -262,7 +262,7 @@
       "--ki-checkbox-indeterminate-active-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Mixed-state border color (active). Keep at least 3:1 against adjacent surfaces.",
+        "description": "Partial selection shares the edge of the checked box: both are a control that is on.",
         "replacement": null,
         "required": false,
         "type": null
@@ -270,7 +270,7 @@
       "--ki-checkbox-indeterminate-active-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Mixed-state dash color (active). Keep at least 3:1 against the tinted fill.",
+        "description": "Partial selection shares the mark ink of the checked box: both are a control that is on.",
         "replacement": null,
         "required": false,
         "type": null
@@ -302,7 +302,7 @@
       "--ki-checkbox-indeterminate-hover-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Mixed-state fill (hover), with 20% brand tint in light mode and 56% in dark mode.",
+        "description": "Partial selection shares the fill of the checked box: both are a control that is on.",
         "replacement": null,
         "required": false,
         "type": null
@@ -310,7 +310,7 @@
       "--ki-checkbox-indeterminate-hover-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Mixed-state border color (hover). Keep at least 3:1 against adjacent surfaces.",
+        "description": "Partial selection shares the edge of the checked box: both are a control that is on.",
         "replacement": null,
         "required": false,
         "type": null
@@ -318,7 +318,7 @@
       "--ki-checkbox-indeterminate-hover-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Mixed-state dash color (hover). Keep at least 3:1 against the tinted fill.",
+        "description": "Partial selection shares the mark ink of the checked box: both are a control that is on.",
         "replacement": null,
         "required": false,
         "type": null
@@ -326,7 +326,7 @@
       "--ki-checkbox-indeterminate-rest-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Mixed-state fill (rest), with 20% brand tint in light mode and 56% in dark mode.",
+        "description": "Partial selection shares the fill of the checked box: both are a control that is on.",
         "replacement": null,
         "required": false,
         "type": null
@@ -334,7 +334,7 @@
       "--ki-checkbox-indeterminate-rest-border": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Mixed-state border color (rest). Keep at least 3:1 against adjacent surfaces.",
+        "description": "Partial selection shares the edge of the checked box: both are a control that is on.",
         "replacement": null,
         "required": false,
         "type": null
@@ -342,7 +342,7 @@
       "--ki-checkbox-indeterminate-rest-fg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Mixed-state dash color (rest). Keep at least 3:1 against the tinted fill.",
+        "description": "Partial selection shares the mark ink of the checked box: both are a control that is on.",
         "replacement": null,
         "required": false,
         "type": null
@@ -838,7 +838,7 @@
       "name": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Form-data key contributed when the checkbox is checked.\nWhen NOT to use: omit when the checkbox should not submit a value.",
+        "description": "Form-data key contributed when the checkbox is checked. A\n`ki-checkbox-group` with a form-data key of its own replaces it.\nWhen NOT to use: omit when the checkbox should not submit a value.",
         "replacement": null,
         "required": false,
         "type": "string | undefined"

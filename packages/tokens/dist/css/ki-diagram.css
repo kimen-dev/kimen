@@ -301,7 +301,6 @@
 --ki-card-border-color:var(--ki-outline-low-em);
 --ki-card-border-width:var(--ki-size-border-hairline);
 --ki-card-radius:var(--ki-radius-component-xl);
---ki-card-gap:var(--ki-space-xl);
 --ki-card-filled-bg:var(--ki-surface-s2);
 --ki-card-outlined-border:var(--ki-outline-low-em);
 --ki-card-outlined-border-width:var(--ki-size-border-hairline);
@@ -340,7 +339,7 @@
 --ki-diagram-border-width:var(--ki-card-border-width);
 --ki-diagram-radius:var(--ki-card-radius);
 --ki-diagram-padding:var(--ki-space-5xl);
---ki-diagram-gap:var(--ki-card-gap);
+--ki-diagram-gap:var(--ki-layout-spacing-xl);
 --ki-diagram-header-basis:var(--ki-space-26xl);
 --ki-diagram-font-family:var(--ki-typography-family-body);
 --ki-diagram-text-weight:var(--ki-typography-weight-body-normal);

@@ -4,6 +4,7 @@
 --ki-icon-size-md:var(--ki-glyph-size-md);
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
 --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
+--ki-input-rest-label-fg:var(--ki-text-supporting);
 --ki-rating-on-fg:var(--ki-surface-primary-med-em);
 --ki-rating-primary-on-fg:var(--ki-text-primary-high-em);
 --ki-rating-on-bg:var(--ki-surface-transparent);
@@ -14,7 +15,7 @@
 --ki-rating-hover-bg-image:var(--ki-surface-image-none);
 --ki-rating-hover-backdrop-filter:var(--ki-effect-component-no-backdrop-filter);
 --ki-rating-label-bg:var(--ki-surface-transparent);
---ki-rating-label-fg:var(--ki-text-base);
+--ki-rating-label-fg:var(--ki-input-rest-label-fg);
 --ki-rating-label-gap:var(--ki-layout-spacing-xs);
 --ki-rating-score-bg:var(--ki-surface-transparent);
 --ki-rating-score-fg:var(--ki-text-supporting);

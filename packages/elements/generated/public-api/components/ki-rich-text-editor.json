@@ -958,7 +958,7 @@
       "--ki-textarea-readonly-bg": {
         "default": null,
         "deprecatedSince": null,
-        "description": "color used by the textarea component for readonly background.",
+        "description": "Fill of a readonly textarea: the one a readonly text field takes.",
         "replacement": null,
         "required": false,
         "type": null

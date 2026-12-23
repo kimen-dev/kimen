@@ -20,7 +20,7 @@
       "shortcut": {
         "default": "''",
         "deprecatedSince": null,
-        "description": "Display-only keyboard shortcut. Applications own shortcut registration.",
+        "description": "Display-only keyboard shortcut, such as `Mod+,`. It prints as ki-kbd does:\nCommand on Apple platforms and Control elsewhere. Applications own\nshortcut registration.",
         "replacement": null,
         "required": false,
         "type": "string"
@@ -342,7 +342,7 @@
       "shortcut": {
         "default": "''",
         "deprecatedSince": null,
-        "description": "Display-only keyboard shortcut. Applications own shortcut registration.",
+        "description": "Display-only keyboard shortcut, such as `Mod+,`. It prints as ki-kbd does:\nCommand on Apple platforms and Control elsewhere. Applications own\nshortcut registration.",
         "replacement": null,
         "required": false,
         "type": "string"

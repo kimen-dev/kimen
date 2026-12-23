@@ -113,7 +113,8 @@
   place-items: center;
   inline-size: var(--ki-tree-item-box-size);
   block-size: var(--ki-tree-item-box-size);
-  border: var(--ki-layout-spacing-xxs) solid var(--ki-outline-control);
+  border: max(var(--ki-tree-edge-width), var(--ki-layout-spacing-xxs)) solid
+    var(--ki-outline-control);
   border-radius: var(--ki-tree-item-box-radius);
   background-color: var(--ki-surface-s0);
 }

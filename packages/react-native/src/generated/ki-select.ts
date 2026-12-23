@@ -12,7 +12,8 @@ import { resolvePropDefaults } from "../resolve-prop-defaults.js";
  * `willValidate` synchronously on a defined custom element.
  *
  * On web, closed-state typeahead opens the list on the matching enabled option.
- * Typing refines the highlighted choice by prefix. Enter or Space commits it.
+ * Typing refines the highlighted choice by prefix. Enter or Space commits it,
+ * as does Tab or Shift+Tab, which then moves focus on; Escape discards it.
  *
  * Options may sit under a `ki-option-group` heading. A heading is announced as
  * the name of its group and is never highlighted, chosen or matched by typeahead.

@@ -79,7 +79,7 @@ None.
 - `--ki-board-card-bg`: Card surface. Default: `var(--ki-card-bg)`.
 - `--ki-board-card-border`: Card edge. Default: `var(--ki-outline-low-em)`.
 - `--ki-board-card-fg`: Card text. Default: `var(--ki-card-fg)`.
-- `--ki-board-card-padding`: Card inset. Default: `var(--ki-card-gap)`.
+- `--ki-board-card-padding`: Card inset. Default: `var(--ki-layout-spacing-xl)`.
 - `--ki-board-card-radius`: Card corner. Default: `var(--ki-radius-component-md)`.
 - `--ki-board-drop-color`: Move destination marker. Default: `var(--ki-focus-ring-color)`.
 - `--ki-button-quaternary-neutral-active-bg`: Fill of a pressed quaternary neutral button. Default: onmars `var(--ki-surface-pressed-overlay-inverse)`, material3 `var(--ki-surface-primary-low-em)`.

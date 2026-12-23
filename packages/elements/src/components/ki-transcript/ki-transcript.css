@@ -11,8 +11,10 @@
 }
 
 [part="panel"] {
+  --_panel-gap: max(var(--ki-card-gap), var(--ki-layout-spacing-xl));
+
   display: grid;
-  gap: var(--ki-layout-spacing-xl);
+  gap: var(--_panel-gap);
   padding: var(--ki-card-body-padding);
   border: var(--ki-layout-rule-width) solid var(--ki-outline-low-em);
   border-radius: var(--ki-transcript-panel-radius);
@@ -38,7 +40,7 @@
 
 .status:empty {
   block-size: 0;
-  margin-block-end: calc(-1 * var(--ki-layout-spacing-xl));
+  margin-block-end: calc(-1 * var(--_panel-gap));
   overflow: hidden;
 }
 

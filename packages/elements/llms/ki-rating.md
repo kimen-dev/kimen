@@ -120,7 +120,7 @@ None.
 - `--ki-focus-ring-width`: Thickness of the keyboard focus ring every focusable component draws (its outline). One token instead of one per component, so a mode or a theme changes every ring at once. Default: `var(--ki-space-xxs)`.
 - `--ki-rating-gap`: Space between rating glyphs or targets. Default: `var(--ki-layout-spacing-xxs)`.
 - `--ki-rating-label-bg`: Backdrop of the visible question. Default: `var(--ki-surface-transparent)`.
-- `--ki-rating-label-fg`: Ink of the visible question. Default: `var(--ki-text-base)`.
+- `--ki-rating-label-fg`: Ink of the field label: the one every field label takes. Default: onmars `var(--ki-input-rest-label-fg)`, material3 `var(--ki-text-base)`.
 - `--ki-rating-label-gap`: Space between the question and scale. Default: `var(--ki-layout-spacing-xs)`.
 - `--ki-rating-off-bg`: Backdrop of an outlined glyph. Default: `var(--ki-surface-transparent)`.
 - `--ki-rating-off-fg`: Ink of an outlined glyph. Default: `var(--ki-outline-control)`.

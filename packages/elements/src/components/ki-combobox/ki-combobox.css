@@ -12,7 +12,7 @@
 }
 
 [part="label"] {
-  color: var(--ki-input-rest-label-fg);
+  color: var(--ki-input-rest-label-fg, var(--ki-text-high-em));
   font-weight: var(--ki-typography-weight-body-medium);
 }
 

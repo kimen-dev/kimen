@@ -125,7 +125,7 @@ None.
 - `--ki-slider-fill-bg-image`: Optional image painted on the active rail. Default: `var(--ki-surface-image-none)`.
 - `--ki-slider-gap`: Gap between the slider control and its labels. Default: `var(--ki-spacing-activity-label-gap)`.
 - `--ki-slider-label-bg`: Background beneath the field label. Default: `var(--ki-surface-transparent)`.
-- `--ki-slider-label-fg`: Ink of the field label. Default: `var(--ki-text-high-em)`.
+- `--ki-slider-label-fg`: Ink of the field label: the one every field label takes. Default: onmars `var(--ki-input-rest-label-fg)`, material3 `var(--ki-text-high-em)`.
 - `--ki-slider-mark-bg`: Colour of the interval and midpoint ticks. Default: onmars `var(--ki-outline-control)`, material3 `var(--ki-slider-track-bg)`.
 - `--ki-slider-mark-width`: Thickness of each interval tick. Default: `var(--ki-scale-control-mark-width)`.
 - `--ki-slider-radius`: Corner radius of the rail and midpoint tick. Default: `var(--ki-corner-activity-mark)`.

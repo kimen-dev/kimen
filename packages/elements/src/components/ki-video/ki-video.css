@@ -141,7 +141,8 @@
   box-shadow:
     0 0 0 var(--ki-video-focus-ring-offset) var(--ki-surface-white),
     0 0 0 calc(var(--ki-video-focus-ring-offset) + 2 * var(--ki-video-focus-ring-width))
-    var(--ki-surface-black);
+    var(--ki-surface-black),
+    var(--ki-focus-primary);
 }
 
 /* Dismissed facade (FR-002): input passes to the native player immediately;

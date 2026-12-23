@@ -531,6 +531,30 @@
         "required": false,
         "type": null
       },
+      "--ki-select-border-width": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "Width of the trigger border (1px). Keep the border color visible against surrounding surfaces.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-indicator-glyph-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "8px chevron box inside the 18px indicator slot.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
+      "--ki-select-sm-indicator-size": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "dimension used by the select component for the sm indicator box (Input-cell 8016:286 sm, composed by Dropdown 12041:1595: icon 16px).",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-slider-thumb-radius": {
         "default": null,
         "deprecatedSince": null,

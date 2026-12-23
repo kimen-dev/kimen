@@ -68,6 +68,7 @@ The frame fills its container's inline size and the media keeps the intrinsic as
 
 ## Attributes
 
+- `error-label` (string, default 'Video could not be played'): Message shown if the clip fails to load or cannot be played.
 - `label` (string, required): Accessible name of the play control ("Play the product tour"). The control is a real button exposing role button with exactly this name; the frame contributes no role, name or state of its own. Documented as required: no default human-language string is baked in, and an unlabeled control renders but fails the accessibility audit. The label is never rendered visually.
 
 ## JavaScript properties
@@ -82,6 +83,7 @@ None.
 
 - `frame`: The media frame: radius, clipping, the themed surface.
 - `play`: The play control: overlay scrim, glass container and glyph.
+- `status`: Loading or playback failure message.
 
 ## Events
 
@@ -101,7 +103,12 @@ None.
 - `--ki-motion-duration-medium-1`: Medium motion duration 1. Material 3 uses 250ms and Onmars uses 240ms. Default: onmars `var(--ki-duration-moderate)`, material3 `250ms`.
 - `--ki-motion-easing-out`: Decelerating interaction transition easing curve. Default: onmars `var(--ki-easing-out)`, material3 `cubic-bezier(0,0,0,1)`.
 - `--ki-motion-easing-standard-accelerate`: Accelerating curve for everyday exits. Default: onmars `var(--ki-easing-in)`, material3 `cubic-bezier(0.3,0,1,1)`.
+- `--ki-spacing-media-caption`: Block spacing between a media frame and its caption. Default: `var(--ki-space-xs)`.
+- `--ki-surface-black`: semantic color for surface black. Default: `var(--ki-color-black-100)`.
+- `--ki-surface-white`: semantic color for surface white. Default: `var(--ki-color-white-100)`.
 - `--ki-typography-family-body`: semantic font family for typography family body. Default: `var(--ki-font-family-body)`.
+- `--ki-typography-line-height-caption-2`: semantic dimension for typography line height caption 2. Default: `var(--ki-font-line-height-caption-2)`.
+- `--ki-typography-size-caption-2`: semantic dimension for typography size caption 2. Default: `var(--ki-font-size-caption-2)`.
 - `--ki-video-backdrop-filter`: Complete backdrop filter behind the video play scrim and control. Default: `var(--ki-effect-component-backdrop-filter)`.
 - `--ki-video-focus-ring-color`: color used by the video component for the play control focus ring: the keyboard-reachable facade control adopts the ki-dialog/ki-icon-button focus-ring pair verbatim. Default: `var(--ki-focus-ring-color)`.
 - `--ki-video-focus-ring-offset`: dimension used by the video component for the play control focus ring offset (ki-dialog precedent). Default: `var(--ki-focus-ring-offset)`.

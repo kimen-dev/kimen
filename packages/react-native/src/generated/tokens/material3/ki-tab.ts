@@ -28,8 +28,8 @@ const data = { base: [{
   "ki-tab-secondary-indicator-height": 2,
   "ki-tab-selected-active-bg": "#6750a41a",
   "ki-tab-selected-active-fg": "#4f378b",
-  "ki-tab-selected-disabled-bg": "#f3edf7",
-  "ki-tab-selected-disabled-fg": "#49454f",
+  "ki-tab-selected-disabled-bg": "#ffffff00",
+  "ki-tab-selected-disabled-fg": "#79747e",
   "ki-tab-selected-rest-bg": "#fef7ff",
   "ki-tab-selected-rest-fg": "#4f378b",
   "ki-tab-sm-font-size": 14,
@@ -37,8 +37,8 @@ const data = { base: [{
   "ki-tab-sm-min-block-size": 24,
   "ki-tab-unselected-active-bg": "#f3edf7",
   "ki-tab-unselected-active-fg": "#1d1b20",
-  "ki-tab-unselected-disabled-bg": "#f3edf7",
-  "ki-tab-unselected-disabled-fg": "#49454f",
+  "ki-tab-unselected-disabled-bg": "#ffffff00",
+  "ki-tab-unselected-disabled-fg": "#79747e",
   "ki-tab-unselected-rest-bg": "#fef7ff",
   "ki-tab-unselected-rest-fg": "#1d1b20",
   "ki-tab-xl-font-size": 14,
@@ -47,7 +47,7 @@ const data = { base: [{
   "ki-tab-xs-font-size": 14,
   "ki-tab-xs-line-height": 20,
   "ki-tab-xs-min-block-size": 24,
-}, {}], dark: [{"ki-tab-focus-ring-color":"#d0bcff","ki-tab-focus-ring-shadow":[{"offsetX":0,"offsetY":0,"blurRadius":0,"spreadDistance":3,"color":"#d0bcff29","inset":false}],"ki-tab-indicator-color":"#d0bcff","ki-tab-selected-active-bg":"#d0bcff52","ki-tab-selected-active-fg":"#eaddff","ki-tab-selected-disabled-bg":"#ffffff14","ki-tab-selected-disabled-fg":"#cac4d0","ki-tab-selected-rest-bg":"#141218","ki-tab-selected-rest-fg":"#eaddff","ki-tab-unselected-active-bg":"#211f26","ki-tab-unselected-active-fg":"#e6e0e9","ki-tab-unselected-disabled-bg":"#ffffff14","ki-tab-unselected-disabled-fg":"#cac4d0","ki-tab-unselected-rest-bg":"#141218","ki-tab-unselected-rest-fg":"#e6e0e9"},{}], profiles: {
+}, {}], dark: [{"ki-tab-focus-ring-color":"#d0bcff","ki-tab-focus-ring-shadow":[{"offsetX":0,"offsetY":0,"blurRadius":0,"spreadDistance":3,"color":"#d0bcff29","inset":false}],"ki-tab-indicator-color":"#d0bcff","ki-tab-selected-active-bg":"#d0bcff52","ki-tab-selected-active-fg":"#eaddff","ki-tab-selected-disabled-bg":"#00000000","ki-tab-selected-disabled-fg":"#ffffff52","ki-tab-selected-rest-bg":"#141218","ki-tab-selected-rest-fg":"#eaddff","ki-tab-unselected-active-bg":"#211f26","ki-tab-unselected-active-fg":"#e6e0e9","ki-tab-unselected-disabled-bg":"#00000000","ki-tab-unselected-disabled-fg":"#ffffff52","ki-tab-unselected-rest-bg":"#141218","ki-tab-unselected-rest-fg":"#e6e0e9"},{}], profiles: {
   "light/default/contrast-more": [{"ki-tab-focus-ring-width":3},{}],
   "dark/default/contrast-more": [{"ki-tab-focus-ring-width":3},{}],
 } } as const;

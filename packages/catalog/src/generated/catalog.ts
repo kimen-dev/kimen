@@ -1680,7 +1680,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly name: {
           readonly type: "string";
-          readonly description: "Form-data key contributed when the checkbox is checked.\nWhen NOT to use: omit when the checkbox should not submit a value.";
+          readonly description: "Form-data key contributed when the checkbox is checked. A\n`ki-checkbox-group` with a form-data key of its own replaces it.\nWhen NOT to use: omit when the checkbox should not submit a value.";
         };
         readonly required: {
           readonly type: "boolean";
@@ -1748,7 +1748,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly name: {
           readonly type: "string";
-          readonly description: "Form-data key repeated for each selected option.";
+          readonly description: "Form-data key repeated for each selected option. Leave it out\nand every choice goes in under the key it declares itself.";
         };
         readonly orientation: {
           readonly type: "enum";
@@ -3052,7 +3052,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly rows: {
           readonly type: "string";
-          readonly description: "Records with a unique, stable string id. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.";
+          readonly description: "Records with a unique, stable id: a string, or a number that is read as its\ndecimal text in selection and event keys. Cell values are text, a number, a boolean, null or a numeric trend array. Guarded specs allow up to 500 inline rows.";
           readonly required: true;
         };
         readonly "search-label": {
@@ -5262,7 +5262,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly shortcut: {
           readonly type: "string";
-          readonly description: "Display-only keyboard shortcut. Applications own shortcut registration.";
+          readonly description: "Display-only keyboard shortcut, such as `Mod+,`. It prints as ki-kbd does:\nCommand on Apple platforms and Control elsewhere. Applications own\nshortcut registration.";
           readonly default: "";
         };
         readonly tone: {
@@ -6995,7 +6995,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly whenToUse: "apply a chart range, view mode, or another immediate setting.";
     };
     readonly "ki-select": {
-      readonly description: "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it.\n\nOptions may sit under a `ki-option-group` heading. A heading is announced as\nthe name of its group and is never highlighted, chosen or matched by typeahead.\nGrouping changes neither the order of the options nor their values.";
+      readonly description: "A form-associated select-only combobox for choosing one option from\ndeclarative `ki-option` children.\n\nLike a native field, it answers `checkValidity()`, `reportValidity()`,\n`setCustomValidity(message)`, `validity`, `validationMessage` and\n`willValidate` synchronously on a defined custom element.\n\nOn web, closed-state typeahead opens the list on the matching enabled option.\nTyping refines the highlighted choice by prefix. Enter or Space commits it,\nas does Tab or Shift+Tab, which then moves focus on; Escape discards it.\n\nOptions may sit under a `ki-option-group` heading. A heading is announced as\nthe name of its group and is never highlighted, chosen or matched by typeahead.\nGrouping changes neither the order of the options nor their values.";
       readonly events: {
         readonly change: "Fired once after the user commits a different option, composed\nacross the shadow boundary and preceded by `input`; `value` is already\ncurrent when listeners run. When to use: react to the committed choice.\nWhen NOT to use: do not expect it for programmatic `value` writes, which\nare silent.";
       };
@@ -7682,8 +7682,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly events: {};
       readonly props: {
         readonly delta: {
-          readonly type: "number";
-          readonly description: "Optional finite change. Its sign determines the trend and its magnitude is displayed.";
+          readonly type: "number-or-string";
+          readonly description: "Optional change. The sign of a number determines the trend and its\nmagnitude is displayed. A string that is not one number is shown as\nwritten, with no trend.";
         };
         readonly "delta-label": {
           readonly type: "string";
@@ -7715,8 +7715,8 @@ export const catalogData = /* @__PURE__ */ withGuidance(
           readonly default: "up";
         };
         readonly value: {
-          readonly type: "number";
-          readonly description: "Current finite reading.";
+          readonly type: "number-or-string";
+          readonly description: "Current reading. A number, or a string holding one in decimal notation, is\nformatted for the locale and keeps a written plus sign. Any other string,\nsuch as \"12,5\" or \"n/a\", is shown as written.";
           readonly required: true;
         };
       };
@@ -8273,7 +8273,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "error-text": {
           readonly type: "string";
-          readonly description: "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, a missing or short answer shows\nthe browser's message, or English text where the browser has none, and\nan answer over the maximum shows `maxlength-error-text`. Set it to word\nevery constraint in the page's language. An error set with\n`custom-error` or `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.";
+          readonly description: "Message shown in place of the help text once the person's answer fails a\nconstraint (`required` or a length limit), and the field's `validationMessage`.\nSay how to fix the answer. Without it, a missing or short answer shows\nthe browser's message, or Kimen's own where the browser has none, and\nan answer over the maximum shows `maxlength-error-text`. Set it to word\nevery constraint in the page's language. An error set with\n`custom-error` or `setCustomValidity` outranks it.\nWhen NOT to use: do not use it for server-side or cross-field errors; set\n`custom-error` or call `setCustomValidity` for those.";
         };
         readonly "help-text": {
           readonly type: "string";
@@ -8301,7 +8301,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly "maxlength-error-text": {
           readonly type: "string";
-          readonly description: "Message for an over-limit value; `{max}` is replaced by the maximum.\nWithout it the message is the English default, whatever the page\nlanguage. `error-text` and `setCustomValidity()` take precedence.\nWhen to use: translate the maximum message or name the limit in it.";
+          readonly description: "Message for an over-limit value; `{max}` is replaced by the maximum.\nWithout it the built-in message follows the field's language when the\nKimen locale pack for it is loaded, and is English otherwise; the property\nitself still reads the English text. `error-text` and\n`setCustomValidity()` take precedence.\nWhen to use: translate the maximum message or name the limit in it.";
           readonly default: "Shorten the text to fit the character limit.";
         };
         readonly "maxlength-mode": {
@@ -8714,8 +8714,7 @@ export const catalogData = /* @__PURE__ */ withGuidance(
         };
         readonly locale: {
           readonly type: "string";
-          readonly description: "Language tag used to format the completed duration. Defaults to English.";
-          readonly default: "en";
+          readonly description: "Language tag used to format the completed duration. Omit it to follow the page language.";
         };
         readonly name: {
           readonly type: "string";
@@ -9334,6 +9333,11 @@ export const catalogData = /* @__PURE__ */ withGuidance(
       readonly description: "A themed video surface: a calm poster facade with exactly one accessible\nplay control over a slotted native `<video>` element. From the first\nactivation on, playback, scrubbing, volume, captions and fullscreen belong\nto the native player — Kimen ships no custom chrome.";
       readonly events: {};
       readonly props: {
+        readonly "error-label": {
+          readonly type: "string";
+          readonly description: "Message shown if the clip fails to load or cannot be played.";
+          readonly default: "Video could not be played";
+        };
         readonly label: {
           readonly type: "string";
           readonly description: "Accessible name of the play control (\"Play the product tour\"). The\ncontrol is a real button exposing role button with exactly this name;\nthe frame contributes no role, name or state of its own. Documented as\nrequired: no default human-language string is baked in, and an unlabeled\ncontrol renders but fails the accessibility audit. The label is never\nrendered visually.";
