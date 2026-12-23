@@ -4,12 +4,15 @@ import {
   startKeyboardPress,
 } from '../../utils/keyboard-press';
 import { localizer, watchLocale } from '../../utils/locale';
+import { isServer } from '../../utils/is-server';
 import '../../../icons/panel-left.js';
-import { Component, Element, Event, Prop, h } from '@stencil/core';
+import { Component, Element, Event, Prop, forceUpdate, h } from '@stencil/core';
 
 interface EventEmitter<T> {
   emit(detail: T): CustomEvent<T>;
 }
+
+const IN_DRAWER = 'data-ki-drawer';
 
 /**
  * Side navigation with an expanded panel and an optional icon rail.
@@ -69,15 +72,24 @@ export class KiSidebar {
   }
 
   private unwatchLocale: (() => void) | undefined;
+  private drawerObserver: MutationObserver | undefined;
 
   connectedCallback(): void {
     this.unwatchLocale?.();
     this.unwatchLocale = watchLocale(this.host);
+    // ki-app-shell marks a sidebar it shows in its mobile drawer.
+    if (isServer) return;
+    this.drawerObserver = new MutationObserver(() => {
+      forceUpdate(this.host);
+    });
+    this.drawerObserver.observe(this.host, { attributeFilter: [IN_DRAWER] });
   }
 
   disconnectedCallback(): void {
     this.unwatchLocale?.();
     this.unwatchLocale = undefined;
+    this.drawerObserver?.disconnect();
+    this.drawerObserver = undefined;
   }
 
   componentWillLoad(): void {
@@ -109,23 +121,26 @@ export class KiSidebar {
 
   render() {
     const text = localizer(this.host, 'ki-sidebar');
+    // In a drawer there is no rail to collapse to: show everything, keep the state.
+    const inDrawer = this.host.hasAttribute(IN_DRAWER);
+    const collapsed = this.collapsed && !inDrawer;
     return (
       <nav part="nav" aria-label={text('label', this.label)}>
         <div part="header">
-          <div part="brand" hidden={this.collapsed}>
+          <div part="brand" hidden={collapsed}>
             <slot name="brand" />
           </div>
-          {this.collapsible && (
+          {this.collapsible && !inDrawer && (
             <button
               part="toggle"
               type="button"
               tabIndex={0}
               aria-label={
-                this.collapsed
+                collapsed
                   ? text('expandLabel', this.expandLabel)
                   : text('collapseLabel', this.collapseLabel)
               }
-              aria-expanded={String(!this.collapsed)}
+              aria-expanded={String(!collapsed)}
               aria-controls="sidebar-list"
               onClick={this.toggle}
               onKeyDown={startKeyboardPress}

@@ -164,6 +164,14 @@ nav:dir(rtl) [part="next"] ki-icon {
   text-align: center;
 }
 
+/* Takes focus when the load-more button leaves. */
+[part="status"]:focus-visible {
+  outline: var(--ki-focus-ring-width) solid var(--ki-focus-ring-color);
+  outline-offset: var(--ki-focus-ring-offset);
+  box-shadow: var(--_ki-onmars, var(--ki-focus-primary))
+    var(--_ki-material3, var(--ki-elevation-none));
+}
+
 @media (forced-colors: active) {
   .item[aria-current="page"],
   ::slotted(a[href][aria-current="page"]) {
@@ -173,6 +181,7 @@ nav:dir(rtl) [part="next"] ki-icon {
   }
 
   .item:focus-visible,
+  [part="status"]:focus-visible,
   ::slotted(a[href]:focus-visible) {
     outline-color: Highlight;
   }

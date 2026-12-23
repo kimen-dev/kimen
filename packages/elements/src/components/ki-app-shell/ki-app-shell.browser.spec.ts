@@ -185,17 +185,16 @@ it('S4 projects compact routes into a modal drawer with a working keyboard loop'
   expect(shell.querySelector('ki-sidebar')).toBe(sidebar);
   const runs = page.getByRole('link', { name: 'Runs' });
   await expect.element(runs).toBeVisible();
-  const toggle = page.getByRole('button', { name: 'Collapse sidebar' });
-  await expectFocus(toggle);
-  await userEvent.tab();
-  await expectFocused(page.getByRole('link', { name: 'Overview' }));
+  // A drawer has no icon rail, so the sidebar offers no control to fold it.
+  const overview = page.getByRole('link', { name: 'Overview' });
+  await expectFocused(overview);
   await userEvent.tab();
   await expectFocused(runs);
   await userEvent.tab();
   const close = page.getByRole('button', { name: 'Close navigation' });
   await expectFocus(close);
   await userEvent.tab();
-  await expectFocus(toggle);
+  await expectFocused(overview);
 });
 
 it('S5 restores focus to the trigger on Escape', async () => {
@@ -475,4 +474,50 @@ it('S16 moves the aside under the main area below the breakpoint', async () => {
     })
     .toBe(true);
   await expect.element(complementary()).toBeVisible();
+});
+
+it('S15 keeps the page inside the window with 200% text and aside content', async () => {
+  await page.viewport(1000, 700);
+  document.documentElement.style.fontSize = '200%';
+  try {
+    const shell = mount({ width: 1000, asideContent: true });
+    shell.style.removeProperty('inline-size');
+    shell.style.setProperty('--ki-app-shell-aside-size', '18rem');
+    const root = document.documentElement;
+    await expect.poll(() => shell.shadowRoot?.querySelector('[part="aside"]')).toBeTruthy();
+    const widths = ['navigation', 'header', 'main', 'aside'].map((name) => {
+      const part = shell.shadowRoot?.querySelector(`[part="${name}"]`);
+      return `${name} ${String(Math.round(part?.getBoundingClientRect().width ?? 0))}`;
+    });
+
+    expect(root.scrollWidth, widths.join(', ')).toBeLessThanOrEqual(root.clientWidth);
+    const main = shell.shadowRoot?.querySelector('[part="main"]');
+    expect(main?.getBoundingClientRect().width).toBeGreaterThanOrEqual(299);
+  } finally {
+    document.documentElement.style.removeProperty('font-size');
+    await page.viewport(414, 896);
+  }
+});
+
+it('S17 shows a collapsed sidebar expanded in the mobile drawer, silently', async () => {
+  const shell = mount({ width: 380 });
+  shell.collapsed = true;
+  const changed = vi.fn();
+  shell.addEventListener('ki-app-shell-change', changed);
+  shell.addEventListener('ki-sidebar-change', changed);
+  await trigger().click();
+  await expect.element(drawer()).toBeVisible();
+  const sidebar = shell.querySelector('ki-sidebar');
+  const item = shell.querySelector('ki-sidebar-item');
+
+  await expect.poll(() => item?.hasAttribute('data-rail')).toBe(false);
+  expect(sidebar?.getBoundingClientRect().width).toBeGreaterThan(120);
+  expect(sidebar?.shadowRoot?.querySelector('[part="toggle"]')).toBeNull();
+  expect(shell.collapsed).toBe(true);
+  expect(sidebar?.collapsed).toBe(true);
+
+  shell.style.inlineSize = '900px';
+  await expect.poll(() => item?.hasAttribute('data-rail')).toBe(true);
+  expect(sidebar?.shadowRoot?.querySelector('[part="toggle"]')).not.toBeNull();
+  expect(changed).not.toHaveBeenCalled();
 });

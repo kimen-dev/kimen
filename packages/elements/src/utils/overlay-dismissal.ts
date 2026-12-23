@@ -89,6 +89,16 @@ function dismiss(event: Event): void {
   }
 }
 
+/** Whether a popover inside this surface is waiting for the next Escape. */
+export function hasEscapeLayerWithin(surface: Element): boolean {
+  return layers.some(
+    (layer) =>
+      layer.escape &&
+      layer.surface.matches(':popover-open') &&
+      isWithinOverlay(layer.surface, surface),
+  );
+}
+
 /** A native modal blocks dismissal of the popovers behind it. */
 export function registerOverlayModal(surface: HTMLDialogElement): () => void {
   const layer = { surface };

@@ -169,7 +169,8 @@ export function KiMobileNavItem(props: KiMobileNavItemProps) {
                 pointerEvents="none"
                 style={{
                   position: 'absolute',
-                  end: -tokens['ki-layout-spacing-lg'],
+                  // Starts where the glyph ends: its box keeps about a twelfth clear.
+                  start: (tokens['ki-mobile-nav-item-icon-size'] * 11) / 12,
                   top: -tokens['ki-layout-spacing-xs'],
                 }}
               >

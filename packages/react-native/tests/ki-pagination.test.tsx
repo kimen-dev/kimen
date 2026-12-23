@@ -12,7 +12,15 @@ import { tokens as link } from '@kimen/react-native/theme/onmars/ki-link';
 import { tokens as pagination } from '@kimen/react-native/theme/onmars/ki-pagination';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { useLayoutEffect, useState } from 'react';
-import { Dimensions, I18nManager, Linking, Pressable, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  Dimensions,
+  I18nManager,
+  Linking,
+  Pressable,
+  Text,
+  View,
+} from 'react-native';
 import { dataView, renderData } from './data-support.js';
 import { announce, first, hosts, state, styles } from './support.js';
 import { nativeThemeNames, themeGroups, themeSelector } from './theme-support.js';
@@ -132,9 +140,12 @@ it('S5 routes an approved page link after the request and honors synchronous vet
   expect(linking).toHaveBeenCalledTimes(1);
 });
 
-it('S8 announces the completed count and disables further loading on the same instance', async () => {
+it('S8 announces the completed count and removes the loading button on the same instance', async () => {
   const load = jest.fn();
   const spoken = announce();
+  const focus = jest
+    .spyOn(AccessibilityInfo, 'sendAccessibilityEvent')
+    .mockImplementation(() => undefined);
   const view = await renderData(
     <KiPagination variant="load-more" shown={20} total={40} onKiLoadMore={load} />,
     groups,
@@ -154,9 +165,8 @@ it('S8 announces the completed count and disables further loading on the same in
   );
   expect(screen.getByText('Showing 40 of 40 results')).toBeOnTheScreen();
   expect(spoken).toHaveBeenCalledWith('Showing 40 of 40 results', { queue: true });
-  expect(state(control()).disabled).toBe(true);
-  await fireEvent(control(), 'accessibilityTap');
-  expect(load).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeOnTheScreen();
+  expect(focus).toHaveBeenCalledWith(expect.anything(), 'focus');
 });
 
 it('S9 S10 S14 S22 uses current-page ink, consistent action treatment and scaled targets', async () => {
