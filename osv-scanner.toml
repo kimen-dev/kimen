@@ -48,3 +48,42 @@ reason = "css-what 6.2.2 and 7.0.0 (stringify() of a deeply nested selector AST 
 id = "GHSA-rwwr-mcmf-whxp"
 effectiveUntil = 2027-01-05T00:00:00Z
 reason = "plist 3.1.1 (unmemoized recursion in the binary property-list parser, parseBinary, exhausts memory). Fixed in 5.0.1, outside the plist ^3.0.5 range of simple-plist 1.3.1, which xcode 4.0.0 requires; both are the latest. 3.1.1 has no binary parser: its lib holds only the XML parse.js and build.js, and simple-plist hands binary plists to bplist-parser instead. The chain sits under @expo/config-plugins in the private React Native gallery, no workflow runs expo prebuild, and no @kimen/* tarball contains plist."
+
+# The six domutils advisories share their reach. domutils 3.2.2 comes from:
+# - css-select 5 in react-native-svg 15.16.2 and css-select 6 in svgo 4.1.0,
+#   the latest of each. css-select uses domutils only as its default adapter,
+#   and both callers pass a complete adapter of their own. Neither runs here
+#   anyway, for the reasons given above for css-what.
+# - htmlparser2 10 in html-dom-parser, under html-react-parser, which only the
+#   `./ssr` entry of @stencil/react-output-target loads. It is a build
+#   dependency of @kimen/elements, and nothing here imports that entry.
+# No @kimen/* tarball contains domutils.
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+effectiveUntil = 2027-01-05T00:00:00Z
+reason = "domutils 3.2.2 (removeSubsets() takes quadratic time on many nodes). Fixed only in 4.1.0, outside the domutils ^3 ranges of css-select 5 and 6 and htmlparser2 10. css-select calls removeSubsets through its adapter, and react-native-svg and svgo both pass their own, so the domutils one never runs."
+
+[[IgnoredVulns]]
+id = "GHSA-67qx-9g9r-35qr"
+effectiveUntil = 2027-01-05T00:00:00Z
+reason = "domutils 3.2.2 (getFeed() multiplies the media of nested feed items until memory runs out). Fixed only in 4.1.0, outside the domutils ^3 ranges of css-select 5 and 6 and htmlparser2 10. Only htmlparser2's parseFeed calls getFeed; html-dom-parser uses only its Parser, and nothing in Kimen reads feeds."
+
+[[IgnoredVulns]]
+id = "GHSA-5pwf-qwq7-cwxj"
+effectiveUntil = 2027-01-05T00:00:00Z
+reason = "domutils 3.2.2 (findOne(), existsOne() and getElementById() overflow the stack on deeply nested documents). Fixed only in 4.1.0, outside the domutils ^3 ranges of css-select 5 and 6 and htmlparser2 10. css-select reaches the first two through its adapter, which react-native-svg and svgo replace with their own; nothing calls getElementById."
+
+[[IgnoredVulns]]
+id = "GHSA-f3vc-4w2g-4762"
+effectiveUntil = 2027-01-05T00:00:00Z
+reason = "domutils 3.2.2 (getText(), textContent() and innerText() overflow the stack on deeply nested documents). Fixed only in 4.1.0, outside the domutils ^3 ranges of css-select 5 and 6 and htmlparser2 10. css-select reads text through its adapter, which react-native-svg and svgo replace with their own; only getFeed, which never runs, calls textContent, and nothing calls innerText."
+
+[[IgnoredVulns]]
+id = "GHSA-pvqx-4ghw-x6gp"
+effectiveUntil = 2027-01-05T00:00:00Z
+reason = "domutils 3.2.2 (compareDocumentPosition() and uniqueSort() take quadratic time on deeply nested nodes). Fixed only in 4.1.0, outside the domutils ^3 ranges of css-select 5 and 6 and htmlparser2 10. Neither css-select nor htmlparser2 calls them; htmlparser2 only re-exports domutils, and nothing in Kimen uses that export."
+
+[[IgnoredVulns]]
+id = "GHSA-qx47-vpjg-465w"
+effectiveUntil = 2027-01-05T00:00:00Z
+reason = "domutils 3.2.2 (find() and findAll() take quadratic time on deeply nested documents). Fixed only in 4.1.0, outside the domutils ^3 ranges of css-select 5 and 6 and htmlparser2 10. css-select calls findAll through its adapter, which react-native-svg and svgo replace with their own; the only domutils caller left is getFeed, which never runs."

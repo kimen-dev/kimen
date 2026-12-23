@@ -7,7 +7,7 @@
 # `semgrep scan` over this repository, with --metrics=off and without --trace.
 # When `effectiveUntil` passes the scan reports them again, so the decision is
 # revisited instead of becoming permanent: by then Semgrep may allow mcp 1.30,
-# opentelemetry-api 1.45 and wcmatch 11.2, and the fix is regenerating the lock.
+# opentelemetry-api 1.45 and wcmatch 13.0, and the fix is regenerating the lock.
 
 [[IgnoredVulns]]
 id = "GHSA-qx49-fqc8-xw99"
@@ -48,3 +48,8 @@ reason = "opentelemetry-api 1.37.0 (quadratic-time parsing of an untrusted trace
 id = "GHSA-53pm-wgxf-c6qf"
 effectiveUntil = 2027-01-05T00:00:00Z
 reason = "wcmatch 8.5.2 (polynomial-time ReDoS when matching untrusted names against multi-star patterns). Fixed in 11.2; Semgrep 1.185.0 requires wcmatch~=8.3 and so does 1.186.0, the latest. Semgrep matches only the paths of the checkout it scans against the fixed in-tree excludes in scripts/gates/semgrep-scan.sh, none of them multi-star; the worst case is a slower scan, bounded by the job timeout."
+
+[[IgnoredVulns]]
+id = "GHSA-5fhc-4v76-7q52"
+effectiveUntil = 2027-01-05T00:00:00Z
+reason = "wcmatch 8.5.2 (polynomial-time ReDoS when matching untrusted paths against patterns with three or more **). Fixed in 13.0.0; Semgrep 1.185.0 requires wcmatch~=8.3 and so does 1.190.0, the latest. Semgrep matches the paths of the checkout against each rule's path filters, after filtering by language. The vendored rules reach two ** at most; in the p/default ruleset that security.yml downloads, only PHP and Ruby rules reach three, and this repository has no files in either language. The worst case is a slower scan, bounded by the job timeout."
