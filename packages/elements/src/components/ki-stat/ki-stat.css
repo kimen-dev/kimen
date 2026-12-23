@@ -56,7 +56,7 @@
 [part="delta"] {
   display: inline-flex;
   min-inline-size: 0;
-  align-items: center;
+  align-items: baseline;
   gap: calc(var(--ki-stat-trend-gap) * var(--ki-density-space-scale));
   color: var(--ki-stat-delta-neutral-fg);
   font-weight: var(--ki-stat-emphasis-weight);
@@ -71,8 +71,11 @@
   color: var(--ki-stat-delta-danger-fg);
 }
 
+/* Centered on its own: the delta takes its baseline from the amount, which the
+ * reference period shares. */
 [part="trend"] {
   flex: none;
+  align-self: center;
   font-size: var(--ki-stat-trend-size);
 }
 

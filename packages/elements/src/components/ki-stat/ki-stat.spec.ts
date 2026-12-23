@@ -53,3 +53,29 @@ describe('deltaPresentation', () => {
     expect(deltaPresentation(delta, preference)).toEqual({ icon, tone });
   });
 });
+
+describe('formatStatNumber with a written reading', () => {
+  it.each(['12,5', '+12%', '1,284', '0x10', 'n/a', 'Infinity'])(
+    'S13 shows %s as written',
+    (written) => {
+      expect(formatStatNumber(written, 'en-US')).toBe(written);
+    },
+  );
+
+  it('S13 keeps the unit beside text that is not one number', () => {
+    expect(formatStatNumber('12,5', 'en-US', 'ms')).toBe('12,5 ms');
+  });
+
+  it('S13 formats a string that holds one number', () => {
+    expect(formatStatNumber(' 1234.5 ', 'de-DE', 'ms')).toBe('1.234,5 ms');
+  });
+
+  it('S14 keeps a written plus sign', () => {
+    expect(formatStatNumber('+4', 'en-US')).toBe('+4');
+    expect(formatStatNumber('+4', 'en-US', 'ms', undefined, true)).toBe('4 ms');
+  });
+
+  it('omits an empty reading', () => {
+    expect(formatStatNumber('  ', 'en-US', 'ms')).toBeUndefined();
+  });
+});

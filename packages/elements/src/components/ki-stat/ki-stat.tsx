@@ -1,9 +1,9 @@
-import { Component, Element, Prop, h } from '@stencil/core';
+import { AttrDeserialize, Component, Element, Prop, h } from '@stencil/core';
 import { localizer, watchLocale } from '../../utils/locale';
 import '../../../icons/trending-down.js';
 import '../../../icons/trending-up.js';
 
-import { deltaPresentation, formatStatNumber } from './ki-stat.presentation';
+import { deltaPresentation, formatStatNumber, statNumber } from './ki-stat.presentation';
 
 function metricLocale(host: HTMLElement): string | undefined {
   let element: Element | null = host;
@@ -47,8 +47,12 @@ export class KiStat {
   /** Localized name of the metric, such as "Median render time". */
   @Prop() label!: string;
 
-  /** Current finite reading. */
-  @Prop() value!: number;
+  /**
+   * Current reading. A number, or a string holding one in decimal notation, is
+   * formatted for the locale and keeps a written plus sign. Any other string,
+   * such as "12,5" or "n/a", is shown as written.
+   */
+  @Prop() value!: number | string;
 
   /** Literal suffix for decimal readings, such as "ms". */
   @Prop() unit?: string;
@@ -56,8 +60,12 @@ export class KiStat {
   /** Number-format options for the reading. Set this JavaScript property to an Intl options object. */
   @Prop({ attribute: null }) format?: Intl.NumberFormatOptions;
 
-  /** Optional finite change. Its sign determines the trend and its magnitude is displayed. */
-  @Prop() delta?: number;
+  /**
+   * Optional change. The sign of a number determines the trend and its
+   * magnitude is displayed. A string that is not one number is shown as
+   * written, with no trend.
+   */
+  @Prop() delta?: number | string;
 
   /** Number-format options for the change. Defaults to format. Set this property to an Intl options object. */
   @Prop({ attribute: null }) deltaFormat?: Intl.NumberFormatOptions;
@@ -83,19 +91,30 @@ export class KiStat {
    */
   @Prop() downLabel = 'down';
 
+  // A plain number reads back as a number; anything else keeps its text, so
+  // that neither a plus sign nor a decimal comma is lost.
+  @AttrDeserialize('value')
+  @AttrDeserialize('delta')
+  private deserializeReading(written: string | null): number | string | undefined {
+    if (written === null) return undefined;
+    const number = written.trim().startsWith('+') ? undefined : statNumber(written);
+    return number ?? written;
+  }
+
   private renderComparison(locale: string | undefined, text: ReturnType<typeof localizer>) {
-    const delta = this.delta;
     const amount = formatStatNumber(
-      delta,
+      this.delta,
       locale,
       this.unit,
       this.deltaFormat ?? this.format,
       true,
     );
-    if (delta === undefined || amount === undefined) {
+    if (amount === undefined) {
       return undefined;
     }
 
+    // Text that is not one number says nothing about which way it moved.
+    const delta = statNumber(this.delta) ?? 0;
     const { icon, tone } = deltaPresentation(delta, this.direction);
     const reference = this.deltaLabel?.trim();
     const trend =
