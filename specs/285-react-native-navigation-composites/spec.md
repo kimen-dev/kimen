@@ -266,6 +266,7 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S44 | Adapted | The end text becomes the row's accessibility hint, and its view is hidden from the row's name. |
 | S45 | Not applicable | Web type-ahead belongs to the desktop interaction. |
 | S46 | Applies | A row without end content has no hint. |
+| S47 | Applies | The native box paints the checked, mixed and unchecked states of the checkbox. |
 
 ### ki-tree-item
 
@@ -317,3 +318,4 @@ Breadcrumb links follow `ki-breadcrumb` and its floating surface follows the men
 | S44 | Adapted | The end text becomes the row's accessibility hint, and its view is hidden from the row's name. |
 | S45 | Not applicable | Web type-ahead belongs to the desktop interaction. |
 | S46 | Applies | A row without end content has no hint. |
+| S47 | Applies | The native box paints the checked, mixed and unchecked states of the checkbox. |

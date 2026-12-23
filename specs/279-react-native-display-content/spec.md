@@ -292,6 +292,7 @@ focus events and links UIKit focus updates to them only on tvOS.
 | S21 | Not applicable | The item owns authored destinations. |
 | S22 | Not applicable | The item owns authored destinations. |
 | S23 | Not applicable | The native options already own a single focus indicator and have no browser host outline. |
+| S24 | Applies | Native marks take the control edge while off and ink once on. |
 
 ### ki-list-item
 
@@ -343,6 +344,7 @@ focus events and links UIKit focus updates to them only on tvOS.
 | S21 | Adapted | The authored KiLink retains its accessible name. |
 | S22 | Adapted | Both use native theme tokens. |
 | S23 | Not applicable | The native option already owns a single focus indicator and has no browser host outline. |
+| S24 | Applies | Native marks take the control edge while off and ink once on. |
 
 ### ki-note
 
@@ -401,6 +403,9 @@ focus events and links UIKit focus updates to them only on tvOS.
 | S10 | Applies | The trend stays still. |
 | S11 | Applies | The glyph leads in RTL. |
 | S12 | Applies | Static text remains readable on touch. |
+| S13 | Applies | Written values show as written. |
+| S14 | Applies | A written plus sign stays. |
+| S15 | Applies | The comparison row sets its texts on one baseline. |
 
 ## F1 applicability to Display B
 

@@ -111,3 +111,12 @@ it.each([
   expect(screen.getByText(shown, visual)).toBeOnTheScreen();
   expect(screen.getByLabelText(`Latency, ${shown}`)).toBeOnTheScreen();
 });
+
+it('[088 S15] sets the change and its reference period on one baseline', async () => {
+  await renderThemed(
+    <KiStat label="Latency" value={12} delta={-3} unit="ms" deltaLabel="vs last week" />,
+    theme,
+  );
+  const rows = hosts('View').filter((host) => styles(host).alignItems === 'baseline');
+  expect(rows).toHaveLength(1);
+});

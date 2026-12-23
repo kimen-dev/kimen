@@ -82,6 +82,9 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S33 | Not applicable | Structured validation belongs to the guarded GenUI renderer. |
 | S34 | Adapted | The native filled ranking keeps its end-aligned disclosure and platform touch target. |
 | S35 | Applies | Compact bar, line and area plots share the 150 dp plot height, visible title and description, and end-aligned data disclosure. |
+| S36 | Applies | Native plots share the date label placement. |
+| S37 | Applies | Native funnel and flow drawings share the narrow layout. |
+| S38 | Applies | Native donut and funnel shares use the shared wording. |
 
 ### ki-table
 
@@ -108,3 +111,4 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S19 | Adapted | Typed JSX booleans take the same defaults and can change on an existing instance. |
 | S20 | Adapted | Generated native tokens paint resting metadata and numeric cells. |
 | S21 | Not applicable | A native table is not a focusable scroll area with a keyboard focus ring, so no ring needs to stay above its header. |
+| S22 | Not applicable | Native selection rows lay out their controls with flex, without the web checkbox line box. |

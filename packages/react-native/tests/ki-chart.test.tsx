@@ -868,3 +868,53 @@ it('[180 S38] shows no donut part as all or as nothing', async () => {
   expect(screen.getByText('April · 997 · >99%')).toBeOnTheScreen();
   expect(screen.getByText('May · 2 · <1%')).toBeOnTheScreen();
 });
+
+it.each([
+  [
+    '[180 S36]',
+    'keeps the end date labels inside a narrow drawing',
+    'line',
+    {
+      x: { field: 'day', type: 'temporal' },
+      y: { field: 'runs', type: 'quantitative' },
+      data: {
+        rows: ['01', '02', '03', '04', '05', '06'].map((day, index) => ({
+          day: `2026-11-${day}`,
+          runs: index + 1,
+        })),
+      },
+    },
+  ],
+  [
+    '[180 S37]',
+    'fits a funnel in a narrow card without scrolling',
+    'funnel',
+    {
+      x: { field: 'stage', type: 'nominal' },
+      y: { field: 'runs', type: 'quantitative' },
+      data: {
+        rows: [
+          { stage: 'Visits', runs: 12480 },
+          { stage: 'Activated', runs: 4992 },
+        ],
+      },
+    },
+  ],
+] as const)('%s %s', async (_, __, type, data) => {
+  const getDimensions = Dimensions.get.bind(Dimensions);
+  jest.spyOn(Dimensions, 'get').mockImplementation((name) => ({
+    ...getDimensions(name),
+    fontScale: 1,
+  }));
+  await renderData(<KiChart {...props} {...data} type={type} />, [nativeTokenGroup]);
+  const frame = first(hosts('View').filter((host) => typeof host.props.onLayout === 'function'));
+  await fireEvent(frame, 'layout', {
+    nativeEvent: { layout: { x: 0, y: 0, width: 280, height: 200 } },
+  });
+  expect(svgHost().props.vbWidth).toBe(280);
+  expect(first(hosts('RCTScrollView')).props.scrollEnabled).toBe(false);
+  if (type === 'line') {
+    // The first date is set against the edge of the drawing, which holds it whole.
+    expect(labelCoordinate('Nov 1, 2026', 'x')).toBe(1);
+  }
+});
