@@ -512,12 +512,14 @@ it('S17 shows a collapsed sidebar expanded in the mobile drawer, silently', asyn
 
   await expect.poll(() => item?.hasAttribute('data-rail')).toBe(false);
   expect(sidebar?.getBoundingClientRect().width).toBeGreaterThan(120);
-  expect(sidebar?.shadowRoot?.querySelector('[part="toggle"]')).toBeNull();
+  await expect.poll(() => sidebar?.shadowRoot?.querySelector('[part="toggle"]') ?? null).toBeNull();
   expect(shell.collapsed).toBe(true);
   expect(sidebar?.collapsed).toBe(true);
 
   shell.style.inlineSize = '900px';
   await expect.poll(() => item?.hasAttribute('data-rail')).toBe(true);
-  expect(sidebar?.shadowRoot?.querySelector('[part="toggle"]')).not.toBeNull();
+  await expect
+    .poll(() => sidebar?.shadowRoot?.querySelector('[part="toggle"]') ?? null)
+    .not.toBeNull();
   expect(changed).not.toHaveBeenCalled();
 });
