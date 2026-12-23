@@ -1,14 +1,16 @@
 /**
  * The form in which searches compare text: lower case, without the diacritics
  * of Latin letters. Marks of other scripts stay, because there they tell
- * letters apart («и» and «й», «か» and «が»).
+ * letters apart («и» and «й», «か» and «が»). The two lower forms of the Greek
+ * sigma match, so a letter folds the same alone and at the end of a word.
  */
 export function foldSearchText(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFD')
     .replace(/(\p{Script=Latin})\p{Mark}+/gu, '$1')
-    .normalize('NFC');
+    .normalize('NFC')
+    .replaceAll('ς', 'σ');
 }
 
 /**

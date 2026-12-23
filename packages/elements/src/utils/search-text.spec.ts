@@ -7,6 +7,7 @@ describe('foldSearchText', () => {
     ['CONFIGURACIÓN', 'configuracion'],
     ['Mu\u006E\u0303oz', 'munoz'],
     ['Straße', 'straße'],
+    ['ΟΔΟΣ', 'οδοσ'],
   ])('folds case and Latin diacritics: %s', (text, folded) => {
     expect(foldSearchText(text)).toBe(folded);
   });
