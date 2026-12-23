@@ -150,3 +150,26 @@ it.each([
   expect(dispatched.type).toBe(eventName);
   expect(dispatched.detail).toEqual({ heading: 'Migration' });
 });
+
+/** The value a query found; a missing element fails the test. */
+function found<T>(value: T | null | undefined): T {
+  if (value == null) throw new Error('Expected the element to be rendered');
+  return value;
+}
+
+it('centres each step mark on the first line of its text', async () => {
+  const plan = mount();
+  const steps = () => [...(plan.shadowRoot?.querySelectorAll('ki-plan-step') ?? [])];
+  await expect.poll(() => steps()[0]?.shadowRoot?.querySelector('.text')).toBeTruthy();
+  for (const step of steps()) {
+    const marker = found(step.shadowRoot?.querySelector('.marker'));
+    const text = found(step.shadowRoot?.querySelector('.text'));
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    const line = found(range.getClientRects()[0]);
+    const mark = marker.getBoundingClientRect();
+    expect(Math.abs(mark.top + mark.height / 2 - (line.top + line.height / 2))).toBeLessThanOrEqual(
+      1,
+    );
+  }
+});

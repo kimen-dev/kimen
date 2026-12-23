@@ -20,7 +20,9 @@
   flex: none;
   place-items: center;
   inline-size: var(--ki-button-md-icon-size);
-  block-size: var(--ki-button-md-icon-size);
+
+  /* As tall as a line of the step, so the mark centres on the first one. */
+  block-size: var(--ki-typography-line-height-body-1);
   color: var(--ki-plan-step-detail-fg);
 }
 
