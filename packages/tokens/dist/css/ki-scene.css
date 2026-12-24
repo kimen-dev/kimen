@@ -317,8 +317,8 @@
 --ki-icon-button-outline-selected-bg:var(--ki-surface-inverse-white);
 --ki-icon-button-outline-selected-fg:var(--ki-text-inverse-black);
 --ki-icon-button-outline-selected-border:var(--ki-outline-none);
---ki-icon-button-toggle-radius:var(--ki-radius-round);
---ki-icon-button-toggle-selected-radius:var(--ki-radius-component-md);
+--ki-icon-button-toggle-radius:var(--ki-radius-component-md);
+--ki-icon-button-toggle-selected-radius:var(--ki-radius-round);
 --ki-icon-button-toggle-unselected-hover-overlay:var(--ki-surface-hover-overlay-inverse);
 --ki-icon-button-primary-selected-bg:var(--ki-surface-primary-med-em);
 --ki-icon-button-primary-selected-fg:var(--ki-text-primary-on-primary);
@@ -434,6 +434,7 @@
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
 --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
 --ki-input-rest-label-fg:var(--ki-text-supporting);
+--ki-input-disabled-label-fg:var(--ki-text-base-em);
 --ki-scene-surface:var(--ki-surface-base);
 --ki-scene-node:var(--ki-surface-special-light-s0-dark-s1);
 --ki-scene-node-muted:var(--ki-surface-s2);

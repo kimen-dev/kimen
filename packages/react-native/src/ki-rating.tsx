@@ -180,7 +180,10 @@ export function KiRating(props: KiRatingProps): ReactElement {
         <Text
           accessible={false}
           importantForAccessibility="no"
-          style={{ ...typography['body-1'], color: tokens['ki-rating-label-fg'] }}
+          style={{
+            ...typography['body-1'],
+            color: tokens[disabled ? 'ki-text-base-em' : 'ki-rating-label-fg'],
+          }}
         >
           {options.label}
         </Text>

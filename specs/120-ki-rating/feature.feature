@@ -183,3 +183,9 @@ Feature: Rating displays a score or collects a choice on a small scale
     When the rating displays zero, one or several stars
     Then the editable score and read-only accessible name use the localized score
     And the editable choices and unanswered validation use the supplied wording
+
+  # S29
+  Scenario: The label of a disabled rating dims with the control
+    Given an enabled and a disabled rating
+    When both appear
+    Then the disabled label has the ink of a disabled text field label

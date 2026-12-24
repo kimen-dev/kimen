@@ -5,6 +5,7 @@
 --ki-icon-size-lg:var(--ki-glyph-size-lg);
 --ki-icon-stroke-width:var(--ki-glyph-stroke-width);
 --ki-input-rest-label-fg:var(--ki-text-supporting);
+--ki-input-disabled-label-fg:var(--ki-text-base-em);
 --ki-rating-on-fg:var(--ki-surface-primary-med-em);
 --ki-rating-primary-on-fg:var(--ki-text-primary-high-em);
 --ki-rating-on-bg:var(--ki-surface-transparent);

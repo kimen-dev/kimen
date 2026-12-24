@@ -1,0 +1,224 @@
+{
+  "baselineSha256": "eee8b73652a2220ee3522f8710d8e2d99b00cd9148b16307d42aecc20462eba7",
+  "baselineVersions": {
+    "@kimen/elements": "0.16.0",
+    "@kimen/tokens": "0.16.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-color-picker/cssProperties/--ki-select-disabled-label-fg": {
+      "after": "b75296853f5a0598319387740db07f1ad0c85aad2a8260a9d25e49b928be17d5",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-icon-button/cssProperties/--ki-icon-button-toggle-radius/description": {
+      "after": "bf98b0610e88f24a2f55f7918514c8598c818726c55f37a0eb1c9f335b0cc148",
+      "before": "cb9e5fae9672040244c87e0bea37558c561230bdad7b836ef232d57cc8574090"
+    },
+    "/packages/@kimen~1elements/components/ki-icon-button/cssProperties/--ki-icon-button-toggle-selected-radius/description": {
+      "after": "189f08c8f19953517492eb493f4641048d94c6fa268060317136a9b6733d016f",
+      "before": "620d84eed3d1b4c0673359d8a2e6ef9cbf8bbdc06f81a8bffc13526632693091"
+    },
+    "/packages/@kimen~1elements/components/ki-rating/cssProperties/--ki-input-disabled-label-fg": {
+      "after": "2694a3939cb87d8b425b5103fbd4db804002a4a821a1b3219fce3735ce8cbd8c",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-slider/cssProperties/--ki-input-disabled-label-fg": {
+      "after": "2694a3939cb87d8b425b5103fbd4db804002a4a821a1b3219fce3735ce8cbd8c",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1elements/components/ki-tool-call/cssProperties/--ki-outline-high-em": {
+      "after": "e377a327709a42522b16bc087405aada48126331125467b06b535aa5c094a7e6",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-icon-button-toggle-radius": {
+      "after": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72",
+      "before": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1dark/--ki-icon-button-toggle-selected-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-icon-button-toggle-radius": {
+      "after": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72",
+      "before": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/compact~1light/--ki-icon-button-toggle-selected-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-icon-button-toggle-radius": {
+      "after": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72",
+      "before": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1dark/--ki-icon-button-toggle-selected-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-icon-button-toggle-radius": {
+      "after": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72",
+      "before": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/contrast-more~1light/--ki-icon-button-toggle-selected-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-icon-button-toggle-radius": {
+      "after": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72",
+      "before": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/dark/--ki-icon-button-toggle-selected-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-icon-button-toggle-radius": {
+      "after": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72",
+      "before": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/light/--ki-icon-button-toggle-selected-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-icon-button-toggle-radius": {
+      "after": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72",
+      "before": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1dark/--ki-icon-button-toggle-selected-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-icon-button-toggle-radius": {
+      "after": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72",
+      "before": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/reduced-transparency~1light/--ki-icon-button-toggle-selected-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-icon-button-toggle-radius": {
+      "after": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72",
+      "before": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1dark/--ki-icon-button-toggle-selected-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-icon-button-toggle-radius": {
+      "after": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72",
+      "before": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css/contexts/touch~1light/--ki-icon-button-toggle-selected-radius": {
+      "after": "ee67e0df44c00f7c016e87791bb777e0e8eb806aabde957b54a357906439f14b",
+      "before": "11cfd5ef62e777f520b4f7416205e835472f70fd86d2dad50056374e1ded7f72"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-color-picker/--ki-select-disabled-label-fg": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-rating/--ki-input-disabled-label-fg": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-scene/--ki-input-disabled-label-fg": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1ki-*/sheets/ki-slider/--ki-input-disabled-label-fg": {
+      "after": "fb486e2313029b38bc2809501a4a5d04655dc9b0a73396b8d80dc69a7fcae2b4",
+      "before": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-icon-button-toggle-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1dark/--ki-icon-button-toggle-selected-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-icon-button-toggle-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/compact~1light/--ki-icon-button-toggle-selected-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-icon-button-toggle-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1dark/--ki-icon-button-toggle-selected-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-icon-button-toggle-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/contrast-more~1light/--ki-icon-button-toggle-selected-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-icon-button-toggle-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/dark/--ki-icon-button-toggle-selected-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-icon-button-toggle-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/light/--ki-icon-button-toggle-selected-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-icon-button-toggle-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1dark/--ki-icon-button-toggle-selected-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-icon-button-toggle-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/reduced-transparency~1light/--ki-icon-button-toggle-selected-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-icon-button-toggle-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1dark/--ki-icon-button-toggle-selected-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-icon-button-toggle-radius": {
+      "after": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df",
+      "before": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5"
+    },
+    "/packages/@kimen~1tokens/stylesheets/.~1css~1material3/contexts/touch~1light/--ki-icon-button-toggle-selected-radius": {
+      "after": "d6ee49f3fdc5566e06a2c2edfcfe1b401a2c4f9dc8c399178ec65b2d721a77d5",
+      "before": "070bf052e5ceace229d7f2f963d71cecc8551dc65f5c7ce878bb27917b0ab4df"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-icon-button-toggle-radius/description": {
+      "after": "bf98b0610e88f24a2f55f7918514c8598c818726c55f37a0eb1c9f335b0cc148",
+      "before": "cb9e5fae9672040244c87e0bea37558c561230bdad7b836ef232d57cc8574090"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-icon-button-toggle-selected-radius/description": {
+      "after": "189f08c8f19953517492eb493f4641048d94c6fa268060317136a9b6733d016f",
+      "before": "620d84eed3d1b4c0673359d8a2e6ef9cbf8bbdc06f81a8bffc13526632693091"
+    }
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Component review of 0.16.0. A selected ki-icon-button toggle is round and an unselected one is a rounded square, as in ki-button. Documents the tokens that four disabled labels and the Material 3 retry action now read.",
+  "release": "major",
+  "schemaVersion": 3
+}

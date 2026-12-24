@@ -2,11 +2,19 @@ import { expectFocusRing, expectCardSurface } from '../../../browser-tests/desig
 import { markBrowserNotApplicable } from '../../../browser-tests/suite-applicability';
 // @spec:129-ki-tool-call
 import tokensCss from '@kimen/tokens/css?raw';
+import material3Css from '@kimen/tokens/css/material3?raw';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { doubleClickText, expectNoTextSelection } from '../../../browser-tests/text-selection';
 import { commands, page, userEvent } from 'vitest/browser';
 
 import { expectAccessible, parkPointer } from '../../../browser-tests/axe';
+import {
+  contrast,
+  parseColor,
+  SCHEMES,
+  surfaceOf,
+  themeDocument,
+} from '../../../browser-tests/modes';
 import { settleFrames } from '../../../browser-tests/visual/fixtures';
 import { defineCustomElement as defineCodeBlock } from '../../../dist/components/ki-code-block.js';
 import { defineCustomElement } from '../../../dist/components/ki-tool-call.js';
@@ -731,3 +739,26 @@ it('writes the rounded duration in the language of the page', async () => {
   await expect.poll(() => part(call, 'status').textContent).toMatch(/1,2\ss/u);
   fixture.removeAttribute('lang');
 });
+
+it.each(SCHEMES)(
+  'S22: Retry has a contrasting edge on its Material 3 card in %s',
+  async (scheme) => {
+    const material3 = document.createElement('style');
+    material3.textContent = material3Css;
+    document.head.append(material3);
+    themeDocument('material3', scheme);
+    try {
+      await mount('name="search" status="failed" retryable');
+      await expect.poll(() => tool().shadowRoot?.querySelector('[part="retry"]')).not.toBeNull();
+      const style = getComputedStyle(part(tool(), 'retry'));
+      expect(Number.parseFloat(style.borderBlockStartWidth)).toBeGreaterThan(0);
+      const edge = parseColor(style.borderBlockStartColor);
+      expect(edge.a).toBe(1);
+      expect(contrast(edge, surfaceOf(disclosure()))).toBeGreaterThanOrEqual(3);
+    } finally {
+      material3.remove();
+      document.documentElement.removeAttribute('data-ki-theme');
+      document.documentElement.removeAttribute('data-ki-color-scheme');
+    }
+  },
+);

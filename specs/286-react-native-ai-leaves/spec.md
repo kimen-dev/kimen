@@ -211,6 +211,7 @@ disclosure and can gate window visibility on the disclosure's open state.
 | S19 | Applies | A failed passive call discloses its error message. |
 | S20 | Applies | A failed passive call discloses the native Retry button even without a payload. |
 | S21 | Not applicable | The native row wraps whole items with flex wrapping, so a short status moves as one line instead of splitting. A web grid resolves its status column against a content-sized row. |
+| S22 | Not applicable | Native Retry is a quaternary button, a text action without a container. |
 
 ### ki-plan
 

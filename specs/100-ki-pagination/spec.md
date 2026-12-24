@@ -165,13 +165,19 @@ Feature: ki-pagination navigates paged results
     Given an onmars pagination on page five with twelve pages
     When the user hovers a page arrow or a nearby page number
     Then the controls use the same neutral hover fill and ink
+
+  # S23
+  Scenario: A single result is counted in the singular
+    Given a load-more pagination in English and in Spanish showing the only result there is
+    When the counts appear
+    Then they read "Showing 1 of 1 result" and "Mostrando 1 de 1 resultado"
 ```
 
 ## Scenario family coverage
 
 | Family | Scenario IDs | Justification |
 | --- | --- | --- |
-| Core behavior | S1–S5, S11, S12, S16, S20, S21 | |
+| Core behavior | S1–S5, S11, S12, S16, S20, S21, S23 | |
 | Keyboard path | S6, S8, S17 | |
 | Assistive-tech outcome | S4, S7, S8, S13, S18 | |
 | Form participation | N/A | Pagination navigates results and carries no form value. Its controls do not submit a form. |

@@ -254,3 +254,18 @@ it('announces a booked day while retaining a selected time on another day', asyn
     .element(page.getByText('No available times', { exact: true }))
     .not.toBeInTheDocument();
 });
+
+it('S9: the application reads why the picker is invalid until a time is chosen', async () => {
+  const mounted = mount();
+  const picker = mounted.picker as typeof mounted.picker &
+    Readonly<{ validity: ValidityState; validationMessage: string }>;
+  picker.required = true;
+  picker.invalidLabel = 'Choose a time';
+  await expect.poll(() => picker.validity.valueMissing).toBe(true);
+  expect(picker.validity.valid).toBe(false);
+  expect(picker.validationMessage).toBe('Choose a time');
+
+  await slot('10:00').click();
+  await expect.poll(() => picker.validity.valid).toBe(true);
+  expect(picker.validationMessage).toBe('');
+});

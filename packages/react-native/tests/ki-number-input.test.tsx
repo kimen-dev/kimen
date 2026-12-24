@@ -324,3 +324,11 @@ it('S5 S7 commits the clamped draft before implicit form submission on Enter', a
   expect(change).toHaveBeenCalledTimes(1);
   expect(authored.submitted).toHaveBeenCalledTimes(1);
 });
+
+it('S18 dims the label of a disabled control', async () => {
+  const theme = { groups: [tokens], tokens: { 'ki-text-base-em': '#abcdef' } };
+  const view = await renderThemed(<KiNumberInput label="Quality" />, theme);
+  expect(styles(screen.getByText('Quality')).color).not.toBe('#abcdef');
+  await view.rerender(themed(<KiNumberInput label="Quality" disabled />, theme));
+  expect(styles(screen.getByText('Quality')).color).toBe('#abcdef');
+});

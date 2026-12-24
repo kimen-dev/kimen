@@ -88,3 +88,10 @@ Feature: Persistent button selection
     When the form is reset
     Then the button stays pressed and contributes no form data
     And no activation or change is emitted
+
+  # S14
+  Scenario: Text and icon toggles take the same shape for the same state
+    Given a selected and an unselected toggle, each as a text button and as an icon button
+    When the toggles appear
+    Then both selected toggles have round ends
+    And both unselected toggles are rounded squares

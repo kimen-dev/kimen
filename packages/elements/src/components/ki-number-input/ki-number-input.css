@@ -73,6 +73,14 @@
   border-color: var(--ki-number-input-field-invalid-border);
 }
 
+:host(:disabled) {
+  --_ki-field-help-fg: var(--ki-number-input-field-disabled-fg);
+}
+
+:host(:disabled) [part="label"] {
+  color: var(--ki-number-input-field-disabled-fg);
+}
+
 :host(:disabled) [part="field"] {
   background-color: var(--ki-number-input-field-disabled-bg);
   color: var(--ki-number-input-field-disabled-fg);

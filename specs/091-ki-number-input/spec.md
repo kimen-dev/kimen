@@ -65,7 +65,7 @@ number through the enclosing form.
 | Keyboard path | S3 |
 | Assistive-tech outcome | S4, S5, S17 |
 | Form participation | S6, S7, S8, S9, S15 |
-| Theming | S10, S11, S12, S13, S14 |
+| Theming | S10, S11, S12, S13, S14, S18 |
 
 ## Gherkin Scenarios
 
@@ -200,6 +200,12 @@ Feature: Number input edits a quantity and keeps its numeric form value
     When the accessibility tree is queried
     Then it exposes the field named after its label
     And the label is out of view while the help text stays visible
+
+  # S18
+  Scenario: The label of a disabled number input dims with the control
+    Given an enabled and a disabled number input
+    When both appear
+    Then the disabled label has the ink of a disabled text field label
 ```
 
 ## Amendment (2026-12-11)

@@ -281,3 +281,11 @@ it('S8 S10 S11 excludes a named rating when switched to read-only and restores e
   await submit();
   expect(submitted).toHaveBeenLastCalledWith({ values: { quality: 3 } });
 });
+
+it('S29 dims the label of a disabled control', async () => {
+  const theme = { groups: [tokens], tokens: { 'ki-text-base-em': '#abcdef' } };
+  const view = await renderThemed(<KiRating label="Quality" />, theme);
+  expect(styles(screen.getByText('Quality')).color).not.toBe('#abcdef');
+  await view.rerender(themed(<KiRating label="Quality" disabled />, theme));
+  expect(styles(screen.getByText('Quality')).color).toBe('#abcdef');
+});

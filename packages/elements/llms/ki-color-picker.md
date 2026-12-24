@@ -113,6 +113,7 @@ None.
 - `--ki-select-disabled-bg`: color used by the select component for disabled background. Default: `var(--ki-surface-disabled-base-em)`.
 - `--ki-select-disabled-border`: Border color of a disabled trigger. Default: onmars `var(--ki-outline-base-em)`, material3 `var(--ki-outline-low-em)`.
 - `--ki-select-disabled-fg`: Text color of a disabled trigger. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)`.
+- `--ki-select-disabled-label-fg`: color used by the select component for disabled label foreground. Default: onmars `var(--ki-text-base-em)`, material3 `var(--ki-outline-strong)`.
 - `--ki-select-font-size`: dimension used by the select component for font size. Default: `var(--ki-typography-size-body-1)`.
 - `--ki-select-height`: dimension used by the select component for height. Default: onmars `var(--ki-space-12xl)`, material3 `var(--ki-space-14xl)`.
 - `--ki-select-hover-bg`: Trigger fill on hover, beneath the hover wash. Default: onmars `var(--ki-select-rest-bg)`, material3 `var(--ki-surface-s3)`.

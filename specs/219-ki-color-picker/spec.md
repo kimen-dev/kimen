@@ -16,7 +16,7 @@
 | Keyboard path | S2 | |
 | Assistive-tech outcome | S3 | |
 | Form participation | S4, S7, S8, S9, S10, S11 | |
-| Theming | S5 | |
+| Theming | S5, S12 | |
 
 ## Behavior contract
 
@@ -95,4 +95,10 @@ Feature: Choose and submit a colour
     When the user types a valid hex colour in the field and leaves it
     Then each valid colour reaches the form with an input event as it is typed
     And leaving the field confirms the colour with one change event
+
+  # S12
+  Scenario: The label of a disabled color picker dims with the control
+    Given an enabled and a disabled color picker
+    When both appear
+    Then the disabled label has the ink of a disabled text field label
 ```

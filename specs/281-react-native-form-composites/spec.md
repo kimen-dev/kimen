@@ -251,6 +251,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S26 | Adapted | A repeat press reports the same current and proposed score. A bounded accessibility adjustment is silent. |
 | S27 | Not applicable | Native ratings have no HTML form reset or FormData. |
 | S28 | Adapted | Score patterns name the adjustable value and read-only image, and the required message serves as the unanswered hint. Native has one adjustable control and no browser validation. |
+| S29 | Applies | The label dims to the disabled text ink. |
 
 ### ki-slider
 
@@ -274,6 +275,7 @@ Pointer-dependent rows require [native host pointer delivery](../../packages/rea
 | S14 | Adapted | The generated native theme styles each grip independently of the track. |
 | S15 | Adapted | The theme supplies disabled thumb paint. |
 | S16 | Applies | The track or its outline contrasts against the adjoining surfaces by at least 3:1. |
+| S17 | Applies | The label and the readout dim to the disabled text ink. |
 
 ### ki-select
 

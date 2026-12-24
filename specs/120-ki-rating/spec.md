@@ -192,6 +192,12 @@ Feature: Rating displays a score or collects a choice on a small scale
     When the rating displays zero, one or several stars
     Then the editable score and read-only accessible name use the localized score
     And the editable choices and unanswered validation use the supplied wording
+
+  # S29
+  Scenario: The label of a disabled rating dims with the control
+    Given an enabled and a disabled rating
+    When both appear
+    Then the disabled label has the ink of a disabled text field label
 ```
 
 | Family | Scenarios |
@@ -200,7 +206,7 @@ Feature: Rating displays a score or collects a choice on a small scale
 | Keyboard path | S4–S7, S25–S26 |
 | Assistive-tech outcome | S8–S9, S20, S25–S26, S28 |
 | Form participation | S10–S13, S25, S27–S28 |
-| Theming | S14–S17, S21–S24 |
+| Theming | S14–S17, S21–S24, S29 |
 
 ## Requirements
 

@@ -214,6 +214,26 @@ export class KiTimeSlotPicker {
     return (first && this.buttons.get(first.start)) ?? this.anchor;
   }
 
+  /**
+   * Validity of the picker, as on a native form control: which constraint
+   * fails, if any.
+   * When NOT to use: do not read it to style the picker; the picker shows its
+   * own invalid state after a blocked submission.
+   */
+  get validity(): ValidityState {
+    return this.internals.validity;
+  }
+
+  /**
+   * Validation message for the current validity state. Empty when the picker
+   * is valid.
+   * When NOT to use: do not parse or localize it in application code; set
+   * `invalid-label` for the wording.
+   */
+  get validationMessage(): string {
+    return this.internals.validationMessage;
+  }
+
   /** Check native form constraints and fire invalid when the selection is invalid. */
   checkValidity(): boolean {
     return this.internals.checkValidity();

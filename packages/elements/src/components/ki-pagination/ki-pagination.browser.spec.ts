@@ -402,3 +402,16 @@ it('S22 shares neutral ink and hover paint between arrows and page numbers', asy
   await settleAnimations();
   expectFocusRing(previous.element());
 });
+
+it.each([
+  { lang: 'en', count: 'Showing 1 of 1 result' },
+  { lang: 'es', count: 'Mostrando 1 de 1 resultado' },
+])('S23 counts a single result in the singular in $lang', async ({ lang, count }) => {
+  await import('../../../locales/es.js');
+  const host = mount(`variant="load-more" shown="1" total="1" lang="${lang}"`);
+  const status = () => host.shadowRoot?.querySelector('[part="status"]')?.textContent;
+  await expect.poll(status).toBe(count);
+
+  host.statusLabel = '{shown}/{total}';
+  await expect.poll(status).toBe('1/1');
+});

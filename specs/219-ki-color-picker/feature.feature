@@ -72,3 +72,9 @@ Feature: Choose and submit a colour
     When the user types a valid hex colour in the field and leaves it
     Then each valid colour reaches the form with an input event as it is typed
     And leaving the field confirms the colour with one change event
+
+  # S12
+  Scenario: The label of a disabled color picker dims with the control
+    Given an enabled and a disabled color picker
+    When both appear
+    Then the disabled label has the ink of a disabled text field label

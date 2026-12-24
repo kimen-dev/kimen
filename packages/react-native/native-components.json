@@ -922,10 +922,8 @@
           "css:--ki-button-group-attached-radius",
           "css:--ki-button-group-backdrop-filter",
           "css:--ki-button-group-bg",
-
           "css:--ki-button-group-bg-image",
           "css:--ki-button-group-border-color",
-
           "css:--ki-button-group-border-width",
           "css:--ki-button-group-divider",
           "css:--ki-button-group-divider-size",
@@ -933,7 +931,6 @@
           "css:--ki-button-group-gap",
           "css:--ki-button-group-padding",
           "css:--ki-button-group-radius",
-
           "css:--ki-button-group-seam-overlap",
           "css:--ki-button-group-toolbar-gap",
           "css:--ki-focus-ring-offset",
@@ -1665,7 +1662,6 @@
           "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
           "css:--ki-focus-primary",
-
           "css:--ki-chip-assist-icon-fg",
           "css:--ki-chip-backdrop-filter",
           "css:--ki-chip-bg",
@@ -2848,7 +2844,6 @@
         "members": [
           "css:--ki-focus-primary",
           "css:--ki-focus-ring-offset",
-
           "css:--ki-corner-control",
           "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
@@ -3809,10 +3804,8 @@
           "css:--ki-icon-button-secondary-selected-bg",
           "css:--ki-icon-button-secondary-selected-fg",
           "css:--ki-icon-button-sm-icon-size",
-
           "css:--ki-icon-button-sm-size",
           "css:--ki-icon-button-sm-spinner-size",
-
           "css:--ki-icon-button-toggle-radius",
           "css:--ki-icon-button-toggle-selected-radius",
           "css:--ki-icon-button-toggle-unselected-hover-overlay",
@@ -4246,7 +4239,6 @@
         "members": [
           "css:--ki-control-size-touch",
           "css:--ki-focus-primary",
-
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
@@ -5176,7 +5168,6 @@
       {
         "members": [
           "css:--ki-focus-primary",
-
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
@@ -5213,7 +5204,6 @@
           "css:--ki-number-input-stepper-hover-fg",
           "css:--ki-number-input-stepper-padding-inline",
           "css:--ki-number-input-unit-bg",
-
           "css:--ki-number-input-unit-fg",
           "css:--ki-text-danger-high-em",
           "css:--ki-text-high-em",
@@ -5565,7 +5555,6 @@
           "css:--ki-tooltip-rich-padding-inline",
           "css:--ki-tooltip-rich-radius",
           "css:--ki-tooltip-rich-shadow",
-
           "css:--ki-typography-family-body",
           "css:--ki-typography-line-height-para",
           "css:--ki-typography-size-body-1"
@@ -6050,12 +6039,12 @@
       },
       {
         "members": [
-          "css:--ki-focus-primary",
-          "css:--ki-focus-ring-offset",
-
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
+          "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
+          "css:--ki-input-disabled-label-fg",
           "css:--ki-rating-disabled-fg",
           "css:--ki-rating-gap",
           "css:--ki-rating-hover-backdrop-filter",
@@ -6191,7 +6180,6 @@
         "members": [
           "css:--ki-focus-primary",
           "css:--ki-focus-ring-offset",
-
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
@@ -6320,7 +6308,6 @@
         "members": [
           "css:--ki-focus-primary",
           "css:--ki-focus-ring-offset",
-
           "css:--ki-density-control-offset",
           "css:--ki-density-target-min",
           "css:--ki-focus-ring-color",
@@ -6737,13 +6724,13 @@
       },
       {
         "members": [
-          "css:--ki-focus-primary",
-
           "css:--ki-control-border-width",
           "css:--ki-density-target-min",
+          "css:--ki-focus-primary",
           "css:--ki-focus-ring-color",
           "css:--ki-focus-ring-offset",
           "css:--ki-focus-ring-width",
+          "css:--ki-input-disabled-label-fg",
           "css:--ki-outline-control",
           "css:--ki-slider-coarse-target",
           "css:--ki-slider-fill-backdrop-filter",
@@ -8266,6 +8253,7 @@
           "css:--ki-focus-ring-width",
           "css:--ki-layout-touch-target",
           "css:--ki-motion-scale-pressed",
+          "css:--ki-outline-high-em",
           "css:--ki-tool-call-backdrop-filter",
           "css:--ki-tool-call-bg",
           "css:--ki-tool-call-bg-image",
@@ -8417,9 +8405,7 @@
           "css:--ki-tooltip-rich-padding-block",
           "css:--ki-tooltip-rich-padding-inline",
           "css:--ki-tooltip-rich-radius",
-
           "css:--ki-tooltip-rich-shadow",
-
           "css:--ki-tooltip-shadow",
           "css:--ki-tooltip-show-delay",
           "css:--ki-typography-family-body"
@@ -8770,7 +8756,6 @@
           "css:--ki-button-md-radius",
           "css:--ki-button-xs-radius",
           "css:--ki-focus-primary",
-
           "css:--ki-density-control-offset",
           "css:--ki-density-space-scale",
           "css:--ki-density-target-min",

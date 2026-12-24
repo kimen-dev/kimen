@@ -209,6 +209,10 @@
   cursor: grabbing;
 }
 
+.disabled :is([part="label"], [part="value"], [part="help"]) {
+  color: var(--ki-input-disabled-label-fg);
+}
+
 .disabled .interaction,
 .disabled [part="thumb"] {
   cursor: default;

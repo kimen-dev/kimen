@@ -47,3 +47,10 @@ Feature: Choose an available appointment
     Given Wednesday contains only a booked 12:45 appointment
     When the user moves from Tuesday to Wednesday
     Then Wednesday shows the booked 12:45 appointment as unavailable
+
+  # S9
+  Scenario: The application reads why the picker is invalid
+    Given a required appointment without a selection
+    When the application reads the picker's validity and validation message
+    Then the validity reports a missing value and the message carries the invalid wording
+    And both clear once a time is selected

@@ -259,6 +259,14 @@
         "required": false,
         "type": null
       },
+      "--ki-outline-high-em": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "semantic color for outline high em.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-tool-call-backdrop-filter": {
         "default": null,
         "deprecatedSince": null,

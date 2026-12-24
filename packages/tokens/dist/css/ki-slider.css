@@ -1,6 +1,7 @@
 :where(:root),
 :where([data-ki-theme]) {
 --ki-input-rest-label-fg:var(--ki-text-supporting);
+--ki-input-disabled-label-fg:var(--ki-text-base-em);
 --ki-slider-track-height:var(--ki-scale-control-track-height);
 --ki-slider-track-bg:var(--ki-surface-s3);
 --ki-slider-track-bg-image:var(--ki-surface-image-none);

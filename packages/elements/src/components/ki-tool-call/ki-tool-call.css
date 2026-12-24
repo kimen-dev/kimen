@@ -124,8 +124,12 @@ details:not([open]) > [part="body"] {
   min-inline-size: var(--ki-density-target-min);
   padding-inline: var(--ki-button-sm-padding-inline);
 
-  /* A secondary ki-button, small. */
-  border: var(--ki-control-border-width) solid var(--ki-button-secondary-neutral-rest-border);
+  /* A secondary ki-button, small. Its Material 3 fill is close to the card's, so there it takes
+     the outline of an outlined button. */
+  --_ki-retry-border: var(--_ki-onmars, var(--ki-button-secondary-neutral-rest-border))
+    var(--_ki-material3, var(--ki-outline-high-em));
+
+  border: var(--ki-control-border-width) solid var(--_ki-retry-border);
   border-radius: var(--ki-button-sm-radius);
   background-color: var(--ki-button-secondary-neutral-rest-bg);
   color: var(--ki-button-secondary-neutral-rest-fg);

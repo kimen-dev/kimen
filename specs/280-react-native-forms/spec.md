@@ -345,6 +345,7 @@ Feature: Native form controls participate in mobile accessibility
 | S15 | Applies | Invalid text remains available for correction. |
 | S16 | Adapted | A long unit wraps and leaves space for the editor in a narrow layout. |
 | S17 | Applies | `labelHidden` hides the label from view and keeps it as the field's accessibility label. |
+| S18 | Applies | The label dims to the disabled text ink. |
 
 ## Constitution impact
 

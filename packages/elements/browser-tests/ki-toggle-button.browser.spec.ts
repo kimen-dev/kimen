@@ -15,6 +15,7 @@ import {
   contrast,
   parseColor,
   SCHEMES,
+  settleAnimations,
   surfaceOf,
   textRatio,
   THEMES,
@@ -733,4 +734,24 @@ it('S39 emits default toggle activation before its commit and keeps programmatic
     [{ current: false, proposed: true }, false],
     [{ selected: true }, true],
   ]);
+});
+
+it.each(THEMES)('S14 text and icon toggles share the shape of each state in %s', async (theme) => {
+  themeDocument(theme, 'light');
+  const main = fixture();
+  const radius = async (tag: Tag, attributes: string) => {
+    const { control } = await mount(tag, attributes, main);
+    await settleAnimations();
+    return Number.parseFloat(getComputedStyle(control).borderStartStartRadius);
+  };
+  const text = {
+    on: await radius('ki-button', 'toggle selected'),
+    off: await radius('ki-button', 'toggle'),
+  };
+  const icon = {
+    on: await radius('ki-icon-button', 'toggle selected'),
+    off: await radius('ki-icon-button', 'toggle'),
+  };
+  expect(icon).toEqual(text);
+  expect(icon.on).toBeGreaterThan(icon.off);
 });

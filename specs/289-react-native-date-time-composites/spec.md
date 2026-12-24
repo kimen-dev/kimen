@@ -123,3 +123,4 @@ Feature: Native date and time composites
 | S6 | Applies | Changing zone regroups dates across midnight. |
 | S7 | Applies | Confirm reports the selected appointment's original start. |
 | S8 | Adapted | The user activates a day and can find all booked times as disabled options. |
+| S9 | Not applicable | Native pickers report validity through KiForm and expose no ElementInternals members. |
