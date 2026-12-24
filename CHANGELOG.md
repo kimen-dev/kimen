@@ -7,6 +7,12 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
+## [0.17.0] - 2026-12-24
+
+### Fixed
+
+- close the 0.16 component review ([#928](https://github.com/kimen-dev/kimen/pull/928))
+
 ## [0.16.0] - 2026-12-23
 
 ### Fixed
