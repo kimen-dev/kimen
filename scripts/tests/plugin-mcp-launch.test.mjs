@@ -1,8 +1,7 @@
 // The agent plugin starts kimen-mcp with npx, and maintainers open their agents
-// in this checkout. Two repository settings can stop that launch here and
-// nowhere else: npm counting packages/mcp-server as already installed, and the
-// release-age window refusing a version published minutes ago. The test runs
-// the plugin's own command at the root against a local registry.
+// in this checkout. If npm counts packages/mcp-server as an installed package,
+// npx downloads nothing and looks for a binary that pnpm never linked. The test
+// runs the plugin's own command at the root against a local registry.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -14,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 const run = promisify(execFile);
+// Older than the release-age window in .npmrc, which npx applies too.
+const publishedAt = '2026-01-01T00:00:00.000Z';
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const readRepositoryJson = async (path) =>
   JSON.parse(await readFile(join(repositoryRoot, path), 'utf8'));
@@ -35,10 +36,9 @@ async function packStandIn(directory, { name, version }, env) {
   return { manifest, integrity, tarball: await readFile(join(directory, filename)) };
 }
 
-/** Serves one package whose only version was published at this moment. */
-async function serveJustPublished({ manifest, integrity, tarball }) {
+/** Serves one package with a single version. */
+async function serveRegistry({ manifest, integrity, tarball }) {
   const { name, version } = manifest;
-  const publishedAt = new Date().toISOString();
   const server = createServer((request, response) => {
     const path = decodeURIComponent(request.url);
     const origin = `http://${request.headers.host}`;
@@ -64,7 +64,7 @@ async function serveJustPublished({ manifest, integrity, tarball }) {
   return server;
 }
 
-test('the agent plugin starts a just-published kimen-mcp inside this repository', async (t) => {
+test('the agent plugin starts its pinned kimen-mcp inside this repository', async (t) => {
   const { command, args } = (await readRepositoryJson('plugins/kimen/mcp_config.json')).mcpServers
     .kimen;
   const { name, version } = await readRepositoryJson('packages/mcp-server/package.json');
@@ -79,7 +79,7 @@ test('the agent plugin starts a just-published kimen-mcp inside this repository'
     npm_config_cache: join(root, 'cache'),
     npm_config_update_notifier: 'false',
   };
-  const registry = await serveJustPublished(
+  const registry = await serveRegistry(
     await packStandIn(join(root, 'package'), { name, version }, env),
   );
   t.after(() => registry.close());

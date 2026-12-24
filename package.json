@@ -82,11 +82,5 @@
     "*.css": [
       "stylelint --fix --allow-empty-input"
     ]
-  },
-  "workspaces": [
-    "packages/*",
-    "packages/react/tests/fixtures/next",
-    "tools/*",
-    "site/docs"
-  ]
+  }
 }
