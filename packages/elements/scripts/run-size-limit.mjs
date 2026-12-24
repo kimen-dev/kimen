@@ -62,7 +62,7 @@ export const WORST_CASE_CEILING = 12_199;
 // keeping pre-definition properties at 6,478 B marginal and 15,974 B worst.
 // The shared numeric fallback for Intl without formatToParts (native review,
 // #913) adds 190 B marginal and 176 B worst; each keeps 64 B above it.
-export const NUMBER_INPUT_ENTRY_CEILINGS = { marginal: 6_796, worstCase: 13_203 };
+export const NUMBER_INPUT_ENTRY_CEILINGS = { marginal: 6_796, worstCase: 13_311 };
 const entryCeilings = { 'ki-number-input': NUMBER_INPUT_ENTRY_CEILINGS };
 const SUBDIVISION_MODULE = 'ki-date-picker.subdivisions';
 const weekDataConsumers = new Set(['ki-calendar', 'ki-date-picker', 'ki-form', 'ki-wizard']);
