@@ -1,3 +1,6 @@
+# The only workspace list. A `workspaces` field in package.json would make npm
+# count these packages as installed, and `npx @kimen/mcp-server@X.Y.Z` would then
+# look for a binary that pnpm never linked.
 packages:
   - 'packages/*'
   - 'packages/react/tests/fixtures/next'
