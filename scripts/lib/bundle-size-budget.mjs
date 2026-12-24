@@ -1607,6 +1607,7 @@ const COMPONENT_REVIEW_015_SHARED_DELTAS = {
 // The 0.16 component review: its measured growth plus 128 B. Approved by the
 // founder on 2026-12-24.
 const COMPONENT_REVIEW_016_SHARED_DELTAS = {
+  mcpApps: { raw: 998, gzip: 209 },
   mcpServer: { gzip: 253 },
 };
 

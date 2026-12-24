@@ -336,6 +336,7 @@ export function KiSlider(props: KiSliderProps): ReactElement {
         }}
       >
         <Text
+          accessibilityState={disabled ? { disabled } : undefined}
           style={{
             ...typography['body-1'],
             color: tokens[disabled ? 'ki-text-base-em' : 'ki-slider-label-fg'],
@@ -345,6 +346,7 @@ export function KiSlider(props: KiSliderProps): ReactElement {
           {label}
         </Text>
         <Text
+          accessibilityState={disabled ? { disabled } : undefined}
           style={{
             ...typography['body-1'],
             color: tokens[disabled ? 'ki-text-base-em' : 'ki-slider-text-fg'],

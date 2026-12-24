@@ -231,4 +231,5 @@ it('[102 S17] dims the label of a disabled control', async () => {
   await view.rerender(themed(<KiSlider label="Quality" value={20} disabled />, theme));
   expect(styles(screen.getByText('Quality')).color).toBe('#abcdef');
   expect(styles(screen.getByText('20')).color).toBe('#abcdef');
+  expect(state(screen.getByText('Quality')).disabled).toBe(true);
 });

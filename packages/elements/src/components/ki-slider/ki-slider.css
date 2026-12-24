@@ -209,7 +209,7 @@
   cursor: grabbing;
 }
 
-.disabled :is([part="label"], [part="value"], [part="help"]) {
+.disabled :is([part="label"], [part="value"]) {
   color: var(--ki-input-disabled-label-fg);
 }
 
