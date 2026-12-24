@@ -387,6 +387,14 @@
         "required": false,
         "type": null
       },
+      "--ki-select-disabled-label-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the select component for disabled label foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-select-font-size": {
         "default": null,
         "deprecatedSince": null,

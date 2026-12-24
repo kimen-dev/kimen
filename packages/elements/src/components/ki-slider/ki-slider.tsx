@@ -380,7 +380,6 @@ export class KiSlider {
     index: Thumb,
     selection: SliderSelection,
     text: string,
-    label: string,
     built: ReturnType<typeof localizer>,
   ) {
     const scale = this.scale;
@@ -397,7 +396,10 @@ export class KiSlider {
         }}
         role="slider"
         tabindex={this.unavailable ? -1 : 0}
-        aria-label={this.range ? `${label} ${suffix}` : label}
+        // The visible label names every thumb; a range thumb adds its own suffix.
+        id={`thumb-${String(index)}`}
+        aria-label={this.range ? suffix : undefined}
+        aria-labelledby={this.range ? `label thumb-${String(index)}` : 'label'}
         aria-valuemin={index === 1 ? selection[0] : scale.min}
         aria-valuemax={this.range && index === 0 ? selection[1] : scale.max}
         aria-valuenow={value}
@@ -435,8 +437,10 @@ export class KiSlider {
         part="field"
         class={{ field: true, vertical: this.vertical, disabled: this.unavailable }}
       >
-        <span part="label">{label}</span>
-        <span part="value" aria-hidden="true">
+        <span id="label" part="label">
+          {label}
+        </span>
+        <span part="value" aria-hidden="true" aria-disabled={this.unavailable ? 'true' : undefined}>
           {this.range ? `${first} – ${last}` : first}
         </span>
         <div
@@ -473,8 +477,8 @@ export class KiSlider {
                 />
               ))}
             {centered && <span part="center-tick" aria-hidden="true" />}
-            {this.renderThumb(0, selection, first, label, built)}
-            {this.range && this.renderThumb(1, selection, last, label, built)}
+            {this.renderThumb(0, selection, first, built)}
+            {this.range && this.renderThumb(1, selection, last, built)}
           </div>
         </div>
         {this.helpText && (

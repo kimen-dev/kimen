@@ -42,7 +42,7 @@ Controls use one scale. Height and corner always travel together, and a control 
 - Nothing outside the scale: no 64, 80, 96 or 112px controls or bars. The composed segmented-control track has a 28px `xs` size, including its track padding. Stacked-icon tabs retain the 64px minimum defined by the tabs variants contract.
 - Containers: tooltips 8px, menus, popovers and alerts 12px, cards 14px, toasts 16px, dialogs 18px, all from `ki-radius-component-*` through the source component's token.
 - Nested corners step down: the inner corner is the outer one minus the gap between them (a segmented track at 10px holds 8px segments; a 12px menu holds 8px rows).
-- Round (`ki-radius-round`) only for things that are round by nature: avatars, status dots, radios, indicator and position dots, progress and slider tracks, spinners. And for one state: a toggle or filter chip that is selected becomes a pill, as `ki-button` toggle does. The `ki-icon-button` toggle is circular when unselected and a rounded square when selected. Never a whole bar, field, card, menu row or unselected chip.
+- Round (`ki-radius-round`) only for things that are round by nature: avatars, status dots, radios, indicator and position dots, progress and slider tracks, spinners. And for one state: a toggle or filter chip that is selected becomes a pill, as `ki-button` toggle does, and a selected `ki-icon-button` toggle becomes circular. Never a whole bar, field, card, menu row or unselected chip.
 - Thumbs and handles are rounded rectangles, like the switch thumb (`--ki-switch-thumb-radius`, 6px).
 
 ### 3. Size and density

@@ -52,6 +52,7 @@ const EXTRA_TEXT = {
   'ki-data-table': { selectionCountLabelOne: '{count} selected' },
   'ki-filter-bar': { resultsLabelOne: '{count} result' },
   'ki-mobile-nav-item': { countLabelOne: '{count} new' },
+  'ki-pagination': { statusLabelOne: 'Showing {shown} of {total} result' },
   'ki-plan': { countLabelOne: '{done} of {total} done' },
   'ki-sidebar-item': { countLabelOne: '{label}, {count} new' },
   'ki-stack-trace': { showInternalLabelOne: 'Show {count} internal frame' },

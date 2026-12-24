@@ -128,3 +128,9 @@ Feature: Number input edits a quantity and keeps its numeric form value
     When the accessibility tree is queried
     Then it exposes the field named after its label
     And the label is out of view while the help text stays visible
+
+  # S18
+  Scenario: The label of a disabled number input dims with the control
+    Given an enabled and a disabled number input
+    When both appear
+    Then the disabled label has the ink of a disabled text field label

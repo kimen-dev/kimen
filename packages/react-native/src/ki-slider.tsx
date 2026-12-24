@@ -336,12 +336,22 @@ export function KiSlider(props: KiSliderProps): ReactElement {
         }}
       >
         <Text
-          style={{ ...typography['body-1'], color: tokens['ki-slider-label-fg'], flexShrink: 1 }}
+          accessibilityState={disabled ? { disabled } : undefined}
+          style={{
+            ...typography['body-1'],
+            color: tokens[disabled ? 'ki-text-base-em' : 'ki-slider-label-fg'],
+            flexShrink: 1,
+          }}
         >
           {label}
         </Text>
         <Text
-          style={{ ...typography['body-1'], color: tokens['ki-slider-text-fg'], flexShrink: 1 }}
+          accessibilityState={disabled ? { disabled } : undefined}
+          style={{
+            ...typography['body-1'],
+            color: tokens[disabled ? 'ki-text-base-em' : 'ki-slider-text-fg'],
+            flexShrink: 1,
+          }}
         >
           {options.range
             ? `${formatter.format(selection[0])} – ${formatter.format(selection[1])}`

@@ -674,3 +674,20 @@ it('S16 S21 restores generated actions while the authored layout wrapper remains
   expect(screen.getByRole('link', { name: 'Next results' })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Next page' })).toBeNull();
 });
+
+it('S23 counts a single result in the singular and keeps a custom count', async () => {
+  const more = (statusLabel?: string) =>
+    dataView(
+      <KiPagination
+        variant="load-more"
+        shown={1}
+        total={1}
+        {...(statusLabel === undefined ? {} : { statusLabel })}
+      />,
+      groups,
+    );
+  const view = await renderData(<KiPagination variant="load-more" shown={1} total={1} />, groups);
+  expect(screen.getByText('Showing 1 of 1 result')).toBeOnTheScreen();
+  await view.rerender(more('{shown}/{total}'));
+  expect(screen.getByText('1/1')).toBeOnTheScreen();
+});

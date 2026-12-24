@@ -398,3 +398,17 @@ it.each(['ltr', 'rtl'])('S17: a 350px %s week lists its days one under another',
     .poll(() => element.shadowRoot?.querySelector('.weekday')?.checkVisibility())
     .toBe(false);
 });
+
+it('S18: the period arrows share a line at every width that wraps the controls', async () => {
+  const element = calendar('view="week"');
+  element.setAttribute('locale', 'es');
+  element.setAttribute('date', '2026-12-30');
+  const arrows = () => [...(element.shadowRoot?.querySelectorAll('.toolbar ki-icon-button') ?? [])];
+  await expect.poll(() => arrows().length).toBe(2);
+  for (let width = 300; width <= 620; width += 10) {
+    element.style.inlineSize = `${String(width)}px`;
+    const [previous, next] = arrows().map((arrow) => arrow.getBoundingClientRect());
+    expect(previous?.width, `${String(width)}px`).toBeGreaterThan(0);
+    expect(next?.top, `${String(width)}px`).toBe(previous?.top);
+  }
+});

@@ -12,7 +12,7 @@
 | Keyboard path | S4, S16, S18 | Native disclosure activation with either key |
 | Assistive-tech outcome | S5, S6 | Native summary state, visible status text and one conversation log entry |
 | Form participation | N/A | ToolCall has no submitted value or validation. Its retry control is a non-submit action. |
-| Theming | S8, S9, S10, S11, S12 | Token overrides, forced colors, reduced motion, direction and touch density |
+| Theming | S8, S9, S10, S11, S12, S22 | Token overrides, forced colors, reduced motion, direction and touch density |
 
 ## Interpretations
 
@@ -162,4 +162,10 @@ Feature: ki-tool-call lets people inspect an assistant tool call
     Given an interactive and a passive completed call whose rows fit their content
     When the reader views the calls
     Then each status label stays on one line
+
+  # S22
+  Scenario: Retry stands apart from its card in Material 3
+    Given a failed retryable call on a Material 3 page in either color scheme
+    When the call appears
+    Then the Retry action has a boundary with at least 3:1 contrast against the card
 ```

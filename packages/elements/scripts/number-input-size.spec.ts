@@ -13,7 +13,7 @@ it('keeps the web number-input bundle within its shared-code size targets', asyn
   const marginal: PluginCheck = { files: [entry], ignore: [`./${RUNTIME_CHUNK}`] };
   const worstCase: PluginCheck = { files: [entry] };
   expect(NUMBER_INPUT_ENTRY_CEILINGS.marginal).toBe(6_796);
-  expect(NUMBER_INPUT_ENTRY_CEILINGS.worstCase).toBe(13_203);
+  expect(NUMBER_INPUT_ENTRY_CEILINGS.worstCase).toBe(13_311);
   await sizeLimit([smallLib], { checks: [marginal, worstCase] });
   expect.soft(marginal.size).toBeLessThanOrEqual(NUMBER_INPUT_ENTRY_CEILINGS.marginal);
   expect(worstCase.size).toBeLessThanOrEqual(

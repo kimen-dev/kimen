@@ -146,6 +146,10 @@
   }
 }
 
+:host(:disabled) [part="label"] {
+  color: var(--ki-input-disabled-label-fg);
+}
+
 [part="choice"]:disabled {
   cursor: not-allowed;
 }

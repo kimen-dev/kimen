@@ -223,3 +223,13 @@ it('[102 S7] places the value beside its label and regular marks outside the rai
     hosts('View').filter((host) => styles(host).top === 6 && styles(host).width === 1),
   ).toHaveLength(6);
 });
+
+it('[102 S17] dims the label of a disabled control', async () => {
+  const theme = { groups: [tokens], tokens: { 'ki-text-base-em': '#abcdef' } };
+  const view = await renderThemed(<KiSlider label="Quality" value={20} />, theme);
+  expect(styles(screen.getByText('Quality')).color).not.toBe('#abcdef');
+  await view.rerender(themed(<KiSlider label="Quality" value={20} disabled />, theme));
+  expect(styles(screen.getByText('Quality')).color).toBe('#abcdef');
+  expect(styles(screen.getByText('20')).color).toBe('#abcdef');
+  expect(state(screen.getByText('Quality')).disabled).toBe(true);
+});

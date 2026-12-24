@@ -182,8 +182,8 @@ None.
 - `--ki-icon-button-sm-icon-size`: Icon size at size sm (18px). Default: `var(--ki-space-4xl)`.
 - `--ki-icon-button-sm-size`: dimension used by the icon button component for sm box (32px square). Default: `var(--ki-space-10xl)`.
 - `--ki-icon-button-sm-spinner-size`: dimension used by the icon button component for the sm loading spinner box (18px, the sm icon size: the spinner takes the place of the icon). Default: `var(--ki-space-4xl)`.
-- `--ki-icon-button-toggle-radius`: Round shape for an unselected icon toggle button. Default: `var(--ki-radius-round)`.
-- `--ki-icon-button-toggle-selected-radius`: Rounded square shape for a selected icon toggle button. Default: `var(--ki-radius-component-md)`.
+- `--ki-icon-button-toggle-radius`: Rounded square shape for an unselected icon toggle button. Default: `var(--ki-radius-component-md)`.
+- `--ki-icon-button-toggle-selected-radius`: Round shape for a selected icon toggle button. Default: `var(--ki-radius-round)`.
 - `--ki-icon-button-toggle-unselected-hover-overlay`: Hover wash for unselected filled and quiet toggles. Default: `var(--ki-surface-hover-overlay-inverse)`.
 - `--ki-icon-button-xl-icon-size`: Icon size at size xl (28px). Default: `var(--ki-space-9xl)`.
 - `--ki-icon-button-xl-size`: dimension used by the icon button component for xl box (56px square). Default: `var(--ki-space-16xl)`.

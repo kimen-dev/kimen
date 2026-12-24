@@ -150,3 +150,9 @@ Feature: ki-pagination navigates paged results
     Given an onmars pagination on page five with twelve pages
     When the user hovers a page arrow or a nearby page number
     Then the controls use the same neutral hover fill and ink
+
+  # S23
+  Scenario: A single result is counted in the singular
+    Given a load-more pagination in English and in Spanish showing the only result there is
+    When the counts appear
+    Then they read "Showing 1 of 1 result" and "Mostrando 1 de 1 resultado"

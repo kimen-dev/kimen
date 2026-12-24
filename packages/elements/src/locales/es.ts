@@ -479,6 +479,7 @@ const messages: LocaleMessages = {
     pageLabel: 'Página {page}',
     previousLabel: 'Página anterior',
     statusLabel: 'Mostrando {shown} de {total} resultados',
+    statusLabelOne: 'Mostrando {shown} de {total} resultado',
   },
   'ki-plan': {
     approvalLabel: 'Requiere aprobación',

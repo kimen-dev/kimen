@@ -18,7 +18,7 @@ The public surface and ButtonGroup handoff are in the [button contract](contract
 | Keyboard path         | S5                |                   |
 | Assistive-tech outcome | S6, S7, S13 |                   |
 | Form participation    | S8, S13 |                   |
-| Theming               | S9, S10, S11, S12 |                   |
+| Theming               | S9, S10, S11, S12, S14 |                   |
 
 ## Interpretations
 
@@ -32,9 +32,11 @@ The public surface and ButtonGroup handoff are in the [button contract](contract
 - Agent's choice, pending founder confirmation. Toggle mode uses a
   variant-specific palette independent of tone. The 3:1 state difference
   calls for an accent-filled selected ghost and a mid-emphasis secondary
-  fill. The icon button changes from round to rounded square, and the text
-  button goes from rounded square to pill. Shape remains visible with
-  reduced motion, which suppresses the transition.
+  fill. Shape remains visible with reduced motion, which suppresses the
+  transition.
+- Founder decision (2026-12-24). A selected toggle has round ends and an
+  unselected one is a rounded square, in the icon button as in the text
+  button. Before, the icon button used the two shapes the other way round.
 - Agent's choice, pending founder confirmation. ButtonGroup owns its
   `selection="single" | "multiple"` policy. Its separately tracked component
   can observe a direct toggle child's `ki-change` and set its children's
@@ -142,4 +144,11 @@ Feature: Persistent button selection
     When the form is reset
     Then the button stays pressed and contributes no form data
     And no activation or change is emitted
+
+  # S14
+  Scenario: Text and icon toggles take the same shape for the same state
+    Given a selected and an unselected toggle, each as a text button and as an icon button
+    When the toggles appear
+    Then both selected toggles have round ends
+    And both unselected toggles are rounded squares
 ```

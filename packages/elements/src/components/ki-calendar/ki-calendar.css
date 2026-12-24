@@ -28,6 +28,13 @@
   margin-block-end: var(--ki-layout-spacing-xl);
 }
 
+/* The two arrows wrap as one. */
+.period {
+  display: flex;
+  flex: none;
+  gap: var(--ki-layout-spacing-md);
+}
+
 h2 {
   flex-grow: 1;
   margin: 0;

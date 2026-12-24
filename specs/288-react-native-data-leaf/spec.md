@@ -226,6 +226,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S20 | Not applicable | Native rendering requires JavaScript. |
 | S21 | Adapted | Fragments contribute each of their children independently. A supplied child stays present until removed or hidden with `usePaginationSlotPresence(false)`. Generated controls return when no child remains present. The web uses its DOM slot contract. |
 | S22 | Adapted | Native arrows and numbers use common quaternary control paint. |
+| S23 | Applies | The count uses the singular wording for one result in both languages. |
 
 ### ki-calendar
 
@@ -250,6 +251,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S15 | Adapted | Narrow native month columns show dots and the overflow count. Full action names are available and overflow opens inline. |
 | S16 | Applies | The week title names the range of its days. |
 | S17 | Not applicable | The native week keeps a minimum day width and scrolls sideways. |
+| S18 | Not applicable | The native title takes its own line, so a long title never pushes the arrows apart. |
 
 ### ki-calendar-event
 
@@ -274,6 +276,7 @@ Calendar shares the CLDR 49 week-start resolver with Elements and native Date Pi
 | S15 | Applies | The calendar represents visible event declarations by their marks in narrow month columns. |
 | S16 | Not applicable | The calendar owns the period title. |
 | S17 | Not applicable | The native week keeps a minimum day width and scrolls sideways. |
+| S18 | Not applicable | The calendar owns the period controls. |
 
 
 ### ki-pagination landmarks

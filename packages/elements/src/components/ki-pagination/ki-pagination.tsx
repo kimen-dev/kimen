@@ -255,7 +255,10 @@ export class KiPagination {
     const known = shown !== undefined && total !== undefined;
     const complete = known && shown >= total;
     const status = known
-      ? text('statusLabel', this.statusLabel)
+      ? (total === 1 && this.statusLabel === 'Showing {shown} of {total} results'
+          ? text('statusLabelOne', 'Showing {shown} of {total} result')
+          : text('statusLabel', this.statusLabel)
+        )
           .replaceAll('{shown}', String(Math.min(shown, total)))
           .replaceAll('{total}', String(total))
       : '';

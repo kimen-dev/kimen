@@ -107,7 +107,10 @@ function PaginationMore({
   const complete = visible !== undefined && count !== undefined && visible >= count;
   const status =
     visible !== undefined && count !== undefined
-      ? localized('statusLabel', statusLabel)
+      ? (count === 1 && statusLabel === 'Showing {shown} of {total} results'
+          ? localized('statusLabelOne', 'Showing {shown} of {total} result')
+          : localized('statusLabel', statusLabel)
+        )
           .replaceAll('{shown}', String(Math.min(visible, count)))
           .replaceAll('{total}', String(count))
       : undefined;

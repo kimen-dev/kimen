@@ -474,7 +474,8 @@ const messages: LocaleMessages = {
     "nextLabel": "Next page",
     "pageLabel": "Page {page}",
     "previousLabel": "Previous page",
-    "statusLabel": "Showing {shown} of {total} results"
+    "statusLabel": "Showing {shown} of {total} results",
+    "statusLabelOne": "Showing {shown} of {total} result"
   },
   "ki-plan": {
     "approvalLabel": "Needs approval",

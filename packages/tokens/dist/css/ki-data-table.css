@@ -317,8 +317,8 @@
 --ki-icon-button-outline-selected-bg:var(--ki-surface-inverse-white);
 --ki-icon-button-outline-selected-fg:var(--ki-text-inverse-black);
 --ki-icon-button-outline-selected-border:var(--ki-outline-none);
---ki-icon-button-toggle-radius:var(--ki-radius-round);
---ki-icon-button-toggle-selected-radius:var(--ki-radius-component-md);
+--ki-icon-button-toggle-radius:var(--ki-radius-component-md);
+--ki-icon-button-toggle-selected-radius:var(--ki-radius-round);
 --ki-icon-button-toggle-unselected-hover-overlay:var(--ki-surface-hover-overlay-inverse);
 --ki-icon-button-primary-selected-bg:var(--ki-surface-primary-med-em);
 --ki-icon-button-primary-selected-fg:var(--ki-text-primary-on-primary);

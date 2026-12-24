@@ -1604,6 +1604,13 @@ const COMPONENT_REVIEW_015_SHARED_DELTAS = {
   fullSheetPages: { tenComponents: 403 },
 };
 
+// The 0.16 component review: its measured growth plus 128 B. Approved by the
+// founder on 2026-12-24.
+const COMPONENT_REVIEW_016_SHARED_DELTAS = {
+  mcpApps: { raw: 998, gzip: 209 },
+  mcpServer: { gzip: 253 },
+};
+
 export function deriveBundleSizeBudgets(components, scenes = []) {
   const limits = {
     mcpApps: { ...BASE_BUDGETS.mcpApps },
@@ -1760,6 +1767,7 @@ export function deriveBundleSizeBudgets(components, scenes = []) {
     NATIVE_REVIEW_T3_SHARED_DELTAS,
     RELEASE_015_SHARED_DELTAS,
     COMPONENT_REVIEW_015_SHARED_DELTAS,
+    COMPONENT_REVIEW_016_SHARED_DELTAS,
   ]) {
     for (const [target, deltas] of Object.entries(shared)) {
       for (const [metric, bytes] of Object.entries(deltas)) {

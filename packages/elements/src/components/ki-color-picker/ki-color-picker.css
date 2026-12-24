@@ -52,6 +52,10 @@
   }
 }
 
+:host(:disabled) .label {
+  color: var(--ki-select-disabled-label-fg);
+}
+
 [part="trigger"]:disabled {
   border-color: var(--ki-select-disabled-border);
   background-color: var(--ki-select-disabled-bg);

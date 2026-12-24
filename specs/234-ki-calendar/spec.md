@@ -130,13 +130,19 @@ Feature: ki-calendar shows scheduled events
     Given a week view 350 pixels wide
     When the calendar appears
     Then each day spans the width of the calendar
+
+  # S18
+  Scenario: The period arrows stay side by side while the controls wrap
+    Given a Spanish week view that spans two years in a frame too narrow for its controls
+    When the calendar appears
+    Then the previous and next arrows share one line
 ```
 
 ## Scenario family coverage
 
 | Family | Scenarios | Justification |
 | --- | --- | --- |
-| Core behavior | S1, S4, S6, S7, S10, S14, S15 | |
+| Core behavior | S1, S4, S6, S7, S10, S14, S15, S18 | |
 | Keyboard path | S2, S9, S11, S12, S13 | |
 | Assistive-tech outcome | S3, S4, S5, S8 | |
 | Theming | S5 | |

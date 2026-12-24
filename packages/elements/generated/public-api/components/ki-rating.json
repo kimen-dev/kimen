@@ -171,6 +171,14 @@
         "required": false,
         "type": null
       },
+      "--ki-input-disabled-label-fg": {
+        "default": null,
+        "deprecatedSince": null,
+        "description": "color used by the input component for disabled label foreground.",
+        "replacement": null,
+        "required": false,
+        "type": null
+      },
       "--ki-rating-disabled-fg": {
         "default": null,
         "deprecatedSince": null,

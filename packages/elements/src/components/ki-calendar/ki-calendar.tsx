@@ -514,26 +514,28 @@ export class KiCalendar {
           >
             {this.t('todayLabel')}
           </ki-button>
-          <ki-icon-button
-            size="sm"
-            variant="quaternary"
-            label={this.t('previousLabel')}
-            onClick={() => {
-              this.#changePeriod(-1);
-            }}
-          >
-            <ki-icon class="directional" name="chevron-left" />
-          </ki-icon-button>
-          <ki-icon-button
-            size="sm"
-            variant="quaternary"
-            label={this.t('nextLabel')}
-            onClick={() => {
-              this.#changePeriod(1);
-            }}
-          >
-            <ki-icon class="directional" name="chevron-right" />
-          </ki-icon-button>
+          <div class="period">
+            <ki-icon-button
+              size="sm"
+              variant="quaternary"
+              label={this.t('previousLabel')}
+              onClick={() => {
+                this.#changePeriod(-1);
+              }}
+            >
+              <ki-icon class="directional" name="chevron-left" />
+            </ki-icon-button>
+            <ki-icon-button
+              size="sm"
+              variant="quaternary"
+              label={this.t('nextLabel')}
+              onClick={() => {
+                this.#changePeriod(1);
+              }}
+            >
+              <ki-icon class="directional" name="chevron-right" />
+            </ki-icon-button>
+          </div>
           <ki-segmented-control
             size="sm"
             label={this.t('viewLabel')}

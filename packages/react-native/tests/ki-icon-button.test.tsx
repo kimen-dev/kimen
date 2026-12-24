@@ -390,13 +390,13 @@ it.each([
   expect(svgHost().props.bbWidth).toBe(width);
 });
 
-it('S19 preserves the onmars circular unselected and rounded-square selected icon toggle', async () => {
+it('S19 rounds the onmars icon toggle while selected, as the text toggle', async () => {
   await renderThemed(
     <KiIconButton toggle variant="outline" label={label}>
       <KiIcon name="x" />
     </KiIconButton>,
   );
-  expect(painted('togglebutton').borderRadius).toBeGreaterThanOrEqual(20);
-  await fireEvent.press(screen.getByRole('togglebutton', { name: label }));
   expect(painted('togglebutton').borderRadius).toBe(10);
+  await fireEvent.press(screen.getByRole('togglebutton', { name: label }));
+  expect(painted('togglebutton').borderRadius).toBeGreaterThanOrEqual(20);
 });
