@@ -42,6 +42,11 @@ test('Gitleaks extends the defaults and scopes its generic key exceptions', asyn
     'regexTarget = "match"',
     String.raw`paths = ['^changes/api/packages/adapter-a2ui\.json$', '^packages/adapter-a2ui/(?:src/coverage\.ts|tests/v1\.spec\.ts)$']`,
     String.raw`regexes = ['^metadataKey:[ \t]+\x27a2uiRendererCapabilities\x27$']`,
+    '[[rules.allowlists]]',
+    'condition = "AND"',
+    'regexTarget = "line"',
+    String.raw`paths = ['^packages/react-native/scripts/tokens/fixtures/css-reference\.json$']`,
+    String.raw`regexes = ['^(?:\r?\n)?[ \t]*"tokens(?:\.[a-z0-9]+)?\.css": "[0-9a-f]{64}",?[ \t]*\r?$']`,
   ]);
 });
 
@@ -56,6 +61,7 @@ test('Gitleaks clears the known literals and reports nearby credential-shaped ma
   const metadata = `metadataKey: '${rendererCapability}'`;
   const digestAssignment = `const PUBLISHED_TOKEN_DEPRECATIONS_SHA256 =\n  '${digest}';`;
   const declaration = `"/packages/@kimen~1elements/symbol/ChartSankeyLink": "${otherDigest}"`;
+  const stylesheets = `"tokens.css": "${otherDigest}",\n  "tokens.material3.css": "${otherDigest}"`;
   const fixtures = {
     'changes/api/fixture.json': `{\n  ${declaration},\n  "apiKey": "${otherDigest}"\n}\n`,
     'changes/api/packages/adapter-a2ui.json': `{"signature":"interface A2uiRendererCapabilities {\\n    readonly ${metadata};\\n}"}\n`,
@@ -65,6 +71,8 @@ test('Gitleaks clears the known literals and reports nearby credential-shaped ma
     'packages/adapter-a2ui/src/coverage.ts': `const capabilities = { ${metadata}, apiKey: '${otherDigest}' };\nconst other = { metadataKey: '${otherDigest}' };\n`,
     'packages/adapter-a2ui/tests/v1.spec.ts': `const expected = [{ ${metadata} }];\n`,
     'packages/adapter-a2ui/src/other.ts': `const other = { ${metadata} };\n`,
+    'packages/react-native/scripts/tokens/fixtures/css-reference.json': `{\n  ${stylesheets},\n  "apiKey": "${otherDigest}"\n}\n`,
+    'packages/react-native/scripts/tokens/fixtures/other.json': `{\n  ${stylesheets}\n}\n`,
   };
 
   await Promise.all(
@@ -103,6 +111,9 @@ test('Gitleaks clears the known literals and reports nearby credential-shaped ma
       'packages/adapter-a2ui/src/coverage.ts:generic-api-key:1',
       'packages/adapter-a2ui/src/coverage.ts:generic-api-key:2',
       'packages/adapter-a2ui/src/other.ts:generic-api-key:1',
+      'packages/react-native/scripts/tokens/fixtures/css-reference.json:generic-api-key:4',
+      'packages/react-native/scripts/tokens/fixtures/other.json:generic-api-key:2',
+      'packages/react-native/scripts/tokens/fixtures/other.json:generic-api-key:3',
       'scripts/gates/check-public-api.mjs:generic-api-key:3',
       'scripts/gates/other.mjs:generic-api-key:1',
     ],
