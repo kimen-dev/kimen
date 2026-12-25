@@ -44,7 +44,7 @@
         },
         "base-em": {
           "$value": "{ki.foundation.material3.palette.neutral-variant.50}",
-          "$description": "Neutral-variant tone 50, kept from the migrated value for visual continuity; the current M3 outline-variant dark role is tone 30 — retained pending founder review to avoid an unreviewed contrast sweep."
+          "$description": "Neutral-variant tone 50, kept from the migrated value for visual continuity; the current M3 outline-variant dark role is tone 30."
         },
         "primary-text-on-primary": {
           "$value": "{ki.foundation.migrated.themes-material3.color.brand.800}"

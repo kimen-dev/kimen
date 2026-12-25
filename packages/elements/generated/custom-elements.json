@@ -3742,12 +3742,12 @@
             },
             {
               "name": "--ki-avatar-group-xs-counter-font-size",
-              "description": "dimension used by the avatar group component for the xs counter text (synthesized 24px step following the avatar xs initials size, declared for founder review).",
+              "description": "dimension used by the avatar group component for the xs counter text (synthesized 24px step following the avatar xs initials size).",
               "default": "var(--ki-typography-size-caption-1)"
             },
             {
               "name": "--ki-avatar-group-xs-counter-padding-inline",
-              "description": "dimension used by the avatar group component for the xs counter inline padding (synthesized 24px step extending the verified 8/10/12/14 ramp, declared for founder review).",
+              "description": "dimension used by the avatar group component for the xs counter inline padding (synthesized 24px step extending the verified 8/10/12/14 ramp).",
               "default": "var(--ki-space-sm)"
             },
             {
@@ -3757,7 +3757,7 @@
             },
             {
               "name": "--ki-avatar-group-xxs-counter-font-size",
-              "description": "dimension used by the avatar group component for the xxs counter text: no counter exists on the 20px frame, so the value follows the avatar xxs initials step (synthesized, declared for founder review).",
+              "description": "dimension used by the avatar group component for the xxs counter text: no counter exists on the 20px frame, so the value follows the avatar xxs initials step (synthesized).",
               "default": "var(--ki-typography-size-caption-1)"
             },
             {
@@ -42628,7 +42628,7 @@
             },
             {
               "name": "--ki-text-warning-high-em",
-              "description": "Darkened 600->800 in the light-scheme SOURCES (badge AA on the base-em tint; 010 D2 contingency, founder sign-off at merge). Reaches three of four contexts: onmars light, material3 light AND material3 dark — m3 defines no info/warning overrides, so its dark inherits these values by cascade; only onmars dark is pinned by the dark-mode file.",
+              "description": "Darkened 600->800 in the light-scheme sources, so badge text reaches AA on the base-em tint. Reaches three of four contexts: onmars light, material3 light AND material3 dark — m3 defines no info/warning overrides, so its dark inherits these values by cascade; only onmars dark is pinned by the dark-mode file.",
               "default": "light-dark(var(--ki-color-warning-800),var(--ki-color-warning-300))"
             },
             {
@@ -68189,23 +68189,23 @@
             },
             {
               "name": "--ki-toast-backdrop-filter",
-              "description": "filter used by the toast component behind its surface, taken whole: none by default; a theme may blur here (document 2, rule 6; issue #342).",
+              "description": "filter used by the toast component behind its surface, taken whole: none by default; a theme may blur here.",
               "default": "none"
             },
             {
               "name": "--ki-toast-bg",
-              "description": "color used by the toast component for its flat raised surface (issue #353: surface-raised, the deprecated alias of surface.s1, so the step itself).",
+              "description": "color used by the toast component for its flat raised surface.",
               "default": "var(--ki-surface-s1)",
               "material3Default": "var(--ki-surface-s2)"
             },
             {
               "name": "--ki-toast-bg-image",
-              "description": "image used by the toast component over its background color: none by default; a theme may paint a gradient here (document 2, rule 6).",
+              "description": "image used by the toast component over its background color: none by default; a theme may paint a gradient here.",
               "default": "none"
             },
             {
               "name": "--ki-toast-border",
-              "description": "color used by the toast component for its hairline edge (issue #353).",
+              "description": "color used by the toast component for its hairline edge.",
               "default": "var(--ki-outline-low-em)",
               "material3Default": "var(--ki-outline-none)"
             },
@@ -68216,7 +68216,7 @@
             },
             {
               "name": "--ki-toast-danger-icon",
-              "description": "color used by the toast component for the danger tone icon: the tone lives in the icon alone (issue #353).",
+              "description": "color used by the toast component for the danger tone icon: the tone lives in the icon alone.",
               "default": "var(--ki-text-danger-high-em)"
             },
             {
@@ -68227,17 +68227,17 @@
             },
             {
               "name": "--ki-toast-fg",
-              "description": "color used by the toast component for the heading ink (issue #353).",
+              "description": "color used by the toast component for the heading ink.",
               "default": "var(--ki-text-high-em)"
             },
             {
               "name": "--ki-toast-gap",
-              "description": "dimension used by the toast component between icon, text, action and dismiss button (issue #353: 12px).",
+              "description": "dimension used by the toast component between icon, text, action and dismiss button.",
               "default": "var(--ki-space-xl)"
             },
             {
               "name": "--ki-toast-heading-font-family",
-              "description": "Font family for the toast heading (document 2, rule 6; issue #347). Override it to give toasts their own heading typeface.",
+              "description": "Font family for the toast heading. Override it to give toasts their own heading typeface.",
               "default": "var(--ki-typography-family-heading)"
             },
             {
@@ -68247,49 +68247,49 @@
             },
             {
               "name": "--ki-toast-info-icon",
-              "description": "color used by the toast component for the info tone icon: the tone lives in the icon alone (issue #353).",
+              "description": "color used by the toast component for the info tone icon: the tone lives in the icon alone.",
               "default": "var(--ki-text-info-high-em)"
             },
             {
               "name": "--ki-toast-message-fg",
-              "description": "color used by the toast component for the message ink (issue #353).",
+              "description": "color used by the toast component for the message ink.",
               "default": "var(--ki-text-med-em)"
             },
             {
               "name": "--ki-toast-neutral-icon",
-              "description": "color used by the toast component for the neutral tone icon: the tone lives in the icon alone (issue #353).",
+              "description": "color used by the toast component for the neutral tone icon: the tone lives in the icon alone.",
               "default": "var(--ki-text-high-em)"
             },
             {
               "name": "--ki-toast-padding",
-              "description": "dimension used by the toast component for its padding (issue #353: 12px).",
+              "description": "dimension used by the toast component for its padding.",
               "default": "var(--ki-space-xl)"
             },
             {
               "name": "--ki-toast-radius",
-              "description": "dimension used by the toast component for its corners (issue #353: 16px).",
+              "description": "dimension used by the toast component for its corners.",
               "default": "var(--ki-radius-big-component-xs)",
               "material3Default": "var(--ki-radius-component-xxs)"
             },
             {
               "name": "--ki-toast-shadow",
-              "description": "shadow used by the toast component for its elevation (issue #353: e4). The only theme-controlled shadow in the toast's box-shadow (document 2, rule 6).",
+              "description": "shadow used by the toast component for its elevation. The only theme-controlled shadow in the toast's box-shadow.",
               "default": "var(--ki-elevation-e4)",
               "material3Default": "var(--ki-elevation-e3)"
             },
             {
               "name": "--ki-toast-success-icon",
-              "description": "color used by the toast component for the success tone icon: the tone lives in the icon alone (issue #353).",
+              "description": "color used by the toast component for the success tone icon: the tone lives in the icon alone.",
               "default": "var(--ki-text-success-high-em)"
             },
             {
               "name": "--ki-toast-warning-icon",
-              "description": "color used by the toast component for the warning tone icon: the tone lives in the icon alone (issue #353).",
+              "description": "color used by the toast component for the warning tone icon: the tone lives in the icon alone.",
               "default": "var(--ki-text-warning-high-em)"
             },
             {
               "name": "--ki-toast-width",
-              "description": "dimension used by the toast component for the widest a toast gets (issue #353: 22.5rem).",
+              "description": "dimension used by the toast component for the widest a toast gets.",
               "default": "var(--ki-size-toast)"
             },
             {
@@ -68469,7 +68469,7 @@
           "cssProperties": [
             {
               "name": "--ki-toast-width",
-              "description": "dimension used by the toast component for the widest a toast gets (issue #353: 22.5rem).",
+              "description": "dimension used by the toast component for the widest a toast gets.",
               "default": "var(--ki-size-toast)"
             },
             {

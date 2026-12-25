@@ -1,13 +1,13 @@
 /** The five semantic tones of a toast. */
 export type KiToastTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
-/** Why a toast left, carried by `ki-dismiss` (issue #353). */
+/** Why a toast left, carried by `ki-dismiss`. */
 export interface KiToastDismissDetail {
   reason: 'timeout' | 'button' | 'escape' | 'action';
 }
 
 /**
- * The time a toast without a `duration` gets before it leaves (issue #353).
+ * The time a toast without a `duration` gets before it leaves.
  * A behavior constant, not a token: timing is an accessibility and
  * application decision, never a brand one.
  */
@@ -35,7 +35,7 @@ export function effectiveDuration(
 }
 
 /**
- * Live-region urgency per tone (issue #353): a danger toast interrupts,
+ * Live-region urgency per tone: a danger toast interrupts,
  * every other value is polite.
  */
 export function liveRoleForTone(tone: string | undefined): 'alert' | 'status' {

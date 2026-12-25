@@ -1027,7 +1027,7 @@
       },
       "toast": {
         "$value": "22.5rem",
-        "$description": "Width of a toast (issue #353): one size of its own, between the surface steps xs (20rem) and sm (24rem)."
+        "$description": "Width of a toast: one size of its own, between the surface steps xs (20rem) and sm (24rem)."
       },
       "conversation": {
         "max-width": {

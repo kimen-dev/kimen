@@ -12,7 +12,7 @@
         },
         "counter-font-size": {
           "$value": "{ki.typography.size.caption-1}",
-          "$description": "dimension used by the avatar group component for the xxs counter text: no counter exists on the 20px frame, so the value follows the avatar xxs initials step (synthesized, declared for founder review)."
+          "$description": "dimension used by the avatar group component for the xxs counter text: no counter exists on the 20px frame, so the value follows the avatar xxs initials step (synthesized)."
         }
       },
       "xs": {
@@ -22,11 +22,11 @@
         },
         "counter-padding-inline": {
           "$value": "{ki.space.sm}",
-          "$description": "dimension used by the avatar group component for the xs counter inline padding (synthesized 24px step extending the verified 8/10/12/14 ramp, declared for founder review)."
+          "$description": "dimension used by the avatar group component for the xs counter inline padding (synthesized 24px step extending the verified 8/10/12/14 ramp)."
         },
         "counter-font-size": {
           "$value": "{ki.typography.size.caption-1}",
-          "$description": "dimension used by the avatar group component for the xs counter text (synthesized 24px step following the avatar xs initials size, declared for founder review)."
+          "$description": "dimension used by the avatar group component for the xs counter text (synthesized 24px step following the avatar xs initials size)."
         }
       },
       "sm": {

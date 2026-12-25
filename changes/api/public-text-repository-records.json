@@ -1,0 +1,192 @@
+{
+  "baselineSha256": "12b866afec088c5480b1494c67ae8ed55213dfc9a0bf69a1d9a7edbb27dc43dd",
+  "baselineVersions": {
+    "@kimen/elements": "0.17.0",
+    "@kimen/tokens": "0.17.0"
+  },
+  "deltas": {
+    "/packages/@kimen~1elements/components/ki-avatar-group/cssProperties/--ki-avatar-group-xs-counter-font-size/description": {
+      "after": "3f1eae408a7e3f49920eac1241c969c548bee2c810623b49af5271b220e643b2",
+      "before": "c1ef59621feb8f8b7186376613252f57e9cc2f06899b94607934cac39cfde759"
+    },
+    "/packages/@kimen~1elements/components/ki-avatar-group/cssProperties/--ki-avatar-group-xs-counter-padding-inline/description": {
+      "after": "a3f64d1c7b4ccba9f087077b1f4f65f5c0c91b67708e76a24d0b2dc47063c20b",
+      "before": "bdd22cf0245ffda765cdf4c79ff149e340a70f7f155c17be86c5081580e3961d"
+    },
+    "/packages/@kimen~1elements/components/ki-avatar-group/cssProperties/--ki-avatar-group-xxs-counter-font-size/description": {
+      "after": "d8447118db465f80fe3e8cbe174d5241c5583675ef42841ad18149a3fc921ddf",
+      "before": "9fb629409f27ef7eaf9cb8b240e3253330943bd858a0a84313d4a93a847bf89d"
+    },
+    "/packages/@kimen~1elements/components/ki-meter/cssProperties/--ki-text-warning-high-em/description": {
+      "after": "de540535293163601e2b6b13ba6180e1113003002fb9872fc566aedaf74ed919",
+      "before": "c3793504c04644ebf60a1903cc2eec96fe311d0079bde05af000fbb1ac916c9d"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-backdrop-filter/description": {
+      "after": "69162efd2da0e786e5ac54fc6d280291cc0d1b37497e1fb02cec1bc696623f88",
+      "before": "febd210dc3616207337fa9a6cd13d49ccd963004a5f9eb09773513ecd9afded9"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-bg-image/description": {
+      "after": "681f82004ac24d43d6713fc498170e77ef9c08301c816e9bc7d3c8e22ce23c77",
+      "before": "8a2f261880b65c73fb0e4a8ba4ffbbfad04accb7cbdf804c2e1f33df27cb7014"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-bg/description": {
+      "after": "7e65c3d8da6f31df658162179ad724051ee3cd3594e991a0867cad5d78111864",
+      "before": "c9ebb785e9c4660a9c7936123d1f556a436cf36750b59a808bb4794fbc7ec4ee"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-border/description": {
+      "after": "f2317e345b62b7efa6d260f5a47761e942121486d3a0f850fcf99af962760f79",
+      "before": "8fa45a222099af94f9790ac52f46f58e92e3a44c9693e29720582a446d5cf27a"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-danger-icon/description": {
+      "after": "aa5798f2c13250e3f96b0ddfecf334face84318de81cc465321c455114518e8d",
+      "before": "513c088bd0d85f00b08f1791efd703c810d70eb87cb7ccad8c62c96f7487dda1"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-fg/description": {
+      "after": "16fead75a350af16d976f5d7903ba0201b4abbdfafbded5cf702e3ccbd8dbc74",
+      "before": "50bb4156b3382dc677f0b0a481d2784439ce34c30f6b1d45ca2bcb7fe089e600"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-gap/description": {
+      "after": "c9470ff10c97caccab99dce6b85fd715ea4142e8ac5e02a9adaa3a8450b2b030",
+      "before": "3140b2ff1f3a882e2f28692a4ca4b5a18b7020aec783f93b0c346e9effc01e5a"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-heading-font-family/description": {
+      "after": "c42844319b813df27528678649f5f54fd208895dd5fabd91f3f37ae7549b22d9",
+      "before": "56196f8bc79fb8867ad344f180746e17ca1d401362111814f963b3b24839abbb"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-info-icon/description": {
+      "after": "401a77b45a3e13fa7e32c5808b49c4a7f27ab00f18b6c6839afb4d87df81df67",
+      "before": "834975413da1bba125a96504864dc8140fa154664fc044d4cc681c3af96a9197"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-message-fg/description": {
+      "after": "9cf91d76b053962c7cf75929bb46896325054df4970c395243b2649dca738264",
+      "before": "24f0d5f17ad93fc557a9b6c218641837a303661320493975fa4c4201931b91d8"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-neutral-icon/description": {
+      "after": "29b3ef6c2b6d155190790a29a2fc97c65683f7fccfe44cac3f9dccf227df11bc",
+      "before": "898837fcff438182f4e090fcf9788de5ccff37381fbb4dd9cd1f34b9587bc0a4"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-padding/description": {
+      "after": "8ee818480d8dd81edfa09880c650cbd850ca2b7ed987ce234a7e23c3b25e450d",
+      "before": "2fa79ee57bed481c3fe03c1a8e2bc2d09bb690ebf59ab038139d467898350615"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-radius/description": {
+      "after": "2845ade288e4bc4bdf2406c6836b51497096f3e1d9323b14c88d3496ee7a9016",
+      "before": "81da9115a8283cff1de7089da47bdec5650c804e7304e1fae763894fb917733c"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-shadow/description": {
+      "after": "9a72f22c70c748b4d26b0118bf70c9d05489f071d18ca97ff542d6bbdcb62b0a",
+      "before": "3fe831894dafab2e774764230a2a59fe08eb73eb0bdb93600a0e02cae5d9a757"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-success-icon/description": {
+      "after": "3df74d78d0fe76a0bab3d4c7c7a2e15f04a5071da776d76b0969453e43f0b5df",
+      "before": "c7b1b3fb143843b019d95a54a304d66ce8b5dcdc54baf5051de69dc4991e73c4"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-warning-icon/description": {
+      "after": "404d544186f8ae2552618a2255a4f37aacfc3e81c01dab29d6d2fb2742749fd2",
+      "before": "52c376a1ca78826dfc33fc918c27a4b41b06b9443888d76d1dc0a00819343ee7"
+    },
+    "/packages/@kimen~1elements/components/ki-toast/cssProperties/--ki-toast-width/description": {
+      "after": "9450f79eafcc6f14887310544a8c2791c891d682f2ef496115dc2d40d2b2ea07",
+      "before": "0e1dbd64509a8705869776e54d55cc0b67da4d33f2b86d572ed69a6776f8dbac"
+    },
+    "/packages/@kimen~1elements/components/ki-toaster/cssProperties/--ki-toast-width/description": {
+      "after": "9450f79eafcc6f14887310544a8c2791c891d682f2ef496115dc2d40d2b2ea07",
+      "before": "0e1dbd64509a8705869776e54d55cc0b67da4d33f2b86d572ed69a6776f8dbac"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-avatar-group-xs-counter-font-size/description": {
+      "after": "3f1eae408a7e3f49920eac1241c969c548bee2c810623b49af5271b220e643b2",
+      "before": "c1ef59621feb8f8b7186376613252f57e9cc2f06899b94607934cac39cfde759"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-avatar-group-xs-counter-padding-inline/description": {
+      "after": "a3f64d1c7b4ccba9f087077b1f4f65f5c0c91b67708e76a24d0b2dc47063c20b",
+      "before": "bdd22cf0245ffda765cdf4c79ff149e340a70f7f155c17be86c5081580e3961d"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-avatar-group-xxs-counter-font-size/description": {
+      "after": "d8447118db465f80fe3e8cbe174d5241c5583675ef42841ad18149a3fc921ddf",
+      "before": "9fb629409f27ef7eaf9cb8b240e3253330943bd858a0a84313d4a93a847bf89d"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-text-info-high-em/description": {
+      "after": "de540535293163601e2b6b13ba6180e1113003002fb9872fc566aedaf74ed919",
+      "before": "c3793504c04644ebf60a1903cc2eec96fe311d0079bde05af000fbb1ac916c9d"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-text-warning-high-em/description": {
+      "after": "de540535293163601e2b6b13ba6180e1113003002fb9872fc566aedaf74ed919",
+      "before": "c3793504c04644ebf60a1903cc2eec96fe311d0079bde05af000fbb1ac916c9d"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-backdrop-filter/description": {
+      "after": "69162efd2da0e786e5ac54fc6d280291cc0d1b37497e1fb02cec1bc696623f88",
+      "before": "febd210dc3616207337fa9a6cd13d49ccd963004a5f9eb09773513ecd9afded9"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-bg-image/description": {
+      "after": "681f82004ac24d43d6713fc498170e77ef9c08301c816e9bc7d3c8e22ce23c77",
+      "before": "8a2f261880b65c73fb0e4a8ba4ffbbfad04accb7cbdf804c2e1f33df27cb7014"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-bg/description": {
+      "after": "7e65c3d8da6f31df658162179ad724051ee3cd3594e991a0867cad5d78111864",
+      "before": "c9ebb785e9c4660a9c7936123d1f556a436cf36750b59a808bb4794fbc7ec4ee"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-border/description": {
+      "after": "f2317e345b62b7efa6d260f5a47761e942121486d3a0f850fcf99af962760f79",
+      "before": "8fa45a222099af94f9790ac52f46f58e92e3a44c9693e29720582a446d5cf27a"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-danger-icon/description": {
+      "after": "aa5798f2c13250e3f96b0ddfecf334face84318de81cc465321c455114518e8d",
+      "before": "513c088bd0d85f00b08f1791efd703c810d70eb87cb7ccad8c62c96f7487dda1"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-fg/description": {
+      "after": "16fead75a350af16d976f5d7903ba0201b4abbdfafbded5cf702e3ccbd8dbc74",
+      "before": "50bb4156b3382dc677f0b0a481d2784439ce34c30f6b1d45ca2bcb7fe089e600"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-gap/description": {
+      "after": "c9470ff10c97caccab99dce6b85fd715ea4142e8ac5e02a9adaa3a8450b2b030",
+      "before": "3140b2ff1f3a882e2f28692a4ca4b5a18b7020aec783f93b0c346e9effc01e5a"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-heading-font-family/description": {
+      "after": "c42844319b813df27528678649f5f54fd208895dd5fabd91f3f37ae7549b22d9",
+      "before": "56196f8bc79fb8867ad344f180746e17ca1d401362111814f963b3b24839abbb"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-info-icon/description": {
+      "after": "401a77b45a3e13fa7e32c5808b49c4a7f27ab00f18b6c6839afb4d87df81df67",
+      "before": "834975413da1bba125a96504864dc8140fa154664fc044d4cc681c3af96a9197"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-message-fg/description": {
+      "after": "9cf91d76b053962c7cf75929bb46896325054df4970c395243b2649dca738264",
+      "before": "24f0d5f17ad93fc557a9b6c218641837a303661320493975fa4c4201931b91d8"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-neutral-icon/description": {
+      "after": "29b3ef6c2b6d155190790a29a2fc97c65683f7fccfe44cac3f9dccf227df11bc",
+      "before": "898837fcff438182f4e090fcf9788de5ccff37381fbb4dd9cd1f34b9587bc0a4"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-padding/description": {
+      "after": "8ee818480d8dd81edfa09880c650cbd850ca2b7ed987ce234a7e23c3b25e450d",
+      "before": "2fa79ee57bed481c3fe03c1a8e2bc2d09bb690ebf59ab038139d467898350615"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-radius/description": {
+      "after": "2845ade288e4bc4bdf2406c6836b51497096f3e1d9323b14c88d3496ee7a9016",
+      "before": "81da9115a8283cff1de7089da47bdec5650c804e7304e1fae763894fb917733c"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-shadow/description": {
+      "after": "9a72f22c70c748b4d26b0118bf70c9d05489f071d18ca97ff542d6bbdcb62b0a",
+      "before": "3fe831894dafab2e774764230a2a59fe08eb73eb0bdb93600a0e02cae5d9a757"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-success-icon/description": {
+      "after": "3df74d78d0fe76a0bab3d4c7c7a2e15f04a5071da776d76b0969453e43f0b5df",
+      "before": "c7b1b3fb143843b019d95a54a304d66ce8b5dcdc54baf5051de69dc4991e73c4"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-warning-icon/description": {
+      "after": "404d544186f8ae2552618a2255a4f37aacfc3e81c01dab29d6d2fb2742749fd2",
+      "before": "52c376a1ca78826dfc33fc918c27a4b41b06b9443888d76d1dc0a00819343ee7"
+    },
+    "/packages/@kimen~1tokens/tokens/--ki-toast-width/description": {
+      "after": "9450f79eafcc6f14887310544a8c2791c891d682f2ef496115dc2d40d2b2ea07",
+      "before": "0e1dbd64509a8705869776e54d55cc0b67da4d33f2b86d572ed69a6776f8dbac"
+    }
+  },
+  "packages": [
+    "@kimen/elements",
+    "@kimen/tokens"
+  ],
+  "reason": "Published descriptions drop issue numbers, design document citations and approval notes",
+  "release": "patch",
+  "schemaVersion": 3
+}

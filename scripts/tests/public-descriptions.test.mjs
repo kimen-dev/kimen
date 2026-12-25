@@ -13,7 +13,7 @@ const ts = createRequire(import.meta.url)('typescript');
 // this repository. A published description must read on its own.
 const internal = new RegExp(
   [
-    String.raw`\bspecs? \d{3}\b`,
+    String.raw`\b[Ss]pecs? \d{3}\b`,
     String.raw`\bspecs/\d{3}`,
     String.raw`\b\d{3}-ki-[a-z]`,
     '@spec:',
@@ -21,6 +21,12 @@ const internal = new RegExp(
     String.raw`\bresearch D\d+\b`,
     String.raw`\bArt(?:icle|\.) ?[IVX]+\b`,
     String.raw`\b[Cc]onstitution`,
+    // Issue numbers, the design documents and approvals are records of this
+    // repository too: "issue #353", "document 2, rule 6", "founder review".
+    String.raw`\b[Ii]ssues? #\d+`,
+    String.raw`\b[Dd]ocument \d\b`,
+    String.raw`\b[Ff]ounder\b`,
+    String.raw`\b\d{3} D\d{1,2}\b`,
     // Scenario and decision identifiers in the shapes a citation takes:
     // `(S12)`, `S1-S4)`, `S12:`, `S12/SC-006`, `(D4)`, `D4, D5)`.
     String.raw`\(S\d{1,2}\b`,

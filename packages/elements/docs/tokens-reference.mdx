@@ -799,7 +799,7 @@ every component at once.
 | `--ki-text-danger-med-em` | `#ce264c` | semantic color for text danger med em. The shared ramp step reads under 4.5:1 on the light surfaces (s0-s2), so onmars v2 and Material 3 light set a darker ink of the same hue that reaches 4.5:1 or more on s0-s2 in both schemes (gate: check-contrast). A theme that keeps the ramp step uses it for large text (24px, or 18.66px bold), icons and decoration only. |
 | `--ki-text-high-em` | `#181613` | semantic color for text high em. |
 | `--ki-text-info-base-em` | `#dff3ff` | semantic color for text info base em. |
-| `--ki-text-info-high-em` | `#085268` | Darkened 600->800 in the light-scheme SOURCES (badge AA on the base-em tint; 010 D2 contingency, founder sign-off at merge). Reaches three of four contexts: onmars light, material3 light AND material3 dark — m3 defines no info/warning overrides, so its dark inherits these values by cascade; only onmars dark is pinned by the dark-mode file. |
+| `--ki-text-info-high-em` | `#085268` | Darkened 600->800 in the light-scheme sources, so badge text reaches AA on the base-em tint. Reaches three of four contexts: onmars light, material3 light AND material3 dark — m3 defines no info/warning overrides, so its dark inherits these values by cascade; only onmars dark is pinned by the dark-mode file. |
 | `--ki-text-info-low-em` | `#25768f` | semantic color for text info low em. The shared ramp step reads under 4.5:1 on the light surfaces (s0-s2), so onmars v2 and Material 3 light set a readable ink of the same hue: 4.5:1 or more on s0-s2 in both schemes (gate: check-contrast). A theme that keeps the ramp step uses it for large text (24px, or 18.66px bold), icons and decoration only. |
 | `--ki-text-info-med-em` | `#0c7697` | semantic color for text info med em. The shared ramp step reads under 4.5:1 on the light surfaces (s0-s2), so onmars v2 and Material 3 light set a darker ink of the same hue that reaches 4.5:1 or more on s0-s2 in both schemes (gate: check-contrast). A theme that keeps the ramp step uses it for large text (24px, or 18.66px bold), icons and decoration only. |
 | `--ki-text-inverse-black` | `#ffffff` | semantic color for text inverse black. |
@@ -832,7 +832,7 @@ every component at once.
 | `--ki-text-text-on-neutral` | `#ffffff` | semantic color for text text on neutral. |
 | `--ki-text-tooltip-inverse` | `#f9f7f4` | Content ink on the inverse tooltip surface. |
 | `--ki-text-warning-base-em` | `#fdeace` | semantic color for text warning base em. |
-| `--ki-text-warning-high-em` | `#945b05` | Darkened 600->800 in the light-scheme SOURCES (badge AA on the base-em tint; 010 D2 contingency, founder sign-off at merge). Reaches three of four contexts: onmars light, material3 light AND material3 dark — m3 defines no info/warning overrides, so its dark inherits these values by cascade; only onmars dark is pinned by the dark-mode file. |
+| `--ki-text-warning-high-em` | `#945b05` | Darkened 600->800 in the light-scheme sources, so badge text reaches AA on the base-em tint. Reaches three of four contexts: onmars light, material3 light AND material3 dark — m3 defines no info/warning overrides, so its dark inherits these values by cascade; only onmars dark is pinned by the dark-mode file. |
 | `--ki-text-warning-low-em` | `#99610c` | semantic color for text warning low em. The shared ramp step reads under 4.5:1 on the light surfaces (s0-s2), so onmars v2 and Material 3 light set a readable ink of the same hue: 4.5:1 or more on s0-s2 in both schemes (gate: check-contrast). A theme that keeps the ramp step uses it for large text (24px, or 18.66px bold), icons and decoration only. |
 | `--ki-text-warning-med-em` | `#9b6009` | semantic color for text warning med em. The shared ramp step reads under 4.5:1 on the light surfaces (s0-s2), so onmars v2 and Material 3 light set a darker ink of the same hue that reaches 4.5:1 or more on s0-s2 in both schemes (gate: check-contrast). A theme that keeps the ramp step uses it for large text (24px, or 18.66px bold), icons and decoration only. |
 | `--ki-text-white` | `#ffffff` | semantic color for text white. |
@@ -1140,10 +1140,10 @@ aliases is recomputed only on the root and on theme roots.
 | `--ki-avatar-group-xl-counter-font-size` | `1.125rem` | dimension used by the avatar group component for the xl counter text (title_2 18px on the 56px frame). |
 | `--ki-avatar-group-xl-counter-padding-inline` | `0.875rem` | dimension used by the avatar group component for the xl counter inline padding (Space/2xl 14px on the 56px frame). |
 | `--ki-avatar-group-xl-overlap` | `0.75rem` | dimension used by the avatar group component for the xl member overlap (the exact -12px on the 56px Avatar_group frame 10090:2973). |
-| `--ki-avatar-group-xs-counter-font-size` | `0.6875rem` | dimension used by the avatar group component for the xs counter text (synthesized 24px step following the avatar xs initials size, declared for founder review). |
-| `--ki-avatar-group-xs-counter-padding-inline` | `0.375rem` | dimension used by the avatar group component for the xs counter inline padding (synthesized 24px step extending the verified 8/10/12/14 ramp, declared for founder review). |
+| `--ki-avatar-group-xs-counter-font-size` | `0.6875rem` | dimension used by the avatar group component for the xs counter text (synthesized 24px step following the avatar xs initials size). |
+| `--ki-avatar-group-xs-counter-padding-inline` | `0.375rem` | dimension used by the avatar group component for the xs counter inline padding (synthesized 24px step extending the verified 8/10/12/14 ramp). |
 | `--ki-avatar-group-xs-overlap` | `0.125rem` | Overlap between xs avatars. 2px keeps the initials of the next 24px member clear. |
-| `--ki-avatar-group-xxs-counter-font-size` | `0.6875rem` | dimension used by the avatar group component for the xxs counter text: no counter exists on the 20px frame, so the value follows the avatar xxs initials step (synthesized, declared for founder review). |
+| `--ki-avatar-group-xxs-counter-font-size` | `0.6875rem` | dimension used by the avatar group component for the xxs counter text: no counter exists on the 20px frame, so the value follows the avatar xxs initials step (synthesized). |
 | `--ki-avatar-group-xxs-counter-padding-inline` | `0.5rem` | Inline padding for the xxs overflow counter. Allow room for the plus sign clear of the adjacent avatar. |
 | `--ki-avatar-group-xxs-overlap` | `0.125rem` | Overlap between xxs avatars. 2px keeps the initials of the next 20px member clear. |
 
@@ -4361,26 +4361,26 @@ aliases is recomputed only on the root and on theme roots.
 
 | Token | Value (onmars light) | Description |
 | --- | --- | --- |
-| `--ki-toast-backdrop-filter` | `none` | filter used by the toast component behind its surface, taken whole: none by default; a theme may blur here (document 2, rule 6; issue #342). |
-| `--ki-toast-bg` | `#f9f7f4` | color used by the toast component for its flat raised surface (issue #353: surface-raised, the deprecated alias of surface.s1, so the step itself). |
-| `--ki-toast-bg-image` | `none` | image used by the toast component over its background color: none by default; a theme may paint a gradient here (document 2, rule 6). |
-| `--ki-toast-border` | `rgba(24, 22, 19, 0.1)` | color used by the toast component for its hairline edge (issue #353). |
+| `--ki-toast-backdrop-filter` | `none` | filter used by the toast component behind its surface, taken whole: none by default; a theme may blur here. |
+| `--ki-toast-bg` | `#f9f7f4` | color used by the toast component for its flat raised surface. |
+| `--ki-toast-bg-image` | `none` | image used by the toast component over its background color: none by default; a theme may paint a gradient here. |
+| `--ki-toast-border` | `rgba(24, 22, 19, 0.1)` | color used by the toast component for its hairline edge. |
 | `--ki-toast-border-width` | `1px` | dimension used by the toast component for its hairline edge. |
-| `--ki-toast-danger-icon` | `#c21a45` | color used by the toast component for the danger tone icon: the tone lives in the icon alone (issue #353). |
+| `--ki-toast-danger-icon` | `#c21a45` | color used by the toast component for the danger tone icon: the tone lives in the icon alone. |
 | `--ki-toast-dismiss-fg` | `#181613` | Foreground of the toast dismiss glyph. |
-| `--ki-toast-fg` | `#181613` | color used by the toast component for the heading ink (issue #353). |
-| `--ki-toast-gap` | `0.75rem` | dimension used by the toast component between icon, text, action and dismiss button (issue #353: 12px). |
-| `--ki-toast-heading-font-family` | `'Instrument Sans', system-ui, sans-serif` | Font family for the toast heading (document 2, rule 6; issue #347). Override it to give toasts their own heading typeface. |
+| `--ki-toast-fg` | `#181613` | color used by the toast component for the heading ink. |
+| `--ki-toast-gap` | `0.75rem` | dimension used by the toast component between icon, text, action and dismiss button. |
+| `--ki-toast-heading-font-family` | `'Instrument Sans', system-ui, sans-serif` | Font family for the toast heading. Override it to give toasts their own heading typeface. |
 | `--ki-toast-icon-size` | `1.25rem` | dimension used by the toast component for the tone icon. |
-| `--ki-toast-info-icon` | `#085268` | color used by the toast component for the info tone icon: the tone lives in the icon alone (issue #353). |
-| `--ki-toast-message-fg` | `#5e5953` | color used by the toast component for the message ink (issue #353). |
-| `--ki-toast-neutral-icon` | `#181613` | color used by the toast component for the neutral tone icon: the tone lives in the icon alone (issue #353). |
-| `--ki-toast-padding` | `0.75rem` | dimension used by the toast component for its padding (issue #353: 12px). |
-| `--ki-toast-radius` | `16px` | dimension used by the toast component for its corners (issue #353: 16px). |
-| `--ki-toast-shadow` | `0 4px 12px 0 rgba(24, 22, 19, 0.07), 0 20px 44px 0 rgba(24, 22, 19, 0.12), 0 18px 40px 0 transparent` | shadow used by the toast component for its elevation (issue #353: e4). The only theme-controlled shadow in the toast's box-shadow (document 2, rule 6). |
-| `--ki-toast-success-icon` | `#2c6a2b` | color used by the toast component for the success tone icon: the tone lives in the icon alone (issue #353). |
-| `--ki-toast-warning-icon` | `#945b05` | color used by the toast component for the warning tone icon: the tone lives in the icon alone (issue #353). |
-| `--ki-toast-width` | `22.5rem` | dimension used by the toast component for the widest a toast gets (issue #353: 22.5rem). |
+| `--ki-toast-info-icon` | `#085268` | color used by the toast component for the info tone icon: the tone lives in the icon alone. |
+| `--ki-toast-message-fg` | `#5e5953` | color used by the toast component for the message ink. |
+| `--ki-toast-neutral-icon` | `#181613` | color used by the toast component for the neutral tone icon: the tone lives in the icon alone. |
+| `--ki-toast-padding` | `0.75rem` | dimension used by the toast component for its padding. |
+| `--ki-toast-radius` | `16px` | dimension used by the toast component for its corners. |
+| `--ki-toast-shadow` | `0 4px 12px 0 rgba(24, 22, 19, 0.07), 0 20px 44px 0 rgba(24, 22, 19, 0.12), 0 18px 40px 0 transparent` | shadow used by the toast component for its elevation. The only theme-controlled shadow in the toast's box-shadow. |
+| `--ki-toast-success-icon` | `#2c6a2b` | color used by the toast component for the success tone icon: the tone lives in the icon alone. |
+| `--ki-toast-warning-icon` | `#945b05` | color used by the toast component for the warning tone icon: the tone lives in the icon alone. |
+| `--ki-toast-width` | `22.5rem` | dimension used by the toast component for the widest a toast gets. |
 
 ### `ki-toaster`
 
