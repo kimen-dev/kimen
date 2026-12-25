@@ -9,41 +9,134 @@ are generated through [the release pull request](./docs/releasing.md).
 
 ## [0.17.0] - 2026-12-24
 
+### Added
+
+- **elements:** `ki-time-slot-picker` exposes `validity` and `validationMessage` ([#928](https://github.com/kimen-dev/kimen/pull/928))
+
+### Changed
+
+- **tokens, elements, react-native:** a selected `ki-icon-button` toggle is round and an unselected one is a rounded square, as in `ki-button`. The two shapes were the other way round ([#928](https://github.com/kimen-dev/kimen/pull/928))
+
 ### Fixed
 
-- close the 0.16 component review ([#928](https://github.com/kimen-dev/kimen/pull/928))
+- **elements, react-native:** `ki-pagination` counts a single result in the singular ([#928](https://github.com/kimen-dev/kimen/pull/928))
+- **elements, react-native:** the label of a disabled `ki-number-input`, `ki-slider`, `ki-rating` or `ki-color-picker` dims with the control ([#928](https://github.com/kimen-dev/kimen/pull/928))
+- **elements:** the period arrows of `ki-calendar` stay side by side when its controls wrap ([#928](https://github.com/kimen-dev/kimen/pull/928))
+- **elements:** the retry action of `ki-tool-call` has an outline in Material 3 ([#928](https://github.com/kimen-dev/kimen/pull/928))
 
 ## [0.16.0] - 2026-12-23
 
+### Added
+
+- **elements:** `ki-video` says when it cannot load or play, with a localizable `error-label` and a `status` part ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements:** `ki-slider`, `ki-rating`, `ki-color-picker`, `ki-list` and `ki-file-upload` gain `validity`, `validationMessage`, `willValidate`, `checkValidity()` and `reportValidity()`. `ki-combobox`, `ki-number-input` and `ki-date-picker` gain `validity`, `validationMessage` and `willValidate` ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements, react-native:** `ki-time-input` reads shorthand times such as `9`, `930`, `21.15` or `9 pm`. Without a day period the hour is read on the 24-hour clock ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements:** `ki-data-table` accepts numeric row ids, which selection, events and actions report as text ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements, react-native:** `value` and `delta` of `ki-stat` accept a number or a string, and text that is not one number (`12,5`, `n/a`) shows as written ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **tokens, elements:** `--ki-prompt-input-disabled-slot-opacity` dims the tools slotted in a disabled `ki-prompt-input` ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements, react-native:** the locale packs gain `selectionCountLabelOne`, `resultsLabelOne`, `countLabelOne` and `showInternalLabelOne`, so a count of one reads in the singular in English and Spanish. A pack without them keeps the English singular ([#925](https://github.com/kimen-dev/kimen/pull/925))
+
+### Changed
+
+- **elements:** `ki-select` commits the highlighted option when Tab or Shift+Tab leaves the open list. Before, the highlight was discarded ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements, react-native:** deleting the text of a single `ki-combobox` and leaving the field, or pressing Enter, empties it instead of restoring the last choice ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements, react-native:** searches in `ki-combobox`, `ki-menu`, `ki-conversation-list`, `ki-transcript` and the mentions of `ki-prompt-input` ignore accents. `ki-combobox` still offers a free entry that differs only by an accent ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements:** `ki-data-table` search ignores case and accents and matches the text as displayed ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements, react-native:** `ki-tool-call` writes a rounded duration in the page's language: `locale` no longer defaults to `en` ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements, react-native:** `ki-file-card`, `ki-terminal` and `ki-rating` write decimals in the page's language on the web, and the native `ki-rating` follows the device's ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements, react-native:** `ki-menu-item` prints its shortcut with the platform's keys, such as `⌘` or `Ctrl` ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements, react-native:** `ki-pagination` removes the load-more button once every result is shown and moves its focus to the count ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements:** open modal dialogs, drawers, lightboxes and command palettes lock the page scroll ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements, react-native:** `ki-calendar` heads the week view with its range. On the web it lists the days one under another in narrow containers ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **tokens, elements, react-native:** a partial `ki-checkbox` takes the fill and mark of a checked one, and the selection marks of `ki-list` and `ki-tree` follow `ki-checkbox` and `ki-radio`, as those of `ki-table` and `ki-data-table` do on the web ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **tokens, elements:** the elevated `ki-card` stands out from the page, `ki-avatar-group` overlaps by 2 px instead of 8 px at `xxs` and `xs`, and `ki-meter` gauge readings stand on the page without a plate ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **tokens, elements, react-native:** disabled `ki-combobox`, `ki-date-picker`, `ki-file-upload` and `ki-code-input` take the treatment of `ki-input`, field labels share its label ink, and the label of a disabled `ki-radio` reads apart from an enabled one ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **tokens, elements:** in Material 3 the `ki-sources` summary is a small button with a chevron instead of the native disclosure ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements:** in Spanish, the clear actions of `ki-data-table` and `ki-filter-bar` read "Quitar selección" and "Quitar filtros" ([#925](https://github.com/kimen-dev/kimen/pull/925))
+
 ### Fixed
 
-- close the 0.15 component review ([#925](https://github.com/kimen-dev/kimen/pull/925))
-- **security:** ignore the plist advisory that 3.1.1 cannot reach ([#921](https://github.com/kimen-dev/kimen/pull/921))
-- **security:** ignore the domutils and wcmatch advisories Kimen cannot reach ([#924](https://github.com/kimen-dev/kimen/pull/924))
+- **elements:** a vetoed `ki-close` holds over repeated Escape presses and back gestures in `ki-dialog` and `ki-drawer`, and reports `escape` ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements:** a non-modal `ki-drawer` returns focus to its opener when it closes with focus inside ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements, react-native:** a `ki-checkbox` with its own `name` inside a `ki-checkbox-group` without one submits it ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements:** `ki-writing-assistant` keeps its pending suggestion when it moves in the document ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements:** the delete dialog of `ki-conversation-list` shows the title and no internal identifier ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements:** `ki-progress` circular, `ki-context-meter` and the spinners of `ki-button` and `ki-icon-button` paint the arc they stand for at every size ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements:** `ki-chart` keeps date labels inside the plot, fits funnel and sankey drawings in narrow cards and never names a donut or funnel part 100 % or 0 % unless it is ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements:** `ki-app-shell` fits the window with enlarged text and aside content, and its mobile drawer shows a collapsed sidebar expanded ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements:** `ki-stepper` wraps long titles when stacked, `ki-badge` truncates a label longer than its container, `ki-menu` keeps a gap from the window edge and a `ki-link` underlined on hover no longer grows its line ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements, react-native:** the counter of `ki-mobile-nav-item` no longer covers the icon, and `ki-copy-button` paints `variant="outline"` as the outline button ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements:** `ki-combobox` and `ki-date-picker` errors carry the error symbol of the other fields, the neutral `ki-toast` has an information glyph and a failed `ki-workflow-node` has an icon ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **elements, react-native:** `ki-time-slot-picker` writes its summary range in the time format of its buttons ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **tokens, elements:** in Material 3 a disabled `ki-tab` no longer looks hovered, and `ki-board`, `ki-diagram`, `ki-test-results` and `ki-transcript` recover the space between their parts ([#925](https://github.com/kimen-dev/kimen/pull/925))
+- **animation:** `ki-scene-analogy`, `ki-scene-ladder` and `ki-scene-code-morph` no longer shrink long text below a legible size: it truncates or takes a wider line, and the scene description keeps the complete text ([#925](https://github.com/kimen-dev/kimen/pull/925))
 
 ## [0.15.0] - 2026-12-21
 
+### Added
+
+- **tokens, elements:** the prompt input's Send and Stop buttons take their own tokens (`--ki-prompt-input-send-*`, `--ki-prompt-input-stop-*`, `--ki-prompt-input-action-radius`), which default to the primary neutral button, and paint a disabled state of their own ([#915](https://github.com/kimen-dev/kimen/pull/915))
+- **tokens, elements:** `--ki-list-border-color` sets a list's edge apart from the card's ([#915](https://github.com/kimen-dev/kimen/pull/915))
+
+### Changed
+
+- **tokens, elements, react-native:** Material 3 empty states are transparent with a 24 px inset, as in onmars ([#913](https://github.com/kimen-dev/kimen/pull/913))
+- **tokens, elements, react-native:** in increased contrast, cards, lists, tables, stats, sources and tool calls draw stronger edges. The same tokens strengthen the onmars workflow canvas and nodes and the Material 3 diagram border ([#915](https://github.com/kimen-dev/kimen/pull/915))
+- **elements, react-native:** a disabled FAB menu paints like the other disabled controls. In onmars light its ground goes from `#1d1a16` to `#ebe7e1` and its ink from white to `#cbc7bf` ([#914](https://github.com/kimen-dev/kimen/pull/914))
+- **elements, react-native:** chart bars reserve room for localized tick labels at large text sizes ([#915](https://github.com/kimen-dev/kimen/pull/915))
+- **react-native:** a theme set up with a manual provider also needs the `ki-counter` group for counted navigation items, `ki-spinner` for lazy tree branches and the groups the notification centre composes. The generated GenUI registry already includes them ([#914](https://github.com/kimen-dev/kimen/pull/914))
+- **react-native:** the time-slot picker and the wizard are built from the real select, segmented control, stepper and button. The time-slot picker grows from 5.3 kB to 22.7 kB gzip; its startup stays at 10.1 kB because the composed controls load deferred ([#913](https://github.com/kimen-dev/kimen/pull/913))
+- **react-native:** the progress fill reaches at least 5.26:1 against its track in every theme, scheme and contrast ([#913](https://github.com/kimen-dev/kimen/pull/913))
+
 ### Fixed
 
-- settle press transforms and run the gallery on expo go react native ([#909](https://github.com/kimen-dev/kimen/pull/909))
-- **react-native:** close the native design review for feedback and forms ([#913](https://github.com/kimen-dev/kimen/pull/913))
-- **react-native:** close the native design review for actions, overlays and navigation ([#914](https://github.com/kimen-dev/kimen/pull/914))
-- **react-native:** close the native design review for data, layout, charts and ai ([#915](https://github.com/kimen-dev/kimen/pull/915))
+- **react-native:** toasts are placed against the window and take the safe-area width up to 360 dp, instead of collapsing to about 112 dp ([#913](https://github.com/kimen-dev/kimen/pull/913))
+- **react-native:** a read-only rating no longer submits its value, also when it turns read-only inside a form ([#913](https://github.com/kimen-dev/kimen/pull/913))
+- **react-native:** the number input no longer throws on iOS, where Hermes lacks `Intl.NumberFormat#formatToParts` ([#913](https://github.com/kimen-dev/kimen/pull/913))
+- **react-native:** every finding of the on-device design review is closed. By family:
+  - forms: select tint and Material 3 indicator, search panel elevation and large text, disabled sliders, date picker and time input under a disabled fieldset, input affixes at 200 % text, one error glyph and count row for every field ([#913](https://github.com/kimen-dev/kimen/pull/913))
+  - actions, media and navigation: attached button groups keep their face height, secondary and tertiary buttons and the FAB get increased-contrast edges, avatars scale at 200 % text without overlapping, tab indicator, stepper connectors, tree loading and disabled states ([#914](https://github.com/kimen-dev/kimen/pull/914))
+  - overlays: menu focus ring and keyboard-aware height, popover arrow, dialog actions, Material 3 checked menu rows ([#914](https://github.com/kimen-dev/kimen/pull/914))
+  - data, charts and AI: calendar column alignment, table frame and selected rows, the filter bar's search field, a prompt input that wraps at the editor width, confirmation and plan built from the real warning and stepper ([#915](https://github.com/kimen-dev/kimen/pull/915))
+- the native component gallery opens in Expo Go for SDK 58 again ([#909](https://github.com/kimen-dev/kimen/pull/909))
+
+### Known issues
+
+- **react-native:** a mention in the prompt composer is underlined, not outlined as in the design: native inline text has no range geometry to draw the outline yet.
 
 ## [0.14.0] - 2026-12-19
 
+### Added
+
+- **tokens, elements, react-native:** `ki-chart` takes `compact`, a shorter plot with filled rankings and the data action at the end; `--ki-chart-ranked-fill-radius` rounds the ranked fill ([#904](https://github.com/kimen-dev/kimen/pull/904))
+- **elements, react-native:** `ki-filter-bar` takes `quick`, which shows the filter choices as chips, and an `actions` slot at the end of the bar ([#904](https://github.com/kimen-dev/kimen/pull/904))
+- **elements:** `ki-artifact` takes a `subtitle` and the `before-download` and `after-download` slots, and `ki-conversation-list` exposes the `open` and `title` parts ([#904](https://github.com/kimen-dev/kimen/pull/904))
+- **catalog, emitter:** the page blocks gain optional keys: `custom-error` in Settings, `headingLevel` in States, one to three plans in Pricing, typed, sortable and paged columns in Dashboard, cited segments in Report, quick filters, badge tones and an overflow menu in ListDetail, switches and closed object schemas in CreateRecord, and an artifact with versions in AgentWorkspace ([#904](https://github.com/kimen-dev/kimen/pull/904))
+- **docs:** every page block has its own page, with a live preview, its JSON spec, the host contract and accessibility notes ([#900](https://github.com/kimen-dev/kimen/pull/900))
+
+### Changed
+
+- **tokens:** the fifth chart series, `--ki-color-chart-5`, darkens in light from `#b98717` to `#b48217`, which reaches 3:1 against the card ([#902](https://github.com/kimen-dev/kimen/pull/902))
+- **tokens, elements:** text typed in a small field grows from 12 to 13 px (`--ki-input-sm-font-size`). Touch devices keep the 16 px minimum ([#902](https://github.com/kimen-dev/kimen/pull/902))
+- **tokens, elements:** `ki-file-upload` rows are transparent in onmars ([#902](https://github.com/kimen-dev/kimen/pull/902))
+- **elements:** bar lists in Material 3 use the first series colour instead of the neutral one ([#902](https://github.com/kimen-dev/kimen/pull/902))
+- **elements:** the `ki-meter` gauge grows up to 200 px, so a four-digit reading stays on one line above the arc ([#902](https://github.com/kimen-dev/kimen/pull/902))
+- **catalog:** the ten page blocks follow the current design system in layout, typography and actions ([#904](https://github.com/kimen-dev/kimen/pull/904))
+
 ### Fixed
 
-- green security and mutation jobs on main — css-what ignores, stale wrapper pin ([#888](https://github.com/kimen-dev/kimen/pull/888))
-- design review train against the newest design system ([#899](https://github.com/kimen-dev/kimen/pull/899))
-- design review train 2 (upgrade props, page blocks, charts) ([#900](https://github.com/kimen-dev/kimen/pull/900))
-- design decisions train (meter, charts, cards) ([#902](https://github.com/kimen-dev/kimen/pull/902))
-- closing loose ends (weekly mutation, native spec types) ([#906](https://github.com/kimen-dev/kimen/pull/906))
-- design windows train (page blocks against v2) ([#904](https://github.com/kimen-dev/kimen/pull/904))
-- **elements:** keep properties assigned before definition ([#903](https://github.com/kimen-dev/kimen/pull/903))
-- **mutation:** let Stencil compile instrumented @Prop() getters ([#895](https://github.com/kimen-dev/kimen/pull/895))
-- **mutation:** run the elements mutation tests in forks ([#898](https://github.com/kimen-dev/kimen/pull/898))
-- **mutation:** build every output the elements browser specs load ([#905](https://github.com/kimen-dev/kimen/pull/905))
+- **elements:** a property set on a `ki-*` element before its definition loads is no longer lost, such as `nodes`, `data` or `items` ([#903](https://github.com/kimen-dev/kimen/pull/903))
+- **catalog:** a host update to a page block keeps unsent drafts, the caret and the focused control. A value the host sends still wins ([#900](https://github.com/kimen-dev/kimen/pull/900))
+- **elements:** `ki-dialog` opens again when it is asked to right after it closes ([#902](https://github.com/kimen-dev/kimen/pull/902))
+- **elements:** `ki-button-group` fits narrow pages: spaced groups wrap and a joined row scrolls to the focused action ([#899](https://github.com/kimen-dev/kimen/pull/899))
+- **elements:** the expanded `ki-top-nav` fits two lines of text at 320 px, and `ki-tabs` fits inline icons at every size ([#902](https://github.com/kimen-dev/kimen/pull/902))
+- **elements:** compact density reaches the search row of `ki-command-palette`, `ki-breadcrumb`, `ki-context-meter`, `ki-conversation-list`, the close button of `ki-drawer` and the trigger of `ki-top-nav` ([#899](https://github.com/kimen-dev/kimen/pull/899))
+- **elements:** on touch, the filter of `ki-menu` uses 16 px text and `ki-tree-item` enlarges its separate targets ([#899](https://github.com/kimen-dev/kimen/pull/899))
+- **elements, react-native:** `ki-time-slot-picker` tells repeated local times apart by their offset and says when a day is fully booked ([#899](https://github.com/kimen-dev/kimen/pull/899))
+- **elements:** `ki-form` announces its error summary once, and a readonly `ki-input` with a mismatched value no longer throws ([#899](https://github.com/kimen-dev/kimen/pull/899))
+- **elements:** `ki-chart` keeps table numbers on one line, writes scatter sizes with a plain number format and announces no keyboard instructions on an empty plot ([#899](https://github.com/kimen-dev/kimen/pull/899), [#900](https://github.com/kimen-dev/kimen/pull/900))
+- **elements:** disabled `ki-list-item` rows and unavailable `ki-carousel` arrows look disabled, and `ki-citation` and `ki-audio` show their focus glow ([#899](https://github.com/kimen-dev/kimen/pull/899))
+- **elements:** `ki-empty-state` applies a changed `heading-level`, and `ki-progress` and `ki-indicator` ignore amounts that are not whole numbers ([#899](https://github.com/kimen-dev/kimen/pull/899))
 
 ## [0.13.0] - 2026-12-12
 
