@@ -25,3 +25,11 @@ condition = "AND"
 regexTarget = "match"
 paths = ['^changes/api/packages/adapter-a2ui\.json$', '^packages/adapter-a2ui/(?:src/coverage\.ts|tests/v1\.spec\.ts)$']
 regexes = ['^metadataKey:[ \t]+\x27a2uiRendererCapabilities\x27$']
+
+# Reviewed SHA-256 digests of the token stylesheets, keyed by file name.
+[[rules.allowlists]]
+condition = "AND"
+regexTarget = "line"
+paths = ['^packages/react-native/scripts/tokens/fixtures/css-reference\.json$']
+# The scanner's line can include the preceding newline.
+regexes = ['^(?:\r?\n)?[ \t]*"tokens(?:\.[a-z0-9]+)?\.css": "[0-9a-f]{64}",?[ \t]*\r?$']
