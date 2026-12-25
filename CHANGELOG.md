@@ -7,6 +7,12 @@ and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Release entries
 are generated through [the release pull request](./docs/releasing.md).
 
+## [Unreleased]
+
+### Fixed
+
+- **tokens, elements, adapter-mcp-apps:** published token descriptions, agent docs and type declarations no longer cite issue numbers, design documents or approvals of this repository ([#931](https://github.com/kimen-dev/kimen/pull/931))
+
 ## [0.17.0] - 2026-12-24
 
 ### Added
