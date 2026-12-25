@@ -106,10 +106,10 @@ None.
 - `--ki-avatar-group-xl-counter-font-size`: dimension used by the avatar group component for the xl counter text (title_2 18px on the 56px frame). Default: `var(--ki-typography-size-title-2)`.
 - `--ki-avatar-group-xl-counter-padding-inline`: dimension used by the avatar group component for the xl counter inline padding (Space/2xl 14px on the 56px frame). Default: `var(--ki-space-2xl)`.
 - `--ki-avatar-group-xl-overlap`: dimension used by the avatar group component for the xl member overlap (the exact -12px on the 56px Avatar_group frame 10090:2973). Default: `var(--ki-space-xl)`.
-- `--ki-avatar-group-xs-counter-font-size`: dimension used by the avatar group component for the xs counter text (synthesized 24px step following the avatar xs initials size, declared for founder review). Default: `var(--ki-typography-size-caption-1)`.
-- `--ki-avatar-group-xs-counter-padding-inline`: dimension used by the avatar group component for the xs counter inline padding (synthesized 24px step extending the verified 8/10/12/14 ramp, declared for founder review). Default: `var(--ki-space-sm)`.
+- `--ki-avatar-group-xs-counter-font-size`: dimension used by the avatar group component for the xs counter text (synthesized 24px step following the avatar xs initials size). Default: `var(--ki-typography-size-caption-1)`.
+- `--ki-avatar-group-xs-counter-padding-inline`: dimension used by the avatar group component for the xs counter inline padding (synthesized 24px step extending the verified 8/10/12/14 ramp). Default: `var(--ki-space-sm)`.
 - `--ki-avatar-group-xs-overlap`: Overlap between xs avatars. 2px keeps the initials of the next 24px member clear. Default: `var(--ki-space-xxs)`.
-- `--ki-avatar-group-xxs-counter-font-size`: dimension used by the avatar group component for the xxs counter text: no counter exists on the 20px frame, so the value follows the avatar xxs initials step (synthesized, declared for founder review). Default: `var(--ki-typography-size-caption-1)`.
+- `--ki-avatar-group-xxs-counter-font-size`: dimension used by the avatar group component for the xxs counter text: no counter exists on the 20px frame, so the value follows the avatar xxs initials step (synthesized). Default: `var(--ki-typography-size-caption-1)`.
 - `--ki-avatar-group-xxs-counter-padding-inline`: Inline padding for the xxs overflow counter. Allow room for the plus sign clear of the adjacent avatar. Default: `var(--ki-space-md)`.
 - `--ki-avatar-group-xxs-overlap`: Overlap between xxs avatars. 2px keeps the initials of the next 20px member clear. Default: `var(--ki-space-xxs)`.
 - `--ki-avatar-lg-font-size`: Font size of initials at size lg (15px). Default: `var(--ki-typography-size-body-2)`.

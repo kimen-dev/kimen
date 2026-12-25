@@ -318,7 +318,7 @@
       "--ki-text-warning-high-em": {
         "default": null,
         "deprecatedSince": null,
-        "description": "Darkened 600->800 in the light-scheme SOURCES (badge AA on the base-em tint; 010 D2 contingency, founder sign-off at merge). Reaches three of four contexts: onmars light, material3 light AND material3 dark — m3 defines no info/warning overrides, so its dark inherits these values by cascade; only onmars dark is pinned by the dark-mode file.",
+        "description": "Darkened 600->800 in the light-scheme sources, so badge text reaches AA on the base-em tint. Reaches three of four contexts: onmars light, material3 light AND material3 dark — m3 defines no info/warning overrides, so its dark inherits these values by cascade; only onmars dark is pinned by the dark-mode file.",
         "replacement": null,
         "required": false,
         "type": null

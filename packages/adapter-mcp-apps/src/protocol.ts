@@ -66,7 +66,7 @@ export const METHOD_TOOLS_CALL = 'tools/call';
 
 /**
  * View → Host: adds a message to the conversation, which the host follows up
- * (apps.mdx:998-1035, 1345-1348). Spec 040 relays a declared action with it.
+ * (apps.mdx:998-1035, 1345-1348). A declared action is relayed with it.
  */
 export const METHOD_MESSAGE = 'ui/message';
 

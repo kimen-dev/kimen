@@ -108297,7 +108297,7 @@
           "--ki-avatar-group-xs-counter-font-size": {
             "default": "0.6875rem",
             "deprecatedSince": null,
-            "description": "dimension used by the avatar group component for the xs counter text (synthesized 24px step following the avatar xs initials size, declared for founder review).",
+            "description": "dimension used by the avatar group component for the xs counter text (synthesized 24px step following the avatar xs initials size).",
             "replacement": null,
             "required": false,
             "type": null
@@ -108305,7 +108305,7 @@
           "--ki-avatar-group-xs-counter-padding-inline": {
             "default": "0.375rem",
             "deprecatedSince": null,
-            "description": "dimension used by the avatar group component for the xs counter inline padding (synthesized 24px step extending the verified 8/10/12/14 ramp, declared for founder review).",
+            "description": "dimension used by the avatar group component for the xs counter inline padding (synthesized 24px step extending the verified 8/10/12/14 ramp).",
             "replacement": null,
             "required": false,
             "type": null
@@ -108321,7 +108321,7 @@
           "--ki-avatar-group-xxs-counter-font-size": {
             "default": "0.6875rem",
             "deprecatedSince": null,
-            "description": "dimension used by the avatar group component for the xxs counter text: no counter exists on the 20px frame, so the value follows the avatar xxs initials step (synthesized, declared for founder review).",
+            "description": "dimension used by the avatar group component for the xxs counter text: no counter exists on the 20px frame, so the value follows the avatar xxs initials step (synthesized).",
             "replacement": null,
             "required": false,
             "type": null
@@ -133446,7 +133446,7 @@
           "--ki-text-info-high-em": {
             "default": "#085268",
             "deprecatedSince": null,
-            "description": "Darkened 600->800 in the light-scheme SOURCES (badge AA on the base-em tint; 010 D2 contingency, founder sign-off at merge). Reaches three of four contexts: onmars light, material3 light AND material3 dark — m3 defines no info/warning overrides, so its dark inherits these values by cascade; only onmars dark is pinned by the dark-mode file.",
+            "description": "Darkened 600->800 in the light-scheme sources, so badge text reaches AA on the base-em tint. Reaches three of four contexts: onmars light, material3 light AND material3 dark — m3 defines no info/warning overrides, so its dark inherits these values by cascade; only onmars dark is pinned by the dark-mode file.",
             "replacement": null,
             "required": false,
             "type": "color"
@@ -133710,7 +133710,7 @@
           "--ki-text-warning-high-em": {
             "default": "#945b05",
             "deprecatedSince": null,
-            "description": "Darkened 600->800 in the light-scheme SOURCES (badge AA on the base-em tint; 010 D2 contingency, founder sign-off at merge). Reaches three of four contexts: onmars light, material3 light AND material3 dark — m3 defines no info/warning overrides, so its dark inherits these values by cascade; only onmars dark is pinned by the dark-mode file.",
+            "description": "Darkened 600->800 in the light-scheme sources, so badge text reaches AA on the base-em tint. Reaches three of four contexts: onmars light, material3 light AND material3 dark — m3 defines no info/warning overrides, so its dark inherits these values by cascade; only onmars dark is pinned by the dark-mode file.",
             "replacement": null,
             "required": false,
             "type": "color"
@@ -134768,7 +134768,7 @@
           "--ki-toast-backdrop-filter": {
             "default": "none",
             "deprecatedSince": null,
-            "description": "filter used by the toast component behind its surface, taken whole: none by default; a theme may blur here (document 2, rule 6; issue #342).",
+            "description": "filter used by the toast component behind its surface, taken whole: none by default; a theme may blur here.",
             "replacement": null,
             "required": false,
             "type": null
@@ -134776,7 +134776,7 @@
           "--ki-toast-bg": {
             "default": "#f9f7f4",
             "deprecatedSince": null,
-            "description": "color used by the toast component for its flat raised surface (issue #353: surface-raised, the deprecated alias of surface.s1, so the step itself).",
+            "description": "color used by the toast component for its flat raised surface.",
             "replacement": null,
             "required": false,
             "type": "color"
@@ -134784,7 +134784,7 @@
           "--ki-toast-bg-image": {
             "default": "none",
             "deprecatedSince": null,
-            "description": "image used by the toast component over its background color: none by default; a theme may paint a gradient here (document 2, rule 6).",
+            "description": "image used by the toast component over its background color: none by default; a theme may paint a gradient here.",
             "replacement": null,
             "required": false,
             "type": null
@@ -134792,7 +134792,7 @@
           "--ki-toast-border": {
             "default": "rgba(24, 22, 19, 0.1)",
             "deprecatedSince": null,
-            "description": "color used by the toast component for its hairline edge (issue #353).",
+            "description": "color used by the toast component for its hairline edge.",
             "replacement": null,
             "required": false,
             "type": "color"
@@ -134808,7 +134808,7 @@
           "--ki-toast-danger-icon": {
             "default": "#c21a45",
             "deprecatedSince": null,
-            "description": "color used by the toast component for the danger tone icon: the tone lives in the icon alone (issue #353).",
+            "description": "color used by the toast component for the danger tone icon: the tone lives in the icon alone.",
             "replacement": null,
             "required": false,
             "type": "color"
@@ -134824,7 +134824,7 @@
           "--ki-toast-fg": {
             "default": "#181613",
             "deprecatedSince": null,
-            "description": "color used by the toast component for the heading ink (issue #353).",
+            "description": "color used by the toast component for the heading ink.",
             "replacement": null,
             "required": false,
             "type": "color"
@@ -134832,7 +134832,7 @@
           "--ki-toast-gap": {
             "default": "0.75rem",
             "deprecatedSince": null,
-            "description": "dimension used by the toast component between icon, text, action and dismiss button (issue #353: 12px).",
+            "description": "dimension used by the toast component between icon, text, action and dismiss button.",
             "replacement": null,
             "required": false,
             "type": null
@@ -134840,7 +134840,7 @@
           "--ki-toast-heading-font-family": {
             "default": "'Instrument Sans', system-ui, sans-serif",
             "deprecatedSince": null,
-            "description": "Font family for the toast heading (document 2, rule 6; issue #347). Override it to give toasts their own heading typeface.",
+            "description": "Font family for the toast heading. Override it to give toasts their own heading typeface.",
             "replacement": null,
             "required": false,
             "type": null
@@ -134856,7 +134856,7 @@
           "--ki-toast-info-icon": {
             "default": "#085268",
             "deprecatedSince": null,
-            "description": "color used by the toast component for the info tone icon: the tone lives in the icon alone (issue #353).",
+            "description": "color used by the toast component for the info tone icon: the tone lives in the icon alone.",
             "replacement": null,
             "required": false,
             "type": "color"
@@ -134864,7 +134864,7 @@
           "--ki-toast-message-fg": {
             "default": "#5e5953",
             "deprecatedSince": null,
-            "description": "color used by the toast component for the message ink (issue #353).",
+            "description": "color used by the toast component for the message ink.",
             "replacement": null,
             "required": false,
             "type": "color"
@@ -134872,7 +134872,7 @@
           "--ki-toast-neutral-icon": {
             "default": "#181613",
             "deprecatedSince": null,
-            "description": "color used by the toast component for the neutral tone icon: the tone lives in the icon alone (issue #353).",
+            "description": "color used by the toast component for the neutral tone icon: the tone lives in the icon alone.",
             "replacement": null,
             "required": false,
             "type": "color"
@@ -134880,7 +134880,7 @@
           "--ki-toast-padding": {
             "default": "0.75rem",
             "deprecatedSince": null,
-            "description": "dimension used by the toast component for its padding (issue #353: 12px).",
+            "description": "dimension used by the toast component for its padding.",
             "replacement": null,
             "required": false,
             "type": null
@@ -134888,7 +134888,7 @@
           "--ki-toast-radius": {
             "default": "16px",
             "deprecatedSince": null,
-            "description": "dimension used by the toast component for its corners (issue #353: 16px).",
+            "description": "dimension used by the toast component for its corners.",
             "replacement": null,
             "required": false,
             "type": null
@@ -134918,7 +134918,7 @@
               }
             ],
             "deprecatedSince": null,
-            "description": "shadow used by the toast component for its elevation (issue #353: e4). The only theme-controlled shadow in the toast's box-shadow (document 2, rule 6).",
+            "description": "shadow used by the toast component for its elevation. The only theme-controlled shadow in the toast's box-shadow.",
             "replacement": null,
             "required": false,
             "type": "shadow"
@@ -134926,7 +134926,7 @@
           "--ki-toast-success-icon": {
             "default": "#2c6a2b",
             "deprecatedSince": null,
-            "description": "color used by the toast component for the success tone icon: the tone lives in the icon alone (issue #353).",
+            "description": "color used by the toast component for the success tone icon: the tone lives in the icon alone.",
             "replacement": null,
             "required": false,
             "type": "color"
@@ -134934,7 +134934,7 @@
           "--ki-toast-warning-icon": {
             "default": "#945b05",
             "deprecatedSince": null,
-            "description": "color used by the toast component for the warning tone icon: the tone lives in the icon alone (issue #353).",
+            "description": "color used by the toast component for the warning tone icon: the tone lives in the icon alone.",
             "replacement": null,
             "required": false,
             "type": "color"
@@ -134942,7 +134942,7 @@
           "--ki-toast-width": {
             "default": "22.5rem",
             "deprecatedSince": null,
-            "description": "dimension used by the toast component for the widest a toast gets (issue #353: 22.5rem).",
+            "description": "dimension used by the toast component for the widest a toast gets.",
             "replacement": null,
             "required": false,
             "type": null
@@ -137421,5 +137421,5 @@
       }
     }
   },
-  "surfaceSha256": "1b744f4ea4d89ba3865b08377e19f6ee1bdeb433a63b3369b43140e260e46f84"
+  "surfaceSha256": "999b42c3037903e29aa4460bdf033eebf469c038caf9c99629474b929a1f3c6b"
 }
