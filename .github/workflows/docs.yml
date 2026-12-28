@@ -59,7 +59,7 @@ jobs:
       KIMEN_ANALYTICS: ${{ github.event_name != 'pull_request' && github.ref_name == 'main' && vars.KIMEN_ANALYTICS_ENABLED == 'true' && '1' || '0' }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: block
           allowed-endpoints: >-
@@ -142,7 +142,7 @@ jobs:
       url: ${{ steps.deployment.outputs.deployment-url }}
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: block
           allowed-endpoints: >-
@@ -212,7 +212,7 @@ jobs:
           # 4.118.0 is the newest wrangler 4.x that has cleared the 7-day
           # minimumReleaseAge this workspace applies to every other package
           # (pnpm-workspace.yaml). Bump it deliberately, in a reviewed commit.
-          wranglerVersion: '4.173.1'
+          wranglerVersion: '4.176.0'
           command: >-
             pages deploy site-dist --project-name=kimen
             --branch=${{ steps.target.outputs.branch }}
