@@ -66,7 +66,7 @@
     "size": "node scripts/size.mjs"
   },
   "devDependencies": {
-    "@stencil/core": "4.45.6",
+    "@stencil/core": "4.45.8",
     "@types/node": "26.6.12",
     "@vitest/browser-playwright": "5.1.2",
     "playwright": "1.65.2",
