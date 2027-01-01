@@ -77,13 +77,13 @@ overrides:
   # GHSA-42h9-826w-cgv3 and nine more, 1.16.0 → 1.18.0; then
   # GHSA-3pq3-5fj3-cg6v, GHSA-542g-h47m-68v8, GHSA-c29m-xwm3-cm6r,
   # GHSA-mghh-pgcx-3jjj, GHSA-x97p-jq2g-jp4f and seven more, 1.19.0 → 1.20.0.
-  axios: 1.22.0
+  axios: 1.23.0
   # GHSA-3jxr-9vmj-r5cp, GHSA-mh99-v99m-4gvg and GHSA-rgw5-rvv9-x895. The
   # 1.x line carries no fix for the later ones, so both lines resolve to
   # 5.0.9. Then GHSA-6j4f-fj2g-mc7p, GHSA-qhr7-859c-m2p7 (High) and
   # GHSA-q2hr-2g5m-vwhr, 5.0.9 → 5.0.12; then 5.0.12 → 5.0.13 → 5.1.0 (#789)
   # → 5.1.2 (#799) → 5.1.4 (dependency batch of 2026-12-18).
-  brace-expansion: 5.1.4
+  brace-expansion: 5.1.6
   # GHSA-v2hh-gcrm-f6hx; then GHSA-5jgf-p345-68v8, GHSA-f65p-4m7j-42xc,
   # GHSA-fph4-wmhf-6fwf, GHSA-jqff-g426-hqxp, GHSA-qw65-cvwx-89v3 (High)
   # and five Medium/Low, 4.1.2 → 4.2.3.
@@ -124,7 +124,7 @@ overrides:
   svgo: 4.1.0
   # GHSA-587h-7wmj-h5pm (High) and five Medium/Low, via astro (^8.0.13),
   # vitest, storybook and unplugin-stencil (all accept 8.x), 8.2.0 → 8.2.4.
-  vite: 8.4.3
+  vite: 8.4.6
   # GHSA-2wm5-q62r-hmrv, via stylelint (^2.9.3), 2.9.3 → 2.9.4.
   colord: 2.14.1
   # GHSA-rj75-hqrm-r3gf on both majors in the tree: postcss-nested wants
